@@ -98,7 +98,35 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
   </a>
 
   <nav class="br-nav" aria-label="Main">
-    {navItems.map((item) => (
+    {navItems.map((item) => item.key === 'chopper' ? (
+      <div class="br-nav__item">
+        <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined} aria-haspopup="true">{item.label}</a>
+        <!-- PC のドロップダウン（EC と同じ型: ヘッダーの下に幅いっぱい・3列の一覧・行は点線・右に写真）。乗せるか、キーボードで入ると出る -->
+        <div class="br-mega">
+          <div class="br-wrap br-mega__in">
+            <div>
+              <div class="br-mega__list">
+                {chopperSub.map((s) => <a href={s.href} class:list={['br-mega__link', cur(s.path) && 'is-cur']}>{s.label}</a>)}
+              </div>
+              <span class="br-mh br-mega__h">Go Further</span>
+              <div class="br-mega__list">
+                {furtherSub.map((s) => <a href={s.href} class:list={['br-mega__link', s.path && cur(s.path) && 'is-cur']}>{s.label}</a>)}
+              </div>
+            </div>
+            <div class="br-mega__feat">
+              {featured.map((v) => (
+                <a href={localePath(`/chopper/${v.slug}`, lang)} class="br-mfeat__item">
+                  <span class="br-photo br-mfeat__photo">
+                    <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" />
+                  </span>
+                  <span class="br-mfeat__name">{v.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    ) : (
       <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined}>{item.label}</a>
     ))}
     {extItems.map((item) => (
