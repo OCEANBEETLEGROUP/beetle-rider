@@ -7,6 +7,7 @@
  */
 import type { Lang } from '../i18n/config';
 import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_MAPS_URL, REVIEWS_ARE_REAL } from '../data/reviews';
+import SectionTitle from './SectionTitle.astro';
 
 interface Props {
   lang: Lang;
@@ -25,47 +26,37 @@ if (mixed.length < 3) mixed.push(...[...ebike.slice(2), ...chopper.slice(1)].sli
 const shown = product === 'all' ? mixed : product === 'ebike' ? ebike.slice(0, 3) : chopper.slice(0, 3);
 
 const pink = theme === 'pink';
-const sectionBg = pink ? 'bg-ebike' : '';
-const starColor = pink ? 'text-white' : 'text-brand';
-const hoverBtn = pink ? 'hover:bg-white/25 hover:border-white/40' : 'hover:bg-brand hover:border-brand';
-const cardBorder = pink ? 'border-white/[0.14] bg-white/[0.06]' : 'border-white/[0.08] bg-white/[0.03]';
 ---
 
-<section class={`py-24 px-6 md:px-10 ${sectionBg}`} id="reviews">
-  <div class="max-w-[1100px] mx-auto">
-    <div class="text-center mb-12 reveal">
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/40 mb-4">RIDER REVIEWS</p>
-      <h2 class="font-[family-name:var(--font-heading)] text-[clamp(26px,3.5vw,44px)] text-white tracking-[-0.01em]">
-        {GOOGLE_RATING.toFixed(1)} <span class={starColor}>★</span> on Google.
-      </h2>
-      <p class="text-[13px] text-white/50 mt-2 font-medium">
-        {en ? '100+ reviews from riders around the world' : '世界中のライダーから100件以上のレビュー'}
-      </p>
-    </div>
+<!-- 見た目は EC とそろえた決まり（2026-11-29）: 題は太い線＋英字の斜体。レビューは枠なし（上に点線）。
+     遊び心 2 以上では、レビューを紙に書いてテープで貼った見た目にする（BEETLE RUN の特設ページと同じ材料） -->
+<section class:list={['br-sec rv', pink && 'bg-ebike rv--pink']} id="reviews">
+  <div class="br-wrap">
+    <SectionTitle
+      label="Rider Reviews"
+      heading={`${GOOGLE_RATING.toFixed(1)} <span class="rv-star">★</span> on Google.`}
+      sub={en ? '100+ reviews from riders around the world' : '世界中のライダーから100件以上のレビュー'}
+    />
 
     {shown.length > 0 && (
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal reveal-delay-1">
-        {shown.map((r) => (
-          <figure class={`flex flex-col rounded-2xl border ${cardBorder} p-7`}>
-            <div class={`${starColor} text-[13px] tracking-[0.2em] mb-4`} aria-label={`${r.rating} stars`}>
-              {'★'.repeat(r.rating)}
-            </div>
-            <blockquote class="text-[13.5px] leading-[1.85] text-white/75 font-medium flex-1">
-              “{en ? r.text : (r.textJa || r.text)}”
-            </blockquote>
-            <figcaption class="mt-5 flex items-center justify-between">
-              <span class="text-[12px] font-bold text-white/85 tracking-wide">{r.author}</span>
-              <span class="text-[9.5px] font-semibold tracking-[0.15em] uppercase text-white/35">{en ? `${r.source} Review` : `${r.source}レビュー・翻訳`}</span>
+      <div class="rv-grid reveal">
+        {shown.map((r, i) => (
+          <figure class:list={['rv-card', `rv-card--${i % 3}`]}>
+            <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
+            <div class="rv-stars" aria-label={`${r.rating} stars`}>{'★'.repeat(r.rating)}</div>
+            <blockquote class="rv-text">“{en ? r.text : (r.textJa || r.text)}”</blockquote>
+            <figcaption class="rv-by">
+              <span class="rv-name">{r.author}</span>
+              <span class="rv-src">{en ? `${r.source} Review` : `${r.source}レビュー・翻訳`}</span>
             </figcaption>
           </figure>
         ))}
       </div>
     )}
 
-    <div class="text-center mt-10 reveal reveal-delay-2">
-      <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener" class={`inline-flex items-center gap-2 px-7 py-3 rounded-full border border-white/20 bg-white/[0.05] text-[11px] font-bold tracking-[0.18em] uppercase text-white/85 ${hoverBtn} hover:text-white transition-all`}>
+    <div class="rv-more reveal">
+      <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener" class="br-btn br-btn--line br-ext">
         {en ? 'Read all reviews on Google' : 'Googleでレビューをすべて見る'}
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
       {!REVIEWS_ARE_REAL && (
         <p class="mt-3 text-[10px] tracking-widest uppercase text-yellow-500/70">SAMPLE DATA — 公開前に実レビューへ差し替え</p>
@@ -73,3 +64,32 @@ const cardBorder = pink ? 'border-white/[0.14] bg-white/[0.06]' : 'border-white/
     </div>
   </div>
 </section>
+
+<style>
+  .rv :global(.rv-star) { color: var(--color-brand); font-style: normal; }
+  .rv--pink :global(.rv-star) { color: #fff; }
+  .rv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 3.4vw, 48px); }
+  .rv-card { position: relative; display: flex; flex-direction: column; margin: 0; padding: 20px 0 0; border-top: var(--br-dot); color: #fff; }
+  .rv-stars { color: var(--color-brand-hot); font-size: 15px; letter-spacing: 0.18em; line-height: 1; margin-bottom: 14px; }
+  .rv--pink .rv-stars { color: #fff; }
+  .rv-text { flex: 1; margin: 0; font-size: 14px; font-weight: 500; line-height: 1.9; }
+  .rv-by { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .rv-name { font-family: var(--font-heading); font-weight: 700; font-size: calc(17px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; }
+  .rv-src { font-size: 11.5px; font-weight: 500; color: var(--br-mute); white-space: nowrap; }
+  .rv--pink .rv-src { color: #fff; }
+  .rv-more { margin-top: 34px; }
+  @media (max-width: 860px) { .rv-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* 遊び心 2 以上: 紙に書いてテープで貼ったレビュー */
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-grid { gap: 34px clamp(20px, 2.8vw, 36px); padding-top: 14px; }
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-card { padding: 30px 24px 22px; border-top: 0; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; color: var(--color-ink); box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.28); }
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-card--0 { rotate: -1.3deg; }
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-card--1 { rotate: 0.9deg; translate: 0 10px; }
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-card--2 { rotate: -0.6deg; }
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-stars { color: var(--color-brand); }
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-src { color: var(--br-mute-ink); }
+  :global(html:is([data-play="2"], [data-play="3"])) .rv-name { font-family: var(--font-hand); font-weight: 400; font-size: 18px; letter-spacing: 0.02em; text-transform: none; }
+  @media (max-width: 860px) {
+    :global(html:is([data-play="2"], [data-play="3"])) .rv-card--1 { translate: none; }
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+/**
+ * SectionTitle — 区画の題（EC とそろえた組み方・2026-11-29）
+ *   上に太い線1本 → 英字の大きい斜体（Barlow Condensed 800）＋ 日本語は横に添える（BEETLE RIDER は明朝＝Zen Old Mincho）。
+ *   英語のページは英字だけ。色・字体・線は src/styles/skin.css の変数で決まる（ここに数字を書かない）。
+ *
+ *   使い方（今までの「小さい英字ラベル＋見出し」をそのまま渡す）:
+ *     <SectionTitle label={t('home.access.label')} heading="60 Min From Tokyo." sub={t('home.access.subtitle')} />
+ *   ・heading が英字 → heading を大きい英字に（label は出さない＝小さい英字ラベルを題の上に置く型をやめたため）
+ *   ・heading が日本語 → label を大きい英字に、heading を横の明朝に
+ *   ・sub が日本語で、横の明朝がまだ無いとき → sub を横の明朝に（英字の題＋日本語の副題の型）
+ *   ・jp を渡すと、横の明朝を直接指定できる
+ */
+interface Props {
+  label?: string;
+  heading: string;
+  sub?: string;
+  jp?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'page' | 'section' | 'sub';
+  rule?: boolean;      // 上の太い線（既定 true）
+  reveal?: boolean;    // スクロールでふわっと出す（既定 true）
+  class?: string;
+  id?: string;
+}
+const { label, heading, sub, jp: jpProp, as: Tag = 'h2', size = 'section', rule = true, reveal = true, class: klass, id } = Astro.props;
+const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
+const headingJa = isJa(heading);
+const en = headingJa ? (label || '') : heading;
+let jp = jpProp ?? (headingJa ? heading : undefined);
+let subText = sub;
+if (!jp && isJa(sub)) { jp = sub; subText = undefined; }
+---
+
+<div class:list={['br-sec-head', `br-sec-head--${size}`, !rule && 'br-sec-head--norule', reveal && 'reveal', klass]} id={id}>
+  <Tag class="br-title">
+    {en && <span class="br-title__en" set:html={en} />}
+    {jp && <span class="br-title__jp" set:html={jp} />}
+  </Tag>
+  {subText && <p class="br-sec-sub" set:html={subText} />}
+  <slot />
+</div>

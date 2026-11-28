@@ -1,8 +1,14 @@
 ---
+/**
+ * Footer — インスタの写真・フッター（2026-11-29・EC とそろえた組み）
+ *   上に太い線 → ロゴと店名（立った字）と四角い SNS のボタン ／ リンクの列 ／ 店の表（点線）／ 最後の行に言語のボタンとポリシー
+ *   見た目は src/styles/skin.css（7）。色・字体は src/styles/global.css の変数。斜めの形は使わない
+ */
 import type { Lang } from '../i18n/config';
-import { localePath } from '../i18n/config';
+import { localePath, alternateUrl } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import CmsImage from './CmsImage.astro';
+import SectionTitle from './SectionTitle.astro';
 
 interface Props {
   activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal';
@@ -34,11 +40,6 @@ const mapUrl = siteConfig?.mapUrl || 'https://maps.app.goo.gl/Y2bhYqAcBkLyzdydA'
 // お問い合わせDM: E-BIKE系ページ（/ebike, /ebike-rules）はE-BIKEアカウントへ
 const contactDm = activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'https://ig.me/m/beetlerider_japan';
 
-// All pages show both IG accounts
-const showBoth = true;
-const showEbike = true;
-const showChopper = true;
-
 // Instagram photos from props (fetched in BaseLayout)
 type IgPhoto = { src: string; alt: string; w?: number; h?: number };
 const ebikePhotos: IgPhoto[] = (Astro.props.igPhotos?.ebike ?? [
@@ -52,151 +53,127 @@ const chopperPhotos: IgPhoto[] = (Astro.props.igPhotos?.chopper ?? [
   { src: '/assets/chopper/promo/R0006463.webp', alt: 'Chopper sunset' },
   { src: '/assets/chopper/promo/2512080004.webp', alt: 'Chopper Kamakura' },
 ]);
+
+const igAccounts = [
+  { href: igEbike, name: '@beetlerider_ebike', photos: ebikePhotos },
+  { href: igChopper, name: '@beetlerider_japan', photos: chopperPhotos },
+];
+
+const altUrl = alternateUrl(Astro.url);
+const jpUrl = (lang === 'ja' ? Astro.url.pathname : altUrl) + '?lang=ja';
+const enUrl = (lang === 'en' ? Astro.url.pathname : altUrl) + '?lang=en';
+
+const cols = [
+  { h: 'Ride', links: [
+    { href: localePath('/chopper', lang), label: 'Chopper' },
+    { href: localePath('/ebike', lang), label: 'E-Bike' },
+    { href: localePath('/ebike-rules', lang), label: 'E-Bike Rules' },
+  ] },
+  { h: 'Chopper Destinations', links: [
+    { href: localePath('/hakone', lang), label: 'Hakone' },
+    { href: localePath('/fuji', lang), label: 'Mt. Fuji' },
+    { href: localePath('/night-run', lang), label: 'Tokyo Night Run' },
+  ] },
+  { h: 'Info', links: [
+    { href: localePath('/access', lang), label: 'Access' },
+    { href: localePath('/faq', lang), label: 'FAQ' },
+    { href: localePath('/journal', lang), label: 'Ride Journal' },
+    { href: localePath('/about', lang), label: 'About' },
+  ] },
+  { h: t('footer.group') as string, links: [
+    { href: 'https://oceanbeetle.ocnk.net/', label: 'Official Online Store', ext: true },
+    { href: 'https://motorcycle.oceanbeetle.com/', label: 'OCEANBEETLE Motorcycle', ext: true },
+    { href: 'https://www.houndracer.com/', label: 'Hound Racer', ext: true },
+    { href: 'https://www.oceanbeetleusa.com/', label: 'OCEANBEETLE USA', ext: true },
+  ] },
+];
 ---
 
-<footer class="bg-deep-red">
-  <!-- Instagram Gallery -->
-  <div class="px-10 py-16 border-b border-white/[0.06]">
-    <div class="max-w-[1200px] mx-auto">
-      <span class="block text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('footer.ig')}</span>
-
-      <div class:list={[
-        'grid gap-10',
-        showBoth ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1',
-      ]}>
-        {showEbike && (
-          <div class:list={[!showBoth && 'max-w-[480px]']}>
-            <div class="flex items-center gap-2 mb-2.5">
-              <div class="w-1.5 h-1.5 rounded-full bg-ebike"></div>
-              <a href={igEbike} target="_blank" class="text-[11px] font-semibold tracking-[0.12em] uppercase text-white/45 hover:text-white transition-colors">@beetlerider_ebike</a>
-            </div>
-            <div class="grid grid-cols-3 gap-1">
-              {ebikePhotos.map((photo) => (
-                <a href={igEbike} target="_blank" class="aspect-[4/5] rounded-lg overflow-hidden relative cursor-pointer group block">
-                  <CmsImage src={photo.src} width={400} naturalWidth={photo.w} naturalHeight={photo.h} alt={photo.alt} class="w-full h-full object-cover" loading="lazy" />
-                  <div class="absolute inset-0 bg-black/30 group-hover:bg-black/0 transition-colors"></div>
-                </a>
-              ))}
-            </div>
+<footer class="br-footer">
+  <!-- インスタの写真（2つのアカウント） -->
+  <div class="br-wrap br-ig">
+    <SectionTitle heading={t('footer.ig') as string} size="sub" />
+    <div class="br-ig__grid">
+      {igAccounts.map((acc) => (
+        <div>
+          <a href={acc.href} target="_blank" rel="noopener" class="br-ig__name br-ext">{acc.name}</a>
+          <div class="br-ig__photos">
+            {acc.photos.map((photo) => (
+              <a href={acc.href} target="_blank" rel="noopener" class="br-photo">
+                <CmsImage src={photo.src} width={400} naturalWidth={photo.w} naturalHeight={photo.h} alt={photo.alt} class="w-full h-full object-cover" loading="lazy" />
+              </a>
+            ))}
           </div>
-        )}
-
-        {showChopper && (
-          <div class:list={[!showBoth && 'max-w-[480px]']}>
-            <div class="flex items-center gap-2 mb-2.5">
-              <div class="w-1.5 h-1.5 rounded-full bg-brand"></div>
-              <a href={igChopper} target="_blank" class="text-[11px] font-semibold tracking-[0.12em] uppercase text-white/45 hover:text-white transition-colors">@beetlerider_japan</a>
-            </div>
-            <div class="grid grid-cols-3 gap-1">
-              {chopperPhotos.map((photo) => (
-                <a href={igChopper} target="_blank" class="aspect-[4/5] rounded-lg overflow-hidden relative cursor-pointer group block">
-                  <CmsImage src={photo.src} width={400} naturalWidth={photo.w} naturalHeight={photo.h} alt={photo.alt} class="w-full h-full object-cover" loading="lazy" />
-                  <div class="absolute inset-0 bg-black/30 group-hover:bg-black/0 transition-colors"></div>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      ))}
     </div>
   </div>
 
-  <!-- Main Footer -->
-  <div class="px-10 py-16 max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-[1fr_1.6fr] gap-16">
-    <!-- Brand Column -->
-    <div class="flex flex-col gap-6">
-      <img src="/assets/logo/OB_CORPORATE.svg" alt="OCEANBEETLE" class="h-10 w-auto self-start" />
-      <p class="text-[13px] text-white/40 font-medium">BEETLE RIDER<br class="lg:hidden"> — A rental experience by OCEANBEETLE.</p>
-      <div class="flex flex-wrap gap-3 mt-2">
-        <a href={igEbike} target="_blank" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] border border-white/[0.08] hover:bg-ebike hover:border-ebike hover:-translate-y-0.5 transition-all group">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white/60 group-hover:text-white">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
-          </svg>
-          <span class="text-[11px] font-semibold tracking-wider text-white/50 group-hover:text-white">E-BIKE</span>
-        </a>
-        <a href={igChopper} target="_blank" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] border border-white/[0.08] hover:bg-brand hover:border-brand hover:-translate-y-0.5 transition-all group">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white/60 group-hover:text-white">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
-          </svg>
-          <span class="text-[11px] font-semibold tracking-wider text-white/50 group-hover:text-white">CHOPPER</span>
-        </a>
-        <a href={mapUrl} target="_blank" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] border border-white/[0.08] hover:bg-white/15 hover:-translate-y-0.5 transition-all group">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white/60 group-hover:text-white">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-          </svg>
-          <span class="text-[11px] font-semibold tracking-wider text-white/50 group-hover:text-white">MAP</span>
-        </a>
+  <div class="br-wrap br-foot">
+    <div class="br-foot__top">
+      <!-- ロゴ・店名・SNS・店の表 -->
+      <div>
+        <img src="/assets/logo/OB_CORPORATE.svg" alt="OCEANBEETLE" class="br-foot__logo" />
+        <p class="br-foot__name">BEETLE RIDER</p>
+        <p class="br-foot__tag">A rental experience by OCEANBEETLE.</p>
+        <div class="br-foot__social">
+          <a href={igEbike} target="_blank" rel="noopener" class="br-sns">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+            E-Bike
+          </a>
+          <a href={igChopper} target="_blank" rel="noopener" class="br-sns">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+            Chopper
+          </a>
+          <a href={mapUrl} target="_blank" rel="noopener" class="br-sns">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Map
+          </a>
+        </div>
       </div>
-      <!-- Store info（左列へ移設） -->
-      <dl class="flex flex-col gap-3 mt-4">
-        <div>
-          <dt class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/25 mb-1">{t('footer.hours')}</dt>
-          <dd class="text-sm text-white/55 font-medium">{siteConfig?.businessHours || '10:00 - 18:00'}</dd>
-        </div>
-        <div>
-          <dt class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/25 mb-1">{t('footer.tel')}</dt>
-          <dd><a href={`tel:${siteConfig?.phone || '0467379926'}`} class="text-sm text-white/55 font-medium hover:text-white transition-colors">{siteConfig?.phone || '0467-37-9926'}</a></dd>
-        </div>
-        <div>
-          <dt class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/25 mb-1">{t('footer.location')}</dt>
-          <dd><a href={mapUrl} target="_blank" class="text-sm text-white/55 font-medium hover:text-white transition-colors">{lang === 'en' ? (t('footer.addressEn') as string) : (siteConfig?.address || '神奈川県鎌倉市小町1-15-2')}</a></dd>
-        </div>
-      </dl>
+
+      <!-- リンクの列 -->
+      <div class="br-foot__cols">
+        {cols.map((c) => (
+          <div>
+            <h3>{c.h}</h3>
+            <ul>
+              {c.links.map((l) => (
+                <li><a href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined} class:list={[l.ext && 'br-ext']}>{l.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
 
-    <!-- Right Column: Sitemap + OCEANBEETLE GROUP（同一グリッド・4列） -->
-    <div>
-      <h4 class="text-[11px] font-bold tracking-[0.2em] uppercase text-white/30 mb-6">SITEMAP</h4>
-      <div class="grid grid-cols-2 gap-x-10 gap-y-10">
-        <div>
-          <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-brand/80 mb-3.5">RIDE</p>
-          <ul class="flex flex-col gap-2.5">
-            <li><a href={localePath('/chopper', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">CHOPPER</a></li>
-            <li><a href={localePath('/ebike', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">E-BIKE</a></li>
-            <li><a href={localePath('/ebike-rules', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">E-BIKE RULES</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-brand/80 mb-3.5">CHOPPER DESTINATIONS</p>
-          <ul class="flex flex-col gap-2.5">
-            <li><a href={localePath('/hakone', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">HAKONE</a></li>
-            <li><a href={localePath('/fuji', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">MT. FUJI</a></li>
-            <li><a href={localePath('/night-run', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">TOKYO NIGHT RUN</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-brand/80 mb-3.5">INFO</p>
-          <ul class="flex flex-col gap-2.5">
-            <li><a href={localePath('/access', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">ACCESS</a></li>
-            <li><a href={localePath('/faq', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">FAQ</a></li>
-            <li><a href={localePath('/journal', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">RIDE JOURNAL</a></li>
-            <li><a href={localePath('/about', lang)} class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">ABOUT</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-brand/80 mb-3.5">{t('footer.group')}</p>
-          <ul class="flex flex-col gap-2.5">
-            <li><a href="https://oceanbeetle.ocnk.net/" target="_blank" class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">OFFICIAL ONLINE STORE</a></li>
-            <li><a href="https://motorcycle.oceanbeetle.com/" target="_blank" class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">OCEANBEETLE MOTORCYCLE</a></li>
-            <li><a href="https://www.houndracer.com/" target="_blank" class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">HOUND RACER</a></li>
-            <li><a href="https://www.oceanbeetleusa.com/" target="_blank" class="text-[13px] text-white/55 font-medium hover:text-white transition-colors">OCEANBEETLE USA</a></li>
-          </ul>
-        </div>
+    <!-- 店の表（点線） -->
+    <dl class="br-foot__store br-rows">
+      <div class="br-row">
+        <dt>{t('footer.hours')}</dt>
+        <dd>{siteConfig?.businessHours || '10:00 - 18:00'}</dd>
       </div>
-    </div>
-  </div>
+      <div class="br-row">
+        <dt>{t('footer.tel')}</dt>
+        <dd><a href={`tel:${siteConfig?.phone || '0467379926'}`}>{siteConfig?.phone || '0467-37-9926'}</a></dd>
+      </div>
+      <div class="br-row">
+        <dt>{t('footer.location')}</dt>
+        <dd><a href={mapUrl} target="_blank" rel="noopener">{lang === 'en' ? (t('footer.addressEn') as string) : (siteConfig?.address || '神奈川県鎌倉市小町1-15-2')}</a></dd>
+      </div>
+    </dl>
 
-  <!-- Bottom Legal -->
-  <div class="border-t border-white/[0.06] px-10 py-6 pb-20">
-    <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-      <span class="text-[11px] text-white/20">{t('footer.copyright')}</span>
-      <div class="flex flex-wrap items-center justify-center md:justify-end gap-4">
-        <a href={contactDm} target="_blank" rel="noopener" class="text-[11px] text-white/25 hover:text-white/50 transition-colors underline">{t('footer.contact')} (Instagram DM)</a>
-        <span class="text-white/10">|</span>
-        <a href={siteConfig?.privacyPolicyUrl || '#'} target="_blank" class="text-[11px] text-white/25 hover:text-white/50 transition-colors">{t('footer.privacy')}</a>
-        <a href={siteConfig?.tokushohoUrl || '#'} target="_blank" class="text-[11px] text-white/25 hover:text-white/50 transition-colors">{t('footer.tokushoho')}</a>
-        <a href={siteConfig?.importantNoticesUrl || '#'} target="_blank" class="text-[11px] text-white/25 hover:text-white/50 transition-colors">{t('footer.important')}</a>
+    <!-- 最後の行: 言語のボタン・ポリシー・コピーライト -->
+    <div class="br-foot__legal">
+      <div class="br-lang" role="group" aria-label="Language">
+        <a href={jpUrl} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja">JP</a>
+        <a href={enUrl} aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
       </div>
+      <a href={contactDm} target="_blank" rel="noopener">{t('footer.contact')} (Instagram DM)</a>
+      <a href={siteConfig?.privacyPolicyUrl || '#'} target="_blank" rel="noopener">{t('footer.privacy')}</a>
+      <a href={siteConfig?.tokushohoUrl || '#'} target="_blank" rel="noopener">{t('footer.tokushoho')}</a>
+      <a href={siteConfig?.importantNoticesUrl || '#'} target="_blank" rel="noopener">{t('footer.important')}</a>
+      <span class="br-foot__copy">{t('footer.copyright')}</span>
     </div>
   </div>
 </footer>

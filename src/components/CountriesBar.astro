@@ -44,21 +44,19 @@ const { lang, theme = 'brand', count, regions = true, codes = DEFAULT_CODES } = 
 const en = lang === 'en';
 const pink = theme === 'ebike';
 
-const wrap = pink ? 'bg-ebike border-y border-black/[0.08]' : 'bg-white/[0.015] border-y border-white/[0.07]';
-const label = pink ? 'text-white/75' : 'text-white/45';
-const numCls = 'cb-num font-[family-name:var(--font-heading)] text-[19px] leading-none text-white inline-block min-w-[1.3em] text-center';
-const dotCls = pink ? 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]' : 'bg-brand shadow-[0_0_10px_var(--color-brand)]';
+// 見た目は EC とそろえた決まり（2026-11-29）: 薄い線の枠・丸いピル・字間の広い小さな英字をやめ、点線の区切り＋小さい英字に
+const wrap = pink ? 'cb-wrap bg-ebike' : 'cb-wrap';
 ---
 
 <div class={wrap}>
   <div class="max-w-[1200px] mx-auto pl-6 py-3 flex items-center gap-6 max-md:flex-col max-md:gap-2.5 max-md:px-0 max-md:pt-3.5">
-    <!-- 現在の実績カウント（パルスドット＋カウントアップでリアルタイム感） -->
-    <p class:list={['shrink-0 flex items-center gap-x-2 text-[10.5px] md:text-[11px] font-bold tracking-[0.18em] uppercase md:whitespace-nowrap max-md:flex-wrap max-md:justify-center max-md:gap-y-1 max-md:px-6 max-md:text-center', label]}>
-      <span class:list={['w-1.5 h-1.5 rounded-full animate-pulse shrink-0', dotCls]} aria-hidden="true"></span>
+    <!-- 現在の実績カウント（赤い点＋カウントアップ） -->
+    <p class="cb-label shrink-0 flex items-center gap-x-2 md:whitespace-nowrap max-md:flex-wrap max-md:justify-center max-md:gap-y-1 max-md:px-6 max-md:text-center">
+      <span class:list={['cb-dot shrink-0', pink && 'cb-dot--pink']} aria-hidden="true"></span>
       {en ? (
-        <>RIGHT NOW — RIDERS FROM <span class={numCls} data-target={count}>0</span> {regions ? <>COUNTRIES &amp; REGIONS</> : <>COUNTRIES</>}</>
+        <>RIGHT NOW: RIDERS FROM <span class="cb-num" data-target={count}>0</span> {regions ? <>COUNTRIES &amp; REGIONS</> : <>COUNTRIES</>}</>
       ) : (
-        <>現在、世界 <span class={numCls} data-target={count}>0</span> {regions ? 'の国と地域' : 'カ国'} からライダーが来ています</>
+        <>現在、世界 <span class="cb-num" data-target={count}>0</span> {regions ? 'の国と地域' : 'カ国'} からライダーが来ています</>
       )}
     </p>
     <!-- 国旗マーキー（2セット複製・ホバーで停止） -->
@@ -67,7 +65,7 @@ const dotCls = pink ? 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]' : 'bg-b
         {[0, 1].map((dup) => (
           <div class="cb-set" aria-hidden={dup === 1 ? 'true' : undefined}>
             {codes.map((code) => (
-              <span class:list={['cb-chip', pink ? 'cb-chip-pink' : 'cb-chip-brand']}>
+              <span class="cb-chip">
                 <img src={`/assets/flags/${code}.svg`} width="18" height="14" alt={dup === 0 ? `${NAMES[code] ?? code} flag` : ''} loading="lazy" />
                 <span>{NAMES[code] ?? code.toUpperCase()}</span>
               </span>
@@ -92,23 +90,27 @@ const dotCls = pink ? 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]' : 'bg-b
   }
   .cb-marquee:hover .cb-track { animation-play-state: paused; }
   .cb-set { display: flex; }
+  .cb-wrap { border-top: var(--br-dot); border-bottom: var(--br-dot); }
+  .cb-label { margin: 0; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(16px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; color: #fff; }
+  .cb-dot { width: 8px; height: 8px; background: var(--color-brand-hot); }
+  .cb-dot--pink { background: #fff; }
+  .cb-num { display: inline-block; min-width: 1.2em; text-align: center; font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: 1.75em; line-height: 0.84; letter-spacing: 0.004em; }
   .cb-chip {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 6px 13px;
-    margin-right: 8px;
-    border-radius: 999px;
-    border: 1px solid;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    color: rgba(255, 255, 255, 0.72);
+    padding: 6px 0;
+    margin-right: 22px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: calc(15.5px * var(--br-kl));
+    letter-spacing: 0.055em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: #fff;
     white-space: nowrap;
   }
-  .cb-chip img { border-radius: 2px; display: block; }
-  .cb-chip-brand { background: rgba(255, 255, 255, 0.045); border-color: rgba(255, 255, 255, 0.1); }
-  .cb-chip-pink { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.18); }
+  .cb-chip img { display: block; }
   @keyframes cbScroll {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }

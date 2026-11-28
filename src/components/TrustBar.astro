@@ -33,17 +33,24 @@ if (variant === 'chopper') {
 }
 chips.push(en ? '4 MIN FROM KAMAKURA STA.' : '鎌倉駅から徒歩4分');
 
-const wrap = theme === 'pink' ? 'bg-ebike border-y border-black/[0.08]' : 'border-y border-white/[0.07] bg-white/[0.015]';
-const chipText = theme === 'pink' ? 'text-white/75' : 'text-white/45';
-const starText = theme === 'pink' ? 'text-white' : 'text-brand';
 ---
 
-<div class={wrap}>
-  <div class="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+<!-- 見た目は EC とそろえた決まり（2026-11-29）: 上下は点線・字は小さい英字（Barlow Condensed 700）・区切りは「／」 -->
+<div class:list={['tb', theme === 'pink' && 'bg-ebike']}>
+  <div class="br-wrap tb-in">
     {chips.map((c, i) => (
-      <span class={`flex items-center gap-2 text-[10.5px] md:text-[11px] font-bold tracking-[0.18em] uppercase ${chipText} whitespace-nowrap`}>
-        {i === 0 && google ? <span class={starText}>{c}</span> : c}
-      </span>
+      <>
+        {i > 0 && <span class="tb-sep" aria-hidden="true">／</span>}
+        <span class="tb-item">{c}</span>
+      </>
     ))}
   </div>
 </div>
+
+<style>
+  .tb { border-top: var(--br-dot); border-bottom: var(--br-dot); }
+  .tb-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 0; padding-block: 15px 13px; }
+  .tb-item { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(16.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; color: #fff; white-space: nowrap; }
+  .tb-sep { margin: 0 0.9em; font-size: 12px; opacity: 0.55; }
+  @media (max-width: 640px) { .tb-sep { margin: 0 0.6em; } .tb-item { font-size: calc(15px * var(--br-kl)); } }
+</style>

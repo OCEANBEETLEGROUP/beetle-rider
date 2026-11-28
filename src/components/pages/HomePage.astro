@@ -6,53 +6,49 @@ import TrustBar from '../../components/TrustBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const en = lang === 'en';
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
 
-  <!-- Section 1: Split Hero -->
-  <section class="flex h-screen max-lg:h-auto max-lg:min-h-0 p-1.5 gap-1.5 pt-[66px] pb-1.5 bg-deep-red max-lg:flex-col lg:p-2 lg:gap-2 lg:pt-[72px]" style="--mobile-card-h: calc((100svh - 66px - 6px) / 2);">
-    <a href={localePath('/ebike', lang)} class="group relative flex-1 max-lg:h-[var(--mobile-card-h)] max-lg:flex-none rounded-[32px] overflow-hidden cursor-pointer transition-[flex] duration-600 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:flex-[1.15]">
-      <div class="absolute inset-0 bg-[#111] transition-transform duration-800 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105">
-        <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp" class="w-full h-full object-cover">
+  <!-- Section 1: 2つの入口（E-BIKE／CHOPPER）。写真いっぱい・角 0。題は英字の大きい斜体、日本語は明朝（2026-11-29・EC とそろえた） -->
+  <section class="hm-hero">
+    <a href={localePath('/ebike', lang)} class="hm-door">
+      <div class="hm-door__media">
+        <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp">
           <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
         </video>
       </div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/10 to-black/50 group-hover:from-black/5 group-hover:to-black/40 transition-all duration-500"></div>
-      <div class="absolute bottom-0 left-0 right-0 p-12 max-md:p-6 z-[2]">
-        <div class="flex items-center gap-2 mb-2 max-md:mb-1">
-          <div class="w-2 h-2 rounded-full bg-ebike shadow-[0_0_12px_var(--color-ebike)] animate-pulse"></div>
-          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/60">{t('home.hero.ebike.label')}</span>
+      <span class="br-kanji hm-door__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
+      <div class="hm-door__body">
+        <h2 class="br-d hm-door__title">E-Bike</h2>
+        <p class="br-m hm-door__sub">{t('home.hero.ebike.sub')}</p>
+        <div class="hm-door__cta">
+          <span class="br-btn br-btn--white">See Plans</span>
+          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">no license. really.</span>
         </div>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(36px,5vw,64px)] text-white tracking-tight leading-none mb-3">E-BIKE</h2>
-        <p class="text-sm max-md:text-xs font-medium text-white/70 tracking-wide max-w-[300px] ">{t('home.hero.ebike.sub')}</p>
-      </div>
-      <div class="absolute bottom-12 right-10 w-14 h-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center z-[2] group-hover:bg-white/20 group-hover:translate-x-1 transition-all duration-400">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </div>
     </a>
 
-    <a href={localePath('/chopper', lang)} class="group relative flex-1 max-lg:h-[var(--mobile-card-h)] max-lg:flex-none rounded-[32px] overflow-hidden cursor-pointer transition-[flex] duration-600 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:flex-[1.15]">
-      <div class="absolute inset-0 bg-[#111] transition-transform duration-800 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105">
-        <video autoplay muted loop playsinline preload="metadata" poster="/assets/chopper/promo/R0006459.webp" class="w-full h-full object-cover">
+    <a href={localePath('/chopper', lang)} class="hm-door">
+      <div class="hm-door__media">
+        <video autoplay muted loop playsinline preload="metadata" poster="/assets/chopper/promo/R0006459.webp">
           <source src="/assets/video/CHOPPER.mp4" type="video/quicktime">
           <source src="/assets/video/CHOPPER.mp4" type="video/mp4">
         </video>
       </div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/10 to-black/50 group-hover:from-black/5 group-hover:to-black/40 transition-all duration-500"></div>
-      <div class="absolute bottom-0 left-0 right-0 p-12 max-md:p-6 z-[2]">
-        <div class="flex items-center gap-2 mb-2 max-md:mb-1">
-          <div class="w-2 h-2 rounded-full bg-brand shadow-[0_0_12px_var(--color-brand)] animate-pulse"></div>
-          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/60">{t('home.hero.chopper.label')}</span>
+      <span class="br-kanji hm-door__kanji" lang="ja" aria-hidden="true">聖域</span>
+      <div class="hm-door__body">
+        <h2 class="br-d hm-door__title">Chopper</h2>
+        <p class="br-m hm-door__sub">{t('home.hero.chopper.sub')}</p>
+        <div class="hm-door__cta">
+          <span class="br-btn">Choose Your Machine</span>
+          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">1 of 1. loud.</span>
         </div>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(36px,5vw,64px)] text-white tracking-tight leading-none mb-3">CHOPPER</h2>
-        <p class="text-sm max-md:text-xs font-medium text-white/70 tracking-wide max-w-[300px] ">{t('home.hero.chopper.sub')}</p>
-      </div>
-      <div class="absolute bottom-12 right-10 w-14 h-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center z-[2] group-hover:bg-white/20 group-hover:translate-x-1 transition-all duration-400">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </div>
     </a>
   </section>
@@ -64,101 +60,88 @@ const t = useTranslations(lang);
        ホームはE-BIKE＋チョッパーの合計 TAKE指示 2026-11-03） -->
   <CountriesBar lang={lang} theme="brand" count={51} />
 
-  <!-- Section 2: Statement -->
-  <section class="py-32 px-10 bg-deep-red text-center flex flex-col items-center justify-center min-h-[60vh]">
-    <div class="reveal">
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-6">{t('home.statement.location')}</p>
-    </div>
-    <div class="reveal reveal-delay-1">
-      <h2 class="font-[family-name:var(--font-accent)] text-[clamp(22px,4vw,48px)] text-white tracking-tight leading-[1.2] max-w-[900px] mb-10">
-        Not Just a Rental. We Deliver<br class="md:hidden"> <em class="not-italic text-brand">Chopper Orgasm.</em>
-      </h2>
-    </div>
-    <div class="reveal reveal-delay-2">
-      <div class="w-12 h-px bg-white/15 mx-auto mb-10"></div>
-    </div>
-    <div class="reveal reveal-delay-3">
-      <p class="text-sm text-white/60 leading-relaxed max-w-[600px]" set:html={
-        (t('home.statement.body') as string).replace(/\n/g, '<br class="hidden md:block">')
-      } />
+  <!-- Section 2: Statement（題は大きい斜体。語りは明朝。脇に縦書きの「鎌倉」） -->
+  <section class="br-sec hm-say">
+    <div class="br-wrap hm-say__in" data-scrub data-scrub-start="0.8" data-scrub-end="0.25">
+      <div class="hm-say__main">
+        <h2 class="br-d hm-say__title reveal">
+          Not Just a Rental.<br>We Deliver<br><em>Chopper Orgasm.</em>
+        </h2>
+        <!-- 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる -->
+        <svg class="br-swash hm-say__swash play-2 br-block" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 26 C 110 10, 250 6, 380 12 C 470 16, 545 22, 594 30"/></svg>
+        <p class:list={['hm-say__text reveal', !en && 'br-m']} set:html={
+          (t('home.statement.body') as string).replace(/\n/g, '<br class="hidden md:block">')
+        } />
+        <p class="br-stamp hm-say__stamp play-3 br-iblock" aria-hidden="true">Kamakura<br>Japan</p>
+      </div>
+      <span class="br-kanji hm-say__kanji" lang="ja" aria-hidden="true">鎌倉</span>
     </div>
   </section>
 
   <TrustBar lang={lang} variant="home" />
 
   <!-- Section 3: Access Map -->
-  <section class="py-16 px-10 bg-deep-red">
-    <div class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-      <div>
-        <div class="reveal">
-          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('home.access.label')}</p>
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,3.5vw,48px)] text-white leading-tight mb-2">
-            60 Min From Tokyo.
-          </h2>
-          <span class="block font-[family-name:var(--font-heading-jp)] text-sm text-white/40 font-bold mb-6">{t('home.access.subtitle')}</span>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <p class="text-sm text-white/50 leading-relaxed mb-8">
-            {t('home.access.body')}
-          </p>
-        </div>
-        <div class="reveal reveal-delay-2 flex gap-12">
-          <div>
-            <span class="block font-[family-name:var(--font-heading)] text-[48px] text-white leading-none">60</span>
-            <span class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/35">{t('home.access.minFromTokyo')}</span>
-          </div>
-          <div>
-            <span class="block font-[family-name:var(--font-heading)] text-[48px] text-white leading-none">5</span>
-            <span class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/35">{t('home.access.minWalk')}</span>
+  <section class="br-sec">
+    <div class="br-wrap">
+      <SectionTitle label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={t('home.access.subtitle') as string} />
+      <div class="hm-access">
+        <div>
+          <p class="hm-access__text reveal">{t('home.access.body')}</p>
+          <div class="hm-access__nums reveal">
+            <div>
+              <span class="br-d hm-access__n">60</span>
+              <span class="br-label">{t('home.access.minFromTokyo')}</span>
+            </div>
+            <div>
+              <span class="br-d hm-access__n">5</span>
+              <span class="br-label">{t('home.access.minWalk')}</span>
+            </div>
+            <span class="br-scrawl hm-access__note play-2 br-iblock" aria-hidden="true">door to door.</span>
           </div>
         </div>
-      </div>
-      <div class="reveal reveal-delay-2">
-        <!-- Access Map — 本番版に復帰（TAKE指示 2026-07-10）＋小田原を134号線上に点で追加＋左矢印は HAKONE / MT. FUJI -->
-        <svg viewBox="0 0 560 520" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto" aria-label="Kamakura access map">
+        <div class="reveal hm-map" data-scrub data-scrub-start="0.85" data-scrub-end="0.2">
+          <!-- Access Map — 本番版に復帰（TAKE指示 2026-07-10）＋小田原を134号線上に点で追加＋左矢印は HAKONE / MT. FUJI -->
+          <svg viewBox="0 28 560 372" xmlns="http://www.w3.org/2000/svg" aria-label="Kamakura access map">
           <path d="M0,370 Q60,360 120,365 Q180,372 230,360 Q270,350 300,354 Q340,360 380,350 Q430,340 480,346 Q520,352 560,342" fill="none" stroke="white" stroke-width="1" opacity="0.15"/>
           <path d="M0,338 Q60,330 115,334 Q170,339 220,328 Q255,320 298,324 Q335,330 370,321 Q420,311 470,318 Q520,324 560,314" fill="none" stroke="white" stroke-width="3.5" opacity="0.28" stroke-linecap="round"/>
-          <text x="160" y="382" font-family="'Archivo Black', sans-serif" font-size="12" fill="white" opacity="0.16" letter-spacing="0.18em">ROUTE 134</text>
+          <text x="160" y="382" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-style="italic" font-size="15" fill="white" opacity="0.75" letter-spacing="0.18em">ROUTE 134</text>
           <path d="M450,55 Q435,90 420,130 Q405,165 390,195 Q370,235 350,270 Q325,300 305,325 L298,324" fill="none" stroke="white" stroke-width="1.8" opacity="0.4" stroke-dasharray="8,5"/>
           <path d="M390,195 Q370,170 350,150 Q330,130 310,115" fill="none" stroke="white" stroke-width="1.8" opacity="0.4" stroke-dasharray="8,5"/>
           <circle cx="450" cy="55" r="5.5" fill="white" opacity="0.5"/>
-          <text x="466" y="60" font-family="Inter" font-size="13" fill="white" opacity="0.4" font-weight="700" letter-spacing="0.08em">TOKYO</text>
+          <text x="466" y="60" font-family="'Barlow Condensed', sans-serif" font-size="16" fill="white" opacity="0.9" font-weight="700" letter-spacing="0.08em">TOKYO</text>
           <circle cx="310" cy="115" r="4" fill="white" opacity="0.35"/>
-          <text x="250" y="108" font-family="Inter" font-size="12" fill="white" opacity="0.3" font-weight="700" letter-spacing="0.06em">SHIBUYA</text>
+          <text x="250" y="108" font-family="'Barlow Condensed', sans-serif" font-size="15" fill="white" opacity="0.9" font-weight="700" letter-spacing="0.06em">SHIBUYA</text>
           <circle cx="390" cy="195" r="4" fill="white" opacity="0.35"/>
-          <text x="405" y="191" font-family="Inter" font-size="12" fill="white" opacity="0.3" font-weight="700" letter-spacing="0.06em">YOKOHAMA</text>
+          <text x="405" y="191" font-family="'Barlow Condensed', sans-serif" font-size="15" fill="white" opacity="0.9" font-weight="700" letter-spacing="0.06em">YOKOHAMA</text>
           <circle cx="370" cy="321" r="3" fill="white" opacity="0.25"/>
-          <text x="358" y="308" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">ZUSHI</text>
+          <text x="358" y="308" font-family="'Barlow Condensed', sans-serif" font-size="13" fill="white" opacity="0.75" font-weight="600" letter-spacing="0.06em">ZUSHI</text>
           <circle cx="430" cy="310" r="3" fill="white" opacity="0.25"/>
-          <text x="418" y="297" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">HAYAMA</text>
+          <text x="418" y="297" font-family="'Barlow Condensed', sans-serif" font-size="13" fill="white" opacity="0.75" font-weight="600" letter-spacing="0.06em">HAYAMA</text>
           <circle cx="220" cy="328" r="3" fill="white" opacity="0.25"/>
-          <text x="195" y="315" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">ENOSHIMA</text>
+          <text x="195" y="315" font-family="'Barlow Condensed', sans-serif" font-size="13" fill="white" opacity="0.75" font-weight="600" letter-spacing="0.06em">ENOSHIMA</text>
           <!-- 小田原: 134号線の左端に点で追加 -->
           <circle cx="60" cy="333" r="3" fill="white" opacity="0.25"/>
-          <text x="42" y="320" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">ODAWARA</text>
+          <text x="42" y="320" font-family="'Barlow Condensed', sans-serif" font-size="13" fill="white" opacity="0.75" font-weight="600" letter-spacing="0.06em">ODAWARA</text>
           <!-- 箱根/富士の山シルエット（富士=雪冠付き・箱根=小峰） -->
           <path d="M 24,276 L 40,256 L 56,276 Z" fill="white" opacity="0.07"/>
           <path d="M 24,276 L 40,256 L 56,276" fill="none" stroke="white" stroke-width="1.3" opacity="0.32" stroke-linejoin="round"/>
           <path d="M 34.5,263 Q 40,259.5 45.5,263 L 40,256 Z" fill="white" opacity="0.5"/>
           <path d="M 52,276 L 63,263 L 74,276 Z" fill="white" opacity="0.05"/>
           <path d="M 52,276 L 63,263 L 74,276" fill="none" stroke="white" stroke-width="1.1" opacity="0.22" stroke-linejoin="round"/>
-          <text x="20" y="294" font-family="Inter" font-size="11" fill="white" opacity="0.22" font-weight="600" letter-spacing="0.06em">← HAKONE / MT. FUJI</text>
+          <text x="20" y="294" font-family="'Barlow Condensed', sans-serif" font-size="13" fill="white" opacity="0.75" font-weight="600" letter-spacing="0.06em">← HAKONE / MT. FUJI</text>
+          <!-- 遊び心 2 以上: 指（スクロール）に合わせて、東京から鎌倉まで赤い線が伸びる -->
+          <g class="play-2 hm-run">
+            <path id="hmRoute" d="M450,55 Q435,90 420,130 Q405,165 390,195 Q370,235 350,270 Q325,300 305,325 L298,324" pathLength="1" fill="none" stroke="#C30E23" stroke-width="4" stroke-linecap="round" class="hm-run__line"/>
+            <circle r="6.5" fill="#fff" stroke="#C30E23" stroke-width="3" class="hm-run__dot" data-scrub-path="#hmRoute"/>
+          </g>
           <g>
-            <circle cx="298" cy="324" r="9" fill="#C30D23"/>
-            <circle cx="298" cy="324" r="18" fill="none" stroke="#C30D23" stroke-width="1.5" opacity="0.3">
-              <animate attributeName="r" from="14" to="30" dur="2.5s" repeatCount="indefinite"/>
-              <animate attributeName="opacity" from="0.35" to="0" dur="2.5s" repeatCount="indefinite"/>
+            <circle cx="298" cy="324" r="9" fill="#C30E23"/>
+            <circle cx="298" cy="324" r="17" fill="none" stroke="#C30E23" stroke-width="2" opacity="0.7">
             </circle>
           </g>
-          <text x="298" y="360" text-anchor="middle" font-family="'Archivo Black', sans-serif" font-size="15" fill="white" opacity="0.85" letter-spacing="0.1em">KAMAKURA</text>
-          <g transform="translate(520, 465)" opacity="0.15">
-            <line x1="0" y1="-14" x2="0" y2="14" stroke="white" stroke-width="1"/>
-            <line x1="-14" y1="0" x2="14" y2="0" stroke="white" stroke-width="1"/>
-            <text font-family="Inter" font-size="8" fill="white" text-anchor="middle" y="-20" font-weight="700">N</text>
-          </g>
-          <line x1="30" y1="480" x2="100" y2="480" stroke="white" stroke-width="0.8" opacity="0.12"/>
-          <text x="30" y="493" font-family="Inter" font-size="8" fill="white" opacity="0.12">10km</text>
-        </svg>
+          <text x="298" y="360" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-weight="800" font-style="italic" font-size="18" fill="white" opacity="1" letter-spacing="0.1em">KAMAKURA</text>
+          </svg>
+        </div>
       </div>
     </div>
   </section>
@@ -166,33 +149,28 @@ const t = useTranslations(lang);
   <Reviews lang={lang} product="all" />
 
   <!-- Section 4: Highlights -->
-  <section class="py-16 px-10 bg-deep-red">
-    <div class="max-w-[1200px] mx-auto">
-      <div class="text-center mb-12 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('home.choose.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,3.5vw,48px)] text-white leading-tight">{t('home.choose.heading')}</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <a href={localePath('/ebike', lang)} class="group relative aspect-[4/3] md:aspect-[3/2] rounded-2xl overflow-hidden cursor-pointer reveal reveal-delay-1">
-          <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-            <img src="/assets/ebike/ebike0035.webp" alt="E-BIKE" class="w-full h-full object-cover" loading="lazy" />
+  <section class="br-sec">
+    <div class="br-wrap">
+      <SectionTitle label={t('home.choose.label') as string} heading={t('home.choose.heading') as string} />
+      <div class="hm-roads">
+        <a href={localePath('/ebike', lang)} class="hm-road reveal">
+          <div class="br-photo br-shade hm-road__photo">
+            <img src="/assets/ebike/ebike0035.webp" alt="E-BIKE" loading="lazy" />
           </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-          <div class="absolute bottom-0 left-0 right-0 p-8 z-[2]">
-            <span class="inline-block px-3 py-1 rounded-full bg-ebike text-[10px] font-bold tracking-[0.15em] uppercase text-white mb-3">{t('home.choose.ebike.heading')}</span>
-            <h3 class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,32px)] text-white leading-tight mb-2">No License.<br>Just Ride.</h3>
-            <p class="text-sm text-white/60 max-w-[320px]">{t('home.choose.ebike.sub')}</p>
+          <div class="hm-road__body">
+            <span class="br-chip br-chip--ebike">{t('home.choose.ebike.heading')}</span>
+            <h3 class="br-d hm-road__title">No License.<br>Just Ride.</h3>
+            <p class="hm-road__sub">{t('home.choose.ebike.sub')}</p>
           </div>
         </a>
-        <a href={localePath('/chopper', lang)} class="group relative aspect-[4/3] md:aspect-[3/2] rounded-2xl overflow-hidden cursor-pointer reveal reveal-delay-2">
-          <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-            <img src="/assets/chopper/promo/R0006459.webp" alt="CHOPPER" class="w-full h-full object-cover" loading="lazy" />
+        <a href={localePath('/chopper', lang)} class="hm-road reveal">
+          <div class="br-photo br-shade hm-road__photo">
+            <img src="/assets/chopper/promo/R0006459.webp" alt="CHOPPER" loading="lazy" />
           </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-          <div class="absolute bottom-0 left-0 right-0 p-8 z-[2]">
-            <span class="inline-block px-3 py-1 rounded-full bg-brand text-[10px] font-bold tracking-[0.15em] uppercase text-white mb-3">{t('home.choose.chopper.heading')}</span>
-            <h3 class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,32px)] text-white leading-tight mb-2">{t('home.choose.chopper.oneOfOne')}</h3>
-            <p class="text-sm text-white/60 max-w-[320px]">{t('home.choose.chopper.sub')}</p>
+          <div class="hm-road__body">
+            <span class="br-chip">{t('home.choose.chopper.heading')}</span>
+            <h3 class="br-d hm-road__title">{t('home.choose.chopper.oneOfOne')}</h3>
+            <p class="hm-road__sub">{t('home.choose.chopper.sub')}</p>
           </div>
         </a>
       </div>
@@ -205,3 +183,64 @@ const t = useTranslations(lang);
     });
   </script>
 </BaseLayout>
+
+<style>
+  /* ---- 2つの入口 ---- */
+  .hm-hero { display: flex; gap: var(--br-rule); height: calc(var(--br-svh, 100svh) - var(--br-head-h) - var(--br-bar-h)); min-height: 520px; background: var(--color-deep-red); }
+  .hm-door { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; display: block; color: #fff; text-decoration: none; background: #111; }
+  .hm-door__media { position: absolute; inset: 0; transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .hm-door__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hm-door:hover .hm-door__media { scale: 1.04; }
+  .hm-door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.16) 44%, rgba(0, 0, 0, 0.08)); pointer-events: none; }
+  .hm-door__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(22px, 3.4vw, 48px); }
+  .hm-door__title { margin: 0; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
+  .hm-door__sub { margin: 16px 0 0; font-size: clamp(15px, 1.35vw, 18px); line-height: 1.6; }
+  .hm-door__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
+  .hm-door:hover .br-btn { background: var(--color-brand-hot); color: #fff; }
+  .hm-door:hover .br-btn--white { background: var(--color-brand); color: #fff; }
+  .hm-door__kanji { position: absolute; top: clamp(18px, 2.6vw, 36px); right: clamp(16px, 2.4vw, 34px); z-index: 2; font-size: clamp(30px, 3.6vw, 52px); color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+
+  /* ---- Statement ---- */
+  .hm-say__in { display: flex; align-items: flex-start; justify-content: space-between; gap: clamp(24px, 5vw, 72px); }
+  .hm-say__main { position: relative; min-width: 0; }
+  .hm-say__title { margin: 0; font-size: calc(clamp(44px, 7.4vw, 104px) * var(--br-k)); }
+  .hm-say__title em { font-style: inherit; color: var(--color-brand); white-space: nowrap; }
+  .hm-say__swash { width: min(100%, 560px); height: 20px; margin: 8px 0 0; }
+  .hm-say__swash :global(path) { stroke: #fff; stroke-width: 7; }
+  .hm-say__text { margin: clamp(26px, 3vw, 40px) 0 0; max-width: 620px; font-size: clamp(15px, 1.35vw, 18px); font-weight: 500; line-height: 2; color: #fff; }
+  .hm-say__text.br-m { font-weight: 700; letter-spacing: 0.09em; }
+  .hm-say__kanji { flex: none; font-size: clamp(64px, 10.5vw, 150px); color: #fff; margin-top: -0.06em; }
+  .hm-say__stamp { position: absolute; right: 0; bottom: -6px; margin: 0; }
+
+  /* ---- Access ---- */
+  .hm-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px clamp(32px, 6vw, 80px); align-items: center; }
+  .hm-access__text { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
+  .hm-access__nums { position: relative; display: flex; align-items: flex-end; gap: clamp(28px, 4vw, 56px); margin-top: 34px; }
+  .hm-access__nums :global(.br-label) { white-space: nowrap; }
+  .hm-access__n { display: block; font-size: calc(clamp(64px, 7vw, 96px) * var(--br-k)); margin-bottom: 8px; }
+  .hm-access__note { margin: 0 0 30px 4px; }
+  .hm-map :global(svg) { width: 100%; height: auto; display: block; }
+  .hm-map :global(.hm-run__line) { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+
+  /* ---- Two Roads ---- */
+  .hm-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  .hm-road { position: relative; display: block; color: #fff; text-decoration: none; }
+  .hm-road__photo { aspect-ratio: 3 / 2; }
+  .hm-road:hover :global(.br-photo img) { scale: 1.04; }
+  .hm-road__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(20px, 2.6vw, 34px); }
+  .hm-road__title { margin: 14px 0 0; font-size: calc(clamp(34px, 4vw, 54px) * var(--br-k)); }
+  .hm-road__sub { margin: 12px 0 0; max-width: 380px; font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; }
+
+  @media (max-width: 1023px) {
+    .hm-hero { flex-direction: column; height: auto; min-height: 0; }
+    .hm-door { flex: none; height: calc((var(--br-svh, 100svh) - var(--br-head-h) - var(--br-bar-h) - var(--br-rule)) / 2); min-height: 300px; }
+    .hm-access { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 767px) {
+    .hm-say__in { gap: 14px; }
+    .hm-say__kanji { font-size: clamp(44px, 13vw, 64px); }
+    .hm-say__stamp { position: static; margin-top: 26px; }
+    .hm-roads { grid-template-columns: minmax(0, 1fr); }
+    .hm-road__photo { aspect-ratio: 4 / 3; }
+  }
+</style>

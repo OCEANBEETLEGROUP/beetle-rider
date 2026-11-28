@@ -1,16 +1,27 @@
 ---
+/**
+ * Header — 上の黒い帯・ヘッダー・スマホのメニュー（2026-11-29・EC とそろえた型）
+ *   ・PC: 左にロゴ、メニューは小さい英字（外のサイトへ出る項目は灰色＋↗）、右に言語のボタン
+ *   ・スマホ・タブレット（1099px 以下）: 三本線 → 紙の色のメニュー。大きい行（E-BIKE・CHOPPER）の右の「＋」で、
+ *     その下に2列の一覧が開く。見ているページの方は最初から開き、今いる所は赤
+ *   ・見た目は src/styles/skin.css（5・6）。色・字体は src/styles/global.css の変数
+ */
 import { localePath, alternateUrl } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import type { Lang } from '../i18n/config';
+import type { MenuVehicle } from '../lib/menu';
 
 interface Props {
   activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal';
   logo: 'chopper' | 'ebike' | 'corporate';
   lang: Lang;
+  vehicles?: MenuVehicle[];
+  siteConfig?: { businessHours?: string; instagramChopper?: string; instagramEbike?: string };
 }
 
-const { activePage, logo, lang } = Astro.props;
+const { activePage, logo, lang, vehicles = [], siteConfig } = Astro.props;
 const t = useTranslations(lang);
+const en = lang === 'en';
 
 const logoSrc = {
   chopper: '/assets/logo/BR_CHOPPER_LOGO.svg',
@@ -18,152 +29,173 @@ const logoSrc = {
   corporate: '/assets/logo/OB_CORPORATE.svg',
 }[logo];
 
-// ヘッダー: E-Bike / Chopper / Others(About・Journal・Access・FAQ) — TAKE方針 2026-07-07
+// 今いる場所（/en を外し、最後の / を外す）
+const here = (Astro.url.pathname.replace(/^\/en(?=\/|$)/, '').replace(/\/$/, '') || '/');
+const cur = (path: string) => here === path;
+
 const navItems = [
-  { href: localePath('/ebike', lang), label: t('nav.ebike'), key: 'ebike' as const },
-  { href: localePath('/chopper', lang), label: t('nav.chopper'), key: 'chopper' as const },
+  { href: localePath('/ebike', lang), label: t('nav.ebike'), key: 'ebike' },
+  { href: localePath('/chopper', lang), label: t('nav.chopper'), key: 'chopper' },
+  { href: localePath('/about', lang), label: t('nav.about'), key: 'about' },
+  { href: localePath('/journal', lang), label: 'Journal', key: 'journal' },
+  { href: localePath('/access', lang), label: t('nav.access'), key: 'access' },
+  { href: localePath('/faq', lang), label: t('nav.faq'), key: 'faq' },
 ];
-const otherItems = [
-  { href: localePath('/about', lang), label: t('nav.about'), key: 'about' as const },
-  { href: localePath('/journal', lang), label: 'Journal', key: 'journal' as const },
-  { href: localePath('/access', lang), label: t('nav.access'), key: 'access' as const },
-  { href: localePath('/faq', lang), label: t('nav.faq'), key: 'faq' as const },
+// グループのほかのサイト（外へ出る＝灰色＋↗）。行き先はフッターと同じ
+const extItems = [
+  { href: 'https://oceanbeetle.ocnk.net/', label: 'Online Store' },
+  { href: 'https://motorcycle.oceanbeetle.com/', label: 'Motorcycle' },
 ];
-const othersActive = (['about', 'journal', 'access', 'faq'] as string[]).includes(activePage);
+const navActive = (key: string) => activePage === key || (key === 'chopper' && activePage === 'touring');
+
+// スマホのメニューの一覧
+const ebikeSub = [
+  { href: localePath('/ebike', lang), label: 'E-Bike Rental', path: '/ebike' },
+  { href: localePath('/ebike', lang) + '#plans', label: 'Plans & Price' },
+  { href: localePath('/ebike', lang) + '#destinations', label: 'Kamakura Spots' },
+  { href: localePath('/ebike-rules', lang), label: 'E-Bike Rules', path: '/ebike-rules' },
+];
+const chopperSub = [
+  { href: localePath('/chopper', lang), label: 'All Choppers', path: '/chopper' },
+  ...vehicles.map((v) => ({ href: localePath(`/chopper/${v.slug}`, lang), label: v.name, path: `/chopper/${v.slug}` })),
+];
+const furtherSub = [
+  { href: localePath('/hakone', lang), label: 'Hakone', path: '/hakone' },
+  { href: localePath('/fuji', lang), label: 'Mt. Fuji', path: '/fuji' },
+  { href: localePath('/night-run', lang), label: 'Tokyo Night Run', path: '/night-run' },
+  { href: localePath('/chopper', lang) + '#licenseCheck', label: 'License Check' },
+];
+const ebikeOpen = activePage === 'ebike';
+const chopperOpen = activePage === 'chopper' || activePage === 'touring';
+const plainItems = navItems.slice(2);
 
 const altUrl = alternateUrl(Astro.url);
 // Add ?lang= param to set cookie via middleware
 const jpUrl = (lang === 'ja' ? Astro.url.pathname : altUrl) + '?lang=ja';
 const enUrl = (lang === 'en' ? Astro.url.pathname : altUrl) + '?lang=en';
+
+const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*-\s*/, '–');
+const igEbike = siteConfig?.instagramEbike || 'https://instagram.com/beetlerider_ebike';
+const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetlerider_japan';
 ---
 
-<header id="site-header" class="fixed top-0 left-0 right-0 z-100 px-10 py-5 flex items-center justify-between backdrop-blur-[20px] bg-[rgba(45,10,10,0.35)] border-b border-white/[0.08] transition-all duration-400">
-  <a href={localePath('/', lang)} class="flex items-center">
-    <img src={logoSrc} alt="BEETLE RIDER" class="h-4" />
+<!-- 上の黒い帯（1行。スクロールすると流れて消える） -->
+<div class="br-topbar">
+  <span>Kamakura, Japan</span><span class="br-topbar__sep" aria-hidden="true">／</span>
+  <span>Chopper &amp; E-Bike Rental</span><span class="br-topbar__sep br-topbar__opt" aria-hidden="true">／</span>
+  <span class="br-topbar__opt">{en ? `Open ${hours}` : `営業時間 ${hours}`}</span>
+</div>
+
+<header id="site-header" class="br-header">
+  <a href={localePath('/', lang)} class="br-header__logo" aria-label="BEETLE RIDER">
+    <img src={logoSrc} alt="BEETLE RIDER" />
   </a>
 
-  <!-- Desktop Nav (centered) -->
-  <nav class="hidden md:flex gap-2 items-center absolute left-1/2 -translate-x-1/2">
+  <nav class="br-nav" aria-label="Main">
     {navItems.map((item) => (
-      <a
-        href={item.href}
-        class:list={[
-          'nav-pill inline-flex items-center px-5 py-2 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase transition-all duration-300 cursor-pointer',
-          activePage === item.key
-            ? item.key === 'ebike'
-              ? 'bg-ebike border-ebike text-white'
-              : item.key === 'chopper'
-                ? 'bg-brand border-brand text-white'
-                : 'bg-white/15 border-white/25 text-white'
-            : 'bg-white/[0.08] border border-white/10 text-white/85',
-          item.key === 'ebike' && activePage !== item.key ? 'hover:bg-ebike hover:border-ebike hover:text-white' : '',
-          item.key === 'chopper' && activePage !== item.key ? 'hover:bg-brand hover:border-brand hover:text-white' : '',
-          item.key === 'about' && activePage !== item.key ? 'hover:bg-white/15 hover:text-white' : '',
-        ]}
-      >
-        {item.label}
-      </a>
+      <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined}>{item.label}</a>
     ))}
-    <!-- Others dropdown -->
-    <div class="relative group">
-      <button class:list={[
-        'nav-pill inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase transition-all duration-300 cursor-pointer border',
-        othersActive ? 'bg-white/15 border-white/25 text-white' : 'bg-white/[0.08] border-white/10 text-white/85 hover:bg-white/15 hover:text-white',
-      ]}>
-        Others
-        <svg class="w-3 h-3 transition-transform duration-200 group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-      <div class="absolute top-full left-1/2 -translate-x-1/2 pt-3 hidden group-hover:block group-focus-within:block">
-        <div class="min-w-[170px] rounded-2xl border border-white/12 bg-[rgba(28,5,7,0.95)] backdrop-blur-[16px] py-2 flex flex-col shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-          {otherItems.map((item) => (
-            <a href={item.href} class:list={[
-              'px-5 py-2.5 text-[11px] font-semibold tracking-[0.18em] uppercase transition-colors',
-              activePage === item.key ? 'text-white' : 'text-white/60 hover:text-white hover:bg-white/[0.06]',
-            ]}>
-              {item.label}
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
+    {extItems.map((item) => (
+      <a href={item.href} class="is-ext" target="_blank" rel="noopener">{item.label}<i aria-hidden="true">↗</i></a>
+    ))}
   </nav>
 
-  <!-- Language Switch (right-aligned, shown on md+) -->
-  <div class="hidden md:flex gap-1 items-center">
-    <a href={jpUrl} class:list={[
-      'px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider',
-      lang === 'ja'
-        ? 'bg-white/12 border border-white/25 text-white'
-        : 'bg-transparent border border-white/15 text-white/50 hover:text-white/80 transition-colors',
-    ]}>JP</a>
-    <a href={enUrl} class:list={[
-      'px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider',
-      lang === 'en'
-        ? 'bg-white/12 border border-white/25 text-white'
-        : 'bg-transparent border border-white/15 text-white/50 hover:text-white/80 transition-colors',
-    ]}>EN</a>
+  <div class="br-header__tools">
+    <div class="br-lang" role="group" aria-label="Language">
+      <a href={jpUrl} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja">JP</a>
+      <a href={enUrl} aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
+    </div>
+    <button id="hamburger" class="br-burger" type="button" aria-label="Menu" aria-controls="mobile-menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
   </div>
 
-  <!-- Hamburger (Mobile) -->
-  <button id="hamburger" class="flex md:hidden flex-col gap-[5px] cursor-pointer p-1" aria-label="Menu">
-    <span class="w-6 h-0.5 bg-white rounded-sm transition-all duration-300"></span>
-    <span class="w-6 h-0.5 bg-white rounded-sm transition-all duration-300"></span>
-    <span class="w-6 h-0.5 bg-white rounded-sm transition-all duration-300"></span>
-  </button>
+  <!-- ヘッダーの下の「道」。ページの進み具合に合わせてチョッパーが走る（遊び心 2 以上） -->
+  <div class="br-road play-2 br-block" aria-hidden="true"><span class="br-road__done"></span><span class="br-road__bike"></span></div>
 </header>
 
-<!-- Mobile Menu -->
-<div id="mobile-menu" class="fixed inset-0 bg-deep-red z-[99] flex flex-col items-center justify-center gap-6 opacity-0 pointer-events-none transition-opacity duration-400">
-  {navItems.map((item) => (
-    <a href={item.href} class="font-[family-name:var(--font-heading)] text-[32px] text-white tracking-wide uppercase hover:opacity-60 transition-opacity">
-      {item.label}
+<!-- スマホのメニュー -->
+<div id="mobile-menu" class="br-drawer" aria-hidden="true">
+  <nav class="br-drawer__inner" aria-label="Menu">
+    <div class:list={['br-mgrp', ebikeOpen && 'is-open']}>
+      <div class="br-mrow">
+        <a href={localePath('/ebike', lang)} class:list={[cur('/ebike') && 'is-cur']}>E-Bike</a>
+        <button class="br-mtg" type="button" aria-expanded={ebikeOpen ? 'true' : 'false'} aria-controls="msub-ebike" aria-label={en ? 'Show E-Bike pages' : 'E-Bike のページを開く'}><i></i></button>
+      </div>
+      <ul class="br-msub" id="msub-ebike">
+        {ebikeSub.map((s) => <li><a href={s.href} class:list={[s.path && cur(s.path) && 'is-cur']}>{s.label}</a></li>)}
+      </ul>
+    </div>
+
+    <div class:list={['br-mgrp', chopperOpen && 'is-open']}>
+      <div class="br-mrow">
+        <a href={localePath('/chopper', lang)} class:list={[cur('/chopper') && 'is-cur']}>Chopper</a>
+        <button class="br-mtg" type="button" aria-expanded={chopperOpen ? 'true' : 'false'} aria-controls="msub-chopper" aria-label={en ? 'Show choppers' : 'チョッパーの一覧を開く'}><i></i></button>
+      </div>
+      <ul class="br-msub" id="msub-chopper">
+        {chopperSub.map((s) => <li><a href={s.href} class:list={[cur(s.path) && 'is-cur']}>{s.label}</a></li>)}
+        <li class="br-msub__h" aria-hidden="true">Go Further</li>
+        {furtherSub.map((s) => <li><a href={s.href} class:list={[s.path && cur(s.path) && 'is-cur']}>{s.label}</a></li>)}
+      </ul>
+    </div>
+
+    {plainItems.map((item) => (
+      <a href={item.href} class:list={['br-mlink', activePage === item.key && 'is-cur']}>{item.label}</a>
+    ))}
+    {extItems.map((item) => (
+      <a href={item.href} class="br-mlink is-ext br-ext" target="_blank" rel="noopener">{item.label}</a>
+    ))}
+
+    <div class="br-drawer__foot">
+      <div class="br-lang br-lang--ink" role="group" aria-label="Language">
+        <a href={jpUrl} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja">JP</a>
+        <a href={enUrl} aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
+      </div>
+      <div class="br-drawer__ig">
+        <a href={igEbike} target="_blank" rel="noopener" class="br-sns br-sns--ink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+          E-Bike
+        </a>
+        <a href={igChopper} target="_blank" rel="noopener" class="br-sns br-sns--ink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+          Chopper
+        </a>
+      </div>
+    </div>
+
+    <a href={localePath('/chopper', lang)} class="br-mphoto" tabindex="-1" aria-hidden="true">
+      <img src="/assets/chopper/promo/R0006459.webp" alt="" loading="lazy" />
     </a>
-  ))}
-  <div class="w-10 h-px bg-white/15 my-1"></div>
-  {otherItems.map((item) => (
-    <a href={item.href} class="font-[family-name:var(--font-heading)] text-[19px] text-white/60 tracking-wide uppercase hover:text-white transition-colors">
-      {item.label}
-    </a>
-  ))}
-  <!-- Mobile Language Switch -->
-  <div class="flex gap-3 mt-6">
-    <a href={jpUrl} class:list={[
-      'px-4 py-2 rounded-full text-[13px] font-semibold tracking-wider',
-      lang === 'ja'
-        ? 'bg-white/12 border border-white/25 text-white'
-        : 'bg-transparent border border-white/15 text-white/50',
-    ]}>JP</a>
-    <a href={enUrl} class:list={[
-      'px-4 py-2 rounded-full text-[13px] font-semibold tracking-wider',
-      lang === 'en'
-        ? 'bg-white/12 border border-white/25 text-white'
-        : 'bg-transparent border border-white/15 text-white/50',
-    ]}>EN</a>
-  </div>
+  </nav>
 </div>
 
 <script>
-  // Header scroll effect
+  // スマホのメニュー: 開く・閉じる（開いている間は後ろを動かさない）・行の「＋」
+  const burger = document.getElementById('hamburger');
+  const drawer = document.getElementById('mobile-menu');
   const header = document.getElementById('site-header');
-  window.addEventListener('scroll', () => {
-    if (header) {
-      header.style.background = window.scrollY > 50
-        ? 'rgba(45, 10, 10, 0.85)'
-        : 'rgba(45, 10, 10, 0.35)';
+  const setOpen = (open: boolean) => {
+    if (!burger || !drawer) return;
+    if (open && header) drawer.style.setProperty('--br-drawer-top', Math.max(0, Math.round(header.getBoundingClientRect().bottom)) + 'px');
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.documentElement.classList.toggle('br-menu-open', open);
+  };
+  burger?.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  drawer?.addEventListener('click', (e) => {
+    const tg = (e.target as HTMLElement).closest('.br-mtg');
+    if (tg) {
+      const grp = tg.closest('.br-mgrp');
+      const open = !grp?.classList.contains('is-open');
+      grp?.classList.toggle('is-open', open);
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
     }
+    // 同じページの中の場所（#plans など）へ飛ぶときは閉じる
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
   });
-
-  // Mobile menu toggle
-  const hamburger = document.getElementById('hamburger');
-  const mobileMenu = document.getElementById('mobile-menu');
-  hamburger?.addEventListener('click', () => {
-    const isOpen = mobileMenu?.classList.contains('opacity-100');
-    if (isOpen) {
-      mobileMenu?.classList.remove('opacity-100', 'pointer-events-auto');
-      mobileMenu?.classList.add('opacity-0', 'pointer-events-none');
-    } else {
-      mobileMenu?.classList.remove('opacity-0', 'pointer-events-none');
-      mobileMenu?.classList.add('opacity-100', 'pointer-events-auto');
-    }
-  });
+  // 幅を広げて PC のメニューに変わったら閉じる
+  window.matchMedia('(min-width: 1100px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 </script>
