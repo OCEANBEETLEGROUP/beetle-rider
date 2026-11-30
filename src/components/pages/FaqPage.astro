@@ -1,12 +1,16 @@
 ---
 /**
- * FAQ v2 — CHOPPER / E-BIKE タブ式（TAKE指示 2026-07-06）
- * 参考にした型: 大手ツアー/レンタル系（GetYourGuide, Klook, 国内レンタルバイク）の
- * 「カテゴリタブ → 最重要4項目のクイックファクト → アコーディオン」構成。
- * 免許まわりを各タブの先頭に固定。
+ * FAQ v3: EC（oceanbeetle.com）の新しい見た目にそろえた（2026-12-01・DEV）
+ *   前の版の考え方（TAKE指示 2026-07-06）はそのまま: CHOPPER / E-BIKE のタブ、よくある4つ、免許のチェック、質問の一覧の順。免許まわりを各タブの先頭に固定。
+ *   ・題は SectionTitle（太い線＋英字の大きい斜体＋日本語は横に明朝）。読み物のページなので、PC では真ん中の1列（760px・EC と同じ決まり）
+ *   ・タブは四角いボタン（選んでいる方は赤／E-BIKE はピンク・選んでいない方は白抜き）。丸いピルをやめた
+ *   ・よくある4つは点線の行（線で囲った箱をやめた）。遊び心 2 以上では、テープで貼った紙のメモに手書きの「before you ride.」（前の題の上の英字）
+ *   ・質問は点線の行＋右の「＋」（EC のメニューと同じ丸）。開くと「−」。開くときの動きは付けない（すぐ出る）
+ *   ・変えていないもの: 質問と答えの文・構造化データ（FAQPage）・id・data-faq-*・#ebike で E-BIKE のタブを開く動き
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IdpChecker from '../../components/IdpChecker.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 
@@ -32,6 +36,11 @@ const ebikeFacts = en
   ? [['LICENSE', 'No license required'], ['HELMET', 'Optional — free rental, recommended'], ['AGE', '16 or older only'], ['TANDEM', 'One rider per bike — no passengers']]
   : [['免許', '不要'], ['ヘルメット', '任意（無料貸出・着用推奨）'], ['年齢', '16歳以上'], ['二人乗り', '不可（1台1名）']];
 
+const panels = [
+  { name: 'chopper', id: 'panelChopper', facts: chopperFacts, faq: chopperFaq },
+  { name: 'ebike', id: 'panelEbike', facts: ebikeFacts, faq: ebikeFaq },
+] as const;
+
 const metaTitle = en ? 'FAQ — Chopper & E-Bike Rental｜BEETLE RIDER Kamakura' : 'よくある質問（FAQ）｜BEETLE RIDER 鎌倉';
 const metaDesc = en
   ? 'Everything you need to know before riding in Kamakura: license & IDP rules, helmet and age rules for e-bikes, cancellation, insurance, weather and more.'
@@ -49,127 +58,147 @@ const faqSchema = {
 ---
 
 <BaseLayout title={metaTitle} description={metaDesc} activePage="faq" headerLogo="chopper" schema={[faqSchema]}>
-  <section class="pt-36 pb-8 px-6 md:px-10 bg-deep-red text-center">
-    <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">BEFORE YOU RIDE</p>
-    <h1 class="font-[family-name:var(--font-heading)] text-[clamp(32px,5vw,60px)] text-white tracking-tight">FAQ</h1>
-  </section>
+  <section class="br-sec fq-sec">
+    <div class="br-wrap fq">
+      <SectionTitle as="h1" size="page" heading="FAQ" jp={en ? undefined : 'よくある質問'} reveal={false} />
 
-  <!-- タブ -->
-  <section class="pb-8 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[800px] mx-auto flex justify-center gap-3">
-      <button id="tabChopper" data-tab="chopper" class="faq-tab px-8 py-3.5 rounded-full text-[12px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-brand border-brand text-white">CHOPPER</button>
-      <button id="tabEbike" data-tab="ebike" class="faq-tab px-8 py-3.5 rounded-full text-[12px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-white/[0.06] border-white/15 text-white/60 hover:text-white">E-BIKE</button>
-    </div>
-  </section>
-
-  <section class="pb-24 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[800px] mx-auto">
-
-      <!-- CHOPPER panel -->
-      <div id="panelChopper" data-panel="chopper">
-        <div class="grid grid-cols-2 gap-3 mb-8">
-          {chopperFacts.map(([k, v]) => (
-            <div class="rounded-xl border border-white/[0.08] bg-white/[0.03] px-5 py-4">
-              <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-brand mb-1.5">{k}</p>
-              <p class="text-[12.5px] font-semibold text-white/80 leading-snug">{v}</p>
-            </div>
-          ))}
-        </div>
-        <div class="mb-10">
-          <IdpChecker lang={lang} />
-        </div>
-        <div class="flex flex-col" data-faq-group>
-          {chopperFaq.map((item, i) => (
-            <div class:list={['border-b border-white/10 overflow-hidden', i === 0 && 'border-t border-white/10']} data-faq-item>
-              <button class="w-full py-5 flex items-center justify-between gap-4 bg-transparent border-none cursor-pointer text-left font-[family-name:var(--font-heading-jp)] text-[15px] max-md:text-sm font-bold text-white tracking-[0.02em] transition-colors duration-300 hover:text-brand" data-faq-trigger>
-                <span>{item.title}</span>
-                <div class="shrink-0 w-6 h-6 flex items-center justify-center transition-transform duration-300" data-faq-icon>
-                  <svg class="w-4 h-4 text-white/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                </div>
-              </button>
-              <div class="max-h-0 overflow-hidden transition-[max-height] duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" data-faq-body>
-                <div class="pb-5 font-[family-name:var(--font-heading-jp)] text-sm text-white/50 leading-[1.9]" set:html={item.content}></div>
-              </div>
-            </div>
-          ))}
-        </div>
+      <!-- タブ（四角いボタン）。id・data-tab・.faq-tab はスクリプトが使う -->
+      <div class="fq-tabs">
+        <button type="button" id="tabChopper" data-tab="chopper" class="faq-tab fq-tab br-btn" aria-pressed="true">CHOPPER</button>
+        <button type="button" id="tabEbike" data-tab="ebike" class="faq-tab fq-tab br-btn br-btn--line" aria-pressed="false">E-BIKE</button>
       </div>
 
-      <!-- E-BIKE panel -->
-      <div id="panelEbike" data-panel="ebike" class="hidden">
-        <div class="grid grid-cols-2 gap-3 mb-8">
-          {ebikeFacts.map(([k, v]) => (
-            <div class="rounded-xl border border-white/[0.08] bg-white/[0.03] px-5 py-4">
-              <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-ebike mb-1.5">{k}</p>
-              <p class="text-[12.5px] font-semibold text-white/80 leading-snug">{v}</p>
-            </div>
-          ))}
-        </div>
-        <a href={localePath('/ebike-rules', lang)} class="flex items-center justify-between gap-4 rounded-xl border border-ebike/40 bg-ebike/[0.08] px-6 py-4 mb-10 hover:bg-ebike/[0.15] transition-colors group">
-          <div>
-            <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-ebike mb-1">RIDE RULES</p>
-            <p class="text-[13.5px] font-bold text-white">{en ? 'E-Bike riding rules — the 3-minute read' : 'E-BIKEの交通ルールまとめ（3分で読めます）'}</p>
+      {panels.map((p) => (
+        <div id={p.id} data-panel={p.name} class:list={[p.name === 'ebike' && 'hidden']}>
+          <!-- よくある4つ（点線の行）。遊び心 2 以上では、テープで貼った紙のメモ -->
+          <div class="fq-memo">
+            <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
+            <p class="br-scrawl br-scrawl--red play-2 br-block fq-memo__note" aria-hidden="true">before you ride.</p>
+            <dl class="br-rows fq-facts">
+              {p.facts.map(([k, v]) => (
+                <div class="br-row">
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <svg class="w-4 h-4 text-white/50 group-hover:translate-x-1 transition-transform shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-        <div class="flex flex-col" data-faq-group>
-          {ebikeFaq.map((item, i) => (
-            <div class:list={['border-b border-white/10 overflow-hidden', i === 0 && 'border-t border-white/10']} data-faq-item>
-              <button class="w-full py-5 flex items-center justify-between gap-4 bg-transparent border-none cursor-pointer text-left font-[family-name:var(--font-heading-jp)] text-[15px] max-md:text-sm font-bold text-white tracking-[0.02em] transition-colors duration-300 hover:text-ebike" data-faq-trigger>
-                <span>{item.title}</span>
-                <div class="shrink-0 w-6 h-6 flex items-center justify-center transition-transform duration-300" data-faq-icon>
-                  <svg class="w-4 h-4 text-white/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                </div>
-              </button>
-              <div class="max-h-0 overflow-hidden transition-[max-height] duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" data-faq-body>
-                <div class="pb-5 font-[family-name:var(--font-heading-jp)] text-sm text-white/50 leading-[1.9]" set:html={item.content}></div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
-      <p class="text-center text-[13px] text-white/40 mt-12">
+          {p.name === 'chopper' ? (
+            <div class="fq-idp">
+              <IdpChecker lang={lang} />
+            </div>
+          ) : (
+            <a href={localePath('/ebike-rules', lang)} class="fq-rules">
+              <span class="br-chip br-chip--ebike">Ride Rules</span>
+              <span class="fq-rules__t">{en ? 'E-Bike riding rules — the 3-minute read' : 'E-BIKEの交通ルールまとめ（3分で読めます）'}</span>
+            </a>
+          )}
+
+          <!-- 質問の一覧（点線の行＋右の「＋」）。パネルの中で1つだけ開く -->
+          <div class:list={['br-rows fq-list', `fq-list--${p.name}`]} data-faq-group>
+            {p.faq.map((item) => (
+              <div class="fq-item" data-faq-item>
+                <button type="button" class="fq-q" data-faq-trigger aria-expanded="false">
+                  <span class="fq-q__t">{item.title}</span>
+                  <i class="br-plus" aria-hidden="true"></i>
+                </button>
+                <div class="fq-a" data-faq-body set:html={item.content}></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <p class="fq-more">
         {en ? 'Still have a question? ' : 'ほかに聞きたいことがあれば '}
-        <a href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" class="text-white/70 underline hover:text-white transition-colors">
+        <a href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" class="br-more br-ext">
           {en ? 'DM us on Instagram' : 'InstagramでDM'}
         </a>
       </p>
     </div>
   </section>
 
-  <style>
-    [data-faq-item].active [data-faq-icon] { transform: rotate(45deg); }
-    [data-faq-item].active [data-faq-body] { max-height: 1600px; }
-  </style>
-
   <script>
-    // タブ切替（#ebike で直接E-BIKEタブを開ける）
-    const tabs = document.querySelectorAll('.faq-tab');
+    // タブ切替（#ebike で直接E-BIKEタブを開ける）。選んでいる方＝塗り（E-BIKE はピンク）・選んでいない方＝白抜き
+    const tabs = document.querySelectorAll<HTMLButtonElement>('.faq-tab');
     function activate(name: string) {
       document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.getAttribute('data-panel') !== name));
       tabs.forEach((b) => {
         const on = b.getAttribute('data-tab') === name;
         const isEbike = b.getAttribute('data-tab') === 'ebike';
-        b.className = 'faq-tab px-8 py-3.5 rounded-full text-[12px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all ' +
-          (on
-            ? (isEbike ? 'bg-ebike border-ebike text-white' : 'bg-brand border-brand text-white')
-            : 'bg-white/[0.06] border-white/15 text-white/60 hover:text-white');
+        b.classList.toggle('br-btn--line', !on);
+        b.classList.toggle('br-btn--ebike', on && isEbike);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     }
     tabs.forEach((b) => b.addEventListener('click', () => activate(b.getAttribute('data-tab') || 'chopper')));
     if (location.hash === '#ebike') activate('ebike');
 
-    // アコーディオン（パネル内で1つだけ開く）
-    document.querySelectorAll('[data-faq-trigger]').forEach((trigger) => {
+    // 質問の開け閉め（パネルの中で1つだけ開く）。開いた行に .is-open（「＋」が「−」になる）
+    document.querySelectorAll<HTMLElement>('[data-faq-trigger]').forEach((trigger) => {
       trigger.addEventListener('click', () => {
         const item = trigger.closest('[data-faq-item]');
         const group = trigger.closest('[data-faq-group]');
         if (!item || !group) return;
-        const wasActive = item.classList.contains('active');
-        group.querySelectorAll('[data-faq-item]').forEach((el) => el.classList.remove('active'));
-        if (!wasActive) item.classList.add('active');
+        const wasOpen = item.classList.contains('is-open');
+        group.querySelectorAll('[data-faq-item]').forEach((el) => {
+          el.classList.remove('is-open');
+          el.querySelector('[data-faq-trigger]')?.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+          item.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
       });
     });
   </script>
 </BaseLayout>
+
+<style>
+  /* 読み物のページ: PC では題も中身も真ん中の1列（EC の決まり: 表の多いページは 760px） */
+  .fq { max-width: calc(760px + 2 * var(--br-pad-x)); }
+
+  /* タブ（四角いボタン） */
+  .fq-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 clamp(30px, 3.6vw, 44px); }
+  .fq-tab { min-width: 150px; }
+
+  /* よくある4つ */
+  .fq-memo { position: relative; }
+  .fq-facts { border-top: var(--br-dot); }
+  .fq-facts :global(dt) { font-size: calc(18px * var(--br-kl)); }
+  .fq-facts :global(dd) { font-size: 14.5px; font-weight: 600; color: #fff; }
+  .fq-memo__note { margin: 0 0 18px -2px; }
+  /* 遊び心 2 以上: テープで貼った紙のメモ（BEETLE RUN の特設ページ・レビューと同じ材料） */
+  :global(html:is([data-play="2"], [data-play="3"])) .fq-memo { padding: 22px 26px 12px; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; color: var(--color-ink); box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.28); rotate: -0.6deg; }
+  :global(html:is([data-play="2"], [data-play="3"])) .fq-facts { border-top: 0; }
+  :global(html:is([data-play="2"], [data-play="3"])) .fq-facts > :global(*) { border-bottom: var(--br-dot-ink); }
+  :global(html:is([data-play="2"], [data-play="3"])) .fq-facts > :global(*:last-child) { border-bottom: 0; }
+  :global(html:is([data-play="2"], [data-play="3"])) .fq-facts :global(dd) { color: var(--color-ink); }
+
+  /* 免許のチェック（部品は IdpChecker） */
+  .fq-idp { margin-top: clamp(44px, 5vw, 64px); }
+
+  /* E-BIKE の交通ルールへの入口（四角い札＋下線の文。矢印なし） */
+  .fq-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: clamp(34px, 4vw, 48px); color: #fff; text-decoration: none; }
+  .fq-rules__t { font-size: 15px; font-weight: 700; line-height: 1.6; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 0.2s ease; }
+  .fq-rules:is(:hover, :focus-visible) .fq-rules__t { color: var(--color-brand-hot); }
+
+  /* 質問の一覧 */
+  .fq-list { margin-top: clamp(44px, 5vw, 64px); border-top: var(--br-dot); }
+  .fq-q { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 18px 0; border: 0; background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.55; letter-spacing: 0.02em; text-align: left; cursor: pointer; }
+  .fq-q .br-plus { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+  .fq-q:is(:hover, :focus-visible) .br-plus, .fq-item.is-open .br-plus { background: #fff; border-color: #fff; color: var(--color-ink); }
+  .fq-a { display: none; max-width: 640px; padding: 0 0 22px; font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
+  .fq-item.is-open .fq-a { display: block; }
+  .fq-a :global(strong) { color: #fff; font-weight: 700; }
+
+  .fq-more { margin: clamp(40px, 5vw, 56px) 0 0; font-size: 14px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
+
+  @media (max-width: 600px) {
+    .fq-tab { flex: 1 1 0; min-width: 0; }
+    :global(html:is([data-play="2"], [data-play="3"])) .fq-memo { padding: 20px 18px 10px; }
+    .fq-facts :global(.br-row) { grid-template-columns: 96px minmax(0, 1fr); gap: 4px 14px; }
+    .fq-q { padding: 16px 0; font-size: 14.5px; }
+  }
+</style>

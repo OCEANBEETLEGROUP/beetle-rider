@@ -1,337 +1,262 @@
 ---
+/**
+ * About v3: EC（oceanbeetle.com）の新しい見た目にそろえた（2026-12-01・DEV）
+ *   ・題は SectionTitle（太い線＋英字の大きい斜体＋日本語は横に太い明朝）。語りの文は細い明朝（.br-mt＝本番の ABOUT の語りの字・TAKE 11/30）
+ *   ・写真は枠なし・角 0（グラデーションで溶かす・視差・Ken Burns・浮かぶ「Scroll」をやめた）。動きは「ふわっと上がる」だけ
+ *   ・遊び心 2 以上: 浮世絵を紙にテープで貼る／「ritual」をかすれた英字（本番の CHOPPER のページの字）
+ *   ・いちばん下に「運営会社」（会社情報の事実だけ・点線の行・文は src/i18n の about.company.*）
+ *   ・変えていないもの: 文（src/i18n）・section の id。マニフェストは日本語のページでも英語（意図的なアートディレクション。TAKE裁定 2026-07-10）
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
-import { useTranslations } from '../../i18n/index';
+import { useTranslations, type TranslationKey } from '../../i18n/index';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const en = lang === 'en';
+const s = (k: TranslationKey) => t(k) as string;
+/** 文の中の改行（\n）を <br> に（大きい題の行の分け方は前のまま） */
+const br = (k: TranslationKey) => s(k).replace(/\n/g, '<br>');
+
+const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
+  const v = s(`about.company.${r}.v` as TranslationKey);
+  // 住所の「〒000-0000」はスマホでは1行目に分ける（番地の途中で折れないように。文は変えない）
+  const m = v.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
+  return { k: s(`about.company.${r}.k` as TranslationKey), v, zip: m?.[1], rest: m?.[2] };
+});
 ---
 
 <BaseLayout title={t('meta.about.title') as string} description={t('meta.about.desc') as string} activePage="about" headerLogo="chopper">
 
-  <!-- ========================================
-       SECTION 1: ESCAPE FROM TOKYO — Full-bleed Hero
-       ======================================== -->
-  <section class="relative h-screen max-lg:h-[100svh] min-h-[700px] max-md:min-h-0 flex items-end justify-start overflow-hidden" id="sec-escape">
-    <!-- Ken Burns bg -->
-    <div class="absolute inset-0 bg-[url('/assets/route/KAMAKURA_HACHIMANGU1.webp')] bg-center bg-cover scale-105 transition-transform duration-[8000ms] ease-out" id="heroBg"></div>
-    <!-- Gradient overlay -->
-    <div class="absolute inset-0 z-[1]" style="background: linear-gradient(to bottom, rgba(45,10,10,0.1) 0%, rgba(45,10,10,0) 30%, rgba(45,10,10,0.4) 60%, rgba(45,10,10,1) 92%), linear-gradient(to right, rgba(45,10,10,0.6) 0%, rgba(45,10,10,0) 50%);"></div>
-    <!-- Content -->
-    <div class="relative z-[2] px-[clamp(32px,6vw,100px)] pb-[clamp(60px,10vh,120px)] max-w-[900px]">
-      <div class="reveal">
-        <div class="flex items-center gap-4 text-[11px] font-semibold tracking-[0.4em] uppercase text-white/50 mb-6 after:content-[''] after:w-[60px] after:h-px after:bg-white/30">{t('about.s1.label')}</div>
-      </div>
-      <div class="reveal reveal-delay-1">
-        <h1 class="font-[family-name:var(--font-heading)] text-[clamp(56px,11vw,140px)] text-white tracking-[-0.03em] leading-[0.9] mb-6" style="text-shadow: 0 4px 40px rgba(0,0,0,0.3);">
-          {(t('about.s1.heading') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}
-          <span class="block text-[0.45em] tracking-[0.05em] opacity-70 mt-[0.3em] font-[family-name:var(--font-serif-jp)] font-bold">{t('about.s1.headingSub')}</span>
-        </h1>
-      </div>
-      <div class="reveal reveal-delay-3">
-        <p class="font-[family-name:var(--font-serif-jp)] text-[clamp(16px,2.2vw,24px)] text-white/75 font-normal tracking-[0.12em] leading-[1.8]">{t('about.s1.sub')}</p>
-      </div>
-    </div>
-    <!-- Scroll hint -->
-    <div class="absolute bottom-8 right-12 z-[3] flex flex-col items-center gap-2 animate-[scrollFloat_2s_ease-in-out_infinite] max-md:hidden">
-      <span class="text-[9px] tracking-[0.3em] uppercase text-white/40" style="writing-mode: vertical-rl;">Scroll</span>
-      <div class="w-px h-10" style="background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);"></div>
+  <!-- 1. ESCAPE FROM TOKYO（ページの上の大きい写真＋英字の大きい斜体＋太い明朝＋細い明朝） -->
+  <section class="ab-hero br-hero-h br-shade" id="sec-escape">
+    <img class="ab-hero__img" src="/assets/route/KAMAKURA_HACHIMANGU1.webp" alt="" loading="eager" decoding="async" />
+    <div class="br-wrap ab-hero__body">
+      <h1 class="br-d ab-hero__title">
+        <span set:html={br('about.s1.heading')} />
+        <span class:list={['ab-hero__lead', en ? 'ab-hero__lead--en' : 'br-m']}>{t('about.s1.headingSub')}</span>
+      </h1>
+      <p class:list={['ab-hero__sub', !en && 'br-mt']}>{t('about.s1.sub')}</p>
     </div>
   </section>
 
-  <!-- Editorial text for Section 1 -->
-  <div class="relative py-32 px-[clamp(24px,6vw,100px)] bg-deep-red overflow-hidden">
-    <div class="max-w-[1100px] mx-auto">
-      <div class="reveal">
-        <p class="font-[family-name:var(--font-serif-jp)] font-normal text-[clamp(14px,1.2vw,17px)] text-white/50 leading-[2.4] max-w-[560px] tracking-[0.04em]">{t('about.s1.editorial')}</p>
-      </div>
+  <!-- 語りの文（細い明朝）＋縦書きの明朝（文の中の言葉「異世界」） -->
+  <section class="br-sec">
+    <div class="br-wrap ab-say">
+      <p class:list={['ab-text ab-say__text reveal', !en && 'br-mt']}>{t('about.s1.editorial')}</p>
+      <span class="br-kanji ab-say__kanji" lang="ja" aria-hidden="true">異世界</span>
     </div>
-  </div>
+  </section>
 
-  <!-- ========================================
-       SECTION 2: THE 134 RITUAL — Parallax Band + Editorial
-       ======================================== -->
-  <section class="relative bg-deep-red" id="sec-ritual">
-    <!-- Full-width parallax photo band -->
-    <div class="relative h-[80vh] min-h-[500px] overflow-hidden max-md:h-[60vh] max-md:min-h-[350px]">
-      <div class="absolute inset-[-20%] bg-[url('/assets/chopper/promo/674A3883.webp')] bg-center bg-cover bg-fixed max-lg:bg-scroll"></div>
-      <div class="absolute inset-0 z-[1]" style="background: linear-gradient(to bottom, #2D0A0A 0%, rgba(45,10,10,0.2) 25%, rgba(45,10,10,0.2) 65%, #2D0A0A 100%), linear-gradient(to right, rgba(45,10,10,0.4) 0%, transparent 30%, transparent 70%, rgba(45,10,10,0.4) 100%);"></div>
-      <div class="absolute inset-0 flex flex-col items-center justify-center z-[2] text-center px-10">
-        <div class="reveal">
-          <div class="flex items-center justify-center gap-4 text-[11px] font-semibold tracking-[0.4em] uppercase text-white/50 mb-6 after:content-[''] after:w-[60px] after:h-px after:bg-white/30">{t('about.s2.label')}</div>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(48px,9vw,120px)] text-white tracking-[-0.03em] leading-[0.9] mb-4" style="text-shadow: 0 4px 60px rgba(0,0,0,0.4);">{(t('about.s2.heading') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}</h2>
-        </div>
-        <div class="reveal reveal-delay-2">
-          <p class="font-[family-name:var(--font-serif-jp)] text-[clamp(16px,2vw,24px)] text-white/70 font-bold tracking-[0.15em]">{t('about.s2.sub')}</p>
-        </div>
+  <!-- 2. THE 134 RITUAL -->
+  <section class="br-sec" id="sec-ritual">
+    <div class="br-wrap">
+      <SectionTitle heading={br('about.s2.heading')} sub={s('about.s2.sub')} />
+      <div class="br-photo ab-band reveal">
+        <img src="/assets/chopper/promo/674A3883.webp" alt="" loading="lazy" decoding="async" />
       </div>
-    </div>
-
-    <!-- Editorial text below parallax -->
-    <div class="relative py-32 px-[clamp(24px,6vw,100px)] bg-deep-red overflow-hidden">
-      <div class="max-w-[1100px] mx-auto">
-        <div class="reveal">
-          <p class="font-[family-name:var(--font-serif-jp)] font-normal text-[clamp(14px,1.2vw,17px)] text-white/50 leading-[2.4] max-w-[560px] tracking-[0.04em]">{t('about.s2.editorial')}</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- CHOPPER ORGASM — Editorial Grid -->
-    <div class="relative pt-16 pb-32 px-[clamp(24px,6vw,100px)] bg-deep-red overflow-hidden">
-      <div class="max-w-[1100px] mx-auto">
-        <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-16 items-center">
-          <!-- Text -->
-          <div>
-            <div class="reveal">
-              <p class="text-[11px] font-semibold tracking-[0.4em] uppercase text-white/25 mb-10 flex items-center gap-4 after:content-[''] after:w-[60px] after:h-px after:bg-white/15">{t('about.s2.philosophy')}</p>
-            </div>
-            <div class="reveal reveal-delay-1">
-              <h3 class="font-[family-name:var(--font-heading)] text-[clamp(32px,6vw,64px)] text-white tracking-[-0.03em] leading-[0.95] mb-4">{(t('about.s2.chopper.heading') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}</h3>
-            </div>
-            <div class="reveal reveal-delay-2">
-              <p class="font-[family-name:var(--font-serif-jp)] font-normal text-[clamp(14px,1.2vw,17px)] text-white/50 leading-[2.4] max-w-[560px] tracking-[0.04em]">{t('about.s2.chopper.body')}</p>
-            </div>
-          </div>
-          <!-- Illustration -->
-          <div class="reveal-scale">
-            <img
-              src="/assets/illustration/BR_CHOPPER ORGAZZM.webp"
-              alt="Chopper Orgasm — Ukiyo-e"
-              loading="lazy"
-              class="photo-mask w-full h-auto min-h-[350px] lg:min-h-[550px] object-cover lg:-my-10"
-              style="-webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to right, transparent 0%, black 8%, black 100%); mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to right, transparent 0%, black 8%, black 100%); -webkit-mask-composite: destination-in; mask-composite: intersect;"
-            />
+      <div class="ab-pair">
+        <div class="ab-pair__txt">
+          <p class:list={['ab-text reveal', !en && 'br-mt']}>{t('about.s2.editorial')}</p>
+          <div class="ab-pair__sub">
+            <SectionTitle size="sub" as="h3" heading={br('about.s2.chopper.heading')} />
+            <p class:list={['ab-text reveal', !en && 'br-mt']}>{t('about.s2.chopper.body')}</p>
           </div>
         </div>
+        <figure class="ab-print ab-print--a reveal">
+          <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
+          <img src="/assets/illustration/BR_CHOPPER ORGAZZM.webp" alt="Chopper Orgasm — Ukiyo-e" width="1664" height="2540" loading="lazy" decoding="async" />
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- Quote Band — Parallax -->
-  <div class="relative h-[70vh] min-h-[400px] overflow-hidden max-md:h-[50vh] max-md:min-h-[300px]">
-    <div class="absolute inset-0 bg-[url('/assets/chopper/promo/IMG_9498_1.webp')] bg-center bg-cover bg-fixed max-lg:bg-scroll"></div>
-    <div class="absolute top-0 left-0 right-0 h-[40%] z-[1]" style="background: linear-gradient(to bottom, #2D0A0A 0%, rgba(45,10,10,0) 100%);"></div>
-    <div class="absolute bottom-0 left-0 right-0 h-[50%] z-[1]" style="background: linear-gradient(to top, #2D0A0A 0%, rgba(45,10,10,0) 100%);"></div>
-    <div class="absolute inset-0 flex items-center justify-center z-[2] text-center px-10">
-      <div class="reveal">
-        <p class="font-[family-name:var(--font-heading)] text-[clamp(28px,5vw,64px)] text-white tracking-[-0.01em] leading-[1.2]" style="text-shadow: 0 2px 40px rgba(0,0,0,0.5);">It's not a road.<br>It's a <em class="not-italic text-brand">ritual</em>.</p>
-      </div>
+  <!-- It's not a road. It's a ritual.（写真の上に大きい斜体。遊び心 2 以上では「ritual」がかすれた英字） -->
+  <section class="ab-quote br-shade">
+    <img src="/assets/chopper/promo/IMG_9498_1.webp" alt="" loading="lazy" decoding="async" />
+    <div class="br-wrap ab-quote__body">
+      <p class="br-d ab-quote__t reveal">It's not a road.<br>It's a <em>ritual</em>.</p>
     </div>
-  </div>
+  </section>
 
-  <!-- Breathing space -->
-  <div class="h-[60px] md:h-[clamp(120px,18vh,240px)] bg-deep-red"></div>
-
-  <!-- ========================================
-       SECTION 3: ANCIENT REBEL — Full-bleed Photo + Text Overlay
-       ======================================== -->
-  <section class="relative bg-deep-red overflow-hidden" id="sec-rebel">
-    <!-- Full-bleed hero -->
-    <div class="relative h-[90vh] min-h-[600px] overflow-hidden max-md:h-[70vh] max-md:min-h-[400px]">
-      <div class="absolute inset-0 bg-[url('/assets/route/KAMAKURA.webp')] bg-center bg-cover"></div>
-      <div class="absolute inset-0 z-[1]" style="background: linear-gradient(to bottom, #2D0A0A 0%, rgba(45,10,10,0) 20%, rgba(45,10,10,0) 40%, rgba(45,10,10,0.85) 80%, #2D0A0A 100%), linear-gradient(to right, rgba(45,10,10,0.7) 0%, rgba(45,10,10,0) 40%);"></div>
-      <div class="absolute bottom-0 left-0 right-0 z-[2] px-[clamp(32px,6vw,100px)] pb-[clamp(60px,8vh,100px)]">
-        <div class="reveal">
-          <div class="flex items-center gap-4 text-[11px] font-semibold tracking-[0.4em] uppercase text-white/50 mb-6 after:content-[''] after:w-[60px] after:h-px after:bg-white/30">{t('about.s3.label')}</div>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(48px,9vw,120px)] text-white tracking-[-0.03em] leading-[0.9] mb-4" style="text-shadow: 0 4px 60px rgba(0,0,0,0.3);">{(t('about.s3.heading') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}</h2>
-        </div>
-        <div class="reveal reveal-delay-2">
-          <p class="font-[family-name:var(--font-serif-jp)] text-[clamp(18px,2.5vw,28px)] text-white/70 font-bold tracking-[0.12em]">{t('about.s3.sub')}</p>
+  <!-- 3. ANCIENT REBEL -->
+  <section class="br-sec" id="sec-rebel">
+    <div class="br-wrap">
+      <SectionTitle heading={br('about.s3.heading')} sub={s('about.s3.sub')} />
+      <div class="br-photo ab-band reveal">
+        <img src="/assets/route/KAMAKURA.webp" alt="" loading="lazy" decoding="async" />
+      </div>
+      <div class="ab-pair">
+        <p class:list={['ab-text reveal', !en && 'br-mt']}>{t('about.s3.editorial')}</p>
+        <div class="br-photo ab-pic reveal">
+          <img src="/assets/route/KAMAKURA_BIG BUDA1.webp" alt="Great Buddha of Kamakura" loading="lazy" decoding="async" />
         </div>
       </div>
-    </div>
-
-    <!-- Editorial: Text + Big Buddha -->
-    <div class="relative py-32 px-[clamp(24px,6vw,100px)] bg-deep-red overflow-hidden">
-      <div class="max-w-[1100px] mx-auto">
-        <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-16 items-center">
-          <div>
-            <div class="reveal">
-              <p class="font-[family-name:var(--font-serif-jp)] font-normal text-[clamp(14px,1.2vw,17px)] text-white/50 leading-[2.4] tracking-[0.04em]">{t('about.s3.editorial')}</p>
-            </div>
-          </div>
-          <div class="reveal-scale">
-            <img
-              src="/assets/route/KAMAKURA_BIG BUDA1.webp"
-              alt="Great Buddha of Kamakura"
-              loading="lazy"
-              class="photo-mask w-full h-auto min-h-[350px] lg:min-h-[550px] object-cover lg:-my-10"
-              style="-webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to right, transparent 0%, black 8%, black 100%); mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to right, transparent 0%, black 8%, black 100%); -webkit-mask-composite: destination-in; mask-composite: intersect;"
-            />
-          </div>
+      <!-- 鎌倉権五郎景政 × OCEANBEETLE（PC は絵が左・文が右） -->
+      <div class="ab-pair ab-pair--rev">
+        <div class="ab-pair__txt">
+          <SectionTitle size={en ? 'sub' : 'section'} as="h3" heading={br('about.s3.kagemasa.heading')} />
+          <p class:list={['ab-text reveal', !en && 'br-mt']}>{t('about.s3.kagemasa.body')}</p>
         </div>
+        <figure class="ab-print ab-print--b reveal">
+          <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
+          <img src="/assets/illustration/BR_KAMAKURA_HOKUSAI.webp" alt="Hokusai — Kamakura Gongorō Kagemasa" width="864" height="1214" loading="lazy" decoding="async" />
+          <figcaption class:list={['ab-print__cap', !en && 'br-m']}>{t('about.s3.kagemasa.label')}</figcaption>
+        </figure>
       </div>
     </div>
+  </section>
 
-    <!-- Kagemasa Editorial Grid (reversed) -->
-    <div class="relative pt-10 pb-32 px-[clamp(24px,6vw,100px)] bg-deep-red overflow-hidden">
-      <div class="max-w-[1100px] mx-auto">
-        <div class="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-16 items-center">
-          <!-- Illustration (left on desktop) -->
-          <div class="reveal-scale order-2 lg:order-1">
-            <img
-              src="/assets/illustration/BR_KAMAKURA_HOKUSAI.webp"
-              alt="Hokusai — Kamakura Gongorō Kagemasa"
-              loading="lazy"
-              class="photo-mask w-full h-auto min-h-[350px] lg:min-h-[550px] object-cover lg:-my-10"
-              style="-webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to left, transparent 0%, black 8%, black 100%); mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to left, transparent 0%, black 8%, black 100%); -webkit-mask-composite: destination-in; mask-composite: intersect;"
-            />
-          </div>
-          <!-- Text (right on desktop) -->
-          <div class="order-1 lg:order-2">
-            <div class="reveal">
-              <p class="font-[family-name:var(--font-serif-jp)] text-[11px] font-semibold tracking-[0.4em] uppercase text-white/25 mb-10 flex items-center gap-4 after:content-[''] after:w-[60px] after:h-px after:bg-white/15">{t('about.s3.kagemasa.label')}</p>
-            </div>
-            <div class="reveal reveal-delay-1">
-              <h3 class="font-[family-name:var(--font-serif-jp)] font-black text-[clamp(28px,4vw,48px)] text-white tracking-[0.05em] leading-[1.3] mb-10">{(t('about.s3.kagemasa.heading') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}</h3>
-            </div>
-            <div class="reveal reveal-delay-2">
-              <p class="font-[family-name:var(--font-serif-jp)] font-normal text-[clamp(14px,1.2vw,17px)] text-white/50 leading-[2.4] max-w-[560px] tracking-[0.04em]">{t('about.s3.kagemasa.body')}</p>
-            </div>
-          </div>
+  <!-- 4. THE CRAFT -->
+  <section class="br-sec" id="sec-craft">
+    <div class="br-wrap">
+      <SectionTitle heading={br('about.s4.heading')} sub={s('about.s4.subtitle')} />
+      <div class="br-photo ab-band ab-band--craft reveal">
+        <img src="/assets/chopper/promo/beetle_shop_brc_008.webp" alt="" loading="lazy" decoding="async" />
+      </div>
+      <!-- マニフェスト（日本語ページでも英語＝意図的なアートディレクション。TAKE裁定 2026-07-10）。PC は写真が左・文が右 -->
+      <div class="ab-pair ab-pair--rev">
+        <div class="ab-mani">
+          <p class="br-d reveal">We don't build bikes.</p>
+          <p class="br-d reveal">We strip away everything<br>the white-collar world told you mattered —<br>just like a chopper.</p>
+          <p class="br-d reveal">What's left?</p>
+          <p class="br-d reveal">Steel, sweat, and a century of craft.</p>
+          <p class="br-d reveal">This country was built by hands, not desks.<br>We're here to remind you.</p>
+          <p class="br-d reveal">That's <span class="ab-mani__brand">OCEANBEETLE</span>.</p>
+        </div>
+        <div class="br-photo ab-pic reveal">
+          <img src="/assets/chopper/promo/beetle_shop_brc_044.webp" alt="OCEANBEETLE Craftsman" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Breathing space -->
-  <div class="h-[60px] md:h-[clamp(120px,18vh,240px)] bg-deep-red"></div>
-
-  <!-- ========================================
-       SECTION 4: THE CRAFT — Mechanic Hero + Manifesto
-       ======================================== -->
-  <section class="relative bg-deep-red overflow-hidden" id="sec-craft">
-    <!-- Hero -->
-    <div class="relative h-[70vh] min-h-[450px] overflow-hidden max-md:h-[60vh] max-md:min-h-[350px]">
-      <div class="absolute inset-0 bg-[url('/assets/chopper/promo/beetle_shop_brc_008.webp')] bg-center bg-cover"></div>
-      <div class="absolute inset-0 z-[1]" style="background: linear-gradient(to bottom, #2D0A0A 0%, rgba(45,10,10,0) 30%, rgba(45,10,10,0.6) 70%, #2D0A0A 100%), linear-gradient(to right, rgba(45,10,10,0.8) 0%, rgba(45,10,10,0) 50%);"></div>
-      <div class="absolute top-1/2 -translate-y-1/2 left-[clamp(32px,6vw,100px)] z-[2]">
-        <div class="reveal">
-          <div class="flex items-center gap-4 text-[11px] font-semibold tracking-[0.4em] uppercase text-white/40 mb-6 after:content-[''] after:w-[60px] after:h-px after:bg-white/20">{t('about.s4.label')}</div>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(48px,9vw,120px)] text-white tracking-[-0.03em] leading-[0.9] mb-4" style="text-shadow: 0 4px 60px rgba(0,0,0,0.3);">{(t('about.s4.heading') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}</h2>
-        </div>
-        <div class="reveal reveal-delay-2">
-          <p class="font-[family-name:var(--font-serif-jp)] text-[clamp(18px,2.5vw,28px)] text-white/65 font-bold tracking-[0.12em]">{t('about.s4.subtitle')}</p>
-        </div>
+  <!-- 5. THE CROSSROADS（2つの入口。写真のマス＋大きい斜体） -->
+  <section class="br-sec" id="sec-crossroads">
+    <div class="br-wrap">
+      <SectionTitle heading={s('about.crossroads.heading')} sub={s('about.crossroads.sub')} />
+      <div class="ab-roads" id="crossroadsGrid">
+        <a href={localePath('/ebike', lang)} class="ab-road reveal">
+          <div class="br-photo br-shade ab-road__ph">
+            <img src="/assets/ebike/ebike0010.webp" alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="ab-road__body">
+            <h3 class="br-d ab-road__t" set:html={br('about.crossroads.ebike')} />
+            <p class="ab-road__sub">{t('about.crossroads.ebike.sub')}</p>
+          </div>
+        </a>
+        <a href={localePath('/chopper', lang)} class="ab-road reveal">
+          <div class="br-photo br-shade ab-road__ph">
+            <img src="/assets/chopper/promo/R0006459.webp" alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="ab-road__body">
+            <h3 class="br-d ab-road__t" set:html={br('about.crossroads.chopper')} />
+            <p class="ab-road__sub">{t('about.crossroads.chopper.sub')}</p>
+          </div>
+        </a>
       </div>
-    </div>
-
-    <!-- Spacer -->
-    <div class="h-[80px] md:h-[clamp(200px,30vh,400px)]"></div>
-
-    <!-- Manifesto: 2-column grid -->
-    <div class="relative pb-32 px-[clamp(24px,6vw,100px)] bg-deep-red overflow-hidden">
-      <div class="max-w-[1100px] mx-auto">
-        <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-16 items-center">
-      <!-- Image -->
-      <div class="reveal-scale">
-        <img
-          src="/assets/chopper/promo/beetle_shop_brc_044.webp"
-          alt="OCEANBEETLE Craftsman"
-          loading="lazy"
-          class="photo-mask w-full h-auto min-h-[350px] lg:min-h-[550px] object-cover lg:-my-10"
-          style="-webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to left, transparent 0%, black 8%, black 100%); mask-image: linear-gradient(to bottom, black 60%, transparent 95%), linear-gradient(to left, transparent 0%, black 8%, black 100%); -webkit-mask-composite: destination-in; mask-composite: intersect;"
-        />
-      </div>
-      <!-- Text（マニフェストは日本語ページでも英語＝意図的なアートディレクション。TAKE裁定 2026-07-10） -->
-      <div class="text-left max-lg:text-center">
-        <div class="reveal">
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(18px,2.5vw,28px)] text-white tracking-[-0.01em] leading-snug mb-1">We don't build bikes.</p>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(18px,2.5vw,28px)] text-white tracking-[-0.01em] leading-snug mb-1">We strip away everything<br>the white-collar world told you mattered —<br>just like a chopper.</p>
-        </div>
-        <div class="reveal reveal-delay-2">
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(18px,2.5vw,28px)] text-white tracking-[-0.01em] leading-snug mb-1">What's left?</p>
-        </div>
-        <div class="reveal reveal-delay-3">
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(18px,2.5vw,28px)] text-white tracking-[-0.01em] leading-snug mb-1">Steel, sweat, and a century of craft.</p>
-        </div>
-        <div class="reveal reveal-delay-4">
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(18px,2.5vw,28px)] text-white tracking-[-0.01em] leading-snug mb-1">This country was built by hands, not desks.<br>We're here to remind you.</p>
-        </div>
-        <div class="reveal reveal-delay-5">
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(18px,2.5vw,28px)] text-white tracking-[-0.01em] leading-snug mb-1">That's <span class="text-brand">OCEANBEETLE</span>.</p>
-        </div>
-      </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Divider -->
-    <div class="w-[60px] h-px bg-white/10 mx-auto"></div>
-  </section>
-
-  <!-- ========================================
-       SECTION 5: THE CROSSROADS — Split CTA
-       ======================================== -->
-  <section class="px-3 py-16 bg-deep-red max-md:px-2 max-md:py-10" id="sec-crossroads">
-    <div class="text-center mb-16 reveal">
-      <h2 class="font-[family-name:var(--font-heading)] text-[clamp(32px,5vw,56px)] text-white tracking-[-0.02em] mb-2">{t('about.crossroads.heading')}</h2>
-      <p class="font-[family-name:var(--font-serif-jp)] text-[clamp(14px,1.5vw,18px)] text-white/40 font-normal tracking-[0.1em]">{t('about.crossroads.sub')}</p>
-    </div>
-    <div class="flex h-[50vh] min-h-[400px] max-h-[700px] gap-3 max-w-[1400px] mx-auto max-md:flex-col max-md:h-auto max-md:max-h-none" id="crossroadsGrid">
-      <!-- E-BIKE Card -->
-      <a href={localePath('/ebike', lang)} class="group relative flex-1 rounded-[32px] overflow-hidden cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-2 hover:shadow-[0_20px_60px_rgba(0,0,0,0.4)] max-md:min-h-[280px] reveal">
-        <div class="absolute inset-0 bg-[url('/assets/ebike/ebike0010.webp')] bg-center bg-cover transition-transform duration-800 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/5 to-black/60 group-hover:from-black/0 group-hover:to-black/50 transition-all duration-500"></div>
-        <div class="absolute bottom-0 left-0 right-0 p-12 z-[2] max-lg:p-8 max-md:p-7">
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(28px,4vw,48px)] text-white tracking-[-0.02em] leading-none mb-3">{(t('about.crossroads.ebike') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}</h3>
-          <p class="text-sm font-semibold text-white/70 tracking-[0.1em] uppercase">{t('about.crossroads.ebike.sub')}</p>
-        </div>
-        <div class="absolute bottom-12 right-10 w-14 h-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center z-[2] group-hover:bg-white/20 group-hover:translate-x-1 transition-all duration-400 max-lg:bottom-8 max-lg:right-7 max-lg:w-12 max-lg:h-12 max-md:bottom-7 max-md:right-6 max-md:w-11 max-md:h-11">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-      </a>
-      <!-- CHOPPER Card -->
-      <a href={localePath('/chopper', lang)} class="group relative flex-1 rounded-[32px] overflow-hidden cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-2 hover:shadow-[0_20px_60px_rgba(0,0,0,0.4)] max-md:min-h-[280px] reveal reveal-delay-1">
-        <div class="absolute inset-0 bg-[url('/assets/chopper/promo/R0006459.webp')] bg-center bg-cover transition-transform duration-800 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/5 to-black/60 group-hover:from-black/0 group-hover:to-black/50 transition-all duration-500"></div>
-        <div class="absolute bottom-0 left-0 right-0 p-12 z-[2] max-lg:p-8 max-md:p-7">
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(28px,4vw,48px)] text-white tracking-[-0.02em] leading-none mb-3">{(t('about.crossroads.chopper') as string).split('\n').map((line, i, arr) => <>{line}{i < arr.length - 1 && <br />}</>)}</h3>
-          <p class="text-sm font-semibold text-white/70 tracking-[0.1em] uppercase">{t('about.crossroads.chopper.sub')}</p>
-        </div>
-        <div class="absolute bottom-12 right-10 w-14 h-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center z-[2] group-hover:bg-white/20 group-hover:translate-x-1 transition-all duration-400 max-lg:bottom-8 max-lg:right-7 max-lg:w-12 max-lg:h-12 max-md:bottom-7 max-md:right-6 max-md:w-11 max-md:h-11">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
-      </a>
     </div>
   </section>
 
-  <!-- Ken Burns + scroll hint animation -->
-  <script>
-    // Ken Burns on hero load
-    window.addEventListener('load', () => {
-      const bg = document.getElementById('heroBg');
-      if (bg) {
-        requestAnimationFrame(() => {
-          bg.style.transform = 'scale(1)';
-        });
-      }
-    });
-  </script>
-
-  <style>
-    @keyframes scrollFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(8px); }
-    }
-
-    /* Mobile/Tablet: fade top/bottom instead of left/right */
-    @media (max-width: 1023px) {
-      .photo-mask {
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%) !important;
-        mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%) !important;
-        -webkit-mask-composite: source-over !important;
-        mask-composite: add !important;
-      }
-    }
-  </style>
+  <!-- 6. 運営会社（会社情報の事実だけ・点線の行。数字で飾らない） -->
+  <section class="br-sec ab-co" id="company">
+    <div class="br-wrap">
+      <SectionTitle label={s('about.company.label')} heading={s('about.company.heading')} />
+      <dl class="br-rows ab-co__rows reveal">
+        {company.map((r) => (
+          <div class="br-row">
+            <dt>{r.k}</dt>
+            <dd>{r.zip ? <><span class="ab-co__zip">{r.zip}</span> {r.rest}</> : r.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
 
 </BaseLayout>
+
+<style>
+  /* ---- 1. ページの上の写真 ---- */
+  .ab-hero { position: relative; overflow: hidden; background: #111; }
+  .ab-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .ab-hero__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding-bottom: clamp(34px, 5.5vw, 72px); color: #fff; }
+  .ab-hero__title { margin: 0; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
+  .ab-hero__lead { display: block; margin-top: clamp(16px, 1.8vw, 24px); font-size: clamp(19px, 2vw, 28px); line-height: 1.45; }
+  .ab-hero__lead--en { font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: clamp(17px, 1.6vw, 21px); letter-spacing: 0.01em; text-transform: none; }
+  .ab-hero__sub { margin: 10px 0 0; font-size: clamp(15px, 1.3vw, 18px); font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
+  .ab-hero__sub.br-mt { line-height: 1.8; color: #fff; }
+
+  /* ---- 語りの文（日本語は細い明朝・英語は本文の字） ---- */
+  .ab-text { margin: 0; max-width: 35em; font-size: 15px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
+  .ab-text.br-mt { font-size: clamp(15.5px, 1.25vw, 17px); line-height: 2.15; color: #fff; }
+  .ab-say { display: flex; align-items: center; justify-content: space-between; gap: clamp(24px, 5vw, 72px); }
+  .ab-say__text { font-size: clamp(16px, 1.4vw, 18px); }
+  .ab-say__text.br-mt { font-size: clamp(17px, 1.55vw, 21px); }
+  .ab-say__kanji { flex: none; font-size: clamp(44px, 5vw, 72px); color: #fff; }
+
+  /* ---- 写真の帯・2列 ---- */
+  .ab-band { aspect-ratio: 21 / 9; margin-bottom: clamp(36px, 4.4vw, 60px); }
+  .ab-band--craft img { object-position: center 46%; }
+  .ab-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px clamp(36px, 6vw, 96px); align-items: center; }
+  .ab-pair + .ab-pair { margin-top: clamp(64px, 8vw, 112px); }
+  .ab-pair--rev > :first-child { order: 2; }
+  .ab-pair__sub { margin-top: clamp(48px, 5.6vw, 80px); }
+  .ab-pic { aspect-ratio: 4 / 5; }
+
+  /* 浮世絵（遊び心 2 以上: 紙にテープで貼る。BEETLE RUN の特設ページと同じ材料） */
+  .ab-print { position: relative; justify-self: center; width: min(100%, 440px); margin: 0; }
+  .ab-print img { display: block; width: 100%; height: auto; }
+  .ab-print__cap { margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.5; color: #FFFFFFE6; }
+  .ab-print__cap.br-m { font-size: 15px; }
+  :global(html:is([data-play="2"], [data-play="3"])) .ab-print { padding: 12px 12px 14px; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; color: var(--color-ink); box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.28); }
+  :global(html:is([data-play="2"], [data-play="3"])) .ab-print--a { rotate: 1.2deg; }
+  :global(html:is([data-play="2"], [data-play="3"])) .ab-print--b { rotate: -1deg; }
+  :global(html:is([data-play="2"], [data-play="3"])) .ab-print__cap { margin-top: 10px; color: var(--color-ink); }
+
+  /* ---- It's not a road. It's a ritual. ---- */
+  .ab-quote { position: relative; height: clamp(420px, 72vh, 760px); overflow: hidden; background: #111; }
+  .ab-quote > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+  .ab-quote__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding-bottom: clamp(36px, 6vw, 80px); }
+  .ab-quote__t { margin: 0; font-size: calc(clamp(48px, 8vw, 112px) * var(--br-k)); color: #fff; }
+  .ab-quote__t em { font-style: inherit; color: var(--color-brand); }
+  :global(html:is([data-play="2"], [data-play="3"])) .ab-quote__t em { font-family: var(--font-dirt); font-weight: 400; font-style: normal; font-size: 0.8em; letter-spacing: 0.01em; color: var(--color-brand-hot); }
+
+  /* ---- マニフェスト ---- */
+  .ab-mani p { margin: 0 0 0.5em; font-size: calc(clamp(24px, 2.7vw, 36px) * var(--br-k)); line-height: 1.04; color: #fff; }
+  .ab-mani p:last-child { margin-bottom: 0; }
+  .ab-mani__brand { color: var(--color-brand); }
+
+  /* ---- THE CROSSROADS ---- */
+  .ab-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  .ab-road { position: relative; display: block; color: #fff; text-decoration: none; }
+  .ab-road__ph { aspect-ratio: 3 / 2; }
+  .ab-road:last-child .ab-road__ph img { object-position: center 30%; }
+  .ab-road__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(20px, 2.6vw, 34px); }
+  .ab-road__t { margin: 0; font-size: calc(clamp(34px, 4vw, 54px) * var(--br-k)); }
+  .ab-road__sub { margin: 12px 0 0; font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; }
+
+  /* ---- 運営会社 ---- */
+  .ab-co__rows { max-width: 820px; }
+  .ab-co__rows .br-row { grid-template-columns: 250px minmax(0, 1fr); padding: 16px 0; }
+  .ab-co__rows dt { font-size: calc(19px * var(--br-kl)); line-height: 1.35; }
+  .ab-co__rows dd { font-size: 14.5px; color: #fff; }
+
+  @media (max-width: 860px) {
+    .ab-pair { grid-template-columns: minmax(0, 1fr); }
+    .ab-pair--rev > :first-child { order: 0; }
+    .ab-print { width: min(84%, 400px); }
+  }
+  @media (max-width: 767px) {
+    .ab-band { aspect-ratio: 4 / 3; }
+    .ab-say { gap: 14px; }
+    .ab-say__kanji { font-size: clamp(36px, 11vw, 52px); }
+    .ab-quote { height: clamp(380px, 64vh, 560px); }
+    .ab-roads { grid-template-columns: minmax(0, 1fr); }
+    .ab-road__ph { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 739px) {
+    .ab-co__rows .br-row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0; }
+    .ab-co__zip { display: block; }
+  }
+</style>

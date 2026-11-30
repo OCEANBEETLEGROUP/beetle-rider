@@ -231,6 +231,20 @@ export default {
   'about.crossroads.chopper': 'CHOPPER\nEXPERIENCE',
   'about.crossroads.chopper.sub': 'Your machine awaits.',
 
+  // 運営会社（ABOUT のいちばん下・2026-12-01 追加。会社情報の事実だけ＝EC の特定商取引法に基づく表記・03_COMPANY と同じ）
+  'about.company.label': 'Company',
+  'about.company.heading': '運営会社',
+  'about.company.name.k': '社名',
+  'about.company.name.v': 'オーシャンビートル有限会社（OCEANBEETLE Inc.）',
+  'about.company.rep.k': '代表',
+  'about.company.rep.v': '野崎 龍一郎',
+  'about.company.hq.k': '本社',
+  'about.company.hq.v': '〒339-0034 埼玉県さいたま市岩槻区笹久保1746番地2',
+  'about.company.est.k': '法人設立',
+  'about.company.est.v': '2000年',
+  'about.company.invoice.k': '適格請求書発行事業者登録番号',
+  'about.company.invoice.v': 'T6030002018560',
+
   // === Footer ===
   'footer.store': 'Store',
   'footer.addressEn': '1-15-2 Komachi, Kamakura, Kanagawa',

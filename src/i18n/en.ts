@@ -231,6 +231,20 @@ export default {
   'about.crossroads.chopper': 'CHOPPER\nEXPERIENCE',
   'about.crossroads.chopper.sub': 'Your machine awaits.',
 
+  // Company (bottom of ABOUT, added 2026-12-01. Facts only, same as the EC legal notice and 03_COMPANY)
+  'about.company.label': 'Company',
+  'about.company.heading': 'Company',
+  'about.company.name.k': 'Company name',
+  'about.company.name.v': 'OCEANBEETLE Inc. (オーシャンビートル有限会社)',
+  'about.company.rep.k': 'Representative',
+  'about.company.rep.v': 'Lou Nozaki',
+  'about.company.hq.k': 'Head office',
+  'about.company.hq.v': '1746-2 Sasakubo, Iwatsuki-ku, Saitama 339-0034, Japan',
+  'about.company.est.k': 'Incorporated',
+  'about.company.est.v': '2000',
+  'about.company.invoice.k': 'Qualified invoice issuer registration number',
+  'about.company.invoice.v': 'T6030002018560',
+
   // === Footer ===
   'footer.store': 'Store',
   'footer.addressEn': '1-15-2 Komachi, Kamakura, Kanagawa',
