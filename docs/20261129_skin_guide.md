@@ -127,6 +127,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 - 深い赤の地の上では、地図は紙（`br-paper`）として置いてよい（BEETLE RUN の特設ページの材料）
 - 地図の色は `global.css` の変数（`--color-map-land`・`--color-map-land-far`・`--color-map-sea`）。紙に載せるときは `.br-paper` に `--br-paper-bg: var(--color-map-sea)`（海は陸より明るい紙の色。クリームの紙だと陸と海の差が見えない）
 - 県境は出さない: 陸の線（墨）を下に敷いて、同じ形の面を上から塗る（海に面した所だけ線が残る）。作り方の見本はトップの地図（`HomePage.astro` の `hm-dm`）と CHOPPER の行き先の地図（`ChopperPage.astro` の `cp-dm`）
+- 地図を描き直す道具（リポジトリの外）: トップ＝`~/brdesign_tools/maps/home/gen_home.py`（陸の形は EC の関東の地図 `kanto.svg`・字の置き場所は `labels.json`・重なりの点検は `check_home.js`）／CHOPPER＝`~/brdesign_tools/maps/chopper/gen.py`
 
 ## まとめの回（12/01）で共通にした決まり
 
