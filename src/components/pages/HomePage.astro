@@ -15,6 +15,9 @@ const en = lang === 'en';
 //   ボタン＝本番の扉の小さい英字（home.hero.*.label: E-BIKE RENTAL／CHOPPER EXPERIENCE）
 //   手書きの一言＝ABOUT の同じ2つの入口の一言（about.crossroads.*.sub: No license. Just ride.／Your machine awaits.）
 const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub') => (t(k) as string).toLowerCase();
+// 「2つの道」の説明（日本語）は、文ごとに折り返す（2026-12-01・第三者の評価で「…世界に1台／のマシンを駆れ。」と語の途中で割れていた）。
+// 言葉は変えず、「。」までを1つの <span>（下の <style> の .hm-road__s＝入らなければ文ごと次の行へ送る塊）に包むだけ。英語はそのまま
+const sentences = (s: string) => s.match(/[^。！？]+[。！？]*/g) ?? [s];
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
@@ -152,7 +155,7 @@ const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub'
           <div class="hm-road__body">
             <span class="br-chip br-chip--ebike">{t('home.choose.ebike.heading')}</span>
             <h3 class="br-d hm-road__title">No License.<br>Just Ride.</h3>
-            <p class="hm-road__sub">{t('home.choose.ebike.sub')}</p>
+            <p class="hm-road__sub">{en ? t('home.choose.ebike.sub') : sentences(t('home.choose.ebike.sub') as string).map((s) => <span class="hm-road__s">{s}</span>)}</p>
           </div>
         </a>
         <a href={localePath('/chopper', lang)} class="hm-road reveal">
@@ -162,7 +165,7 @@ const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub'
           <div class="hm-road__body">
             <span class="br-chip">{t('home.choose.chopper.heading')}</span>
             <h3 class="br-d hm-road__title">{t('home.choose.chopper.oneOfOne')}</h3>
-            <p class="hm-road__sub">{t('home.choose.chopper.sub')}</p>
+            <p class="hm-road__sub">{en ? t('home.choose.chopper.sub') : sentences(t('home.choose.chopper.sub') as string).map((s) => <span class="hm-road__s">{s}</span>)}</p>
           </div>
         </a>
       </div>
@@ -207,8 +210,9 @@ const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub'
   .hm-say__stamp { position: absolute; right: 0; bottom: -6px; margin: 0; }
 
   /* ---- Access ---- */
-  /* 文は題のすぐ下から（2026-12-01: 大きい数字の段を外したので、真ん中ぞろえだと文が地図の高さの真ん中まで下がった） */
-  .hm-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px clamp(32px, 6vw, 80px); align-items: start; }
+  /* 文は地図の上下の真ん中に（2026-12-01 夕・第三者の評価で「左の列が文の3行だけで、地図の下半分の高さぶんが空く」。
+     前は大きい数字の段を外したあと題のすぐ下に寄せていた。言葉は足さず、置き方だけで左右の釣り合いを取る。1列になる 1023px 以下は文が地図の上のまま） */
+  .hm-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px clamp(32px, 6vw, 80px); align-items: center; }
   .hm-access__text { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
   .hm-access__text.br-mt { font-weight: 300; font-size: clamp(15px, 1.25vw, 16.5px); line-height: 2.05; color: #fff; line-break: strict; }
   /* 地図の紙（地の色は海の色＝陸より明るい紙。値は global.css の地図の変数。CHOPPER の行き先の地図と同じ） */
@@ -228,6 +232,10 @@ const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub'
   .hm-road__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(20px, 2.6vw, 34px); }
   .hm-road__title { margin: 14px 0 0; font-size: calc(clamp(34px, 4vw, 54px) * var(--br-k)); }
   .hm-road__sub { margin: 12px 0 0; max-width: 380px; font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; }
+  /* 文の塊（上の sentences）: 入らなければ文ごと次の行へ。1つの文が1行より長いときは、塊の中で言葉の切れ目で折れる。
+     2枚が横に並ぶタブレット（768〜1023px）はカードが狭く、1つ目の文が1行に入らない＝塊にすると「保持者限定。」だけの短い行が残る。そこは普通の句の折り返し */
+  .hm-road__s { display: inline-block; }
+  @media (min-width: 768px) and (max-width: 1023px) { .hm-road__s { display: inline; } }
 
   /* 遊び心 3: 「2つの道」の写真を、テープで貼ったポラロイドに（BEETLE RUN の特設ページと同じ材料。影は付けない＝2026-12-01） */
   :global(html[data-play="3"]) .hm-roads { gap: clamp(22px, 3vw, 40px); padding-top: 12px; }
@@ -242,6 +250,10 @@ const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub'
     .hm-access { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 767px) {
+    /* スマホは扉が低く（約 370px）、題が写真の上の明るい所（CHOPPER＝白い欄干・E-BIKE＝緑のライト）に掛かって字が沈んでいた（2026-12-01 夕・第三者の評価）。
+       字に影は付けず、写真の上の暗い膜を、題の高さ（扉の下から 40〜62%）まで濃くする。上の 15% は前と同じ薄さ（写真の明るさと看板の縦書きはそのまま）。
+       題の後ろの明るい所（明るい方から 1%）と白い字の差: 前 1.4〜1.8:1 → 4.4〜6.5:1（幅 375〜414 の poster の絵で測った） */
+    .hm-door::after { background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.52) 66%, rgba(0, 0, 0, 0.1) 86%); }
     .hm-say__in { gap: 14px; }
     .hm-say__kanji { font-size: clamp(44px, 13vw, 64px); }
     .hm-say__stamp { position: static; margin-top: 26px; }

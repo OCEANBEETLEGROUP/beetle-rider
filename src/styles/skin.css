@@ -66,6 +66,14 @@
   /* かすれた英字（本番から引き継いだ遊び）。遊び心 2 以上・1ページに1〜2か所・押すものには付けない */
   .br-dirt { font-family: var(--font-dirt); font-weight: 400; font-style: normal; letter-spacing: 0.01em; line-height: 1.02; text-transform: uppercase; }
   .br-mute { color: var(--br-mute); }
+  /* 日本語のページの段落と短い説明は、言葉の切れ目で折り返す（2026-12-01 夕・第三者の評価で「車な／ら」「古／都」「ツーリン／グ」「ゴー／ルデン」「C1環状／線」と語の途中で割れていた）。
+     ・対象は段落（p・リスト・dd・引用）と、段落を入れる箱の FAQ の答え（どのページも set:html で <p> が無い）
+     ・word-break: auto-phrase は Chrome だけ（iPhone の Safari では効かず、今までどおりの折り返し＝崩れない）。line-break: strict＝行の頭に「ー」「ッ」を置かない
+     ・overflow-wrap: anywhere＝幅に入らない長い句（「ゴールデンアワールート」など）だけ、句の途中で折る。これが無いと、横に並ぶ部品の中で句の幅より狭くなれず、はみ出す
+     ・text-wrap: pretty は足さない: Chrome は pretty で最後の行を長くするとき、句の切れ目を守らない（富士のページで「水の透／明度は別格。」になった）
+     ・:where で強さ 0（部品ごとに折り方を書いてある所は、そちらが勝つ）。BEETLE RUN の特設ページ（.brp）とトップの入口（.arb）は触らない決まり＝外す
+     ・JOURNAL の記事の本文（.jp-body）は外す: 長い文に句の折り返しを掛けると行の右の端ががたがたになり、句の見分けの誤り（「全体／像」）も出た。長い本文は今までどおり */
+  :where(html[lang="ja"]) :where(p, li, dd, figcaption, blockquote, .cd-faq__a, .cp-faq__a-in, .eb-acc__a, .dp-faq__text, .fq-a):not(:where(.brp *, .arb *, .jp-body *)) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
 
   /* 区画の題: 上に太い線 → 英字の大きい斜体 ＋ 横に明朝の日本語 */
   .br-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; align-items: last baseline; justify-content: flex-start; gap: 4px 20px; margin-bottom: 28px; color: #fff; }
@@ -305,6 +313,17 @@
   .br-foot__legal > a { color: #FFFFFFE6; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   .br-foot__legal > a:hover { color: #fff; }
   .br-foot__copy { margin-left: auto; }
+  /* PC（901px 以上）: リンクの列は字の幅で取り、見出しとリンクを1行に収める（2026-12-01・第三者の評価で「CHOPPER DESTINATIONS」「OCEANBEETLE MOTORCYCLE ↗」
+     「OCEANBEETLE USA ↗」が2行に折れ、その列だけリンクの頭が1行下がっていた）。4つの列は左右の端に広げる（右の列の端＝本文の右の端）。
+     列の箱は字の幅より狭くならない（minmax(max-content, …)）。4つの列が横に入らない 1100px 以下は、ロゴの段を上に・リンクの列をその下に（スマホと同じ並べ方） */
+  @media (min-width: 901px) {
+    .br-foot__top { grid-template-columns: minmax(0, 1fr) minmax(max-content, 1.75fr); }
+    .br-foot__cols { grid-template-columns: repeat(4, max-content); justify-content: space-between; }
+    .br-foot h3, .br-foot__cols a { white-space: nowrap; }
+  }
+  @media (min-width: 901px) and (max-width: 1100px) {
+    .br-foot__top { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (max-width: 900px) {
     .br-foot__top { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
     .br-foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
