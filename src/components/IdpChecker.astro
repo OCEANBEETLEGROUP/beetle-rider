@@ -9,6 +9,7 @@
  */
 import type { Lang } from '../i18n/config';
 import { localePath } from '../i18n/config';
+import SectionTitle from './SectionTitle.astro';
 
 interface Props {
   lang: Lang;
@@ -49,70 +50,72 @@ const all = [
 ].sort((a, b2) => a.n.localeCompare(b2.n));
 ---
 
-<div class="rounded-2xl border border-white/10 bg-white/[0.03] p-7 md:p-9" id="idpChecker">
+<!-- 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）: 薄い線の丸い箱をやめた。題は共通の部品 <SectionTitle>（太い線＋英字の斜体＋横に明朝・脇役の大きさ）、
+     国を選ぶ欄は四角・1.5px の線・16px（iPhone で勝手に拡大されない）、結果は四角い札＋読める大きさの白い字、注記も白。
+     判定の中身・国の一覧・id・data-verdict・結果の文・スクリプトは変えていない（ボタンの後ろの矢印「→」だけ外した）。
+     色・字体・線の値は src/styles/global.css の変数、札とボタンの形は src/styles/skin.css の .br-* -->
+<div class:list={['idp', showHeader && 'idp--head']} id="idpChecker">
   {showHeader && (
-    <div>
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-brand mb-3">LICENSE CHECK</p>
-      <h3 class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,28px)] text-white tracking-tight mb-2">
-        {en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
-      </h3>
-      <p class="text-[13px] text-white/50 leading-relaxed mb-6">
-        {en
-          ? 'Select the country that issued your license. We’ll tell you what documents you need to ride a chopper in Japan.'
-          : '免許を発行した国を選ぶと、日本でチョッパーに乗るために必要な書類がわかります。'}
-      </p>
-    </div>
+    <SectionTitle
+      as="h3"
+      size="sub"
+      label="LICENSE CHECK"
+      heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
+      sub={en
+        ? 'Select the country that issued your license. We’ll tell you what documents you need to ride a chopper in Japan.'
+        : '免許を発行した国を選ぶと、日本でチョッパーに乗るために必要な書類がわかります。'}
+      class="idp__head"
+    />
   )}
 
-  <select
-    id="idpSelect"
-    class="w-full md:max-w-[380px] px-4 py-3.5 rounded-lg bg-[#1c0507] border border-white/15 text-white text-sm font-medium focus:border-brand focus:outline-none cursor-pointer"
-  >
-    <option value="">{en ? '— Select your country —' : '— 国を選択 —'}</option>
-    {all.map((o) => <option value={o.b}>{o.n}</option>)}
-    <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
-  </select>
-  <p class="mt-3 text-[10.5px] text-white/35 leading-relaxed">
+  <div class="idp__field">
+    <select id="idpSelect" class="idp__select">
+      <option value="">{en ? '— Select your country —' : '— 国を選択 —'}</option>
+      {all.map((o) => <option value={o.b}>{o.n}</option>)}
+      <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
+    </select>
+  </div>
+  <p class="idp__note">
     {en
       ? '* License + official Japanese translation (JAF): Germany, Switzerland, Taiwan, Monaco, Estonia, Slovenia. France & Belgium may use either an IDP or a translation.'
       : '※ 翻訳文（JAF発行）で運転可: ドイツ・スイス・台湾・モナコ・エストニア・スロベニア。フランス・ベルギーはIDP／翻訳文のどちらでも可。'}
   </p>
 
-  <div id="idpResult" class="mt-6 hidden">
-    <div data-verdict="ok" class="hidden rounded-xl border border-green-500/25 bg-green-500/[0.07] p-5">
-      <p class="text-[13px] font-bold text-green-400 tracking-wide mb-2">{en ? '✓ YOU CAN RIDE' : '✓ 乗れます'}</p>
-      <p class="text-[13px] text-white/70 leading-[1.9]" set:html={en
+  <div id="idpResult" class="idp__result hidden">
+    <div data-verdict="ok" class="idp__verdict hidden">
+      <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '✓ YOU CAN RIDE' : '✓ 乗れます'}</span></p>
+      <p class="idp__text" set:html={en
         ? 'Bring these 3 items: <strong>① IDP (1949 Geneva Convention) with Category A</strong> ② your home-country license (original) ③ passport. No Category A on the IDP = no chopper — but the e-bike needs no license at all.'
         : '次の3点をご持参ください: <strong>① IDP（1949年ジュネーブ条約様式・Category A記載必須）</strong> ② 母国の運転免許証（原本） ③ パスポート。IDPにCategory Aが無い場合チョッパーは不可ですが、E-BIKEは免許不要で乗れます。'} />
     </div>
-    <div data-verdict="both" class="hidden rounded-xl border border-green-500/25 bg-green-500/[0.07] p-5">
-      <p class="text-[13px] font-bold text-green-400 tracking-wide mb-2">{en ? '✓ YOU CAN RIDE — TWO WAYS' : '✓ 乗れます — 方法は2通り'}</p>
-      <p class="text-[13px] text-white/70 leading-[1.9]" set:html={en
+    <div data-verdict="both" class="idp__verdict hidden">
+      <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '✓ YOU CAN RIDE — TWO WAYS' : '✓ 乗れます — 方法は2通り'}</span></p>
+      <p class="idp__text" set:html={en
         ? 'Riders from your country can use <strong>either</strong> of these:<br>Ⓐ <strong>IDP (1949 Geneva) with Category A</strong> + home license + passport<br>Ⓑ <strong>Home license (original) + official Japanese translation (JAF)</strong> + passport'
         : 'あなたの国の方は、<strong>どちらの方法でも</strong>乗車できます：<br>Ⓐ <strong>IDP（1949年ジュネーブ様式・Category A）</strong>＋母国免許＋パスポート<br>Ⓑ <strong>母国免許（原本）＋公式日本語翻訳文（JAF発行）</strong>＋パスポート'} />
     </div>
-    <div data-verdict="tr" class="hidden rounded-xl border border-yellow-500/25 bg-yellow-500/[0.07] p-5">
-      <p class="text-[13px] font-bold text-yellow-400 tracking-wide mb-2">{en ? '△ TRANSLATION REQUIRED' : '△ 翻訳文が必要'}</p>
-      <p class="text-[13px] text-white/70 leading-[1.9]" set:html={en
+    <div data-verdict="tr" class="idp__verdict hidden">
+      <p class="idp__status"><span class="br-chip br-chip--line idp__chip">{en ? '△ TRANSLATION REQUIRED' : '△ 翻訳文が必要'}</span></p>
+      <p class="idp__text" set:html={en
         ? 'Your country’s IDP is not valid in Japan, but you can ride with: <strong>① your home license (original) + ② an official Japanese translation (JAF)</strong> + ③ passport. The license must cover large motorcycles.'
         : 'IDPは日本では無効ですが、<strong>①母国免許（原本）＋②公式日本語翻訳文（JAF発行）</strong>＋③パスポートで乗車可能です。大型二輪相当の免許区分が必要です。'} />
     </div>
-    <div data-verdict="ng" class="hidden rounded-xl border border-brand/40 bg-brand/[0.08] p-5">
-      <p class="text-[13px] font-bold text-brand tracking-wide mb-2">{en ? '✕ CHOPPER NOT AVAILABLE' : '✕ チョッパーは不可'}</p>
-      <p class="text-[13px] text-white/70 leading-[1.9] mb-4">{en
+    <div data-verdict="ng" class="idp__verdict hidden">
+      <p class="idp__status"><span class="br-chip idp__chip">{en ? '✕ CHOPPER NOT AVAILABLE' : '✕ チョッパーは不可'}</span></p>
+      <p class="idp__text">{en
         ? 'Japan does not accept IDPs or licenses issued by this country (it is not part of the 1949 Geneva Convention system Japan recognizes). But your Kamakura ride isn’t over —'
         : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。でも、鎌倉の旅はここで終わりません——'}</p>
-      <a href={localePath('/ebike', lang)} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ebike text-white text-[11px] font-bold tracking-[0.15em] uppercase hover:opacity-90 transition-opacity">
-        {en ? 'RIDE THE E-BIKE — NO LICENSE NEEDED' : 'E-BIKEなら免許不要 →'}
+      <a href={localePath('/ebike', lang)} class="br-btn br-btn--ebike idp__cta">
+        {en ? 'RIDE THE E-BIKE — NO LICENSE NEEDED' : 'E-BIKEなら免許不要'}
       </a>
     </div>
-    <div data-verdict="other" class="hidden rounded-xl border border-white/15 bg-white/[0.04] p-5">
-      <p class="text-[13px] font-bold text-white/80 tracking-wide mb-2">{en ? '? LET US CHECK FOR YOU' : '? 確認します'}</p>
-      <p class="text-[13px] text-white/70 leading-[1.9]">{en
+    <div data-verdict="other" class="idp__verdict hidden">
+      <p class="idp__status"><span class="br-chip br-chip--line idp__chip">{en ? '? LET US CHECK FOR YOU' : '? 確認します'}</span></p>
+      <p class="idp__text">{en
         ? 'Rules vary by country. DM us on Instagram (@beetlerider_japan) with your country and license type — we’ll confirm within a day.'
         : '国によって扱いが異なります。Instagram（@beetlerider_japan）のDMで国名と免許種別を送ってください。1日以内に確認して返信します。'}</p>
     </div>
-    <p class="mt-4 text-[10.5px] text-white/30 leading-relaxed">{en
+    <p class="idp__note idp__note--last">{en
       ? '* Final confirmation is made at check-in with your physical documents. IDP must be issued in your home country before travel.'
       : '※最終確認は当日の原本チェックで行います。IDPは渡航前に母国で取得してください。'}</p>
   </div>
@@ -131,3 +134,39 @@ const all = [
     });
   });
 </script>
+
+<style>
+  /* 置かれる場所: 深い赤のページ（/chopper・各車両・行き先・FAQ）と、BEETLE RUN の特設ページの墨のカード（.ink-card）の中。
+     どちらも暗い地＝字は白で持つ（特設ページは親の字の色が墨のため、ここで白にする） */
+  .idp { color: #fff; }
+  .idp :global(.idp__head) { margin-bottom: 22px; }
+  /* 説明は必ず題の下の行に（.br-sec-sub は幅 640px までなので、題が短いと題の横に並んでしまう＝行いっぱいに取り、右の余白で 640px に収める） */
+  .idp :global(.idp__head > .br-sec-sub) { box-sizing: border-box; max-width: none; padding-right: max(0px, calc(100% - 640px)); line-break: strict; }
+
+  /* 国を選ぶ欄: 四角・1.5px の線・16px。右の「∨」は線で描く */
+  .idp__field { position: relative; width: 100%; max-width: 420px; }
+  .idp__field::after { content: ""; position: absolute; right: 19px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; pointer-events: none; }
+  .idp__select { display: block; box-sizing: border-box; width: 100%; min-height: 54px; margin: 0; padding: 14px 48px 13px 16px; border: 1.5px solid currentColor; border-radius: 0; background-color: transparent; color: inherit; font-family: var(--font-body); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: 0.01em; appearance: none; -webkit-appearance: none; cursor: pointer; }
+  .idp__select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .idp__select option { background-color: var(--color-ink); color: #fff; }
+
+  /* 注記: 小さい灰色にしない（白・13px） */
+  .idp__note { margin: 14px 0 0; max-width: 640px; font-size: 13px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; line-break: strict; }
+  .idp__note--last { margin-top: 20px; }
+
+  /* 結果: 点線で区切り、四角い札 → 本文。出し入れはスクリプトが .hidden を付け外しする */
+  .idp__result { margin-top: 26px; padding-top: 24px; border-top: var(--br-dot); }
+  .idp__result.hidden, .idp__verdict.hidden { display: none; }
+  .idp__status { margin: 0 0 14px; }
+  .idp__chip { font-size: calc(18px * var(--br-kl)); padding: 8px 12px 6px; }
+  .idp__text { margin: 0; max-width: 680px; font-size: 15px; font-weight: 500; line-height: 1.9; color: #fff; line-break: strict; }
+  .idp__text :global(strong) { font-weight: 700; }
+  .idp__cta { margin-top: 18px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
+
+  /* BEETLE RUN の特設ページ: 墨のカード（AfterRunPage の .ink-card）が地・傾き・影を持つ。カードの内側の余白だけここで持ち、
+     題の上の太い線は出さない（特設ページは触らない決まりのため、こちらで合わせる）。
+     題の字は特設ページの手書きの字体（.ink-card h3 が決める）を受け継ぐ＝前と同じ「Can You Ride in Japan?」の手書き */
+  :global(.ink-card) .idp { padding: clamp(24px, 3.2vw, 34px) clamp(20px, 3vw, 32px) clamp(26px, 3.4vw, 36px); }
+  :global(.ink-card) .idp :global(.idp__head::before) { display: none; }
+  :global(.ink-card) .idp :global(.idp__head .br-title__en) { font-family: inherit; font-weight: 400; font-style: normal; text-transform: none; letter-spacing: inherit; font-size: clamp(22px, 2.5vw, 27px); line-height: 1.15; padding-right: 0; }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import { getCollection } from 'astro:content';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 
@@ -20,43 +21,84 @@ const metaDesc = en
 ---
 
 <BaseLayout title={metaTitle} description={metaDesc} activePage="journal" headerLogo="chopper">
-  <section class="pt-36 pb-8 px-6 md:px-10 bg-deep-red text-center">
-    <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">FROM THE GARAGE</p>
-    <h1 class="font-[family-name:var(--font-heading)] text-[clamp(34px,5vw,64px)] text-white tracking-tight">RIDE JOURNAL</h1>
-    <p class="text-[13px] text-white/45 mt-3 font-medium">{en ? 'Routes, guides and tips — written from the saddle.' : 'サドルの上から書いた、ルートとガイドとTips。'}</p>
-  </section>
+  <!-- 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）。docs/20261129_skin_guide.md
+       ページの題は <SectionTitle size="page">（英字の大きい斜体。EC のページの上の題と同じく上の線なし）＋ 題の下の一言（日本語は細い明朝 .br-mt）。
+       記事は枠なしの写真のマス＋小さい英字（札・種類・日付）＋ 読みやすい太さの題（文なので細長い斜体にしない）。区切りは点線。丸いピル・線で囲った箱・矢印はやめた -->
+  <section class="ji">
+    <div class="br-wrap">
+      <SectionTitle size="page" as="h1" heading="RIDE JOURNAL" rule={false} reveal={false}>
+        <p class:list={['ji-lead', !en && 'br-mt']}>{en ? 'Routes, guides and tips — written from the saddle.' : 'サドルの上から書いた、ルートとガイドとTips。'}</p>
+      </SectionTitle>
 
-  <!-- CHOPPER / E-BIKE フィルター -->
-  <section class="pb-10 px-6 md:px-10 bg-deep-red">
-    <div class="flex justify-center gap-2.5">
-      <button data-filter="all" class="jf-tab px-6 py-2.5 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-white/15 border-white/25 text-white">ALL</button>
-      <button data-filter="chopper" class="jf-tab px-6 py-2.5 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-white/[0.06] border-white/15 text-white/60 hover:text-white">CHOPPER</button>
-      <button data-filter="ebike" class="jf-tab px-6 py-2.5 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-white/[0.06] border-white/15 text-white/60 hover:text-white">E-BIKE</button>
-    </div>
-  </section>
+      <!-- CHOPPER / E-BIKE フィルター。🔴 下のスクリプトは押すたびに、ボタンのクラスをこの並び（Tailwind の言葉）に書き戻す。
+           スクリプトは変えない決まりなので、クラスの並びは残し、見た目は下の <style> の .jf-tab で決める（選んでいる方＝text-white/60 が無い方） -->
+      <div class="ji-tools">
+        <div class="ji-filter">
+          <button data-filter="all" class="jf-tab px-6 py-2.5 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-white/15 border-white/25 text-white">ALL</button>
+          <button data-filter="chopper" class="jf-tab px-6 py-2.5 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-white/[0.06] border-white/15 text-white/60 hover:text-white">CHOPPER</button>
+          <button data-filter="ebike" class="jf-tab px-6 py-2.5 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase cursor-pointer border transition-all bg-white/[0.06] border-white/15 text-white/60 hover:text-white">E-BIKE</button>
+        </div>
+        <span class="br-scrawl ji-note play-2 br-iblock" aria-hidden="true">read. then ride.</span>
+      </div>
 
-  <section class="pb-24 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[1000px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-5" id="journalGrid">
-      {posts.map((p, i) => (
-        <a href={localePath('/journal/' + slugOf(p.id), lang)} data-product={p.data.product} class={`group rounded-2xl overflow-hidden border border-white/[0.08] bg-white/[0.03] hover:border-white/20 transition-all reveal reveal-delay-${(i % 3) + 1}`}>
-          <div class="aspect-[16/10] overflow-hidden bg-[#111]">
-            <img src={p.data.cover} alt={p.data.title} class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-          </div>
-          <div class="p-6">
-            <div class="flex items-center gap-2.5 mb-3 flex-wrap">
-              <span class:list={['px-2.5 py-1 rounded-full text-[9px] font-bold tracking-[0.15em] uppercase', p.data.product === 'ebike' ? 'bg-ebike/20 text-ebike' : 'bg-brand/15 text-brand']}>
+      <div class="ji-grid" id="journalGrid">
+        {posts.map((p, i) => (
+          <a href={localePath('/journal/' + slugOf(p.id), lang)} data-product={p.data.product} class="ji-card reveal">
+            <!-- 遊び心 2 以上: 写真をテープで貼る -->
+            <span class:list={['br-tape play-2 br-block', i % 2 ? 'br-tape--tr' : 'br-tape--tl']} aria-hidden="true"></span>
+            <div class="br-photo ji-card__photo">
+              <img src={p.data.cover} alt={p.data.title} loading="lazy" />
+            </div>
+            <div class="ji-card__meta">
+              <span class:list={['br-chip', p.data.product === 'ebike' ? 'br-chip--ebike' : p.data.product === 'chopper' ? '' : 'br-chip--line']}>
                 {p.data.product === 'ebike' ? 'E-BIKE' : p.data.product === 'chopper' ? 'CHOPPER' : 'ALL RIDERS'}
               </span>
-              <span class="px-2.5 py-1 rounded-full bg-white/[0.06] text-white/45 text-[9px] font-bold tracking-[0.15em] uppercase">{p.data.category}</span>
-              <span class="text-[10px] font-semibold text-white/30 tracking-wider">{fmt(p.data.date)}</span>
+              <span class="br-label">{p.data.category}</span>
+              <span class="br-label ji-card__date">{fmt(p.data.date)}</span>
             </div>
-            <h2 class="font-[family-name:var(--font-heading)] text-[17px] text-white leading-snug mb-2 group-hover:text-white/80 transition-colors">{p.data.title}</h2>
-            <p class="text-[12.5px] text-white/45 leading-[1.8] line-clamp-3">{p.data.description}</p>
-          </div>
-        </a>
-      ))}
+            <h2 class="ji-card__title">{p.data.title}</h2>
+            <p class="ji-card__desc">{p.data.description}</p>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
+
+  <style>
+    .ji { padding-block: clamp(40px, 5vw, 64px) var(--br-sec-y); }
+    .ji :global(.br-sec-head) { margin-bottom: 26px; }
+    /* 題の下の一言（行いっぱいに取って、必ず題の下の行に。幅を 640px で切ると題の横に並んでしまう＝字の幅だけ右の余白で 640px に）。
+       日本語は細い明朝・英語は本文の字 */
+    .ji-lead { flex: 0 0 100%; box-sizing: border-box; max-width: none; margin: 16px 0 0; padding-right: max(0px, calc(100% - 640px)); font-size: 15px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; line-break: strict; }
+    .ji-lead.br-mt { font-size: clamp(16.5px, 1.45vw, 18.5px); line-height: 1.9; color: #fff; }
+
+    /* フィルター: 言語のボタン（JP／EN）と同じ形＝四角・1.5px の線・選んでいる方は白地。
+       乗せた・押したときは赤い地（選んでいる隣のボタンの白と同じ色にならないように・EC の決まり） */
+    .ji-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-bottom: clamp(34px, 4vw, 52px); }
+    .ji-filter { display: inline-flex; }
+    button.jf-tab { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 64px; height: 42px; margin: 0; padding: 1px 18px 0; border: 1.5px solid #fff; border-radius: 0; background: #fff; color: var(--color-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(17px * var(--br-kl)); letter-spacing: 0.07em; line-height: 1; text-transform: uppercase; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+    button.jf-tab + button.jf-tab { margin-left: -1.5px; }
+    button.jf-tab[class~="text-white/60"] { background: transparent; color: #fff; }
+    button.jf-tab[class~="text-white/60"]:is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; }
+    .ji-note { margin: 0; }
+
+    /* 記事のマス */
+    .ji-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 4.8vw, 68px) clamp(20px, 2.6vw, 36px); }
+    .ji-card { position: relative; display: block; min-width: 0; color: #fff; text-decoration: none; }
+    .ji-card__photo { aspect-ratio: 16 / 10; }
+    .ji-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-bottom: 12px; border-bottom: var(--br-dot); }
+    .ji-card__date { margin-left: auto; }
+    .ji-card__title { margin: 14px 0 0; font-family: var(--font-body); font-size: clamp(17px, 1.5vw, 19.5px); font-weight: 700; font-style: normal; line-height: 1.55; letter-spacing: 0.01em; text-transform: none; line-break: strict; word-break: auto-phrase; }
+    .ji-card:is(:hover, :focus-visible) .ji-card__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+    .ji-card__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin: 9px 0 0; font-size: 13.5px; font-weight: 500; line-height: 1.85; color: #FFFFFFE6; line-break: strict; }
+
+    @media (max-width: 1023px) {
+      .ji-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 639px) {
+      .ji-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 
   <script>
     const tabs = document.querySelectorAll('.jf-tab');
