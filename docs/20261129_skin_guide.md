@@ -23,6 +23,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | 部品の形（`.br-*`） | `src/styles/skin.css` |
 | 区画の題の部品 | `src/components/SectionTitle.astro` |
 | 動き（ふわっと上がる・指に連動） | `src/components/SkinRuntime.astro` |
+| トップの題が上がる動きの始まりの合図（`html.br-ready`） | `src/components/PageLoader.astro` |
 | 書き直しの見本 | `src/components/pages/HomePage.astro`・`src/components/Reviews.astro`・`src/components/Footer.astro` |
 
 ページの中に色の値（`#C30E23` など）・字体の名前・角の数字を直接書かない。変数（`var(--color-brand)` など）か `.br-*` を使う。
@@ -37,7 +38,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | 明朝の日本語（題の横・語りの文） | `class="br-m"` | Zen Old Mincho 700。BEETLE RIDER らしさ。日本語のページだけ |
 | 縦書きの明朝（看板） | `class="br-kanji"` | 写真や題の脇に、今ある言葉から（鎌倉・聖域・鎌倉散策 など）。新しい言葉を作らない |
 | 手書きの書き込み | `class="br-scrawl play-2 br-iblock"` | Permanent Marker。遊び心 2 以上で出る。英語の短い一言だけ |
-| 細い明朝（語りの文・題の下の一言） | `class="br-mt"` | 端末の Hiragino Mincho（W3）、無ければ Noto Serif JP 300。本番の ABOUT の語りの文の字（11/30 TAKE「明朝体の細いやつ」）。日本語のページだけ・15px 以上・白か `#FFFFFFE6`（薄い灰色にしない） |
+| 細い明朝（語りの文・題の下の一言） | `class="br-mt"` | 端末の Hiragino Mincho（W3）、無ければ Noto Serif JP 300。本番の ABOUT の語りの文の字（11/30 TAKE「明朝体の細いやつ」）。日本語のページだけ・15px 以上・白か `#FFFFFFE6`（薄い灰色にしない）。`SectionTitle` の題の下の1行（`sub`）が日本語なら自動で付く |
 | かすれた英字（本番から引き継いだ遊び） | `class="br-dirt play-2 br-iblock"` | Rubik Dirt。本番の CHOPPER のページの赤い大きい一言の字。遊び心 2 以上・1ページに1〜2か所・押すものと本文には使わない。言葉は今ある文から（新しく作らない） |
 
 - 明朝は2つの太さ: 太い明朝 `.br-m`（題の横・看板・`.br-kanji`）と細い明朝 `.br-mt`（語り）。1つの区画に両方を並べるときは、太い方を短く、細い方を長くする
@@ -71,6 +72,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | 大きい・小さい・幅いっぱい | `br-btn--lg`・`br-btn--sm`・`br-btn--block` |
 | 右下に浮かぶ予約のボタン | `class="br-btn br-book-float"`（今の id とスクリプトは残す） |
 | 下線のリンク（一覧を見る など） | `class="br-more"` |
+| 一覧への入口を置く行（すべて見る・一覧へ） | 行に `class="br-more-end"`（PC＝768px 以上では並びの右の端。スマホは左） |
 | 外へ出るリンク | `br-ext` を足す（後ろに ↗ が付く） |
 | 小さい札（E-BIKE／CHOPPER・AVAILABLE など） | `class="br-chip"`（`--ebike`・`--ink`・`--white`・`--line`） |
 | 開く・閉じるの「＋」 | `<i class="br-plus"></i>`（親に `.is-open` か `aria-expanded="true"` で「−」） |
@@ -95,6 +97,8 @@ TAKE の続きの依頼（2026-11-30 夜）:
 
 - スクロールで出るのは「ふわっと上がる」だけ。今までどおり `class="reveal"` を付ける（最初から見えている部品は動かない。`reveal-delay-*` は効かない＝自動で 0.07 秒ずつずれる）
 - 指（スクロール）に連動させたいとき: 部品に `data-scrub` を付けると `--p`（0〜1）が入る。CSS で `stroke-dashoffset: calc(1 - var(--p, 1))` などに使う。線の上を走らせたい点は `data-scrub-path="#線のid"`
+- 区画の題（`SectionTitle`）の中の線は、指に連動させない。題が画面に入ったとき1回だけ引く（太い線＝EC の x2・遊び心 3 の赤いマーカー・題の横の手描きの線）。`SectionTitle` に `data-scrub` を付けない（12/01）
+- トップの大きい題は、読み込みのとき1回、床の下から上がる（EC の h2）: `<h2 class="… br-x1-h"><span class="br-x1-ln" style="--l:1"><span class="br-x1-in">題</span></span></h2>`（`--l` は何行目か・0.14 秒ずつ遅れる）。読み込みの幕（`PageLoader`）が上がり始めるとき `<html>` に `.br-ready` が付き、そこから動く。トップの2枚の扉の題だけに使う（EC もトップの題だけ）
 - 写真は乗せると 1.04 倍。色は 0.2 秒で変わる
 
 ## 遊び心（`<html data-play="1|2|3">`）
@@ -112,11 +116,11 @@ TAKE の続きの依頼（2026-11-30 夜）:
 
 ## EC の 11/30 の変更（そろえる）
 
-- 区画の題の上の太い線は、題が画面に入ったとき1回、左から右へ引く（EC の x2。`SectionTitle` に入れる）
-- トップの大きい題は、読み込みのとき1回、1行ずつ床の下から上がる（EC の h2）
-- 一覧への入口（VIEW ALL）は、PC では並びの右の端にそろえる
-- 乗せた・押したときの地の色が、隣の部品のふだんの色と同じにならない
-- YouTube の再生ボタンは普通の YouTube の形（`#FF0000` の角の丸い四角＋白い三角）
+- 区画の題の上の太い線は、題が画面に入ったとき1回、左から右へ引く（EC の x2。`skin.css` の 10。動きは「出た後」の側にだけ書く）
+- トップの大きい題は、読み込みのとき1回、1行ずつ床の下から上がる（EC の h2。`skin.css` の 10b・トップの2枚の扉の題）
+- 一覧への入口（VIEW ALL）は、PC では並びの右の端にそろえる（`.br-more-end`）
+- 乗せた・押したときの地の色が、隣の部品のふだんの色と同じにならない（点検は `~/brdesign_tools/brhover.js`）
+- YouTube の再生ボタンは普通の YouTube の形（`#FF0000` の角の丸い四角＋白い三角）。12/01 の時点で BEETLE RIDER のサイトに YouTube の動画・再生ボタンは無い。足すときはこの形で
 - 数字で飾らない（拠点の数などの大きい数字の帯は作らない）。年などの根拠は小さな1行で添える
 
 ## 地図・絵（EC の描き方にそろえる）
@@ -138,6 +142,20 @@ TAKE の続きの依頼（2026-11-30 夜）:
 - 言語のボタンの選んでいない方に乗せると赤い地（選んでいる方の白と同じにしない）
 - 開く・閉じる（FAQ など）は高さが伸びる動きを付けない（すぐ出る）
 - 免許チェック（`IdpChecker`）を区画として並べるページは `size="section"`（となりの区画の題と同じ大きさ）。既定は脇役の `sub`
+
+## 続きの回（12/01 b2b）で足した決まり
+
+- 区画の題の中の線（太い線・遊び心 3 の赤いマーカー・E-BIKE の仕様の題の横の波）は、どれも「題が画面に入ったとき1回」。前は `SectionTitle` の `data-scrub` で指に連動していた
+- トップの2枚の扉の題（E-BIKE・CHOPPER）は、読み込みのとき床の下から上がる（CHOPPER は 0.14 秒遅れ）。始まりの合図は `PageLoader` が付ける `html.br-ready`
+- 日本語の語りの文は細い明朝（`.br-mt`）: トップの「NOT JUST A RENTAL.」の下の文（前は太い明朝）・「60 MIN FROM TOKYO.」の説明・行き先のページの場所の説明・`SectionTitle` の題の下の1行（日本語のとき自動）。予約のプランの説明・FAQ の答え・免許チェックの結果・カードの小さい字は今までの字（読みやすさが先）
+- 一覧への入口の行は `.br-more-end`（PC では右の端）: レビューの「Google でレビューをすべて見る」・行き先の「FAQ をすべて見る」・JOURNAL の記事の終わりの「RIDE JOURNAL」・交通ルールの終わりの「FAQ へ」
+- 道具（リポジトリの外）: 乗せたときの色の点検 `~/brdesign_tools/brhover.js`（全ページ・PC とスマホ・スマホのメニューの中は `BRHC_MENU=1`）／動きを同じ瞬間で止めて撮る `~/brdesign_tools/brmotion.js`（`@hero`＝トップの題・`@line=<セレクタ>`＝区画の題の線）
+
+```bash
+node ~/brdesign_tools/brhover.js http://localhost:<ポート> @all=dist 1440      # 乗せた・押した・キーボードで選んだときの色（印が出なければ 0 件）
+node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / @hero @t=300,1000
+node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "@line=.br-sec-head:has(+ .hm-access)" @t=300,1000
+```
 
 ## 会社情報
 

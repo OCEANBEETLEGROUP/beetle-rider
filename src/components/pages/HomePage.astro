@@ -15,7 +15,8 @@ const en = lang === 'en';
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
 
-  <!-- Section 1: 2つの入口（E-BIKE／CHOPPER）。写真いっぱい・角 0。題は英字の大きい斜体、日本語は明朝（2026-11-29・EC とそろえた） -->
+  <!-- Section 1: 2つの入口（E-BIKE／CHOPPER）。写真いっぱい・角 0。題は英字の大きい斜体、日本語は明朝（2026-11-29・EC とそろえた）。
+       2026-12-01: 2つの題は、読み込みのとき1回、床の下から上がる（EC のトップの題と同じ動き・skin.css の 10b。CHOPPER は 0.14 秒遅れ） -->
   <section class="hm-hero">
     <a href={localePath('/ebike', lang)} class="hm-door">
       <div class="hm-door__media">
@@ -25,7 +26,7 @@ const en = lang === 'en';
       </div>
       <span class="br-kanji hm-door__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
       <div class="hm-door__body">
-        <h2 class="br-d hm-door__title">E-Bike</h2>
+        <h2 class="br-d hm-door__title br-x1-h"><span class="br-x1-ln"><span class="br-x1-in">E-Bike</span></span></h2>
         <p class:list={['hm-door__sub', !en && 'br-m']}>{t('home.hero.ebike.sub')}</p>
         <div class="hm-door__cta">
           <span class="br-btn br-btn--white">See Plans</span>
@@ -43,7 +44,7 @@ const en = lang === 'en';
       </div>
       <span class="br-kanji hm-door__kanji" lang="ja" aria-hidden="true">聖域</span>
       <div class="hm-door__body">
-        <h2 class="br-d hm-door__title">Chopper</h2>
+        <h2 class="br-d hm-door__title br-x1-h"><span class="br-x1-ln" style="--l:1"><span class="br-x1-in">Chopper</span></span></h2>
         <p class:list={['hm-door__sub', !en && 'br-m']}>{t('home.hero.chopper.sub')}</p>
         <div class="hm-door__cta">
           <span class="br-btn">Choose Your Machine</span>
@@ -60,7 +61,7 @@ const en = lang === 'en';
        ホームはE-BIKE＋チョッパーの合計 TAKE指示 2026-11-03） -->
   <CountriesBar lang={lang} theme="brand" count={51} />
 
-  <!-- Section 2: Statement（題は大きい斜体。語りは明朝。脇に縦書きの「鎌倉」） -->
+  <!-- Section 2: Statement（題は大きい斜体。語りは細い明朝＝2026-12-01 に太い明朝から替えた（語りの文は細い明朝の決まり）。脇に縦書きの「鎌倉」） -->
   <section class="br-sec hm-say">
     <div class="br-wrap hm-say__in" data-scrub data-scrub-start="0.8" data-scrub-end="0.25">
       <div class="hm-say__main">
@@ -69,7 +70,7 @@ const en = lang === 'en';
         </h2>
         <!-- 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる -->
         <svg class="br-swash hm-say__swash play-2 br-block" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 26 C 110 10, 250 6, 380 12 C 470 16, 545 22, 594 30"/></svg>
-        <p class:list={['hm-say__text reveal', !en && 'br-m']} set:html={
+        <p class:list={['hm-say__text reveal', !en && 'br-mt']} set:html={
           (t('home.statement.body') as string).replace(/\n/g, (en ? ' ' : '') + '<br class="hidden md:block">')
         } />
         <p class="br-stamp hm-say__stamp play-3 br-iblock" aria-hidden="true">Kamakura<br>Japan</p>
@@ -86,7 +87,7 @@ const en = lang === 'en';
       <SectionTitle label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={t('home.access.subtitle') as string} />
       <div class="hm-access">
         <div>
-          <p class="hm-access__text reveal">{t('home.access.body')}</p>
+          <p class:list={['hm-access__text reveal', !en && 'br-mt']}>{t('home.access.body')}</p>
           <div class="hm-access__nums reveal">
             <div>
               <span class="br-d hm-access__n">60</span>
@@ -206,13 +207,15 @@ const en = lang === 'en';
   .hm-say__swash { width: min(100%, 560px); height: 20px; margin: 8px 0 0; }
   .hm-say__swash :global(path) { stroke: #fff; stroke-width: 7; }
   .hm-say__text { margin: clamp(26px, 3vw, 40px) 0 0; max-width: 620px; font-size: clamp(15px, 1.35vw, 18px); font-weight: 500; line-height: 2; color: #fff; }
-  .hm-say__text.br-m { font-weight: 700; letter-spacing: 0.09em; }
+  /* 日本語は細い明朝（字体・太さ・字間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう） */
+  .hm-say__text.br-mt { font-weight: 300; font-size: clamp(16.5px, 1.5vw, 19.5px); line-height: 2.15; }
   .hm-say__kanji { flex: none; font-size: clamp(64px, 10.5vw, 150px); color: #fff; margin-top: -0.06em; }
   .hm-say__stamp { position: absolute; right: 0; bottom: -6px; margin: 0; }
 
   /* ---- Access ---- */
   .hm-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px clamp(32px, 6vw, 80px); align-items: center; }
   .hm-access__text { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
+  .hm-access__text.br-mt { font-weight: 300; font-size: clamp(15px, 1.25vw, 16.5px); line-height: 2.05; color: #fff; line-break: strict; }
   .hm-access__nums { position: relative; display: flex; align-items: flex-end; gap: clamp(28px, 4vw, 56px); margin-top: 34px; }
   .hm-access__nums :global(.br-label) { white-space: nowrap; }
   .hm-access__n { display: block; font-size: calc(clamp(64px, 7vw, 96px) * var(--br-k)); margin-bottom: 8px; }

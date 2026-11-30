@@ -10,6 +10,9 @@
  *   ・heading が日本語 → label を大きい英字に、heading を横の明朝に
  *   ・sub が日本語で、横の明朝がまだ無いとき → sub を横の明朝に（英字の題＋日本語の副題の型）
  *   ・jp を渡すと、横の明朝を直接指定できる
+ *   ・題の下の1行（sub）が日本語のときは細い明朝（.br-mt・2026-12-01・11/30 TAKE「明朝体の細いやつ」）
+ *   ・上の太い線は、題が画面に入ったとき1回、左から右へ引く（EC の x2。skin.css の 10）。
+ *     2026-12-01: 指（スクロール）に連動する data-scrub をやめた＝題の中の線（遊び心 3 の赤いマーカー・題の横の手描きの線）も1回だけ引く
  */
 interface Props {
   label?: string;
@@ -32,11 +35,11 @@ let subText = sub;
 if (!jp && isJa(sub)) { jp = sub; subText = undefined; }
 ---
 
-<div class:list={['br-sec-head', `br-sec-head--${size}`, !rule && 'br-sec-head--norule', reveal && 'reveal', klass]} id={id} data-scrub data-scrub-start="0.9" data-scrub-end="0.55">
+<div class:list={['br-sec-head', `br-sec-head--${size}`, !rule && 'br-sec-head--norule', reveal && 'reveal', klass]} id={id}>
   <Tag class="br-title">
     {en && <span class="br-title__en" set:html={en} />}
     {jp && <span class="br-title__jp" set:html={jp} />}
   </Tag>
-  {subText && <p class="br-sec-sub" set:html={subText} />}
+  {subText && <p class:list={['br-sec-sub', isJa(subText) && 'br-mt']} set:html={subText} />}
   <slot />
 </div>
