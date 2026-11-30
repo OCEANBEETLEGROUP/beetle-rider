@@ -4,6 +4,7 @@ import CmsImage from '../../components/CmsImage.astro';
 import TrustBar from '../../components/TrustBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import { EBIKE_WIDGETS } from '../../lib/bokun';
 import { getDestinations } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -82,6 +83,17 @@ const faqItems = faqKeys.map(key => ({
   content: t(lang, `ebike.faq.${key}.content` as any) as string,
 }));
 
+// 仕様の4つ（見出し・値・一言）。点線の行で見せる（見た目は下の .eb-spec）
+const specs = [
+  { k: t(lang, 'ebike.specs.power'), v: t(lang, 'ebike.specs.powerVal'), d: t(lang, 'ebike.specs.powerDesc') },
+  { k: t(lang, 'ebike.specs.range'), v: t(lang, 'ebike.specs.rangeVal'), d: t(lang, 'ebike.specs.rangeDesc') },
+  { k: t(lang, 'ebike.specs.style'), v: t(lang, 'ebike.specs.styleVal'), d: t(lang, 'ebike.specs.styleDesc') },
+  { k: t(lang, 'ebike.specs.license'), v: t(lang, 'ebike.specs.licenseVal'), d: t(lang, 'ebike.specs.licenseDesc') },
+];
+
+// 行き先の説明の中の、名前と1文をつなぐ長い線（U+2014）。画面には出さず、ここで切って2つに分けて置く（ダッシュは使わない決まり）
+const DESC_SEP = ' — ';
+
 // SEO structured data (Service + FAQPage)
 const ebikePageUrl = `https://beetlerider.com${Astro.url.pathname}`;
 const ebikeSchema = [
@@ -111,169 +123,139 @@ const ebikeSchema = [
 
 <BaseLayout title={t(lang, 'meta.ebike.title') as string} description={t(lang, 'meta.ebike.desc') as string} activePage="ebike" headerLogo="ebike" schema={ebikeSchema}>
 
-  <!-- Section 1: Hero (Video) -->
-  <section class="relative h-screen max-lg:h-[100svh] min-h-[600px] max-lg:min-h-0 flex items-end justify-start overflow-hidden">
-    <!-- Hero Background -->
-    <div class="absolute inset-0 bg-[#0a0a0a] z-0">
-      <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp" class="w-full h-full object-cover">
+  <!-- Section 1: Hero (Video)。トップの E-BIKE の入口と同じ組み（2026-12-01）: 題は左下に大きい斜体・日本語の一言は太い明朝・
+       右上に縦書きの明朝「鎌倉散策」。写真の下は字を読むための黒い影だけ（ピンクに溶かすグラデーションはやめた）。
+       題の上の小さい英字（E-BIKE RENTAL）と、跳ねる「SCROLL」はやめた -->
+  <section class="eb-hero br-hero-h">
+    <div class="eb-hero__media">
+      <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp">
         <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
       </video>
     </div>
-    <!-- Gradient Overlay fading to #B42550 -->
-    <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-[rgba(0,0,0,0.15)]  to-[rgba(180,37,80,0.95)] z-[1]" style="background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.15) 40%, rgba(180,37,80,0.7) 80%, rgba(180,37,80,0.95) 100%);"></div>
-    <!-- Content -->
-    <div class="relative z-[2] px-10 pb-32 max-w-[900px] max-md:px-6 max-md:pb-24">
-      <p class="text-[11px] font-bold tracking-[0.35em] uppercase text-ebike mb-4">{t(lang, 'ebike.hero.label')}</p>
-      <h1 class="font-[family-name:var(--font-heading)] text-[clamp(40px,7vw,88px)] text-white tracking-tight leading-[0.95] mb-6" set:html={(t(lang, 'ebike.hero.heading') as string).replace('\n', '<br>')} />
-      <p class="font-[family-name:var(--font-heading-jp)] text-[clamp(14px,1.5vw,20px)] font-medium text-white/50 tracking-wide">{t(lang, 'ebike.hero.sub')}</p>
-    </div>
-    <!-- Scroll Indicator -->
-    <div class="absolute bottom-8 left-0 right-0 z-[2] flex flex-col items-center gap-2 text-center animate-[scrollBounce_2s_ease-in-out_infinite]">
-      <span class="text-[9px] font-bold tracking-[0.25em] uppercase text-white/30">{t(lang, 'common.scroll')}</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white/30">
-        <polyline points="6 9 12 15 18 9"/>
-      </svg>
+    <span class="br-kanji eb-hero__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
+    <div class="br-wrap eb-hero__body">
+      <h1 class="br-d eb-hero__title" set:html={(t(lang, 'ebike.hero.heading') as string).replace('\n', '<br>')} />
+      <p class:list={['eb-hero__sub', lang === 'ja' && 'br-m']}>{t(lang, 'ebike.hero.sub')}</p>
     </div>
   </section>
 
   <TrustBar lang={lang} variant="ebike" theme="pink" />
 
-  <!-- Section 2: Specs -->
-  <section id="specs" class="py-32 px-10 bg-ebike max-md:py-24 max-md:px-6">
-    <div class="max-w-[1100px] mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-16 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/40 mb-4">{t(lang, 'ebike.specs.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,40px)] text-white tracking-tight">{t(lang, 'ebike.specs.heading')}</h2>
-      </div>
-      <!-- Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
-        <!-- POWER -->
-        <div class="bg-light border border-black/[0.08] rounded-2xl p-6 aspect-square lg:aspect-square max-lg:aspect-auto flex flex-col overflow-hidden transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_20px_60px_rgba(0,0,0,0.15)] reveal reveal-delay-1">
-          <div class="w-10 h-10 rounded-[10px] bg-ebike/12 flex items-center justify-center mb-4 shrink-0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-ebike">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-          </div>
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(13px,1.3vw,16px)] text-[#2D0A0A] tracking-wide mb-1.5">{t(lang, 'ebike.specs.power')}</h3>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(15px,1.5vw,22px)] text-ebike tracking-tight mb-2 whitespace-nowrap">{t(lang, 'ebike.specs.powerVal')}</p>
-          <p class="text-[clamp(11px,1.1vw,14px)] text-[#2D0A0A]/70 leading-relaxed">{t(lang, 'ebike.specs.powerDesc')}</p>
-        </div>
-        <!-- RANGE -->
-        <div class="bg-light border border-black/[0.08] rounded-2xl p-6 aspect-square lg:aspect-square max-lg:aspect-auto flex flex-col overflow-hidden transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_20px_60px_rgba(0,0,0,0.15)] reveal reveal-delay-2">
-          <div class="w-10 h-10 rounded-[10px] bg-ebike/12 flex items-center justify-center mb-4 shrink-0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-ebike">
-              <rect x="1" y="6" width="18" height="12" rx="2" ry="2"/><line x1="23" y1="13" x2="23" y2="11"/><line x1="5" y1="10" x2="5" y2="14"/><line x1="9" y1="10" x2="9" y2="14"/><line x1="13" y1="10" x2="13" y2="14"/>
-            </svg>
-          </div>
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(13px,1.3vw,16px)] text-[#2D0A0A] tracking-wide mb-1.5">{t(lang, 'ebike.specs.range')}</h3>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(15px,1.5vw,22px)] text-ebike tracking-tight mb-2 whitespace-nowrap">{t(lang, 'ebike.specs.rangeVal')}</p>
-          <p class="text-[clamp(11px,1.1vw,14px)] text-[#2D0A0A]/70 leading-relaxed">{t(lang, 'ebike.specs.rangeDesc')}</p>
-        </div>
-        <!-- STYLE -->
-        <div class="bg-light border border-black/[0.08] rounded-2xl p-6 aspect-square lg:aspect-square max-lg:aspect-auto flex flex-col overflow-hidden transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_20px_60px_rgba(0,0,0,0.15)] reveal reveal-delay-3">
-          <div class="w-10 h-10 rounded-[10px] bg-ebike/12 flex items-center justify-center mb-4 shrink-0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-ebike">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
-          </div>
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(13px,1.3vw,16px)] text-[#2D0A0A] tracking-wide mb-1.5">{t(lang, 'ebike.specs.style')}</h3>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(15px,1.5vw,22px)] text-ebike tracking-tight mb-2 whitespace-nowrap">{t(lang, 'ebike.specs.styleVal')}</p>
-          <p class="text-[clamp(11px,1.1vw,14px)] text-[#2D0A0A]/70 leading-relaxed">{t(lang, 'ebike.specs.styleDesc')}</p>
-        </div>
-        <!-- LICENSE -->
-        <div class="bg-light border border-black/[0.08] rounded-2xl p-6 aspect-square lg:aspect-square max-lg:aspect-auto flex flex-col overflow-hidden transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_20px_60px_rgba(0,0,0,0.15)] reveal reveal-delay-4">
-          <div class="w-10 h-10 rounded-[10px] bg-ebike/12 flex items-center justify-center mb-4 shrink-0">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-ebike">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </div>
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(13px,1.3vw,16px)] text-[#2D0A0A] tracking-wide mb-1.5">{t(lang, 'ebike.specs.license')}</h3>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(15px,1.5vw,22px)] text-ebike tracking-tight mb-2 whitespace-nowrap">{t(lang, 'ebike.specs.licenseVal')}</p>
-          <p class="text-[clamp(11px,1.1vw,14px)] text-[#2D0A0A]/70 leading-relaxed">{t(lang, 'ebike.specs.licenseDesc')}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 3: Plans -->
-  <section id="plans" class="py-24 px-10 bg-ebike max-md:py-24 max-md:px-6">
-    <div class="max-w-[1100px] mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-10 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/40 mb-4">{t(lang, 'ebike.plans.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,40px)] text-white tracking-tight">{t(lang, 'ebike.plans.heading')}</h2>
-      </div>
-      <!-- Grid -->
-      <div class="grid grid-cols-3 gap-6 items-stretch max-md:grid-cols-1" id="planCards">
-        <!-- QUICK RIDE -->
-        <div class="relative bg-light border-2 border-black/[0.08] rounded-2xl p-10 h-full flex flex-col shadow-[0_1px_3px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.05)] transition-all duration-400 hover:-translate-y-1 hover:border-4 hover:border-[#2D0A0A] reveal reveal-delay-1">
-          <h3 class="font-[family-name:var(--font-heading)] text-base text-[#2D0A0A]/60 tracking-wide mb-4">{t(lang, 'ebike.plans.quick.name')}</h3>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(36px,4vw,48px)] text-[#2D0A0A] tracking-tight leading-none mb-1">{t(lang, 'ebike.plans.quick.price')}</p>
-          <p class="text-sm font-semibold text-[#2D0A0A]/40 tracking-wide mb-6">{t(lang, 'ebike.plans.quick.time')}</p>
-          <p class="text-sm text-[#2D0A0A]/70 leading-relaxed mb-auto pb-6">{t(lang, 'ebike.plans.quick.desc')}</p>
-          <button class="bokunButton ebike-cv-btn block w-full py-3.5 px-6 bg-ebike text-white text-[13px] font-bold tracking-[0.15em] uppercase text-center border-none rounded-lg cursor-pointer transition-all duration-300 hover:bg-[#8e1d40] hover:-translate-y-0.5" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.quickRide}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</button>
-          <p class="mt-3 text-center text-[10.5px] font-semibold tracking-[0.04em] text-ebike/80">{t(lang, 'common.freeCancelEbike')}</p>
-        </div>
-        <!-- CRUISE (POPULAR) -->
-        <div class="relative bg-light border-2 border-[#2D0A0A] rounded-2xl p-10 h-full flex flex-col shadow-[0_1px_3px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.05)] transition-all duration-400 hover:-translate-y-1 hover:border-4 hover:border-[#2D0A0A] reveal reveal-delay-2">
-          <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2D0A0A] text-ebike text-[10px] font-bold tracking-[0.2em] uppercase px-4 py-1 rounded-full">{t(lang, 'ebike.plans.cruise.badge')}</span>
-          <h3 class="font-[family-name:var(--font-heading)] text-base text-[#2D0A0A]/60 tracking-wide mb-4">{t(lang, 'ebike.plans.cruise.name')}</h3>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(36px,4vw,48px)] text-[#2D0A0A] tracking-tight leading-none mb-1">{t(lang, 'ebike.plans.cruise.price')}</p>
-          <p class="text-sm font-semibold text-[#2D0A0A]/40 tracking-wide mb-6">{t(lang, 'ebike.plans.cruise.time')}</p>
-          <p class="text-sm text-[#2D0A0A]/70 leading-relaxed mb-auto pb-6">{t(lang, 'ebike.plans.cruise.desc')}</p>
-          <button class="bokunButton ebike-cv-btn block w-full py-3.5 px-6 bg-ebike text-white text-[13px] font-bold tracking-[0.15em] uppercase text-center border-none rounded-lg cursor-pointer transition-all duration-300 hover:bg-[#8e1d40] hover:-translate-y-0.5" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.cruise}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</button>
-          <p class="mt-3 text-center text-[10.5px] font-semibold tracking-[0.04em] text-ebike/80">{t(lang, 'common.freeCancelEbike')}</p>
-        </div>
-        <!-- ALL DAY -->
-        <div class="relative bg-light border-2 border-black/[0.08] rounded-2xl p-10 h-full flex flex-col shadow-[0_1px_3px_rgba(0,0,0,0.1),0_4px_12px_rgba(0,0,0,0.05)] transition-all duration-400 hover:-translate-y-1 hover:border-4 hover:border-[#2D0A0A] reveal reveal-delay-3">
-          <h3 class="font-[family-name:var(--font-heading)] text-base text-[#2D0A0A]/60 tracking-wide mb-4">{t(lang, 'ebike.plans.allday.name')}</h3>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(36px,4vw,48px)] text-[#2D0A0A] tracking-tight leading-none mb-1">{t(lang, 'ebike.plans.allday.price')}</p>
-          <p class="text-sm font-semibold text-[#2D0A0A]/40 tracking-wide mb-6">{t(lang, 'ebike.plans.allday.time')}</p>
-          <p class="text-sm text-[#2D0A0A]/70 leading-relaxed mb-auto pb-6">{t(lang, 'ebike.plans.allday.desc')}</p>
-          <button class="bokunButton ebike-cv-btn block w-full py-3.5 px-6 bg-ebike text-white text-[13px] font-bold tracking-[0.15em] uppercase text-center border-none rounded-lg cursor-pointer transition-all duration-300 hover:bg-[#8e1d40] hover:-translate-y-0.5" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.allDay}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</button>
-          <p class="mt-3 text-center text-[10.5px] font-semibold tracking-[0.04em] text-ebike/80">{t(lang, 'common.freeCancelEbike')}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 4: Destinations -->
-  <section id="destinations" class="py-32 px-10 bg-ebike max-md:py-24 max-md:px-6">
-    <div class="max-w-[1200px] mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-16 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/40 mb-4">{t(lang, 'ebike.dest.label')}</p>
-        <h2 class={`${lang === 'ja' ? 'font-[family-name:var(--font-serif-jp)]' : 'font-[family-name:var(--font-heading)]'} text-[clamp(24px,3vw,40px)] text-white tracking-tight`}>{t(lang, 'ebike.dest.heading')}</h2>
-        <p class="font-[family-name:var(--font-body)] text-[clamp(14px,1.5vw,18px)] text-white/40 mt-2 font-medium tracking-wide">{t(lang, 'ebike.dest.sub')}</p>
-      </div>
-      <!-- Grid -->
-      <div class="grid grid-cols-4 gap-5 max-lg:grid-cols-2 max-md:grid-cols-1 dest-grid">
-        {destinations.map((d, i) => (
-          <div class={`dest-card relative rounded-2xl overflow-hidden aspect-[3/4] max-md:aspect-video cursor-pointer reveal reveal-delay-${i + 1}`}>
-            <div class="dest-card__bg absolute inset-0 bg-[#111] transition-transform duration-600 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]">
-              <CmsImage src={d.img} width={800} naturalWidth={d.imgW} naturalHeight={d.imgH} alt={d.name} class="w-full h-full object-cover" loading="lazy" />
-            </div>
-            <div class="absolute inset-0 z-[1]" style="background: linear-gradient(to top, rgba(45,10,10,0.85) 0%, rgba(45,10,10,0.1) 50%, rgba(0,0,0,0) 100%);"></div>
-            <!-- Time Badge -->
-            {d.time && (
-              <div class="absolute top-4 right-4 z-[3] flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/55 backdrop-blur-sm border border-white/12 text-[11px] font-semibold text-white tracking-wide">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 text-ebike shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                {d.time}
-              </div>
-            )}
-            <!-- Content -->
-            <div class="absolute bottom-0 left-0 right-0 p-7 z-[2]">
-              <h3 class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,28px)] text-white tracking-wide mb-2">{d.name}</h3>
-              <p class="font-[family-name:var(--font-heading-jp)] text-[13px] font-medium text-white/60 leading-relaxed line-clamp-1">{d.desc}</p>
-            </div>
-            <!-- Detail Panel (expand) -->
-            <div class="dest-card__detail absolute bottom-0 left-0 right-0 z-[3] pt-20 px-6 pb-7 transition-all duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" style="background: linear-gradient(to top, rgba(45,10,10,0.95) 0%, rgba(45,10,10,0.85) 70%, rgba(45,10,10,0) 100%); transform: translateY(100%); opacity: 0; pointer-events: none;">
-              <p class="font-[family-name:var(--font-heading-jp)] text-[13px] font-normal text-white/75 leading-[1.8]" set:html={d.detail}></p>
-            </div>
-            <span class="dest-card__tap-hint absolute bottom-2 left-1/2 -translate-x-1/2 z-[3] text-[9px] font-semibold tracking-[0.15em] uppercase text-white/25 transition-opacity duration-300">{t(lang, 'ebike.dest.tap')}</span>
+  <!-- Section 2: Specs。仕様の表は点線の行（EC の決まり）: 左に小さい英字、右に大きい斜体の値と一言。PC は2列。
+       すぐ下のプランと1組に見えるよう、下の余白は取らない。遊び心 2 以上: 題の下に、スクロールに合わせて手描きの波が引かれる -->
+  <section id="specs" class="br-sec bg-ebike eb-sec--lead">
+    <div class="br-wrap">
+      <SectionTitle label={t(lang, 'ebike.specs.label') as string} heading={t(lang, 'ebike.specs.heading') as string}>
+        <span class="eb-wave play-2 br-block" aria-hidden="true">
+          <svg class="br-swash" viewBox="0 0 440 28"><path pathLength="1" d="M5 17 C 14 5, 26 5, 37 16 C 47 26, 60 27, 71 15 C 80 5, 94 6, 104 16 C 113 25, 127 26, 138 15 C 147 6, 160 4, 171 15 C 181 25, 194 27, 206 16 C 215 7, 228 6, 239 16 C 249 25, 262 26, 273 15 C 282 6, 296 5, 306 15 C 316 24, 329 26, 340 16 C 349 8, 361 7, 371 15 C 380 22, 392 24, 402 17 C 410 12, 420 11, 433 13"/></svg>
+        </span>
+      </SectionTitle>
+      <dl class="eb-specs br-rows reveal">
+        {specs.map((s) => (
+          <div class="br-row eb-spec">
+            <dt>{s.k}</dt>
+            <dd>
+              <span class="br-d eb-spec__v">{s.v}</span>
+              <span class="eb-spec__d">{s.d}</span>
+            </dd>
           </div>
         ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Section 3: Plans（予約する所）。このページで白い面はここだけ＝選ぶ所が一目で分かる。
+       3つとも同じ高さ・枠の線なし・角 0。上から「名前 → 時間 → 値段 → 一言 → 予約のボタン → 無料キャンセル」で横に見比べられる。
+       日本語の一言は細い明朝（語りの文） -->
+  <section id="plans" class="br-sec bg-ebike">
+    <div class="br-wrap">
+      <SectionTitle label={t(lang, 'ebike.plans.label') as string} heading={t(lang, 'ebike.plans.heading') as string} />
+      <div class="eb-plans" id="planCards">
+        <!-- QUICK RIDE -->
+        <div class="eb-plan reveal">
+          <div class="eb-plan__top">
+            <div>
+              <h3 class="br-d eb-plan__name">{t(lang, 'ebike.plans.quick.name')}</h3>
+              <p class="br-label eb-plan__time">{t(lang, 'ebike.plans.quick.time')}</p>
+            </div>
+            <p class="br-d eb-plan__price">{t(lang, 'ebike.plans.quick.price')}</p>
+          </div>
+          <p class:list={['eb-plan__desc', lang === 'ja' && 'br-mt']}>{t(lang, 'ebike.plans.quick.desc')}</p>
+          <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.quickRide}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</button>
+          <p class="eb-plan__note">{t(lang, 'common.freeCancelEbike')}</p>
+        </div>
+        <!-- CRUISE (POPULAR) -->
+        <div class="eb-plan reveal">
+          <span class="br-chip br-chip--ink eb-plan__badge">{t(lang, 'ebike.plans.cruise.badge')}</span>
+          <div class="eb-plan__top">
+            <div>
+              <h3 class="br-d eb-plan__name">{t(lang, 'ebike.plans.cruise.name')}</h3>
+              <p class="br-label eb-plan__time">{t(lang, 'ebike.plans.cruise.time')}</p>
+            </div>
+            <p class="br-d eb-plan__price">{t(lang, 'ebike.plans.cruise.price')}</p>
+          </div>
+          <p class:list={['eb-plan__desc', lang === 'ja' && 'br-mt']}>{t(lang, 'ebike.plans.cruise.desc')}</p>
+          <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.cruise}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</button>
+          <p class="eb-plan__note">{t(lang, 'common.freeCancelEbike')}</p>
+        </div>
+        <!-- ALL DAY -->
+        <div class="eb-plan reveal">
+          <div class="eb-plan__top">
+            <div>
+              <h3 class="br-d eb-plan__name">{t(lang, 'ebike.plans.allday.name')}</h3>
+              <p class="br-label eb-plan__time">{t(lang, 'ebike.plans.allday.time')}</p>
+            </div>
+            <p class="br-d eb-plan__price">{t(lang, 'ebike.plans.allday.price')}</p>
+          </div>
+          <p class:list={['eb-plan__desc', lang === 'ja' && 'br-mt']}>{t(lang, 'ebike.plans.allday.desc')}</p>
+          <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.allDay}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</button>
+          <p class="eb-plan__note">{t(lang, 'common.freeCancelEbike')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Destinations。題は英字の大きい斜体＋横に明朝の「鎌倉散策」（BEETLE RIDER の看板なので大きめ）。
+       写真は角 0。時間は四角い札。右上の四角い「＋」で説明が開く（押すと開く・もう一度で閉じる動きは今までどおり） -->
+  <section id="destinations" class="br-sec bg-ebike eb-dest">
+    <div class="br-wrap">
+      <SectionTitle label={t(lang, 'ebike.dest.label') as string} heading={t(lang, 'ebike.dest.heading') as string} sub={t(lang, 'ebike.dest.sub') as string}>
+        <span class="br-scrawl eb-dest__note play-2 br-iblock" aria-hidden="true">shrine to sea.</span>
+      </SectionTitle>
+      <div class="eb-cards dest-grid">
+        {destinations.map((d) => {
+          // 説明は「場所の名前」と「最初の1文」が長い線（U+2014）でつながった形で来る。
+          // 線は出さず、名前と1文に分けて置く（言葉は変えない）。英語は場所の名前が上の題と同じなので、1文だけ出す
+          const cut = d.desc.indexOf(DESC_SEP);
+          const place = cut > -1 ? d.desc.slice(0, cut) : '';
+          const line = cut > -1 ? d.desc.slice(cut + DESC_SEP.length) : d.desc;
+          return (
+            <div class="dest-card eb-card reveal">
+              <div class="br-photo br-shade eb-card__photo">
+                <CmsImage src={d.img} width={800} naturalWidth={d.imgW} naturalHeight={d.imgH} alt={d.name} class="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <!-- Time Badge -->
+              {d.time && (
+                <span class="br-chip br-chip--ebike eb-card__time">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  {d.time}
+                </span>
+              )}
+              <!-- Content -->
+              <div class="eb-card__body">
+                <h3 class="br-d eb-card__name">{d.name}</h3>
+                {place && place.toUpperCase() !== d.name && <p class:list={['eb-card__place', lang === 'ja' && 'br-m']}>{place}</p>}
+                <p class="eb-card__line">{line}</p>
+              </div>
+              <!-- Detail Panel (expand) -->
+              <div class:list={['dest-card__detail eb-card__detail', lang === 'ja' && 'is-ja']} style="transform: translateY(100%); opacity: 0; pointer-events: none;">
+                <p set:html={d.detail}></p>
+              </div>
+              <!-- 「Tap for details」の小さい字の代わりに、FAQ・メニューと同じ「＋」（開くと「−」）。言葉は読み上げ用に残す -->
+              <button type="button" class="eb-card__more" aria-label={t(lang, 'ebike.dest.tap') as string} aria-expanded="false"><i class="br-plus" aria-hidden="true"></i></button>
+            </div>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -288,54 +270,45 @@ const ebikeSchema = [
 
   <Reviews lang={lang} product="ebike" theme="pink" />
 
-  <!-- Section 5: Rules (Accordion) -->
-  <section id="rules" class="py-32 px-10 bg-ebike max-md:py-24 max-md:px-6">
-    <div class="max-w-[800px] mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-16 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/40 mb-4">{t(lang, 'ebike.faq.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,40px)] text-white tracking-tight">{t(lang, 'ebike.faq.heading')}</h2>
-      </div>
-      <!-- 交通ルールへの大型CTA -->
-      <a href={localePath('/ebike-rules', lang)} class="group flex items-center justify-between gap-4 max-w-[560px] mx-auto mb-12 rounded-2xl bg-white px-7 py-5 hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(0,0,0,0.25)] transition-all">
-        <div class="text-left">
-          <p class="text-[9.5px] font-bold tracking-[0.2em] uppercase text-ebike mb-1">RIDE RULES</p>
-          <p class="font-[family-name:var(--font-heading)] text-[15px] md:text-[17px] text-[#1A1A1A] tracking-tight">{lang === 'en' ? 'The riding rules — a 3-minute read' : '交通ルールまとめ — 3分で読めます'}</p>
+  <!-- Section 5: Rules (Accordion)。左に交通ルールのページへのボタン（PC では FAQ を読む間も上に残る）、右に点線の行の FAQ。
+       開く・閉じるは「＋」（開くと白い「−」）。遊び心 2 以上: ボタンの下に手書きの一言 -->
+  <section id="rules" class="br-sec bg-ebike">
+    <div class="br-wrap">
+      <SectionTitle label={t(lang, 'ebike.faq.label') as string} heading={t(lang, 'ebike.faq.heading') as string} />
+      <div class="eb-faq">
+        <!-- 交通ルールへの大型CTA（「名前 — 3分で読めます」の長い線は出さず、2行に分けた） -->
+        <div class="eb-rules reveal">
+          <p class:list={['eb-rules__t', lang === 'ja' && 'br-m']}>{lang === 'en' ? 'The riding rules' : '交通ルールまとめ'}</p>
+          <p class="eb-rules__n">{lang === 'en' ? 'a 3-minute read' : '3分で読めます'}</p>
+          <a href={localePath('/ebike-rules', lang)} class="br-btn br-btn--white br-btn--lg eb-rules__btn">RIDE RULES</a>
+          <span class="br-scrawl eb-rules__note play-2 br-iblock" aria-hidden="true"><svg viewBox="0 0 40 26"><path d="M35 22 C 23 24, 10 17, 7 4"/><path d="M1 12 L 7 3 L 15 9"/></svg>read this first.</span>
         </div>
-        <span class="w-10 h-10 rounded-full bg-ebike flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </span>
-      </a>
-      <!-- Accordion -->
-      <div class="flex flex-col reveal reveal-delay-1" id="accordion">
-        {faqItems.map((item, i) => (
-          <div class:list={['accordion-item overflow-hidden', i === faqItems.length - 1 ? 'border-t border-b border-white/15' : 'border-t border-white/15']}>
-            <button class="accordion-trigger w-full py-5 flex items-center justify-between gap-4 bg-transparent border-none cursor-pointer text-left font-[family-name:var(--font-heading-jp)] text-[15px] font-bold text-white/85 tracking-wide transition-colors duration-300 hover:text-[#2D0A0A]">
-              <span>{item.title}</span>
-              <div class="accordion-icon shrink-0 w-6 h-6 flex items-center justify-center transition-transform duration-300">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white/40 transition-colors duration-300"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <!-- Accordion -->
+        <div class="eb-acc br-rows reveal" id="accordion">
+          {faqItems.map((item) => (
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger eb-acc__q" aria-expanded="false">
+                <span>{item.title}</span>
+                <i class="br-plus" aria-hidden="true"></i>
+              </button>
+              <div class="accordion-body eb-acc__body">
+                <div class="eb-acc__a" set:html={item.content}></div>
               </div>
-            </button>
-            <div class="accordion-body max-h-0 overflow-hidden transition-[max-height] duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]">
-              <div class="pb-5 font-[family-name:var(--font-heading-jp)] text-sm font-normal text-white/70 leading-[1.9] tracking-wide" set:html={item.content}></div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Floating CTA -->
-  <button id="floating-cta" class="fixed bottom-7 right-7 z-90 flex items-center gap-2 py-3.5 px-7 bg-ebike text-white text-[13px] font-bold tracking-[0.15em] uppercase border-none rounded-full cursor-pointer shadow-[0_8px_32px_rgba(180,37,80,0.4)] transition-colors duration-300 hover:bg-[#8e1d40] max-md:bottom-5 max-md:right-5 max-md:py-3 max-md:px-6 max-md:text-xs" onclick="(function(){var isPC=window.innerWidth>=1024;var el=document.getElementById(isPC?'plans':'planCards');if(el){var top=el.getBoundingClientRect().top+window.scrollY-(isPC?80:100);window.scrollTo({top:top,behavior:'smooth'})}})()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-      <polyline points="18 15 12 9 6 15"/>
-    </svg>
+  <!-- Floating CTA（四角。白いプランの面や紙のレビューの上でも沈まないよう墨。id とスクリプトは今までどおり） -->
+  <button id="floating-cta" class="br-btn br-btn--ink br-book-float eb-float" onclick="(function(){var isPC=window.innerWidth>=1024;var el=document.getElementById(isPC?'plans':'planCards');if(el){var top=el.getBoundingClientRect().top+window.scrollY-(isPC?80:100);window.scrollTo({top:top,behavior:'smooth'})}})()">
     {t(lang, 'common.bookNow')}
   </button>
 
-  <!-- Inline Scripts: Accordion + Destination Cards -->
+  <!-- Inline Scripts: Accordion + Destination Cards（開け閉めの決まりは今までどおり。「＋」の向きは CSS が .active / .expanded を見て変える） -->
   <script>
-    // Accordion toggle
+    // Accordion toggle（1つ開くと、ほかは閉じる）
     document.querySelectorAll('.accordion-trigger').forEach((trigger) => {
       trigger.addEventListener('click', () => {
         const item = trigger.closest('.accordion-item') as HTMLElement;
@@ -347,10 +320,7 @@ const ebikeSchema = [
           el.classList.remove('active');
           const body = el.querySelector('.accordion-body') as HTMLElement;
           if (body) body.style.maxHeight = '0';
-          const icon = el.querySelector('.accordion-icon') as HTMLElement;
-          if (icon) icon.style.transform = 'rotate(0deg)';
-          const svg = el.querySelector('.accordion-icon svg') as SVGElement;
-          if (svg) svg.style.color = 'rgba(255,255,255,0.4)';
+          el.querySelector('.accordion-trigger')?.setAttribute('aria-expanded', 'false');
         });
 
         // Toggle clicked
@@ -358,15 +328,12 @@ const ebikeSchema = [
           item.classList.add('active');
           const body = item.querySelector('.accordion-body') as HTMLElement;
           if (body) body.style.maxHeight = body.scrollHeight + 'px';
-          const icon = item.querySelector('.accordion-icon') as HTMLElement;
-          if (icon) icon.style.transform = 'rotate(45deg)';
-          const svg = item.querySelector('.accordion-icon svg') as SVGElement;
-          if (svg) svg.style.color = '#2D0A0A';
+          trigger.setAttribute('aria-expanded', 'true');
         }
       });
     });
 
-    // Destination card expand/collapse
+    // Destination card expand/collapse（カードのどこを押しても開く・もう一度で閉じる）
     document.querySelectorAll('.dest-card').forEach((card) => {
       card.addEventListener('click', () => {
         const wasExpanded = card.classList.contains('expanded');
@@ -380,8 +347,7 @@ const ebikeSchema = [
             detail.style.opacity = '0';
             detail.style.pointerEvents = 'none';
           }
-          const hint = el.querySelector('.dest-card__tap-hint') as HTMLElement;
-          if (hint) hint.style.opacity = '1';
+          el.querySelector('.eb-card__more')?.setAttribute('aria-expanded', 'false');
         });
 
         // Toggle clicked
@@ -393,18 +359,9 @@ const ebikeSchema = [
             detail.style.opacity = '1';
             detail.style.pointerEvents = 'all';
           }
-          const hint = card.querySelector('.dest-card__tap-hint') as HTMLElement;
-          if (hint) hint.style.opacity = '0';
+          card.querySelector('.eb-card__more')?.setAttribute('aria-expanded', 'true');
         }
       });
-    });
-
-    // Destination card hover zoom
-    document.querySelectorAll('.dest-card').forEach((card) => {
-      const bg = card.querySelector('.dest-card__bg') as HTMLElement;
-      if (!bg) return;
-      card.addEventListener('mouseenter', () => { bg.style.transform = 'scale(1.08)'; });
-      card.addEventListener('mouseleave', () => { bg.style.transform = 'scale(1)'; });
     });
 
     // Auto-play videos
@@ -412,14 +369,6 @@ const ebikeSchema = [
       (v as HTMLVideoElement).play().catch(() => {});
     });
   </script>
-
-  <!-- Scroll Bounce Keyframe -->
-  <style>
-    @keyframes scrollBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(8px); }
-    }
-  </style>
 
   <!-- Bokun Widget Loader: lazy-loaded on first BOOK NOW interaction or scroll-into-view -->
   <script>
@@ -465,3 +414,118 @@ const ebikeSchema = [
   <!-- E-BIKEボタンは .ebike-cv-btn(=.bokunButton) かつ data-cv-value/data-cv-plan 保持なのでプラン別CV値もそのまま送られる。 -->
 
 </BaseLayout>
+
+<style>
+  /* ===========================================================================
+     E-BIKE のページの並べ方（2026-11-29〜12-01・EC の見た目とそろえた回）
+     ・色・字体・線の値は src/styles/global.css の変数、部品の形は src/styles/skin.css の .br-*。ここは並べ方と大きさだけ
+     ・地は E-BIKE のピンクのまま。ピンクの上の小さい字は白（薄い白は読めない）・線と点線も白
+     ・白い面は「予約する所」（プラン）だけ。ほかは地の上に直接置く
+     ・.br-* は @layer の中にある＝ここで太さや行間を書くと .br-m・.br-mt の値より勝つ。明朝の所は太さを書かない
+     =========================================================================== */
+
+  /* ---- ページの上（動画）: 題は左下。下は字を読むための黒い影（トップの入口と同じ値） ---- */
+  .eb-hero { position: relative; display: flex; align-items: flex-end; overflow: hidden; background: var(--color-ink); color: #fff; }
+  .eb-hero__media { position: absolute; inset: 0; }
+  .eb-hero__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .eb-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.16) 44%, rgba(0, 0, 0, 0.08)); pointer-events: none; }
+  .eb-hero__body { position: relative; z-index: 2; padding-bottom: clamp(30px, 4.4vw, 60px); }
+  .eb-hero__title { margin: 0; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
+  .eb-hero__sub { margin-top: 18px; font-size: clamp(15px, 1.35vw, 18px); font-weight: 600; line-height: 1.6; color: #fff; }
+  .eb-hero__kanji { position: absolute; top: clamp(18px, 2.6vw, 36px); right: clamp(16px, 2.4vw, 34px); z-index: 2; font-size: clamp(30px, 3.6vw, 52px); color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+
+  /* ---- 仕様: 点線の行。左に小さい英字・右に大きい斜体の値と一言（PC は2列） ---- */
+  .eb-sec--lead { padding-bottom: 0; }
+  .eb-wave { flex: 0 0 100%; margin-top: 4px; }
+  .eb-wave svg { width: min(100%, 440px); }
+  .eb-wave path { stroke: #fff; stroke-width: 5; }
+  .eb-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); margin: 0; }
+  .eb-spec { grid-template-columns: 104px minmax(0, 1fr); padding: 17px 0 16px; color: #fff; }
+  .eb-spec:nth-child(-n + 2) { border-top: var(--br-dot); }
+  .eb-spec__v { display: block; font-size: calc(clamp(26px, 2.5vw, 34px) * var(--br-k)); white-space: nowrap; }
+  .eb-spec__d { display: block; margin-top: 9px; font-size: 14px; font-weight: 500; line-height: 1.7; color: #fff; }
+
+  /* ---- プラン（予約する所）: 白い四角・墨の字・ピンクのボタン。ボタンは下にそろう ---- */
+  .eb-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .eb-plan { position: relative; display: flex; flex-direction: column; padding: clamp(24px, 2.8vw, 36px); background: #fff; color: var(--color-ink); }
+  .eb-plan__badge { position: absolute; top: 0; right: 0; }
+  .eb-plan__name { font-size: calc(clamp(26px, 2.5vw, 34px) * var(--br-k)); line-height: 0.9; white-space: nowrap; }
+  .eb-plan__time { margin-top: 10px; font-size: calc(17px * var(--br-kl)); white-space: nowrap; }
+  .eb-plan__price { margin-top: clamp(22px, 2.6vw, 34px); font-size: calc(clamp(52px, 5.4vw, 76px) * var(--br-k)); white-space: nowrap; }
+  .eb-plan__desc { margin-top: 18px; padding: 14px 0 24px; border-top: var(--br-dot-ink); font-size: 14px; font-weight: 500; line-height: 1.8; }
+  .eb-plan__desc.br-mt { font-size: 15px; line-height: 1.95; }
+  .eb-plan .br-btn { margin-top: auto; }
+  .eb-plan__note { margin-top: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--color-ebike); }
+
+  /* ---- 鎌倉散策: 題の横の明朝は看板なので大きめ。写真は角 0・時間は札・右上の「＋」で説明が開く ---- */
+  .eb-dest :global(.br-title__jp) { font-size: clamp(26px, 3vw, 40px); line-height: 1; }
+  .eb-dest :global(.br-sec-sub) { order: 2; max-width: none; }   /* 副題はいつも題の下の行に（幅の上限があると、題の横に入ってしまう） */
+  .eb-dest__note { order: 1; margin-left: 2px; color: #fff; }
+  .eb-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.3vw, 18px); }
+  .eb-card { position: relative; aspect-ratio: 3 / 4; overflow: hidden; color: #fff; cursor: pointer; }
+  .eb-card__photo { position: absolute; inset: 0; }
+  .eb-card:hover .eb-card__photo :global(img) { scale: 1.04; }
+  /* 時間の札と「＋」は、地と同じピンクの四角を写真の上の角にぴったり付ける（白い空の写真でも沈まない） */
+  .eb-card__time { position: absolute; top: 0; left: 0; z-index: 2; height: 36px; padding: 2px 12px 0; }
+  .eb-card__time svg { flex: none; width: 13px; height: 13px; margin-top: -2px; }
+  .eb-card__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(16px, 1.8vw, 24px); transition: opacity 0.2s ease; }
+  .eb-card__name { font-size: calc(clamp(30px, 3vw, 42px) * var(--br-k)); }
+  .eb-card__place { margin-top: 12px; font-size: 15px; line-height: 1.4; }
+  .eb-card__line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: calc(13px * 1.65 * 2); margin-top: 6px; font-size: 13px; font-weight: 500; line-height: 1.65; color: #fff; }   /* 2行分の高さを取る＝1行の写真でも題の高さがそろう */
+  .eb-card.expanded .eb-card__body { opacity: 0; }
+  .eb-card__detail { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 64px clamp(16px, 1.8vw, 24px) clamp(18px, 2vw, 26px); background: linear-gradient(to top, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.86) 72%, transparent); transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .eb-card__detail p { font-size: 13.5px; font-weight: 500; line-height: 1.8; color: #fff; }
+  .eb-card__detail :global(strong) { display: inline-block; margin-bottom: 4px; font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .eb-card__detail.is-ja :global(strong) { font-family: var(--font-serif-jp); letter-spacing: 0.06em; }
+  .eb-card__more { position: absolute; top: 0; right: 0; z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: var(--color-ebike); color: #fff; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .eb-card__more::before { content: ""; position: absolute; inset: -4px -4px -8px -8px; }   /* 指で押せる広さ（44px）を取る */
+  .eb-card__more .br-plus { border-color: transparent; }
+  .eb-card:hover .eb-card__more, .eb-card.expanded .eb-card__more, .eb-card__more:focus-visible { background: #fff; color: var(--color-ebike); }
+  .eb-card.expanded .br-plus::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+  /* ---- ルールと FAQ: 左に交通ルールのボタン（FAQ を読む間も上に残る）、右に点線の行 ---- */
+  .eb-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px clamp(32px, 6vw, 88px); align-items: start; }
+  .eb-rules { position: sticky; top: calc(var(--br-head-h) + 28px); color: #fff; }
+  .eb-rules__t { font-size: 17px; font-weight: 700; line-height: 1.5; }
+  .eb-rules__t.br-m { font-size: clamp(19px, 1.8vw, 23px); }
+  .eb-rules__n { margin-top: 2px; font-size: 14px; font-weight: 500; line-height: 1.7; }
+  .eb-rules__btn { display: flex; width: max-content; max-width: 100%; margin-top: 18px; }
+  .eb-rules__btn:is(:hover, :focus-visible) { background: var(--color-ink); color: #fff; }   /* 赤はチョッパーの色。このページでは墨に */
+  .eb-rules__note { margin: 16px 0 0 20px; color: #fff; }
+  .eb-acc { border-top: var(--br-dot); }
+  .eb-acc__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 0 14px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(21px * var(--br-kl)); letter-spacing: 0.04em; line-height: 1.3; text-transform: uppercase; }
+  .eb-acc__q:is(:hover, :focus-visible) .br-plus { background: #fff; color: var(--color-ebike); border-color: #fff; }
+  .eb-acc__body { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .eb-acc__a { max-width: 640px; padding: 2px 46px 22px 0; font-size: 14px; font-weight: 500; line-height: 1.9; color: #fff; }
+  .eb-acc__a :global(strong) { color: #fff; font-weight: 700; }
+  .accordion-item.active .br-plus { background: #fff; color: var(--color-ebike); border-color: #fff; }
+  .accordion-item.active .br-plus::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+  /* ---- 右下の予約のボタン: 乗せると白に（赤はチョッパーの色なので、このページでは使わない） ---- */
+  .eb-float:is(:hover, :focus-visible) { background: #fff; color: var(--color-ink); }
+
+  /* ---- Reviews（theme="pink"）の直し: 遊び心 2 以上で紙に貼ると、星と出典が白のまま＝紙の上で読めない
+          （共有の部品の中で、ピンクの決まりが紙の決まりに勝ってしまう）。このページから色だけ直す。本筋は Reviews.astro の中 ---- */
+  :global(html:is([data-play="2"], [data-play="3"]) .rv.rv--pink .rv-card .rv-stars) { color: var(--color-ebike); }
+  :global(html:is([data-play="2"], [data-play="3"]) .rv.rv--pink .rv-card .rv-src) { color: var(--br-mute-ink); }
+
+  @media (max-width: 1023px) {
+    .eb-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 899px) {
+    .eb-faq { grid-template-columns: minmax(0, 1fr); }
+    .eb-rules { position: static; }
+  }
+  @media (max-width: 767px) {
+    .eb-hero__body { padding-bottom: 88px; }   /* 右下の予約のボタンに、題と一言が重ならないように */
+    .eb-specs { grid-template-columns: minmax(0, 1fr); }
+    .eb-spec { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 16px; }
+    .eb-spec:nth-child(2) { border-top: 0; }
+    /* プランは縦に3つ。名前と時間の右に値段を置いて、1つを短く（見比べやすく） */
+    .eb-plans { grid-template-columns: minmax(0, 1fr); }
+    .eb-plan__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; }
+    .eb-plan__price { margin-top: 0; font-size: calc(52px * var(--br-k)); }
+    .eb-cards { grid-template-columns: minmax(0, 1fr); }
+    .eb-card { aspect-ratio: 4 / 3; }
+  }
+</style>
