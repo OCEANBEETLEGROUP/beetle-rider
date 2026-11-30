@@ -193,14 +193,16 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
       <p class:list={['dp-intro__text reveal', !en && 'br-mt']}>{L.intro}</p>
       <div class="dp-intro__side">
         <!-- 遊び心 2 以上: 指（スクロール）に合わせて、鎌倉から行き先まで赤い線が伸び、点が走る（トップの地図と同じ仕掛け）。
-             印は EC の地図と同じ決まり: 塗りつぶした赤は BEETLE RIDER の店（鎌倉）だけ・行き先は白い丸に墨の線 2px -->
+             印は EC の地図と同じ決まり: 塗りつぶした赤は BEETLE RIDER の店（鎌倉）だけ・行き先は白い丸。
+             2026-12-01「地図をそろえる回」: 線と印はトップと CHOPPER の地図と同じ部品（skin.css の 12・.br-map）。深い赤の地の上なので .br-map--dark（墨の線を白に）。
+             下に敷く道は、前の「白の 32%」（灰色に見える線）をやめて、地図の道と同じ太さの白い線 -->
         <div class="dp-route play-2 br-block" data-scrub data-scrub-start="0.95" data-scrub-end="0.45" aria-hidden="true">
-          <svg viewBox="0 0 520 60" xmlns="http://www.w3.org/2000/svg">
-            <path class="dp-route__road" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
-            <path class="dp-route__line" id="dpRoute" pathLength="1" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
-            <circle class="dp-route__from" cx="12" cy="44" r="7" />
-            <circle class="dp-route__to" cx="506" cy="14" r="7" />
-            <circle class="dp-route__dot" r="6" data-scrub-path="#dpRoute" />
+          <svg viewBox="0 0 520 60" xmlns="http://www.w3.org/2000/svg" class="br-map br-map--dark">
+            <path class="m-road" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
+            <path class="m-main" id="dpRoute" pathLength="1" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
+            <circle class="m-pin" cx="506" cy="14" r="6" />
+            <circle class="m-rider" r="6" data-scrub-path="#dpRoute" />
+            <circle class="m-home" cx="12" cy="44" r="9" />
           </svg>
           <div class="dp-route__ends">
             <span class="br-label">Kamakura</span>
@@ -311,14 +313,10 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
     .dp-facts :global(.dp-nw) { white-space: nowrap; }
     .dp-note { margin: 20px 0 0 152px; }
 
-    /* 鎌倉から行き先までの線（遊び心 2 以上）。印は EC の地図の決まり（塗りつぶした赤＝自分の店だけ・ほかは白い丸に墨の線 2px） */
+    /* 鎌倉から行き先までの線（遊び心 2 以上）。線と印は地図と同じ部品（skin.css の 12）。ここは絵の1単位の大きさだけ
+       （--mu は SkinRuntime が実際の幅から入れ直す。下の値はスクリプトが動かないとき＝PC は幅 467px に 520 単位） */
     .dp-route { margin: 0 0 26px; }
-    .dp-route svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .dp-route__road { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.32; }
-    .dp-route__line { fill: none; stroke: var(--color-brand); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-    .dp-route__from { fill: var(--color-brand); }
-    .dp-route__to { fill: #fff; stroke: var(--color-ink); stroke-width: 2; }
-    .dp-route__dot { fill: #fff; stroke: var(--color-brand); stroke-width: 3; }
+    .dp-route svg { overflow: visible; --mu: 1.1; }
     .dp-route__ends { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; }
 
     /* ---- Spots ---- */
@@ -359,6 +357,7 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
     @media (max-width: 1023px) {
       .dp-intro { grid-template-columns: minmax(0, 1fr); }
       .dp-bikes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dp-route svg { --mu: 0.7; }
     }
     @media (max-width: 767px) {
       .dp-facts :global(.br-row) { grid-template-columns: 92px minmax(0, 1fr); gap: 4px 14px; }
@@ -366,6 +365,7 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
       .dp-bikes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .dp-note { margin-left: 0; }
       .dp-faq__a { padding-right: 0; }
+      .dp-route svg { --mu: 1.45; }
     }
   </style>
   <script>

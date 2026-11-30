@@ -22,7 +22,8 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | 色・字体・角・線・幅の値（変数） | `src/styles/global.css` |
 | 部品の形（`.br-*`） | `src/styles/skin.css` |
 | 区画の題の部品 | `src/components/SectionTitle.astro` |
-| 動き（ふわっと上がる・指に連動） | `src/components/SkinRuntime.astro` |
+| 動き（ふわっと上がる・指に連動）・地図の絵の1単位（`--mu`） | `src/components/SkinRuntime.astro` |
+| 地図と線のアイコンの部品（`.br-map`・`.br-ico`） | `src/styles/skin.css` の 12（値は `global.css` の `--map-*`・`--br-pen-icon`） |
 | トップの題が上がる動きの始まりの合図（`html.br-ready`） | `src/components/PageLoader.astro` |
 | 書き直しの見本 | `src/components/pages/HomePage.astro`・`src/components/Reviews.astro`・`src/components/Footer.astro` |
 
@@ -131,7 +132,24 @@ TAKE の続きの依頼（2026-11-30 夜）:
 - 深い赤の地の上では、地図は紙（`br-paper`）として置いてよい（BEETLE RUN の特設ページの材料）
 - 地図の色は `global.css` の変数（`--color-map-land`・`--color-map-land-far`・`--color-map-sea`）。紙に載せるときは `.br-paper` に `--br-paper-bg: var(--color-map-sea)`（海は陸より明るい紙の色。クリームの紙だと陸と海の差が見えない）
 - 県境は出さない: 陸の線（墨）を下に敷いて、同じ形の面を上から塗る（海に面した所だけ線が残る）。作り方の見本はトップの地図（`HomePage.astro` の `hm-dm`）と CHOPPER の行き先の地図（`ChopperPage.astro` の `cp-dm`）
-- 地図を描き直す道具（リポジトリの外）: トップ＝`~/brdesign_tools/maps/home/gen_home.py`（陸の形は EC の関東の地図 `kanto.svg`・字の置き場所は `labels.json`・重なりの点検は `check_home.js`）／CHOPPER＝`~/brdesign_tools/maps/chopper/gen.py`
+- 地図を描き直す道具（リポジトリの外）: トップ＝`~/brdesign_tools/maps/home/gen_home.py`（陸の形は EC の関東の地図 `kanto.svg`・字の置き場所は `labels.json`・置き場所選びと重なりの点検は `home_labels.js`）／CHOPPER＝`~/brdesign_tools/maps/chopper/gen.py`（重なりの点検は `check.js`）。どちらも試験の絵の CSS はこのリポジトリの `global.css` と `skin.css` から読む
+
+### 地図をそろえる回（12/01）で決めた作り
+
+トップの地図・CHOPPER の行き先の地図・行き先のページ（箱根・富士・ナイトラン）の道の絵は、同じ部品と同じ値で描く。ページの側に線の太さ・印の大きさ・字の大きさを書かない。
+
+| 何 | 書き方 | 値（global.css） |
+|---|---|---|
+| 地図の絵 | `<svg class="br-map …">`（暗い地の上は `br-map--dark`＝墨の線を白に） | |
+| 陸 | `<g class="m-far" mask=…>`（まわり）と `<g mask=…>`（真ん中）の中に、同じ形を `m-coast`（線）→ `m-land`（面）の順で | 海岸の線 `--map-coast` 1.2px・まわり `--map-coast-far` 1px（墨の 34%） |
+| 道 | `m-road`（墨）・主役の道だけ `m-main`（赤・指に合わせて伸びる） | `--map-road` 2px・`--map-main` 4px |
+| 印 | 紙の色の縁 `m-halo` を先に全部 → `m-pin`（白い丸に墨の線）→ 鎌倉の店 `m-home`（赤）は縁 `m-halo m-halo--home`。線の上を走る点は `m-rider` | 半径 `--map-pin` 5.5px・`--map-home` 8.5px・線 `--map-pen` 2px・縁 `--map-halo` 2px |
+| 字 | `<text>`（地名）・`m-l`（大きい: 鎌倉・東京）・`m-s`（小さい: 時間・道の名前・C1 の駅）・`m-red`（赤: 店の名前・赤い道の名前）。Barlow Condensed 700 の立った字・大文字。数字も時間も墨（灰色にしない） | `--map-fs` 16.6px・`--map-fs-l` 22.1px・`--map-fs-s` 14.3px |
+| スマホ（767px 以下） | 印と字だけ少し小さく（両方の地図で同じ） | 字 13.5 / 18 / 12px・印 4.5 / 7px |
+
+- 絵の1単位の大きさ: `<svg class="br-map">` の `--mu`（絵の1単位 ÷ 画面の 1px）を `SkinRuntime` の 4 が実際の幅から入れる＝絵の大きさが違っても、線・印・字は画面で同じ太さ・大きさ。ページの側には `--mu`（スクリプトが動かないときの値）と `--mu-max`（これより大きくしない＝地図が設計した幅より小さく写るときは字も絵と一緒に小さくなり、字の置き場所が崩れない）だけを書く
+- 字の置き場所は、字がいちばん大きく写るとき（トップの地図はスマホ・幅 350px）に重ならない所を選ぶ（`home_labels.js place`）。直したら `home_labels.js check`／`check.js` で PC・スマホ・タブレットの重なりを数える
+- 線のアイコン（道順・SNS・矢印・チェック・閉じる）は `<svg class="br-ico">`。線の太さは画面で `--br-pen-icon` 1.5px（EC の線のアイコンと同じ）＝出す大きさが違っても同じ太さ（`vector-effect: non-scaling-stroke`）。新しく線のアイコンを足すときも付ける
 
 ## まとめの回（12/01）で共通にした決まり
 

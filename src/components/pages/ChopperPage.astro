@@ -152,13 +152,13 @@ const chopperSchema = [
         <div class="cp-nav">
           <!-- Prev Button -->
           <button class="br-btn br-btn--line cp-arrow" id="galleryPrev" aria-label="Previous">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
           <!-- Next Button -->
           <button class="br-btn br-btn--line cp-arrow" id="galleryNext" aria-label="Next">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </button>
@@ -176,7 +176,10 @@ const chopperSchema = [
        2026-12-01: 地図を EC の地図の描き方に描き直した（TAKE 11/30「ビートルライダーは地図とかのクリエイティブも新ECにあわせてね」）。
          陸＝薄い色の面＋墨の海岸の線・まわりは薄い色で外へ消える・道は墨（主役の 134号線だけ赤）・行き先は白い丸に墨の線・
          塗りつぶした赤は鎌倉の店だけ・海の名前と方位と立体の影と光る点はやめた。場所の並びと道のつながりは前の地図のまま。
-         地図は紙に載せる（深い赤の地の上に置くため。BEETLE RUN の特設ページの材料）。スマホ・タブレットは横にすべらせる -->
+         地図は紙に載せる（深い赤の地の上に置くため。BEETLE RUN の特設ページの材料）。スマホ・タブレットは横にすべらせる。
+         同じ日の「地図をそろえる回」: 線・印・字はトップの地図と同じ部品（skin.css の 12・.br-map）と同じ値（global.css の --map-*）。
+         陸は線を下に敷いて面を上から塗る作りに・道は1つの太さ・時間は墨（灰色をやめた）・地名は全部立った字（鎌倉・東京・134号線・C1 も）。
+         描き直す道具は ~/brdesign_tools/maps/chopper/gen.py（重なりの点検は check.js） -->
   <section class="br-sec cp-sec cp-route" id="routeMap">
     <div class="br-wrap">
       <SectionTitle label={t(lang, 'chopper.route.label') as string} heading={t(lang, 'chopper.route.heading') as string} />
@@ -188,73 +191,62 @@ const chopperSchema = [
         <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
         <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
         <div id="dioScroll" class="cp-map__scroll">
-          <svg viewBox="110 40 1290 622" xmlns="http://www.w3.org/2000/svg" class="cp-dm" role="img" aria-label="Destinations from Kamakura, drawn in code: Route 134, Turnpike to Hakone, Mt. Fuji, Atami-Izu, Shuto C1 loop with Shibuya Shinjuku Ueno Ginza, Bayshore Route, Bay Bridge, Daikoku PA, Yokohama, Yokosuka">
+          <svg viewBox="110 40 1290 622" xmlns="http://www.w3.org/2000/svg" class="br-map cp-dm" role="img" aria-label="Destinations from Kamakura, drawn in code: Route 134, Turnpike to Hakone, Mt. Fuji, Atami-Izu, Shuto C1 loop with Shibuya Shinjuku Ueno Ginza, Bayshore Route, Bay Bridge, Daikoku PA, Yokohama, Yokosuka">
           <defs><radialGradient id="dmFadeFar" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(760 520) scale(650 480)"><stop offset="0.8" stop-color="#fff"/><stop offset="1.0" stop-color="#000"/></radialGradient><radialGradient id="dmFadeMain" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(760 520) scale(650 480)"><stop offset="0.7" stop-color="#fff"/><stop offset="0.92" stop-color="#000"/></radialGradient><mask id="dmMaskFar" maskUnits="userSpaceOnUse" x="110" y="40" width="1290" height="622"><rect x="110" y="40" width="1290" height="622" fill="url(#dmFadeFar)"/></mask><mask id="dmMaskMain" maskUnits="userSpaceOnUse" x="110" y="40" width="1290" height="622"><rect x="110" y="40" width="1290" height="622" fill="url(#dmFadeMain)"/></mask><path id="dmLand" d="M1500,186 C1483.3,186 1433.3,185.7 1400,186 C1366.7,186.3 1333.3,187 1300,188 C1266.7,189 1231.7,190.2 1200,192 C1168.3,193.8 1136.7,196.5 1110,199 C1083.3,201.5 1060,204.2 1040,207 C1020,209.8 998.3,214.5 990,216 L948.9,226.1 C986.5,256.1 1028.2,295 1066,330 C1069,352 1064,380 1052,402 C1112,418 1192,440 1258,470 C1260.3,474.7 1266.7,486.3 1272,498 C1277.3,509.7 1284.7,524.7 1290,540 C1295.3,555.3 1300.3,573.3 1304,590 C1307.7,606.7 1309.7,618.3 1312,640 C1314.3,661.7 1317,706.7 1318,720 L1244,720 C1243.3,708.3 1242,668.3 1240,650 C1238,631.7 1235.7,621.7 1232,610 C1228.3,598.3 1224,588.3 1218,580 C1212,571.7 1204,565 1196,560 C1188,555 1184.3,552.6 1170,550 C1155.7,547.4 1133.3,545.8 1110,544.5 C1086.7,543.2 1059.2,542.4 1030,542 C1000.8,541.6 961.7,542 935,542 C908.3,542 894.2,541.8 870,542 C845.8,542.2 818.3,542.8 790,543.5 C761.7,544.2 728.3,545.2 700,546 C671.7,546.8 648.3,547.2 620,548 C591.7,548.8 563.3,548.7 530,551 C496.7,553.3 448.3,558.2 420,562 C391.7,565.8 380,569.2 360,574 C340,578.8 320,584.5 300,591 C280,597.5 260,604.8 240,613 C220,621.2 201.7,630.5 180,640 C158.3,649.5 133.3,659.3 110,670 C86.7,680.7 75,685.7 40,704 C5,722.3 -76.7,767.3 -100,780 L-100,-100 L1500,-100 Z"/></defs>
-          <!-- 陸: まわりは薄い色で外へ消える／真ん中はいつもの色＋墨の海岸の線（国境・県境・海の名前は出さない） -->
-          <use href="#dmLand" class="dm-land-far" mask="url(#dmMaskFar)"/>
-          <use href="#dmLand" class="dm-land" mask="url(#dmMaskMain)"/>
-          <!-- 道: 墨の線。主役の 134号線だけ赤（鎌倉から西と東へ、指＝スクロールに合わせて伸びる） -->
-          <path class="dm-road" d="M412,545 C400,536 380,533 372,524 C363,514 386,510 396,502 C406,494 380,488 371,481 C362,474 385,468 397,462 C405,458 407,452 404,446"/>
-          <ellipse class="dm-road dm-road--c1" cx="780" cy="180" rx="130" ry="44"/>
-          <path class="dm-road" d="M903.6,193.6 C950,222 1012,280 1066,330"/>
-          <path class="dm-road dm-road--thin" d="M1066,330 C1069,352 1064,380 1052,402"/>
-          <path class="dm-road dm-road--thin" d="M935,528 C962,490 1006,446 1052,402"/>
-          <path class="dm-road dm-road--thin" d="M1052,402 C1112,418 1192,440 1258,470"/>
-          <path class="dm-134" pathLength="1" d="M935,528 C924.2,528 894.2,527.8 870,528 C845.8,528.2 818.3,528.8 790,529.5 C761.7,530.2 728.3,531.2 700,532 C671.7,532.8 648.3,533.2 620,534 C591.7,534.8 563.3,534.7 530,537 C496.7,539.3 448.3,544.2 420,548 C391.7,551.8 380,555.2 360,560 C340,564.8 320,570.7 300,577 C280,583.3 250,594.5 240,598"/>
-          <path class="dm-134" pathLength="1" d="M935,528 C950.8,528 1003.3,527.6 1030,528 C1056.7,528.4 1075,529.2 1095,530.5 C1115,531.8 1140.8,535.1 1150,536"/>
-          <!-- 印: 行き先は白い丸に墨の線 2px／塗りつぶした赤は BEETLE RIDER の鎌倉店だけ -->
-          <circle class="dm-halo" cx="700" cy="532" r="9"/><circle class="dm-pin" cx="700" cy="532" r="6.5"/>
-          <circle class="dm-halo" cx="420" cy="548" r="9"/><circle class="dm-pin" cx="420" cy="548" r="6.5"/>
-          <circle class="dm-halo" cx="240" cy="598" r="9"/><circle class="dm-pin" cx="240" cy="598" r="6.5"/>
-          <circle class="dm-halo" cx="1150" cy="536" r="9"/><circle class="dm-pin" cx="1150" cy="536" r="6.5"/>
-          <circle class="dm-halo" cx="262" cy="404" r="9"/><circle class="dm-pin" cx="262" cy="404" r="6.5"/>
-          <circle class="dm-halo" cx="404" cy="446" r="9"/><circle class="dm-pin" cx="404" cy="446" r="6.5"/>
-          <circle class="dm-halo" cx="1052" cy="402" r="9"/><circle class="dm-pin" cx="1052" cy="402" r="6.5"/>
-          <circle class="dm-halo" cx="1066" cy="330" r="9"/><circle class="dm-pin" cx="1066" cy="330" r="6.5"/>
-          <circle class="dm-halo" cx="1258" cy="470" r="9"/><circle class="dm-pin" cx="1258" cy="470" r="6.5"/>
-          <circle class="dm-halo" cx="677.6" cy="152.9" r="7.5"/><circle class="dm-pin" cx="677.6" cy="152.9" r="5"/>
-          <circle class="dm-halo" cx="677.6" cy="207.1" r="7.5"/><circle class="dm-pin" cx="677.6" cy="207.1" r="5"/>
-          <circle class="dm-halo" cx="882.4" cy="152.9" r="7.5"/><circle class="dm-pin" cx="882.4" cy="152.9" r="5"/>
-          <circle class="dm-halo" cx="841" cy="218.8" r="7.5"/><circle class="dm-pin" cx="841" cy="218.8" r="5"/>
-          <circle class="dm-halo" cx="935" cy="528" r="12.5"/><circle class="dm-home" id="dioKamakura" cx="935" cy="528" r="10"/>
+          <!-- 陸: まわりは薄い色＋薄い線で外へ消える／真ん中はいつもの色＋墨の海岸の線。線を下に敷いて面を上から塗る（トップの地図と同じ作り。海の名前は出さない） -->
+          <g class="m-far" mask="url(#dmMaskFar)"><use href="#dmLand" class="m-coast"/><use href="#dmLand" class="m-land"/></g>
+          <g mask="url(#dmMaskMain)"><use href="#dmLand" class="m-coast"/><use href="#dmLand" class="m-land"/></g>
+          <!-- 道: 墨の線（1つの太さ）。主役の 134号線だけ赤（鎌倉から西と東へ、指＝スクロールに合わせて伸びる） -->
+          <path class="m-road" d="M412,545 C400,536 380,533 372,524 C363,514 386,510 396,502 C406,494 380,488 371,481 C362,474 385,468 397,462 C405,458 407,452 404,446"/>
+          <ellipse class="m-road" cx="780" cy="180" rx="130" ry="44"/>
+          <path class="m-road" d="M903.6,193.6 C950,222 1012,280 1066,330"/>
+          <path class="m-road" d="M1066,330 C1069,352 1064,380 1052,402"/>
+          <path class="m-road" d="M935,528 C962,490 1006,446 1052,402"/>
+          <path class="m-road" d="M1052,402 C1112,418 1192,440 1258,470"/>
+          <path class="m-main" pathLength="1" d="M935,528 C924.2,528 894.2,527.8 870,528 C845.8,528.2 818.3,528.8 790,529.5 C761.7,530.2 728.3,531.2 700,532 C671.7,532.8 648.3,533.2 620,534 C591.7,534.8 563.3,534.7 530,537 C496.7,539.3 448.3,544.2 420,548 C391.7,551.8 380,555.2 360,560 C340,564.8 320,570.7 300,577 C280,583.3 250,594.5 240,598"/>
+          <path class="m-main" pathLength="1" d="M935,528 C950.8,528 1003.3,527.6 1030,528 C1056.7,528.4 1075,529.2 1095,530.5 C1115,531.8 1140.8,535.1 1150,536"/>
+          <!-- 印: 紙の色の縁を先に全部敷く → 行き先は白い丸に墨の線 2px／塗りつぶした赤は BEETLE RIDER の鎌倉店だけ -->
+          <circle class="m-halo" cx="700" cy="532" r="9.9"/><circle class="m-halo" cx="420" cy="548" r="9.9"/><circle class="m-halo" cx="240" cy="598" r="9.9"/><circle class="m-halo" cx="1150" cy="536" r="9.9"/><circle class="m-halo" cx="262" cy="404" r="9.9"/><circle class="m-halo" cx="404" cy="446" r="9.9"/><circle class="m-halo" cx="1052" cy="402" r="9.9"/><circle class="m-halo" cx="1066" cy="330" r="9.9"/><circle class="m-halo" cx="1258" cy="470" r="9.9"/><circle class="m-halo" cx="677.6" cy="152.9" r="9.9"/><circle class="m-halo" cx="677.6" cy="207.1" r="9.9"/><circle class="m-halo" cx="882.4" cy="152.9" r="9.9"/><circle class="m-halo" cx="841" cy="218.8" r="9.9"/><circle class="m-halo m-halo--home" cx="935" cy="528" r="12.2"/>
+          <circle class="m-pin" cx="700" cy="532" r="6.4"/><circle class="m-pin" cx="420" cy="548" r="6.4"/><circle class="m-pin" cx="240" cy="598" r="6.4"/><circle class="m-pin" cx="1150" cy="536" r="6.4"/><circle class="m-pin" cx="262" cy="404" r="6.4"/><circle class="m-pin" cx="404" cy="446" r="6.4"/><circle class="m-pin" cx="1052" cy="402" r="6.4"/><circle class="m-pin" cx="1066" cy="330" r="6.4"/><circle class="m-pin" cx="1258" cy="470" r="6.4"/><circle class="m-pin" cx="677.6" cy="152.9" r="6.4"/><circle class="m-pin" cx="677.6" cy="207.1" r="6.4"/><circle class="m-pin" cx="882.4" cy="152.9" r="6.4"/><circle class="m-pin" cx="841" cy="218.8" r="6.4"/>
+          <circle class="m-home" id="dioKamakura" cx="935" cy="528" r="9.9"/>
           <!-- 地名（海岸の線に掛けない・字の後ろを四角で抜かない） -->
-          <text x="935" y="583" text-anchor="middle" class="dm-big">KAMAKURA</text>
-          <text x="935" y="603" text-anchor="middle" class="dm-base">BEETLE RIDER BASE</text>
-          <text x="700" y="573" text-anchor="middle" class="dm-name">ENOSHIMA</text>
-          <text x="700" y="590" text-anchor="middle" class="dm-time">15 MIN</text>
-          <text x="420" y="591" text-anchor="middle" class="dm-name">ODAWARA</text>
-          <text x="420" y="608" text-anchor="middle" class="dm-time">60 MIN</text>
-          <text x="254" y="640" class="dm-name">ATAMI · IZU</text>
-          <text x="1124" y="580" text-anchor="middle" class="dm-name">ZUSHI · HAYAMA</text>
-          <text x="1124" y="597" text-anchor="middle" class="dm-time">15-20 MIN</text>
-          <text x="700" y="511" text-anchor="middle" class="dm-r134">ROUTE 134</text>
-          <text x="262" y="434" text-anchor="middle" class="dm-name">MT. FUJI</text>
-          <text x="262" y="451" text-anchor="middle" class="dm-time">2 HRS</text>
-          <text x="420" y="444" class="dm-name">HAKONE</text>
-          <text x="420" y="461" class="dm-time">90 MIN · ONSEN</text>
-          <text x="352" y="497" text-anchor="end" class="dm-roadlabel">TURNPIKE</text>
-          <text x="780" y="116" text-anchor="middle" class="dm-big dm-big--tokyo">TOKYO</text>
-          <text x="780" y="180" text-anchor="middle" class="dm-c1">C1</text>
-          <text x="780" y="200" text-anchor="middle" class="dm-sub">SHUTO EXPWY · 70 MIN</text>
-          <text x="665.6" y="148.9" text-anchor="end" class="dm-name dm-name--s">SHINJUKU</text>
-          <text x="665.6" y="221.1" text-anchor="end" class="dm-name dm-name--s">SHIBUYA</text>
-          <text x="894.4" y="148.9" class="dm-name dm-name--s">UENO</text>
-          <text x="841" y="242.8" text-anchor="middle" class="dm-name dm-name--s">GINZA</text>
-          <text x="1010" y="257" class="dm-roadlabel">BAY BRIDGE</text>
-          <text x="1054" y="299" class="dm-roadlabel">BAYSHORE · 湾岸線</text>
-          <text x="1088" y="336" class="dm-name">DAIKOKU PA</text>
-          <text x="1080" y="380" class="dm-name">YOKOHAMA</text>
-          <text x="1080" y="397" class="dm-time">45 MIN</text>
-          <text x="1278" y="458" class="dm-name">YOKOSUKA</text>
-          <text x="1278" y="475" class="dm-time">40 MIN</text>
+          <text x="935" y="583" text-anchor="middle" class="m-l">KAMAKURA</text>
+          <text x="935" y="603" text-anchor="middle" class="m-s m-red">BEETLE RIDER BASE</text>
+          <text x="700" y="573" text-anchor="middle">ENOSHIMA</text>
+          <text x="700" y="590" text-anchor="middle" class="m-s">15 MIN</text>
+          <text x="420" y="591" text-anchor="middle">ODAWARA</text>
+          <text x="420" y="608" text-anchor="middle" class="m-s">60 MIN</text>
+          <text x="254" y="640">ATAMI · IZU</text>
+          <text x="1124" y="580" text-anchor="middle">ZUSHI · HAYAMA</text>
+          <text x="1124" y="597" text-anchor="middle" class="m-s">15-20 MIN</text>
+          <text x="700" y="511" text-anchor="middle" class="m-red">ROUTE 134</text>
+          <text x="262" y="434" text-anchor="middle">MT. FUJI</text>
+          <text x="262" y="451" text-anchor="middle" class="m-s">2 HRS</text>
+          <text x="420" y="444">HAKONE</text>
+          <text x="420" y="461" class="m-s">90 MIN · ONSEN</text>
+          <text x="352" y="497" text-anchor="end" class="m-s">TURNPIKE</text>
+          <text x="780" y="116" text-anchor="middle" class="m-l">TOKYO</text>
+          <text x="780" y="180" text-anchor="middle">C1</text>
+          <text x="780" y="200" text-anchor="middle" class="m-s">SHUTO EXPWY · 70 MIN</text>
+          <text x="665.6" y="148.9" text-anchor="end" class="m-s">SHINJUKU</text>
+          <text x="665.6" y="221.1" text-anchor="end" class="m-s">SHIBUYA</text>
+          <text x="894.4" y="148.9" class="m-s">UENO</text>
+          <text x="841" y="245.8" text-anchor="middle" class="m-s">GINZA</text>
+          <text x="1010" y="257" class="m-s">BAY BRIDGE</text>
+          <text x="1054" y="299" class="m-s">BAYSHORE · 湾岸線</text>
+          <text x="1088" y="336">DAIKOKU PA</text>
+          <text x="1080" y="380">YOKOHAMA</text>
+          <text x="1080" y="397" class="m-s">45 MIN</text>
+          <text x="1278" y="458">YOKOSUKA</text>
+          <text x="1278" y="475" class="m-s">40 MIN</text>
           </svg>
         </div>
       </figure>
       <!-- スマホ・タブレット: 横にすべらせられることを伝える（地図の外に置く＝地名に重ねない。動かさない） -->
       <p id="dioHint" class="br-label cp-hint">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         <span>{lang === 'en' ? 'SWIPE TO EXPLORE' : 'スワイプで地図を動かせます'}</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </p>
     </div>
   </section>
@@ -437,38 +429,14 @@ const chopperSchema = [
     /* ---- 134号線の題と地図 ---- */
     .cp-route__lead { margin: 0; max-width: 640px; font-size: 14.5px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
     .cp-route__lead.br-mt { font-size: clamp(15px, 1.25vw, 16.5px); font-weight: 300; color: #fff; }
-    /* 地図の紙。地の色は EC の地図と同じ考え方（陸より明るい紙の色＝海）。紙の目とテープは BEETLE RUN の特設ページの材料。
-       陸の色の値は global.css の地図の変数（EC の地図の正本 noai.css の「地図 4」・mapgen_kanto6.py と同じ）。紙の地の色は .br-paper の --br-paper-bg で替える */
-    .cp-map { --cp-land: var(--color-map-land); --cp-land-far: var(--color-map-land-far); --cp-sea: var(--color-map-sea); --br-paper-bg: var(--cp-sea);
-      margin: clamp(26px, 3vw, 40px) 0 0; }
+    /* 地図の紙。地の色は EC の地図と同じ考え方（陸より明るい紙の色＝海。値は global.css の地図の変数）。紙の目とテープは BEETLE RUN の特設ページの材料 */
+    .cp-map { --br-paper-bg: var(--color-map-sea); margin: clamp(26px, 3vw, 40px) 0 0; }
     .cp-map__scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; }
     .cp-map__scroll::-webkit-scrollbar { display: none; }
-    .cp-dm { display: block; width: 100%; height: auto; }
-
-    /* 地図の絵（dm-*）。陸: まわりは薄い色＋薄い線で外へ消える／真ん中はいつもの色＋墨の海岸の線 */
-    .cp-dm .dm-land { fill: var(--cp-land); stroke: var(--color-ink); stroke-width: 1.6; stroke-linejoin: round; }
-    .cp-dm .dm-land-far { fill: var(--cp-land-far); stroke: var(--color-ink); stroke-opacity: 0.34; stroke-width: 1.2; stroke-linejoin: round; }
-    /* 道は墨の線。主役の 134号線だけ赤。134号線は指（スクロール）に合わせて鎌倉から伸びる（--p は SkinRuntime が入れる） */
-    .cp-dm .dm-road { fill: none; stroke: var(--color-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-    .cp-dm .dm-road--thin { stroke-width: 2; }
-    .cp-dm .dm-road--c1 { stroke-width: 3; }
-    .cp-dm .dm-134 { fill: none; stroke: var(--color-brand); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-    /* 印: 行き先は白い丸に墨の線 2px（まわりに紙の色の縁）／塗りつぶした赤は鎌倉の店だけ */
-    .cp-dm .dm-halo { fill: var(--cp-sea); }
-    .cp-dm .dm-pin { fill: #fff; stroke: var(--color-ink); stroke-width: 2; }
-    .cp-dm .dm-home { fill: var(--color-brand); }
-    /* 字: 地名と数字はお店の字体の立った字（Barlow Condensed 700）。大きい名前と道の名前は題の斜体 */
-    .cp-dm text { font-family: var(--font-heading); fill: var(--color-ink); text-transform: uppercase; }
-    .cp-dm .dm-name { font-weight: 700; font-style: normal; font-size: 19px; letter-spacing: 0.05em; }
-    .cp-dm .dm-name--s { font-size: 16.5px; }
-    .cp-dm .dm-time { font-weight: 700; font-style: normal; font-size: 16px; letter-spacing: 0.04em; fill: var(--br-mute-ink); }
-    .cp-dm .dm-big { font-weight: 800; font-style: italic; font-size: 30px; letter-spacing: 0.01em; }
-    .cp-dm .dm-big--tokyo { font-size: 27px; }
-    .cp-dm .dm-base { font-weight: 700; font-style: normal; font-size: 15.5px; letter-spacing: 0.06em; fill: var(--color-brand); }
-    .cp-dm .dm-r134 { font-weight: 800; font-style: italic; font-size: 24px; letter-spacing: 0.02em; fill: var(--color-brand); }
-    .cp-dm .dm-roadlabel { font-weight: 700; font-style: normal; font-size: 16px; letter-spacing: 0.05em; }
-    .cp-dm .dm-c1 { font-weight: 800; font-style: italic; font-size: 24px; }
-    .cp-dm .dm-sub { font-weight: 700; font-style: normal; font-size: 14.5px; letter-spacing: 0.05em; }
+    /* 地図の陸・線・印・字は skin.css の 12（.br-map）と global.css の --map-*（トップの地図と同じ値）。ここは絵の1単位の大きさだけ。
+       --mu は SkinRuntime が実際の幅から入れ直す（下の値はスクリプトが動かないとき）。--mu-max＝これより大きくしない
+       （PC は幅 1112px に 1290 単位＝1.16。紙に収める 1024〜1279px とすべらせるタブレットは、字も絵と一緒に少し小さくなる。スマホは 940px＝1.372） */
+    .cp-dm { --mu: 1.16; --mu-max: 1.16; }
 
     /* スマホ・タブレットで横にすべらせる案内（地図の外・動かさない）。広い画面では出さない */
     .cp-hint { display: none; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; color: #fff; transition: opacity 0.5s ease; }
@@ -511,15 +479,6 @@ const chopperSchema = [
     .cp-faq__a-in { max-width: 760px; padding: 0 46px 22px 0; font-size: 14px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
     .cp-faq__a-in :global(strong) { color: #fff; font-weight: 700; }
 
-    @media (max-width: 1279px) {
-      /* 地図が小さく写る幅（1024〜1279 は紙に収める・1023 以下は横にすべらせる）は、地名と数字を少し大きく */
-      .cp-dm .dm-name { font-size: 20.5px; }
-      .cp-dm .dm-name--s { font-size: 17.5px; }
-      .cp-dm .dm-time { font-size: 17.5px; }
-      .cp-dm .dm-roadlabel { font-size: 17px; }
-      .cp-dm .dm-sub { font-size: 15.5px; }
-      .cp-dm .dm-base { font-size: 16.5px; }
-    }
     @media (max-width: 1023px) {
       .cp-fleet { --cp-card-w: 340px; }
       /* 地図は字が読める大きさのまま、紙の中で横にすべらせる（初めは鎌倉を真ん中に。下のスクリプト） */
@@ -529,6 +488,8 @@ const chopperSchema = [
     @media (max-width: 767px) {
       /* 右下に浮かぶ予約のボタン（高さ 44px・下 20px）に、題と一言が重ならないように空ける */
       .cp-hero__body { padding-bottom: 84px; }
+      /* 行き先の地図（幅 940px）: 印と字はスマホの大きさ（global.css）で、画面で同じ大きさに出す */
+      .cp-dm { --mu: 1.372; --mu-max: 1.38; }
       /* 次の1台が右に少し見える幅 */
       .cp-fleet { --cp-card-w: min(320px, calc(100vw - var(--br-pad-x) * 2 - 28px)); }
       .cp-card__body { padding: 20px; }

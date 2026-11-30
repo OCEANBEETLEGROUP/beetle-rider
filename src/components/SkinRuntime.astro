@@ -8,6 +8,7 @@
  *      ・[data-scrub] の部品に、画面を横切る進み具合 --p（0〜1）を入れる。CSS がその数字で線を描いたり動かしたりする
  *      ・<html> に、ページ全体の進み具合 --page-p（0〜1）を入れる
  *   3. DEV だけ: 遊び心の強さの切り替え（本番のドメインでは出さない）
+ *   4. 地図（svg.br-map）の線・印・字を、絵の大きさによらず画面で同じ太さ・大きさにする --mu（2026-12-01）
  */
 ---
 
@@ -93,6 +94,29 @@
     window.addEventListener('scroll', req, { passive: true });
     window.addEventListener('resize', req);
     tick();
+  })();
+
+  // ---------- 4. 地図の線・印・字を、絵の大きさによらず画面で同じ太さ・大きさに（skin.css の 12） ----------
+  // <svg class="br-map"> に --mu（絵の1単位 ÷ 画面の 1px）を入れる。ページの側の --mu-max より大きくしない
+  //（地図が設計した幅より小さく写るときは、字も絵と一緒に小さくなる＝字の置き場所が崩れない）。幅が変わったら入れ直す
+  (function () {
+    const maps = Array.from(document.querySelectorAll<SVGSVGElement>('svg.br-map'));
+    if (!maps.length) return;
+    const set = (svg: SVGSVGElement) => {
+      const w = svg.getBoundingClientRect().width;
+      const vb = svg.viewBox.baseVal;
+      if (!w || !vb || !vb.width) return;
+      const max = parseFloat(getComputedStyle(svg).getPropertyValue('--mu-max'));
+      const mu = max > 0 ? Math.min(vb.width / w, max) : vb.width / w;
+      svg.style.setProperty('--mu', mu.toFixed(4));
+    };
+    maps.forEach(set);
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver((entries) => entries.forEach((e) => set(e.target as SVGSVGElement)));
+      maps.forEach((m) => ro.observe(m));
+    } else {
+      window.addEventListener('resize', () => maps.forEach(set));
+    }
   })();
 
   // ---------- 3. DEV だけ: 遊び心の切り替え ----------
