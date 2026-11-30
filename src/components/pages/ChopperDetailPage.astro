@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getImage } from 'astro:assets';
 import CmsImage from '../../components/CmsImage.astro';
 import IdpChecker from '../../components/IdpChecker.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import type { Vehicle } from '../../lib/microcms';
@@ -41,14 +42,22 @@ function igLink(handle?: string) {
 const builderIg = igLink(vehicle.builder);
 const painterIg = igLink(vehicle.painter);
 
+// 車両の番号（NO. 03）。遊び心 1 は小さい英字、2 以上は名前の横の手書き
+const vehicleNo = String(index).padStart(2, '0');
+
+// チェックの印（プランの行と、題の横の「無料キャンセル」で同じ形）
+const CHECK = '<svg class="cd-ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+// 値が無いときの印（長いダッシュは使わない決まり＝ハイフンにした・2026-11-29）
+const NONE = '-';
 const specs = [
   { label: t('detail.specs.model') as string, value: vehicle.base },
   { label: t('detail.specs.engine') as string, value: vehicle.engine || 'Evolution Sportster' },
-  { label: t('detail.specs.transmission') as string, value: vehicle.transmission || '—' },
-  { label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || '—' },
-  { label: t('detail.specs.tires') as string, value: vehicle.tires || '—' },
-  { label: t('detail.specs.weight') as string, value: vehicle.weight || '—' },
-  { label: t('detail.specs.style') as string, value: vehicle.style || '—' },
+  { label: t('detail.specs.transmission') as string, value: vehicle.transmission || NONE },
+  { label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || NONE },
+  { label: t('detail.specs.tires') as string, value: vehicle.tires || NONE },
+  { label: t('detail.specs.weight') as string, value: vehicle.weight || NONE },
+  { label: t('detail.specs.style') as string, value: vehicle.style || NONE },
 ];
 
 // Gallery: hero (thumbnail) + gallery images
@@ -91,43 +100,37 @@ const faqItems = faqKeys.map(key => ({
 ) : (
 <BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src}>
 
-  <!-- Back Link -->
-  <div class="pt-[calc(80px+24px)] px-6 md:px-10 max-w-[1200px] mx-auto">
-    <a href={localePath('/chopper', lang)} class="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.15em] uppercase text-white/40 hover:text-white transition-colors">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-      <span>{t('detail.backToFleet')}</span>
-    </a>
-  </div>
+  <!-- 見た目は EC とそろえた決まり（2026-11-29・docs/20261129_skin_guide.md）。
+       予約（Bokun）・スライダー・FAQ のスクリプトと、それが触る id は変えていない。形はこのファイルの下の <style>（.cd-*） -->
 
-  <!-- Section 1: Vehicle Hero -->
-  <section class="px-4 md:px-6 lg:px-10 pb-16 max-w-[1200px] mx-auto pt-6">
-    <!-- Top Info -->
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 reveal">
-      <div>
-        <p class="font-[family-name:var(--font-heading)] text-xs text-brand tracking-[0.2em] mb-2">
-          NO. {String(index).padStart(2, '0')}
-        </p>
-        <h1 class="font-[family-name:var(--font-heading)] text-[clamp(36px,6vw,72px)] text-white tracking-tight leading-[0.95]">
-          {vehicle.name}
-        </h1>
-        <p class="text-sm font-medium text-white/40 tracking-wide mt-4">
-          {vehicle.base} — {vehicle.style || 'Chopper'}
-        </p>
+  <!-- Section 1: 車両の名前・写真 -->
+  <section class="br-wrap cd-hero">
+    <a href={localePath('/chopper', lang)} class="br-more cd-back">{t('detail.backToFleet')}</a>
+
+    <!-- 名前（ページの題）・番号・ベース車両・状態 -->
+    <div class="cd-head reveal">
+      <div class="cd-name">
+        <h1 class="br-d cd-title">{vehicle.name}</h1>
+        <!-- 遊び心 2 以上: 番号を名前の横に手書きで（言葉は足していない） -->
+        <span class="br-scrawl play-2 br-iblock cd-no">No. {vehicleNo}</span>
       </div>
-      <div class:list={["flex items-center gap-2 px-4 py-2 rounded-full border shrink-0", isMaintenance ? "bg-yellow-500/10 border-yellow-500/30" : "bg-white/[0.06] border-white/[0.08]"]}>
-        <div class:list={["w-2 h-2 rounded-full", isMaintenance ? "bg-yellow-500" : "bg-green-500 animate-pulse"]}></div>
-        <span class:list={["text-[11px] font-semibold tracking-[0.15em] uppercase", isMaintenance ? "text-yellow-500" : "text-white/60"]}>{isMaintenance ? 'MAINTENANCE' : t('detail.available')}</span>
+      <div class="cd-info">
+        <p class="br-l cd-meta">
+          <span class="play-1-only">NO. {vehicleNo} <span class="cd-sep" aria-hidden="true">/</span> </span>{vehicle.base} <span class="cd-sep" aria-hidden="true">/</span> {vehicle.style || 'Chopper'}
+        </p>
+        <div class="br-chip br-chip--ink cd-status">
+          <div class:list={["w-2 h-2 rounded-full", isMaintenance ? "bg-yellow-500" : "bg-green-500"]}></div>
+          <span>{isMaintenance ? 'MAINTENANCE' : t('detail.available')}</span>
+        </div>
       </div>
     </div>
 
-    <!-- Photo Slider -->
-    <div class="relative rounded-2xl lg:rounded-[32px] overflow-hidden aspect-[4/3] md:aspect-video bg-white/[0.03] reveal reveal-delay-1" id="slider">
-      <div class="absolute inset-0">
-        <div class="flex h-full transition-transform duration-[600ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" id="sliderTrack" style={`width: ${allImages.length * 100}%`}>
+    <!-- Photo Slider（四角。前へ・次へは四角いボタン、枚数は墨の四角の上の小さい英字） -->
+    <div class="cd-slider reveal" id="slider">
+      <div class="cd-slider__view">
+        <div class="cd-slider__track" id="sliderTrack" style={`width: ${allImages.length * 100}%`}>
           {allImages.map((img, i) => (
-            <div class="h-full relative" style={`width: ${100 / allImages.length}%`}>
+            <div class="cd-slider__slide" style={`width: ${100 / allImages.length}%`}>
               <CmsImage
                 src={img.url}
                 width={1600}
@@ -142,121 +145,122 @@ const faqItems = faqKeys.map(key => ({
         </div>
       </div>
 
-      <!-- Slider Nav -->
-      <button
-        class="hidden slider-nav absolute top-1/2 -translate-y-1/2 left-3 lg:left-4 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-black/40 border border-white/10 backdrop-blur-xl flex items-center justify-center cursor-pointer z-[5] hover:bg-black/60 hover:border-white/20 transition-all"
-        id="sliderPrev"
-        aria-label="Previous"
-      >
-        <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Slider Nav（スクリプトが hidden を外す） -->
+      <button class="hidden slider-nav cd-nav cd-nav--prev" id="sliderPrev" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
-      <button
-        class="hidden slider-nav absolute top-1/2 -translate-y-1/2 right-3 lg:right-4 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-black/40 border border-white/10 backdrop-blur-xl flex items-center justify-center cursor-pointer z-[5] hover:bg-black/60 hover:border-white/20 transition-all"
-        id="sliderNext"
-        aria-label="Next"
-      >
-        <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button class="hidden slider-nav cd-nav cd-nav--next" id="sliderNext" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
       </button>
 
       <!-- Counter -->
-      <div class="absolute bottom-5 right-6 z-[5] flex items-baseline gap-1 bg-black/55 backdrop-blur-lg px-4 py-2 rounded-full">
-        <span class="font-[family-name:var(--font-heading)] text-[28px] text-white font-bold" id="sliderCurrent">1</span>
-        <span class="text-xl font-bold text-white/50 mx-[2px]">/</span>
-        <span class="text-xl font-bold text-white/50" id="sliderTotal">{allImages.length}</span>
+      <div class="br-label cd-count">
+        <span id="sliderCurrent">1</span>
+        <span aria-hidden="true">/</span>
+        <span id="sliderTotal">{allImages.length}</span>
       </div>
-
     </div>
 
-    <!-- Thumbnail Strip -->
-    {allImages.length > 1 && (
-      <div class="flex justify-center gap-2 mt-4 overflow-x-auto pb-2 scrollbar-hide" id="thumbStrip">
-        {allImages.map((img, i) => (
-          <button
-            class:list={[
-              'shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 cursor-pointer',
-              i === 0 ? 'border-brand opacity-100' : 'border-transparent opacity-40 hover:opacity-70',
-            ]}
-            data-thumb-index={i}
-          >
-            <CmsImage src={img.url} width={200} naturalWidth={img.w} naturalHeight={img.h} quality={60} alt={img.alt} class="w-full h-full object-cover" loading="lazy" />
-          </button>
-        ))}
-      </div>
-    )}
+    <!-- 写真の下: 小さい写真（今の1枚は白い太い線）と点 -->
+    <div class="cd-under">
+      {allImages.length > 1 && (
+        <div class="cd-thumbs" id="thumbStrip">
+          {allImages.map((img, i) => (
+            <button
+              class:list={[
+                'cd-thumb',
+                i === 0 ? 'border-brand opacity-100' : 'border-transparent opacity-40',
+              ]}
+              data-thumb-index={i}
+            >
+              <CmsImage src={img.url} width={200} naturalWidth={img.w} naturalHeight={img.h} quality={60} alt={img.alt} class="w-full h-full object-cover" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
 
-    <!-- Slider Indicator Dots -->
-    <div class="hidden justify-center items-center gap-2.5 mt-3 pb-2" id="sliderDots">
+      <!-- Slider Indicator Dots（スクリプトが点を作る） -->
+      <div class="hidden cd-dots" id="sliderDots">
+      </div>
     </div>
   </section>
 
   <!-- Section 2: Plans & Booking -->
-  <section class="pt-16 pb-24 px-4 md:px-10 bg-deep-red" id="plans">
-    <div class="max-w-[900px] mx-auto">
-      <div class="text-center mb-8 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('detail.plans.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,40px)] text-white tracking-tight">{t('detail.plans.heading')}</h2>
-        <p class="mt-3 text-[11px] font-semibold tracking-[0.08em] text-white/40">✓ {t('common.freeCancelChopper')}</p>
-      </div>
+  <section class="br-sec cd-sec cd-book" id="plans">
+    <!-- id="planCards" は右下の「BOOK THIS MACHINE」が連れてくる場所（スクリプトはこの上の端の 100px 上で止まる）。
+         題（太い線）から見えるように、題とプランをまとめた箱に付けた（前はプランの段だけ＝題がヘッダーの下に半分隠れた） -->
+    <div class="br-wrap" id="planCards">
+      <SectionTitle
+        label={t('detail.plans.label') as string}
+        heading={t('detail.plans.heading') as string}
+        sub={`${CHECK}${t('common.freeCancelChopper')}`}
+      />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="planCards">
+      <!-- 2つのプラン: 囲まない。上に太い線 → 名前 → 説明 → 値段 → 含まれるもの（点線の行）→ 幅いっぱいの四角いボタン。
+           PC は subgrid で、左右の同じ段（説明・値段・ボタン）の高さがそろう -->
+      <div class="cd-plans">
         <!-- DAY RIDE -->
-        <div class="relative bg-white/[0.04] border border-brand/100 rounded-[16px] p-10 flex flex-col hover:translate-y-[-4px] transition-all duration-400 bg-[rgba(195,13,35,0.06)] reveal reveal-delay-1">
-          <span class="absolute -top-3 left-10 bg-brand text-white text-[10px] font-bold tracking-[0.15em] uppercase px-3 py-1 rounded-full">{t('detail.dayride.badge')}</span>
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(18px,2vw,24px)] text-white tracking-tight mb-2">{t('detail.dayride.name')}</h3>
-          <p class="text-sm text-white/45 leading-relaxed mb-6">
+        <div class="cd-plan reveal">
+          <div class="cd-plan__head">
+            <h3 class="br-d cd-plan__name">{t('detail.dayride.name')}</h3>
+            <span class="br-chip">{t('detail.dayride.badge')}</span>
+          </div>
+          <p class="cd-plan__desc">
             {t('detail.dayride.desc')}
           </p>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(28px,3vw,40px)] text-white tracking-tight mb-1">
-            &yen;{dayPriceFormatted}〜<span class="text-sm font-medium text-white/40 tracking-normal ml-1">{t('common.perDay')}</span>
+          <p class="cd-plan__price">
+            <span class="br-d cd-plan__yen">&yen;{dayPriceFormatted}〜</span><span class="br-label cd-plan__per">{t('common.perDay')}</span>
           </p>
-          <p class="text-xs text-white/30 mb-6">{t('detail.dayride.note')}</p>
-          <ul class="flex flex-col gap-[10px] mb-10 flex-1">
+          <p class="cd-plan__note">{t('detail.dayride.note')}</p>
+          <ul class="br-rows cd-plan__items">
             {(t('detail.dayride.items') as string[]).map((item) => (
-              <li class="flex items-center gap-[10px] text-[13px] text-white/55">
-                <svg class="w-4 h-4 text-brand shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                 <span>{item}</span>
               </li>
             ))}
           </ul>
           {isMaintenance ? (
-            <button class="flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-white/10 text-white/40 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed border-none" disabled>MAINTENANCE</button>
+            <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
           ) : vehicle.bokunDayRideId ? (
-            <button class="bokunButton flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-brand text-white text-xs font-bold tracking-[0.15em] uppercase hover:bg-[#a80b1e] hover:translate-y-[-2px] transition-all cursor-pointer border-none" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunDayRideId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            <button class="bokunButton br-btn br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunDayRideId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
           ) : (
-            <button class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-brand/50 text-white/60 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed border-none" disabled>
+            <button class="br-btn br-btn--lg br-btn--block" disabled>
               <span>{t('common.comingSoon')}</span>
             </button>
           )}
         </div>
 
         <!-- MULTI-DAY -->
-        <div class="group/multi relative bg-white/[0.04] border border-white/[0.08] rounded-[16px] p-10 flex flex-col hover:border-brand hover:translate-y-[-4px] transition-all duration-400 reveal reveal-delay-2">
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(18px,2vw,24px)] text-white tracking-tight mb-2">{t('detail.multiday.name')}</h3>
-          <p class="text-sm text-white/45 leading-relaxed mb-6">
+        <div class="cd-plan reveal">
+          <div class="cd-plan__head">
+            <h3 class="br-d cd-plan__name">{t('detail.multiday.name')}</h3>
+          </div>
+          <p class="cd-plan__desc">
             {t('detail.multiday.desc')}
           </p>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(28px,3vw,40px)] text-white tracking-tight mb-1">
-            &yen;{multiPriceFormatted}〜<span class="text-sm font-medium text-white/40 tracking-normal ml-1">{t('common.per2days')}</span>
+          <p class="cd-plan__price">
+            <span class="br-d cd-plan__yen">&yen;{multiPriceFormatted}〜</span><span class="br-label cd-plan__per">{t('common.per2days')}</span>
           </p>
-          <p class="text-xs text-white/30 mb-6">{t('detail.multiday.note')}</p>
-          <ul class="flex flex-col gap-[10px] mb-10 flex-1">
+          <p class="cd-plan__note">{t('detail.multiday.note')}</p>
+          <ul class="br-rows cd-plan__items">
             {(t('detail.multiday.items') as string[]).map((item) => (
-              <li class="flex items-center gap-[10px] text-[13px] text-white/55">
-                <svg class="w-4 h-4 text-brand shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                 <span>{item}</span>
               </li>
             ))}
           </ul>
           {isMaintenance ? (
-            <button class="flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-white/10 text-white/40 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed border-none" disabled>MAINTENANCE</button>
+            <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
           ) : vehicle.bokunMultiDayId ? (
-            <button class="bokunButton flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-transparent border border-white/15 text-white text-xs font-bold tracking-[0.15em] uppercase group-hover/multi:bg-brand group-hover/multi:border-brand hover:translate-y-[-2px] transition-all cursor-pointer" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunMultiDayId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            <button class="bokunButton br-btn br-btn--white br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunMultiDayId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
           ) : (
-            <button class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-transparent border border-white/10 text-white/40 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed" disabled>
+            <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>
               <span>{t('common.comingSoon')}</span>
             </button>
           )}
@@ -266,126 +270,88 @@ const faqItems = faqKeys.map(key => ({
   </section>
 
   <!-- Section 2.5: License Check（BOOK NOW直後＝予約判断の瞬間に資格確認できる配置） -->
-  <section class="py-20 max-md:py-14 px-4 md:px-10 bg-deep-red border-t border-white/[0.06]" id="licenseCheck">
-    <div class="max-w-[800px] mx-auto">
-      <div class="text-center mb-8 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-brand mb-4">LICENSE CHECK</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,36px)] text-white tracking-[-0.02em] mb-3">{t('detail.license.heading')}</h2>
-        <p class="text-[13.5px] text-white/50 leading-[1.9]">{t('detail.license.sub')}</p>
-      </div>
-      <div class="reveal reveal-delay-1">
+  <section class="br-sec cd-sec" id="licenseCheck">
+    <div class="br-wrap">
+      <SectionTitle label="LICENSE CHECK" heading={t('detail.license.heading') as string} sub={t('detail.license.sub') as string} />
+      <div class="cd-license reveal">
         <IdpChecker lang={lang} showHeader={false} />
       </div>
     </div>
   </section>
 
-  <!-- Section 3: Specs -->
-  <section class="py-24 px-4 md:px-10 bg-deep-red border-t border-white/[0.06]">
-    <div class="max-w-[900px] mx-auto">
-      <div class="mb-10 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35">{t('detail.specs.label')}</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.06] rounded-[16px] overflow-hidden reveal reveal-delay-1">
+  <!-- Section 3: Specs（点線の行。PC は 3 列 × 3 段、スマホは 1 列） -->
+  <section class="br-sec cd-sec">
+    <div class="br-wrap">
+      <SectionTitle heading={t('detail.specs.label') as string} />
+      <dl class="br-rows cd-specs reveal">
         {specs.map((spec) => (
-          <div class="bg-deep-red p-6">
-            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/30 mb-2">{spec.label}</p>
-            <p class="font-[family-name:var(--font-heading)] text-[clamp(14px,1.5vw,18px)] text-white tracking-tight">{spec.value}</p>
+          <div class="br-row">
+            <dt>{spec.label}</dt>
+            <dd>{spec.value}</dd>
           </div>
         ))}
 
-        <div class="bg-deep-red p-6">
-          <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/30 mb-2">{t('detail.specs.build')}</p>
-          {builderIg ? (
-            <a
-              href={builderIg.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 px-3 py-1 pl-2 rounded-full bg-white/[0.06] border border-white/[0.08] text-[clamp(12px,1.3vw,15px)] font-semibold text-white/70 hover:bg-white/[0.12] hover:text-white hover:translate-y-[-1px] transition-all no-underline"
-            >
-              <svg class="w-3.5 h-3.5 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                <circle cx="12" cy="12" r="5"/>
-                <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
-              </svg>
-              {builderIg.handle}
-            </a>
-          ) : (
-            <p class="font-[family-name:var(--font-heading)] text-[clamp(14px,1.5vw,18px)] text-white tracking-tight">{vehicle.builder || '—'}</p>
-          )}
+        <div class="br-row">
+          <dt>{t('detail.specs.build')}</dt>
+          <dd>
+            {builderIg ? (
+              <a href={builderIg.url} target="_blank" rel="noopener noreferrer" class="br-more br-ext">{builderIg.handle}</a>
+            ) : (
+              vehicle.builder || NONE
+            )}
+          </dd>
         </div>
 
-        <div class="bg-deep-red p-6">
-          <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/30 mb-2">{t('detail.specs.painter')}</p>
-          {painterIg ? (
-            <a
-              href={painterIg.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 px-3 py-1 pl-2 rounded-full bg-white/[0.06] border border-white/[0.08] text-[clamp(12px,1.3vw,15px)] font-semibold text-white/70 hover:bg-white/[0.12] hover:text-white hover:translate-y-[-1px] transition-all no-underline"
-            >
-              <svg class="w-3.5 h-3.5 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                <circle cx="12" cy="12" r="5"/>
-                <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
-              </svg>
-              {painterIg.handle}
-            </a>
-          ) : (
-            <p class="font-[family-name:var(--font-heading)] text-[clamp(14px,1.5vw,18px)] text-white tracking-tight">{vehicle.painter || '—'}</p>
-          )}
+        <div class="br-row">
+          <dt>{t('detail.specs.painter')}</dt>
+          <dd>
+            {painterIg ? (
+              <a href={painterIg.url} target="_blank" rel="noopener noreferrer" class="br-more br-ext">{painterIg.handle}</a>
+            ) : (
+              vehicle.painter || NONE
+            )}
+          </dd>
         </div>
-
-      </div>
+      </dl>
     </div>
   </section>
 
-  <!-- Section 4: Protocol -->
-  <section class="py-24 px-4 md:px-10 bg-deep-red border-t border-white/[0.06]">
-    <div class="max-w-[800px] mx-auto">
-      <div class="text-center mb-16">
-        <div class="reveal">
-          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('detail.protocol.label')}</p>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,4vw,48px)] text-white tracking-[-0.02em] mb-6">{t('detail.protocol.heading')}</h2>
-        </div>
-        <div class="reveal reveal-delay-2">
-          <p class="font-[family-name:var(--font-heading-jp)] text-[15px] font-medium text-white/50 leading-[1.8] tracking-[0.03em]">{t('chopper.protocol.body1')}</p>
-          <p class="font-[family-name:var(--font-heading-jp)] text-[15px] font-medium text-white/50 leading-[1.8] tracking-[0.03em] mt-4">{t('chopper.protocol.body2')}</p>
-          <p class="font-[family-name:var(--font-accent)] text-[clamp(32px,6vw,56px)] font-bold text-brand leading-[1.3] tracking-[0.02em] mt-10 drop-shadow-[0_0_40px_rgba(195,13,35,0.3)]">{t('detail.protocol.thinkYouCan')}</p>
-        </div>
+  <!-- Section 4: Protocol（題 → 語り → 赤い一言 → FAQ は点線の行と「＋」）
+       2026-12-01: 日本語の語りの文は細い明朝（.br-mt・11/30 TAKE「明朝体の細いやつ」）。
+       赤い大きい一言は、本番と同じかすれた英字（.br-dirt＝Rubik Dirt）。遊び心 1 のときだけ大きい斜体（下の <style>） -->
+  <section class="br-sec cd-sec">
+    <div class="br-wrap">
+      <SectionTitle
+        label={t('detail.protocol.label') as string}
+        heading={t('detail.protocol.heading') as string}
+        sub={t('chopper.protocol.body1') as string}
+      />
+      <div class="cd-say reveal" data-scrub data-scrub-start="0.9" data-scrub-end="0.45">
+        <p class:list={['cd-say__text', !en && 'br-mt']}>{t('chopper.protocol.body2')}</p>
+        <p class="br-dirt cd-say__dare">{t('detail.protocol.thinkYouCan')}</p>
+        <!-- 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる（言葉は足していない） -->
+        <svg class="br-swash cd-say__swash play-2 br-block" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 24 C 120 12, 260 8, 390 13 C 480 17, 548 23, 594 31"/></svg>
       </div>
+
       <!-- Accordion -->
-      <div class="reveal reveal-delay-1 mb-16">
-        {faqItems.map((item, i) => (
-          <div class:list={['accordion-item overflow-hidden', 'border-t border-white/15']}>
-            <button class="accordion-trigger w-full py-5 flex items-center justify-between gap-4 bg-transparent border-none cursor-pointer text-left font-[family-name:var(--font-heading-jp)] text-[15px] font-bold text-white/85 tracking-wide transition-colors duration-300 hover:text-brand">
+      <div class="br-rows cd-faq reveal">
+        {faqItems.map((item) => (
+          <div class="accordion-item cd-faq__item">
+            <button class="accordion-trigger cd-faq__q">
               <span>{item.title}</span>
-              <div class="accordion-icon shrink-0 w-6 h-6 flex items-center justify-center transition-transform duration-300">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white/40"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </div>
+              <i class="br-plus accordion-icon cd-faq__plus" aria-hidden="true"></i>
             </button>
-            <div class="accordion-body max-h-0 overflow-hidden transition-[max-height] duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]">
-              <div class="pb-5 font-[family-name:var(--font-heading-jp)] text-sm font-normal text-white/70 leading-[1.9] tracking-wide" set:html={item.content}></div>
+            <div class="accordion-body cd-faq__body">
+              <div class="cd-faq__a" set:html={item.content}></div>
             </div>
           </div>
         ))}
-        <div class="border-b border-white/15"></div>
       </div>
-
-
-
     </div>
   </section>
 
   <!-- Floating CTA -->
-  <button
-    class="fixed bottom-5 right-5 md:bottom-8 md:right-8 z-[90] inline-flex items-center gap-[10px] px-5 py-3 md:px-7 md:py-3.5 rounded-full bg-brand text-white text-[11px] md:text-xs font-bold tracking-[0.15em] uppercase shadow-[0_4px_16px_rgba(195,13,35,0.35),0_2px_8px_rgba(0,0,0,0.2)] cursor-pointer border-none hover:bg-[#a80b1e] hover:translate-y-[-2px] hover:shadow-[0_6px_24px_rgba(195,13,35,0.45),0_4px_12px_rgba(0,0,0,0.25)] transition-all"
-    id="floatingCta"
-  >
-    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="18 15 12 9 6 15"></polyline>
-    </svg>
+  <button class="br-btn br-book-float" id="floatingCta">
     <span>{t('common.bookMachine')}</span>
   </button>
 
@@ -564,3 +530,125 @@ const faqItems = faqKeys.map(key => ({
 
 </BaseLayout>
 )}
+
+<style>
+  /* ===== 車両のページの形（2026-11-29・EC とそろえた回／12-01: 細い明朝・かすれた英字・乗せたときの色）。値は global.css の変数、部品は skin.css の .br-* =====
+     スクリプトが付け外しするクラスを、見た目の合図に使っている所がある（スクリプトは変えない決まりのため）:
+       ・小さい写真の「今の1枚」＝ .border-brand ／ 点の「今の1つ」＝ .bg-white ／ FAQ が開いている＝「＋」の style に 45deg */
+
+  /* 区画の題の副題（英語）: 決まりは「題の下の1行」。skin.css の .br-sec-sub は幅が 640px までなので、題の横が空いていると横に並んでしまう
+     ＝ 箱の幅は 100% にして、字の幅だけ 640px にする（このページだけの手当て。skin.css で直せば要らない） */
+  .cd-sec :global(.br-sec-sub) { max-width: none; padding-right: max(0px, calc(100% - 640px)); }
+
+  /* 日本語の行の頭に「ッ」「ー」などが来ないように（スマホの語りの文で「ッドフレーム」と行が始まっていた） */
+  .cd-hero, .cd-sec { line-break: strict; }
+
+  /* ---- 上: 戻るリンク・名前（ページの題）・番号・ベース車両・状態 ---- */
+  .cd-hero { padding-top: clamp(20px, 2.8vw, 34px); }
+  .cd-back { display: inline-block; }
+  .cd-head { margin: clamp(22px, 2.6vw, 32px) 0 clamp(20px, 2.4vw, 28px); }
+  .cd-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px clamp(12px, 1.6vw, 22px); }
+  .cd-title { margin: 0; padding-right: 0.06em; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
+  .cd-no { font-size: clamp(20px, 2.2vw, 30px); }
+  .cd-info { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: clamp(14px, 1.6vw, 20px); }
+  .cd-meta { margin: 0; font-size: calc(clamp(18px, 1.6vw, 21px) * var(--br-kl)); line-height: 1.25; color: #fff; }
+  .cd-sep { margin: 0 0.25em; }
+  .cd-status { flex: none; }
+
+  /* ---- 写真（スライダー）: 角 0。前へ・次へは墨の四角、枚数は墨の四角の上の小さい英字 ---- */
+  .cd-slider { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--color-ink); }
+  .cd-slider__view { position: absolute; inset: 0; }
+  .cd-slider__track { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .cd-slider__slide { position: relative; height: 100%; }
+  .cd-nav { position: absolute; top: 50%; z-index: 5; width: 48px; height: 48px; margin-top: -24px; padding: 0; border: 0; background: var(--color-ink); color: #fff; cursor: pointer; transition: background-color 0.2s ease; }
+  .cd-nav:not(.hidden) { display: grid; place-items: center; }
+  .cd-nav:is(:hover, :focus-visible) { background: var(--color-brand); }
+  .cd-nav--prev { left: 0; }
+  .cd-nav--next { right: 0; }
+  .cd-nav svg { width: 20px; height: 20px; }
+  .cd-count { position: absolute; right: 0; bottom: 0; z-index: 5; display: flex; align-items: baseline; gap: 0.32em; padding: 10px 13px 8px; background: var(--color-ink); color: #fff; font-size: calc(17.5px * var(--br-kl)); }
+
+  /* ---- 写真の下: 小さい写真（四角。今の1枚は白い太い線）と点 ---- */
+  .cd-under { display: flex; align-items: center; justify-content: space-between; gap: 4px 24px; margin-top: 10px; }
+  .cd-thumbs { display: flex; gap: 8px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .cd-thumbs::-webkit-scrollbar { display: none; }
+  .cd-thumb { flex: none; width: 84px; height: 84px; padding: 0; border: 0; background: var(--color-ink); overflow: hidden; opacity: 0.55; cursor: pointer; transition: opacity 0.2s ease; }
+  .cd-thumb:hover { opacity: 1; }
+  .cd-thumb.border-brand { opacity: 1; outline: var(--br-rule) solid #fff; outline-offset: calc(var(--br-rule) * -1); }
+  .cd-dots { flex: none; align-items: center; }
+  .cd-dots :global(button) { box-sizing: content-box; width: 8px; height: 8px; padding: 10px 5px; background-clip: content-box; }
+  .cd-dots :global(button:not(.bg-white)) { background-color: #fff; opacity: 0.45; }
+  .cd-dots :global(button:not(.bg-white):hover) { opacity: 0.85; }
+
+  /* ---- プラン: 囲まない。上に太い線。PC は左右の同じ段の高さをそろえる（subgrid） ---- */
+  .cd-book :global(.cd-ck) { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.12em; color: var(--color-brand-hot); }
+  .cd-plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .cd-plan { display: flex; flex-direction: column; padding-top: 20px; border-top: var(--br-rule) solid currentColor; color: #fff; }
+  .cd-plan__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cd-plan__name { margin: 0; padding-right: 0.06em; font-size: calc(clamp(30px, 3.1vw, 40px) * var(--br-k)); }
+  .cd-plan__desc { margin: 14px 0 0; font-size: 14.5px; font-weight: 500; line-height: 1.85; color: #FFFFFFE6; }
+  .cd-plan__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 24px 0 0; }
+  .cd-plan__yen { padding-right: 0.04em; font-size: calc(clamp(52px, 5.6vw, 76px) * var(--br-k)); }
+  .cd-plan__note { margin: 12px 0 0; font-size: 13px; font-weight: 500; line-height: 1.6; color: #FFFFFFE6; }
+  .cd-plan__items { flex: 1; list-style: none; margin: 22px 0 0; padding: 0; border-top: var(--br-dot); }
+  .cd-plan__items li { display: flex; align-items: center; gap: 12px; padding: 13px 0 12px; font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .cd-plan__items svg { flex: none; width: 17px; height: 17px; color: var(--color-brand-hot); }
+  .cd-plan .br-btn { margin-top: 28px; }
+  .cd-plan .br-btn[disabled] { pointer-events: none; }   /* 予約できない車両: 乗せても色を変えない */
+  /* MULTI-DAY の白いボタン: 乗せたとき赤い地にすると、となりの DAY RIDE の赤いボタンと同じ色になる（EC 11/30 の決まり）。
+     EC のトップの白いボタン（APPAREL）と同じく、地は白のまま字を赤に */
+  .cd-plan .br-btn--white:is(:hover, :focus-visible) { background: #fff; color: var(--color-brand); }
+
+  /* ---- 免許の確認（中身は IdpChecker。ここは幅だけ） ---- */
+  .cd-license { max-width: 760px; }
+
+  /* ---- 仕様: 点線の行 ---- */
+  .cd-specs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
+  .cd-specs .br-row { grid-template-columns: 116px minmax(0, 1fr); }
+  .cd-specs .br-row:first-child { border-top: var(--br-dot); }
+  .cd-specs dd { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+
+  /* ---- Protocol: 語り・赤い一言・FAQ ---- */
+  .cd-say__text { margin: 0; max-width: 680px; }
+  .cd-say__text:not(.br-mt) { font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
+  /* 日本語: 細い明朝（字体・太さ・字間・行間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう）。細い字は小さいと読めない＝15px 以上・白 */
+  .cd-say__text.br-mt { max-width: 720px; font-size: clamp(15px, 1.3vw, 17px); color: #fff; text-wrap: pretty; }
+  /* 赤い大きい一言: 本番と同じかすれた英字（Rubik Dirt）。光らせる影は付けない。左ぞろえ・2行に分かれるときは行の長さをそろえる */
+  .cd-say__dare { margin: clamp(30px, 3.8vw, 50px) 0 0; max-width: 100%; font-size: clamp(34px, 5vw, 66px); line-height: 1.04; color: var(--color-brand); text-wrap: balance; }
+  /* 遊び心 1（そろえるだけ）: かすれた字は使わず、大きい斜体（.br-d と同じ） */
+  :global(html[data-play="1"]) .cd-say__dare { font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.004em; line-height: 0.84; padding-right: 0.06em; font-size: calc(clamp(40px, 6.6vw, 88px) * var(--br-k)); }
+  .cd-say__swash { width: min(100%, 540px); height: 18px; margin-top: 12px; }
+  .cd-say__swash path { stroke: #fff; stroke-width: 7; }
+  .cd-faq { margin-top: clamp(44px, 5.4vw, 72px); border-top: var(--br-dot); }
+  .cd-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; padding: 15px 0; border: 0; background: none; color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.6; text-align: left; cursor: pointer; }
+  .cd-faq__body { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .cd-faq__a { max-width: 760px; padding: 0 0 22px; font-size: 14px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
+  .cd-faq__a :global(strong) { color: #fff; }
+  /* 「＋」（形は skin.css の .br-plus）: スクリプトは開くと 45 度回す（inline style）。回さずに、その合図で「−」にして白く塗る */
+  .cd-faq__plus { transform: none !important; }
+  .cd-faq__plus[style*="45deg"] { background: #fff; border-color: #fff; color: var(--color-deep-red); }
+  .cd-faq__plus[style*="45deg"]::after { transform: translate(-50%, -50%) rotate(0deg); }
+  @media (hover: hover) {
+    .cd-faq__q:hover .cd-faq__plus:not([style*="45deg"]) { background: var(--color-brand); border-color: var(--color-brand); }
+  }
+
+  @media (min-width: 768px) {
+    .cd-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); gap: 0 clamp(28px, 4.4vw, 64px); }
+    @supports (grid-template-rows: subgrid) {
+      .cd-plan { display: grid; grid-template-rows: subgrid; grid-row: span 6; }
+      .cd-plan__items { align-self: start; }
+    }
+  }
+  @media (min-width: 1100px) {
+    .cd-specs { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(28px, 3.4vw, 48px); }
+    .cd-specs .br-row:nth-child(-n+3) { border-top: var(--br-dot); }
+  }
+  @media (max-width: 767px) {
+    .cd-slider { aspect-ratio: 4 / 3; }
+    .cd-nav { width: 40px; height: 40px; margin-top: -20px; }
+    .cd-under { flex-direction: column; align-items: flex-start; }
+    /* スマホ: 5 枚までは全部見える。6 枚目からは半分のぞく（横に動かせると分かる） */
+    .cd-thumb { --cd-th: min(72px, calc((100vw - 2 * var(--br-pad-x) - 40px) / 5.5)); width: var(--cd-th); height: var(--cd-th); }
+    .cd-info { flex-direction: column; align-items: flex-start; }
+  }
+</style>
