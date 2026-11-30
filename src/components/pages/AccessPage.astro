@@ -1,16 +1,18 @@
 ---
 /**
- * Access v2 — サービス特化型（TAKE指示 2026-07-06）
- * 参考にした型: 観光施設・体験系サイトの定石
- *  - japan-guide / 国内観光施設: 「駅から◯分」を最上部でバッジ化、交通手段別（電車/徒歩/車）に分割
- *  - Klook/GetYourGuide: 地図を情報より先に、集合場所の「目印写真」を1枚だけ明示
- *  - Airbnb体験: 最後は必ず予約CTAで閉じる
- * → カード3枚の羅列を廃止し、ヒーロー内バッジ＋地図直下の1行インフォバーに統合。
- *   道順は「駅→通り→目印」の3語で終わる形に圧縮。最後はCHOPPER/E-BIKEの二択CTA。
+ * Access v3: EC（oceanbeetle.com）の新しい見た目にそろえた（2026-12-01・DEV）
+ *   前の版の考え方（TAKE指示 2026-07-06・07-10）はそのまま:
+ *    「駅から◯分」を上で札に／交通手段別の行／店構えの写真が目印／地図と住所は「どっちで走る？」の直上／最後は CHOPPER・E-BIKE の二択
+ *   ・ページの上: 店の写真＋英字の大きい斜体＋事実の札（丸い札をやめて四角）
+ *   ・行き方: 点線の行（アイコンの丸い箱をやめた）。題の区切り（ダッシュ）の前を左の見出し、後ろを太い1行に分けて出す（言葉は前のまま）
+ *   ・地図: Google マップの暗くする filter（反転）をやめ、白黒寄りで薄く（EC の地図の色に近い見え方）。遊び心 2 以上では紙にテープで貼る
+ *   ・二択: 写真のマス＋四角いボタン（丸い矢印をやめた）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import { getSiteConfig } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
+import { t } from '../../i18n/index';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT } from '../../data/reviews';
 
 const lang = getLangFromUrl(Astro.url);
@@ -65,121 +67,184 @@ const icons: Record<string, string> = {
   walk: 'M13 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM10 22l2-5 1.5 2V22M8 12l2-4 3 1 2.5 3M10 8l-2 9',
   car: 'M5 17h14M6 12l1.5-4.5A2 2 0 0 1 9.4 6h5.2a2 2 0 0 1 1.9 1.5L18 12M5 12h14a1 1 0 0 1 1 1v4h-2a2 2 0 1 1-4 0H10a2 2 0 1 1-4 0H4v-4a1 1 0 0 1 1-1zM7 17h.01M17 17h.01',
 };
+
+// 行き方の題（東京から／直通60分 の間がダッシュ）を、左の見出し（東京から）と太い1行（直通60分）に分ける（言葉は変えない・ダッシュは出さない）
+const modes = L.modes.map((m) => {
+  const [from, value] = m.title.split(' — ');
+  return { ...m, from, value };
+});
+// 住所の「〒000-0000」はスマホでは1行目に分ける（番地の途中で折れないように。文は変えない）
+const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="access" headerLogo="chopper">
-  <!-- Hero: 事実バッジ統合型（店舗画像がよく見えるよう高さ増・グラデ軽め TAKE指示 2026-07-10） -->
-  <section class="relative h-[72vh] min-h-[540px] max-md:h-[60vh] max-md:min-h-[440px] flex items-end overflow-hidden">
-    <div class="absolute inset-0 bg-[#111]">
-      <img src="/assets/shop/BR_SHOP_FRONT.webp" alt="BEETLE RIDER Kamakura storefront — bikes lined up out front" class="w-full h-full object-cover" loading="eager" />
-    </div>
-    <div class="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.15)_0%,rgba(0,0,0,0.05)_40%,rgba(0,0,0,0.3)_75%,rgba(45,10,10,0.97)_100%)]"></div>
-    <div class="relative z-[2] px-6 md:px-10 pb-10 max-w-[1000px] mx-auto w-full">
-      <p class="text-[11px] font-bold tracking-[0.35em] uppercase text-brand mb-3">{L.label}</p>
-      <h1 class="font-[family-name:var(--font-heading)] text-[clamp(34px,5.5vw,64px)] text-white tracking-tight leading-none mb-5">{L.heading}</h1>
-      <div class="flex flex-wrap gap-2">
+  <!-- ページの上: 店の写真（この店構えが目印）＋英字の大きい斜体＋事実の札 -->
+  <section class="ac-hero br-shade">
+    <img src="/assets/shop/BR_SHOP_FRONT.webp" alt="BEETLE RIDER Kamakura storefront — bikes lined up out front" class="ac-hero__img" loading="eager" />
+    <div class="br-wrap ac-hero__body">
+      <h1 class="br-d ac-hero__title">{L.heading}</h1>
+      <div class="ac-chips">
         {L.badges.map((b, i) => (
-          <span class:list={['px-4 py-2 rounded-full text-[10.5px] font-bold tracking-[0.14em] uppercase border', i === 0 ? 'bg-brand border-brand text-white' : 'bg-black/40 border-white/15 text-white/80 backdrop-blur-sm']}>{b}</span>
+          <span class:list={['br-chip', i > 0 && 'br-chip--white']}>{b}</span>
         ))}
       </div>
     </div>
+    <!-- 遊び心 2 以上: 店先のバイクを指す手書きの一言 -->
+    <p class="br-scrawl play-2 br-iblock ac-hero__note" aria-hidden="true">bikes out front.<svg viewBox="0 0 60 40"><path d="M2 8 C 24 4, 40 12, 44 34"/><path d="M33 26 L 44 36 L 53 24"/></svg></p>
   </section>
 
-  <!-- Getting Here: 交通手段別（アイコン行・余白圧縮） + 目印写真 -->
-  <section class="py-10 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[760px] mx-auto">
-      <div class="flex flex-col divide-y divide-white/[0.07] border-y border-white/[0.07]">
-        {L.modes.map((m) => (
-          <div class="flex gap-5 py-6 items-start">
-            <div class="w-11 h-11 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={icons[m.icon]} /></svg>
+  <!-- 行き方（点線の行）と荷物預かり。PC は2列 -->
+  <section class="br-sec">
+    <div class="br-wrap ac-info">
+      <div>
+        <SectionTitle size="sub" heading={L.label} jp={en ? undefined : 'アクセス'} />
+        <dl class="br-rows ac-modes">
+          {modes.map((m) => (
+            <div class="br-row ac-mode reveal">
+              <dt>
+                <svg class="ac-mode__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[m.icon]} /></svg>
+                <span>{m.from}</span>
+              </dt>
+              <dd>
+                {m.value && <span class="ac-mode__v">{m.value}</span>}
+                <span class="ac-mode__b">{m.body}</span>
+              </dd>
             </div>
-            <div>
-              <h2 class="text-[12.5px] font-bold tracking-[0.14em] uppercase text-white mb-1.5">{m.title}</h2>
-              <p class="text-[13px] text-white/55 leading-[1.85]">{m.body}</p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </dl>
       </div>
 
       <!-- 荷物預かり / Bounce -->
-      <div class="mt-8 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-7">
-        <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-brand mb-3">{en ? 'LUGGAGE' : '荷物預かり'}</p>
-        <div class="flex flex-col gap-2 text-[13px] text-white/60 leading-[1.85] mb-5">
-          <p><strong class="text-white/85">{en ? 'While you ride:' : 'ライド中：'}</strong> {en ? 'we store your luggage at the shop for free.' : '店舗で無料でお預かりします。'}</p>
-          <p><strong class="text-white/85">{en ? 'Before / after your ride:' : 'ライド前後：'}</strong> {en ? 'we are an official Bounce luggage-storage partner — book hourly storage in advance via the Bounce app or website.' : '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'}</p>
+      <div class="ac-lug">
+        <SectionTitle size="sub" label="LUGGAGE" heading={en ? 'LUGGAGE' : '荷物預かり'} />
+        <div class="ac-lug__text reveal">
+          <p><strong>{en ? 'While you ride:' : 'ライド中：'}</strong> {en ? 'we store your luggage at the shop for free.' : '店舗で無料でお預かりします。'}</p>
+          <p><strong>{en ? 'Before / after your ride:' : 'ライド前後：'}</strong> {en ? 'we are an official Bounce luggage-storage partner — book hourly storage in advance via the Bounce app or website.' : '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'}</p>
         </div>
-        <a href="https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 bg-white/[0.06] text-[10.5px] font-bold tracking-[0.15em] uppercase text-white/85 hover:bg-white/15 transition-colors">
+        <a href="https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44" target="_blank" rel="noopener" class="br-btn br-btn--line br-ext ac-lug__btn reveal">
           {en ? 'BOOK LUGGAGE STORAGE (BOUNCE)' : 'Bounceで荷物預かりを予約'}
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- 地図 + 1行インフォバー（「どっちで走る？」の直上に配置 TAKE指示 2026-07-10） -->
-  <section class="px-6 md:px-10 pt-2 pb-4 bg-deep-red">
-    <div class="max-w-[1000px] mx-auto">
-      <div class="rounded-2xl overflow-hidden border border-white/[0.08]">
+  <!-- 地図＋住所（「どっちで走る？」の直上に配置 TAKE指示 2026-07-10）。遊び心 2 以上では紙にテープで貼る -->
+  <section class="br-sec">
+    <div class="br-wrap">
+      <div class="ac-map reveal">
+        <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
+        <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
         <iframe
           src={`https://www.google.com/maps?q=BEETLE%20RIDER%20OCEANBEETLE%20KAMAKURA&output=embed&hl=${lang}`}
           width="100%"
           height="360"
-          style="border:0; filter: grayscale(1) invert(0.92) contrast(0.9);"
+          style="border:0;"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
           title="Map to BEETLE RIDER Kamakura"
         ></iframe>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-3 px-1 py-4">
-        <p class="text-[12.5px] text-white/60 font-medium">
-          {L.addr}
-          <span class="text-white/25 mx-2">|</span>
-          <a href={`tel:${phone.replace(/-/g, '')}`} class="hover:text-white transition-colors">{phone}</a>
-        </p>
-        <a href={mapUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand text-white text-[10.5px] font-bold tracking-[0.15em] uppercase hover:bg-[#a80b1e] transition-colors">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <div class="ac-where">
+        <dl class="br-rows ac-where__rows">
+          <div class="br-row">
+            <dt>{t(lang, 'footer.location')}</dt>
+            <dd>{addrM ? <><span class="ac-zip">{addrM[1]}</span> {addrM[2]}</> : L.addr}</dd>
+          </div>
+          <div class="br-row">
+            <dt>{t(lang, 'footer.tel')}</dt>
+            <dd><a href={`tel:${phone.replace(/-/g, '')}`}>{phone}</a></dd>
+          </div>
+        </dl>
+        <a href={mapUrl} target="_blank" rel="noopener" class="br-btn br-ext ac-where__btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           {L.mapBtn}
         </a>
       </div>
     </div>
   </section>
 
-  <!-- デュアルCTA: どちらの予約に進むかを明確に -->
-  <section class="py-16 px-6 md:px-10 bg-deep-red pb-24">
-    <div class="max-w-[1000px] mx-auto">
-      <div class="text-center mb-8">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-3">{L.ctaLabel}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(26px,4vw,44px)] text-white tracking-tight">{L.ctaHeading}</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <a href={localePath('/chopper', lang)} class="group relative rounded-2xl overflow-hidden aspect-[16/8] flex items-end">
-          <img src="/assets/chopper/promo/R0006459.webp" alt="Chopper" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
-          <div class="relative z-[2] p-7 w-full flex items-end justify-between">
-            <div>
-              <p class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,28px)] text-white">{L.chopperCta}</p>
-              <p class="text-[11px] font-semibold text-white/55 tracking-wide mt-1">{L.chopperSub}</p>
-            </div>
-            <span class="w-11 h-11 rounded-full bg-brand flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-              <svg class="w-4.5 h-4.5 w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </span>
+  <!-- 二択: どちらの予約に進むかを明確に -->
+  <section class="br-sec ac-pick">
+    <div class="br-wrap">
+      <SectionTitle heading="Pick Your Ride." jp={en ? undefined : L.ctaHeading} sub={L.ctaLabel} />
+      <div class="ac-rides">
+        <a href={localePath('/chopper', lang)} class="ac-ride reveal">
+          <div class="br-photo br-shade ac-ride__ph">
+            <img src="/assets/chopper/promo/R0006459.webp" alt="Chopper" loading="lazy" />
+          </div>
+          <div class="ac-ride__body">
+            <span class="br-btn">{L.chopperCta}</span>
+            <span class="ac-ride__sub">{L.chopperSub}</span>
           </div>
         </a>
-        <a href={localePath('/ebike', lang)} class="group relative rounded-2xl overflow-hidden aspect-[16/8] flex items-end">
-          <img src="/assets/ebike/ebike0035.webp" alt="E-Bike" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
-          <div class="relative z-[2] p-7 w-full flex items-end justify-between">
-            <div>
-              <p class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,28px)] text-white">{L.ebikeCta}</p>
-              <p class="text-[11px] font-semibold text-white/55 tracking-wide mt-1">{L.ebikeSub}</p>
-            </div>
-            <span class="w-11 h-11 rounded-full bg-ebike flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform">
-              <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </span>
+        <a href={localePath('/ebike', lang)} class="ac-ride reveal">
+          <div class="br-photo br-shade ac-ride__ph">
+            <img src="/assets/ebike/ebike0035.webp" alt="E-Bike" loading="lazy" />
+          </div>
+          <div class="ac-ride__body">
+            <span class="br-btn br-btn--ebike">{L.ebikeCta}</span>
+            <span class="ac-ride__sub">{L.ebikeSub}</span>
           </div>
         </a>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* ---- ページの上（店の写真が見えるよう高さは画面の 72%・TAKE指示 2026-07-10） ---- */
+  .ac-hero { position: relative; height: max(520px, calc(var(--br-svh, 100svh) * 0.72)); overflow: hidden; background: #111; }
+  .ac-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; }
+  .ac-hero__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding-bottom: clamp(28px, 4vw, 52px); color: #fff; }
+  .ac-hero__title { margin: 0 0 20px; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
+  .ac-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ac-chips .br-chip { font-size: calc(18px * var(--br-kl)); padding: 8px 12px 6px; }
+  .ac-hero__note { position: absolute; z-index: 2; right: 15%; top: 39%; color: var(--color-paper); }
+
+  /* ---- 行き方・荷物預かり ---- */
+  .ac-info { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 52px clamp(36px, 6vw, 88px); align-items: start; }
+  .ac-modes { border-top: var(--br-dot); }
+  .ac-modes .ac-mode { grid-template-columns: 176px minmax(0, 1fr); padding: 18px 0; }
+  .ac-mode dt { display: flex; align-items: center; gap: 10px; font-size: calc(18px * var(--br-kl)); line-height: 1.25; }
+  .ac-mode__ic { flex: none; width: 22px; height: 22px; }
+  .ac-mode__v { display: block; margin-bottom: 6px; font-family: var(--font-heading); font-weight: 700; font-size: calc(21px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.15; text-transform: uppercase; color: #fff; }
+  .ac-mode__b { display: block; font-size: 14px; font-weight: 500; line-height: 1.85; color: #FFFFFFE6; }
+  .ac-lug__text p { margin: 0 0 10px; font-size: 14px; font-weight: 500; line-height: 1.85; color: #FFFFFFE6; }
+  .ac-lug__text strong { color: #fff; font-weight: 700; }
+  .ac-lug__btn { margin-top: 16px; }
+
+  /* ---- 地図（暗くする filter をやめ、白黒寄りで薄く＝EC の地図の色に近い見え方）---- */
+  .ac-map { position: relative; }
+  .ac-map iframe { display: block; width: 100%; height: clamp(320px, 32vw, 440px); filter: grayscale(1) sepia(0.12) contrast(0.95); }
+  :global(html:is([data-play="2"], [data-play="3"])) .ac-map { padding: 10px; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.28); }
+  .ac-where { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px 40px; margin-top: 26px; }
+  .ac-where__rows { flex: 1 1 420px; max-width: 680px; border-top: var(--br-dot); }
+  .ac-where__rows .br-row { grid-template-columns: 104px minmax(0, 1fr); padding: 13px 0; }
+  .ac-where__rows a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .ac-where__btn svg { width: 17px; height: 17px; flex: none; }
+
+  /* ---- 二択 ---- */
+  .ac-rides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  .ac-ride { position: relative; display: block; color: #fff; text-decoration: none; }
+  .ac-ride__ph { aspect-ratio: 16 / 9; }
+  .ac-ride:first-child .ac-ride__ph img { object-position: center 30%; }
+  .ac-ride__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: clamp(18px, 2.4vw, 30px); }
+  .ac-ride__sub { font-size: 13.5px; font-weight: 600; line-height: 1.5; color: #FFFFFFE6; }
+  .ac-ride:is(:hover, :focus-visible) .br-btn { background: var(--color-brand-hot); color: #fff; }
+  .ac-ride:is(:hover, :focus-visible) .br-btn--ebike { background: var(--color-ink); color: #fff; }
+
+  @media (max-width: 1023px) {
+    .ac-info { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 767px) {
+    .ac-hero { height: max(440px, calc(var(--br-svh, 100svh) * 0.62)); }
+    .ac-rides { grid-template-columns: minmax(0, 1fr); }
+    .ac-ride__ph { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 600px) {
+    .ac-modes .ac-mode { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ac-where__rows { flex-basis: 100%; }
+    .ac-where__rows .br-row { grid-template-columns: 84px minmax(0, 1fr); }
+    .ac-zip { display: block; }
+  }
+</style>
