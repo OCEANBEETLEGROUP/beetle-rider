@@ -6,9 +6,11 @@
  *      ・同時に入った部品は 0.07 秒ずつずらす（6つ分まで）。「視差効果を減らす」がオンなら何もしない
  *   2. 指（スクロール）に連動する仕掛けの土台
  *      ・[data-scrub] の部品に、画面を横切る進み具合 --p（0〜1）を入れる。CSS がその数字で線を描いたり動かしたりする
- *      ・<html> に、ページ全体の進み具合 --page-p（0〜1）を入れる
+ *      ・ヘッダーの下の「道」（.br-road）に、ページ全体の進み具合 --page-p（0〜1）を入れる
+ *        （2026-12-01: 前は <html> に入れていた＝スクロールのたびにページの全部の要素の style を計算し直し、中くらいのスマホでカクついた。道が出ていないときは計算しない）
  *   3. DEV だけ: 遊び心の強さの切り替え（本番のドメインでは出さない）
  *   4. 地図（svg.br-map）の線・印・字を、絵の大きさによらず画面で同じ太さ・大きさにする --mu（2026-12-01）
+ *   5. 右下の予約のボタン（.br-book-float）を、予約の区画が画面に入っている間は隠す（2026-12-01）
  */
 ---
 
@@ -62,27 +64,32 @@
       return path ? { el, path, len: path.getTotalLength(), host: el.closest<HTMLElement>('[data-scrub]') } : null;
     }).filter(Boolean) as { el: SVGGraphicsElement; path: SVGPathElement; len: number; host: HTMLElement | null }[];
     const prog = new Map<HTMLElement, number>();
+    // ヘッダーの下の「道」（遊び心 2 以上で出る）。進み具合はこの部品にだけ入れる（中のチョッパーと赤い線が受け継ぐ）
+    const road = document.querySelector<HTMLElement>('.br-road');
     let ticking = false;
     let frozen = false;   // 撮影用（下の __brScrubDone）
     const tick = () => {
       ticking = false;
       if (frozen) return;
+      // 先に全部読む → あとで書く（書いてから読むと、そのたびにページの形を計算し直す）
       const vh = window.innerHeight;
-      for (const el of els) {
-        const r = el.getBoundingClientRect();
+      const rects = els.map((el) => el.getBoundingClientRect());
+      const roadOn = !!road && road.offsetParent !== null;   // 道が出ていない（遊び心 1）ときは何もしない
+      const max = roadOn ? root.scrollHeight - vh : 0;
+      const y = window.scrollY;
+      els.forEach((el, i) => {
         const start = parseFloat(el.dataset.scrubStart || '0.92');   // 部品の上の端が画面のこの高さに来たら 0
         const end = parseFloat(el.dataset.scrubEnd || '0.3');        // ここまで来たら 1
-        let p = (start * vh - r.top) / ((start - end) * vh);
+        let p = (start * vh - rects[i].top) / ((start - end) * vh);
         p = reduce ? 1 : Math.max(0, Math.min(1, p));
         prog.set(el, p);
         el.style.setProperty('--p', p.toFixed(4));
-      }
+      });
       for (const rd of riders) {
         const pt = rd.path.getPointAtLength((rd.host ? prog.get(rd.host) ?? 1 : 1) * rd.len);
         rd.el.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
       }
-      const max = root.scrollHeight - window.innerHeight;
-      root.style.setProperty('--page-p', max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)).toFixed(4) : '0');
+      if (roadOn) road!.style.setProperty('--page-p', max > 0 ? Math.max(0, Math.min(1, y / max)).toFixed(4) : '0');
     };
     const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
     // 撮影用: ページ全体を1枚に撮るときは、指に連動する仕掛けを「描き終えた状態」で止める（brshot.js が呼ぶ）
@@ -117,6 +124,19 @@
     } else {
       window.addEventListener('resize', () => maps.forEach(set));
     }
+  })();
+
+  // ---------- 5. 右下の予約のボタン: 予約の区画が画面に入っている間は隠す（2026-12-01） ----------
+  // 予約の区画＝車両のページと E-BIKE のページは #plans（プランと予約のボタン）・CHOPPER の一覧は #galleryTrack（車両の並び）。
+  // ボタンはその区画へ連れて行くためのもの＝区画が見えている間は要らず、スマホでは「5日前まで無料キャンセル」などの行に重なっていた。
+  // 付け外しするのは .is-away だけ（id・クリックの処理・計測は変えない）
+  (function () {
+    const fl = document.querySelector<HTMLElement>('.br-book-float');
+    const zone = document.getElementById('plans') || document.getElementById('galleryTrack');
+    if (!fl || !zone || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver((entries) => {
+      entries.forEach((e) => fl.classList.toggle('is-away', e.isIntersecting));
+    }, { threshold: 0 }).observe(zone);
   })();
 
   // ---------- 3. DEV だけ: 遊び心の切り替え ----------

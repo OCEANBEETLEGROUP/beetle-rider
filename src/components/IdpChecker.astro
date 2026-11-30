@@ -17,8 +17,11 @@ interface Props {
   showHeader?: boolean;
   /** 題の大きさ。ページの区画として並べるとき（行き先のページ）は 'section'＝となりの区画の題と同じ大きさ。既定は脇役の 'sub' */
   size?: 'section' | 'sub';
+  /** 題の見出しのレベル（2026-12-01）。既定は区画の題（size="section"）なら h2・脇役なら h3。ページの h1 のすぐ下に置くとき（FAQ）は h2 を渡す */
+  headingAs?: 'h2' | 'h3';
 }
-const { lang, showHeader = true, size = 'sub' } = Astro.props;
+const { lang, showHeader = true, size = 'sub', headingAs } = Astro.props;
+const hTag = headingAs ?? (size === 'section' ? 'h2' : 'h3');
 const en = lang === 'en';
 
 const OK = [
@@ -52,14 +55,14 @@ const all = [
 ].sort((a, b2) => a.n.localeCompare(b2.n));
 ---
 
-<!-- 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）: 薄い線の丸い箱をやめた。題は共通の部品 <SectionTitle>（太い線＋英字の斜体＋横に明朝・脇役の大きさ）、
+{/* 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）: 薄い線の丸い箱をやめた。題は共通の部品 <SectionTitle>（太い線＋英字の斜体＋横に明朝・脇役の大きさ）、
      国を選ぶ欄は四角・1.5px の線・16px（iPhone で勝手に拡大されない）、結果は四角い札＋読める大きさの白い字、注記も白。
      判定の中身・国の一覧・id・data-verdict・結果の文・スクリプトは変えていない（ボタンの後ろの矢印「→」だけ外した）。
-     色・字体・線の値は src/styles/global.css の変数、札とボタンの形は src/styles/skin.css の .br-* -->
+     色・字体・線の値は src/styles/global.css の変数、札とボタンの形は src/styles/skin.css の .br-* */}
 <div class:list={['idp', showHeader && 'idp--head']} id="idpChecker">
   {showHeader && (
     <SectionTitle
-      as="h3"
+      as={hTag}
       size={size}
       label="LICENSE CHECK"
       heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}

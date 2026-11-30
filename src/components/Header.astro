@@ -85,7 +85,7 @@ const igEbike = siteConfig?.instagramEbike || 'https://instagram.com/beetlerider
 const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetlerider_japan';
 ---
 
-<!-- 上の黒い帯（1行。スクロールすると流れて消える） -->
+{/* 上の黒い帯（1行。スクロールすると流れて消える） */}
 <div class="br-topbar">
   <span>Kamakura, Japan</span><span class="br-topbar__sep" aria-hidden="true">／</span>
   <span>Chopper &amp; E-Bike Rental</span><span class="br-topbar__sep br-topbar__opt" aria-hidden="true">／</span>
@@ -101,7 +101,7 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
     {navItems.map((item) => item.key === 'chopper' ? (
       <div class="br-nav__item">
         <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined} aria-haspopup="true">{item.label}</a>
-        <!-- PC のドロップダウン（EC と同じ型: ヘッダーの下に幅いっぱい・3列の一覧・行は点線・右に写真）。乗せるか、キーボードで入ると出る -->
+        {/* PC のドロップダウン（EC と同じ型: ヘッダーの下に幅いっぱい・3列の一覧・行は点線・右に写真）。乗せるか、キーボードで入ると出る */}
         <div class="br-mega">
           <div class="br-wrap br-mega__in">
             <div>
@@ -144,12 +144,12 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
     </button>
   </div>
 
-  <!-- ヘッダーの下の「道」。ページの進み具合に合わせてチョッパーが走る（遊び心 2 以上） -->
+  {/* ヘッダーの下の「道」。ページの進み具合に合わせてチョッパーが走る（遊び心 2 以上） */}
   <div class="br-road play-2 br-block" aria-hidden="true"><span class="br-road__done"></span><span class="br-road__bike"></span></div>
 </header>
 
-<!-- スマホのメニュー（EC と同じ型: 右から出る板・後ろに幕・上に言語のボタンと閉じる×・小さい見出し・
-     大きい行の右の「＋」で2列の一覧・行の下に短い日本語・いちばん下に写真3枚） -->
+{/* スマホのメニュー（EC と同じ型: 右から出る板・後ろに幕・上に言語のボタンと閉じる×・小さい見出し・
+     大きい行の右の「＋」で2列の一覧・行の下に短い日本語・いちばん下に写真3枚） */}
 <div id="mobile-menu" class="br-drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="br-lang br-lang--ink br-drawer__lang" role="group" aria-label="Language">
     <a href={jpUrl} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja">JP</a>
@@ -172,7 +172,7 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
     </div>
     <div class:list={['br-mgrp', chopperOpen && 'is-open']}>
       <div class="br-mrow">
-        <a href={localePath('/chopper', lang)} class:list={[cur('/chopper') && 'is-cur']}>Chopper{!en && <em>チョッパーレンタル・全{vehicles.length}台</em>}</a>
+        <a href={localePath('/chopper', lang)} class:list={[cur('/chopper') && 'is-cur']}>Chopper{!en && <em>チョッパーレンタル</em>}</a>
         <button class="br-mtg" type="button" aria-expanded={chopperOpen ? 'true' : 'false'} aria-controls="msub-chopper" aria-label={en ? 'Show choppers' : 'チョッパーの一覧を開く'}><i aria-hidden="true"></i></button>
       </div>
       <div class="br-msub" id="msub-chopper">
@@ -204,7 +204,7 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
     </div>
   </nav>
 
-  <!-- いちばん下の写真（EC の商品3つと同じ置き方。車両を3台） -->
+  {/* いちばん下の写真（EC の商品3つと同じ置き方。車両を3台） */}
   {featured.length > 0 && (
     <div class="br-mfeat">
       {featured.map((v) => (
@@ -215,7 +215,6 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
           <span class="br-mfeat__name">{v.name}</span>
         </a>
       ))}
-      <span class="br-scrawl br-mfeat__note play-2 br-block" aria-hidden="true">see you in Kamakura.</span>
     </div>
   )}
 </div>
@@ -228,6 +227,7 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
   const focusables = () => Array.from(drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') || []).filter((el) => el.getClientRects().length);
   const setOpen = (open: boolean) => {
     if (!burger || !drawer) return;
+    if (open) drawer.classList.add('is-warm');   // 下の写真はここで初めて読み込む（skin.css の 6）
     drawer.classList.toggle('is-open', open);
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -260,4 +260,11 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
   });
   // 幅を広げて PC のメニューに変わったら閉じる
   window.matchMedia('(min-width: 1081px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  // PC のドロップダウンの写真: 初めて乗せた・キーボードで入ったときに読み込む（閉じている間は読まない。skin.css の 6）
+  document.querySelectorAll<HTMLElement>('.br-nav__item').forEach((item) => {
+    const warm = () => item.querySelector('.br-mega')?.classList.add('is-warm');
+    item.addEventListener('mouseenter', warm, { once: true });
+    item.addEventListener('focusin', warm, { once: true });
+  });
 </script>
+<noscript><style is:inline>.br-mega .br-mfeat__photo img { display: block; }</style></noscript>

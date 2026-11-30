@@ -175,6 +175,19 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / @
 node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "@line=.br-sec-head:has(+ .hm-access)" @t=300,1000
 ```
 
+## 別の目のレビューの直し（12/01 c）で決めたこと
+
+- 紙・テープ・地図の紙・ポラロイドに影と光沢のグラデーションを付けない（地図の決まり「足さないもの: ドロップシャドウ」）。紙らしさは紙の地とテープだけ。傾き（-1.3〜0.9 度）は BEETLE RUN の材料として残した（TAKE が決めるまで）
+- 手書きの一言（`.br-scrawl`）は今ある文から選ぶ（新しく作らない）。今あるのは: トップの扉＝ABOUT の入口の一言（`about.crossroads.*.sub`）・E-BIKE と FAQ の「before you ride.」（`ebike.faq.label`）・ACCESS の「bikes out front.」（ACCESS の文の言葉）
+- 数字で飾らない: トップの「60」「5」の大きい数字の段は外した（同じ事実は題・文・帯にある）
+- 予約のプランの説明は今までの字（細い明朝にしない）。日本語の短い文は `word-break: auto-phrase` で語の途中で割らない
+- 右下の予約のボタン（`.br-book-float`）は、予約の区画（`#plans`・CHOPPER の一覧は `#galleryTrack`）が見えている間は `.is-away` で隠す（`SkinRuntime` の 5）
+- 閉じているメニューの写真は開くまで読み込まない（`.is-warm`・Header のスクリプト）。スクロールの進み具合 `--page-p` は `.br-road` にだけ入れる
+- 押せる所は 44px（見た目を変えずに `::before` で広げる）。キーボードの枠は字の色の四角い線 2px（`:focus-visible`）
+- ページの中の説明は `{/* */}` で書く（`<!-- -->` は公開する HTML に残る）。BEETLE RUN の2つのファイルは触らない
+- BEETLE RUN の特設ページは、共通の部品の変更で変わった所だけ `skin.css` の 13 で本番の見た目に戻す（ファイルは触らない）
+- 車両のページの `<style>` は `is:global`（scoped だと予約のボタンに `data-astro-cid-…` が足される）
+
 ## 会社情報
 
 - フッターの店の表のいちばん下に「Company」の行（運営会社の名前・押すと ABOUT の運営会社へ）。文は ABOUT の運営会社と同じ i18n（`about.company.*`）

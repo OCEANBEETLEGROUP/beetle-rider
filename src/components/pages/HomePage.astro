@@ -11,12 +11,16 @@ import SectionTitle from '../../components/SectionTitle.astro';
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const en = lang === 'en';
+// 2つの扉の言葉は、今ある文から（2026-12-01。新しい言葉を作らない決まり）:
+//   ボタン＝本番の扉の小さい英字（home.hero.*.label: E-BIKE RENTAL／CHOPPER EXPERIENCE）
+//   手書きの一言＝ABOUT の同じ2つの入口の一言（about.crossroads.*.sub: No license. Just ride.／Your machine awaits.）
+const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub') => (t(k) as string).toLowerCase();
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
 
-  <!-- Section 1: 2つの入口（E-BIKE／CHOPPER）。写真いっぱい・角 0。題は英字の大きい斜体、日本語は明朝（2026-11-29・EC とそろえた）。
-       2026-12-01: 2つの題は、読み込みのとき1回、床の下から上がる（EC のトップの題と同じ動き・skin.css の 10b。CHOPPER は 0.14 秒遅れ） -->
+  {/* Section 1: 2つの入口（E-BIKE／CHOPPER）。写真いっぱい・角 0。題は英字の大きい斜体、日本語は明朝（2026-11-29・EC とそろえた）。
+       2026-12-01: 2つの題は、読み込みのとき1回、床の下から上がる（EC のトップの題と同じ動き・skin.css の 10b。CHOPPER は 0.14 秒遅れ） */}
   <section class="hm-hero">
     <a href={localePath('/ebike', lang)} class="hm-door">
       <div class="hm-door__media">
@@ -29,8 +33,8 @@ const en = lang === 'en';
         <h2 class="br-d hm-door__title br-x1-h"><span class="br-x1-ln"><span class="br-x1-in">E-Bike</span></span></h2>
         <p class:list={['hm-door__sub', !en && 'br-m']}>{t('home.hero.ebike.sub')}</p>
         <div class="hm-door__cta">
-          <span class="br-btn br-btn--white">See Plans</span>
-          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">no license. really.</span>
+          <span class="br-btn br-btn--white">{t('home.hero.ebike.label')}</span>
+          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">{scrawl('about.crossroads.ebike.sub')}</span>
         </div>
       </div>
     </a>
@@ -47,28 +51,28 @@ const en = lang === 'en';
         <h2 class="br-d hm-door__title br-x1-h"><span class="br-x1-ln" style="--l:1"><span class="br-x1-in">Chopper</span></span></h2>
         <p class:list={['hm-door__sub', !en && 'br-m']}>{t('home.hero.chopper.sub')}</p>
         <div class="hm-door__cta">
-          <span class="br-btn">Choose Your Machine</span>
-          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">1 of 1. loud.</span>
+          <span class="br-btn">{t('home.hero.chopper.label')}</span>
+          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">{scrawl('about.crossroads.chopper.sub')}</span>
         </div>
       </div>
     </a>
   </section>
 
-  <!-- アフターラン（12/8）の入口。12/8 18:00 を過ぎたら自動で消える（TAKE指示 2026-11-24） -->
+  {/* アフターラン（12/8）の入口。12/8 18:00 を過ぎたら自動で消える（TAKE指示 2026-11-24） */}
   <AfterRunBanner lang={lang} />
 
-  <!-- 51の国と地域バナー（ヒーロー直下 — 着地直後にグローバル実績を提示 TAKE指示 2026-07-10。
-       ホームはE-BIKE＋チョッパーの合計 TAKE指示 2026-11-03） -->
+  {/* 51の国と地域バナー（ヒーロー直下 — 着地直後にグローバル実績を提示 TAKE指示 2026-07-10。
+       ホームはE-BIKE＋チョッパーの合計 TAKE指示 2026-11-03） */}
   <CountriesBar lang={lang} theme="brand" count={51} />
 
-  <!-- Section 2: Statement（題は大きい斜体。語りは細い明朝＝2026-12-01 に太い明朝から替えた（語りの文は細い明朝の決まり）。脇に縦書きの「鎌倉」） -->
+  {/* Section 2: Statement（題は大きい斜体。語りは細い明朝＝2026-12-01 に太い明朝から替えた（語りの文は細い明朝の決まり）。脇に縦書きの「鎌倉」） */}
   <section class="br-sec hm-say">
     <div class="br-wrap hm-say__in" data-scrub data-scrub-start="0.8" data-scrub-end="0.25">
       <div class="hm-say__main">
         <h2 class="br-d hm-say__title reveal">
           Not Just a Rental.<br>We Deliver<br><em>Chopper Orgasm.</em>
         </h2>
-        <!-- 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる -->
+        {/* 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる */}
         <svg class="br-swash hm-say__swash play-2 br-block" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 26 C 110 10, 250 6, 380 12 C 470 16, 545 22, 594 30"/></svg>
         <p class:list={['hm-say__text reveal', !en && 'br-mt']} set:html={
           (t('home.statement.body') as string).replace(/\n/g, (en ? ' ' : '') + '<br class="hidden md:block">')
@@ -81,58 +85,49 @@ const en = lang === 'en';
 
   <TrustBar lang={lang} variant="home" />
 
-  <!-- Section 3: Access Map -->
+  {/* Section 3: Access Map */}
   <section class="br-sec">
     <div class="br-wrap">
       <SectionTitle label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={t('home.access.subtitle') as string} />
       <div class="hm-access">
         <div>
           <p class:list={['hm-access__text reveal', !en && 'br-mt']}>{t('home.access.body')}</p>
-          <div class="hm-access__nums reveal">
-            <div>
-              <span class="br-d hm-access__n">60</span>
-              <span class="br-label">{t('home.access.minFromTokyo')}</span>
-            </div>
-            <div>
-              <span class="br-d hm-access__n">5</span>
-              <span class="br-label">{t('home.access.minWalk')}</span>
-            </div>
-            <span class="br-scrawl hm-access__note play-2 br-iblock" aria-hidden="true">door to door.</span>
-          </div>
+          {/* 2026-12-01: 「60」「5」の大きい数字の段を外した（EC の決まり「数字で飾らない」。同じ事実は題「60 Min From Tokyo.」・この文・上の帯「鎌倉駅から徒歩4分」にある）。
+               手書きの「door to door.」も外した（送迎があるように読める・新しい言葉） */}
         </div>
-        <!-- 鎌倉までの地図（2026-12-01・EC の地図の描き方に描き直した。TAKE 11/30「ビートルライダーは地図とかのクリエイティブも新ECにあわせてね」）。
+        {/* 鎌倉までの地図（2026-12-01・EC の地図の描き方に描き直した。TAKE 11/30「ビートルライダーは地図とかのクリエイティブも新ECにあわせてね」）。
              陸の形は EC の関東の地図（Natural Earth・mapgen_kanto6.py が作った ob-map-kanto.svg）から東京〜鎌倉を切り出したもの。
              陸＝薄い色の面＋墨の海岸の線・まわりは薄い色で外へ消える・県境は出さない・道は墨（主役の東京→横浜→鎌倉だけ赤）・
              行き先は白い丸に墨の線・塗りつぶした赤は鎌倉の店だけ。地図は紙に載せる（CHOPPER の行き先の地図と同じ）。
              赤い線は指（スクロール）に合わせて東京から伸びる。遊び心 2 以上は、線の先を白い点が走る（前と同じ id="hmRoute"）。
              同じ日の「地図をそろえる回」: 線・印・字は CHOPPER の行き先の地図と同じ部品（skin.css の 12・.br-map）と同じ値（global.css の --map-*）。
              地名は全部立った字（鎌倉・134号線も）。字の置き場所はスマホ（幅 390）で字がいちばん大きく写るときに重ならない所。
-             描き直す道具は ~/brdesign_tools/maps/home/gen_home.py（字の置き場所は labels.json・重なりの点検は home_labels.js） -->
+             描き直す道具は ~/brdesign_tools/maps/home/gen_home.py（字の置き場所は labels.json・重なりの点検は home_labels.js） */}
         <figure class="br-paper hm-map reveal" data-scrub data-scrub-start="0.85" data-scrub-end="0.2">
-          <!-- 遊び心 2 以上: テープで留めた紙 -->
+          {/* 遊び心 2 以上: テープで留めた紙 */}
           <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
           <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
           <svg viewBox="0 0 580 552" xmlns="http://www.w3.org/2000/svg" class="br-map hm-dm" role="img" aria-label="Kamakura access map">
           <defs><filter id="hmBlurFar" filterUnits="userSpaceOnUse" x="0" y="0" width="580" height="552"><feGaussianBlur stdDeviation="9"/></filter><filter id="hmBlurMain" filterUnits="userSpaceOnUse" x="0" y="0" width="580" height="552"><feGaussianBlur stdDeviation="16"/></filter><mask id="hmMaskFar" maskUnits="userSpaceOnUse" x="0" y="0" width="580" height="552"><rect x="16" y="16" width="548" height="520" fill="#fff" filter="url(#hmBlurFar)"/></mask><mask id="hmMaskMain" maskUnits="userSpaceOnUse" x="0" y="0" width="580" height="552"><rect x="58" y="44" width="464" height="464" fill="#fff" filter="url(#hmBlurMain)"/></mask><path id="hmLand" d="M608,-28L608,580L525.7,580L525.6,579L533,571.6L535.2,562.8L533.8,554L527.8,539L526.2,530.4L526.6,502L515.4,484.4L517.4,474L515.6,462.6L519,451.6L536.6,439.4L545.2,431.8L546,414.4L534.4,394.2L535,377L508.4,367.6L491.6,360.8L491,357.6L504.6,358.2L518.8,349.4L519,334.8L528.2,325L532,311.6L563,321.2L572.8,309.6L572.4,299L567.8,274.6L576,265.6L594,259.2L605.6,248.4L608,248.1L608,78L600.2,76.8L581,85.2L593.2,105.2L575.4,115.2L565.8,123L562,116L554.4,114.6L548.8,109.6L544.6,109L552.8,86.2L555.6,76.2L558.6,56.8L544.4,-7L547,-28ZM-28,12.9L-25.4,17.8L-17.6,29.2L10.2,58L65.8,91.6L60.6,110L63,136L62.4,146.4L55.8,182.6L51.2,193.4L45.8,202.6L39,209.8L-18.6,241.6L-28,245.4ZM48,516L44.2,521.8L36.6,549.4L36.2,566.6L55.6,569.6L53.6,580L-28,580L-28,304L-21.4,307.8L-20.8,313.6L-21.4,327.4L-13.6,361.6L-12.6,370.8L-12.6,379.4L-17,390.2L-27.6,402.2L-28,403.1L-28,451.7L-23.2,464.4L-11.2,484.2L-4.8,492.8L-0.4,497.4L5.8,501.8L20.6,507.2L34.2,510.2ZM547,-28L544.4,-7L506,-16.8L476,-20.6L464.6,-17.6L458.4,-14.2L452.4,-7L448.2,-5.6L442.6,-5L400.8,-6.2L390.8,-3L383.8,1.4L376.4,8.2L332.6,14L328.2,8L324.4,-4.4L320.4,-6.6L314.4,-6.6L305,-3.6L288.6,6.2L279.2,10.2L267.4,13.6L252.6,13.8L235.2,11.4L174,-26.2L170.1,-28ZM544.6,109L535.6,104.6L531,111.4L527.2,122.8L518.6,116.2L516.2,104.2L507.6,104L503.4,119.6L496.2,131.8L487,120.4L487.4,101.8L480.8,92L476.2,109.4L483,133.6L493.4,149.8L493.4,159.6L502.6,182L494.6,192.2L495.4,203.2L494.6,204.6L437.2,183.4L418,170L409.6,162.8L335,124.4L327.4,123.2L318.6,125.4L311.6,128.4L306.8,132.2L301.8,141L296.8,141.8L285.2,135.4L280.4,136.6L279.6,140.6L283.6,145.8L300,161.6L303.2,167L302.8,170.4L300.4,174.4L294.2,174L291.6,180.6L293.4,207.2L293,214.6L290.8,221.6L288.8,222.4L286,221.8L282.8,219.2L262,191.6L256.2,182L244.6,169L230.6,160.8L207.8,155.6L179.2,154L159,148.6L145.4,141L118.6,115.6L105,109.4L82.2,94.8L65.8,91.6L10.2,58L-17.6,29.2L-25.4,17.8L-28,12.9L-28,-28L170.1,-28L174,-26.2L235.2,11.4L252.6,13.8L267.4,13.6L279.2,10.2L288.6,6.2L305,-3.6L314.4,-6.6L320.4,-6.6L324.4,-4.4L328.2,8L332.6,14L376.4,8.2L383.8,1.4L390.8,-3L400.8,-6.2L442.6,-5L448.2,-5.6L452.4,-7L458.4,-14.2L464.6,-17.6L476,-20.6L506,-16.8L544.4,-7L558.6,56.8L555.6,76.2L552.8,86.2ZM494.6,204.6L489.4,212.2L467.4,226.2L447.8,241.6L431,244.4L417.4,239L407.4,241.8L401.4,249.8L426.2,262.4L430.6,267.4L427,278L430.2,292.2L422.2,292.2L406.4,284.4L397.2,291.6L401.4,302L411,311L409.4,340.8L406.2,350.8L406.6,363.8L405.4,373.6L411.2,382.4L415.6,372.8L423.8,378.6L435,396.6L460.8,399.4L468,412.2L455.4,424.6L457.6,427.8L459.4,433L456.8,445.4L431.4,443.6L417,455.8L413.2,468L419.6,482.4L426,490.6L429,497.8L422.6,501L415.6,502.4L401,498.6L390.6,504.8L384.6,503L381.6,496.6L384.6,488.2L383.4,471.4L375.4,449.4L389.6,441.8L387,435.4L377,431.8L372.6,420.4L354.4,396.6L348.8,382.2L341,381.4L338.2,365.6L326.8,370.4L314,368.6L301,371.6L288.4,361.4L254.8,357L169.2,375L137.8,383.6L105.6,401L81.4,423L79,463.6L89.2,501L65,490.2L48,516L34.2,510.2L20.6,507.2L5.8,501.8L-0.4,497.4L-4.8,492.8L-11.2,484.2L-23.2,464.4L-28,451.7L-28,403.1L-27.6,402.2L-17,390.2L-12.6,379.4L-12.6,370.8L-13.6,361.6L-21.4,327.4L-20.8,313.6L-21.4,307.8L-28,304L-28,245.4L-18.6,241.6L39,209.8L45.8,202.6L51.2,193.4L55.8,182.6L62.4,146.4L63,136L60.6,110L65.8,91.6L82.2,94.8L105,109.4L118.6,115.6L145.4,141L159,148.6L179.2,154L207.8,155.6L230.6,160.8L244.6,169L256.2,182L262,191.6L282.8,219.2L286,221.8L288.8,222.4L290.8,221.6L293,214.6L293.4,207.2L291.6,180.6L294.2,174L300.4,174.4L302.8,170.4L303.2,167L300,161.6L283.6,145.8L279.6,140.6L280.4,136.6L285.2,135.4L296.8,141.8L301.8,141L306.8,132.2L311.6,128.4L318.6,125.4L327.4,123.2L335,124.4L409.6,162.8L418,170L437.2,183.4Z"/></defs>
-          <!-- 陸: まわりは薄い色＋薄い線で外へ消える／真ん中はいつもの色＋墨の海岸の線。線を下に敷いて面を上から塗る＝県境は出ない -->
+          {/* 陸: まわりは薄い色＋薄い線で外へ消える／真ん中はいつもの色＋墨の海岸の線。線を下に敷いて面を上から塗る＝県境は出ない */}
           <g class="m-far" mask="url(#hmMaskFar)"><use href="#hmLand" class="m-coast"/><use href="#hmLand" class="m-land"/></g>
           <g mask="url(#hmMaskMain)"><use href="#hmLand" class="m-coast"/><use href="#hmLand" class="m-land"/></g>
-          <!-- 道: 134号線と渋谷から横浜は墨。主役の東京→横浜→鎌倉だけ赤（指＝スクロールに合わせて東京から伸びる） -->
-          <path class="m-road" d="M75.2,416.2 L92.6,400.6 L107.1,390.2 L123.7,381 L140.4,373.8 L163.5,367.3 L205,358.1 L225.9,353.9 L251.5,350.3 L270.1,349.9 L283,352 L292.3,354.8 L301.1,360.2 L305.3,361.5 L314.5,360 L325.5,360.7 L338,359.6 L341.5,360.5 L345.2,364.3 L349.4,374.7 L351,376.1 L354.4,377 L357.1,380.2 L363,393.3"/>
+          {/* 道: 134号線と渋谷から横浜は墨。主役の東京→横浜→鎌倉だけ赤（指＝スクロールに合わせて東京から伸びる） */}
+          <path class="m-road" d="M75.2,416.2 L92.6,400.6 L107.1,390.2 L123.7,381 L140.4,373.8 L163.5,367.3 L205,358.1 L225.9,353.9 L251.5,350.3 L270.1,349.9 L283,352 L292.3,354.8 L301.1,360.2 L305.3,361.5 L314.5,360 L325.5,360.7 L338,359.6 L341.5,360.5 L345.2,364.3 L349.4,374.7 L351,376.1 L354.4,377 L357.1,380.2"/>
           <path class="m-road" d="M439.7,88.4 C435.2,99.2 421.4,128.1 412.9,153.5 C404.3,178.8 392.6,226.1 388.5,240.6"/>
           <path class="m-main" id="hmRoute" pathLength="1" d="M481.9,70 C478.9,77 471.2,92 463.6,111.8 C456.1,131.6 449.2,167.4 436.7,188.9 C424.2,210.4 406.4,217.2 388.5,240.6 C370.7,264 337.3,310 329.9,329.3 C322.4,348.5 341.6,351.9 343.9,356.4"/>
-          <!-- 印: 紙の色の縁を先に全部敷く → 行き先は白い丸に墨の線 2px／塗りつぶした赤は BEETLE RIDER の鎌倉店だけ -->
+          {/* 印: 紙の色の縁を先に全部敷く → 行き先は白い丸に墨の線 2px／塗りつぶした赤は BEETLE RIDER の鎌倉店だけ */}
           <circle class="m-halo" cx="481.9" cy="70" r="9.4"/><circle class="m-halo" cx="439.7" cy="88.4" r="9.4"/><circle class="m-halo" cx="388.5" cy="240.6" r="9.4"/><circle class="m-halo" cx="301.1" cy="360.2" r="9.4"/><circle class="m-halo" cx="357.1" cy="380.2" r="9.4"/><circle class="m-halo" cx="75.2" cy="416.2" r="9.4"/><circle class="m-halo m-halo--home" cx="343.9" cy="356.4" r="11.6"/>
           <circle class="m-pin" cx="481.9" cy="70" r="6.1"/><circle class="m-pin" cx="439.7" cy="88.4" r="6.1"/><circle class="m-pin" cx="388.5" cy="240.6" r="6.1"/><circle class="m-pin" cx="301.1" cy="360.2" r="6.1"/><circle class="m-pin" cx="357.1" cy="380.2" r="6.1"/><circle class="m-pin" cx="75.2" cy="416.2" r="6.1"/>
-          <!-- 遊び心 2 以上: 赤い線の先を走る点（指＝スクロールに合わせて動く） -->
+          {/* 遊び心 2 以上: 赤い線の先を走る点（指＝スクロールに合わせて動く） */}
           <circle class="m-rider play-2" r="6.1" transform="translate(481.9 70)" data-scrub-path="#hmRoute"/>
           <circle class="m-home" cx="343.9" cy="356.4" r="9.4"/>
-          <!-- 地名（海岸の線に掛けない・字の後ろを四角で抜かない） -->
+          {/* 地名（海岸の線に掛けない・字の後ろを四角で抜かない） */}
           <text x="322" y="334" text-anchor="end" class="m-l">KAMAKURA</text>
           <text x="499" y="77">TOKYO</text>
           <text x="377.4" y="230.9" text-anchor="end">YOKOHAMA</text>
           <text x="296" y="393" text-anchor="end">ENOSHIMA</text>
-          <text x="356" y="427" text-anchor="end">ZUSHI · HAYAMA</text>
+          <text x="349.1" y="409.2" text-anchor="end"><tspan x="349.1">ZUSHI</tspan><tspan x="349.1" dy="1.04em">HAYAMA</tspan></text>
           <text x="90.7" y="446.8">ODAWARA</text>
           <text x="428.6" y="78.7" text-anchor="end">SHIBUYA</text>
           <text x="128" y="356" text-anchor="middle">ROUTE 134</text>
@@ -145,7 +140,7 @@ const en = lang === 'en';
 
   <Reviews lang={lang} product="all" />
 
-  <!-- Section 4: Highlights -->
+  {/* Section 4: Highlights */}
   <section class="br-sec">
     <div class="br-wrap">
       <SectionTitle label={t('home.choose.label') as string} heading={t('home.choose.heading') as string} />
@@ -191,7 +186,7 @@ const en = lang === 'en';
   .hm-door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.16) 44%, rgba(0, 0, 0, 0.08)); pointer-events: none; }
   .hm-door__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(22px, 3.4vw, 48px); }
   .hm-door__title { margin: 0; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
-  .hm-door__sub { margin: 16px 0 0; font-size: clamp(15px, 1.35vw, 18px); font-weight: 600; line-height: 1.6; }
+  .hm-door__sub { margin: 16px 0 0; font-size: clamp(15px, 1.35vw, 18px); font-weight: 600; line-height: 1.6; word-break: auto-phrase; text-wrap: balance; }   /* 日本語の行が「体験せ／よ。」のように語の途中で割れないように（auto-phrase は Chrome だけ。ほかは普通の折り返し） */
   .hm-door__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
   .hm-door:hover .br-btn { background: var(--color-brand-hot); color: #fff; }
   /* E-BIKE の入口の白いボタン: 乗せたとき赤い地にすると、となりの CHOPPER の赤いボタンのふだんの色と同じになる（EC v4.7）＝墨の地に白い字（E-BIKE のページの白いボタンと同じ） */
@@ -212,13 +207,10 @@ const en = lang === 'en';
   .hm-say__stamp { position: absolute; right: 0; bottom: -6px; margin: 0; }
 
   /* ---- Access ---- */
-  .hm-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px clamp(32px, 6vw, 80px); align-items: center; }
+  /* 文は題のすぐ下から（2026-12-01: 大きい数字の段を外したので、真ん中ぞろえだと文が地図の高さの真ん中まで下がった） */
+  .hm-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px clamp(32px, 6vw, 80px); align-items: start; }
   .hm-access__text { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
   .hm-access__text.br-mt { font-weight: 300; font-size: clamp(15px, 1.25vw, 16.5px); line-height: 2.05; color: #fff; line-break: strict; }
-  .hm-access__nums { position: relative; display: flex; align-items: flex-end; gap: clamp(28px, 4vw, 56px); margin-top: 34px; }
-  .hm-access__nums :global(.br-label) { white-space: nowrap; }
-  .hm-access__n { display: block; font-size: calc(clamp(64px, 7vw, 96px) * var(--br-k)); margin-bottom: 8px; }
-  .hm-access__note { margin: 0 0 30px 4px; }
   /* 地図の紙（地の色は海の色＝陸より明るい紙。値は global.css の地図の変数。CHOPPER の行き先の地図と同じ） */
   .hm-map { --br-paper-bg: var(--color-map-sea); margin: 0; }
   /* 地図の陸・線・印・字は skin.css の 12（.br-map）と global.css の --map-*（CHOPPER の行き先の地図と同じ値）。ここは絵の1単位の大きさだけ。
@@ -237,12 +229,12 @@ const en = lang === 'en';
   .hm-road__title { margin: 14px 0 0; font-size: calc(clamp(34px, 4vw, 54px) * var(--br-k)); }
   .hm-road__sub { margin: 12px 0 0; max-width: 380px; font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; }
 
-  /* 遊び心 3: 「2つの道」の写真を、テープで貼ったポラロイドに（BEETLE RUN の特設ページと同じ材料） */
+  /* 遊び心 3: 「2つの道」の写真を、テープで貼ったポラロイドに（BEETLE RUN の特設ページと同じ材料。影は付けない＝2026-12-01） */
   :global(html[data-play="3"]) .hm-roads { gap: clamp(22px, 3vw, 40px); padding-top: 12px; }
-  :global(html[data-play="3"]) .hm-road { padding: 12px 12px 14px; background: #FBF8F1; box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.28); rotate: -1.1deg; }
+  :global(html[data-play="3"]) .hm-road { padding: 12px 12px 14px; background: #FBF8F1; rotate: -1.1deg; }
   :global(html[data-play="3"]) .hm-road:nth-child(2) { rotate: 0.9deg; translate: 0 12px; }
   :global(html[data-play="3"]) .hm-road__body { left: 12px; right: 12px; bottom: 14px; }
-  :global(html[data-play="3"]) .hm-road::before { content: ""; position: absolute; z-index: 3; top: -13px; left: 50%; margin-left: -56px; width: 112px; height: 28px; rotate: -3deg; background: rgba(240, 229, 198, 0.82); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); clip-path: polygon(2% 0, 98% 5%, 100% 24%, 97% 46%, 100% 70%, 98% 100%, 3% 95%, 0 76%, 3% 52%, 0 28%); }
+  :global(html[data-play="3"]) .hm-road::before { content: ""; position: absolute; z-index: 3; top: -13px; left: 50%; margin-left: -56px; width: 112px; height: 28px; rotate: -3deg; background: rgba(240, 229, 198, 0.82); clip-path: polygon(2% 0, 98% 5%, 100% 24%, 97% 46%, 100% 70%, 98% 100%, 3% 95%, 0 76%, 3% 52%, 0 28%); }
 
   @media (max-width: 1023px) {
     .hm-hero { flex-direction: column; height: auto; min-height: 0; }
@@ -253,8 +245,6 @@ const en = lang === 'en';
     .hm-say__in { gap: 14px; }
     .hm-say__kanji { font-size: clamp(44px, 13vw, 64px); }
     .hm-say__stamp { position: static; margin-top: 26px; }
-    .hm-access__nums { flex-wrap: wrap; }
-    .hm-access__note { flex: 0 0 100%; margin: 0; }
     .hm-roads { grid-template-columns: minmax(0, 1fr); }
     .hm-road__photo { aspect-ratio: 4 / 3; }
     :global(html[data-play="3"]) .hm-road:nth-child(2) { translate: none; }
