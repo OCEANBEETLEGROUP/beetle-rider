@@ -314,9 +314,9 @@ const chopperSchema = [
   <section class="br-sec cp-sec cp-proto">
     <div class="br-wrap">
       <!-- Header -->
-      <SectionTitle label={t(lang, 'chopper.protocol.label') as string} heading={t(lang, 'chopper.protocol.heading') as string} />
+      <!-- 短い一言（これは普通のレンタルバイクではない。）は題の横の太い明朝（英語のページは題の下の1行）＝車両のページの Before You Ride と同じ組み -->
+      <SectionTitle label={t(lang, 'chopper.protocol.label') as string} heading={t(lang, 'chopper.protocol.heading') as string} sub={t(lang, 'chopper.protocol.body1') as string} />
       <div class="cp-proto__say">
-        <p class:list={['cp-proto__lead reveal', !en && 'br-m']}>{t(lang, 'chopper.protocol.body1')}</p>
         <p class:list={['cp-proto__text reveal', !en && 'br-mt']}>{t(lang, 'chopper.protocol.body2')}</p>
       </div>
       <div class="cp-proto__dare-box reveal" data-scrub data-scrub-start="0.9" data-scrub-end="0.5">
@@ -375,9 +375,6 @@ const chopperSchema = [
     /* ---- 区画の題（共通の部品 SectionTitle）の、このページでの調整 ---- */
     /* 長い英字の題が2行になるとき、最後の1語だけが残らないように行の長さをそろえる */
     .cp-sec :global(.br-title__en) { text-wrap: balance; }
-    /* 題の下の1行（.br-sec-sub）は、題が短いと広い画面で題の横に並んでしまう（最大幅 640px が、行いっぱいの指定より先に効くため）。
-       行の幅はいっぱいのまま、字の幅だけを 640px に抑えて、必ず題の下の行に置く */
-    .cp-sec :global(.br-sec-sub) { max-width: none; padding-right: max(0px, calc(100% - 640px)); }
 
     /* ---- Hero（動画いっぱい・題は左下） ---- */
     .cp-hero { position: relative; overflow: hidden; background: var(--color-ink); color: #fff; }
@@ -391,7 +388,7 @@ const chopperSchema = [
     /* 細い明朝の一言（白・小さくしすぎない） */
     .cp-hero__desc.br-mt { margin-top: 12px; font-size: clamp(16px, 1.5vw, 20px); font-weight: 300; line-height: 1.8; color: #fff; }
     /* 日本語の語りの文は、言葉の切れ目で折り返す（「よ。」だけが次の行に残る・「チョッパ／ー」と切れる、を防ぐ） */
-    .cp-hero__desc.br-mt, .cp-route__lead.br-mt, .cp-proto__text.br-mt, .cp-proto__lead.br-m { line-break: strict; word-break: auto-phrase; }
+    .cp-hero__desc.br-mt, .cp-route__lead.br-mt, .cp-proto__text.br-mt { line-break: strict; word-break: auto-phrase; }
     .cp-hero__desc.br-mt { text-wrap: balance; }
     .cp-route__lead.br-mt, .cp-proto__text.br-mt { text-wrap: pretty; }
     .cp-hero__kanji { position: absolute; top: clamp(18px, 2.6vw, 36px); right: var(--cp-edge); z-index: 2; font-size: clamp(30px, 3.6vw, 52px); color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
@@ -441,9 +438,9 @@ const chopperSchema = [
     .cp-route__lead { margin: 0; max-width: 640px; font-size: 14.5px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
     .cp-route__lead.br-mt { font-size: clamp(15px, 1.25vw, 16.5px); font-weight: 300; color: #fff; }
     /* 地図の紙。地の色は EC の地図と同じ考え方（陸より明るい紙の色＝海）。紙の目とテープは BEETLE RUN の特設ページの材料。
-       陸の色の値は EC の地図の正本（noai.css の「地図 4」・mapgen_kanto6.py）と同じ */
-    .cp-map { --cp-land: #E4DED3; --cp-land-far: #E9E4DC; --cp-sea: #FAF8F5;
-      margin: clamp(26px, 3vw, 40px) 0 0; background-color: var(--cp-sea); }
+       陸の色の値は global.css の地図の変数（EC の地図の正本 noai.css の「地図 4」・mapgen_kanto6.py と同じ）。紙の地の色は .br-paper の --br-paper-bg で替える */
+    .cp-map { --cp-land: var(--color-map-land); --cp-land-far: var(--color-map-land-far); --cp-sea: var(--color-map-sea); --br-paper-bg: var(--cp-sea);
+      margin: clamp(26px, 3vw, 40px) 0 0; }
     .cp-map__scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; }
     .cp-map__scroll::-webkit-scrollbar { display: none; }
     .cp-dm { display: block; width: 100%; height: auto; }
@@ -491,11 +488,9 @@ const chopperSchema = [
 
     /* ---- Before You Ride ---- */
     .cp-proto { overflow-x: clip; }
-    /* 短い一言（太い明朝）。スマホでも1行に入る大きさ（日本語は18字） */
-    .cp-proto__lead { margin: 0; font-size: clamp(16.5px, 4.6vw, 26px); font-weight: 700; line-height: 1.6; color: #fff; }
-    /* 長い語り（日本語は細い明朝・白） */
-    .cp-proto__text { margin: 14px 0 0; max-width: 700px; font-size: clamp(14.5px, 1.2vw, 16px); font-weight: 500; line-height: 2; color: #fff; }
-    .cp-proto__text.br-mt { margin-top: 16px; font-size: clamp(15px, 1.25vw, 16.5px); font-weight: 300; line-height: 2.05; }
+    /* 長い語り（日本語は細い明朝・白）。短い一言は題の横（SectionTitle の sub） */
+    .cp-proto__text { margin: 0; max-width: 700px; font-size: clamp(14.5px, 1.2vw, 16px); font-weight: 500; line-height: 2; color: #fff; }
+    .cp-proto__text.br-mt { font-size: clamp(15px, 1.25vw, 16.5px); font-weight: 300; line-height: 2.05; }
     .cp-proto__dare-box { margin-top: clamp(36px, 5vw, 60px); }
     /* 本番から引き継いだ赤いかすれた英字（Rubik Dirt・.br-dirt）。押すものではない */
     .cp-proto__dare { margin: 0; font-size: clamp(32px, 5vw, 66px); color: var(--color-brand); text-wrap: balance; }

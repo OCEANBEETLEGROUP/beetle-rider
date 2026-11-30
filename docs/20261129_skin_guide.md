@@ -125,9 +125,22 @@ TAKE の続きの依頼（2026-11-30 夜）:
 - 塗りつぶした赤い印は BEETLE RIDER の店（鎌倉）だけ。行き先は白い丸に墨の線 2px・数字は Barlow Condensed 700 の立った字
 - 地名は海岸の線に掛からない所に・字の後ろを四角で抜かない・海の名前と方位記号と立体の影は足さない
 - 深い赤の地の上では、地図は紙（`br-paper`）として置いてよい（BEETLE RUN の特設ページの材料）
+- 地図の色は `global.css` の変数（`--color-map-land`・`--color-map-land-far`・`--color-map-sea`）。紙に載せるときは `.br-paper` に `--br-paper-bg: var(--color-map-sea)`（海は陸より明るい紙の色。クリームの紙だと陸と海の差が見えない）
+- 県境は出さない: 陸の線（墨）を下に敷いて、同じ形の面を上から塗る（海に面した所だけ線が残る）。作り方の見本はトップの地図（`HomePage.astro` の `hm-dm`）と CHOPPER の行き先の地図（`ChopperPage.astro` の `cp-dm`）
+
+## まとめの回（12/01）で共通にした決まり
+
+- 区画の題の太い線は、画面に入ったとき1回、左から右へ引く（`skin.css` の 10。SectionTitle を使えば自動。読み込んだときに見えている題は動かない）
+- ページの上の題（`SectionTitle size="page"`）は線なしが既定（EC のページの上の題と同じ）。区画の題は線あり
+- 題の下の1行（`.br-sec-sub`）は、題が短くても必ず題の下の行に（行いっぱいに取り、字の幅は 640px まで）。ページごとの手当ては要らない
+- 白いボタン（`.br-btn--white`）に乗せると、地は白のまま字が赤（隣の赤いボタンと同じ色にしない）。E-BIKE のピンクの地（`.bg-ebike` の中）では墨の地に白い字
+- 言語のボタンの選んでいない方に乗せると赤い地（選んでいる方の白と同じにしない）
+- 開く・閉じる（FAQ など）は高さが伸びる動きを付けない（すぐ出る）
+- 免許チェック（`IdpChecker`）を区画として並べるページは `size="section"`（となりの区画の題と同じ大きさ）。既定は脇役の `sub`
 
 ## 会社情報
 
+- フッターの店の表のいちばん下に「Company」の行（運営会社の名前・押すと ABOUT の運営会社へ）。文は ABOUT の運営会社と同じ i18n（`about.company.*`）
 - 足りない所（フッター・ABOUT）に、運営会社の行を足す。中身は `03_COMPANY/Company_Profile_and_Brand.md` と EC の表記にある事実だけ（運営会社 OCEANBEETLE Inc.（オーシャンビートル有限会社）・法人設立 2000年・本社の住所・代表）。許可番号など元の資料に無いものは書かない
 
 ## 🔴 入れないもの（TAKE が EC でやめさせた）
@@ -159,3 +172,10 @@ node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ
 ```
 
 手を入れる前の本番の画面は `~/brdesign_shots/before/`（PC 1440・スマホ 390）。
+
+変えないものの点検（本番と全ページを比べる。違いが無ければ終わりのコード 0）:
+
+```bash
+python3 ~/brdesign_tools/brdiff.py dist          # 題・説明・canonical・hreflang・構造化データの数と型・予約のボタンの数と data-src・gtag／fbq の ID・data-cv-*・data-lineqr・utm-tracker.js・外へのリンク
+python3 ~/brdesign_tools/brdiff.py dist --refresh  # 本番を取り直す（取ったページは ~/brdesign_shots/prod_html/ に置く）
+```

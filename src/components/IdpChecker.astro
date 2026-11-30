@@ -15,8 +15,10 @@ interface Props {
   lang: Lang;
   /** false = カード内の見出し・説明を出さない（ページ側でセクション見出しを付ける場合） */
   showHeader?: boolean;
+  /** 題の大きさ。ページの区画として並べるとき（行き先のページ）は 'section'＝となりの区画の題と同じ大きさ。既定は脇役の 'sub' */
+  size?: 'section' | 'sub';
 }
-const { lang, showHeader = true } = Astro.props;
+const { lang, showHeader = true, size = 'sub' } = Astro.props;
 const en = lang === 'en';
 
 const OK = [
@@ -58,7 +60,7 @@ const all = [
   {showHeader && (
     <SectionTitle
       as="h3"
-      size="sub"
+      size={size}
       label="LICENSE CHECK"
       heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
       sub={en
@@ -140,8 +142,6 @@ const all = [
      どちらも暗い地＝字は白で持つ（特設ページは親の字の色が墨のため、ここで白にする） */
   .idp { color: #fff; }
   .idp :global(.idp__head) { margin-bottom: 22px; }
-  /* 説明は必ず題の下の行に（.br-sec-sub は幅 640px までなので、題が短いと題の横に並んでしまう＝行いっぱいに取り、右の余白で 640px に収める） */
-  .idp :global(.idp__head > .br-sec-sub) { box-sizing: border-box; max-width: none; padding-right: max(0px, calc(100% - 640px)); line-break: strict; }
 
   /* 国を選ぶ欄: 四角・1.5px の線・16px。右の「∨」は線で描く */
   .idp__field { position: relative; width: 100%; max-width: 420px; }
