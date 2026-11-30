@@ -223,6 +223,13 @@ node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ
 
 手を入れる前の本番の画面は `~/brdesign_shots/before/`（PC 1440・スマホ 390）。
 
+DEV のプレビューを上げる（12/01 c から。本番には出ない・計測は止めた写し・Cloudflare の関数は上げない）:
+
+```bash
+python3 ~/brdesign_tools/deploy_preview_br.py ~/beetle-rider-ecalign design-ec-align   # → https://design-ec-align.beetle-rider.pages.dev/
+python3 ~/brdesign_tools/compare_br.py ~/brdesign_shots/before <後の画面のフォルダ> <出力> --tag YYYYMMDD --crops ~/brdesign_tools/compare_br_crops_20261201.json   # 前（本番）と後（DEV）を並べた画像
+```
+
 変えないものの点検（本番と全ページを比べる。違いが無ければ終わりのコード 0）:
 
 ```bash
