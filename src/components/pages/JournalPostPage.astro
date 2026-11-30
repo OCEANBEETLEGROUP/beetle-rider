@@ -26,57 +26,124 @@ const articleLd = {
 ---
 
 <BaseLayout title={`${entry.data.title}｜BEETLE RIDER JOURNAL`} description={entry.data.description} activePage="journal" headerLogo="chopper" schema={[articleLd]}>
-  <article>
-    <!-- Cover -->
-    <section class="relative h-[52vh] min-h-[380px] flex items-end overflow-hidden">
-      <div class="absolute inset-0 bg-[#111]">
-        <img src={entry.data.cover} alt={entry.data.title} class="w-full h-full object-cover" loading="eager" />
-      </div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-black/35 to-[rgba(45,10,10,0.97)]"></div>
-      <div class="relative z-[2] px-6 md:px-10 pb-12 max-w-[760px] mx-auto w-full">
-        <div class="flex items-center gap-3 mb-4">
-          <span class="px-2.5 py-1 rounded-full bg-brand text-white text-[9px] font-bold tracking-[0.15em] uppercase">{entry.data.category}</span>
-          <span class="text-[11px] font-semibold text-white/40 tracking-wider">{fmt(entry.data.date)}</span>
+  <!-- 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）。docs/20261129_skin_guide.md
+       札と日付 → 読みやすい太さの大きい題（文なので細長い斜体にしない）→ 写真（角 0）→ 本文（16px・行間 1.9・白）。
+       題・本文・最後のボタンは真ん中の1列（EC の読み物のページと同じく1行 約44字）。日本語の記事は、最初の段落を細い明朝（語りの文）・
+       小見出しを太い明朝にした（BEETLE RIDER らしさ）。記事の中身（<Content />）と構造化データは変えていない。本文の見た目は下の <style> の .jp-body :global(…) -->
+  <article class="jp">
+    <!-- 題 -->
+    <header class="br-wrap jp-head">
+      <div class="jp-col">
+        <div class="jp-meta">
+          <span class="br-chip">{entry.data.category}</span>
+          <span class="br-label">{fmt(entry.data.date)}</span>
         </div>
-        <h1 class="font-[family-name:var(--font-heading)] text-[clamp(26px,4.5vw,48px)] text-white tracking-tight leading-[1.1]">{entry.data.title}</h1>
+        <h1 class="jp-title">{entry.data.title}</h1>
       </div>
-    </section>
+    </header>
+
+    <!-- Cover -->
+    <div class="br-wrap jp-cover">
+      <div class="jp-cover__in">
+        <!-- 遊び心 2 以上: 写真をテープで貼る -->
+        <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
+        <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
+        <div class="br-photo jp-cover__photo">
+          <img src={entry.data.cover} alt={entry.data.title} loading="eager" />
+        </div>
+      </div>
+    </div>
 
     <!-- Body -->
-    <section class="py-14 px-6 md:px-10 bg-deep-red">
-      <div class="post-body max-w-[720px] mx-auto">
+    <section class="br-wrap jp-main">
+      <div class:list={['jp-col jp-body', en ? 'jp-body--en' : 'jp-body--ja']}>
         <Content />
       </div>
 
       <!-- CTA -->
-      <div class="max-w-[720px] mx-auto mt-14 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <a href={localePath('/chopper', lang)} class="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:border-brand/50 transition-all">
-          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-brand mb-2">CHOPPER</p>
-          <p class="font-[family-name:var(--font-heading)] text-lg text-white">{en ? 'Ride these roads →' : 'このルートを走る →'}</p>
-        </a>
-        <a href={localePath('/ebike', lang)} class="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:border-ebike/60 transition-all">
-          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-ebike mb-2">E-BIKE — NO LICENSE</p>
-          <p class="font-[family-name:var(--font-heading)] text-lg text-white">{en ? 'Explore Kamakura →' : '鎌倉を巡る →'}</p>
-        </a>
-      </div>
+      <div class="jp-col jp-end">
+        <div class="jp-cta">
+          <div class="jp-cta__item">
+            <p class="jp-cta__k"><span class="br-chip">CHOPPER</span></p>
+            <a href={localePath('/chopper', lang)} class="br-btn br-btn--lg">{en ? 'Ride these roads' : 'このルートを走る'}</a>
+          </div>
+          <div class="jp-cta__item">
+            <p class="jp-cta__k"><span class="br-chip br-chip--ebike">E-BIKE</span><span class="br-label">NO LICENSE</span></p>
+            <a href={localePath('/ebike', lang)} class="br-btn br-btn--lg br-btn--ebike">{en ? 'Explore Kamakura' : '鎌倉を巡る'}</a>
+          </div>
+          <span class="br-scrawl jp-cta__note play-2 br-iblock" aria-hidden="true">your turn.</span>
+        </div>
 
-      <div class="max-w-[720px] mx-auto mt-8 text-center">
-        <a href={localePath('/journal', lang)} class="text-[11px] font-bold tracking-[0.18em] uppercase text-white/40 hover:text-white transition-colors">← RIDE JOURNAL</a>
+        <p class="jp-back">
+          <a href={localePath('/journal', lang)} class="br-more">RIDE JOURNAL</a>
+        </p>
       </div>
     </section>
   </article>
 
-  <style is:global>
-    .post-body { color: rgba(255,255,255,0.72); font-size: 15px; line-height: 2; }
-    .post-body h2 { font-family: var(--font-heading); color: #fff; font-size: clamp(20px, 2.5vw, 26px); letter-spacing: -0.01em; margin: 2.2em 0 0.8em; line-height: 1.3; }
-    .post-body h3 { color: #fff; font-weight: 700; font-size: 16.5px; margin: 1.8em 0 0.6em; }
-    .post-body p { margin: 0 0 1.2em; }
-    .post-body a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-    .post-body a:hover { color: var(--color-brand); }
-    .post-body ul, .post-body ol { margin: 0 0 1.2em; padding-left: 1.4em; }
-    .post-body li { margin-bottom: 0.5em; }
-    .post-body strong { color: rgba(255,255,255,0.92); }
-    .post-body blockquote { border-left: 3px solid var(--color-brand); padding-left: 1.2em; margin: 1.6em 0; color: rgba(255,255,255,0.55); }
-    .post-body hr { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 2.4em 0; }
+  <style>
+    .jp { padding-block: clamp(40px, 5vw, 64px) var(--br-sec-y); }
+    /* 読む幅（題・本文・最後のボタンは同じ左の端にそろえる）。写真だけ外の幅いっぱい。
+       EC の読み物のページは1行 約44字＝本文 16px なら 704px */
+    .jp-col { width: 100%; max-width: 704px; margin-inline: auto; }
+
+    /* ---- 題（EC のページの上の題と同じく、上の線なし） ---- */
+    .jp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .jp-title { margin: 18px 0 0; font-family: var(--font-body); font-size: clamp(27px, 3.7vw, 44px); font-weight: 700; font-style: normal; line-height: 1.34; letter-spacing: 0.01em; text-transform: none; color: #fff; line-break: strict; word-break: auto-phrase; }
+
+    /* ---- 写真 ---- */
+    .jp-cover { margin-top: clamp(28px, 3.6vw, 48px); }
+    .jp-cover__in { position: relative; }
+    .jp-cover__photo { aspect-ratio: 2 / 1; }
+
+    /* ---- 本文（記事の中身は Markdown から出る＝:global で当てる） ---- */
+    .jp-main { margin-top: clamp(36px, 4.6vw, 60px); }
+    .jp-body { color: #fff; font-size: 16px; font-weight: 400; line-height: 1.9; overflow-wrap: break-word; line-break: strict; }
+    .jp-body :global(p) { margin: 0 0 1.5em; }
+    .jp-body :global(h2) { margin: 2.7em 0 0.95em; font-family: var(--font-body); font-size: clamp(21px, 2.3vw, 26px); font-weight: 700; font-style: normal; line-height: 1.5; letter-spacing: 0.02em; text-transform: none; color: #fff; word-break: auto-phrase; }
+    .jp-body--en :global(h2) { font-family: var(--font-heading); font-size: calc(clamp(29px, 3.3vw, 40px) * var(--br-k)); font-weight: 800; font-style: italic; line-height: 0.98; letter-spacing: 0.004em; text-transform: uppercase; }
+    /* 日本語の記事: 小見出しは太い明朝（.br-m と同じ字）・最初の段落は細い明朝（.br-mt と同じ字＝語りの文）。字体は global.css の変数 */
+    .jp-body--ja :global(h2) { font-family: var(--font-serif-jp); font-size: clamp(21px, 2.2vw, 25px); font-weight: 700; line-height: 1.55; letter-spacing: 0.06em; }
+    .jp-body--ja > :global(p:first-child) { margin-bottom: 1.9em; font-family: var(--font-serif-thin); font-size: clamp(16.5px, 1.5vw, 19px); font-weight: 300; line-height: 2.1; letter-spacing: 0.06em; font-synthesis: none; }
+    .jp-body--ja > :global(p:first-child strong) { font-weight: 600; }
+    .jp-body :global(h3) { margin: 2.1em 0 0.7em; font-family: var(--font-body); font-size: 17.5px; font-weight: 700; line-height: 1.6; color: #fff; }
+    .jp-body > :global(:is(h2, h3):first-child) { margin-top: 0; }
+    .jp-body :global(a) { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: color 0.2s ease; }
+    .jp-body :global(a:hover) { color: var(--color-brand-hot); }
+    .jp-body :global(strong) { font-weight: 700; color: #fff; }
+    .jp-body :global(:is(ul, ol)) { margin: 0 0 1.5em; padding-left: 1.35em; }
+    .jp-body :global(ul) { list-style: square; }
+    .jp-body :global(ol) { list-style: decimal; }
+    .jp-body :global(li) { margin-bottom: 0.6em; padding-left: 0.15em; }
+    .jp-body :global(li > :is(ul, ol)) { margin: 0.6em 0 0; }
+    .jp-body :global(blockquote) { margin: 1.9em 0; padding: 2px 0 2px 1.2em; border-left: var(--br-rule) solid #fff; color: #fff; }
+    .jp-body :global(blockquote > :last-child) { margin-bottom: 0; }
+    .jp-body :global(hr) { height: 0; margin: 2.7em 0; border: 0; border-top: var(--br-dot); }
+    .jp-body :global(img) { display: block; width: 100%; height: auto; margin: 2.1em 0; border-radius: 0; }
+    .jp-body :global(figure) { margin: 2.1em 0; }
+    .jp-body :global(figure img) { margin: 0; }
+    .jp-body :global(figcaption) { margin-top: 10px; font-size: 13px; font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
+    /* 表は線で囲わず、点線の行に */
+    .jp-body :global(table) { width: 100%; margin: 2em 0; border-collapse: collapse; border-top: var(--br-rule) solid #fff; font-size: 14.5px; line-height: 1.7; }
+    .jp-body :global(:is(th, td)) { padding: 13px 18px 13px 0; border: 0; border-bottom: var(--br-dot); text-align: left; vertical-align: top; }
+    .jp-body :global(:is(th, td):last-child) { padding-right: 0; }
+    .jp-body :global(th) { font-family: var(--font-heading); font-size: calc(16px * var(--br-kl)); font-weight: 700; letter-spacing: 0.055em; line-height: 1.3; text-transform: uppercase; }
+    .jp-body :global(code) { font-size: 0.92em; }
+    .jp-body > :global(:last-child) { margin-bottom: 0; }
+
+    /* ---- 最後のボタンと、一覧へ戻るリンク ---- */
+    .jp-end { margin-top: clamp(44px, 5.4vw, 72px); border-top: var(--br-rule) solid #fff; padding-top: 26px; }
+    .jp-cta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px clamp(26px, 4vw, 48px); }
+    .jp-cta__k { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+    .jp-cta__note { margin: 0 0 14px; }
+    .jp-back { margin: 34px 0 0; }
+
+    @media (max-width: 767px) {
+      .jp-body { font-size: 15.5px; }
+      .jp-cover { padding-inline: 0; }
+      .jp-cover__photo { aspect-ratio: 3 / 2; }
+      .jp-cta__item { flex: 1 1 100%; }
+      .jp-cta__item :global(.br-btn) { display: flex; width: 100%; }
+    }
   </style>
 </BaseLayout>

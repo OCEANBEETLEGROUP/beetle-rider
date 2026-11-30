@@ -7,6 +7,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CmsImage from '../../components/CmsImage.astro';
 import IdpChecker from '../../components/IdpChecker.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
@@ -150,41 +151,84 @@ const faqItems = faqSubset.map(k => ({
   title: t(lang, `chopper.faq.${k}.title` as any) as string,
   content: t(lang, `chopper.faq.${k}.content` as any) as string,
 }));
+
+// ---- 見た目だけの足しもの（2026-11-29・EC とそろえた回）。上の DATA の文は1文字も変えていない ----
+// 縦書きの明朝の看板（行き先の日本語の名前）。写真の右上に置く
+const SIGN = { hakone: '箱根', fuji: '富士', nightrun: '首都高' }[dest];
+// 事実の行（点線）の左の小さい英字。右は DATA の facts をそのまま
+const FACT_LABELS = {
+  hakone: ['Distance', 'Tolls', 'Plan'],
+  fuji: ['Distance', 'Cash', 'Plan'],
+  nightrun: ['Route', 'Tolls', 'Plan'],
+}[dest];
+// 遊び心 2 以上で出る手書きの一言（英語の短い一言。事実の行の下）
+const NOTE = { hakone: 'ride first. onsen after.', fuji: 'stay the night.', nightrun: 'after dark only.' }[dest];
+// 事実の行の文は1文字も変えず、「MULTI-DAY」の途中（ハイフン）で行が折れないように包むだけ（スマホで「MULTI- / DAYプラン」になっていた）
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-nw">MULTI-DAY</span>');
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="chopper" headerLogo="chopper" ogImage={L.hero}>
-  <!-- Hero -->
-  <section class="relative h-[58vh] min-h-[420px] flex items-end overflow-hidden">
-    <div class="absolute inset-0 bg-[#111]">
-      <img src={L.hero} alt={L.title} class="w-full h-full object-cover" loading="eager" />
+  <!-- 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）。docs/20261129_skin_guide.md
+       写真いっぱいの上に行き先の名前（英字の大きい斜体・左下）→ 語りの文（日本語は細い明朝 .br-mt）と事実の行（点線）→ 区画は <SectionTitle>。
+       題の上の小さい英字・「01」の番号・線で囲った丸い箱・矢印はやめた。区画の上下の余白は .br-sec のまま（EC と同じ密度） -->
+
+  <!-- Hero: 写真いっぱい。左下に行き先の名前、右上に縦書きの明朝の看板 -->
+  <section class="dp-hero br-hero-h">
+    <div class="dp-hero__media">
+      <img src={L.hero} alt={L.title} loading="eager" />
     </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-black/30 to-[rgba(45,10,10,0.97)]"></div>
-    <div class="relative z-[2] px-6 md:px-10 pb-12 max-w-[1000px] mx-auto w-full">
-      <p class="text-[11px] font-bold tracking-[0.3em] uppercase text-brand mb-4">{L.tag}</p>
-      <h1 class="font-[family-name:var(--font-heading)] text-[clamp(40px,8vw,92px)] text-white tracking-tight leading-[0.95] mb-5">{L.title}</h1>
-      <p class="font-[family-name:var(--font-heading-jp)] text-[clamp(13px,1.5vw,16px)] text-white/60 font-medium max-w-[620px] leading-[1.9]">{L.intro}</p>
+    <div class="br-wrap dp-hero__in">
+      <span class="br-kanji dp-hero__kanji" lang="ja" aria-hidden="true">{SIGN}</span>
+      <div class="dp-hero__body">
+        <h1 class="br-d dp-hero__title">{L.title}</h1>
+        <p class:list={['dp-hero__sub', en ? 'br-l' : 'br-m']}>{L.tag}</p>
+      </div>
     </div>
   </section>
 
-  <!-- Facts bar -->
-  <section class="px-6 md:px-10 py-5 bg-deep-red border-b border-white/[0.06]">
-    <div class="max-w-[1000px] mx-auto flex flex-wrap gap-x-8 gap-y-2">
-      {L.facts.map((f) => (
-        <span class="text-[11px] font-bold tracking-[0.1em] text-white/45 uppercase">✓ {f}</span>
-      ))}
+  <!-- 語りの文（日本語は細い明朝＝本番の語りの文の字）＋ 事実の行 -->
+  <section class="br-sec">
+    <div class="br-wrap dp-intro">
+      <p class:list={['dp-intro__text reveal', !en && 'br-mt']}>{L.intro}</p>
+      <div class="dp-intro__side">
+        <!-- 遊び心 2 以上: 指（スクロール）に合わせて、鎌倉から行き先まで赤い線が伸び、点が走る（トップの地図と同じ仕掛け）。
+             印は EC の地図と同じ決まり: 塗りつぶした赤は BEETLE RIDER の店（鎌倉）だけ・行き先は白い丸に墨の線 2px -->
+        <div class="dp-route play-2 br-block" data-scrub data-scrub-start="0.95" data-scrub-end="0.45" aria-hidden="true">
+          <svg viewBox="0 0 520 60" xmlns="http://www.w3.org/2000/svg">
+            <path class="dp-route__road" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
+            <path class="dp-route__line" id="dpRoute" pathLength="1" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
+            <circle class="dp-route__from" cx="12" cy="44" r="7" />
+            <circle class="dp-route__to" cx="506" cy="14" r="7" />
+            <circle class="dp-route__dot" r="6" data-scrub-path="#dpRoute" />
+          </svg>
+          <div class="dp-route__ends">
+            <span class="br-label">Kamakura</span>
+            <span class="br-label">{L.title}</span>
+          </div>
+        </div>
+        <dl class="br-rows dp-facts reveal">
+          {L.facts.map((f, i) => (
+            <div class="br-row">
+              <dt>{FACT_LABELS[i]}</dt>
+              <dd set:html={keepWords(f)} />
+            </div>
+          ))}
+        </dl>
+        <span class="br-scrawl dp-note play-2 br-iblock" aria-hidden="true">{NOTE}</span>
+      </div>
     </div>
   </section>
 
-  <!-- Spots -->
-  <section class="py-16 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[1000px] mx-auto">
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-8 reveal">{en ? 'THE SPOTS' : '走る価値のある場所'}</p>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {L.spots.map((s, i) => (
-          <div class={`rounded-2xl border border-white/[0.08] bg-white/[0.03] p-7 reveal reveal-delay-${(i % 4) + 1}`}>
-            <p class="font-[family-name:var(--font-heading)] text-[13px] text-brand tracking-[0.12em] mb-2">{String(i + 1).padStart(2, '0')}</p>
-            <h2 class="font-[family-name:var(--font-heading)] text-[18px] text-white tracking-tight mb-2.5">{s.name}</h2>
-            <p class="text-[13px] text-white/55 leading-[1.9]">{s.desc}</p>
+  <!-- Spots: 場所の名前（日本語は明朝・英語は斜体）＋ 説明。点線で区切る -->
+  <section class="br-sec dp-sec">
+    <div class="br-wrap">
+      <SectionTitle label="The Spots" heading={en ? 'The Spots' : '走る価値のある場所'} />
+      <div class="dp-spots">
+        {L.spots.map((s) => (
+          <div class="dp-spot reveal">
+            <h3 class:list={['dp-spot__name', en ? 'br-d' : 'br-m']}>{s.name}</h3>
+            <p class="dp-spot__desc">{s.desc}</p>
           </div>
         ))}
       </div>
@@ -192,27 +236,21 @@ const faqItems = faqSubset.map(k => ({
   </section>
 
   <!-- Machines (microCMS自動) -->
-  <section class="py-16 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[1000px] mx-auto">
-      <div class="text-center mb-10 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{en ? 'YOUR MACHINE' : 'この旅のマシンを選ぶ'}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3.5vw,40px)] text-white tracking-tight">{en ? 'Pick Your Ride.' : 'Pick Your Ride.'}</h2>
-        <p class="text-[12px] text-white/40 mt-3">{L.planNote}</p>
-      </div>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 reveal reveal-delay-1">
+  <section class="br-sec dp-sec">
+    <div class="br-wrap">
+      <SectionTitle heading="Pick Your Ride." jp={en ? undefined : 'この旅のマシンを選ぶ'} sub={L.planNote} />
+      <div class="dp-bikes reveal">
         {vehicles.map((v) => (
-          <a href={localePath('/chopper/' + v.slug, lang)} class="group rounded-2xl overflow-hidden border border-white/[0.08] bg-white/[0.03] hover:border-brand/50 transition-all">
-            <div class="aspect-[4/3] overflow-hidden bg-[#111] relative">
-              <CmsImage src={v.img} width={400} naturalWidth={v.imgW} naturalHeight={v.imgH} quality={70} alt={v.name} class={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105${v.maintenance ? ' brightness-75 saturate-50' : ''}`} loading="lazy" />
+          <a href={localePath('/chopper/' + v.slug, lang)} class="dp-bike">
+            <div class="br-photo dp-bike__photo">
+              <CmsImage src={v.img} width={400} naturalWidth={v.imgW} naturalHeight={v.imgH} quality={70} alt={v.name} class={v.maintenance ? 'brightness-75 saturate-50' : undefined} loading="lazy" />
               {v.maintenance && (
-                <span class="absolute top-2 left-2 z-[2] px-2 py-1 rounded-full bg-amber-500/90 backdrop-blur-[8px] text-[8.5px] font-bold tracking-[0.12em] uppercase text-white">MAINTENANCE</span>
+                <span class="br-chip br-chip--ink dp-bike__chip">MAINTENANCE</span>
               )}
             </div>
-            <div class="p-4">
-              <h3 class="font-[family-name:var(--font-heading)] text-[14px] text-white tracking-tight">{v.name}</h3>
-              <p class="text-[10px] text-white/40 font-medium mt-0.5 truncate">{v.base}</p>
-              {v.multi && <p class="text-[10.5px] font-bold text-white/70 mt-2">¥{v.multi.toLocaleString()}<span class="text-white/35 font-semibold"> {en ? '/ 2 days' : '/ 2日'}</span></p>}
-            </div>
+            <h3 class="br-d dp-bike__name">{v.name}</h3>
+            <p class="br-label dp-bike__base">{v.base}</p>
+            {v.multi && <p class="dp-bike__price">¥{v.multi.toLocaleString()}<span> {en ? '/ 2 days' : '/ 2日'}</span></p>}
           </a>
         ))}
       </div>
@@ -220,40 +258,120 @@ const faqItems = faqSubset.map(k => ({
   </section>
 
   <!-- License -->
-  <section class="py-12 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[800px] mx-auto">
+  <section class="br-sec dp-sec">
+    <div class="br-wrap">
       <IdpChecker lang={lang} />
     </div>
   </section>
 
   <!-- FAQ subset -->
-  <section class="pb-24 px-6 md:px-10 bg-deep-red">
-    <div class="max-w-[800px] mx-auto">
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-6">{en ? 'GOOD TO KNOW' : '出発前に'}</p>
-      <div class="flex flex-col">
-        {faqItems.map((item, i) => (
-          <div class:list={['border-b border-white/10 overflow-hidden', i === 0 && 'border-t border-white/10']} data-dfaq-item>
-            <button class="w-full py-5 flex items-center justify-between gap-4 bg-transparent border-none cursor-pointer text-left font-[family-name:var(--font-heading-jp)] text-[15px] max-md:text-sm font-bold text-white tracking-[0.02em] transition-colors duration-300 hover:text-brand" data-dfaq-trigger>
+  <section class="br-sec dp-sec">
+    <div class="br-wrap">
+      <SectionTitle label="Good to Know" heading={en ? 'Good to Know' : '出発前に'} />
+      <div class="dp-faq">
+        {faqItems.map((item) => (
+          <div class="dp-faq__item" data-dfaq-item>
+            <button class="dp-faq__q" data-dfaq-trigger>
               <span>{item.title}</span>
-              <div class="shrink-0 w-6 h-6 flex items-center justify-center transition-transform duration-300" data-dfaq-icon>
-                <svg class="w-4 h-4 text-white/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              </div>
+              <span class="dp-faq__icon" data-dfaq-icon><i class="br-plus"></i></span>
             </button>
-            <div class="max-h-0 overflow-hidden transition-[max-height] duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" data-dfaq-body>
-              <div class="pb-5 font-[family-name:var(--font-heading-jp)] text-sm text-white/50 leading-[1.9]" set:html={item.content}></div>
+            <div class="dp-faq__a" data-dfaq-body>
+              <div class="dp-faq__text" set:html={item.content}></div>
             </div>
           </div>
         ))}
       </div>
-      <p class="text-center mt-10">
-        <a href={localePath('/faq', lang)} class="text-[11px] font-bold tracking-[0.18em] uppercase text-white/40 hover:text-white transition-colors underline underline-offset-4">{en ? 'FULL FAQ →' : 'FAQをすべて見る →'}</a>
+      <p class="dp-faq__more">
+        <a href={localePath('/faq', lang)} class="br-more">{en ? 'FULL FAQ' : 'FAQをすべて見る'}</a>
       </p>
     </div>
   </section>
 
   <style>
-    [data-dfaq-item].active [data-dfaq-icon] { transform: rotate(45deg); }
-    [data-dfaq-item].active [data-dfaq-body] { max-height: 1600px; }
+    /* ---- Hero ---- */
+    .dp-hero { position: relative; overflow: hidden; background: var(--color-ink); color: #fff; }
+    .dp-hero__media { position: absolute; inset: 0; }
+    .dp-hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .dp-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.16) 44%, rgba(0, 0, 0, 0.08)); pointer-events: none; }
+    .dp-hero__in { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; height: 100%; padding-block: clamp(20px, 2.8vw, 40px) clamp(26px, 3.6vw, 52px); }
+    .dp-hero__kanji { align-self: flex-end; font-size: clamp(38px, 5.2vw, 76px); color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+    .dp-hero__title { margin: 0; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
+    .dp-hero__sub { margin: 16px 0 0; }
+    .dp-hero__sub.br-m { font-size: clamp(15px, 1.35vw, 18px); line-height: 1.6; }
+    .dp-hero__sub.br-l { font-size: calc(clamp(17px, 1.6vw, 22px) * var(--br-kl)); line-height: 1.2; }
+
+    /* ---- 語りの文 ＋ 事実の行 ---- */
+    .dp-intro { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 40px clamp(36px, 7vw, 96px); align-items: start; }
+    .dp-intro__text { margin: 0; max-width: 620px; font-size: clamp(15px, 1.35vw, 18px); font-weight: 500; line-height: 1.95; color: #fff; line-break: strict; }
+    /* 日本語は細い明朝（.br-mt）。細い字は小さいと読めない＝16.5px 以上 */
+    .dp-intro__text.br-mt { font-size: clamp(16.5px, 1.5vw, 19.5px); line-height: 2.15; }
+    .dp-intro__side { min-width: 0; }
+    .dp-facts { margin: 0; border-top: var(--br-rule) solid currentColor; }
+    .dp-facts :global(dd) { line-break: strict; word-break: auto-phrase; }   /* 「MULTI-DAYプラン」の「ン」だけが次の行に落ちないように */
+    .dp-facts :global(.dp-nw) { white-space: nowrap; }
+    .dp-note { margin: 20px 0 0 152px; }
+
+    /* 鎌倉から行き先までの線（遊び心 2 以上）。印は EC の地図の決まり（塗りつぶした赤＝自分の店だけ・ほかは白い丸に墨の線 2px） */
+    .dp-route { margin: 0 0 26px; }
+    .dp-route svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .dp-route__road { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.32; }
+    .dp-route__line { fill: none; stroke: var(--color-brand); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+    .dp-route__from { fill: var(--color-brand); }
+    .dp-route__to { fill: #fff; stroke: var(--color-ink); stroke-width: 2; }
+    .dp-route__dot { fill: #fff; stroke: var(--color-brand); stroke-width: 3; }
+    .dp-route__ends { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; }
+
+    /* 題の下の説明は必ず題の下の行に（.br-sec-sub は幅 640px までなので、題が短いと横に並んでしまう＝行いっぱいに取り、右の余白で 640px に収める） */
+    .dp-sec :global(.br-sec-head > .br-sec-sub) { box-sizing: border-box; max-width: none; padding-right: max(0px, calc(100% - 640px)); line-break: strict; }
+
+    /* ---- Spots ---- */
+    .dp-spots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 4.6vw, 64px); border-bottom: var(--br-dot); }
+    .dp-spot { padding: 24px 0 30px; border-top: var(--br-dot); }
+    .dp-spot__name { margin: 0 0 12px; }
+    .dp-spot__name.br-m { font-size: clamp(20px, 2.1vw, 26px); line-height: 1.4; }
+    .dp-spot__name.br-d { font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k)); line-height: 0.92; }
+    .dp-spot__desc { margin: 0; max-width: 520px; font-size: 14px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; line-break: strict; }
+
+    /* ---- Machines ---- */
+    .dp-bikes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 44px) clamp(14px, 1.8vw, 24px); }
+    .dp-bike { display: block; min-width: 0; color: #fff; text-decoration: none; }
+    .dp-bike__photo { aspect-ratio: 4 / 3; }
+    .dp-bike__chip { position: absolute; top: 8px; left: 8px; z-index: 2; }
+    .dp-bike__name { margin: 14px 0 0; font-size: calc(clamp(24px, 2.4vw, 32px) * var(--br-k)); }
+    .dp-bike__base { margin: 9px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dp-bike__price { margin: 7px 0 0; font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+    .dp-bike__price span { font-weight: 500; color: #FFFFFFE6; }   /* 灰色の小さい字にしない */
+
+    /* ---- FAQ（開く・閉じるは今までのスクリプト: .active を付け外し） ---- */
+    .dp-faq { border-top: var(--br-dot); }
+    .dp-faq__item { border-bottom: var(--br-dot); }
+    .dp-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; margin: 0; padding: 17px 0; border: 0; background: none; color: #fff; font-family: var(--font-body); font-size: 15.5px; font-weight: 700; line-height: 1.6; letter-spacing: 0.02em; text-align: left; cursor: pointer; transition: color 0.2s ease; }
+    .dp-faq__q:is(:hover, :focus-visible) { color: var(--color-brand-hot); }
+    .dp-faq__icon { flex: none; color: #fff; }
+    .dp-faq__a { display: none; padding: 0 48px 24px 0; }
+    [data-dfaq-item].active .dp-faq__a { display: block; }
+    [data-dfaq-item].active .br-plus { background: #fff; color: var(--color-ink); }
+    [data-dfaq-item].active .br-plus::after { transform: translate(-50%, -50%) rotate(0deg); }
+    .dp-faq__text { max-width: 760px; font-size: 14px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; line-break: strict; }
+    .dp-faq__text :global(a) { color: #fff; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+    .dp-faq__text :global(strong) { font-weight: 700; color: #fff; }
+    /* 一覧への入口は、PC では並びの右の端にそろえる（EC の VIEW ALL と同じ） */
+    .dp-faq__more { margin: 28px 0 0; }
+
+    @media (min-width: 768px) {
+      .dp-faq__more { text-align: right; }
+    }
+    @media (max-width: 1023px) {
+      .dp-intro { grid-template-columns: minmax(0, 1fr); }
+      .dp-bikes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .dp-facts :global(.br-row) { grid-template-columns: 92px minmax(0, 1fr); gap: 4px 14px; }
+      .dp-spots { grid-template-columns: minmax(0, 1fr); }
+      .dp-bikes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dp-note { margin-left: 0; }
+      .dp-faq__a { padding-right: 0; }
+    }
   </style>
   <script>
     document.querySelectorAll('[data-dfaq-trigger]').forEach((trigger) => {
