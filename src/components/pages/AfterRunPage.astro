@@ -17,6 +17,8 @@
  *   値札の下にだけ書く（Good to know に1行足すと、その区切りが 90 語を超える＝layout_check.py page の ⚠️）。
  *   フォームは「後ろに人を乗せるか」を聞く。値段はチョッパーのよくある質問のタンデム（+¥5,000）と同じ
  * - 12/8 18:00（日本時間）を過ぎたら、申し込みボタンを「終了」に切り替える（ビルド時と表示時の両方）
+ * - 満員（TAKE 12/1「フォームを閉じる、ページを満員にするはやってください」）: 申し込みボタン3か所を FULL の判に、
+ *   締め切りの行と下に出る申し込みボタンを外す。フォームも同日に受け付けを止めた。入口の帯（AfterRunBanner）も外した
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IdpChecker from '../../components/IdpChecker.astro';
@@ -29,6 +31,8 @@ const EVENT = {
   formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdtUkXlgyKal-lftUGtGgZNZJSVEAZvHx0YTm78bpcoKoGF2A/viewform', // 江ノ島店の Gmail のフォーム（公開は TAKE の OK 後）
 };
 const closed = Date.now() > Date.parse(EVENT.endsAt);
+const full = true;   // 満員（TAKE 12/1）。戻すなら false
+const FULL_NOTE = 'All spots are taken. Thank you!';
 // 締め切り（TAKE 11/24「一次募集は月末まで。二次募集がロットショー前日まで」→ 同日「一次、二次募集の期限も書いて」＝申し込みボタンのすぐ下に出す）
 const DEADLINE = '1st round Nov 30 · 2nd round Dec 5';
 const link = { href: EVENT.formUrl, target: '_blank', rel: 'noopener' };
@@ -108,7 +112,13 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
           </div>
 
           <div class="cta" data-ar-open>
-            {!closed && (
+            {!closed && full && (
+              <>
+                <p class="stamp stamp-full">FULL</p>
+                <p class="apply-note">{FULL_NOTE}</p>
+              </>
+            )}
+            {!closed && !full && (
               <>
                 <span class="apply-wrap">
                   <a class="apply" id="apply-top" {...link}>APPLY NOW <svg class="arr" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 13 C 12 11, 22 12, 34 12" /><path d="M25 4 L 35 12 L 26 20" /></svg></a>
@@ -225,14 +235,22 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
             </li>
           ))}
         </ol>
-        <div class="how-bottom">
-          <p class="note">
-            <b>Deadlines</b><br />
-            1st round: Nov 30<br />
-            2nd round: Dec 5
-          </p>
+        <div class:list={['how-bottom', full && 'how-bottom-full']}>
+          {!full && (
+            <p class="note">
+              <b>Deadlines</b><br />
+              1st round: Nov 30<br />
+              2nd round: Dec 5
+            </p>
+          )}
           <div class="cta cta-how" data-ar-open>
-            {!closed && (
+            {!closed && full && (
+              <>
+                <p class="stamp stamp-full">FULL</p>
+                <p class="apply-note">{FULL_NOTE}</p>
+              </>
+            )}
+            {!closed && !full && (
               <>
                 <a class="apply" id="apply-how" {...link}>APPLY NOW <svg class="arr" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 13 C 12 11, 22 12, 34 12" /><path d="M25 4 L 35 12 L 26 20" /></svg></a>
                 <p class="apply-note">2-minute form. We email you a payment link.</p>
@@ -272,7 +290,13 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
         <p class="title title-final">Beetle Run</p>
         <p class="final-date"><span class="nw">TUE, DEC 8 · 10:00 AM</span><span class="sep"> · </span><span class="nw">KAMAKURA</span></p>
         <div class="cta" data-ar-open>
-          {!closed && (
+          {!closed && full && (
+            <>
+              <p class="stamp stamp-full">FULL</p>
+              <p class="apply-note">{FULL_NOTE}</p>
+            </>
+          )}
+          {!closed && !full && (
             <>
               <a class="apply" id="apply-final" {...link}>APPLY NOW <svg class="arr" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 13 C 12 11, 22 12, 34 12" /><path d="M25 4 L 35 12 L 26 20" /></svg></a>
               <p class="apply-note">2-minute form. We email you a payment link.</p>
@@ -285,7 +309,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       </div>
     </section>
 
-    {!closed && (
+    {!closed && !full && (
       <a class="float-apply" id="float-apply" data-ar-open {...link} aria-label="Apply now for BEETLE RUN on Tuesday, December 8">
         <span class="float-k">DEC 8</span>
         <span class="float-v">APPLY NOW <svg class="arr" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 13 C 12 11, 22 12, 34 12" /><path d="M25 4 L 35 12 L 26 20" /></svg></span>
@@ -385,6 +409,9 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .scrawl-cta { position: absolute; left: 56%; bottom: calc(100% + 8px); font-size: 20px; transform: rotate(-5deg); white-space: nowrap; }
     .scrawl-arrow { position: absolute; left: -44px; top: 12px; width: 42px; height: 28px; fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .closed-msg { font-family: var(--hand); font-size: 22px; color: var(--red); }
+    /* 満員の判（TAKE 12/1）: 最後のチラシの角の判と同じゴム印の見た目を大きく */
+    .stamp.stamp-full { position: static; display: inline-block; font-size: 34px; letter-spacing: 0.3em; padding: 12px 18px 9px 28px; transform: rotate(-6deg); opacity: 0.9; }
+    .how-bottom.how-bottom-full { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 
     .stamp { position: absolute; margin: 0; color: var(--red); border: 3px solid currentColor; outline: 2px solid currentColor; outline-offset: 3px; padding: 7px 12px 5px; font-family: var(--type); font-weight: 700; font-size: 15px; line-height: 1.25; letter-spacing: 0.16em; text-align: center; opacity: 0.85; -webkit-mask-image: url(/assets/after-run/stamp-mask.png); mask-image: url(/assets/after-run/stamp-mask.png); -webkit-mask-size: 150px; mask-size: 150px; }
     
