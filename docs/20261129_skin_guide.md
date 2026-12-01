@@ -22,7 +22,8 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | 色・字体・角・線・幅の値（変数） | `src/styles/global.css` |
 | 部品の形（`.br-*`） | `src/styles/skin.css` |
 | 区画の題の部品 | `src/components/SectionTitle.astro` |
-| 動き（ふわっと上がる・指に連動）・地図の絵の1単位（`--mu`） | `src/components/SkinRuntime.astro` |
+| 動き（ふわっと上がる・指に連動・動きの段と共通の動きの部品）・地図の絵の1単位（`--mu`） | `src/components/SkinRuntime.astro`（CSS は `skin.css` の最後の「動き（12/02）」・カーブの値は `global.css` の `--br-ease-out`・`--br-ease-io`） |
+| 遊び心と動きの段を決める所（描く前に `<html data-play>`・`<html data-motion>`） | `src/layouts/BaseLayout.astro` の head の小さいスクリプト |
 | 地図と線のアイコンの部品（`.br-map`・`.br-ico`） | `src/styles/skin.css` の 12（値は `global.css` の `--map-*`・`--br-pen-icon`） |
 | トップの題が上がる動きの始まりの合図（`html.br-ready`） | `src/components/PageLoader.astro` |
 | 書き直しの見本 | `src/components/pages/HomePage.astro`・`src/components/Reviews.astro`・`src/components/Footer.astro` |
@@ -96,7 +97,8 @@ TAKE の続きの依頼（2026-11-30 夜）:
 
 ## 動き
 
-- スクロールで出るのは「ふわっと上がる」だけ。今までどおり `class="reveal"` を付ける（最初から見えている部品は動かない。`reveal-delay-*` は効かない＝自動で 0.07 秒ずつずれる）
+- 動きは段で出し分ける（12/02・下の「動きの段」）。ここに書いたのは段 1（12/01 の DEV と同じ）からある動き
+- スクロールで出る基本は「ふわっと上がる」。今までどおり `class="reveal"` を付ける（最初から見えている部品は動かない。`reveal-delay-*` は効かない＝自動で 0.07 秒ずつずれる）
 - 指（スクロール）に連動させたいとき: 部品に `data-scrub` を付けると `--p`（0〜1）が入る。CSS で `stroke-dashoffset: calc(1 - var(--p, 1))` などに使う。線の上を走らせたい点は `data-scrub-path="#線のid"`
 - 区画の題（`SectionTitle`）の中の線は、指に連動させない。題が画面に入ったとき1回だけ引く（太い線＝EC の x2・遊び心 3 の赤いマーカー・題の横の手描きの線）。`SectionTitle` に `data-scrub` を付けない（12/01）
 - トップの大きい題は、読み込みのとき1回、床の下から上がる（EC の h2）: `<h2 class="… br-x1-h"><span class="br-x1-ln" style="--l:1"><span class="br-x1-in">題</span></span></h2>`（`--l` は何行目か・0.14 秒ずつ遅れる）。読み込みの幕（`PageLoader`）が上がり始めるとき `<html>` に `.br-ready` が付き、そこから動く。トップの2枚の扉の題だけに使う（EC もトップの題だけ）
@@ -106,14 +108,83 @@ TAKE の続きの依頼（2026-11-30 夜）:
 
 | 強さ | 中身 |
 |---|---|
-| 1 そろえる | EC の骨格＋明朝だけ |
-| 2 遊ぶ（既定） | ＋手書きの一言・紙とテープ（レビュー）・スクロールで伸びる線・ヘッダーの下を走るチョッパー |
+| 1 そろえる（既定・12/02 TAKE「全体的に遊び心は1番をベースに作ってください」） | EC の骨格＋明朝だけ |
+| 2 遊ぶ（12/01 までの既定） | ＋手書きの一言・紙とテープ（レビュー）・スクロールで伸びる線・ヘッダーの下を走るチョッパー |
 | 3 もっと | ＋スタンプなど |
+
+- 🔴 既定は 1（12/02）。1 のときにページが完成して見えること＝`play-2` だけの部品が消えた所に穴が空かない。2・3 でも崩れないこと
+- DEV では `?play=1〜3` で切り替え（このタブの間おぼえる。おぼえる名前は `br_play2`＝既定を替える前の「2」を引きずらない）。本番は 1 に固定
 
 - 2 以上だけ出す部品に `class="play-2"`、3 だけは `class="play-3"`。出し方に合わせて `br-block`・`br-iblock`・`br-flex` を足す（何も足さなければ元の表示）
 - 材料は BEETLE RUN の特設ページ（`AfterRunPage.astro`）と同じ: 紙 `br-paper`・テープ `br-tape br-tape--tl|tr|top`・手書き `br-scrawl`・スタンプ `br-stamp`・ポラロイド `br-polaroid`・手描きの線 `br-swash`
 - 1ページに手書きは3つまで。操作のじゃまになる所（ボタンの上・フォームの中）に置かない。予約までの道筋（車両を選ぶ → 予約）を分かりにくくしない
 - 足した言葉は、報告に全部書く（TAKE が選べるように）
+
+## 動きの段（12/02・`<html data-motion="0|1|2|3">`）
+
+TAKE 12/02 G5「全体的なアニメーションを増やしてください」。増やした動きを、前（12/01）と見比べられるように段に分けた。
+
+| 段 | 中身 | 本番 |
+|---|---|---|
+| 0 止める | 動きなし（比べる用）。出てくる部品は最初から出ている・指に連動する線は描き終えた形・旗の帯も止まる。端末の「視差効果を減らす」がオンなら、どこでも 0 | |
+| 1 今まで | 12/01 の DEV と同じ（ふわっと上がる・指に連動・トップの扉の題・国の帯の数・旗の帯） | |
+| 2 増やす（既定・おすすめ） | ＋区画の題が床から上がる・順に出る・写真がゆっくり動く・覆いが開く・数が増える・下線が左から伸びる・レビューの星が灯る | ここに固定 |
+| 3 もっと（おすすめしない） | ＋英字の題が1字ずつ上がる（遅くて読みにくい）・写真が大きい所から縮みながら開く（EC で TAKE が止めた拡大に近い）・旗の帯が指の速さで速くなる（目が追いにくい） | |
+
+- DEV では `?motion=0〜3` で切り替え（`?play` と同じ作り・このタブの間おぼえる・名前は `br_motion`）。画面の下の切り替えの帯に「遊び心」と「動き」の両方と、今の段の説明が出る（「−」でたたむ）。本番の beetlerider.com は帯を出さず、段は 2
+- `<html>` には段 2 以上で `data-mo2`、3 で `data-mo3` も付く（BaseLayout の head のスクリプト＝最初の描画からずれない）。ページの CSS は `[data-mo2] .x { … }`・`[data-mo3] .x { … }` と書く。段 1 では何も変えない＝12/01 と同じ見た目と動き
+- 🔴 ページの `<style>`（scoped）では、html の所を `:global()` で包む: `:global(html[data-mo2]) .x { … }`（遊び心の `:global(html[data-play="3"])` と同じ。Astro は区切りごとに `data-astro-cid-…` を足す＝そのまま `[data-mo2] .x` と書くと html に付かず効かない）。`is:global` の style なら `html[data-mo2] .ページの外枠 .x { … }`
+- 新しい動きは段 2 から（おすすめしないが TAKE に見せる価値がある案は段 3 にだけ）。HTML の印は `data-mo-lv="3"` で「段 3 から」にできる（既定は 2）
+- 動かすのは transform（translate・scale を含む）・opacity・clip-path だけ。「指に連動」か「画面に入ったとき・乗せたときに1回」。勝手に繰り返す・浮かぶ・跳ねる・倒れて起きる・折りたたみで出る動きは入れない
+- 指に連動する部品の位置は、読み込み・幅や中身の高さが変わったときに測っておく（スクロールのたびに layout を読まない）。書くのは transform・clip-path・`--p` だけ
+- カーブは `var(--br-ease-out)`（出る・上がる）と `var(--br-ease-io)`（線を引く・覆いが開く・下線）。時間の目安: ふわっと 0.8〜0.9 秒・床から上がる 0.68 秒・線 1 秒・下線 0.3 秒・ずらし 0.07 秒
+
+### 共通の動きの部品（段 2 以上で効く。段 0・1 では何もしない）
+
+| 何 | 書き方 | 中身 |
+|---|---|---|
+| 区画の題が床から上がる | `<SectionTitle>` を使えば自動 | 英字の題 → 0.14 秒遅れて横の明朝 → 題の下の1行と中の部品がふわっと。下にある題は画面に入ったとき1回（太い線と同じ時）、読み込んだときに見えている題（ページの上の題）は読み込みの幕が上がるとき1回。トップの扉の題（`br-x1-h`）と同じ値 |
+| 順に出る | 並びの親に `data-stagger`（値＝1つごとの遅れの秒・既定 `0.07`） | 画面に入ったとき1回、子が左から（並びの順に）下から 18px・0.8 秒で出る。親の `reveal` の代わりになる（親に `reveal` があっても段 2 以上では子が順に出る）。子は block・flex・grid の中の部品にする（行内の span は動かず薄く出るだけ）。子のふだんの傾き・位置・transition はそのまま |
+| 写真がゆっくり動く | 枠に `data-par="0.12"`（動かす物に `data-par-in`。無ければ最初の img・video・svg・picture の中の img） | 枠が画面を下から上へ横切る間に、中の写真がスクロールより少しゆっくり動く（指に連動）。写真は 1＋値 倍に大きくなり、上下に 値÷2 ずつ動く＝端は見えない。値の目安 0.08〜0.2（0.4 まで）。枠は `overflow: hidden` になる。乗せたときの 1.04 倍はそのまま掛け合わさる |
+| 覆いが開く | 枠に `data-clip="right"`（`left`・`up`・`down`・`x`・`y`）。開き始めと開き切る所は `data-clip-start="0.98"`・`data-clip-end="0.6"`（上の端が画面のどの高さか） | スクロールに連動して、枠の中で覆いが開く（clip-path）。right＝左から右へ・left＝右から左へ・up＝下から上へ・down＝上から下へ・x＝真ん中から左右へ・y＝真ん中から上下へ。読み込んだときに見えている部品は覆わない。ページのいちばん下でも開き切る |
+| 数が増える | 数だけを包んだ span に `data-count`（はじめの数は `data-count-from`・時間は `data-count-dur`＝ms） | HTML には最後の数を書く（検索と JS なしで正しい）。画面に入ったとき1回、0 から最後の数へ 1.2 秒（終わりほどゆっくり）。小数の桁・「,」・前後の字（¥・+）はそのまま。数えている間は箱の幅を最後の数の幅に留める。ふわっと上がる・順に出る部品の中なら、その部品と同じ時に数え始める |
+| 下線が左から伸びる | 文字のリンクに `class="br-ul"`（下線の位置 `--br-ul-y`・太さ `--br-ul-h`） | 乗せたとき 0.3 秒で左から伸びる（ふだんは下線なし）。`::before` を使う＝押せる広さを `::before` で広げているリンクには付けない。上下に padding のあるリンクは `--br-ul-y` をその分上げる（padding 5px なら `3px`）。段 1 以下は乗せたら下線がすぐ出る |
+| 指に連動する線・点 | 今までどおり `data-scrub`・`data-scrub-path`（段 1 から） | 段 0 では描き終えた形 |
+
+```html
+<!-- 写真がゆっくり動く＋覆いが左から開く（どちらも段 2 以上） -->
+<a class="br-photo" href="…" data-par="0.12" data-clip="right"><img src="/assets/…" alt="…" loading="lazy"></a>
+
+<!-- 動画の入れ物を動かす（枠に data-par・動かす物に data-par-in） -->
+<div class="hm-door" data-par="0.14"><div class="hm-door__media" data-par-in><video …></video></div>…</div>
+
+<!-- カードが順に出る（0.08 秒ずつ） -->
+<div class="eb-cards" data-stagger="0.08"><article>…</article><article>…</article><article>…</article></div>
+
+<!-- 数が増える（HTML は最後の数） -->
+<p>現在、世界 <span data-count>51</span> の国と地域</p>
+
+<!-- 段 3 だけの案（おすすめしない） -->
+<figure data-clip="up" data-mo-lv="3">…</figure>
+```
+
+```css
+/* ページの <style>（scoped）: 段 2 以上だけの動き（段 1 は 12/01 のまま）。html の所は :global() で包む。
+   順に出る子の中の部品を、その子が出たあとに左から現す（--br-rv-d は親・--br-st-d は子に入っている） */
+:global(html[data-mo2] .br-st.is-in) .eb-spec__v { animation: br-mo-wipe 0.6s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.3s) backwards; }
+/* ふわっと上がる部品（.reveal）が画面に入ったあとに、中の線を引く */
+:global(html[data-mo2] .br-rv.is-in) .cp-route { animation: br-mo-line 1s var(--br-ease-io) calc(var(--br-rv-d, 0s) + 0.2s) backwards; transform-origin: 0 50%; }
+/* is:global の style（ページの外枠のクラスを頭に）なら、そのまま */
+html[data-mo3] .cp-page .cp-route { … }
+```
+
+- 重ねない: `data-clip`・`data-stagger` は、ふわっと上がる部品（`.reveal`）の中や、同じ部品の `reveal` と一緒に使わない（二重に動く。`data-stagger` だけは親の `reveal` の代わりになる）。`data-par` の写真に `transition: transform` を付けない（遅れて付いてくる）
+
+- 使ってよい共通のキーフレーム（`skin.css`）: `br-mo-up`（下から 18px・薄い所から）・`br-mo-fade`（その場で薄く出る）・`br-mo-wipe`（左から右へ現れる・clip-path）・`br-mo-line`（線を引く・scale）・`br-x1-up`／`br-x1-fade`／`br-x1-floor`（床から上がる）。どれも終わりの値を書いていない＝部品のふだんの値へ戻る。`backwards` を付けて遅らせる
+- 画面に入ったときの印: `SkinRuntime` が、下にある部品に `.br-rv`（ふわっと上がる）・`.br-st`（順に出る）を付け、画面に入ると `.is-in` を足す。そのとき部品に `br:in` の出来事を送る。同時に入った部品のずれは `--br-rv-d`、順に出る子の遅れは `--br-st-d`（子に入る）。読み込んだときに見えている区画の題には `.br-rise-now`
+- 撮るとき: `brshot.js` の `@full` が `window.__brScrubDone()` を呼ぶ＝指に連動する線は描き終え、写真は真ん中（設計した切り取り）、覆いは開き、数は最後の数、画面に入ったとき1回の動き（CSS の transition と animation）は終わりまで進む。回り続ける動き（旗の帯）は止めない
+- 同じ瞬間で止めて撮る: `brmotion.js`（`@line=<セレクタ>` は区画の題・`@hero` はトップの扉の題）。数が増える時計も Web Animations なので一緒に止まる。段を変えて撮るときは path に `?motion=n` を付ける（例 `"/?motion=1"`）
+- 指に連動する部品（写真がゆっくり動く・覆いが開く）は、スクロールの位置で決まる＝`@top=<px>` で撮る（`@full` は描き終えた形）
 
 ## EC の 11/30 の変更（そろえる）
 
@@ -201,6 +272,16 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 - スマホのトップの扉（767px 以下）は、写真の上の暗い膜を題の高さまで濃くする（字に影は付けない）
 - 語の途中の折れの点検: `node ~/brdesign_tools/brbreaks.js http://localhost:<ポート> 1440,1024,768,390 @all=dist`（漢字同士の句の切れ目も拾うので、出たものは目で見て決める）
 
+## 土台の直し（12/02・3回目）
+
+- 遊び心の既定を 1 に（`BaseLayout` の `data-play-default="1"`）。DEV の `?play=` の覚え方は `br_play2`（前の `br_play` の「2」を引きずらない）
+- 動きの段（上の「動きの段」）と共通の動きの部品（`SkinRuntime`・`skin.css` の最後の「動き（12/02）」）
+- 国の帯（`CountriesBar`）: HTML には最後の数（51・46・25）を書く（前は 0 を書いて JS が数えていた）。数えるのは共通の `data-count`（段 1 から・12/01 と同じ 1.2 秒）。日本語の「の国と地域 から」の間の空きを詰めた（言葉は同じ）
+- 信頼の帯（`TrustBar`）: スマホで2行以上に折れたとき、行の終わり・行の頭に「／」がぶら下がっていた（「…レンタル ／」「／ E-BIKE: NO LICENSE」）。「／」は次の言葉と1つの塊にし、行の頭の「／」は隠す（「／」を全部出した形で折れ目を測り、その折れ目を留めてから隠す＝行き来しない）。PC の1行の見た目は同じ
+- レビュー（`Reviews`）: 段 2 以上で、題の「5.0」が 0.0 から増える・レビューが1枚ずつ出る・星が左から灯る。遊び心 1 の形（上に点線・星・文・名前と出典を下にそろえる）はそのまま（撮って確かめた。紙とテープが無くても穴は空かない）
+- 区画の題（`SectionTitle`）: 英字と明朝の中に、床から上がるための入れ物（`.br-rise-ln`＞`.br-rise-in`）を置いた。段 1 以下の見た目は前と同じ（ページの CSS で `.br-title__en` の字の大きさ・字体・折り返しを決めている所は、中の入れ物が受け継ぐ）
+- 読み込みの幕（`PageLoader`）: 幕を上げ始めたとき、`<html>` に `.br-ready` を付けるのと同時に `document` へ `br:ready` を送る
+
 ## 会社情報
 
 - フッターの店の表のいちばん下に「Company」の行（運営会社の名前・押すと ABOUT の運営会社へ）。文は ABOUT の運営会社と同じ i18n（`about.company.*`）
@@ -232,6 +313,7 @@ python3 -m http.server <ポート> --directory dist  # 配る
 node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ> 1440 "/chopper/" @full @play=2   # PC・ページ全体
 node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ> 390 "/chopper/" @full @play=2    # スマホ
 node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ> 390 "/chopper/" @menu            # スマホのメニュー
+node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ> 1440 "/?motion=0" @top=2400       # 動きの段を変えて（段ごとに出力フォルダを分ける。名前は path の ? より前で決まる）
 ```
 
 手を入れる前の本番の画面は `~/brdesign_shots/before/`（PC 1440・スマホ 390）。

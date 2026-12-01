@@ -35,22 +35,58 @@ chips.push(en ? '4 MIN FROM KAMAKURA STA.' : '鎌倉駅から徒歩4分');
 
 ---
 
-{/* 見た目は EC とそろえた決まり（2026-11-29）: 上下は点線・字は小さい英字（Barlow Condensed 700）・区切りは「／」 */}
+{/* 見た目は EC とそろえた決まり（2026-11-29）: 上下は点線・字は小さい英字（Barlow Condensed 700）・区切りは「／」。
+     動きの段 2 以上（2026-12-02）: 画面に入ったとき1回、左から順に出る（data-stagger・SkinRuntime の 1）。読み込んだときに見えている帯は動かない。
+     2026-12-02: スマホで2行に折れたとき、行の終わり・行の頭に「／」がぶら下がっていた（「…レンタル ／」「／ E-BIKE: NO LICENSE」）。
+     区切りは次の言葉と1つの塊（.tb-cell・中では折らない）にし、行の頭に来た塊の「／」だけ下のスクリプトが隠す（言葉は変えない） */}
 <div class:list={['tb', theme === 'pink' && 'bg-ebike']}>
-  <div class="br-wrap tb-in">
+  <div class="br-wrap tb-in" data-stagger="0.06">
     {chips.map((c, i) => (
-      <>
-        {i > 0 && <span class="tb-sep" aria-hidden="true">／</span>}
-        <span class="tb-item">{c}</span>
-      </>
+      <span class="tb-cell">{i > 0 && <span class="tb-sep" aria-hidden="true">／</span>}<span class="tb-item">{c}</span></span>
     ))}
   </div>
 </div>
 
+<script>
+  // 行の頭に来た塊（前の塊より下の行にある）の「／」を隠す。幅が変わったとき・字が読み込まれたときだけ測る（スクロールのたびには測らない）。
+  // ・まず「／」を全部出した形で行の折れ目を測り、その折れ目に改行の印（.tb-br）を置いてから「／」を隠す
+  //  （隠すと行が短くなり、次の行の塊が上がってきて「／」の要る場所が変わる＝行き来し続けるのを、折れ目を留めて防ぐ）
+  const fit = (bar: HTMLElement) => {
+    bar.querySelectorAll('.tb-br').forEach((b) => b.remove());
+    const cells = Array.from(bar.querySelectorAll<HTMLElement>('.tb-cell'));
+    cells.forEach((c) => c.classList.remove('is-lead'));
+    const leads = cells.filter((c, i) => i > 0 && c.offsetTop > cells[i - 1].offsetTop + 2);
+    leads.forEach((c) => {
+      const br = document.createElement('span');
+      br.className = 'tb-br';
+      br.setAttribute('aria-hidden', 'true');
+      c.before(br);
+      c.classList.add('is-lead');
+    });
+  };
+  const bars = Array.from(document.querySelectorAll<HTMLElement>('.tb-in'));
+  bars.forEach(fit);
+  if ('ResizeObserver' in window) {
+    const w = new WeakMap<Element, number>();
+    const ro = new ResizeObserver((es) => es.forEach((e) => {
+      const width = Math.round(e.contentRect.width);
+      if (w.get(e.target) === width) return;   // 高さだけ変わったとき（自分で直した後）は測り直さない
+      w.set(e.target, width);
+      fit(e.target as HTMLElement);
+    }));
+    bars.forEach((b) => ro.observe(b));
+  }
+  document.fonts?.ready.then(() => bars.forEach(fit)).catch(() => {});
+</script>
+
 <style>
   .tb { border-top: var(--br-dot); border-bottom: var(--br-dot); }
-  .tb-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 0; padding-block: 15px 13px; }
+  /* 行の間は塊の上下の余白（3px＋3px）。gap にしない＝改行の印（高さ 0 の行）に行の間が足されない */
+  .tb-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0; padding-block: 12px 10px; }
+  .tb-cell { display: inline-flex; align-items: center; margin-block: 3px; white-space: nowrap; }
+  .tb-in :global(.tb-br) { flex: 0 0 100%; height: 0; }   /* 測った折れ目（上のスクリプトが置く。スクリプトが作る＝scoped の印が無いので :global） */
   .tb-item { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(16.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; color: #fff; white-space: nowrap; }
   .tb-sep { margin: 0 0.9em; font-size: 12px; opacity: 0.55; }
+  .tb-cell.is-lead .tb-sep { display: none; }   /* 行の頭の「／」（上のスクリプトが付ける） */
   @media (max-width: 640px) { .tb-sep { margin: 0 0.6em; } .tb-item { font-size: calc(15px * var(--br-kl)); } }
 </style>

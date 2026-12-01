@@ -5,6 +5,9 @@
  * - 配置は顧客動線で決定: ホーム=ヒーロー直下（着地直後にグローバル実績を提示）／
  *   チョッパー・E-BIKE=Reviewsの直前（レビューと並ぶ社会的証明クラスタ）。TrustBarとは並べない。
  * - 国旗はSVG自己ホスト（/assets/flags/、flag-icons MIT）— 絵文字はWindowsで描画されないため不使用。
+ * - 数が増える動き（2026-12-02）: 共通の部品 data-count（SkinRuntime の 3）に替えた。HTML には最後の数を書く（検索と JS なしで正しい。前は 0 を書いて JS が数えていた）。
+ *   国の帯の数は 12/01 から動いていた＝ data-mo-lv="1"（動きの段 1 から動く）。動きの段 0 では数えず、旗の帯も流さない（下の style）。
+ *   動きの段 3（おすすめしない）だけ、旗の帯が指（スクロール）の速さで速く流れる（data-boost）
  * - ホーム = 51の国と地域（E-BIKE＋チョッパーの合計）／E-BIKE = 46／チョッパー = 25（2026-11-03 1周年集計）。
  *   国数は貸渡簿統合DB（国籍・住所・電話・メール）＋インスタのお客さん紹介投稿の国旗・本文から算出
  *   （貸渡簿だけだと少なく出る）。タイはデータに無いがTAKE確認で入れた（E-BIKE）。
@@ -54,14 +57,14 @@ const wrap = pink ? 'cb-wrap bg-ebike' : 'cb-wrap';
     <p class="cb-label shrink-0 flex items-center gap-x-2 md:whitespace-nowrap max-md:flex-wrap max-md:justify-center max-md:gap-y-1 max-md:px-6 max-md:text-center">
       <span class:list={['cb-dot shrink-0', pink && 'cb-dot--pink']} aria-hidden="true"></span>
       {en ? (
-        <>RIGHT NOW: RIDERS FROM <span class="cb-num" data-target={count}>0</span> {regions ? <>COUNTRIES &amp; REGIONS</> : <>COUNTRIES</>}</>
+        <>RIGHT NOW: RIDERS FROM <span class="cb-num" data-count data-mo-lv="1">{count}</span> {regions ? <>COUNTRIES &amp; REGIONS</> : <>COUNTRIES</>}</>
       ) : (
-        <>現在、世界 <span class="cb-num" data-target={count}>0</span> {regions ? 'の国と地域' : 'カ国'} からライダーが来ています</>
+        <>現在、世界 <span class="cb-num" data-count data-mo-lv="1">{count}</span> {regions ? 'の国と地域' : 'カ国'}からライダーが来ています</>
       )}
     </p>
     {/* 国旗マーキー（2セット複製・ホバーで停止） */}
     <div class="cb-marquee flex-1 min-w-0 max-md:w-full">
-      <div class="cb-track">
+      <div class="cb-track" data-boost>
         {[0, 1].map((dup) => (
           <div class="cb-set" aria-hidden={dup === 1 ? 'true' : undefined}>
             {codes.map((code) => (
@@ -119,28 +122,9 @@ const wrap = pink ? 'cb-wrap bg-ebike' : 'cb-wrap';
     .cb-track { animation: none; }
     .cb-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   }
+  /* 動きの段 0（止める・比べる用）: 旗の帯を流さない（視差効果を減らす設定と同じ形） */
+  :global(html[data-motion="0"]) .cb-track { animation: none; }
+  :global(html[data-motion="0"]) .cb-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
 </style>
 
-<script>
-  // カウントアップ（視認時に0→実数、reduced-motionは即値）
-  const nums = document.querySelectorAll<HTMLElement>('.cb-num');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const el = e.target as HTMLElement;
-      const target = parseInt(el.dataset.target || '0');
-      if (reduce) { el.textContent = String(target); return; }
-      const t0 = performance.now();
-      const dur = 1200;
-      const step = (now: number) => {
-        const p = Math.min(1, (now - t0) / dur);
-        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
-  }, { threshold: 0.4 });
-  nums.forEach((n) => io.observe(n));
-</script>
+{/* 数が増える動きは共通の部品（data-count・SkinRuntime の 3）。2026-12-02 にこの部品の中のスクリプトを外した */}

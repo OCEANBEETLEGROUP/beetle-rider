@@ -29,17 +29,18 @@ const pink = theme === 'pink';
 ---
 
 {/* 見た目は EC とそろえた決まり（2026-11-29）: 題は太い線＋英字の斜体。レビューは枠なし（上に点線）。
-     遊び心 2 以上では、レビューを紙に書いてテープで貼った見た目にする（BEETLE RUN の特設ページと同じ材料） */}
+     遊び心 2 以上では、レビューを紙に書いてテープで貼った見た目にする（BEETLE RUN の特設ページと同じ材料）。
+     動きの段 2 以上（2026-12-02）: 題の「5.0」が 0.0 から増える（data-count）・レビューが1枚ずつ出る（data-stagger）・星が左から灯る。段 1 は 12/01 と同じ（並び全体がふわっと上がる） */}
 <section class:list={['br-sec rv', pink && 'bg-ebike rv--pink']} id="reviews">
   <div class="br-wrap">
     <SectionTitle
       label="Rider Reviews"
-      heading={`${GOOGLE_RATING.toFixed(1)} <span class="rv-star">★</span> on Google.`}
+      heading={`<span data-count>${GOOGLE_RATING.toFixed(1)}</span> <span class="rv-star">★</span> on Google.`}
       sub={en ? '100+ reviews from riders around the world' : '世界中のライダーから100件以上のレビュー'}
     />
 
     {shown.length > 0 && (
-      <div class="rv-grid reveal">
+      <div class="rv-grid reveal" data-stagger>
         {shown.map((r, i) => (
           <figure class:list={['rv-card', `rv-card--${i % 3}`]}>
             <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
@@ -96,4 +97,7 @@ const pink = theme === 'pink';
   @media (max-width: 860px) {
     :global(html:is([data-play="2"], [data-play="3"])) .rv-card--1 { translate: none; }
   }
+
+  /* 動きの段 2 以上: レビューが順に出たあと、星が左から1つずつ灯る（clip-path・1回。紙の札の傾きと位置はそのまま） */
+  :global(html[data-mo2] .br-st.is-in) .rv-stars { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.32s) backwards; }
 </style>
