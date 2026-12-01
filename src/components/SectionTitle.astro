@@ -27,10 +27,11 @@ interface Props {
   size?: 'page' | 'section' | 'sub';
   rule?: boolean;      // 上の太い線（既定: 区画の題は true・ページの上の題 size="page" は false＝EC のページの上の題と同じく線なし）
   reveal?: boolean;    // スクロールでふわっと出す（既定 true）
+  rise?: boolean;      // 動きの段 2 以上で、字が床の下から上がる（既定 true）。false＝この題だけ 12/01 と同じ動き（ふわっと上がる）
   class?: string;
   id?: string;
 }
-const { label, heading, sub, jp: jpProp, as: Tag = 'h2', size = 'section', rule = size !== 'page', reveal = true, class: klass, id } = Astro.props;
+const { label, heading, sub, jp: jpProp, as: Tag = 'h2', size = 'section', rule = size !== 'page', reveal = true, rise = true, class: klass, id } = Astro.props;
 const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
 const headingJa = isJa(heading);
 const en = headingJa ? (label || '') : heading;
@@ -39,7 +40,7 @@ let subText = sub;
 if (!jp && isJa(sub)) { jp = sub; subText = undefined; }
 ---
 
-<div class:list={['br-sec-head', `br-sec-head--${size}`, !rule && 'br-sec-head--norule', reveal && 'reveal', klass]} id={id}>
+<div class:list={['br-sec-head', `br-sec-head--${size}`, !rule && 'br-sec-head--norule', !rise && 'br-sec-head--norise', reveal && 'reveal', klass]} id={id}>
   <Tag class="br-title">
     {en && <span class="br-title__en"><span class="br-rise-ln"><span class="br-rise-in" set:html={en} /></span></span>}
     {jp && <span class="br-title__jp"><span class="br-rise-ln" style={en ? '--l:1' : undefined}><span class="br-rise-in" set:html={jp} /></span></span>}

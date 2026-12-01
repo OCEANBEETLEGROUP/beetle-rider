@@ -555,15 +555,16 @@ html[data-motion="0"] .br-x1-h :is(.br-x1-ln, .br-x1-in) { animation: none; }
 /* ---- a. 区画の題（SectionTitle）の字が床の下から上がる（段 2 以上）。トップの扉の題（10b の br-x1-h）と同じ値と作り ----
    ・入れ物は SectionTitle が置く: .br-title__en ＞ .br-rise-ln（床つきの窓）＞ .br-rise-in（上がる中身）。明朝は --l:1（0.14 秒遅れ）
    ・下にある題: 題の箱はふわっと上がらず、字だけが上がる（太い線は 10 のとおり、同じ時に左から引く）。題の下の1行と中の部品はそのあと出る
-   ・読み込んだときに見えている題（ページの上の題）: 読み込みの幕が上がるとき（.br-ready）1回。太い線も同じ時に引く */
+   ・読み込んだときに見えている題（ページの上の題）: 読み込みの幕が上がるとき（.br-ready）1回。太い線も同じ時に引く
+   ・<SectionTitle rise={false}>（.br-sec-head--norise）の題は上がらない＝12/01 と同じ（ふわっと上がる） */
 .br-rise-ln, .br-rise-in { display: block; }
-html.br-motion[data-mo2] .br-sec-head.br-rv { opacity: 1; translate: none; }
-html.br-motion[data-mo2] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head) .br-rise-ln { -webkit-clip-path: inset(-1em -2em 0 -2em); clip-path: inset(-1em -2em 0 -2em); }
-html.br-motion[data-mo2] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head) .br-rise-in { translate: 0 104%; opacity: 0; }
-html.br-motion[data-mo2] .br-sec-head.br-rv:not(.is-in) > :not(.br-title) { opacity: 0; }
-html.br-motion[data-mo2] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head) .br-rise-ln { animation: br-x1-floor 1.1s linear var(--br-rv-d, 0s) backwards; }
-html.br-motion[data-mo2] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head) .br-rise-in { animation: br-x1-up 0.68s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.06s + var(--l, 0) * 0.14s) backwards, br-x1-fade 0.26s ease-out calc(var(--br-rv-d, 0s) + 0.06s + var(--l, 0) * 0.14s) backwards; }
-html.br-motion[data-mo2] .br-sec-head.br-rv.is-in > :not(.br-title) { animation: br-mo-up 0.9s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.34s) backwards; }
+html.br-motion[data-mo2] .br-sec-head.br-rv:not(.br-sec-head--norise) { opacity: 1; translate: none; }
+html.br-motion[data-mo2] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head):not(.br-sec-head--norise) .br-rise-ln { -webkit-clip-path: inset(-1em -2em 0 -2em); clip-path: inset(-1em -2em 0 -2em); }
+html.br-motion[data-mo2] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head):not(.br-sec-head--norise) .br-rise-in { translate: 0 104%; opacity: 0; }
+html.br-motion[data-mo2] .br-sec-head.br-rv:not(.is-in):not(.br-sec-head--norise) > :not(.br-title) { opacity: 0; }
+html.br-motion[data-mo2] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head):not(.br-sec-head--norise) .br-rise-ln { animation: br-x1-floor 1.1s linear var(--br-rv-d, 0s) backwards; }
+html.br-motion[data-mo2] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head):not(.br-sec-head--norise) .br-rise-in { animation: br-x1-up 0.68s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.06s + var(--l, 0) * 0.14s) backwards, br-x1-fade 0.26s ease-out calc(var(--br-rv-d, 0s) + 0.06s + var(--l, 0) * 0.14s) backwards; }
+html.br-motion[data-mo2] .br-sec-head.br-rv.is-in:not(.br-sec-head--norise) > :not(.br-title) { animation: br-mo-up 0.9s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.34s) backwards; }
 html[data-mo2].br-ready .br-rise-now .br-rise-ln { animation: br-x1-floor 1.1s linear backwards; }
 html[data-mo2].br-ready .br-rise-now .br-rise-in { animation: br-x1-up 0.68s var(--br-ease-out) calc(0.06s + var(--l, 0) * 0.14s) backwards, br-x1-fade 0.26s ease-out calc(0.06s + var(--l, 0) * 0.14s) backwards; }
 html[data-mo2].br-ready .br-rise-now::before { transform-origin: 0 50%; animation: br-mo-line 1s var(--br-ease-io) 0.15s backwards; }
@@ -573,13 +574,13 @@ html[data-mo2].br-ready .br-rise-now > :not(.br-title) { animation: br-mo-up 0.9
    床の窓は字の数だけ長く開けておく（--n＝字の数） */
 html[data-mo3] .br-chars .br-w { display: inline-block; white-space: nowrap; }
 html[data-mo3] .br-chars .br-ch { display: inline-block; }
-html.br-motion[data-mo3] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head) .br-chars .br-rise-in { translate: none; opacity: 1; }
-html.br-motion[data-mo3] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head) .br-chars .br-ch { translate: 0 110%; opacity: 0; }
-html.br-motion[data-mo3] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head) .br-chars .br-rise-in,
+html.br-motion[data-mo3] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head):not(.br-sec-head--norise) .br-chars .br-rise-in { translate: none; opacity: 1; }
+html.br-motion[data-mo3] :is(.br-sec-head.br-rv:not(.is-in), .br-rv:not(.is-in) .br-sec-head):not(.br-sec-head--norise) .br-chars .br-ch { translate: 0 110%; opacity: 0; }
+html.br-motion[data-mo3] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head):not(.br-sec-head--norise) .br-chars .br-rise-in,
 html[data-mo3].br-ready .br-rise-now .br-chars .br-rise-in { animation: none; }
-html.br-motion[data-mo3] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head) .br-chars .br-rise-ln { animation-duration: calc(1.1s + var(--n, 0) * 0.035s); }
+html.br-motion[data-mo3] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head):not(.br-sec-head--norise) .br-chars .br-rise-ln { animation-duration: calc(1.1s + var(--n, 0) * 0.035s); }
 html[data-mo3].br-ready .br-rise-now .br-chars .br-rise-ln { animation-duration: calc(1.1s + var(--n, 0) * 0.035s); }
-html.br-motion[data-mo3] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head) .br-chars .br-ch { animation: br-x1-up 0.6s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.06s + var(--c, 0) * 0.035s) backwards, br-x1-fade 0.26s ease-out calc(var(--br-rv-d, 0s) + 0.06s + var(--c, 0) * 0.035s) backwards; }
+html.br-motion[data-mo3] :is(.br-sec-head.br-rv.is-in, .br-rv.is-in .br-sec-head):not(.br-sec-head--norise) .br-chars .br-ch { animation: br-x1-up 0.6s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.06s + var(--c, 0) * 0.035s) backwards, br-x1-fade 0.26s ease-out calc(var(--br-rv-d, 0s) + 0.06s + var(--c, 0) * 0.035s) backwards; }
 html[data-mo3].br-ready .br-rise-now .br-chars .br-ch { animation: br-x1-up 0.6s var(--br-ease-out) calc(0.06s + var(--c, 0) * 0.035s) backwards, br-x1-fade 0.26s ease-out calc(0.06s + var(--c, 0) * 0.035s) backwards; }
 
 /* ---- b. 順に出る（data-stagger・段 2 以上）: 子が 0.07 秒ずつ（値で変える）下から 18px・0.8 秒で出る。全体のふわっと上がるの代わり ----
