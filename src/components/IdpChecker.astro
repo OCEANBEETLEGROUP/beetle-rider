@@ -19,8 +19,10 @@ interface Props {
   size?: 'section' | 'sub';
   /** 題の見出しのレベル（2026-12-01）。既定は区画の題（size="section"）なら h2・脇役なら h3。ページの h1 のすぐ下に置くとき（FAQ）は h2 を渡す */
   headingAs?: 'h2' | 'h3';
+  /** 置く地（2026-12-02・C4）。'dark'＝深い赤の地（既定・今までどおり）／'paper'＝紙のカードの上（CHOPPER の一覧。字と線は墨・選ぶ欄は白） */
+  variant?: 'dark' | 'paper';
 }
-const { lang, showHeader = true, size = 'sub', headingAs } = Astro.props;
+const { lang, showHeader = true, size = 'sub', headingAs, variant = 'dark' } = Astro.props;
 const hTag = headingAs ?? (size === 'section' ? 'h2' : 'h3');
 const en = lang === 'en';
 
@@ -59,7 +61,7 @@ const all = [
      国を選ぶ欄は四角・1.5px の線・16px（iPhone で勝手に拡大されない）、結果は四角い札＋読める大きさの白い字、注記も白。
      判定の中身・国の一覧・id・data-verdict・結果の文・スクリプトは変えていない（ボタンの後ろの矢印「→」だけ外した）。
      色・字体・線の値は src/styles/global.css の変数、札とボタンの形は src/styles/skin.css の .br-* */}
-<div class:list={['idp', showHeader && 'idp--head']} id="idpChecker">
+<div class:list={['idp', showHeader && 'idp--head', variant === 'paper' && 'idp--paper']} id="idpChecker">
   {showHeader && (
     <SectionTitle
       as={hTag}
@@ -165,6 +167,19 @@ const all = [
   .idp__text { margin: 0; max-width: 680px; font-size: 15px; font-weight: 500; line-height: 1.9; color: #fff; line-break: strict; }
   .idp__text :global(strong) { font-weight: 700; }
   .idp__cta { margin-top: 18px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
+
+  /* 紙のカードの上（variant="paper"・2026-12-02 C4「ライセンスチェックは…浮き出て目立つようなデザインに」）: 字と線は墨。
+     選ぶ欄は白い地に墨の線 2px（EC の入力欄と同じ考え方・はっきりした縁）・高さ 58px。結果の札は墨の地に白い字（白い札は紙の上で見えない）。
+     注記は墨に近い灰色（明るい地の上の小さい字の決まり＝var(--br-mute-ink)）。判定の中身・id・スクリプトは同じ */
+  .idp--paper { color: var(--color-ink); }
+  .idp--paper .idp__field { max-width: none; }
+  .idp--paper .idp__select { min-height: 58px; border-width: 2px; background-color: #fff; font-size: 16.5px; font-weight: 700; }
+  .idp--paper .idp__select option { background-color: #fff; color: var(--color-ink); }
+  .idp--paper .idp__note { color: var(--br-mute-ink); }
+  .idp--paper .idp__result { border-top: var(--br-dot-ink); }
+  .idp--paper .idp__chip:is(.br-chip--white) { background: var(--color-ink); color: #fff; }
+  .idp--paper .idp__chip:is(.br-chip--line) { color: var(--color-ink); }
+  .idp--paper .idp__text { color: var(--color-ink); font-size: 15.5px; }
 
   /* BEETLE RUN の特設ページ: 墨のカード（AfterRunPage の .ink-card）が地・傾き・影を持つ。カードの内側の余白だけここで持ち、
      題の上の太い線は出さない（特設ページは触らない決まりのため、こちらで合わせる）。
