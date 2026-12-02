@@ -6,13 +6,15 @@
  *     privacy   https://numerous-property-d81.notion.site/27249996ef50807d91c6fd22db3be5ef（日本語だけ＝英語は元の文を訳した）
  *     tokushoho https://numerous-property-d81.notion.site/29d49996ef5080fa9b79c255beef3d30（日本語だけ＝英語は元の文を訳した）
  *     important https://numerous-property-d81.notion.site/Important-Information-27149996ef50800eb490e680091e4abe（日本語と英語の両方）
- *   最終更新日はどれも元のページの日付（2026-04-01）。
+ *   最終更新日はどれも元のページに書いてある日付（2026-04-01）。規約ごとに持つ（LEGAL_UPDATED）。
+ *     ⚠️ 重要事項説明の Notion は 2026-10-14 に中身が変わった（5. 故障の行）のに、本文の日付は 2026-04-01 のまま。どの日にするかは TAKE が決める（2026-12-02 の点検 R3-R3-04）
  *
  *   簡略化＝読みやすく組み直しただけ（見出し・目次・点線の行・表）。決まり・金額・日数・時間・条件・禁止・責任は1つも落としていない。
  *   元の文と、このページの文の対応は TAKE が確かめる表に書いた:
  *     OCEANBEETLE_OS/01_PROJECTS/Websites/BEETLE_RIDER_Site/資料/20261202_規約3ページ_元と短くした文.md
  *   元から変えた所（全部は上の表の「元から変えた所」）: 会社の英語の名前 Ltd. を Inc. に（会社の決まり・ABOUT と同じ）／特商法の「サイトURL」を beetlerider.com に／
- *   文からダッシュと矢印を外した（サイトの決まり）／英語の住所に建物の名前（日本語の元にある）／特商法は項目の名前と中身はそのまま、4つのまとまりに分けた
+ *   文からダッシュと矢印を外した（サイトの決まり）／英語の住所に建物の名前（日本語の元にある）／特商法は項目の名前と中身はそのまま、4つのまとまりに分けた／
+ *   英語の特商法の運営責任者は本名のローマ字 Ryuichiro Nozaki（日本語の元が本名の 野崎 龍一郎。通称の Lou Nozaki は ABOUT などの見せる名前。2026-12-02）
  *
  *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
  */
@@ -48,8 +50,13 @@ export interface LegalDoc {
 
 export const LEGAL_ORDER: LegalKey[] = ['privacy', 'tokushoho', 'important'];
 export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokushoho: '/tokushoho', important: '/important' };
-/** 元のページの最終更新日（3つとも同じ） */
-export const LEGAL_UPDATED = '2026-04-01';
+/** 最終更新日（規約ごと・YYYY-MM-DD）。今は3つとも元のページに書いてある日付。
+ *  重要事項説明は Notion の中身が 2026-10-14 に変わっている＝日付を替えるかは TAKE が決める（替えるなら important の行だけ） */
+export const LEGAL_UPDATED: Record<LegalKey, string> = {
+  privacy: '2026-04-01',
+  tokushoho: '2026-04-01',
+  important: '2026-04-01',
+};
 
 // ---- どのページにも出る事実（元の3ページで同じ値） -------------------------------------------
 const TEL = '<a href="tel:+81467379926">0467-37-9926</a>';
@@ -279,7 +286,7 @@ const tokushohoEn: LegalDoc = {
   sections: [
     { id: 'business', title: 'Business', blocks: [{ t: 'rows', rows: [
       { k: 'Business name', v: 'OCEANBEETLE&nbsp;Inc. <span class="nw">(オーシャンビートル有限会社)</span>' },
-      { k: 'Responsible person', v: 'Lou Nozaki' },
+      { k: 'Responsible person', v: 'Ryuichiro Nozaki' },   // 法の表記は本名（日本語の版が 野崎 龍一郎）。通称の Lou Nozaki にしない（2026-12-02 全体の係の決め事）
       { k: 'Address', v: ADDR_EN },
       { k: 'Phone', v: TEL },
       { k: 'Email', v: MAIL },

@@ -9,6 +9,9 @@
  *     ページの上の切り替え・最終更新日・目次は、読み込みの幕が上がるとき題のあとに順にふわっと出る（段 2 以上・1回だけ）
  *   ・遊び心 2 以上だけの部品は置いていない（規約は遊ばない）。遊び心 1・2・3 で同じ見た目
  *   ・検索には出す（noindex にしない）。サイトマップにも載る
+ *   ・ページの上の題は3つで同じ高さ（2026-12-02 の点検 R2-R2-13）: 日本語の明朝はいつも英字の下の行。スマホは英字をいちばん長い題が1行に入る大きさに。
+ *     切り替えのボタンが3つのページで同じ高さに来る＝切り替えても上下に跳ばない
+ *   ・最終更新日は規約ごと（docs.ts の LEGAL_UPDATED）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
@@ -25,7 +28,8 @@ const en = lang === 'en';
 const d = LEGAL[doc][lang];
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const [uy, um, ud] = LEGAL_UPDATED.split('-').map(Number);
+const upd = LEGAL_UPDATED[doc];
+const [uy, um, ud] = upd.split('-').map(Number);
 const updated = en ? `Last updated ${MONTHS[um - 1]} ${ud}, ${uy}` : `最終更新 ${uy}年${um}月${ud}日`;
 // 目次は PC で2列（左の列から順に下へ）
 const tocRows = Math.ceil(d.sections.length / 2);
@@ -34,7 +38,7 @@ const tocRows = Math.ceil(d.sections.length / 2);
 <BaseLayout title={d.metaTitle} description={d.metaDesc} activePage="legal" headerLogo="chopper">
   <section class="br-sec lg-sec">
     <div class="br-wrap lg">
-      <SectionTitle as="h1" size="page" label={en ? undefined : d.label} heading={d.title} reveal={false} />
+      <SectionTitle as="h1" size="page" label={en ? undefined : d.label} heading={d.title} reveal={false} class="lg-head" />
 
       <div class="lg-intro">
         {/* 3つの規約の切り替え（今のページは赤・ほかは白抜き。FAQ のタブと同じ形） */}
@@ -51,7 +55,7 @@ const tocRows = Math.ceil(d.sections.length / 2);
 
         {/* 最終更新日（元のページの日付）と運営会社 */}
         <p class="lg-meta" style="--i:1">
-          <time datetime={LEGAL_UPDATED}>{updated}</time>
+          <time datetime={upd}>{updated}</time>
           <span>{en ? 'Operated by OCEANBEETLE Inc.' : '運営 オーシャンビートル有限会社（OCEANBEETLE Inc.）'}</span>
         </p>
 
@@ -84,6 +88,21 @@ const tocRows = Math.ceil(d.sections.length / 2);
      =========================================================================== */
   .lg-sec { padding-bottom: clamp(80px, 9vw, 128px); }
   .lg { max-width: calc(760px + 2 * var(--br-pad-x)); }   /* 読み物は真ん中の1列（FAQ と同じ） */
+
+  /* ---- ページの上の題: 3つの規約で高さをそろえる（2026-12-02 の点検 R2-R2-13） ----
+     題の長さが3つで違う（「IMPORTANT INFORMATION」だけ長い）。前は長い題のページだけ明朝が次の行に落ち、
+     切り替えのボタンが PC で 35px 下にずれた（切り替えるたびにボタンが上下に跳ぶ）。スマホでは英字の題が2行に折れて 36px ずれた
+     ・日本語のページの明朝は、いつも英字の下の行に置く（3つとも同じ2段の組み）
+     ・スマホは英字の大きさを、いちばん長い題が1行に入る大きさまで下げる（「IMPORTANT INFORMATION」の幅は字の大きさの約 9.1 倍。
+       9.4 で割って少し余らせる）。3つとも同じ大きさ＝同じ高さ。PC とタブレットは今までと同じ大きさ（min の左が勝つ） */
+  .lg :global(.lg-head .br-title__jp) { flex-basis: 100%; }
+  @media (max-width: 700px) {
+    .lg :global(.lg-head .br-title__en) { font-size: min(calc(48px * var(--br-k)), calc((100vw - 2 * var(--br-pad-x)) / 9.4)); }
+  }
+  /* 規約は遊ばない（遊び心 1・2・3 で同じ見た目）: 遊び心 3 の題の下の赤いマーカー（skin.css の 9b）は、規約のページでは引かない。
+     明朝を英字の下の行に置いたので、マーカー（英字の下 0.24em まで）が明朝の頭に重なっていた。区画の題の行の間も 3 で広げない */
+  :global(html[data-play="3"]) .lg :global(.br-sec-head .br-title__en::after) { content: none; }
+  :global(html[data-play="3"]) .lg :global(.br-sec-head) { row-gap: 4px; }
 
   /* ---- 3つの規約の切り替え: 同じ幅の四角いボタン3つ。日本語は字の切れ目（<wbr>）だけで折る ---- */
   .lg-docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
