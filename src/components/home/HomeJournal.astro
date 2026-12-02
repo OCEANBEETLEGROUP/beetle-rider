@@ -1,0 +1,92 @@
+---
+/**
+ * HomeJournal — トップの「RIDE JOURNAL」: 新しい記事を3つ（2026-12-02・3回目で足した）
+ *   TAKE 12/02 G4「（ABOUT より）ジャーナルやアクセスをもっと目立つようにしたほうがいいです」・A1（同じ）
+ *   ・置き場所は「2つの道」（車両のページへの入口）の後ろ＝予約までの道筋（扉・2つの道 → 車両 → 予約）の邪魔をしない
+ *   ・記事の取り方は JOURNAL の一覧（JournalIndexPage.astro）と同じ（同じ言語・日付の新しい順。同じ日付は一覧と同じ並び）。写真は記事の cover（public の写真）をそのまま
+ *   ・記事の題の「 — 」（ダッシュ）は出さない: 前を題、後ろを題の下の1行に分けて出す（言葉は変えない）。一覧と記事のページの題はそのまま
+ *   ・動き: 段 2 以上で3つが順に出る（data-stagger）・写真がゆっくり動く（data-par）。段 1 は1つずつふわっと上がる（12/01 の一覧と同じ）
+ *   ・スマホ（767px 以下）は、写真を左・字を右の詰めた行（3つで画面1枚に収める）
+ */
+import { getCollection } from 'astro:content';
+import SectionTitle from '../SectionTitle.astro';
+import { localePath, type Lang } from '../../i18n/config';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+const posts = (await getCollection('journal'))
+  .filter((p) => p.data.lang === lang)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const slugOf = (id: string) => id.replace(/-(ja|en)$/, '');
+const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
+const splitTitle = (s: string) => {
+  const [main, ...rest] = s.split(/\s+[—–]\s+/);
+  return { main, sub: rest.join(' ') };
+};
+---
+
+<section class="br-sec hm-jr">
+  <div class="br-wrap">
+    <SectionTitle heading="Ride Journal" sub={en ? 'Routes, guides and tips, written from the saddle.' : 'サドルの上から書いた、<span class="hm-nw">ルートとガイドとTips。</span>'} />
+    <div class="hm-jr__grid" data-stagger="0.1">
+      {posts.map((p) => {
+        const tt = splitTitle(p.data.title);
+        return (
+          <a href={localePath('/journal/' + slugOf(p.id), lang)} class="hm-jr__card reveal">
+            <div class="br-photo hm-jr__photo" data-par="0.08">
+              <img src={p.data.cover} alt={tt.main} loading="lazy" decoding="async" />
+            </div>
+            <div class="hm-jr__text">
+              <div class="hm-jr__meta">
+                <span class:list={['br-chip', p.data.product === 'ebike' ? 'br-chip--ebike' : p.data.product === 'chopper' ? '' : 'br-chip--line']}>
+                  {p.data.product === 'ebike' ? 'E-BIKE' : p.data.product === 'chopper' ? 'CHOPPER' : 'ALL RIDERS'}
+                </span>
+                <span class="br-label hm-jr__cat">{p.data.category}</span>
+                <span class="br-label hm-jr__date">{fmt(p.data.date)}</span>
+              </div>
+              <h3 class="hm-jr__title"><span class="hm-jr__main">{tt.main}</span>{tt.sub && <span class="hm-jr__sub">{tt.sub}</span>}</h3>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+    {/* 一覧への入口（PC では並びの右の端・EC の VIEW ALL と同じ） */}
+    <p class="br-more-end hm-jr__more reveal"><a href={localePath('/journal', lang)} class="br-more">{en ? 'See all stories' : '読みものをすべて見る'}</a></p>
+  </div>
+</section>
+
+<style>
+  /* 題の横の明朝: スマホで「Tips。」だけが次の行に落ちないように、後ろの句を塊に（言葉は JOURNAL の一覧の一言と同じ） */
+  .hm-jr :global(.hm-nw) { white-space: nowrap; }
+  .hm-jr__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(20px, 2.6vw, 36px); }
+  .hm-jr__card { display: block; min-width: 0; color: #fff; text-decoration: none; }
+  .hm-jr__photo { aspect-ratio: 16 / 10; }
+  .hm-jr__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-bottom: 12px; border-bottom: var(--br-dot); }
+  .hm-jr__date { margin-left: auto; }
+  .hm-jr__title { margin: 14px 0 0; font-family: var(--font-body); font-size: clamp(16.5px, 1.4vw, 18.5px); font-weight: 700; font-style: normal; line-height: 1.55; letter-spacing: 0.01em; text-transform: none; line-break: strict; word-break: auto-phrase; }
+  .hm-jr__sub { display: block; margin-top: 5px; font-size: 13.5px; font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
+  /* 乗せたとき: 題に下線（JOURNAL の一覧と同じ）。写真は 1.04 倍（skin.css の .br-photo） */
+  .hm-jr__card:is(:hover, :focus-visible) .hm-jr__main { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .hm-jr__more { margin: 30px 0 0; }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hm-jr__grid { gap: 30px 18px; }
+    .hm-jr__cat { display: none; }   /* 3つが並ぶとマスが狭い＝札と日付だけ */
+  }
+  /* スマホ: 写真を左・字を右の行（点線で区切る） */
+  @media (max-width: 767px) {
+    .hm-jr__grid { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: var(--br-dot); }
+    .hm-jr__card { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 0 14px; align-items: start; padding: 14px 0; border-bottom: var(--br-dot); }
+    .hm-jr__photo { aspect-ratio: 4 / 3; }
+    .hm-jr__meta { margin-top: 0; padding-bottom: 8px; gap: 6px 8px; border-bottom: 0; }
+    .hm-jr__cat { display: none; }
+    .hm-jr__date { margin-left: 0; }
+    .hm-jr__title { margin-top: 2px; font-size: 15px; line-height: 1.5; }
+    .hm-jr__sub { font-size: 12.5px; margin-top: 3px; }
+    .hm-jr__more { margin-top: 22px; }
+  }
+</style>

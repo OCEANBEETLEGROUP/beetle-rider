@@ -1,0 +1,169 @@
+---
+/**
+ * HomeAccess — トップの「60 MIN FROM TOKYO.」（2026-12-02・3回目で HomePage.astro から分けて組み直した）
+ *   TAKE 12/02 H4「『東京から60分』の写真・画像・地図は、EC サイトのようにもっとクオリティを上げてください」
+ *              H5「左カラムのテキストはバランスが悪いので直してください」
+ *              G4「（ABOUT より）ジャーナルやアクセスをもっと目立つようにしたほうがいいです」
+ *   ・左の列: 語りの文（細い明朝）→ 行き方の3行（東京から 60分／車の場合 約1時間／鎌倉駅から 4分・点線の行）→ 店の入口（店構えの写真＋「FIND THE GARAGE.」＋ ACCESS のボタン）。
+ *     右の地図と高さと重さが釣り合うように（前は短い文が地図の上下の真ん中に浮いていた）。数はページに今ある数だけ（題・文・上の帯）
+ *   ・右の地図: EC の店の地図（ABOUT の Stores in Japan）の描き方。陸は県の形を1つに溶かして海岸の線だけ・角を丸めた・だ円で外へ消える。
+ *     描き直す道具は ~/brdesign_tools/maps/home/gen_home.py（このフォルダの home-map.svg を書く）・字の置き場所は labels.json・重なりの点検は home_labels.js
+ *   ・動き（どれも指＝スクロールに連動。段 1 は 12/01 と同じ＝紙がふわっと上がり、赤い線が伸びる）:
+ *     段 2 以上: 紙の中の地図が上から下へ現れる（data-clip="down"・紙ごとのふわっとは止める）→ 赤い線が東京から伸びる（data-scrub の --p）→
+ *     鎌倉に着くと店の印が大きくなり、「BEETLE RIDER」と「60 MIN」が出る（--p で）。行き方の3行は順に出て（data-stagger）、60 と 4 は数が増える（data-count）
+ *   ・行の言葉は、このページの文（home.access.body）と ACCESS のページ（AccessPage.astro）にある事実だけ。英語の文のダッシュ（—）は「, 」にして出す（i18n は変えない）
+ */
+import SectionTitle from '../SectionTitle.astro';
+import { localePath, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/index';
+import mapRaw from './home-map.svg?raw';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const en = lang === 'en';
+// 英語の i18n の文にあるダッシュ（—）は出さない（手引きの「入れないもの」）。言葉はそのまま、区切りだけ「, 」に
+const noDash = (s: string) => s.replace(/\s*[—–]\s*/g, ', ');
+// 地図の絵（gen_home.py が書く）。中の <!-- --> は公開する HTML に残さない
+const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/aria-label="[^"]*"/, `aria-label="${en ? 'Map: Tokyo to Kamakura, 60 minutes on the JR Yokosuka Line. BEETLE RIDER in Kamakura, Route 134 to Enoshima and Odawara' : '地図: 東京から鎌倉まで JR横須賀線で60分。鎌倉の BEETLE RIDER から134号線で江ノ島・小田原へ'}"`);
+
+// 行き方のアイコン（ACCESS のページと同じ線の絵）
+const icons: Record<string, string> = {
+  train: 'M4 15.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h12v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V5c0-3-8-3-8-3s-8 0-8 3v10.5zM8 6h8M4 11h16M7.5 15.5h.01M16.5 15.5h.01',
+  car: 'M5 17h14M6 12l1.5-4.5A2 2 0 0 1 9.4 6h5.2a2 2 0 0 1 1.9 1.5L18 12M5 12h14a1 1 0 0 1 1 1v4h-2a2 2 0 1 1-4 0H10a2 2 0 1 1-4 0H4v-4a1 1 0 0 1 1-1zM7 17h.01M17 17h.01',
+  walk: 'M13 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM10 22l2-5 1.5 2V22M8 12l2-4 3 1 2.5 3M10 8l-2 9',
+};
+// 行き方の3行。数（60・約1時間・4）は、このページの文と上の帯にある数だけ。説明は ACCESS のページの文から
+type Way = { ic: string; k: string; pre?: string; v: string; u: string; d: string; count?: boolean };
+const ways: Way[] = en ? [
+  { ic: 'train', k: 'From Tokyo', v: '60', u: ' MIN', d: 'Direct on the JR Yokosuka Line from Tokyo Station. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line.', count: true },
+  { ic: 'car', k: 'By Car', v: '1', u: ' HR', d: 'Roughly one hour via the Shuto Expressway and Yokohama-Yokosuka Road.' },
+  { ic: 'walk', k: 'From Kamakura Sta.', v: '4', u: ' MIN', d: 'East Exit, then toward Komachi-dori.', count: true },
+] : [
+  { ic: 'train', k: '東京から', v: '60', u: '分', d: 'JR横須賀線で東京駅から直通。新宿・渋谷からは湘南新宿ラインで。', count: true },
+  { ic: 'car', k: '車の場合', pre: '約', v: '1', u: '時間', d: '首都高から横浜横須賀道路経由。' },
+  { ic: 'walk', k: '鎌倉駅から', v: '4', u: '分', d: '東口を出て小町通り方面へ。', count: true },
+];
+const body = en ? noDash(t('home.access.body') as string) : (t('home.access.body') as string);
+// 日本語の短い説明は、文（「。」まで）ごとの塊で折る（「新宿・／渋谷から」のように文の途中で割れないように。言葉は変えない）
+const sents = (s: string) => (en ? [s] : (s.match(/[^。]+。?/g) ?? [s]));
+const cap = en ? 'Look for this storefront. Bikes out front.' : 'この店構えが目印。店頭にバイクが並んでいます。';
+---
+
+<section class="br-sec hm-acc">
+  <div class="br-wrap">
+    <SectionTitle label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={en ? noDash(t('home.access.subtitle') as string) : (t('home.access.subtitle') as string)} />
+    <div class="hm-access">
+      <p class:list={['hm-access__text reveal', !en && 'br-mt']}>{body}</p>
+
+      {/* 行き方（点線の行）。段 2 以上は1行ずつ順に出て、60 と 4 は数が増える */}
+      <dl class="br-rows hm-ways" data-stagger="0.09">
+        {ways.map((w) => (
+          <div class="br-row hm-way reveal">
+            <dt class="hm-way__k">
+              <span class="br-d hm-way__v">{w.pre}{w.count ? <span data-count>{w.v}</span> : w.v}{w.u}</span>
+              <span class="hm-way__l">
+                <svg class="br-ico hm-way__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[w.ic]} /></svg>
+                {w.k}
+              </span>
+            </dt>
+            <dd class="hm-way__d">{sents(w.d).map((x) => <span class="hm-s">{x}</span>)}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {/* 店の入口（G4: ACCESS のページへ強く誘う）。店構えの写真＝ACCESS のページの上の写真と同じ。言葉は ACCESS のページの題と写真の説明 */}
+      <a href={localePath('/access', lang)} class="hm-garage reveal">
+        <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
+        <span class="br-photo hm-garage__photo" data-par="0.12">
+          <img src="/assets/shop/BR_SHOP_FRONT.webp" alt={en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉の店構え'} width="2000" height="1333" loading="lazy" decoding="async" />
+        </span>
+        <span class="hm-garage__body">
+          <span class="br-d hm-garage__title">Find the Garage.</span>
+          <span class="hm-garage__cap">{sents(cap).map((x) => <span class="hm-s">{x}</span>)}</span>
+          <span class="br-btn br-btn--white hm-garage__btn">{t('nav.access')}</span>
+        </span>
+      </a>
+
+      {/* 鎌倉までの地図（紙に載せる・CHOPPER の行き先の地図と同じ部品 .br-map と値 --map-*）。
+           赤い線は指（スクロール）に合わせて東京から伸びる（--p）。遊び心 2 以上は、線の先を白い点が走る（id="hmRoute"）。
+           段 2 以上: 紙の中の地図が上から下へ現れ（data-clip="down"）、赤い線が鎌倉に着くと店の印が大きくなり「BEETLE RIDER」「60 MIN」が出る */}
+      <figure class="br-paper hm-map reveal" data-scrub data-scrub-start="0.85" data-scrub-end="0.3">
+        <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
+        <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
+        <div class="hm-map__in" data-clip="down" data-clip-start="0.98" data-clip-end="0.62" set:html={mapSvg} />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---- 並べ方 ----
+     スマホ・タブレット（1023px 以下）: 文 → 地図 → 行き方 → 店の入口
+     PC（1024〜1279px）: 左に文と行き方・右に地図、店の入口は下に幅いっぱい
+     PC（1280px 以上）: 左に文・行き方・店の入口、右に地図（左の列と同じ高さの紙。地図は紙の上下の真ん中）。最後の行（1fr）は、地図が長いときの余り */
+  .hm-access { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "map" "ways" "card"; row-gap: 30px; }
+  .hm-access__text { grid-area: text; margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
+  /* 日本語は細い明朝（字体・太さ・字間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう） */
+  .hm-access__text.br-mt { font-weight: 300; font-size: clamp(15.5px, 1.25vw, 16.5px); line-height: 2.05; color: #fff; line-break: strict; }
+  .hm-ways { grid-area: ways; }
+  .hm-garage { grid-area: card; }
+  .hm-map { grid-area: map; }
+  @media (min-width: 1024px) {
+    .hm-access { grid-template-columns: minmax(0, 456fr) minmax(0, 600fr); grid-template-rows: auto auto 1fr auto; grid-template-areas: "text map" "ways map" ". map" "card card"; column-gap: clamp(40px, 4.4vw, 56px); }
+  }
+  @media (min-width: 1280px) {
+    .hm-access { grid-template-rows: auto auto auto 1fr; grid-template-areas: "text map" "ways map" "card map" ". map"; }
+  }
+
+  /* ---- 行き方（点線の行）: 左に大きい数（Barlow の斜体・日本語の単位は端末の太いゴシックの 80%＝EC と同じ）と小さい見出し、右に説明 ---- */
+  .hm-ways { margin: 0; border-top: var(--br-dot); }
+  .hm-way { grid-template-columns: 140px minmax(0, 1fr); align-items: start; gap: 4px 20px; padding: 16px 0 17px; }
+  .hm-way > .hm-way__k { display: flex; flex-direction: column; gap: 9px; font-size: inherit; letter-spacing: normal; text-transform: none; }
+  .hm-way__v { display: block; font-size: calc(clamp(31px, 2.9vw, 40px) * var(--br-k)); line-height: 0.88; white-space: nowrap; }
+  .hm-way__l { display: flex; align-items: center; gap: 7px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(15px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.15; text-transform: uppercase; color: #fff; }
+  .hm-way__ic { flex: none; width: 17px; height: 17px; }
+  .hm-way > .hm-way__d { margin: 0; padding-top: 3px; font-size: 14px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
+
+  /* ---- 店の入口（写真＋題＋説明＋ボタン）。全体が ACCESS のページへのリンク。乗せると写真が 1.04 倍・ボタンは白い地のまま字が赤（白いボタンと同じ） ---- */
+  .hm-garage { position: relative; display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); align-items: center; gap: 0 22px; color: #fff; text-decoration: none; }
+  .hm-garage__photo { aspect-ratio: 4 / 3; }
+  .hm-garage__body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+  .hm-garage__title { font-size: calc(clamp(27px, 2.5vw, 34px) * var(--br-k)); }
+  .hm-garage__cap { font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; line-break: strict; word-break: auto-phrase; }
+  .hm-garage__btn { margin-top: 4px; }
+  /* 文の塊（上の sents）: 入らなければ文ごと次の行へ。1つの文が1行より長いときは塊の中で折れる */
+  .hm-s { display: inline-block; }
+  :global(html[lang="en"]) .hm-s { display: inline; }
+  .hm-garage:is(:hover, :focus-visible) .hm-garage__btn { background: #fff; color: var(--color-brand); }
+  .hm-garage .br-tape--tl { top: -11px; left: 10px; }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hm-garage { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 0 32px; padding-top: 8px; }
+  }
+
+  /* ---- 地図の紙（地の色は海の色＝陸より明るい紙。値は global.css の地図の変数。CHOPPER の行き先の地図と同じ）。
+         PC では左の列と同じ高さまで伸び、地図は紙の上下の真ん中（地図の海と紙は同じ色＝継ぎ目は見えない） ---- */
+  .hm-map { --br-paper-bg: var(--color-map-sea); display: flex; align-items: center; margin: 0; }
+  .hm-map__in { width: 100%; }
+  /* 地図の陸・線・印・字は skin.css の 12（.br-map）と global.css の --map-*。ここは絵の1単位の大きさだけ（絵は SkinRuntime が入れる --mu を使う）。
+     絵は 600 単位の幅: PC（1280px 以上）は幅 600px＝1。1024〜1279px は地図が小さく写る＝字も絵と一緒に小さく（--mu-max 1）。スマホは幅 350px＝1.72。
+     地図は set:html で入れる＝中の部品は :global で指す */
+  .hm-map :global(.hm-dm) { --mu: 1; --mu-max: 1; }
+  @media (min-width: 768px) and (max-width: 1023px) { .hm-map :global(.hm-dm) { --mu: 0.75; } }
+  @media (max-width: 767px) { .hm-map :global(.hm-dm) { --mu: 1.72; --mu-max: 1.72; } }
+
+  @media (max-width: 767px) {
+    .hm-access { row-gap: 26px; }
+    .hm-way { grid-template-columns: 112px minmax(0, 1fr); gap: 4px 14px; }
+    .hm-garage { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 0 16px; }
+    .hm-garage__cap { font-size: 13px; }
+  }
+
+  /* ---- 動き（段 2 以上・指に連動）。段 1 は 12/01 と同じ（紙ごとふわっと上がり、赤い線が伸びる） ----
+     ・紙はふわっと上がらず（.reveal を止める）、紙の中の地図が上から下へ現れる（data-clip="down"。二重に動かさない）
+     ・赤い線（--p）が鎌倉に届くと、店の赤い印が小さい所から大きくなり、「BEETLE RIDER」と「60 MIN」が出る。動かすのは scale と fill-opacity だけ */
+  :global(html.br-motion[data-mo2]) .hm-map.br-rv { opacity: 1; translate: none; transition: none; }
+  :global(html[data-mo2]) .hm-map :global(.hm-home) { transform-box: fill-box; transform-origin: 50% 50%; scale: calc(0.42 + 0.58 * clamp(0, (var(--p, 1) - 0.86) * 7.2, 1)); }
+  :global(html[data-mo2]) .hm-map :global(.hm-arr) { fill-opacity: clamp(0, (var(--p, 1) - 0.9) * 10, 1); }
+</style>
