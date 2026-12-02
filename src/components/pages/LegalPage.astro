@@ -1,0 +1,126 @@
+---
+/**
+ * 規約3ページの組み（2026-12-02・DEV）: /privacy/・/tokushoho/・/important/（英語は /en/ の下）
+ *   TAKE 12/02 H9「プライバシーポリシー、特商法、重要事項説明の3つは、Notion に飛ばさずサイト内に簡略化して揃えてもいいかもしれません」
+ *   ・中身は src/components/legal/docs.ts（元の Notion の3ページの文。元と短くした文の対応は 資料/20261202_規約3ページ_元と短くした文.md）
+ *   ・3つを同じ組みにそろえた: ページの上の題（英字の大きい斜体＋日本語は明朝）→ 3つの規約の切り替え → 最終更新日と運営会社 → 目次 → 区画（太い線＋題）
+ *   ・読み物のページ＝PC でも真ん中の1列（760px・FAQ と同じ EC の決まり）。予約（Bokun）の画面からも読まれる＝スマホで読める大きさと行間
+ *   ・目次のリンクは乗せると下線が左から伸びる（.br-ul）。区画の題は床から上がる（SectionTitle・段 2 以上）。
+ *     ページの上の切り替え・最終更新日・目次は、読み込みの幕が上がるとき題のあとに順にふわっと出る（段 2 以上・1回だけ）
+ *   ・遊び心 2 以上だけの部品は置いていない（規約は遊ばない）。遊び心 1・2・3 で同じ見た目
+ *   ・検索には出す（noindex にしない）。サイトマップにも載る
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import LegalBlocks from '../legal/LegalBlocks.astro';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { LEGAL, LEGAL_ORDER, LEGAL_PATH, LEGAL_UPDATED, type LegalKey } from '../legal/docs';
+
+interface Props {
+  doc: LegalKey;
+}
+const { doc } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+const d = LEGAL[doc][lang];
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const [uy, um, ud] = LEGAL_UPDATED.split('-').map(Number);
+const updated = en ? `Last updated ${MONTHS[um - 1]} ${ud}, ${uy}` : `最終更新 ${uy}年${um}月${ud}日`;
+// 目次は PC で2列（左の列から順に下へ）
+const tocRows = Math.ceil(d.sections.length / 2);
+---
+
+<BaseLayout title={d.metaTitle} description={d.metaDesc} activePage="home" headerLogo="chopper">
+  <section class="br-sec lg-sec">
+    <div class="br-wrap lg">
+      <SectionTitle as="h1" size="page" label={en ? undefined : d.label} heading={d.title} reveal={false} />
+
+      <div class="lg-intro">
+        {/* 3つの規約の切り替え（今のページは赤・ほかは白抜き。FAQ のタブと同じ形） */}
+        <nav class="lg-docs" aria-label={en ? 'Policies' : '規約'} style="--i:0">
+          {LEGAL_ORDER.map((k) => (
+            <a
+              href={localePath(LEGAL_PATH[k], lang)}
+              class:list={['br-btn br-btn--sm lg-docs__a', k !== doc && 'br-btn--line', !en && 'lg-docs__a--ja']}
+              aria-current={k === doc ? 'page' : undefined}
+              set:html={LEGAL[k][lang].nav}
+            />
+          ))}
+        </nav>
+
+        {/* 最終更新日（元のページの日付）と運営会社 */}
+        <p class="lg-meta" style="--i:1">
+          <time datetime={LEGAL_UPDATED}>{updated}</time>
+          <span>{en ? 'Operated by OCEANBEETLE Inc.' : '運営 オーシャンビートル有限会社（OCEANBEETLE Inc.）'}</span>
+        </p>
+
+        {d.lead && <p class="lg-lead" style="--i:2" set:html={d.lead} />}
+
+        {/* 目次（ページの中へ飛ぶ） */}
+        <nav class="lg-toc" aria-labelledby="lg-toc-h" style="--i:3">
+          <p class:list={['lg-toc__h', !en && 'lg-toc__h--ja']} id="lg-toc-h">{en ? 'Contents' : '目次'}</p>
+          <ol class="lg-toc__list br-rows" style={`--rows:${tocRows}`}>
+            {d.sections.map((s) => (
+              <li><a href={`#${s.id}`} class="lg-toc__a"><span class="br-ul" set:html={s.title} /></a></li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      {d.sections.map((s) => (
+        <section class="lg-part" id={s.id}>
+          <SectionTitle size="sub" heading={s.title} />
+          <LegalBlocks blocks={s.blocks} ja={!en} />
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ===========================================================================
+     規約のページの並べ方（色・字体・線は global.css の変数、部品は skin.css の .br-*。ここは並べ方と大きさだけ）
+     =========================================================================== */
+  .lg-sec { padding-bottom: clamp(80px, 9vw, 128px); }
+  .lg { max-width: calc(760px + 2 * var(--br-pad-x)); }   /* 読み物は真ん中の1列（FAQ と同じ） */
+
+  /* ---- 3つの規約の切り替え: 同じ幅の四角いボタン3つ。日本語は字の切れ目（<wbr>）だけで折る ---- */
+  .lg-docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .lg-docs__a { min-height: 50px; padding: 12px 10px 10px; white-space: normal; text-align: center; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+  .lg-docs__a--ja { padding-top: 11px; font-family: var(--font-heading-jp); font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em; }
+  .lg-docs__a[aria-current="page"] { cursor: default; }
+  .lg-docs__a[aria-current="page"]:is(:hover, :focus-visible) { background: var(--color-brand); }
+
+  /* ---- 最終更新日・運営会社 ---- */
+  .lg-meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 18px 0 0; font-size: 13px; font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
+
+  /* ---- はじめの1文 ---- */
+  .lg-lead { max-width: 680px; margin: 22px 0 0; font-size: 15.5px; font-weight: 500; line-height: 1.95; color: #fff; }
+
+  /* ---- 目次: 点線の行。PC は2列（左の列から下へ） ---- */
+  .lg-toc { margin-top: clamp(30px, 3.4vw, 42px); }
+  .lg-toc__h { margin: 0 0 10px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(17px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; color: #fff; }
+  .lg-toc__h--ja { font-family: var(--font-heading-jp); font-size: 13.5px; letter-spacing: 0.1em; }
+  .lg-toc__list { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; border-top: var(--br-dot); }
+  .lg-toc__a { display: flex; align-items: center; min-height: 46px; box-sizing: border-box; padding: 10px 0 9px; font-size: 14.5px; font-weight: 600; line-height: 1.5; color: #fff; text-decoration: none; }
+  .lg-toc__a .br-ul { display: inline-block; --br-ul-y: -3px; }
+  /* 乗せたのは行のどこでも、字の下線が伸びる（.br-ul は字に付けた）。段 1 以下はすぐ下線 */
+  :global(html[data-mo2]) .lg-toc__a:is(:hover, :focus-visible) .br-ul::before { transform: none; }
+  :global(html:not([data-mo2])) .lg-toc__a:is(:hover, :focus-visible) .br-ul { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (min-width: 768px) {
+    .lg-toc__list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), auto); grid-auto-flow: column; column-gap: clamp(28px, 4vw, 48px); }
+  }
+
+  /* ---- 区画 ---- */
+  .lg-part { margin-top: clamp(60px, 7vw, 92px); scroll-margin-top: calc(var(--br-head-h) + 14px); }
+
+  /* ---- 動き（段 2 以上）: 読み込みの幕が上がるとき、題のあとに切り替え → 最終更新日 → はじめの1文 → 目次の順にふわっと出る（1回だけ） ---- */
+  :global(html[data-mo2].br-ready) .lg-intro > * { animation: br-mo-up 0.9s var(--br-ease-out) calc(0.34s + var(--i, 0) * 0.08s) backwards; }
+
+  @media (max-width: 420px) {
+    .lg-docs { gap: 6px; }
+    .lg-docs__a { padding-inline: 6px; }
+    .lg-docs__a--ja { font-size: 12.5px; letter-spacing: 0.02em; }
+  }
+</style>
