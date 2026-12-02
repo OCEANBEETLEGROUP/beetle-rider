@@ -10,10 +10,18 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import HomeAccess from '../home/HomeAccess.astro';
 import HomeJournal from '../home/HomeJournal.astro';
 import { noDash } from '../text/noDash';
+import { photo } from '../home/photos';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const en = lang === 'en';
+// ページの見出し（h1）。2026-12-02（3回目の点検の直し R3-R3-13）: トップだけ h1 が無かった（最初の見出しが扉の h2）。
+// 画面には出さない（扉の見た目は変えない）。言葉はこのページの題（meta.home.title）の「｜」を空きにしただけ＝新しい言葉は作らない
+const h1 = (t('meta.home.title') as string).replace(/\s*｜\s*/, ' ');
+// 「2つの道」の写真（2026-12-02 R3-R3-08）: 幅の違う写し（../home/photos.ts）から画面に合う物を読む
+const roadE = photo('/assets/ebike/ebike0035.webp');
+const roadC = photo('/assets/chopper/promo/R0006459.webp');
+const roadSizes = '(min-width: 1280px) 544px, (min-width: 768px) 46vw, calc(100vw - 40px)';
 // 2つの扉の言葉は、今ある文から（2026-12-01。新しい言葉を作らない決まり）:
 //   ボタン＝本番の扉の小さい英字（home.hero.*.label: E-BIKE RENTAL／CHOPPER EXPERIENCE）
 //   手書きの一言＝ABOUT の同じ2つの入口の一言（about.crossroads.*.sub: No license. Just ride.／Your machine awaits.）
@@ -21,6 +29,8 @@ const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub'
 // 「2つの道」の説明（日本語）は、文ごとに折り返す（2026-12-01・第三者の評価で「…世界に1台／のマシンを駆れ。」と語の途中で割れていた）。
 // 言葉は変えず、「。」までを1つの <span>（下の <style> の .hm-road__s＝入らなければ文ごと次の行へ送る塊）に包むだけ。英語はそのまま
 const sentences = (s: string) => s.match(/[^。！？]+[。！？]*/g) ?? [s];
+// 英語の「One-of-one」などは「-」の所で折らない（タブレットとスマホで「One-／of-one」になっていた・2026-12-02 の点検の直し）。言葉はそのまま
+const hy = (s: string) => s.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/);
 // 英語の i18n の文にあるダッシュ（—）は出さない（手引きの「入れないもの」・共通の部品 ../text/noDash）。言葉はそのまま。
 // 行の終わりの「—」は次の行（and …）につながる＝文全体に通してから行に分ける（「…meet the Pacific,」）
 // 「NOT JUST A RENTAL.」の語りの文（2026-12-02 H3）: 句ごとの塊に分けて、塊の途中では折らない（日本語は「。」「、」まで・英語は行ごと）。言葉は変えない
@@ -30,6 +40,8 @@ const say = en
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
+
+  <h1 class="hm-h1">{h1}</h1>
 
   {/* Section 1: 2つの入口（E-BIKE／CHOPPER）。写真いっぱい・角 0。題は英字の大きい斜体、日本語は明朝（2026-11-29・EC とそろえた）。
        2026-12-01: 2つの題は、読み込みのとき1回、床の下から上がる（EC のトップの題と同じ動き・skin.css の 10b。CHOPPER は 0.14 秒遅れ）
@@ -106,30 +118,34 @@ const say = en
   <Reviews lang={lang} product="all" />
 
   {/* Section 4: Highlights（2つの道）。2026-12-02: 段 2 以上で2枚が順に出て（data-stagger）、写真がゆっくり動く（data-par）。
-       カードの下に入口の言葉（扉のボタンと同じ home.hero.*.label）を下線で（押せると分かるように） */}
+       カードの下に入口の言葉（扉のボタンと同じ home.hero.*.label）を下線で（押せると分かるように）。
+       2026-12-02（3回目の点検の直し R1-R1-09・R2-R2-01・R2-R2-15）: CHOPPER の題「1 OF 1. YOUR MACHINE AWAITS.」が、乗っている人の顔と白い欄干に重なって読めなかった。
+         CHOPPER の写真（縦長）の切り取りを下へずらし、顔を字の塊の上・題を黒い革の上着の上に（hm-road--chopper）。
+         1023px 以下はカードを真四角に（横並びのタブレットと縦に並ぶスマホは、字の塊がカードの 6〜10 割を覆い、顔を逃がす場所が無かった）。
+         題「TWO ROADS. ONE OBSESSION.」はスマホで「ONE」だけが前の行に残っていた＝行の長さをそろえて折る（hm-roads-head） */}
   <section class="br-sec">
     <div class="br-wrap">
-      <SectionTitle label={t('home.choose.label') as string} heading={t('home.choose.heading') as string} />
+      <SectionTitle label={t('home.choose.label') as string} heading={t('home.choose.heading') as string} class="hm-roads-head" />
       <div class="hm-roads" data-stagger="0.12">
         <a href={localePath('/ebike', lang)} class="hm-road reveal">
           <div class="br-photo br-shade hm-road__photo" data-par="0.1">
-            <img src="/assets/ebike/ebike0035.webp" alt="E-BIKE" loading="lazy" />
+            <img src={roadE.src} srcset={roadE.srcset} sizes={roadSizes} width={roadE.width} height={roadE.height} alt="E-BIKE" loading="lazy" decoding="async" />
           </div>
           <div class="hm-road__body">
             <span class="br-chip br-chip--ebike">{t('home.choose.ebike.heading')}</span>
             <h3 class="br-d hm-road__title">No License.<br>Just Ride.</h3>
-            <p class="hm-road__sub">{en ? t('home.choose.ebike.sub') : sentences(t('home.choose.ebike.sub') as string).map((s) => <span class="hm-road__s">{s}</span>)}</p>
+            <p class="hm-road__sub">{en ? hy(t('home.choose.ebike.sub') as string).map((x, i) => (i % 2 ? <span class="hm-nw">{x}</span> : x)) : sentences(t('home.choose.ebike.sub') as string).map((s) => <span class="hm-road__s">{s}</span>)}</p>
             <span class="hm-road__go">{t('home.hero.ebike.label')}</span>
           </div>
         </a>
-        <a href={localePath('/chopper', lang)} class="hm-road reveal">
+        <a href={localePath('/chopper', lang)} class="hm-road hm-road--chopper reveal">
           <div class="br-photo br-shade hm-road__photo" data-par="0.1">
-            <img src="/assets/chopper/promo/R0006459.webp" alt="CHOPPER" loading="lazy" />
+            <img src={roadC.src} srcset={roadC.srcset} sizes={roadSizes} width={roadC.width} height={roadC.height} alt="CHOPPER" loading="lazy" decoding="async" />
           </div>
           <div class="hm-road__body">
             <span class="br-chip">{t('home.choose.chopper.heading')}</span>
             <h3 class="br-d hm-road__title">{t('home.choose.chopper.oneOfOne')}</h3>
-            <p class="hm-road__sub">{en ? t('home.choose.chopper.sub') : sentences(t('home.choose.chopper.sub') as string).map((s) => <span class="hm-road__s">{s}</span>)}</p>
+            <p class="hm-road__sub">{en ? hy(t('home.choose.chopper.sub') as string).map((x, i) => (i % 2 ? <span class="hm-nw">{x}</span> : x)) : sentences(t('home.choose.chopper.sub') as string).map((s) => <span class="hm-road__s">{s}</span>)}</p>
             <span class="hm-road__go">{t('home.hero.chopper.label')}</span>
           </div>
         </a>
@@ -209,14 +225,31 @@ const say = en
   /* 語りの文は、題の3行が上がりきるころにふわっと（区画の題の下の1行と同じ順番） */
   :global(html.br-motion[data-mo2]) .hm-say__text.br-rv { transition-delay: calc(var(--br-rv-d, 0s) + 0.42s); }
 
+  /* ---- ページの見出し（h1）: 画面には出さない（読み上げと検索のため。R3-R3-13） ---- */
+  .hm-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
   /* ---- Two Roads ---- */
+  /* 題: スマホで「TWO ROADS. ONE ／ OBSESSION.」と句の途中で折れていた＝行の長さをそろえて折る（「TWO ROADS. ／ ONE OBSESSION.」）。言葉は同じ（R2-R2-15） */
+  :global(.hm-roads-head .br-title__en) { text-wrap: balance; }
   .hm-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
   .hm-road { position: relative; display: block; color: #fff; text-decoration: none; }
   .hm-road__photo { aspect-ratio: 3 / 2; }
+  /* CHOPPER の写真（縦長 2:3）は、切り取りを下へ: 顔（写真の高さの 37〜48%）をカードの上の 1/3 に、題を黒い革の上着の上に（R1-R1-09・R2-R2-01）。
+     写真がゆっくり動く（data-par）と上下に少し動くが、その幅でも顔は題に掛からない（1440・1024・768・390・375 で測った） */
+  .hm-road--chopper .hm-road__photo img { object-position: 50% 57%; }
+  /* CHOPPER のカードだけ、下の暗い膜を題の高さまで少し濃くする（題の後ろに銀のライトとフォークが来る・スマホの扉と同じ手当て。字に影は付けない）。
+     顔の高さ（カードの上の 15〜40%）は今までどおり膜なし */
+  .hm-road--chopper .br-shade::after { background: linear-gradient(to top, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.42) 52%, rgba(0, 0, 0, 0.1) 70%, transparent 80%); }
+  /* 1023px 以下: カードを真四角に（字の塊がカードの高さの 6〜10 割を覆い、顔を逃がす場所が無かった）。2枚とも同じ形 */
+  @media (max-width: 1023px) {
+    .hm-road__photo { aspect-ratio: 1 / 1; }
+    .hm-road--chopper .hm-road__photo img { object-position: 50% 80%; }
+  }
   .hm-road:hover :global(.br-photo img) { scale: 1.04; }
   .hm-road__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(20px, 2.6vw, 34px); }
   .hm-road__title { margin: 14px 0 0; font-size: calc(clamp(34px, 4vw, 54px) * var(--br-k)); }
   .hm-road__sub { margin: 12px 0 0; max-width: 380px; font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; }
+  .hm-road__sub .hm-nw { white-space: nowrap; }
   /* 文の塊（上の sentences）: 入らなければ文ごと次の行へ。1つの文が1行より長いときは、塊の中で言葉の切れ目で折れる。
      2枚が横に並ぶタブレット（768〜1023px）はカードが狭く、1つ目の文が1行に入らない＝塊にすると「保持者限定。」だけの短い行が残る。そこは普通の句の折り返し */
   .hm-road__s { display: inline-block; }
@@ -246,7 +279,6 @@ const say = en
     .hm-door::after { background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.52) 66%, rgba(0, 0, 0, 0.1) 86%); }
     .hm-say__stamp { position: static; margin-top: 26px; }
     .hm-roads { grid-template-columns: minmax(0, 1fr); }
-    .hm-road__photo { aspect-ratio: 4 / 3; }
     :global(html[data-play="3"]) .hm-road:nth-child(2) { translate: none; }
   }
 
