@@ -12,6 +12,7 @@ import { getCollection } from 'astro:content';
 import SectionTitle from '../SectionTitle.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { splitDash } from '../text/noDash';
+import { photo } from './photos';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -26,6 +27,9 @@ const slugOf = (id: string) => id.replace(/-(ja|en)$/, '');
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
 // 題の「 — 」で、題と題の下の1行に分ける（共通の部品 ../text/noDash の splitDash）
 const splitTitle = (s: string) => splitDash(s, lang);
+// 写真（2026-12-02・3回目の点検の直し R3-R3-08）: 元の写真（1920px）のまま読んでいた＝幅 600px の写し（./photos.ts）から画面に合う物を読む。
+// 画面では PC 376px・タブレット 237〜319px・スマホ 144px。写しが無い cover（新しい記事）は元の写真のまま
+const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 38vw';
 ---
 
 <section class="br-sec hm-jr">
@@ -34,10 +38,11 @@ const splitTitle = (s: string) => splitDash(s, lang);
     <div class="hm-jr__grid" data-stagger="0.1">
       {posts.map((p) => {
         const tt = splitTitle(p.data.title);
+        const ph = photo(p.data.cover);
         return (
           <a href={localePath('/journal/' + slugOf(p.id), lang)} class="hm-jr__card reveal">
             <div class="br-photo hm-jr__photo" data-par="0.08">
-              <img src={p.data.cover} alt={tt.main} loading="lazy" decoding="async" />
+              <img src={ph.src} srcset={ph.srcset} sizes={ph.srcset && jrSizes} width={ph.width} height={ph.height} alt={tt.main} loading="lazy" decoding="async" />
             </div>
             <div class="hm-jr__text">
               <div class="hm-jr__meta">
