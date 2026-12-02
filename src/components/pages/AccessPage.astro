@@ -22,7 +22,9 @@ const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 const siteConfig = await getSiteConfig();
 const mapUrl = siteConfig?.mapUrl || 'https://maps.app.goo.gl/BiByu9Q6iXXFKN9E9';
-const phone = siteConfig?.phone || '0467-37-9926';
+const phone = siteConfig?.phone || '0467379926';
+// 見せる電話番号は「0467-37-9926」（2026-12-02 点検の直し: フッターと同じ書き方・同じ決まり。CMS の値は区切りなしのまま。tel: のリンクは区切りなし）
+const phoneShown = phone.replace(/^(0467)(\d{2})(\d{4})$/, '$1-$2-$3');
 // 時間の幅は上の黒い帯・フッターと同じ書き方「10:00〜18:00」「10:00 to 18:00」（2026-12-01。同じページで書き方が違わないように）
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
 
@@ -34,7 +36,7 @@ const L = en ? {
   heading: 'Find the Garage.',
   badges: ['4 MIN FROM KAMAKURA STA.', `★ ${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_COUNT})`, hours],
   addr: '1-15-2 Komachi, Kamakura, Kanagawa 248-0006',
-  mapBtn: 'OPEN IN GOOGLE MAPS',
+  mapBtn: 'Open in Google Maps',
   modes: [
     { icon: 'train', k: 'FROM TOKYO', n: '60', u: ' MIN DIRECT', body: 'JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line. No transfers.' },
     { icon: 'walk', k: 'FROM KAMAKURA STATION', n: '4', u: ' MIN', body: 'East Exit, then toward Komachi-dori: 4 minutes on foot. You’ll see the bikes lined up out front. That’s us.' },
@@ -55,7 +57,7 @@ const L = en ? {
   heading: 'Find the Garage.',
   badges: ['鎌倉駅から徒歩4分', `★ ${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_COUNT})`, hours],
   addr: '〒248-0006 神奈川県鎌倉市小町1-15-2',
-  mapBtn: 'GoogleMapで開く',
+  mapBtn: 'Google マップで開く',
   modes: [
     { icon: 'train', k: '東京から', pre: '直通', n: '60', u: '分', body: 'JR横須賀線で東京駅・品川駅から鎌倉駅まで直通。新宿・渋谷からは湘南新宿ラインで。乗り換えなしで着きます。' },
     { icon: 'walk', k: '鎌倉駅から', pre: '徒歩', n: '4', u: '分', body: '東口を出て小町通り方面へ、歩いて4分。店頭に並んだバイクが見えたら、そこがガレージです。' },
@@ -153,10 +155,11 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
           </div>
           <div class="br-row">
             <dt>{t(lang, 'footer.tel')}</dt>
-            <dd><a href={`tel:${phone.replace(/-/g, '')}`}>{phone}</a></dd>
+            <dd><a href={`tel:${phone.replace(/-/g, '')}`}>{phoneShown}</a></dd>
           </div>
         </dl>
-        <a href={mapUrl} target="_blank" rel="noopener" class="br-btn br-btn--lg br-ext ac-where__btn reveal">
+        {/* 2026-12-02 点検の直し: フッターの店の行と同じ白いボタン・同じ言葉（「Google マップで開く」）。このページでは主な操作なので大きいまま。赤は下の予約のボタンだけ */}
+        <a href={mapUrl} target="_blank" rel="noopener" class="br-btn br-btn--white br-btn--lg br-ext ac-where__btn reveal">
           <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           {L.mapBtn}
         </a>

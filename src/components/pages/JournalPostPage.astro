@@ -5,6 +5,7 @@ import { render, getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { localePath } from '../../i18n/config';
 import { splitDash } from '../text/noDash';
+import { coverStyle } from '../info/journalCover';   // 縦長の表紙の見せる位置（2026-12-02 点検の直し。顔が切れる写真だけ）
 
 interface Props {
   entry: CollectionEntry<'journal'>;
@@ -80,7 +81,7 @@ const more = (await getCollection('journal'))
         <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
         <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
         <div class="br-photo jp-cover__photo" data-par="0.1">
-          <img src={entry.data.cover} alt={TT.sub ? `${TT.main} ${TT.sub}` : TT.main} loading="eager" />
+          <img src={entry.data.cover} alt={TT.sub ? `${TT.main} ${TT.sub}` : TT.main} loading="eager" style={coverStyle(entry.data.cover)} />
         </div>
       </div>
     </div>
@@ -125,7 +126,7 @@ const more = (await getCollection('journal'))
         <div class="jp-more__grid" data-stagger="0.09">
           {more.map((p) => { const T = splitT(p.data.title); return (
             <a href={localePath('/journal/' + slugOf(p.id), lang)} class="jp-card reveal">
-              <div class="br-photo jp-card__photo"><img src={p.data.cover} alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading="lazy" /></div>
+              <div class="br-photo jp-card__photo"><img src={p.data.cover} alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading="lazy" style={coverStyle(p.data.cover)} /></div>
               <div class="jp-card__meta">
                 <span class:list={['br-chip', productCls(p.data.product)]}>{productChip(p.data.product)}</span>
                 <span class="br-label">{p.data.category}</span>
