@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { render } from 'astro:content';
+import SectionTitle from '../../components/SectionTitle.astro';
+import { render, getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { localePath } from '../../i18n/config';
 
@@ -8,10 +9,15 @@ interface Props {
   entry: CollectionEntry<'journal'>;
 }
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const lang = entry.data.lang;
 const en = lang === 'en';
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
+const productChip = (p: string) => (p === 'ebike' ? 'E-BIKE' : p === 'chopper' ? 'CHOPPER' : 'ALL RIDERS');
+// 記事の題の「A — B」は、題（A）と副題（B）に分けて出す（ダッシュは出さない＝手引きの「入れないもの」。記事の題・ページの題は変えない）
+const splitT = (t: string) => { const [main, ...rest] = t.split(/\s+[—–]\s+/); return { main, sub: rest.join(' ') }; };
+const TT = splitT(entry.data.title);
+const productCls = (p: string) => (p === 'ebike' ? 'br-chip--ebike' : p === 'chopper' ? '' : 'br-chip--line');
 
 const articleLd = {
   '@context': 'https://schema.org',
@@ -23,22 +29,46 @@ const articleLd = {
   author: { '@type': 'Organization', name: 'BEETLE RIDER' },
   publisher: { '@id': 'https://beetlerider.com/#organization' },
 };
+
+// ---- 2026-12-02（3回目）: 記事のページを読みやすく（TAKE G4「ジャーナルをもっと目立つように」・G6） ----
+// 1. 本文の小見出しの「10:00 — 題」（1日の行程の記事）は、時間と題に分けて出す（時間は英字の題の字体・ダッシュは出さない＝手引きの「入れないもの」）。
+//    記事の文（Markdown）は変えない。出すときに、小見出しの頭の「時間 —」だけを組み替える
+const TIME_H = /^(\d{1,2}:\d{2})\s*[—–-]\s*/;
+const rawHtml = (entry as any).rendered?.html as string | undefined;
+const bodyHtml = rawHtml?.replace(/<h2([^>]*)>(\d{1,2}:\d{2})\s*[—–-]\s*/g, '<h2$1><span class="jp-time">$2</span> ');
+// 2. 目次（PC の幅の広い画面だけ・本文の左に留まる）。小見出し（h2）が3つ以上の記事だけ
+const toc = headings.filter((h) => h.depth === 2).map((h) => {
+  const m = h.text.match(TIME_H);
+  return { slug: h.slug, time: m?.[1], text: m ? h.text.replace(TIME_H, '') : h.text };
+});
+const showToc = toc.length >= 3;
+// 3. 記事の終わりに、ほかの記事を3つ（同じ車の記事を先に・新しい順）
+const slugOf = (id: string) => id.replace(/-(ja|en)$/, '');
+const more = (await getCollection('journal'))
+  .filter((p) => p.data.lang === lang && p.id !== entry.id)
+  .sort((a, b) => {
+    const sa = a.data.product === entry.data.product ? 0 : 1, sb = b.data.product === entry.data.product ? 0 : 1;
+    return sa - sb || b.data.date.getTime() - a.data.date.getTime();
+  })
+  .slice(0, 3);
 ---
 
 <BaseLayout title={`${entry.data.title}｜BEETLE RIDER JOURNAL`} description={entry.data.description} activePage="journal" headerLogo="chopper" schema={[articleLd]}>
-  {/* 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）。docs/20261129_skin_guide.md
-       札と日付 → 読みやすい太さの大きい題（文なので細長い斜体にしない）→ 写真（角 0）→ 本文（16px・行間 1.9・白）。
-       題・本文・最後のボタンは真ん中の1列（EC の読み物のページと同じく1行 約44字）。日本語の記事は、最初の段落を細い明朝（語りの文）・
-       小見出しを太い明朝にした（BEETLE RIDER らしさ）。記事の中身（<Content />）と構造化データは変えていない。本文の見た目は下の <style> の .jp-body :global(…) */}
+  {/* 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ・12-02 3回目）。docs/20261129_skin_guide.md
+       札（車・種類）と日付 → 読みやすい太さの大きい題（文なので細長い斜体にしない）→ 写真（角 0）→ 本文（16px・行間 1.9・白）。
+       題・本文・最後のボタンは真ん中の1列（EC の読み物のページと同じく 560px）。日本語の記事は、最初の段落を細い明朝（語りの文）・
+       小見出しを太い明朝にした（BEETLE RIDER らしさ）。記事の中身と構造化データは変えていない。本文の見た目は下の <style> の .jp-body :global(…)
+       3回目: PC の広い画面では本文の左に目次（今読んでいる小見出しが白）・記事の終わりにほかの記事3つ・写真はスクロールより少しゆっくり動く（段 2 以上） */}
   <article class="jp">
     {/* 題 */}
     <header class="br-wrap jp-head">
       <div class="jp-col">
         <div class="jp-meta">
-          <span class="br-chip">{entry.data.category}</span>
-          <span class="br-label">{fmt(entry.data.date)}</span>
+          <span class:list={['br-chip', productCls(entry.data.product)]}>{productChip(entry.data.product)}</span>
+          <span class="br-label">{entry.data.category}</span>
+          <span class="br-label jp-meta__date">{fmt(entry.data.date)}</span>
         </div>
-        <h1 class="jp-title">{entry.data.title}</h1>
+        <h1 class="jp-title">{TT.main}{TT.sub && <span class="jp-title__sub">{TT.sub}</span>}</h1>
       </div>
     </header>
 
@@ -48,21 +78,31 @@ const articleLd = {
         {/* 遊び心 2 以上: 写真をテープで貼る */}
         <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
         <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
-        <div class="br-photo jp-cover__photo">
-          <img src={entry.data.cover} alt={entry.data.title} loading="eager" />
+        <div class="br-photo jp-cover__photo" data-par="0.1">
+          <img src={entry.data.cover} alt={TT.sub ? `${TT.main} ${TT.sub}` : TT.main} loading="eager" />
         </div>
       </div>
     </div>
 
     {/* Body */}
-    <section class="br-wrap jp-main">
+    <section class:list={['br-wrap jp-main', showToc && 'jp-main--toc']}>
+      {showToc && (
+        <nav class="jp-toc" aria-label={en ? 'Contents' : '目次'}>
+          <p class="br-label jp-toc__k">{en ? 'CONTENTS' : '目次'}</p>
+          <ol class="jp-toc__list">
+            {toc.map((h) => (
+              <li><a href={`#${h.slug}`} data-toc={h.slug}>{h.time && <span class="jp-toc__time">{h.time}</span>}{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
       <div class:list={['jp-col jp-body', en ? 'jp-body--en' : 'jp-body--ja']}>
-        <Content />
+        {bodyHtml ? <Fragment set:html={bodyHtml} /> : <Content />}
       </div>
 
       {/* CTA */}
       <div class="jp-col jp-end">
-        <div class="jp-cta">
+        <div class="jp-cta" data-stagger="0.1">
           <div class="jp-cta__item">
             <p class="jp-cta__k"><span class="br-chip">CHOPPER</span></p>
             <a href={localePath('/chopper', lang)} class="br-btn br-btn--lg">{en ? 'Ride these roads' : 'このルートを走る'}</a>
@@ -71,25 +111,44 @@ const articleLd = {
             <p class="jp-cta__k"><span class="br-chip br-chip--ebike">E-BIKE</span><span class="br-label">NO LICENSE</span></p>
             <a href={localePath('/ebike', lang)} class="br-btn br-btn--lg br-btn--ebike">{en ? 'Explore Kamakura' : '鎌倉を巡る'}</a>
           </div>
-          {/* 2026-12-01: 手書きの「your turn.」を外した（新しく作った言葉） */}
         </div>
+      </div>
+    </section>
+  </article>
 
-        {/* 一覧への入口。PC では並びの右の端にそろえる（EC の VIEW ALL・2026-12-01） */}
+  {/* ほかの記事（3つ）。一覧への入口は、PC では並びの右の端（EC の VIEW ALL・2026-12-01） */}
+  {more.length > 0 && (
+    <section class="br-sec jp-more">
+      <div class="br-wrap">
+        <SectionTitle heading="RIDE JOURNAL" />
+        <div class="jp-more__grid" data-stagger="0.09">
+          {more.map((p) => { const T = splitT(p.data.title); return (
+            <a href={localePath('/journal/' + slugOf(p.id), lang)} class="jp-card reveal">
+              <div class="br-photo jp-card__photo"><img src={p.data.cover} alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading="lazy" /></div>
+              <div class="jp-card__meta">
+                <span class:list={['br-chip', productCls(p.data.product)]}>{productChip(p.data.product)}</span>
+                <span class="br-label">{p.data.category}</span>
+                <span class="br-label jp-card__date">{fmt(p.data.date)}</span>
+              </div>
+              <h3 class="jp-card__title">{T.main}{T.sub && <span class="jp-card__sub">{T.sub}</span>}</h3>
+            </a>
+          ); })}
+        </div>
         <p class="jp-back br-more-end">
           <a href={localePath('/journal', lang)} class="br-more">RIDE JOURNAL</a>
         </p>
       </div>
     </section>
-  </article>
+  )}
 
   <style>
     .jp { padding-block: clamp(40px, 5vw, 64px) var(--br-sec-y); }
-    /* 読む幅（題・本文・最後のボタンは同じ左の端にそろえる）。写真だけ外の幅いっぱい。
-       2026-12-01: EC の読み物のページと同じ 560px の1列に（3サイト共通の決まり「読み物 560px」。前の 704px は日本語で1行 50 字近くになり長かった） */
+    /* 読む幅（題・本文・最後のボタンは同じ左の端にそろえる）。写真だけ外の幅いっぱい。EC の読み物のページと同じ 560px の1列 */
     .jp-col { width: 100%; max-width: 560px; margin-inline: auto; }
 
     /* ---- 題（EC のページの上の題と同じく、上の線なし） ---- */
     .jp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .jp-title__sub { display: block; margin-top: 8px; font-size: 0.6em; font-weight: 600; line-height: 1.5; color: #FFFFFFE6; }
     .jp-title { margin: 18px 0 0; font-family: var(--font-body); font-size: clamp(27px, 3.7vw, 44px); font-weight: 700; font-style: normal; line-height: 1.34; letter-spacing: 0.01em; text-transform: none; color: #fff; line-break: strict; word-break: auto-phrase; }
 
     /* ---- 写真 ---- */
@@ -101,10 +160,13 @@ const articleLd = {
     .jp-main { margin-top: clamp(36px, 4.6vw, 60px); }
     .jp-body { color: #fff; font-size: 16px; font-weight: 400; line-height: 1.9; overflow-wrap: break-word; line-break: strict; }
     .jp-body :global(p) { margin: 0 0 1.5em; }
-    .jp-body :global(h2) { margin: 2.7em 0 0.95em; font-family: var(--font-body); font-size: clamp(21px, 2.3vw, 26px); font-weight: 700; font-style: normal; line-height: 1.5; letter-spacing: 0.02em; text-transform: none; color: #fff; word-break: auto-phrase; }
+    .jp-body :global(h2) { margin: 2.7em 0 0.95em; font-family: var(--font-body); font-size: clamp(21px, 2.3vw, 26px); font-weight: 700; font-style: normal; line-height: 1.5; letter-spacing: 0.02em; text-transform: none; color: #fff; word-break: auto-phrase; scroll-margin-top: calc(var(--br-head-h) + 24px); }
     .jp-body--en :global(h2) { font-family: var(--font-heading); font-size: calc(clamp(29px, 3.3vw, 40px) * var(--br-k)); font-weight: 800; font-style: italic; line-height: 0.98; letter-spacing: 0.004em; text-transform: uppercase; }
     /* 日本語の記事: 小見出しは太い明朝（.br-m と同じ字）・最初の段落は細い明朝（.br-mt と同じ字＝語りの文）。字体は global.css の変数 */
     .jp-body--ja :global(h2) { font-family: var(--font-serif-jp); font-size: clamp(21px, 2.2vw, 25px); font-weight: 700; line-height: 1.55; letter-spacing: 0.06em; }
+    /* 1日の行程の記事の時間（「10:00」）: 英字の題の字体で、題の頭に（ダッシュの代わりに少し空ける） */
+    .jp-body :global(.jp-time) { display: inline-block; margin-right: 0.42em; font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: 1.22em; letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; color: #fff; }
+    .jp-body--en :global(.jp-time) { font-size: 1em; }
     .jp-body--ja > :global(p:first-child) { margin-bottom: 1.9em; font-family: var(--font-serif-thin); font-size: clamp(16.5px, 1.5vw, 19px); font-weight: 300; line-height: 2.1; letter-spacing: 0.06em; font-synthesis: none; }
     .jp-body--ja > :global(p:first-child strong) { font-weight: 600; }
     .jp-body :global(h3) { margin: 2.1em 0 0.7em; font-family: var(--font-body); font-size: 17.5px; font-weight: 700; line-height: 1.6; color: #fff; }
@@ -132,12 +194,40 @@ const articleLd = {
     .jp-body :global(code) { font-size: 0.92em; }
     .jp-body > :global(:last-child) { margin-bottom: 0; }
 
-    /* ---- 最後のボタンと、一覧へ戻るリンク ---- */
+    /* ---- 目次（PC の広い画面だけ。本文の左に留まる。今読んでいる小見出しは白・ほかは灰色の字 var(--br-mute)） ---- */
+    .jp-toc { display: none; }
+    @media (min-width: 1200px) {
+      .jp-main--toc { display: grid; grid-template-columns: minmax(0, 1fr) 560px minmax(0, 1fr); column-gap: clamp(32px, 3.6vw, 56px); }
+      .jp-main--toc > .jp-col { grid-column: 2; max-width: none; margin: 0; }
+      .jp-toc { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--br-head-h) + 28px); max-width: 230px; justify-self: start; }
+      .jp-main--toc > .jp-end { grid-row: 2; }
+    }
+    .jp-toc__k { margin: 0; padding-bottom: 12px; border-bottom: var(--br-rule) solid currentColor; }
+    .jp-toc__list { list-style: none; margin: 0; padding: 6px 0 0; }
+    .jp-toc__list a { display: block; padding: 8px 0; font-size: 13px; font-weight: 600; line-height: 1.55; color: var(--br-mute); text-decoration: none; word-break: auto-phrase; line-break: strict; transition: color 0.2s ease; }
+    .jp-toc__list a:is(:hover, :focus-visible), .jp-toc__list a.is-cur { color: #fff; }
+    .jp-toc__time { margin-right: 0.5em; font-family: var(--font-heading); font-weight: 700; font-size: calc(15px * var(--br-kl)); letter-spacing: 0.04em; }
+
+    /* ---- 最後のボタン ---- */
     .jp-end { margin-top: clamp(44px, 5.4vw, 72px); border-top: var(--br-rule) solid #fff; padding-top: 26px; }
     .jp-cta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px clamp(26px, 4vw, 48px); }
     .jp-cta__k { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
-    .jp-back { margin: 34px 0 0; }
 
+    /* ---- ほかの記事（3つ・一覧のマスと同じ形） ---- */
+    .jp-more__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(20px, 2.6vw, 36px); }
+    .jp-card { display: block; min-width: 0; color: #fff; text-decoration: none; }
+    .jp-card__photo { aspect-ratio: 16 / 10; }
+    .jp-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-bottom: 12px; border-bottom: var(--br-dot); }
+    .jp-card__date { margin-left: auto; }
+    .jp-card__title { margin: 14px 0 0; font-family: var(--font-body); font-size: clamp(16px, 1.35vw, 18px); font-weight: 700; line-height: 1.55; letter-spacing: 0.01em; text-transform: none; line-break: strict; word-break: auto-phrase; }
+    .jp-card__sub { display: block; margin-top: 3px; font-size: 0.84em; font-weight: 600; line-height: 1.55; color: #FFFFFFE6; }
+    .jp-card:is(:hover, :focus-visible) .jp-card__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+    .jp-back { margin: 32px 0 0; }
+
+    @media (max-width: 1023px) {
+      .jp-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .jp-more__grid > :nth-child(3) { display: none; }
+    }
     @media (max-width: 767px) {
       .jp-body { font-size: 15.5px; }
       .jp-cover { padding-inline: 0; }
@@ -145,5 +235,30 @@ const articleLd = {
       .jp-cta__item { flex: 1 1 100%; }
       .jp-cta__item :global(.br-btn) { display: flex; width: 100%; }
     }
+    @media (max-width: 639px) {
+      .jp-more__grid { grid-template-columns: minmax(0, 1fr); }
+      .jp-more__grid > :nth-child(3) { display: block; }
+    }
   </style>
+  <script>
+    // 目次（PC の広い画面だけ）: 今読んでいる小見出しを白に（画面の上から 3 割の帯に入った小見出し。スクロールのたびに位置は読まない＝IntersectionObserver）
+    const links = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('.jp-toc [data-toc]')).map((a) => [a.dataset.toc || '', a]));
+    const hs = Array.from(document.querySelectorAll<HTMLElement>('.jp-body h2[id]')).filter((h) => links.has(h.id));
+    if (hs.length && 'IntersectionObserver' in window && matchMedia('(min-width: 1200px)').matches) {
+      let cur = '';
+      const set = (id: string) => { if (id === cur) return; cur = id; links.forEach((a, k) => a.classList.toggle('is-cur', k === id)); };
+      const seen = new Set<string>();
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { const id = (e.target as HTMLElement).id; if (e.isIntersecting) seen.add(id); else seen.delete(id); });
+        // 帯の中にある小見出しのうち、いちばん下のもの。無ければ、帯より上にある最後の小見出し（帯を出入りしたときだけ測る）
+        const inBand = hs.filter((h) => seen.has(h.id));
+        if (inBand.length) set(inBand[inBand.length - 1].id);
+        else { const above = hs.filter((h) => h.getBoundingClientRect().top < 0); set(above.length ? above[above.length - 1].id : ''); }
+      }, { rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      hs.forEach((h) => io.observe(h));
+      // ページの上（題と写真）が見えている間は、どれも白にしない（いちばん上へ戻ったとき、小見出しは帯を出入りしないため）
+      const head = document.querySelector('.jp-head');
+      if (head) new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) set(''); }, { threshold: 0 }).observe(head);
+    }
+  </script>
 </BaseLayout>
