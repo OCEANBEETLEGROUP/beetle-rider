@@ -48,6 +48,8 @@ const ways: Way[] = en ? [
 const body = en ? noDash(t('home.access.body') as string) : (t('home.access.body') as string);
 // 日本語の短い説明は、文（「。」まで）ごとの塊で折る（「新宿・／渋谷から」のように文の途中で割れないように。言葉は変えない）
 const sents = (s: string) => (en ? [s] : (s.match(/[^。]+。?/g) ?? [s]));
+// 英語の「Yokohama-Yokosuka」「Komachi-dori」などは「-」の所で折らない（スマホで「Komachi-／dori」になっていた）
+const keep = (s: string) => s.split(/([A-Za-z]+(?:-[A-Za-z]+)+)/).map((x, i) => (i % 2 ? { nw: true, x } : { nw: false, x }));
 const cap = en ? 'Look for this storefront. Bikes out front.' : 'この店構えが目印。店頭にバイクが並んでいます。';
 ---
 
@@ -65,10 +67,10 @@ const cap = en ? 'Look for this storefront. Bikes out front.' : 'この店構え
               <span class="br-d hm-way__v">{w.pre}{w.count ? <span data-count>{w.v}</span> : w.v}{w.u}</span>
               <span class="hm-way__l">
                 <svg class="br-ico hm-way__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[w.ic]} /></svg>
-                {w.k}
+                <span class="hm-way__t">{w.k}</span>
               </span>
             </dt>
-            <dd class="hm-way__d">{sents(w.d).map((x) => <span class="hm-s">{x}</span>)}</dd>
+            <dd class="hm-way__d">{sents(w.d).map((x) => <span class="hm-s">{keep(x).map((k) => (k.nw ? <span class="hm-nw">{k.x}</span> : k.x))}</span>)}</dd>
           </div>
         ))}
       </dl>
@@ -124,6 +126,8 @@ const cap = en ? 'Look for this storefront. Bikes out front.' : 'この店構え
   .hm-way__v { display: block; font-size: calc(clamp(31px, 2.9vw, 40px) * var(--br-k)); line-height: 0.88; white-space: nowrap; }
   .hm-way__l { display: flex; align-items: center; gap: 7px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(15px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.15; text-transform: uppercase; color: #fff; }
   .hm-way__ic { flex: none; width: 17px; height: 17px; }
+  .hm-way__t { min-width: 0; text-wrap: balance; }
+  .hm-nw { white-space: nowrap; }
   .hm-way > .hm-way__d { margin: 0; padding-top: 3px; font-size: 14px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
 
   /* ---- 店の入口（写真＋題＋説明＋ボタン）。全体が ACCESS のページへのリンク。乗せると写真が 1.04 倍・ボタンは白い地のまま字が赤（白いボタンと同じ） ---- */
@@ -155,7 +159,7 @@ const cap = en ? 'Look for this storefront. Bikes out front.' : 'この店構え
 
   @media (max-width: 767px) {
     .hm-access { row-gap: 26px; }
-    .hm-way { grid-template-columns: 112px minmax(0, 1fr); gap: 4px 14px; }
+    .hm-way { grid-template-columns: 124px minmax(0, 1fr); gap: 4px 14px; }
     .hm-garage { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 0 16px; }
     .hm-garage__cap { font-size: 13px; }
   }
