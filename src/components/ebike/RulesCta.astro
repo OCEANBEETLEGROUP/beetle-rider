@@ -1,0 +1,150 @@
+---
+/**
+ * RulesCta — E-BIKE のページから交通ルールのページ（/ebike-rules）への入口（2026-12-02・TAKE E4「交通ルールの CTA が弱いので、もっと飛びやすいように強くしてください」）。
+ *   前は FAQ の左に、小さい字と白い小さいボタンだけだった（ページのいちばん下・FAQ と同じ重さで見落とされる）。
+ *   ・入口ごと1つのリンク（どこを押しても交通ルールのページへ）。墨の板＝読むもの（白い板＝予約する所＝プランと分ける）
+ *   ・ルールの図（交通ルールのページと同じ絵）＋ページの題「RIDE RIGHT.」＋ページの言葉から1行＋大きなルールの題3つ＋白いボタン
+ *   ・言葉は交通ルールのページ（rulesCopy.ts）と E-BIKE のページの今の言葉だけ（新しく作っていない）。ルールの番号の札は E-BIKE のピンク
+ *   ・乗せると: 図が 1.04 倍・ボタンの字がピンクに（地は白のまま＝EC の白いボタンと同じ型）
+ *   variant="panel": 大きい板（プランのすぐ下・幅いっぱい）／variant="card": 小さい板（ルールと FAQ の区画の左・PC では FAQ を読む間も上に残る）
+ *   動き: 板はふわっと上がる（段 1 から＝今までの部品と同じ）。段 2 以上で、図がゆっくり動き（data-par）、板が出たあと中の字が順に出る
+ */
+import type { Lang } from '../../i18n/config';
+import { localePath } from '../../i18n/config';
+import { rulesCopy, splitRule, lines } from './rulesCopy';
+
+interface Props {
+  lang: Lang;
+  variant?: 'panel' | 'card';
+  class?: string;
+}
+const { lang, variant = 'panel', class: klass } = Astro.props;
+const en = lang === 'en';
+const L = rulesCopy(lang);
+const href = localePath('/ebike-rules', lang);
+// 大きなルールの題（「ルール1 — 題」を番号の札と題に分ける＝ダッシュは出さない）
+const rules = [splitRule(L.r1t), splitRule(L.r2t), splitRule(L.r4t)];
+// E-BIKE のページの今の言葉（前の入口と同じ）
+const name = en ? 'The riding rules' : '交通ルールまとめ';
+const time = en ? 'a 3-minute read' : '3分で読めます';
+---
+
+{variant === 'panel' ? (
+  <a href={href} class:list={['eb-rc eb-rc--panel reveal', klass]}>
+    <span class="br-photo eb-rc__media" data-par="0.08">
+      <img src="/assets/rules/twostep.png" alt="" width="1200" height="680" loading="lazy" decoding="async" />
+    </span>
+    <span class="eb-rc__body">
+      <span class="br-d eb-rc__t">{L.heading}</span>
+      <span class:list={['eb-rc__hook', !en && 'br-m']}>{L.bigIdeaTitle}</span>
+      <span class="eb-rc__rows">
+        {rules.map((r, i) => (
+          <span class="eb-rc__row" style={`--i:${i}`}>
+            {r.no && <span class="br-chip br-chip--ebike eb-rc__no">{r.no}</span>}
+            <span class="eb-rc__rule">{r.title}</span>
+          </span>
+        ))}
+      </span>
+      <span class="eb-rc__foot">
+        <span class="br-btn br-btn--white br-btn--lg eb-rc__btn">{L.label}</span>
+        <span class="eb-rc__note"><span class:list={['eb-rc__name', !en && 'br-m']}>{name}</span><span class="eb-rc__time">{time}</span></span>
+      </span>
+    </span>
+  </a>
+) : (
+  <a href={href} class:list={['eb-rc eb-rc--card reveal', klass]}>
+    {/* 図の上の端に字（歩道・自転車道・車道）がある＝ゆっくり動かす（拡大して端を切る）は付けない。上をそろえて置く */}
+    <span class="br-photo eb-rc__media">
+      <img src="/assets/rules/position.png" alt="" width="1200" height="760" loading="lazy" decoding="async" />
+    </span>
+    <span class="eb-rc__body">
+      <span class:list={['eb-rc__name', en ? 'br-d' : 'br-m']}>{name}</span>
+      <span class="eb-rc__time">{time}</span>
+      <span class="br-btn br-btn--white br-btn--lg br-btn--block eb-rc__btn">{L.label}</span>
+    </span>
+  </a>
+)}
+
+<style>
+  /* 板: 墨の地・白い字・角 0・枠と影なし。どこを押しても交通ルールのページへ */
+  .eb-rc { position: relative; display: grid; background: var(--color-ink); color: #fff; text-decoration: none; }
+  .eb-rc__media { display: block; }
+  /* 大きい板の図（二段階右折）: 真ん中で切る＝左の自転車と「1」「NG」から右上の「2」「OK」まで、PC の幅でもタブレットの幅でも入る（実測 1440・1024）。
+     図のまわりの白い縁（5px）は、少し大きくして外に出す（段 2 以上はゆっくり動かす分の拡大で外に出る＝ JS が transform を書き替える） */
+  .eb-rc--panel .eb-rc__media img { object-position: 50% 50%; transform: scale(1.02); }
+  .eb-rc__body { display: flex; flex-direction: column; min-width: 0; }
+
+  /* ---- 大きい板（プランの下）: PC は左に図・右に字。スマホは図が上 ---- */
+  .eb-rc--panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: clamp(380px, 33vw, 460px); }
+  .eb-rc--panel .eb-rc__body { padding: clamp(28px, 3.2vw, 44px) clamp(24px, 3vw, 44px) clamp(28px, 3.2vw, 40px); }
+  .eb-rc__t { display: block; font-size: calc(clamp(48px, 5.4vw, 76px) * var(--br-k)); padding-right: 0.06em; }
+  .eb-rc__hook { display: block; margin-top: 16px; font-size: clamp(16px, 1.45vw, 19px); font-weight: 700; line-height: 1.5; }
+  .eb-rc__hook.br-m { font-size: clamp(18px, 1.7vw, 22px); line-height: 1.55; }
+  .eb-rc__rows { display: block; margin-top: clamp(18px, 2vw, 26px); border-top: var(--br-dot); }
+  .eb-rc__row { display: flex; align-items: center; gap: 14px; padding: 12px 0 11px; border-bottom: var(--br-dot); }
+  .eb-rc__no { flex: none; min-width: 6.2em; justify-content: center; padding: 6px 8px 4px; }
+  .eb-rc__rule { min-width: 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; }
+  .eb-rc__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: auto; padding-top: clamp(22px, 2.4vw, 30px); }
+  .eb-rc__note { display: flex; flex-direction: column; gap: 3px; }
+  .eb-rc__name { font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .eb-rc__name.br-m { font-size: 17px; }
+  .eb-rc__time { font-size: 13.5px; font-weight: 500; line-height: 1.5; }
+
+  /* ---- 小さい板（FAQ の左）: 図が上・下に名前とボタン ---- */
+  .eb-rc--card { grid-template-columns: minmax(0, 1fr); }
+  .eb-rc--card .eb-rc__media { aspect-ratio: 16 / 10; }
+  .eb-rc--card .eb-rc__media img { object-position: 50% 0; }
+  .eb-rc--card .eb-rc__body { padding: clamp(20px, 2.2vw, 28px); }
+  .eb-rc--card .eb-rc__name { font-size: 17px; }
+  .eb-rc--card .eb-rc__name.br-m { font-size: clamp(21px, 2vw, 25px); line-height: 1.35; }
+  .eb-rc--card .eb-rc__name.br-d { font-size: calc(clamp(30px, 2.8vw, 38px) * var(--br-k)); }
+  .eb-rc--card .eb-rc__time { margin-top: 6px; }
+  .eb-rc--card .eb-rc__btn { margin-top: 20px; }
+
+  /* 乗せたとき: 図は 1.04 倍（skin.css の .br-photo）・ボタンは地を白のまま字をピンクに（EC の白いボタンと同じ型。地をピンクにすると、となりのルールの札のふだんの色と同じになる）。
+     ボタンの上に直に乗せたときも同じ（.bg-ebike の白いボタンの「墨の地」は、墨の板の上では消えて見える）。キーボードの枠は白 */
+  .eb-rc:is(:hover, :focus-visible) .eb-rc__btn { background: #fff; color: var(--color-ebike); }
+  .eb-rc:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* 動き（段 2 以上）: 板がふわっと出たあと、題が左から現れ、1行・ルール・ボタンが順に上がる（段 1 は板ごとふわっと上がるだけ＝今までの部品と同じ） */
+  /* 板そのものが .br-rv（SkinRuntime が付ける）。読み込んだときに見えている板は .br-rv が付かない＝動かない */
+  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__t { animation: br-mo-wipe 0.8s var(--br-ease-io) calc(var(--br-rv-d, 0s) + 0.25s) backwards; }
+  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__hook { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.42s) backwards; }
+  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__row { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.52s + var(--i, 0) * 0.08s) backwards; }
+  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__foot { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.82s) backwards; }
+  :global(html[data-mo2]) .eb-rc--card.br-rv.is-in .eb-rc__body > * { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.3s) backwards; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eb-rc * { animation: none !important; }
+  }
+  /* 図を横に置くと、幅が狭いほど図の左右が切れる（1024px で「1」の丸が半分に切れていた）:
+     1023px 以下は図を上に（図の形のまま全部見える）・1024〜1180px は字の列を詰めて板を低くする（図の「1」から「OK」まで入る高さ 380px） */
+  @media (max-width: 1023px) {
+    .eb-rc--panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .eb-rc--panel .eb-rc__media { aspect-ratio: 1200 / 680; }
+  }
+  @media (min-width: 1024px) and (max-width: 1180px) {
+    .eb-rc--panel { min-height: 380px; }
+    .eb-rc--panel .eb-rc__body { padding: 24px 24px 26px; }
+    .eb-rc--panel .eb-rc__hook { margin-top: 12px; }
+    .eb-rc--panel .eb-rc__hook.br-m { font-size: 17px; }
+    .eb-rc--panel .eb-rc__rows { margin-top: 14px; }
+    .eb-rc--panel .eb-rc__row { padding: 9px 0 8px; }
+    .eb-rc--panel .eb-rc__foot { gap: 12px 16px; padding-top: 18px; }
+    .eb-rc--panel .eb-rc__btn { font-size: calc(19px * var(--br-kl)); padding: 14px 24px 12px; }
+    .eb-rc--panel .eb-rc__name, .eb-rc--panel .eb-rc__name.br-m { font-size: 15px; }
+  }
+  /* タブレット（FAQ が1列になる幅）: 小さい板は図を左・字を右に（縦に長くしない） */
+  @media (min-width: 768px) and (max-width: 899px) {
+    .eb-rc--card { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .eb-rc--card .eb-rc__media { aspect-ratio: auto; min-height: 230px; }
+    .eb-rc--card .eb-rc__body { justify-content: center; }
+  }
+  @media (max-width: 767px) {
+    .eb-rc__t { font-size: calc(clamp(44px, 12.4vw, 56px) * var(--br-k)); }
+    .eb-rc__row { gap: 12px; }
+    .eb-rc__no { min-width: 5.6em; }
+    .eb-rc__rule { font-size: 14px; }
+    .eb-rc__foot .eb-rc__btn { width: 100%; }
+  }
+</style>
