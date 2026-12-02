@@ -37,11 +37,16 @@
   // ---------- 0. 画面の高さを px で持つ ----------
   // iPhone の Safari は svh もスクロールで変わる（高さで決めた写真が、スクロールすると大きくなる）。
   // 開いたときの高さを --br-svh（px）に入れ、幅が変わったとき（回転など）だけ入れ直す。
+  // 幅と高さは html の clientWidth・clientHeight で測る（2026-12-02・3回目の点検）。innerWidth・innerHeight は、読み込みの途中で
+  // 横にはみ出す部品があると（字体を読み込む前の代わりの字体で、1行に留めた題が画面より広くなる＝トップの「Chopper Orgasm.」）、
+  // スマホの Chrome がページを縮めて見せる分だけ大きくなる（390px の画面で 453×979）。それを入れると扉が 135px 高くなり、
+  // あとの resize で幅が違うと見て入れ直され、ページの長さが途中で変わっていた（トップのスマホを撮ると、フッターの下が 234px 空いた）
   (function () {
-    let w = window.innerWidth;
-    const set = () => root.style.setProperty('--br-svh', window.innerHeight + 'px');
+    const vw = () => root.clientWidth || window.innerWidth;
+    let w = vw();
+    const set = () => root.style.setProperty('--br-svh', (root.clientHeight || window.innerHeight) + 'px');
     set();
-    window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; set(); } });
+    window.addEventListener('resize', () => { const nw = vw(); if (nw !== w) { w = nw; set(); } });
   })();
 
   // ---------- 1. 画面に入ったとき1回 ----------
@@ -53,7 +58,7 @@
   //   d. 段 3（おすすめしない）: 区画の題の英字を1字ずつに分け、字ごとに上がる
   (function () {
     if (LV < 1 || !('IntersectionObserver' in window)) return;
-    const vh = window.innerHeight || root.clientHeight;
+    const vh = root.clientHeight || window.innerHeight;   // 0 と同じ（読み込みの途中でページが縮んで見えても、画面の高さのまま）
     root.classList.add('br-motion');
     const io = new IntersectionObserver((entries) => {
       let n = 0;
