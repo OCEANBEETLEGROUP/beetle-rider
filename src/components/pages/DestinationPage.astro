@@ -8,10 +8,12 @@
  *     開いた答えがその場で薄く出る。開く・閉じるは高さを動かさない（すぐ出る）
  *   ・文の中のダッシュ（——・—）は句点や「:」「,」に替えた（手引きの「入れないもの」）。言葉と数は変えていない。ページの題と説明（meta）は前のまま
  *   ・出発前の欄の下に、CHOPPER のライドガイド（/chopper/ride-guide/・料金所・ガソリンの決まり）への入口
+ *   ・2026-12-02（3回目の点検の直しのまとめ直し）: 免許のチェックを CHOPPER の一覧・車両のページと同じ紙のカード（chopper/LicenseCard・R2-R2-05）に。
+ *     右上の看板（縦書きの明朝）の字の影をやめ、写真の上の膜を看板の所だけ少し濃くした（R2-R2-16「影で浮かせない」）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CmsImage from '../../components/CmsImage.astro';
-import IdpChecker from '../../components/IdpChecker.astro';
+import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -266,10 +268,17 @@ const noDash = (s: string) => noDashFor(s, lang);
     </div>
   </section>
 
-  {/* License */}
-  <section class="br-sec dp-sec">
+  {/* License。2026-12-02（3回目の点検の直し R2-R2-05・まとめ直し）: CHOPPER の一覧と車両のページと同じ紙のカード（部品 chopper/LicenseCard）。
+       題と題の下の1行は、前に IdpChecker が出していた言葉のまま。IdpChecker に variant="paper" だけを渡す形にしない（紙が無いまま深い赤の地に墨の字が乗って読めない） */}
+  <section class="br-sec dp-sec" id="licenseCheck">
     <div class="br-wrap">
-      <IdpChecker lang={lang} size="section" />
+      <LicenseCard
+        lang={lang}
+        heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
+        sub={en
+          ? 'Select the country that issued your license. We’ll tell you what documents you need to ride a chopper in Japan.'
+          : '免許を発行した国を選ぶと、日本でチョッパーに乗るために必要な書類がわかります。'}
+      />
     </div>
   </section>
 
@@ -302,9 +311,10 @@ const noDash = (s: string) => noDashFor(s, lang);
     .dp-hero { position: relative; overflow: hidden; background: var(--color-ink); color: #fff; }
     .dp-hero__media { position: absolute; inset: 0; }
     .dp-hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .dp-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.16) 44%, rgba(0, 0, 0, 0.08)); pointer-events: none; }
+    /* 写真の上の膜。右上の看板（縦書きの明朝）の所だけ少し濃くする＝字に影を付けずに読ませる（2026-12-02 まとめ直し・点検 R2-R2-16「影で浮かせない」。前は字に text-shadow） */
+    .dp-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 30% 62% at 88% 0%, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 100%), linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.16) 44%, rgba(0, 0, 0, 0.08)); pointer-events: none; }
     .dp-hero__in { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; height: 100%; padding-block: clamp(20px, 2.8vw, 40px) clamp(26px, 3.6vw, 52px); }
-    .dp-hero__kanji { align-self: flex-end; font-size: clamp(38px, 5.2vw, 76px); color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+    .dp-hero__kanji { align-self: flex-end; font-size: clamp(38px, 5.2vw, 76px); color: #fff; }
     .dp-hero__title { margin: 0; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
     .dp-hero__sub { margin: 16px 0 0; }
     .dp-hero__sub.br-m { font-size: clamp(15px, 1.35vw, 18px); line-height: 1.6; }

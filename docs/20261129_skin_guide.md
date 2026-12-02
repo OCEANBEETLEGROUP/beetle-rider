@@ -30,6 +30,9 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | グループのほかのサイト（ヘッダーの板・スマホのメニュー・フッターの列で同じ3つ） | `src/components/groupSites.ts` |
 | 上の帯・ヘッダー・スマホのメニュー／フッター | `src/components/Header.astro`／`src/components/Footer.astro`（形は `skin.css` の 5・6・7。下の「上の帯・ヘッダー・スマホのメニュー・フッター」） |
 | 書き直しの見本 | `src/components/pages/HomePage.astro`・`src/components/Reviews.astro`・`src/components/Footer.astro`（12/02 の組み） |
+| CHOPPER の共通の部品（12/02・点検の直し） | `src/components/chopper/LicenseCard.astro`（免許のチェックの紙のカード）・`chopper/RideRules.astro`（Before You Ride の中身＝語りのチェックの行・THINK YOU CAN / HANDLE THIS?・約束ごと・ライドガイドの板）・`chopper/RideGuideCard.astro`（ライドガイドへの白い板）。どれも CHOPPER の一覧と車両のページの両方が使う＝形がそろったまま。`LicenseCard` は行き先の3ページ、`RideGuideCard` は FAQ の CHOPPER のタブも使う |
+| トップの写真の写し（srcset・12/02） | `src/components/home/photos.ts`（元の写真のパスから srcset を返す）・`src/components/home/home-photos.json`（写しの一覧）。写しは `public/assets/home/`。作るのはリポジトリの外の `~/brdesign_tools/maps/home/home_photos.mjs`（JOURNAL の記事を足したら流し直す） |
+| JOURNAL の表紙の見せる位置（12/02） | `src/components/info/journalCover.ts`（`coverStyle(cover)`＝縦長の表紙で顔が切れないように object-position だけを書く）。JOURNAL の一覧・記事のページ・トップの RIDE JOURNAL が使う |
 
 ページの中に色の値（`#C30E23` など）・字体の名前・角の数字を直接書かない。変数（`var(--color-brand)` など）か `.br-*` を使う。
 
@@ -92,6 +95,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 - 仕様の表・料金の内訳・FAQ・店の情報は、線で囲ったマスではなく点線の行に
 - 写真のマス: `class="br-photo"`（枠なし・角 0・乗せると 1.04 倍）。下に字を重ねるなら `br-shade` を足す
 - microCMS の写真は今までどおり `<CmsImage … naturalWidth naturalHeight>`（`width` の数字を変えない＝作り直しのたびに写真を取り直さないため）
+- `public/` の大きい写真を小さく出すときは、幅を変えた webp の写し＋ `srcset` と `sizes`（12/02: トップ＝幅 600・800・1200 の写し・`home/photos.ts`／E-BIKE の仕様のカード＝幅 600・960 の写し `public/assets/ebike/*-600.webp`・`*-960.webp`）。元の写真は消さない（ほかの所が使う）。`sizes` は枠の実測に、写真がゆっくり動く分（`data-par` の 1＋値 倍）と枠に切る分を掛けた値
 
 ## 幅・余白・ページの上の写真
 
@@ -112,8 +116,8 @@ TAKE の続きの依頼（2026-11-30 夜）:
 
 ## 規約のページ・ライドガイド（12/02・3回目で足したページ）
 
-- 規約の3ページ（`/privacy/`・`/tokushoho/`・`/important/`・英語は `/en/` の下）: `src/components/pages/LegalPage.astro` と `src/components/legal/`（`docs.ts`＝文・`LegalBlocks.astro`＝区画の中身）。クラスの頭は `lg-`。3つを同じ組み（ページの上の題 → 3つの切り替え → 最終更新日と運営会社 → 目次 → 区画）・真ん中の1列 760px。規約は遊ばない（遊び心 1・2・3 で同じ）。元の Notion と短くした文の対応は OS の `01_PROJECTS/Websites/BEETLE_RIDER_Site/資料/20261202_規約3ページ_元と短くした文.md`。入口はフッターの最後の行
-- チョッパーのライドガイド（`/chopper/ride-guide/`・`/en/chopper/ride-guide/`）: `src/components/pages/RideGuidePage.astro`（クラスの頭は `rg-`）。写真は `public/assets/ride-guide/`（TAKE の写真）。料金所とガソリンのノズルは SVG の絵（ネットの写真は使わない＝TAKE 10/14）。入口: フッターの Ride の列・CHOPPER の Before You Ride の白い箱・車両のページの予約の下・FAQ の CHOPPER のタブ
+- 規約の3ページ（`/privacy/`・`/tokushoho/`・`/important/`・英語は `/en/` の下）: `src/components/pages/LegalPage.astro` と `src/components/legal/`（`docs.ts`＝文・`LegalBlocks.astro`＝区画の中身）。クラスの頭は `lg-`。3つを同じ組み（ページの上の題 → 3つの切り替え → 最終更新日と運営会社 → 目次 → 区画）・真ん中の1列 760px。規約は遊ばない（遊び心 1・2・3 で同じ）。ページの上の題は、日本語の明朝をいつも英字の下の行に置く（`SectionTitle` に `class="lg-head"`）。スマホ（700px 以下）は英字を、いちばん長い題（IMPORTANT INFORMATION）が1行に入る大きさにする＝3ページで切り替えのボタンの高さがそろい、切り替えても上下に跳ばない（12/02 点検 R2-R2-13）。遊び心 3 の赤いマーカーと、その下をあける 0.22em（`skin.css` の 9b）は規約のページでは使わない。最終更新日は規約ごと（`docs.ts` の `LEGAL_UPDATED`）。元の Notion と短くした文の対応は OS の `01_PROJECTS/Websites/BEETLE_RIDER_Site/資料/20261202_規約3ページ_元と短くした文.md`。入口はフッターの最後の行
+- チョッパーのライドガイド（`/chopper/ride-guide/`・`/en/chopper/ride-guide/`）: `src/components/pages/RideGuidePage.astro`（クラスの頭は `rg-`）。写真は `public/assets/ride-guide/`（TAKE の写真）。料金所とガソリンのノズルは SVG の絵（ネットの写真は使わない＝TAKE 10/14）。入口: フッターの Ride の列・ライドガイドの白い板（部品 `chopper/RideGuideCard`。CHOPPER の一覧と車両のページの Before You Ride の中・FAQ の CHOPPER のタブ＝3か所で同じ形。12/02 点検 R2-R2-17。FAQ の 760px の列では、PC でも板をタブレットの組み＝左に題と決まり・下にボタン）・行き先の3ページの出発前の欄の下の文字のリンク（`br-more`）
 
 ## 動き
 
@@ -227,8 +231,8 @@ html[data-mo3] .cp-page .cp-route { … }
 
 | 地図 | ページの部品 | 描き直す道具（リポジトリの外） | 重なりの点検 |
 |---|---|---|---|
-| トップの「60 MIN FROM TOKYO.」 | `src/components/home/HomeAccess.astro` が `src/components/home/home-map.svg` を `?raw` で読む（`hm-dm`） | `~/brdesign_tools/maps/home/gen_home.py`（字の置き場所は `labels.json`・置き場所選びは `home_labels.js place`） | `home_labels.js check` |
-| CHOPPER の「THE ROAD」 | `src/components/chopper/RouteMap.astro` の `MAP:START〜MAP:END` の間（`cp-dm`・スマホは同じ絵を狭く切り出す `data-vb-m`） | `~/brdesign_tools/maps/chopper/gen.py`（v11・陸は `maps/home/kanto.svg` から切り出す。12/01 の手で描いた版は `v10/`） | `check.js` |
+| トップの「60 MIN FROM TOKYO.」 | `src/components/home/HomeAccess.astro` が `src/components/home/home-map.svg` を `?raw` で読む（`hm-dm`）。PC（1024px 以上）は絵が紙いっぱいの高さ（`HomeAccess.astro` で svg の高さ 100%・陸は絵の上下にも描いてある＝紙の中で陸が横一直線に切れない。12/02 点検 R1-R1-03） | `~/brdesign_tools/maps/home/gen_home.py`（字の置き場所は `labels.json`・置き場所選びは `home_labels.js place`。外へ消えるだ円は `FADE_FAR`・`FADE_MAIN`、上下に描き足す陸は `EXT_Y`） | `home_labels.js check` |
+| CHOPPER の「THE ROAD」 | `src/components/chopper/RouteMap.astro` の `MAP:START〜MAP:END` の間（`cp-dm`・スマホは同じ絵を狭く切り出す `data-vb-m`）。描く進みは `--pq`（`data-scrub-start` 1・`end` 0 に、RouteMap のスクリプトが `--p0`＝鎌倉の印が画面の下の端から画面の高さの 4% 上に来た所・`--p1`＝地図が画面の真ん中に来た所を入れ、CSS が `--pq` に読み替える）。段 2 は白い丸の印と番号を最初から見せる（名前と時間は道が着いたとき）。12/02 点検 R3-R3-01・R2-R2-07 | `~/brdesign_tools/maps/chopper/gen.py`（v11・陸は `maps/home/kanto.svg` から切り出す。読み上げの名前は `{ariaLabel}`＝日本語のページは日本語。12/01 の手で描いた版は `v10/`） | `check.js` |
 | ACCESS の「東京から鎌倉の店まで」 | `src/components/info/AccessMap.astro` が `src/components/info/access-map.svg` を `?raw` で読む | `~/brdesign_tools/maps/access/gen_access.py` | `check_access.js` |
 
 - どの道具も、試験の絵（`test.html`）の CSS はこのリポジトリの `global.css` と `skin.css` から読む
@@ -281,6 +285,7 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 - 数字で飾らない: トップの「60」「5」の大きい数字の段は外した（同じ事実は題・文・帯にある）
 - 予約のプランの説明は今までの字（細い明朝にしない）。日本語の短い文は `word-break: auto-phrase` で語の途中で割らない
 - 右下の予約のボタン（`.br-book-float`）は、予約の区画（`#plans`・CHOPPER の一覧は `#galleryTrack`）が見えている間は `.is-away` で隠す（`SkinRuntime` の 5）
+- E-BIKE のページだけ、右下の予約のボタンと左下の連絡のボタン（`ContactFloat` の `.cf-btn`）は、暗い所（ページの上の動画・墨の仕様のカード・交通ルールの墨の板・行き先の写真の下）の上にいる間 `.is-on-dark` で白い地に墨の字（`EbikePage` のスクリプト＝ボタンの真ん中の高さに 1px の帯を引く IntersectionObserver。12/02 点検 R2-R2-02 とまとめ直し）。ほかのページで同じことが要るときは、このスクリプトを `SkinRuntime` に移し、暗い所の印を共通の属性にする
 - （12/02 でメニューの写真は無くなった＝`.is-warm` の仕掛けも無い）。スクロールの進み具合 `--page-p` は `.br-road` にだけ入れる
 - 押せる所は 44px（見た目を変えずに `::before` で広げる）。キーボードの枠は字の色の四角い線 2px（`:focus-visible`）
 - ページの中の説明は `{/* */}` で書く（`<!-- -->` は公開する HTML に残る）。BEETLE RUN の2つのファイルは触らない
@@ -317,6 +322,14 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 - 浮かぶボタン（右下の予約 `.br-book-float`・左下の連絡 `.br-float`）に影を付けない（「影で浮かせない」）。スマホのメニューの板の左の薄い影は EC のメニューと同じ値なので残す
 - 遊び心 3 の赤いマーカーの下: 英字の題の下を 0.22em あける（`skin.css` の 9b）。横の明朝が下の行に回ると、マーカーが明朝の頭に重なっていた（スマホのほとんどの題・PC の BEFORE YOU RIDE）。遊び心 1・2 は変わらない
 - DEV の切り替えの帯は、スマホのメニューを開いている間は出さない（`html.br-menu-open`）
+
+## 3回目の点検の直しのまとめ直し（12/02）で決めたこと
+
+- 写真の上の看板（縦書きの明朝）に影を付けない: E-BIKE の扉の「鎌倉散策」・行き先の3ページの「箱根」「富士」「首都高」。読みやすさは写真の側の膜で保つ（看板のある右上だけ、`::after` の膜に radial-gradient を足して少し濃く）
+- 免許のチェックは、CHOPPER の一覧・車両のページ・行き先の3ページの5か所で同じ紙のカード（`chopper/LicenseCard`。区画は `<section class="br-sec" id="licenseCheck">`）。FAQ の CHOPPER のタブは読み物の列の中の1つのまま（`IdpChecker` の題つき）
+- 日本語のページの読み上げの名前（`aria-label`・`alt`）は日本語: ヘッダーの三本線とメニュー（メニュー）・ナビ（主なページ）・言語のボタン（言語）・フッターのインスタの札（チョッパーのインスタグラム（@…））・国の帯の旗（アメリカの国旗 など。横に見えている英語の名前は変えない）・レビューの星（星5つ）・E-BIKE の行き先の「＋」（詳しく見る）。i18n の ja が英語のままの言葉は、部品の中に日本語を書く（i18n は変えない）
+- フッターの Google マップのボタンにも `br-ext`（↗）。ACCESS のボタンと同じ
+- トップの「Chopper Orgasm.」はスマホ（767px 以下）では1行に留めない（字体を読み込む前の代わりの字体で 432px になり、読み込みの最初に横へはみ出していた。読み込んだあとは1行に入る）
 
 ## 会社情報
 

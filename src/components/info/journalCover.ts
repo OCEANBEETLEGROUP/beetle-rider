@@ -6,8 +6,8 @@
  *   決まり: 記事の文と frontmatter は変えない。写真ごとに、枠の中で見せる位置（CSS の object-position）だけをここに書く。
  *           ほかの縦長の表紙（R0006459・ZUSHI・SHUTOKO_NIGHT）は真ん中で切っても見せたい所が入る＝書かない（真ん中のまま）。
  *   使い方: <img src={cover} style={coverStyle(cover)} />（書いていない写真は style なし＝今までどおり真ん中）。
- *           使っている所: JOURNAL の一覧（JournalIndexPage）・記事のページの上と終わりの3つ（JournalPostPage）。
- *           トップの RIDE JOURNAL（src/components/home/HomeJournal.astro）も同じ写真を出す＝同じ1行を足せばそろう（home の係）
+ *           使っている所: JOURNAL の一覧（JournalIndexPage）・記事のページの上と終わりの3つ（JournalPostPage）・
+ *           トップの RIDE JOURNAL（src/components/home/HomeJournal.astro・2026-12-02 まとめ直しで足した）
  */
 const FOCUS: Record<string, string> = {
   // 2人の顔（ヘルメットの上の端が上から約 15%・髭の下の端が約 35%）。2:1 の枠でもヘルメットから顎までが入る位置

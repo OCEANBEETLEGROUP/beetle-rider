@@ -12,6 +12,8 @@
  *   動き（段 2 以上・skin.css の 7）: 札が左から1枚ずつ入り、写真が左から順に開く・上の太い線がスクロールに合わせて引かれる・店の行とリンクの列が順に出る・
  *     文字のリンクは乗せると下線が左から伸びる（.br-ul）
  *   見た目は src/styles/skin.css（7）。色・字体は src/styles/global.css の変数
+ *   2026-12-02（3回目の点検の直しのまとめ直し）: 日本語のページの読み上げの名前を日本語に（インスタの札・言語のボタン。R3-R3-09）／
+ *     Google マップのボタンに br-ext（後ろの ↗。ACCESS のボタンと同じ・手引きの「外へ出るリンクは br-ext」。R2-R2-10）
  */
 import type { Lang } from '../i18n/config';
 import { localePath, alternateUrl } from '../i18n/config';
@@ -69,8 +71,8 @@ const chopperPhotos: IgPhoto[] = (Astro.props.igPhotos?.chopper ?? [
 // 写真は各アカウント3枚まで（2026-12-02）: 札の下は3列。CMS で4枚以上にすると2段目に折り返す＝先頭の3枚だけ出す
 const IG_MAX = 3;
 const igAccounts = [
-  { key: 'chopper', name: 'Chopper', href: igChopper, handle: '@beetlerider_japan', photos: chopperPhotos.slice(0, IG_MAX) },
-  { key: 'ebike', name: 'E-Bike', href: igEbike, handle: '@beetlerider_ebike', photos: ebikePhotos.slice(0, IG_MAX) },
+  { key: 'chopper', name: 'Chopper', nameJa: 'チョッパー', href: igChopper, handle: '@beetlerider_japan', photos: chopperPhotos.slice(0, IG_MAX) },
+  { key: 'ebike', name: 'E-Bike', nameJa: 'E-BIKE', href: igEbike, handle: '@beetlerider_ebike', photos: ebikePhotos.slice(0, IG_MAX) },
 ];
 if (activePage === 'ebike') igAccounts.reverse();
 
@@ -125,7 +127,7 @@ const igIcon = '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle 
     <SectionTitle heading="Follow the Ride." jp={en ? undefined : 'インスタグラム'} />
     <div class="br-follow__cards" data-stagger="0.14">
       {igAccounts.map((acc) => (
-        <a href={acc.href} target="_blank" rel="noopener" class:list={['br-follow__card', `br-follow__card--${acc.key}`]} aria-label={`${acc.name} ${acc.handle} (Instagram)`}>
+        <a href={acc.href} target="_blank" rel="noopener" class:list={['br-follow__card', `br-follow__card--${acc.key}`]} aria-label={en ? `${acc.name} ${acc.handle} (Instagram)` : `${acc.nameJa}のインスタグラム（${acc.handle}）`}>
           <span class="br-follow__bar">
             <svg class="br-ico br-follow__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={igIcon} />
             <span class="br-follow__txt">
@@ -156,7 +158,7 @@ const igIcon = '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle 
         <img src="/assets/logo/OB_CORPORATE.svg" alt="OCEANBEETLE" class="br-foot__logo" />
         <p class="br-foot__name">BEETLE RIDER</p>
         <p class="br-foot__tag">A rental experience by OCEANBEETLE.</p>
-        <a href={mapUrl} target="_blank" rel="noopener" class="br-btn br-btn--white br-btn--sm br-foot__map">
+        <a href={mapUrl} target="_blank" rel="noopener" class="br-btn br-btn--white br-btn--sm br-ext br-foot__map">
           <svg class="br-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           {en ? 'Open in Google Maps' : 'Google マップで開く'}
         </a>
@@ -198,7 +200,7 @@ const igIcon = '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle 
 
     {/* 最後の行: 言語のボタン・お問い合わせ・規約（サイトの中）・会社名（© 2026 OCEANBEETLE Inc.） */}
     <div class="br-foot__legal">
-      <div class="br-lang" role="group" aria-label="Language">
+      <div class="br-lang" role="group" aria-label={en ? 'Language' : '言語'}>
         <a href={jpUrl} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja">JP</a>
         <a href={enUrl} aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
       </div>

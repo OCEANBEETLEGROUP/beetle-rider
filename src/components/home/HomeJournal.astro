@@ -7,12 +7,14 @@
  *   ・記事の題の「 — 」（ダッシュ）は出さない: 前を題、後ろを題の下の1行に分けて出す（言葉は変えない）。一覧と記事のページの題はそのまま
  *   ・動き: 段 2 以上で3つが順に出る（data-stagger）・写真がゆっくり動く（data-par）。段 1 は1つずつふわっと上がる（12/01 の一覧と同じ）
  *   ・スマホ（767px 以下）は、写真を左・字を右の詰めた行（3つで画面1枚に収める）
+ *   ・写真の見せる位置は JOURNAL の一覧・記事のページと同じ（../info/journalCover の coverStyle。縦長の表紙で顔が切れない。2026-12-02 まとめ直し・info の係の handoff R2-R2-11）
  */
 import { getCollection } from 'astro:content';
 import SectionTitle from '../SectionTitle.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { splitDash } from '../text/noDash';
 import { photo } from './photos';
+import { coverStyle } from '../info/journalCover';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -42,7 +44,7 @@ const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 38vw';
         return (
           <a href={localePath('/journal/' + slugOf(p.id), lang)} class="hm-jr__card reveal">
             <div class="br-photo hm-jr__photo" data-par="0.08">
-              <img src={ph.src} srcset={ph.srcset} sizes={ph.srcset && jrSizes} width={ph.width} height={ph.height} alt={tt.main} loading="lazy" decoding="async" />
+              <img src={ph.src} srcset={ph.srcset} sizes={ph.srcset && jrSizes} width={ph.width} height={ph.height} alt={tt.main} style={coverStyle(p.data.cover)} loading="lazy" decoding="async" />
             </div>
             <div class="hm-jr__text">
               <div class="hm-jr__meta">

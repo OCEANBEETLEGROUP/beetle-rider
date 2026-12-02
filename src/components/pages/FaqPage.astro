@@ -5,12 +5,14 @@
  *   ・題は SectionTitle（英字の大きい斜体＋日本語は横に明朝）。読み物のページなので、PC では真ん中の1列（760px・EC と同じ決まり）
  *   ・よくある4つ: 2つずつ並べたマス（上に太い線・小さい見出し・太い字の答え）。遊び心 2 以上では、テープで貼った紙のメモに手書きの「before you ride.」
  *   ・乗る前に読むページへの入口を強く（CHOPPER＝ライドガイド /chopper/ride-guide/・E-BIKE＝交通ルール /ebike-rules/）。言葉はそのページの題と、前からある一言
+ *     2026-12-02（点検 R2-R2-17・まとめ直し）: CHOPPER のタブはライドガイドの白い板（部品 chopper/RideGuideCard＝CHOPPER の一覧・車両のページと同じ）
  *   ・質問は点線の行＋右の「＋」。開くと「−」。高さが伸びる動きは付けない（すぐ出る）。段 2 以上は、開いた答えがその場で薄く出る（0.35 秒）
  *   ・変えていないもの: 質問と答えの文（i18n）・構造化データ（FAQPage）・id・data-faq-*・#ebike で E-BIKE のタブを開く動き。
  *     答えの文のダッシュ（—・–）は、出すときだけ共通の部品 noDash で「：」「: 」「, 」「to」に替える（i18n は変えない・手引きの「入れないもの」）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IdpChecker from '../../components/IdpChecker.astro';
+import RideGuideCard from '../../components/chopper/RideGuideCard.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
@@ -40,7 +42,7 @@ const ebikeFacts = en
   ? [['LICENSE', 'No license required'], ['HELMET', 'Optional: free rental, recommended'], ['AGE', '16 or older only'], ['TANDEM', 'One rider per bike. No passengers.']]
   : [['免許', '不要'], ['ヘルメット', '任意（無料貸出・着用推奨）'], ['年齢', '16歳以上'], ['二人乗り', '不可（1台1名）']];
 
-// 乗る前に読むページへの入口（言葉はそのページの題・前からある一言）
+// 乗る前に読むページへの入口（言葉はそのページの題・前からある一言）。2026-12-02 まとめ直しから、CHOPPER のタブは部品 chopper/RideGuideCard（下の chopper の行は使っていない・E-BIKE だけ）
 const go = {
   chopper: { href: localePath('/chopper/ride-guide', lang), title: 'CHOPPER RIDE GUIDE', sub: en ? 'Please read before you ride.' : '乗る前に必ずお読みください。', btn: en ? 'RIDE GUIDE' : 'ライドガイド', cls: '' },
   ebike: { href: localePath('/ebike-rules', lang), title: 'RIDE RIGHT.', sub: en ? 'E-Bike riding rules: the 3-minute read.' : 'E-BIKEの交通ルールまとめ（3分で読めます）', btn: en ? 'RIDE RULES' : '交通ルール', cls: 'br-btn--ebike' },
@@ -94,14 +96,21 @@ const faqSchema = {
             </dl>
           </div>
 
-          {/* 乗る前に読むページへの入口（CHOPPER＝ライドガイド・E-BIKE＝交通ルール）。全体が1つのリンク */}
-          <a href={p.go.href} class="fq-go reveal">
-            <span class="fq-go__body">
-              <span class="br-d fq-go__t">{p.go.title}</span>
-              <span class:list={['fq-go__s', !en && 'br-mt']}>{p.go.sub}</span>
-            </span>
-            <span class:list={['br-btn br-btn--lg fq-go__btn', p.go.cls]}>{p.go.btn}</span>
-          </a>
+          {/* 乗る前に読むページへの入口（CHOPPER＝ライドガイド・E-BIKE＝交通ルール）。全体が1つのリンク。
+               2026-12-02（3回目の点検の直しのまとめ直し・R2-R2-17）: CHOPPER のタブは、CHOPPER の一覧と車両のページと同じ白い板（部品 chopper/RideGuideCard）。
+               前はこのページだけの形で、ライドガイドへの入口の形がページごとに3つあった。
+               E-BIKE のタブは前の形のまま: E-BIKE のページの墨の板（ebike/RulesCta）は、このページの 760px の列では図が幅の6割を取り、字が「信／号」と折れた（実測 1440px） */}
+          {p.name === 'chopper' ? (
+            <div class="fq-entry"><RideGuideCard /></div>
+          ) : (
+            <a href={p.go.href} class="fq-go reveal">
+              <span class="fq-go__body">
+                <span class="br-d fq-go__t">{p.go.title}</span>
+                <span class:list={['fq-go__s', !en && 'br-mt']}>{p.go.sub}</span>
+              </span>
+              <span class:list={['br-btn br-btn--lg fq-go__btn', p.go.cls]}>{p.go.btn}</span>
+            </a>
+          )}
 
           {p.name === 'chopper' && (
             <div class="fq-idp">
@@ -189,6 +198,15 @@ const faqSchema = {
   /* 遊び心 2 以上: テープで貼った紙のメモ（BEETLE RUN の特設ページ・レビューと同じ材料）。影は付けない（2026-12-01） */
   :global(html:is([data-play="2"], [data-play="3"])) .fq-memo { padding: 22px 26px 26px; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; color: var(--color-ink); rotate: -0.6deg; }
   :global(html:is([data-play="2"], [data-play="3"])) .fq-fact dd { color: var(--color-ink); }
+
+  /* CHOPPER のタブの入口（2026-12-02 まとめ直しから部品 chopper/RideGuideCard）。上の間だけここで決める（部品の上の間は使わない）。
+     PC（1024px 以上）でも、この 760px の列では板をタブレットの組み（左に題と決まり・下にボタン）にする＝3列だと決まりの行が「コックは／ON。」と折れた */
+  .fq-entry { margin-top: clamp(36px, 4.4vw, 52px); }
+  .fq-entry > :global(.cp-guide) { margin-top: 0; }
+  @media (min-width: 1024px) {
+    .fq-entry > :global(.cp-guide) { grid-template-columns: minmax(0, 1fr) auto; }
+    .fq-entry :global(.cp-guide__btn) { grid-column: 1 / -1; justify-self: start; }
+  }
 
   /* 乗る前に読むページへの入口: 上に太い線・大きい斜体の題・一言・右に大きいボタン。乗せるとボタンの色が変わる */
   .fq-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; margin-top: clamp(36px, 4.4vw, 52px); padding: 20px 0 22px; border-top: var(--br-rule) solid #fff; border-bottom: var(--br-dot); color: #fff; text-decoration: none; }
