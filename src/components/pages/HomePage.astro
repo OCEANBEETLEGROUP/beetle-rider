@@ -9,6 +9,7 @@ import AfterRunBanner from '../../components/AfterRunBanner.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import HomeAccess from '../home/HomeAccess.astro';
 import HomeJournal from '../home/HomeJournal.astro';
+import { noDash } from '../text/noDash';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -20,11 +21,11 @@ const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub'
 // 「2つの道」の説明（日本語）は、文ごとに折り返す（2026-12-01・第三者の評価で「…世界に1台／のマシンを駆れ。」と語の途中で割れていた）。
 // 言葉は変えず、「。」までを1つの <span>（下の <style> の .hm-road__s＝入らなければ文ごと次の行へ送る塊）に包むだけ。英語はそのまま
 const sentences = (s: string) => s.match(/[^。！？]+[。！？]*/g) ?? [s];
-// 英語の i18n の文にあるダッシュ（—）は出さない（手引きの「入れないもの」）。言葉はそのまま、区切りだけ「, 」に（2026-12-02）
-const noDash = (s: string) => s.replace(/\s*[—–]\s*/g, ', ');
+// 英語の i18n の文にあるダッシュ（—）は出さない（手引きの「入れないもの」・共通の部品 ../text/noDash）。言葉はそのまま。
+// 行の終わりの「—」は次の行（and …）につながる＝文全体に通してから行に分ける（「…meet the Pacific,」）
 // 「NOT JUST A RENTAL.」の語りの文（2026-12-02 H3）: 句ごとの塊に分けて、塊の途中では折らない（日本語は「。」「、」まで・英語は行ごと）。言葉は変えない
 const say = en
-  ? (t('home.statement.body') as string).split('\n').map((s) => noDash(s).trim()).filter(Boolean)
+  ? noDash(t('home.statement.body') as string, 'en').split('\n').map((s) => s.trim()).filter(Boolean)
   : ((t('home.statement.body') as string).replace(/\n/g, '').match(/[^。、]+[。、]?/g) ?? []);
 ---
 

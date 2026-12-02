@@ -10,11 +10,9 @@ import ContactFloat from '../components/ContactFloat.astro';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS_ARE_REAL } from '../data/reviews';
 import { getLangFromUrl } from '../i18n/config';
 import { alternateUrl } from '../i18n/config';
-import { getMenuVehicles } from '../lib/menu';
 
 const lang = getLangFromUrl(Astro.url);
 const siteConfig = await getSiteConfig();
-const menuVehicles = await getMenuVehicles();
 
 // Fetch Instagram gallery photos
 const [ebikeIg, chopperIg] = await Promise.all([
@@ -30,7 +28,8 @@ interface Props {
   title: string;
   description?: string;
   bodyClass?: string;
-  activePage?: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal';
+  /** 'legal'＝規約の3ページ（ヘッダーのどれも赤くしない・2026-12-02） */
+  activePage?: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal' | 'legal';
   headerLogo?: 'chopper' | 'ebike' | 'corporate';
   schema?: any[];
   /** ページ固有OG画像（相対パス可・省略時は共通ogp.png） */
@@ -197,7 +196,11 @@ const websiteLd = {
   <link rel="shortcut icon" href={`/favicon${activePage === 'ebike' ? '-ebike' : ''}.ico`}>
   <link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon${activePage === 'ebike' ? '-ebike' : ''}.png`}>
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#0a0a0a">
+  {/* スマホのブラウザの上の色（iPhone の Safari の上の帯・Android の Chrome のアドレスバー）。2026-12-02: 上の帯を白にした（G2）ので見直した。
+       ・最初は深い赤 #2D0A0A（読み込みの幕・ヘッダー・ページの地と同じ色）
+       ・幕が上がると、上の白い帯が見えている間は白 #ffffff、スクロールで帯が消えてヘッダー（深い赤）だけが上に残ると #2D0A0A に戻す（Header.astro のスクリプト）
+       ＝いつも「すぐ下にある色」とつながる。前の #0a0a0a は黒いヘッダーのころの色 */}
+  <meta name="theme-color" content="#2D0A0A">
 
   {/* OGP / Social */}
   <meta property="og:type" content="website">
@@ -260,7 +263,7 @@ const websiteLd = {
 </head>
 <body class={bodyClass}>
   <PageLoader />
-  <Header activePage={activePage} logo={headerLogo} lang={lang} vehicles={menuVehicles} siteConfig={siteConfig} />
+  <Header activePage={activePage} logo={headerLogo} lang={lang} siteConfig={siteConfig} />
 
   <main>
     <slot />

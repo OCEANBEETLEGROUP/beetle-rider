@@ -4,6 +4,7 @@
  * 店舗の使用説明書（Notion「E-BIKE-交通ルール/Traffic Rules」）準拠。
  */
 import type { Lang } from '../../i18n/config';
+import { DASH_SPLIT } from '../text/noDash';
 
 export const rulesCopy = (lang: Lang) => lang === 'en' ? {
   metaTitle: 'E-Bike Riding Rules｜BEETLE RIDER Kamakura',
@@ -76,7 +77,8 @@ export const rulesCopy = (lang: Lang) => lang === 'en' ? {
 // 見た目のためだけの切り分け（言葉は1文字も変えない）。TAKE の決まり「ダッシュ（— –）は使わない」に合わせて:
 //   ・「ルール1 — 題」は、番号（四角い札）と題に分ける
 //   ・文の中の長い線（— ——）は、線を出さずにそこで改行する
-export const DASH = /\s*[—–]+\s*/;
+//   線の見分けは共通の部品 ../text/noDash と同じ（— – ― の3つ・2026-12-02 のまとめで1か所に）
+export const DASH = DASH_SPLIT;
 export const splitRule = (s: string) => {
   const [no, ...rest] = s.split(DASH);
   return rest.length ? { no, title: rest.join(' ') } : { no: '', title: s };

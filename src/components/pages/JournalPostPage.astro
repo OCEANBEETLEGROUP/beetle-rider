@@ -4,6 +4,7 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import { render, getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { localePath } from '../../i18n/config';
+import { splitDash } from '../text/noDash';
 
 interface Props {
   entry: CollectionEntry<'journal'>;
@@ -15,7 +16,7 @@ const en = lang === 'en';
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
 const productChip = (p: string) => (p === 'ebike' ? 'E-BIKE' : p === 'chopper' ? 'CHOPPER' : 'ALL RIDERS');
 // 記事の題の「A — B」は、題（A）と副題（B）に分けて出す（ダッシュは出さない＝手引きの「入れないもの」。記事の題・ページの題は変えない）
-const splitT = (t: string) => { const [main, ...rest] = t.split(/\s+[—–]\s+/); return { main, sub: rest.join(' ') }; };
+const splitT = (t: string) => splitDash(t, lang === 'en' ? 'en' : 'ja');   // 共通の部品 ../text/noDash
 const TT = splitT(entry.data.title);
 const productCls = (p: string) => (p === 'ebike' ? 'br-chip--ebike' : p === 'chopper' ? '' : 'br-chip--line');
 

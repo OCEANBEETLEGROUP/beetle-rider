@@ -7,13 +7,14 @@
  *   ・乗る前に読むページへの入口を強く（CHOPPER＝ライドガイド /chopper/ride-guide/・E-BIKE＝交通ルール /ebike-rules/）。言葉はそのページの題と、前からある一言
  *   ・質問は点線の行＋右の「＋」。開くと「−」。高さが伸びる動きは付けない（すぐ出る）。段 2 以上は、開いた答えがその場で薄く出る（0.35 秒）
  *   ・変えていないもの: 質問と答えの文（i18n）・構造化データ（FAQPage）・id・data-faq-*・#ebike で E-BIKE のタブを開く動き。
- *     答えの文のダッシュ（—・–）は、出すときだけ「：」「, 」「to」に替える（i18n は変えない・手引きの「入れないもの」）
+ *     答えの文のダッシュ（—・–）は、出すときだけ共通の部品 noDash で「：」「: 」「, 」「to」に替える（i18n は変えない・手引きの「入れないもの」）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IdpChecker from '../../components/IdpChecker.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
+import { noDash as noDashFor } from '../text/noDash';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
@@ -29,10 +30,8 @@ const ebikeFaq = ebikeKeys.map(k => ({
   title: t(lang, `ebike.faq.${k}.title` as any) as string,
   content: t(lang, `ebike.faq.${k}.content` as any) as string,
 }));
-// 出すときだけダッシュを外す（数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「, 」・日本語は「：」）
-const noDash = (s: string) => en
-  ? s.replace(/(\d)\s*[–—]\s*(\d)/g, '$1 to $2').replace(/\s*[—–]\s*/g, ', ')
-  : s.replace(/(\d)\s*[–—]\s*(\d)/g, '$1〜$2').replace(/\s*[—–]+\s*/g, '：');
+// 出すときだけダッシュを外す（共通の部品 ../text/noDash: 数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「: 」か「, 」・日本語は「：」）
+const noDash = (s: string) => noDashFor(s, lang);
 
 const chopperFacts = en
   ? [['LICENSE', 'Large motorcycle license + IDP (Category A)'], ['CANCEL', 'Free until 5 days before'], ['INSURANCE', 'Liability insurance included'], ['FUEL', 'Return full: premium fuel, the YELLOW nozzle']]

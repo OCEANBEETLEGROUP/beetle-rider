@@ -11,6 +11,7 @@
 import { getCollection } from 'astro:content';
 import SectionTitle from '../SectionTitle.astro';
 import { localePath, type Lang } from '../../i18n/config';
+import { splitDash } from '../text/noDash';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,10 +24,8 @@ const posts = (await getCollection('journal'))
 
 const slugOf = (id: string) => id.replace(/-(ja|en)$/, '');
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
-const splitTitle = (s: string) => {
-  const [main, ...rest] = s.split(/\s+[—–]\s+/);
-  return { main, sub: rest.join(' ') };
-};
+// 題の「 — 」で、題と題の下の1行に分ける（共通の部品 ../text/noDash の splitDash）
+const splitTitle = (s: string) => splitDash(s, lang);
 ---
 
 <section class="br-sec hm-jr">

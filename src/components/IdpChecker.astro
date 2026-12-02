@@ -6,6 +6,9 @@
  *  tr  = 日本が「母国免許＋公式日本語翻訳(JAF等)」を認める国・地域
  *  ng  = IDP(1949)が無効な国（ウィーン条約のみ等）→ チョッパー不可 → E-BIKE誘導
  * それ以外 = 要問い合わせ。最終判断は当日の書類確認。
+ * 2026-12-02（DEV 3回目のまとめ）: 画面に出る字のダッシュを外した（TAKE の決まり「ダッシュは使わない」・置き換えは共通の部品 src/components/text/noDash.ts と同じ決まり）。
+ *   国を選ぶ欄の「— 国を選択 —」の飾りは外して「国を選択」／「✓ 乗れます：方法は2通り」／文の中は英語「: 」「, 」・日本語「：」。
+ *   この部品は BEETLE RUN の特設ページ（AfterRunPage）の免許のチェックでも同じ字が出る
  */
 import type { Lang } from '../i18n/config';
 import { localePath } from '../i18n/config';
@@ -77,7 +80,7 @@ const all = [
 
   <div class="idp__field">
     <select id="idpSelect" class="idp__select">
-      <option value="">{en ? '— Select your country —' : '— 国を選択 —'}</option>
+      <option value="">{en ? 'Select your country' : '国を選択'}</option>
       {all.map((o) => <option value={o.b}>{o.n}</option>)}
       <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
     </select>
@@ -92,11 +95,11 @@ const all = [
     <div data-verdict="ok" class="idp__verdict hidden">
       <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '✓ YOU CAN RIDE' : '✓ 乗れます'}</span></p>
       <p class="idp__text" set:html={en
-        ? 'Bring these 3 items: <strong>① IDP (1949 Geneva Convention) with Category A</strong> ② your home-country license (original) ③ passport. No Category A on the IDP = no chopper — but the e-bike needs no license at all.'
+        ? 'Bring these 3 items: <strong>① IDP (1949 Geneva Convention) with Category A</strong> ② your home-country license (original) ③ passport. No Category A on the IDP = no chopper, but the e-bike needs no license at all.'
         : '次の3点をご持参ください: <strong>① IDP（1949年ジュネーブ条約様式・Category A記載必須）</strong> ② 母国の運転免許証（原本） ③ パスポート。IDPにCategory Aが無い場合チョッパーは不可ですが、E-BIKEは免許不要で乗れます。'} />
     </div>
     <div data-verdict="both" class="idp__verdict hidden">
-      <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '✓ YOU CAN RIDE — TWO WAYS' : '✓ 乗れます — 方法は2通り'}</span></p>
+      <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '✓ YOU CAN RIDE: TWO WAYS' : '✓ 乗れます：方法は2通り'}</span></p>
       <p class="idp__text" set:html={en
         ? 'Riders from your country can use <strong>either</strong> of these:<br>Ⓐ <strong>IDP (1949 Geneva) with Category A</strong> + home license + passport<br>Ⓑ <strong>Home license (original) + official Japanese translation (JAF)</strong> + passport'
         : 'あなたの国の方は、<strong>どちらの方法でも</strong>乗車できます：<br>Ⓐ <strong>IDP（1949年ジュネーブ様式・Category A）</strong>＋母国免許＋パスポート<br>Ⓑ <strong>母国免許（原本）＋公式日本語翻訳文（JAF発行）</strong>＋パスポート'} />
@@ -110,16 +113,16 @@ const all = [
     <div data-verdict="ng" class="idp__verdict hidden">
       <p class="idp__status"><span class="br-chip idp__chip">{en ? '✕ CHOPPER NOT AVAILABLE' : '✕ チョッパーは不可'}</span></p>
       <p class="idp__text">{en
-        ? 'Japan does not accept IDPs or licenses issued by this country (it is not part of the 1949 Geneva Convention system Japan recognizes). But your Kamakura ride isn’t over —'
-        : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。でも、鎌倉の旅はここで終わりません——'}</p>
+        ? 'Japan does not accept IDPs or licenses issued by this country (it is not part of the 1949 Geneva Convention system Japan recognizes). But your Kamakura ride isn’t over:'
+        : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。でも、鎌倉の旅はここで終わりません：'}</p>
       <a href={localePath('/ebike', lang)} class="br-btn br-btn--ebike idp__cta">
-        {en ? 'RIDE THE E-BIKE — NO LICENSE NEEDED' : 'E-BIKEなら免許不要'}
+        {en ? 'RIDE THE E-BIKE: NO LICENSE NEEDED' : 'E-BIKEなら免許不要'}
       </a>
     </div>
     <div data-verdict="other" class="idp__verdict hidden">
       <p class="idp__status"><span class="br-chip br-chip--line idp__chip">{en ? '? LET US CHECK FOR YOU' : '? 確認します'}</span></p>
       <p class="idp__text">{en
-        ? 'Rules vary by country. DM us on Instagram (@beetlerider_japan) with your country and license type — we’ll confirm within a day.'
+        ? 'Rules vary by country. DM us on Instagram (@beetlerider_japan) with your country and license type: we’ll confirm within a day.'
         : '国によって扱いが異なります。Instagram（@beetlerider_japan）のDMで国名と免許種別を送ってください。1日以内に確認して返信します。'}</p>
     </div>
     <p class="idp__note idp__note--last">{en

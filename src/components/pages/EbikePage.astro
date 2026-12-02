@@ -7,6 +7,7 @@ import CountriesBar from '../../components/CountriesBar.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import RulesCta from '../../components/ebike/RulesCta.astro';
 import { lines } from '../../components/ebike/rulesCopy';
+import { noDash } from '../text/noDash';
 import { EBIKE_WIDGETS } from '../../lib/bokun';
 import { getDestinations } from '../../lib/microcms';
 import { getLangFromUrl } from '../../i18n/config';
@@ -260,7 +261,8 @@ const ebikeSchema = [
           // 線は出さず、名前と1文に分けて置く（言葉は変えない）。英語は場所の名前が上の題と同じなので、1文だけ出す
           const cut = d.desc.indexOf(DESC_SEP);
           const place = cut > -1 ? d.desc.slice(0, cut) : '';
-          const line = cut > -1 ? d.desc.slice(cut + DESC_SEP.length) : d.desc;
+          // 1文の中のダッシュ（microCMS の英語の文「…shrine—just a short ride…」）は出さない（共通の部品 ../text/noDash）
+          const line = noDash(cut > -1 ? d.desc.slice(cut + DESC_SEP.length) : d.desc, lang);
           return (
             <div class="dest-card eb-card reveal">
               <div class="br-photo br-shade eb-card__photo" data-par="0.08">
@@ -282,7 +284,7 @@ const ebikeSchema = [
               </div>
               {/* Detail Panel (expand) */}
               <div class:list={['dest-card__detail eb-card__detail', lang === 'ja' && 'is-ja']} style="transform: translateY(100%); opacity: 0; pointer-events: none;">
-                <p set:html={d.detail}></p>
+                <p set:html={noDash(d.detail, lang)}></p>
               </div>
               {/* 「Tap for details」の小さい字の代わりに、FAQ・メニューと同じ「＋」（開くと「−」）。言葉は読み上げ用に残す */}
               <button type="button" class="eb-card__more" aria-label={t(lang, 'ebike.dest.tap') as string} aria-expanded="false"><i class="br-plus" aria-hidden="true"></i></button>
@@ -316,7 +318,7 @@ const ebikeSchema = [
                 <i class="br-plus" aria-hidden="true"></i>
               </button>
               <div class="accordion-body eb-acc__body">
-                <div class="eb-acc__a" set:html={item.content}></div>
+                <div class="eb-acc__a" set:html={noDash(item.content, lang)}></div>
               </div>
             </div>
           ))}

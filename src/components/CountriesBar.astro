@@ -52,9 +52,11 @@ const wrap = pink ? 'cb-wrap bg-ebike' : 'cb-wrap';
 ---
 
 <div class={wrap}>
-  <div class="max-w-[1200px] mx-auto pl-6 py-3 flex items-center gap-6 max-md:flex-col max-md:gap-2.5 max-md:px-0 max-md:pt-3.5">
+  {/* 左の端は上下の区画（.br-wrap）と同じ x（2026-12-02 のまとめ: 前は max-w-[1200px]＋pl-6 で、PC で本文より 20px 左＝1440px で x=144・本文は 164）。
+       スマホは字を左の端にそろえ、旗の帯だけ画面の端から端まで */}
+  <div class="br-wrap cb-in py-3 flex items-center gap-6 max-md:flex-col max-md:items-stretch max-md:gap-2.5 max-md:pt-3.5">
     {/* 現在の実績カウント（赤い点＋カウントアップ） */}
-    <p class="cb-label shrink-0 flex items-center gap-x-2 md:whitespace-nowrap max-md:flex-wrap max-md:justify-center max-md:gap-y-1 max-md:px-6 max-md:text-center">
+    <p class="cb-label shrink-0 flex items-center gap-x-2 md:whitespace-nowrap max-md:flex-wrap max-md:gap-y-1">
       <span class:list={['cb-dot shrink-0', pink && 'cb-dot--pink']} aria-hidden="true"></span>
       {en ? (
         <>RIGHT NOW: RIDERS FROM <span class="cb-num" data-count data-mo-lv="1">{count}</span> {regions ? <>COUNTRIES &amp; REGIONS</> : <>COUNTRIES</>}</>
@@ -63,7 +65,7 @@ const wrap = pink ? 'cb-wrap bg-ebike' : 'cb-wrap';
       )}
     </p>
     {/* 国旗マーキー（2セット複製・ホバーで停止） */}
-    <div class="cb-marquee flex-1 min-w-0 max-md:w-full">
+    <div class="cb-marquee flex-1 min-w-0">
       <div class="cb-track" data-boost>
         {[0, 1].map((dup) => (
           <div class="cb-set" aria-hidden={dup === 1 ? 'true' : undefined}>
@@ -93,6 +95,8 @@ const wrap = pink ? 'cb-wrap bg-ebike' : 'cb-wrap';
   }
   .cb-marquee:hover .cb-track { animation-play-state: paused; }
   .cb-set { display: flex; }
+  /* スマホ（767px 以下）: 旗の帯は .br-wrap の左右の余白の外まで出す（前と同じく画面の端から端まで流れる） */
+  @media (max-width: 767px) { .cb-marquee { margin-inline: calc(-1 * var(--br-pad-x)); width: auto; } }
   .cb-wrap { border-top: var(--br-dot); border-bottom: var(--br-dot); }
   .cb-label { margin: 0; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(16px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; color: #fff; }
   .cb-dot { width: 8px; height: 8px; background: var(--color-brand-hot); }

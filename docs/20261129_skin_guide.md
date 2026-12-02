@@ -26,7 +26,10 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | 遊び心と動きの段を決める所（描く前に `<html data-play>`・`<html data-motion>`） | `src/layouts/BaseLayout.astro` の head の小さいスクリプト |
 | 地図と線のアイコンの部品（`.br-map`・`.br-ico`） | `src/styles/skin.css` の 12（値は `global.css` の `--map-*`・`--br-pen-icon`） |
 | トップの題が上がる動きの始まりの合図（`html.br-ready`） | `src/components/PageLoader.astro` |
-| 書き直しの見本 | `src/components/pages/HomePage.astro`・`src/components/Reviews.astro`・`src/components/Footer.astro` |
+| 表示のときダッシュを外す（`noDash`・`splitDash`・12/02） | `src/components/text/noDash.ts`（i18n・microCMS・data の文は変えずに、出すときに通す。下の「入れないもの」） |
+| グループのほかのサイト（ヘッダーの板・スマホのメニュー・フッターの列で同じ3つ） | `src/components/groupSites.ts` |
+| 上の帯・ヘッダー・スマホのメニュー／フッター | `src/components/Header.astro`／`src/components/Footer.astro`（形は `skin.css` の 5・6・7。下の「上の帯・ヘッダー・スマホのメニュー・フッター」） |
+| 書き直しの見本 | `src/components/pages/HomePage.astro`・`src/components/Reviews.astro`・`src/components/Footer.astro`（12/02 の組み） |
 
 ページの中に色の値（`#C30E23` など）・字体の名前・角の数字を直接書かない。変数（`var(--color-brand)` など）か `.br-*` を使う。
 
@@ -38,7 +41,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 | 小さい英字（表の見出し・札・日付・ボタン） | `class="br-l"` / `class="br-label"` | Barlow Condensed 700・立った字・大文字・字間 0.055em |
 | 本文 | 何も付けない | Libre Franklin＋端末の太いゴシック。14〜15px・行間 1.9・色は白（`#FFFFFFE6` まで） |
 | 明朝の日本語（題の横・語りの文） | `class="br-m"` | Zen Old Mincho 700。BEETLE RIDER らしさ。日本語のページだけ |
-| 縦書きの明朝（看板） | `class="br-kanji"` | 写真や題の脇に、今ある言葉から（鎌倉・聖域・鎌倉散策 など）。新しい言葉を作らない |
+| 縦書きの明朝（看板） | `class="br-kanji"` | 写真や題の脇に、今ある言葉から。新しい言葉を作らない。12/02: トップの扉の「鎌倉散策」「聖域」・CHOPPER の「聖域」・NOT JUST A RENTAL の「鎌倉」は外した（H1・C1・H3）。E-BIKE の扉の「鎌倉散策」は細い明朝の縦書き（2字×2列・E1） |
 | 手書きの書き込み | `class="br-scrawl play-2 br-iblock"` | Permanent Marker。遊び心 2 以上で出る。英語の短い一言だけ |
 | 細い明朝（語りの文・題の下の一言） | `class="br-mt"` | 端末の Hiragino Mincho（W3）、無ければ Noto Serif JP 300。本番の ABOUT の語りの文の字（11/30 TAKE「明朝体の細いやつ」）。日本語のページだけ・15px 以上・白か `#FFFFFFE6`（薄い灰色にしない）。`SectionTitle` の題の下の1行（`sub`）が日本語なら自動で付く |
 | かすれた英字（本番から引き継いだ遊び） | `class="br-dirt play-2 br-iblock"` | Rubik Dirt。本番の CHOPPER のページの赤い大きい一言の字。遊び心 2 以上・1ページに1〜2か所・押すものと本文には使わない。言葉は今ある文から（新しく作らない） |
@@ -95,6 +98,22 @@ TAKE の続きの依頼（2026-11-30 夜）:
 - 幅は `class="br-wrap"`（最大 1200px・左右 `clamp(20px, 5vw, 44px)`）。区画の上下は `class="br-sec"`
 - ヘッダーは流れの中（sticky）。ページの上に `pt-[66px]` などのすき間は要らない
 - ページの上の大きい写真は `class="br-hero-h"`（画面の高さ − 上の帯 − ヘッダー）。`h-screen`・`100svh` をそのまま使わない
+
+## 上の帯・ヘッダー・スマホのメニュー・フッター（12/02・3回目の作り）
+
+- 上の帯 `.br-topbar`: 白い地に墨の字（G2）。流れの中（sticky ではない）＝スクロールすると流れて消え、深い赤のヘッダー（`position: sticky; top: 0`）だけが上に残る
+- ブラウザの上の色（`<meta name="theme-color">`）: 最初は深い赤 `#2D0A0A`（読み込みの幕・ヘッダー・ページの地と同じ）。幕が上がると、上の帯が見えている間は白 `#ffffff`、帯が消えてヘッダーだけになると `#2D0A0A`（`Header.astro` のスクリプト・IntersectionObserver）＝iPhone の Safari の上の帯が、いつもすぐ下の色とつながる。`site.webmanifest` の色も `#2D0A0A`
+- ヘッダー（PC・1081px 以上）: ロゴ → E-BIKE・CHOPPER・JOURNAL・ACCESS・FAQ の5つ → 「OCEANBEETLE GROUP ⌄」の板（Online Store・Motorcycle Sales・Custom Parts。乗せる・Tab で入る・押す（タブレット）と下に出る。`.br-gm`）→ 言語のボタン
+  - CHOPPER に乗せたときのメガメニュー（行き先・車両の写真）は無い（G3）。`BaseLayout` は車両を取らない（ヘッダーに `vehicles` を渡さない・12/02 のまとめ）
+  - ABOUT はヘッダーとスマホのメニューに無い（フッターの INFO に小さく・A1）
+  - 今いるページの赤は `activePage`。規約の3ページは `'legal'`（どれも赤くしない）
+- スマホのメニュー（1080px 以下）: 三本線 → 右から白い板（幅 352px まで・後ろに幕）。平らな1つの並び: Ride（E-BIKE・CHOPPER＝大きい斜体）→ Info（JOURNAL・ACCESS・FAQ）→ OCEANBEETLE GROUP の3つ → インスタの2つのボタン。ベージュの地・開け閉めの「＋」と2列の一覧・いちばん下の車両の写真は無い（M1〜M3）。段 2 以上で行が右から順に出る
+- フッター（上から）: FOLLOW THE RIDE.（インスタの2つのアカウント。札＋写真3枚を1つのリンクにし、2つ目は1段下げる＝EC の「段々」。写真は各アカウント3枚まで＝CMS で4枚以上にしても先頭の3枚だけ）→ 上の太い線 → 店（左にロゴ・名前・Google マップのボタン、右に住所・駅から・営業時間・電話の点線の4行）→ リンクの列（Ride・Chopper Destinations・Info・OCEANBEETLE GROUP の3つ）→ 最後の行（言語・お問い合わせ・規約の3つ＝サイトの中のページ・© 2026 OCEANBEETLE Inc.）。運営会社の行（Company）は無い（H8）
+
+## 規約のページ・ライドガイド（12/02・3回目で足したページ）
+
+- 規約の3ページ（`/privacy/`・`/tokushoho/`・`/important/`・英語は `/en/` の下）: `src/components/pages/LegalPage.astro` と `src/components/legal/`（`docs.ts`＝文・`LegalBlocks.astro`＝区画の中身）。クラスの頭は `lg-`。3つを同じ組み（ページの上の題 → 3つの切り替え → 最終更新日と運営会社 → 目次 → 区画）・真ん中の1列 760px。規約は遊ばない（遊び心 1・2・3 で同じ）。元の Notion と短くした文の対応は OS の `01_PROJECTS/Websites/BEETLE_RIDER_Site/資料/20261202_規約3ページ_元と短くした文.md`。入口はフッターの最後の行
+- チョッパーのライドガイド（`/chopper/ride-guide/`・`/en/chopper/ride-guide/`）: `src/components/pages/RideGuidePage.astro`（クラスの頭は `rg-`）。写真は `public/assets/ride-guide/`（TAKE の写真）。料金所とガソリンのノズルは SVG の絵（ネットの写真は使わない＝TAKE 10/14）。入口: フッターの Ride の列・CHOPPER の Before You Ride の白い箱・車両のページの予約の下・FAQ の CHOPPER のタブ
 
 ## 動き
 
@@ -203,8 +222,16 @@ html[data-mo3] .cp-page .cp-route { … }
 - 地名は海岸の線に掛からない所に・字の後ろを四角で抜かない・海の名前と方位記号と立体の影は足さない
 - 深い赤の地の上では、地図は紙（`br-paper`）として置いてよい（BEETLE RUN の特設ページの材料）
 - 地図の色は `global.css` の変数（`--color-map-land`・`--color-map-land-far`・`--color-map-sea`）。紙に載せるときは `.br-paper` に `--br-paper-bg: var(--color-map-sea)`（海は陸より明るい紙の色。クリームの紙だと陸と海の差が見えない）
-- 県境は出さない: 陸の線（墨）を下に敷いて、同じ形の面を上から塗る（海に面した所だけ線が残る）。作り方の見本はトップの地図（`HomePage.astro` の `hm-dm`）と CHOPPER の行き先の地図（`ChopperPage.astro` の `cp-dm`）
-- 地図を描き直す道具（リポジトリの外）: トップ＝`~/brdesign_tools/maps/home/gen_home.py`（陸の形は EC の関東の地図 `kanto.svg`・字の置き場所は `labels.json`・置き場所選びと重なりの点検は `home_labels.js`）／CHOPPER＝`~/brdesign_tools/maps/chopper/gen.py`（重なりの点検は `check.js`）。どちらも試験の絵の CSS はこのリポジトリの `global.css` と `skin.css` から読む
+- 県境は出さない: 陸の線（墨）を下に敷いて、同じ形の面を上から塗る（海に面した所だけ線が残る）。12/02 からは3つの地図とも、陸は EC の関東の地図（`kanto.svg`・Natural Earth 10m）の県の形を1つに溶かした本当の形（海岸の線は角を丸める・まわりはだ円で外へ消える）
+- 地図は3つ。どれも絵はリポジトリの外の道具が書き、ページはそれを読むだけ（線の太さ・印・字の大きさはページに書かない）:
+
+| 地図 | ページの部品 | 描き直す道具（リポジトリの外） | 重なりの点検 |
+|---|---|---|---|
+| トップの「60 MIN FROM TOKYO.」 | `src/components/home/HomeAccess.astro` が `src/components/home/home-map.svg` を `?raw` で読む（`hm-dm`） | `~/brdesign_tools/maps/home/gen_home.py`（字の置き場所は `labels.json`・置き場所選びは `home_labels.js place`） | `home_labels.js check` |
+| CHOPPER の「THE ROAD」 | `src/components/chopper/RouteMap.astro` の `MAP:START〜MAP:END` の間（`cp-dm`・スマホは同じ絵を狭く切り出す `data-vb-m`） | `~/brdesign_tools/maps/chopper/gen.py`（v11・陸は `maps/home/kanto.svg` から切り出す。12/01 の手で描いた版は `v10/`） | `check.js` |
+| ACCESS の「東京から鎌倉の店まで」 | `src/components/info/AccessMap.astro` が `src/components/info/access-map.svg` を `?raw` で読む | `~/brdesign_tools/maps/access/gen_access.py` | `check_access.js` |
+
+- どの道具も、試験の絵（`test.html`）の CSS はこのリポジトリの `global.css` と `skin.css` から読む
 
 ### 地図をそろえる回（12/01）で決めた作り
 
@@ -254,7 +281,7 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 - 数字で飾らない: トップの「60」「5」の大きい数字の段は外した（同じ事実は題・文・帯にある）
 - 予約のプランの説明は今までの字（細い明朝にしない）。日本語の短い文は `word-break: auto-phrase` で語の途中で割らない
 - 右下の予約のボタン（`.br-book-float`）は、予約の区画（`#plans`・CHOPPER の一覧は `#galleryTrack`）が見えている間は `.is-away` で隠す（`SkinRuntime` の 5）
-- 閉じているメニューの写真は開くまで読み込まない（`.is-warm`・Header のスクリプト）。スクロールの進み具合 `--page-p` は `.br-road` にだけ入れる
+- （12/02 でメニューの写真は無くなった＝`.is-warm` の仕掛けも無い）。スクロールの進み具合 `--page-p` は `.br-road` にだけ入れる
 - 押せる所は 44px（見た目を変えずに `::before` で広げる）。キーボードの枠は字の色の四角い線 2px（`:focus-visible`）
 - ページの中の説明は `{/* */}` で書く（`<!-- -->` は公開する HTML に残る）。BEETLE RUN の2つのファイルは触らない
 - BEETLE RUN の特設ページは、共通の部品の変更で変わった所だけ `skin.css` の 13 で本番の見た目に戻す（ファイルは触らない）
@@ -266,7 +293,7 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 - `text-wrap: pretty` を句の折り返しと一緒に使わない（Chrome は pretty で最後の行を長くするとき、句の切れ目を守らない＝富士のページで「水の透／明度は別格。」になった）
 - JOURNAL の記事の本文（`.jp-body`）は句で折らない（長い文だと行の右の端ががたがたになる・句の見分けの誤り「全体／像」）
 - 2つ以上の文の短い説明を文ごとに折りたいときは、「。」までを `display: inline-block` の `<span>` に包む（言葉は変えない。トップの「2つの道」の `.hm-road__s`）
-- フッターのリンクの列は、PC（901px 以上）では字の幅で1行・4つの列を左右の端に広げる。901〜1100px はロゴの段が上、リンクの列が下
+- フッターのリンクの列は、PC（901px 以上）では字の幅で1行・4つの列を左右の端に広げる。900px 以下は店の段が1列（ロゴと名前が上・4行が下）、リンクの列は2列（12/02 の組み）
 - 車両のページの右下の予約のボタンは、右の端を本文の右の端にそろえる（`.cd-float`）。CHOPPER の一覧と E-BIKE の右下のボタンは今までどおり（写真いっぱいの上）
 - CHOPPER の一覧の送りボタン（‹ ›）は本文の右の端、目盛りは1枚目の下
 - 値段の「〜」（題の字体に無い字）は `.cd-plan__from`: 太い日本語の字で 0.6 倍・数字の高さの真ん中・数字と同じ傾き
@@ -277,7 +304,7 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 
 - 遊び心の既定を 1 に（`BaseLayout` の `data-play-default="1"`）。DEV の `?play=` の覚え方は `br_play2`（前の `br_play` の「2」を引きずらない）
 - 動きの段（上の「動きの段」）と共通の動きの部品（`SkinRuntime`・`skin.css` の最後の「動き（12/02）」）
-- 国の帯（`CountriesBar`）: HTML には最後の数（51・46・25）を書く（前は 0 を書いて JS が数えていた）。数えるのは共通の `data-count`（段 1 から・12/01 と同じ 1.2 秒）。日本語の「の国と地域 から」の間の空きを詰めた（言葉は同じ）
+- 国の帯（`CountriesBar`）: 左の端は `.br-wrap` と同じ x（12/02 のまとめ。前は PC で本文より 20px 左＝1440px で 144・本文は 164）。スマホは字を左の端にそろえ、旗の帯だけ画面の端から端まで。HTML には最後の数（51・46・25）を書く（前は 0 を書いて JS が数えていた）。数えるのは共通の `data-count`（段 1 から・12/01 と同じ 1.2 秒）。日本語の「の国と地域 から」の間の空きを詰めた（言葉は同じ）
 - 信頼の帯（`TrustBar`）: スマホで2行以上に折れたとき、行の終わり・行の頭に「／」がぶら下がっていた（「…レンタル ／」「／ E-BIKE: NO LICENSE」）。「／」は次の言葉と1つの塊にし、行の頭の「／」は隠す（「／」を全部出した形で折れ目を測り、その折れ目を留めてから隠す＝行き来しない）。PC の1行の見た目は同じ
 - レビュー（`Reviews`）: 段 2 以上で、題の「5.0」が 0.0 から増える・レビューが1枚ずつ出る・星が左から灯る。遊び心 1 の形（上に点線・星・文・名前と出典を下にそろえる）はそのまま（撮って確かめた。紙とテープが無くても穴は空かない）
 - 区画の題（`SectionTitle`）: 英字と明朝の中に、床から上がるための入れ物（`.br-rise-ln`＞`.br-rise-in`）を置いた。段 1 以下の見た目は前と同じ（ページの CSS で `.br-title__en` の字の大きさ・字体・折り返しを決めている所は、中の入れ物が受け継ぐ）
@@ -285,8 +312,8 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 
 ## 会社情報
 
-- フッターの店の表のいちばん下に「Company」の行（運営会社の名前・押すと ABOUT の運営会社へ）。文は ABOUT の運営会社と同じ i18n（`about.company.*`）
-- 足りない所（フッター・ABOUT）に、運営会社の行を足す。中身は `03_COMPANY/Company_Profile_and_Brand.md` と EC の表記にある事実だけ（運営会社 OCEANBEETLE Inc.（オーシャンビートル有限会社）・法人設立 2000年・本社の住所・代表）。許可番号など元の資料に無いものは書かない
+- 12/02（H8）からフッターに運営会社の行（Company）は無い。フッターは店へのアクセスを兼ねた4行（住所・駅から・営業時間・電話）と Google マップのボタン。会社名は最後の行の「© 2026 OCEANBEETLE Inc.」
+- 運営会社の表は ABOUT のいちばん下（文は i18n の `about.company.*`）と、規約のページの「運営」の行。中身は `03_COMPANY/Company_Profile_and_Brand.md` と EC の表記にある事実だけ（運営会社 OCEANBEETLE Inc.（オーシャンビートル有限会社）・法人設立 2000年・本社の住所・代表）。許可番号など元の資料に無いものは書かない
 
 ## 🔴 入れないもの（TAKE が EC でやめさせた）
 
@@ -296,7 +323,7 @@ node ~/brdesign_tools/brmotion.js http://localhost:<ポート> <出力> 1440 / "
 - 灰色の小さい字（`text-white/40` など。小さい字は白か `var(--br-mute)`）
 - 色の面を足す（頼まれていない帯・箱の地の色）
 - 倒れて起きる・折りたたみで出る・勝手に浮かぶ・跳ねる・背景で字が流れる動き
-- ダッシュ「—」「–」（文の中でも使わない）
+- ダッシュ「—」「–」「―」（文の中でも使わない）。i18n・microCMS・data の文にあるものは、出すときに `src/components/text/noDash.ts` の `noDash(文, lang)` を通す（12/02 のまとめで1か所に）: 数の範囲 → 英語「to」・日本語「〜」／「— 国を選択 —」のような飾り → 外す／文の中 → 英語は「: 」（次が and・but などなら「, 」・1つの文に2本なら両方「, 」）・日本語は「：」（2本なら「、」）。「題 — 副題」に分けて出すときは `splitDash`。set:html の文（タグ入り）にもそのまま使える。構造化データ・meta の題と説明・記事の本文（`src/content/journal`）には使わない（変えない決まり）。部品の中に書く字は、最初からダッシュを書かない
 - 「OCEAN BEETLE」と間を空ける表記（常に `OCEANBEETLE`）
 
 ## 変えないもの
@@ -316,6 +343,9 @@ node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ
 node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ> 390 "/chopper/" @menu            # スマホのメニュー
 node ~/brdesign_tools/brshot.js http://localhost:<ポート> <出力フォルダ> 1440 "/?motion=0" @top=2400       # 動きの段を変えて（段ごとに出力フォルダを分ける。名前は path の ? より前で決まる）
 ```
+
+- 道具が使う Chrome（`~/brdesign_tools/pp.js`）は、計測と広告の行き先（GA4・Google 広告・Meta・TikTok など）への通信を止める（12/02。localhost のページから本物の GA4 G-7BY8Q8C33D へ送っていた）。ブラウザ全体で名前を引けなくし、`google.com` の `/pagead`・`/ccm` などはパスで止める。gtag の関数はページの中で作られるので動く。閉じるときに止めた数を stderr に1行出す（漏れがあれば 🔴）
+- `@full` は撮る間だけ transition を止める（Chrome がページ全体を撮るとき画面の大きさを一瞬変える＝flex-grow などの transition が途中の形で写っていた・12/02）
 
 手を入れる前の本番の画面は `~/brdesign_shots/before/`（PC 1440・スマホ 390）。
 

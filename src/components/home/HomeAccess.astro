@@ -11,19 +11,19 @@
  *   ・動き（どれも指＝スクロールに連動。段 1 は 12/01 と同じ＝紙がふわっと上がり、赤い線が伸びる）:
  *     段 2 以上: 紙の中の地図が上から下へ現れる（data-clip="down"・紙ごとのふわっとは止める）→ 赤い線が東京から伸びる（data-scrub の --p）→
  *     鎌倉に着くと店の印が大きくなり、「BEETLE RIDER」と「60 MIN」が出る（--p で）。行き方の3行は順に出て（data-stagger）、60 と 4 は数が増える（data-count）
- *   ・行の言葉は、このページの文（home.access.body）と ACCESS のページ（AccessPage.astro）にある事実だけ。英語の文のダッシュ（—）は「, 」にして出す（i18n は変えない）
+ *   ・行の言葉は、このページの文（home.access.body）と ACCESS のページ（AccessPage.astro）にある事実だけ。文のダッシュ（—）は共通の部品 noDash で外して出す（i18n は変えない）
  */
 import SectionTitle from '../SectionTitle.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import mapRaw from './home-map.svg?raw';
+import { noDash } from '../text/noDash';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const en = lang === 'en';
-// 英語の i18n の文にあるダッシュ（—）は出さない（手引きの「入れないもの」）。言葉はそのまま、区切りだけ「, 」に
-const noDash = (s: string) => s.replace(/\s*[—–]\s*/g, ', ');
+// i18n の文にあるダッシュ（—）は出さない（手引きの「入れないもの」・共通の部品 ../text/noDash）。言葉はそのまま、区切りだけ替える
 // 地図の絵（gen_home.py が書く）。中の <!-- --> は公開する HTML に残さない
 const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '')
   .replace(/aria-label="[^"]*"/, `aria-label="${en ? 'Map: Tokyo to Kamakura, 60 minutes on the JR Yokosuka Line. BEETLE RIDER in Kamakura, Route 134 to Enoshima and Odawara' : '地図: 東京から鎌倉まで JR横須賀線で60分。鎌倉の BEETLE RIDER から134号線で江ノ島・小田原へ'}"`);
@@ -45,7 +45,7 @@ const ways: Way[] = en ? [
   { ic: 'car', k: '車の場合', pre: '約', v: '1', u: '時間', d: '首都高から横浜横須賀道路経由。' },
   { ic: 'walk', k: '鎌倉駅から', v: '4', u: '分', d: '東口を出て小町通り方面へ。', count: true },
 ];
-const body = en ? noDash(t('home.access.body') as string) : (t('home.access.body') as string);
+const body = noDash(t('home.access.body') as string, lang);
 // 日本語の短い説明は、文（「。」まで）ごとの塊で折る（「新宿・／渋谷から」のように文の途中で割れないように。言葉は変えない）
 const sents = (s: string) => (en ? [s] : (s.match(/[^。]+。?/g) ?? [s]));
 // 英語の「Yokohama-Yokosuka」「Komachi-dori」などは「-」の所で折らない（スマホで「Komachi-／dori」になっていた）
@@ -55,7 +55,7 @@ const cap = en ? 'Look for this storefront. Bikes out front.' : 'この店構え
 
 <section class="br-sec hm-acc">
   <div class="br-wrap">
-    <SectionTitle label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={en ? noDash(t('home.access.subtitle') as string) : (t('home.access.subtitle') as string)} />
+    <SectionTitle label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={noDash(t('home.access.subtitle') as string, lang)} />
     <div class="hm-access">
       <p class:list={['hm-access__text reveal', !en && 'br-mt']}>{body}</p>
 

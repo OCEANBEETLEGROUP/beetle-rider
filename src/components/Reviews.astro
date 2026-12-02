@@ -8,6 +8,7 @@
 import type { Lang } from '../i18n/config';
 import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_MAPS_URL, REVIEWS_ARE_REAL } from '../data/reviews';
 import SectionTitle from './SectionTitle.astro';
+import { noDash } from './text/noDash';
 
 interface Props {
   lang: Lang;
@@ -26,6 +27,8 @@ if (mixed.length < 3) mixed.push(...[...ebike.slice(2), ...chopper.slice(1)].sli
 const shown = product === 'all' ? mixed : product === 'ebike' ? ebike.slice(0, 3) : chopper.slice(0, 3);
 
 const pink = theme === 'pink';
+// レビューの文（原文と翻訳）のダッシュは出さない（TAKE の決まり・共通の部品 ./text/noDash）。話し言葉なので「, 」「、」でつなぐ。言葉は変えない
+const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa || r.text), en ? 'en' : (r.textJa ? 'ja' : 'en'), { en: ', ', ja: '、' });
 ---
 
 {/* 見た目は EC とそろえた決まり（2026-11-29）: 題は太い線＋英字の斜体。レビューは枠なし（上に点線）。
@@ -45,7 +48,7 @@ const pink = theme === 'pink';
           <figure class:list={['rv-card', `rv-card--${i % 3}`]}>
             <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
             <div class="rv-stars" aria-label={`${r.rating} stars`}>{'★'.repeat(r.rating)}</div>
-            <blockquote class="rv-text">“{en ? r.text : (r.textJa || r.text)}”</blockquote>
+            <blockquote class="rv-text">“{quote(r)}”</blockquote>
             <figcaption class="rv-by">
               <span class="rv-name">{r.author}</span>
               <span class="rv-src">{en ? `${r.source} Review` : `${r.source}レビュー・翻訳`}</span>
@@ -61,7 +64,7 @@ const pink = theme === 'pink';
         {en ? 'Read all reviews on Google' : 'Googleでレビューをすべて見る'}
       </a>
       {!REVIEWS_ARE_REAL && (
-        <p class="mt-3 text-[10px] tracking-widest uppercase text-yellow-500/70">SAMPLE DATA — 公開前に実レビューへ差し替え</p>
+        <p class="mt-3 text-[10px] tracking-widest uppercase text-yellow-500/70">SAMPLE DATA：公開前に実レビューへ差し替え</p>
       )}
     </div>
   </div>

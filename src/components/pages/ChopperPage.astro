@@ -8,6 +8,7 @@ import IdpChecker from '../../components/IdpChecker.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import RouteMap from '../../components/chopper/RouteMap.astro';
+import { noDash } from '../text/noDash';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
@@ -42,7 +43,8 @@ const protocolItems = faqKeys.map(key => ({
 // ヒーローの題: 改行ごとに1行（床の下から上がる行の箱にする。前は <br>）
 const heroLines = (t(lang, 'chopper.hero.heading') as string).split('\n');
 // Before You Ride の語り（body2）を、文ごとの行に分ける（チェックの並び・C5「普通だと読まれなくなってしまう」）。言葉は同じ
-const body2 = t(lang, 'chopper.protocol.body2') as string;
+// 英語の「When—not if—something」のダッシュは出さない（共通の部品 ../text/noDash＝「When, not if, something」）
+const body2 = noDash(t(lang, 'chopper.protocol.body2') as string, lang);
 const rideLines = (en ? body2.split(/(?<=\.)\s+/) : body2.split(/(?<=。)/)).map((s) => s.trim()).filter(Boolean);
 // 「THINK YOU CAN HANDLE THIS?」は2行に（1行ずつ床の下から上がる）。言葉は同じ
 const dare = t(lang, 'chopper.protocol.cta') as string;
@@ -328,7 +330,7 @@ const chopperSchema = [
               <i class="br-plus" data-accordion-icon aria-hidden="true"></i>
             </button>
             <div class="cp-faq__a" data-accordion-body>
-              <div class="cp-faq__a-in" set:html={item.content}></div>
+              <div class="cp-faq__a-in" set:html={noDash(item.content, lang)}></div>
             </div>
           </div>
         ))}

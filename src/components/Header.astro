@@ -14,15 +14,13 @@
 import { localePath, alternateUrl } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import type { Lang } from '../i18n/config';
-import type { MenuVehicle } from '../lib/menu';
 import { groupSites } from './groupSites';
 
 interface Props {
-  activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal';
+  /** 'legal'＝規約の3ページ（どれも赤くしない） */
+  activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal' | 'legal';
   logo: 'chopper' | 'ebike' | 'corporate';
   lang: Lang;
-  /** 12/02 から使っていない（メニューの車両の写真をやめた・M3）。BaseLayout が渡すので受けるだけ */
-  vehicles?: MenuVehicle[];
   siteConfig?: { businessHours?: string; instagramChopper?: string; instagramEbike?: string };
 }
 
@@ -159,6 +157,21 @@ const nx = () => `--i:${mi++}`;
 <div class="br-backdrop" data-menu-close aria-hidden="true"></div>
 
 <script>
+  // ---------- ブラウザの上の色（meta theme-color・2026-12-02） ----------
+  //   上の白い帯（.br-topbar）が見えている間は白、スクロールで帯が消えてヘッダー（深い赤）だけが上に残ったら深い赤。
+  //   読み込みの幕（深い赤）が上がるまでは深い赤のまま（BaseLayout の既定）。幕が上がる合図は PageLoader の 'br:ready'（html に br-ready）
+  {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const bar = document.querySelector<HTMLElement>('.br-topbar');
+    if (meta && bar && 'IntersectionObserver' in window) {
+      const start = () => new IntersectionObserver((es) => {
+        meta.setAttribute('content', es[es.length - 1].isIntersecting ? '#ffffff' : '#2D0A0A');
+      }).observe(bar);
+      if (document.documentElement.classList.contains('br-ready')) start();
+      else document.addEventListener('br:ready', start, { once: true });
+    }
+  }
+
   // ---------- スマホのメニュー: 開く・閉じる（開いている間は後ろを動かさない・フォーカスを中に閉じ込める） ----------
   const burger = document.getElementById('hamburger');
   const drawer = document.getElementById('mobile-menu');

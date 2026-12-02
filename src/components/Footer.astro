@@ -21,7 +21,7 @@ import SectionTitle from './SectionTitle.astro';
 import { groupSites } from './groupSites';
 
 interface Props {
-  activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal';
+  activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal' | 'legal';
   lang: Lang;
   siteConfig?: {
     instagramChopper?: string;
@@ -66,9 +66,11 @@ const chopperPhotos: IgPhoto[] = (Astro.props.igPhotos?.chopper ?? [
 ]);
 
 // 2つのアカウント。E-BIKE のページでは E-BIKE を先に（それ以外は CHOPPER が先）
+// 写真は各アカウント3枚まで（2026-12-02）: 札の下は3列。CMS で4枚以上にすると2段目に折り返す＝先頭の3枚だけ出す
+const IG_MAX = 3;
 const igAccounts = [
-  { key: 'chopper', name: 'Chopper', href: igChopper, handle: '@beetlerider_japan', photos: chopperPhotos },
-  { key: 'ebike', name: 'E-Bike', href: igEbike, handle: '@beetlerider_ebike', photos: ebikePhotos },
+  { key: 'chopper', name: 'Chopper', href: igChopper, handle: '@beetlerider_japan', photos: chopperPhotos.slice(0, IG_MAX) },
+  { key: 'ebike', name: 'E-Bike', href: igEbike, handle: '@beetlerider_ebike', photos: ebikePhotos.slice(0, IG_MAX) },
 ];
 if (activePage === 'ebike') igAccounts.reverse();
 

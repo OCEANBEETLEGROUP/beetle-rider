@@ -16,6 +16,7 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
+import { noDash as noDashFor } from '../text/noDash';
 
 interface Props {
   dest: 'hakone' | 'fuji' | 'nightrun';
@@ -171,10 +172,8 @@ const FACT_LABELS = {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const keepWords = (s: string) => esc(s).replace(/\b([A-Za-z0-9]+-[A-Za-z0-9]+)\b/g, '<span class="dp-nw">$1</span>')   // MULTI-DAY・cash-only・2-day をハイフンで折らない
   .replace(/(\d+)(km)/g, '<span data-count>$1</span>$2');   // 距離の数（段 2 以上で数が増える。HTML は最後の数）
-// FAQ の答え（i18n）のダッシュは、出すときだけ外す（数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「, 」・日本語は「：」）
-const noDash = (s: string) => en
-  ? s.replace(/(\d)\s*[–—]\s*(\d)/g, '$1 to $2').replace(/\s*[—–]\s*/g, ', ')
-  : s.replace(/(\d)\s*[–—]\s*(\d)/g, '$1〜$2').replace(/\s*[—–]+\s*/g, '：');
+// FAQ の答え（i18n）のダッシュは、出すときだけ外す（共通の部品 ../text/noDash: 数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「: 」か「, 」・日本語は「：」）
+const noDash = (s: string) => noDashFor(s, lang);
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="chopper" headerLogo="chopper" ogImage={L.hero}>

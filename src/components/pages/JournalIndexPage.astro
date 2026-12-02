@@ -12,6 +12,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { getCollection } from 'astro:content';
 import { getLangFromUrl, localePath } from '../../i18n/config';
+import { noDash, splitDash } from '../text/noDash';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
@@ -29,9 +30,9 @@ const MID = midCount(posts.length - 1);
 const WIDE_T = (posts.length - 1) % 2 === 1 ? posts.length - 1 : -1;
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
 // 記事の題の「A — B」は、題（A）と副題（B）に分けて出す（ダッシュは出さない＝手引きの「入れないもの」。記事の題・ページの題は変えない）
-const splitT = (t: string) => { const [main, ...rest] = t.split(/\s+[—–]\s+/); return { main, sub: rest.join(' ') }; };
-// 説明の文のダッシュも出さない（英語の記事の説明。区切りを「, 」に。記事の説明・ページの説明は変えない）
-const nd = (t: string) => t.replace(/\s+[—–]\s+/g, en ? ', ' : '、');
+// 説明の文のダッシュも出さない（記事の説明・ページの説明は変えない）。どちらも共通の部品 ../text/noDash
+const splitT = (t: string) => splitDash(t, lang);
+const nd = (t: string) => noDash(t, lang);
 
 const metaTitle = en ? 'RIDE JOURNAL — Kamakura Routes & Rider Guides｜BEETLE RIDER' : 'RIDE JOURNAL — 鎌倉ルート＆ライダーガイド｜BEETLE RIDER';
 const metaDesc = en

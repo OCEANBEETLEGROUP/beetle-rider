@@ -7,6 +7,7 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import type { Vehicle } from '../../lib/microcms';
+import { noDash } from '../text/noDash';
 
 interface Props {
   vehicle: Vehicle;
@@ -62,12 +63,12 @@ const specs = [
 
 // Gallery: hero (thumbnail) + gallery images
 const allImages = [
-  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height, alt: `${vehicle.name} — Main` },
+  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height, alt: `${vehicle.name}: main photo` },
   ...(vehicle.gallery || []).map((img, i) => ({
     url: img.url,
     w: img.width,
     h: img.height,
-    alt: `${vehicle.name} — ${i + 2}`,
+    alt: `${vehicle.name}: photo ${i + 2}`,
   })),
 ];
 
@@ -241,12 +242,12 @@ const faqItems = faqKeys.map(key => ({
             <h3 class="br-d cd-plan__name">{t('detail.multiday.name')}</h3>
           </div>
           <p class="cd-plan__desc">
-            {t('detail.multiday.desc')}
+            {noDash(t('detail.multiday.desc') as string, lang)}
           </p>
           <p class="cd-plan__price">
             <span class="br-d cd-plan__yen">&yen;{multiPriceFormatted}<span class="cd-plan__from">〜</span></span><span class="br-label cd-plan__per">{t('common.per2days')}</span>
           </p>
-          <p class="cd-plan__note">{t('detail.multiday.note')}</p>
+          <p class="cd-plan__note">{noDash(t('detail.multiday.note') as string, lang)}</p>
           <ul class="br-rows cd-plan__items">
             {(t('detail.multiday.items') as string[]).map((item) => (
               <li>
@@ -284,7 +285,7 @@ const faqItems = faqKeys.map(key => ({
   {/* Section 2.5: License Check（BOOK NOW直後＝予約判断の瞬間に資格確認できる配置） */}
   <section class="br-sec cd-sec" id="licenseCheck">
     <div class="br-wrap">
-      <SectionTitle label="LICENSE CHECK" heading={t('detail.license.heading') as string} sub={t('detail.license.sub') as string} />
+      <SectionTitle label="LICENSE CHECK" heading={t('detail.license.heading') as string} sub={noDash(t('detail.license.sub') as string, lang)} />
       <div class="cd-license reveal">
         <IdpChecker lang={lang} showHeader={false} />
       </div>
@@ -339,7 +340,7 @@ const faqItems = faqKeys.map(key => ({
         sub={t('chopper.protocol.body1') as string}
       />
       <div class="cd-say reveal" data-scrub data-scrub-start="0.9" data-scrub-end="0.45">
-        <p class:list={['cd-say__text', !en && 'br-mt']}>{t('chopper.protocol.body2')}</p>
+        <p class:list={['cd-say__text', !en && 'br-mt']}>{noDash(t('chopper.protocol.body2') as string, lang)}</p>
         <p class="br-dirt cd-say__dare">{t('detail.protocol.thinkYouCan')}</p>
         {/* 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる（言葉は足していない） */}
         <svg class="br-swash cd-say__swash play-2 br-block" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 24 C 120 12, 260 8, 390 13 C 480 17, 548 23, 594 31"/></svg>
@@ -354,7 +355,7 @@ const faqItems = faqKeys.map(key => ({
               <i class="br-plus accordion-icon cd-faq__plus" aria-hidden="true"></i>
             </button>
             <div class="accordion-body cd-faq__body">
-              <div class="cd-faq__a" set:html={item.content}></div>
+              <div class="cd-faq__a" set:html={noDash(item.content, lang)}></div>
             </div>
           </div>
         ))}
