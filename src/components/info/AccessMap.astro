@@ -1,0 +1,43 @@
+---
+/**
+ * AccessMap — ACCESS のページの「東京から鎌倉の店まで」の地図（2026-12-02・3回目・info の係）
+ *   TAKE 12/02 G4「（ABOUT より）ジャーナルやアクセスをもっと目立つようにしたほうがいいです」＝道順が一目で分かる地図（電車と車）。
+ *   描き方は手引きの「地図・絵」（.br-map・global.css の --map-*・skin.css の 12）。トップの地図（HomeAccess）と同じ陸の作り方で、
+ *   東京の駅（東京・新宿・渋谷）から鎌倉の店までを大きく切り出した:
+ *     ・赤＝JR 横須賀線（東京から鎌倉・直通60分）／墨＝湘南新宿ライン（新宿・渋谷から）と車（横浜横須賀道路・朝比奈IC から約15分）
+ *     ・塗りつぶした赤は鎌倉の店だけ。駅と IC は白い丸に墨の線
+ *   描き直す道具（リポジトリの外）: ~/brdesign_tools/maps/access/gen_access.py（このフォルダの access-map.svg を書く）・
+ *   字の重なりの点検は check_access.js（PC・タブレット・スマホで 0 件）
+ *   動き（どれも指＝スクロールに連動）:
+ *     段 1: 赤い線が東京から伸びる（data-scrub の --p・12/01 のトップの地図と同じ作り）。字は最初から出ている
+ *     段 2 以上: 紙が上から下へ現れる（data-clip="down"＝東京から鎌倉の向き）→ 赤い線が伸びる → 鎌倉に着くと「BEETLE RIDER」「60 MIN」「15 MIN」が出る
+ *     遊び心 2 以上: 赤い線の先を白い点が走る・紙をテープで留める
+ */
+import mapRaw from './access-map.svg?raw';
+
+interface Props { lang: 'ja' | 'en' }
+const { lang } = Astro.props;
+const en = lang === 'en';
+// 地図の絵（gen_access.py が書く）。中の <!-- --> は公開する HTML に残さない
+const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
+  .replace(/aria-label="[^"]*"/, `aria-label="${en
+    ? 'Map: JR Yokosuka Line from Tokyo to Kamakura, 60 minutes direct. Shonan-Shinjuku Line from Shinjuku and Shibuya. By car, Yokohama-Yokosuka Road to Asahina IC, then 15 minutes. BEETLE RIDER in Kamakura.'
+    : '地図: 東京から鎌倉まで JR横須賀線で直通60分。新宿・渋谷からは湘南新宿ライン。車は横浜横須賀道路の朝比奈ICから約15分。鎌倉の BEETLE RIDER'}"`);
+---
+
+<figure class="br-paper ac-map" data-scrub data-scrub-start="0.9" data-scrub-end="0.1" data-clip="down" data-clip-start="0.96" data-clip-end="0.5">
+  {/* 遊び心 2 以上: テープで留めた紙 */}
+  <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
+  <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
+  <Fragment set:html={mapSvg} />
+</figure>
+
+<style is:global>
+  /* 紙の地は海の色（陸より明るい・手引きの「地図・絵」） */
+  .ac-map { --br-paper-bg: var(--color-map-sea); margin: 0; padding: clamp(6px, 1vw, 12px); }
+  /* 絵の1単位の大きさ（--mu は SkinRuntime の 4 が実際の幅から入れ直す。ここはスクリプトが動かないときの値。
+     --mu-max＝スマホで地図が細く写っても字は読める大きさのまま＝check_access.js で 335px まで重なり 0 件を見た） */
+  .ac-dm { --mu: 1.1; --mu-max: 2.4; }
+  /* 段 2 以上: 赤い線が鎌倉に着いたら出る字（店の名前・時間）。--p は figure の data-scrub。段 0・1 と撮るとき（--p 1）は出ている */
+  html[data-mo2] .ac-dm .ac-arr { opacity: clamp(0, calc((var(--p, 1) - 0.82) * 8), 1); }
+</style>

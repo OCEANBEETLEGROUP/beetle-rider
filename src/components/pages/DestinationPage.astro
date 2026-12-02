@@ -3,6 +3,11 @@
  * DestinationPage — 行き先別LP（箱根/富士/首都高ナイトラン）
  * /touring を廃止し、行き先ごとに魅力を伝える専用ページに分割（TAKE指示 2026-07-07）。
  * 車両セクションは microCMS getVehicles() 由来 = CMSに車両を追加すれば自動で増える。
+ * 2026-12-02（3回目・DEV）: 遊び心 1 で完成して見えるように整え、動きを足した（TAKE G1・G5・G6）。
+ *   ・段 2 以上: 写真がスクロールより少しゆっくり動く（data-par）・距離の数が増える（data-count）・場所／車両／出発前の行が順に出る（data-stagger）・
+ *     開いた答えがその場で薄く出る。開く・閉じるは高さを動かさない（すぐ出る）
+ *   ・文の中のダッシュ（——・—）は句点や「:」「,」に替えた（手引きの「入れないもの」）。言葉と数は変えていない。ページの題と説明（meta）は前のまま
+ *   ・出発前の欄の下に、CHOPPER のライドガイド（/chopper/ride-guide/・料金所・ガソリンの決まり）への入口
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CmsImage from '../../components/CmsImage.astro';
@@ -47,7 +52,7 @@ const DATA: Record<string, { ja: D; en: D }> = {
       metaDesc: '鎌倉からチョッパーで箱根へ。ターンパイクのワインディング、大観山の絶景、タトゥーOKの天山湯治郷。日帰りでも1泊でも。',
       tag: 'ONSEN · 日帰り / 1泊2日',
       title: 'HAKONE',
-      intro: '134号線を西へ45km。海と別れて峠に入った瞬間、空気が変わる。ターンパイクを駆け上がれば、眼下に芦ノ湖と相模湾——日帰りで温泉に浸かって帰るもよし、湖畔の宿に一泊するもよし。',
+      intro: '134号線を西へ45km。海と別れて峠に入った瞬間、空気が変わる。ターンパイクを駆け上がれば、眼下に芦ノ湖と相模湾。日帰りで温泉に浸かって帰るもよし、湖畔の宿に一泊するもよし。',
       hero: '/assets/route/HAKONE.webp',
       spots: [
         { name: '箱根ターンパイク', desc: '全長約14km、標高1,000mまで一気に駆け上がる有料ワインディング。V-twinの鼓動と一緒に登る朝のターンパイクは、それだけで来る価値がある。' },
@@ -63,15 +68,15 @@ const DATA: Record<string, { ja: D; en: D }> = {
       metaDesc: 'Ride from Kamakura to Hakone: the Turnpike climb, Taikanzan lookout, tattoo-friendly Tenzan onsen. Day trip or overnight.',
       tag: 'ONSEN · DAY TRIP / OVERNIGHT',
       title: 'HAKONE',
-      intro: 'Forty-five kilometers west on Route 134, then the road leaves the sea and climbs. Up the Turnpike, Lake Ashi and Sagami Bay spread out below — soak in an onsen and ride home, or stay the night by the lake.',
+      intro: 'Forty-five kilometers west on Route 134, then the road leaves the sea and climbs. Up the Turnpike, Lake Ashi and Sagami Bay spread out below. Soak in an onsen and ride home, or stay the night by the lake.',
       hero: '/assets/route/HAKONE.webp',
       spots: [
         { name: 'Hakone Turnpike', desc: 'A 14km toll road climbing to 1,000m in one sweep. Taking it at sunrise with a V-twin under you is worth the trip on its own.' },
-        { name: 'Taikanzan Lookout', desc: 'The summit of the Turnpike. Mt. Fuji over Lake Ashi — the classic rider photo, and the weekend morning meeting spot for Japan\'s bike scene.' },
-        { name: 'Tenzan Tojikyo', desc: 'A traditional hot-spring bathhouse in the hills — one of the few that welcomes guests with tattoos. The perfect reset after the passes.' },
+        { name: 'Taikanzan Lookout', desc: 'The summit of the Turnpike. Mt. Fuji over Lake Ashi: the classic rider photo, and the weekend morning meeting spot for Japan\'s bike scene.' },
+        { name: 'Tenzan Tojikyo', desc: 'A traditional hot-spring bathhouse in the hills, one of the few that welcomes guests with tattoos. The perfect reset after the passes.' },
         { name: 'Lake Ashi', desc: 'Staying overnight? Sleep by the lake. Empty shoreline roads at dusk, mirror-flat water and Fuji at dawn. This is what multi-day rentals are for.' },
       ],
-      facts: ['~45km / 90 min from Kamakura one way', 'Carry cash — some toll gates are cash-only', 'Day trip OK · overnight = MULTI-DAY plan'],
+      facts: ['~45km / 90 min from Kamakura one way', 'Carry cash: some toll gates are cash-only', 'Day trip OK · overnight = MULTI-DAY plan'],
       planNote: 'Day trip → DAY RIDE. Overnight → MULTI-DAY (request-based, free cancellation until 5 days before).',
     },
   },
@@ -81,7 +86,7 @@ const DATA: Record<string, { ja: D; en: D }> = {
       metaDesc: '鎌倉からチョッパーで富士五湖へ。河口湖・大石公園、山中湖パノラマ台、本栖湖。富士は泊まった者だけに素顔を見せる。',
       tag: '1泊2日',
       title: 'MT. FUJI',
-      intro: '箱根を越えた先に、あの山がいる。夕方に湖畔へ着いて、観光バスが来る前の早朝に湖畔道路を走る——富士は、泊まった者だけに素顔を見せる。',
+      intro: '箱根を越えた先に、あの山がいる。夕方に湖畔へ着いて、観光バスが来る前の早朝に湖畔道路を走る。富士は、泊まった者だけに素顔を見せる。',
       hero: '/assets/route/MT FUJI VIEW.webp',
       spots: [
         { name: '河口湖・大石公園', desc: '湖越しの富士の定番。早朝は逆さ富士が狙える。湖北岸の道路は信号が少なく、朝のクルーズに最高。' },
@@ -97,13 +102,13 @@ const DATA: Record<string, { ja: D; en: D }> = {
       metaDesc: 'Ride from Kamakura to the Fuji Five Lakes: Oishi Park, Lake Yamanaka Panorama-dai, Lake Motosu. Fuji shows its true face only to those who stay.',
       tag: 'OVERNIGHT · 2 DAYS',
       title: 'MT. FUJI',
-      intro: 'Beyond Hakone, the mountain is waiting. Arrive lakeside by evening, then ride the shoreline at dawn before the tour buses wake up — Fuji shows its true face only to those who stay the night.',
+      intro: 'Beyond Hakone, the mountain is waiting. Arrive lakeside by evening, then ride the shoreline at dawn before the tour buses wake up. Fuji shows its true face only to those who stay the night.',
       hero: '/assets/route/MT FUJI VIEW.webp',
       spots: [
         { name: 'Lake Kawaguchi · Oishi Park', desc: 'The classic Fuji-over-the-lake view. Come early for the mirror reflection; the northern shore road is nearly signal-free.' },
         { name: 'Yamanaka Panorama-dai', desc: 'A hilltop over Lake Yamanaka. Go at dusk, when the lake turns orange under the mountain.' },
         { name: 'Lake Motosu', desc: 'The Fuji on the ¥1,000 bill is drawn from here. The quietest of the five lakes, with impossibly clear water.' },
-        { name: 'Oshino Hakkai', desc: 'A village of spring-water ponds fed by Fuji itself. Cold water and soba noodles — the perfect mid-ride reset.' },
+        { name: 'Oshino Hakkai', desc: 'A village of spring-water ponds fed by Fuji itself. Cold water and soba noodles: the perfect mid-ride reset.' },
       ],
       facts: ['~100km / 2+ hrs from Kamakura via Hakone', 'Carry cash for tolls and mountain areas', 'MULTI-DAY plan (2 days minimum)'],
       planNote: 'Fuji is a MULTI-DAY route. Request-based booking, free cancellation until 5 days before.',
@@ -115,15 +120,15 @@ const DATA: Record<string, { ja: D; en: D }> = {
       metaDesc: '鎌倉からチョッパーで夜の首都高へ。横浜みなとみらい、ベイブリッジ、湾岸線、C1環状線、銀座の光、大黒PA。1泊2日のナイトラン。',
       tag: 'ナイトラン・1泊2日',
       title: 'TOKYO NIGHT RUN',
-      intro: '日が落ちてから、が本番。『ワイルド・スピード』が世界に焼き付けたTOKYO DRIFTの夜は、映画の中だけの話ではない。みなとみらいの光を背にベイブリッジを渡れば、そこから先は光のトンネルだ。ビルの谷間を縫うC1、汐留の高架——夜の東京の速度を決めるのは、右手のスロットルだけ。',
+      intro: '日が落ちてから、が本番。『ワイルド・スピード』が世界に焼き付けたTOKYO DRIFTの夜は、映画の中だけの話ではない。みなとみらいの光を背にベイブリッジを渡れば、そこから先は光のトンネルだ。ビルの谷間を縫うC1、汐留の高架。夜の東京の速度を決めるのは、右手のスロットルだけ。',
       hero: '/assets/chopper/promo/SHUTOKO_NIGHT.webp',
       spots: [
-        { name: 'C1 環状線', desc: '東京の心臓部をぐるりと回る全長14.8kmのループ。ビルの谷間、急なコーナー、トンネルの光——世界中のライダーが憧れる"都市の峠"。' },
+        { name: 'C1 環状線', desc: '東京の心臓部をぐるりと回る全長14.8kmのループ。ビルの谷間、急なコーナー、トンネルの光。世界中のライダーが憧れる"都市の峠"。' },
         { name: '銀座・汐留の谷間', desc: '高層ビルのネオンが頭上を流れる高架区間。V-twinの排気音がビルに反響する瞬間は、鳥肌もの。' },
         { name: 'ベイブリッジ', desc: '横浜港の上を渡る夜のハイライト。背中にみなとみらいの光、渡った先に大黒埠頭。主塔が近づいてくる数十秒のために走る。' },
-        { name: '大黒PA', desc: 'Fast & Furious（ワイルド・スピード）の世界そのまま——湾岸線の伝説的な集合スポット。深夜、日本中のカスタムカーとバイクが集まる。コーヒー1杯で、東京の車文化の最前列に座れる。' },
+        { name: '大黒PA', desc: 'Fast & Furious（ワイルド・スピード）の世界そのまま。湾岸線の伝説的な集合スポット。深夜、日本中のカスタムカーとバイクが集まる。コーヒー1杯で、東京の車文化の最前列に座れる。' },
       ],
-      facts: ['鎌倉→横浜→C1 約60km', 'ETC車載器なし＝料金所は「一般」緑ゲートで現金/カード', '帰りは深夜——1泊2日（連泊）レンタル推奨'],
+      facts: ['鎌倉→横浜→C1 約60km', 'ETC車載器なし＝料金所は「一般」緑ゲートで現金/カード', '帰りは深夜。1泊2日（連泊）レンタル推奨'],
       planNote: '夜に出て深夜に戻るルートのため、MULTI-DAY（1泊2日）レンタルを推奨します。',
     },
     en: {
@@ -131,16 +136,16 @@ const DATA: Record<string, { ja: D; en: D }> = {
       metaDesc: 'Ride the Shuto Expressway at night: Yokohama lights, the Bay Bridge, the Bayshore Route, the C1 loop, Ginza canyons and Daikoku PA. An overnight night run.',
       tag: 'NIGHT RUN · OVERNIGHT / 2 DAYS',
       title: 'TOKYO NIGHT RUN',
-      intro: "It starts when the sun goes down. The neon night that TOKYO DRIFT burned into the world's imagination is real — and it's an hour from Kamakura. Cross the Bay Bridge with the lights of Minato Mirai at your back, and the city becomes a tunnel of light. The C1 loop threading between towers, the elevated curves of Shiodome — after dark, the only thing setting Tokyo's speed is your right hand.",
+      intro: "It starts when the sun goes down. The neon night that TOKYO DRIFT burned into the world's imagination is real, and it's an hour from Kamakura. Cross the Bay Bridge with the lights of Minato Mirai at your back, and the city becomes a tunnel of light. The C1 loop threading between towers, the elevated curves of Shiodome. After dark, the only thing setting Tokyo's speed is your right hand.",
       hero: '/assets/chopper/promo/SHUTOKO_NIGHT.webp',
       spots: [
-        { name: 'The C1 Loop', desc: "A 14.8km circuit around Tokyo's core. Building canyons, tight corners, tunnel light — the 'urban touge' riders around the world dream about." },
+        { name: 'The C1 Loop', desc: "A 14.8km circuit around Tokyo's core. Building canyons, tight corners, tunnel light: the 'urban touge' riders around the world dream about." },
         { name: 'Ginza & Shiodome Canyons', desc: 'Elevated sections where the neon flows overhead. The sound of a V-twin echoing off the towers is something you keep forever.' },
-        { name: 'The Bay Bridge', desc: 'The night crossing over Yokohama harbor — Minato Mirai glittering behind you, Daikoku waiting on the far side, and the twin pylons rushing closer. Worth the whole ride.' },
-        { name: 'Daikoku PA', desc: "Straight out of Fast & Furious — the legendary Bayshore meeting spot. After midnight, Japan's custom car and bike culture gathers here. One coffee, front-row seats." },
+        { name: 'The Bay Bridge', desc: 'The night crossing over Yokohama harbor: Minato Mirai glittering behind you, Daikoku waiting on the far side, and the twin pylons rushing closer. Worth the whole ride.' },
+        { name: 'Daikoku PA', desc: "Straight out of Fast & Furious: the legendary Bayshore meeting spot. After midnight, Japan's custom car and bike culture gathers here. One coffee, front-row seats." },
       ],
-      facts: ['Kamakura → Yokohama → C1: ~60km', 'No ETC device — use the GREEN (General) toll lanes, cash or card', 'You return late — overnight (2-day) rental recommended'],
-      planNote: 'This route goes out at dusk and comes home after midnight — we recommend a MULTI-DAY (overnight) rental.',
+      facts: ['Kamakura → Yokohama → C1: ~60km', 'No ETC device: use the GREEN (General) toll lanes, cash or card', 'You return late: overnight (2-day) rental recommended'],
+      planNote: 'This route goes out at dusk and comes home after midnight. We recommend a MULTI-DAY (overnight) rental.',
     },
   },
 };
@@ -164,7 +169,12 @@ const FACT_LABELS = {
 // 2026-12-01: 遊び心 2 以上で出していた手書きの一言（ride first. onsen after.／stay the night.／after dark only.）は外した（新しく作った言葉。決まりのようにも読めた）
 // 事実の行の文は1文字も変えず、「MULTI-DAY」の途中（ハイフン）で行が折れないように包むだけ（スマホで「MULTI- / DAYプラン」になっていた）
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-nw">MULTI-DAY</span>');
+const keepWords = (s: string) => esc(s).replace(/\b([A-Za-z0-9]+-[A-Za-z0-9]+)\b/g, '<span class="dp-nw">$1</span>')   // MULTI-DAY・cash-only・2-day をハイフンで折らない
+  .replace(/(\d+)(km)/g, '<span data-count>$1</span>$2');   // 距離の数（段 2 以上で数が増える。HTML は最後の数）
+// FAQ の答え（i18n）のダッシュは、出すときだけ外す（数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「, 」・日本語は「：」）
+const noDash = (s: string) => en
+  ? s.replace(/(\d)\s*[–—]\s*(\d)/g, '$1 to $2').replace(/\s*[—–]\s*/g, ', ')
+  : s.replace(/(\d)\s*[–—]\s*(\d)/g, '$1〜$2').replace(/\s*[—–]+\s*/g, '：');
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="chopper" headerLogo="chopper" ogImage={L.hero}>
@@ -174,7 +184,7 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
 
   {/* Hero: 写真いっぱい。左下に行き先の名前、右上に縦書きの明朝の看板 */}
   <section class="dp-hero br-hero-h">
-    <div class="dp-hero__media">
+    <div class="dp-hero__media" data-par="0.1">
       <img src={L.hero} alt={L.title} loading="eager" />
     </div>
     <div class="br-wrap dp-hero__in">
@@ -191,16 +201,16 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
     <div class="br-wrap dp-intro">
       <p class:list={['dp-intro__text reveal', !en && 'br-mt']}>{L.intro}</p>
       <div class="dp-intro__side">
-        {/* 遊び心 2 以上: 指（スクロール）に合わせて、鎌倉から行き先まで赤い線が伸び、点が走る（トップの地図と同じ仕掛け）。
+        {/* 指（スクロール）に合わせて、鎌倉から行き先まで赤い線が伸びる（2026-12-02: 遊び心 1 でも出す＝線と印は地図の部品。走る点だけ遊び心 2 以上）。
              印は EC の地図と同じ決まり: 塗りつぶした赤は BEETLE RIDER の店（鎌倉）だけ・行き先は白い丸。
              2026-12-01「地図をそろえる回」: 線と印はトップと CHOPPER の地図と同じ部品（skin.css の 12・.br-map）。深い赤の地の上なので .br-map--dark（墨の線を白に）。
              下に敷く道は、前の「白の 32%」（灰色に見える線）をやめて、地図の道と同じ太さの白い線 */}
-        <div class="dp-route play-2 br-block" data-scrub data-scrub-start="0.95" data-scrub-end="0.45" aria-hidden="true">
+        <div class="dp-route" data-scrub data-scrub-start="0.95" data-scrub-end="0.45" aria-hidden="true">
           <svg viewBox="0 0 520 60" xmlns="http://www.w3.org/2000/svg" class="br-map br-map--dark">
             <path class="m-road" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
             <path class="m-main" id="dpRoute" pathLength="1" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
             <circle class="m-pin" cx="506" cy="14" r="6" />
-            <circle class="m-rider" r="6" data-scrub-path="#dpRoute" />
+            <circle class="m-rider play-2" r="6" data-scrub-path="#dpRoute" />
             <circle class="m-home" cx="12" cy="44" r="9" />
           </svg>
           <div class="dp-route__ends">
@@ -224,11 +234,11 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
   <section class="br-sec dp-sec">
     <div class="br-wrap">
       <SectionTitle label="The Spots" heading={en ? 'The Spots' : '走る価値のある場所'} />
-      <div class="dp-spots">
+      <div class="dp-spots" data-stagger="0.09">
         {L.spots.map((s) => (
           <div class="dp-spot reveal">
             <h3 class:list={['dp-spot__name', en ? 'br-d' : 'br-m']}>{s.name}</h3>
-            <p class:list={['dp-spot__desc', !en && 'br-mt']}>{s.desc}</p>
+            <p class:list={['dp-spot__desc', !en && 'br-mt']}>{en ? s.desc : (s.desc.match(/[^。]+。?/g) ?? [s.desc]).map((x) => <span class="dp-s">{x}</span>)}</p>
           </div>
         ))}
       </div>
@@ -239,7 +249,7 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
   <section class="br-sec dp-sec">
     <div class="br-wrap">
       <SectionTitle heading="Pick Your Ride." jp={en ? undefined : 'この旅のマシンを選ぶ'} sub={L.planNote} />
-      <div class="dp-bikes reveal">
+      <div class="dp-bikes reveal" data-stagger="0.06">
         {vehicles.map((v) => (
           <a href={localePath('/chopper/' + v.slug, lang)} class="dp-bike">
             <div class="br-photo dp-bike__photo">
@@ -268,20 +278,21 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
   <section class="br-sec dp-sec">
     <div class="br-wrap">
       <SectionTitle label="Good to Know" heading={en ? 'Good to Know' : '出発前に'} />
-      <div class="dp-faq">
-        {faqItems.map((item) => (
+      <div class="dp-faq" data-stagger="0.06">
+        {faqItems.map((item, i) => (
           <div class="dp-faq__item" data-dfaq-item>
-            <button class="dp-faq__q" data-dfaq-trigger>
+            <button type="button" class="dp-faq__q" data-dfaq-trigger aria-expanded="false" aria-controls={`dfa-${i}`}>
               <span>{item.title}</span>
-              <span class="dp-faq__icon" data-dfaq-icon><i class="br-plus"></i></span>
+              <span class="dp-faq__icon" data-dfaq-icon><i class="br-plus" aria-hidden="true"></i></span>
             </button>
-            <div class="dp-faq__a" data-dfaq-body>
-              <div class="dp-faq__text" set:html={item.content}></div>
+            <div class="dp-faq__a" id={`dfa-${i}`} data-dfaq-body>
+              <div class="dp-faq__text" set:html={noDash(item.content)}></div>
             </div>
           </div>
         ))}
       </div>
       <p class="dp-faq__more br-more-end">
+        <a href={localePath('/chopper/ride-guide', lang)} class="br-more">CHOPPER RIDE GUIDE</a>
         <a href={localePath('/faq', lang)} class="br-more">{en ? 'FULL FAQ' : 'FAQをすべて見る'}</a>
       </p>
     </div>
@@ -324,6 +335,8 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
     .dp-spot__name.br-d { font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k)); line-height: 0.92; }
     .dp-spot__desc { margin: 0; max-width: 520px; font-size: 14px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; line-break: strict; }
     /* 日本語は細い明朝（字体・字間は skin.css の .br-mt）。細い字は小さいと読めない＝15px 以上・白 */
+    /* 日本語の短い説明は、文（「。」まで）ごとの塊で折る（1024px で「水の透／明度は別格。」と語の途中で割れていた。言葉は変えない） */
+    .dp-spot__desc :global(.dp-s) { display: inline-block; }
     .dp-spot__desc.br-mt { font-weight: 300; font-size: clamp(15px, 1.2vw, 16px); line-height: 2.05; color: #fff; }
 
     /* ---- Machines ---- */
@@ -350,7 +363,10 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
     .dp-faq__text :global(a) { color: #fff; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
     .dp-faq__text :global(strong) { font-weight: 700; color: #fff; }
     /* 一覧への入口は、PC では並びの右の端にそろえる（EC の VIEW ALL と同じ・skin.css の .br-more-end） */
-    .dp-faq__more { margin: 28px 0 0; }
+    .dp-faq__more { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 12px 28px; margin: 28px 0 0; }
+    @media (min-width: 768px) { .dp-faq__more { justify-content: flex-end; } }
+    /* 段 2 以上: 開いた答えがその場で薄く出る（高さは動かさない） */
+    :global(html[data-mo2]) [data-dfaq-item].active .dp-faq__a { animation: br-mo-fade 0.35s ease-out; }
     @media (max-width: 1023px) {
       .dp-intro { grid-template-columns: minmax(0, 1fr); }
       .dp-bikes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -370,8 +386,14 @@ const keepWords = (s: string) => esc(s).replace(/MULTI-DAY/g, '<span class="dp-n
         const item = trigger.closest('[data-dfaq-item]');
         if (!item) return;
         const wasActive = item.classList.contains('active');
-        document.querySelectorAll('[data-dfaq-item]').forEach((el) => el.classList.remove('active'));
-        if (!wasActive) item.classList.add('active');
+        document.querySelectorAll('[data-dfaq-item]').forEach((el) => {
+          el.classList.remove('active');
+          el.querySelector('[data-dfaq-trigger]')?.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasActive) {
+          item.classList.add('active');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
       });
     });
   </script>
