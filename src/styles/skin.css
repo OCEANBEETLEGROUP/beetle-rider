@@ -76,8 +76,10 @@
      ・overflow-wrap: anywhere＝幅に入らない長い句（「ゴールデンアワールート」など）だけ、句の途中で折る。これが無いと、横に並ぶ部品の中で句の幅より狭くなれず、はみ出す
      ・text-wrap: pretty は足さない: Chrome は pretty で最後の行を長くするとき、句の切れ目を守らない（富士のページで「水の透／明度は別格。」になった）
      ・:where で強さ 0（部品ごとに折り方を書いてある所は、そちらが勝つ）。BEETLE RUN の特設ページ（.brp）とトップの入口（.arb）は触らない決まり＝外す
-     ・JOURNAL の記事の本文（.jp-body）は外す: 長い文に句の折り返しを掛けると行の右の端ががたがたになり、句の見分けの誤り（「全体／像」）も出た。長い本文は今までどおり */
-  :where(html[lang="ja"]) :where(p, li, dd, figcaption, blockquote, .cd-faq__a, .cp-faq__a-in, .eb-acc__a, .dp-faq__text, .fq-a):not(:where(.brp *, .arb *, .jp-body *)) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
+     ・JOURNAL の記事の本文（.jp-body）は外す: 長い文に句の折り返しを掛けると行の右の端ががたがたになり、句の見分けの誤り（「全体／像」）も出た。長い本文は今までどおり
+     ・区画の題の横の明朝（.br-title__jp）も入れる（2026-12-02・3回目の点検）: 375px でレビューの題が「…のレビュ／ー」と折れ、次の行に「ー」が1字だけ残った。
+       題の下の1行（.br-sec-sub）は p なので、もとから入っている */
+  :where(html[lang="ja"]) :where(p, li, dd, figcaption, blockquote, .cd-faq__a, .cp-faq__a-in, .eb-acc__a, .dp-faq__text, .fq-a, .br-title__jp):not(:where(.brp *, .arb *, .jp-body *)) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
 
   /* 区画の題: 上に太い線 → 英字の大きい斜体 ＋ 横に明朝の日本語 */
   .br-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; align-items: last baseline; justify-content: flex-start; gap: 4px 20px; margin-bottom: 28px; color: #fff; }
@@ -251,6 +253,8 @@
         2026-12-02 TAKE: 地は白（M1「変なベージュにしないでください」＝EC のメニューと同じ白い地・墨の字）／
         E-BIKE・CHOPPER の開け閉め（＋）と2列の一覧をやめ、平らな1つの並びに（M2）／いちばん下の車両の写真をやめた（M3）／
         ABOUT は外し、JOURNAL・ACCESS を乗り物のすぐ下に（A1）。乗り物の2行は大きい斜体（トップの扉の題と同じ声）
+        板の左の薄い影（-18px 0 44px #00000017）は EC のメニューと同じ値（EC の ob-overrides の .menu-drawer・モックの「影」）。後ろの幕の上ではほとんど見えない。
+        EC とそろえるため残す（12/02 の点検で「影で浮かせる」に当たると挙がったが、EC と違う形にしない）
      ------------------------------------------------------------------------- */
   .br-drawer { position: fixed; top: 0; right: 0; left: auto; z-index: 121; width: min(86vw, 352px); height: 100vh; height: 100dvh; box-sizing: border-box; background-color: #fff; color: var(--color-ink); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; transform: translateX(100%); visibility: hidden; box-shadow: -18px 0 44px #00000017; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1), visibility 0s linear 0.3s; }
   .br-drawer.is-open { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1), visibility 0s linear 0s; }
@@ -356,8 +360,9 @@
 
   /* -------------------------------------------------------------------------
      8. 左下の連絡のボタン・右下の予約のボタン（四角）
+        影は付けない（2026-12-02・3回目の点検。EC にそろえる決まり「影で浮かせない」）。前は下に黒い影 0 10px 24px で浮かせていた。
+        ボタンの地の色（赤・墨）と四角い形だけで見分ける。左下の連絡のボタン（.br-float）の形は ContactFloat の中
      ------------------------------------------------------------------------- */
-  .br-float { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.55); }
 
   /* -------------------------------------------------------------------------
      9. 遊び心（BEETLE RUN の特設ページの材料: 紙・マスキングテープ・手書き・スタンプ・ポラロイド）
@@ -408,7 +413,7 @@
   /* 右下の予約のボタン（四角）。位置は今までどおり fixed で置く */
   /* 予約の区画（プラン・車両の並び）が画面に入っている間は隠す（2026-12-01。SkinRuntime の 5 が .is-away を付ける。id とクリックの処理は変えない）。
      前はスマホの車両のページを開いたとき、このボタンが「5日前まで無料キャンセル」の行の上に重なっていた */
-  .br-book-float { position: fixed; right: 32px; bottom: 32px; z-index: 90; min-height: 44px; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6); transition: background-color 0.15s ease, color 0.15s ease, opacity 0.2s ease, visibility 0s linear 0s; }
+  .br-book-float { position: fixed; right: 32px; bottom: 32px; z-index: 90; min-height: 44px; transition: background-color 0.15s ease, color 0.15s ease, opacity 0.2s ease, visibility 0s linear 0s; }
   .br-book-float.is-away { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
   @media (max-width: 767px) { .br-book-float { right: 20px; bottom: 20px; } }
 
@@ -483,7 +488,10 @@ html[data-motion="0"] :is(.br-drawer, .br-drawer.is-open, .br-backdrop, .br-draw
    9b. 遊び心 3（もっと遊ぶ）だけの見た目。2 に足す形で書く（部品の HTML は同じ）
    --------------------------------------------------------------------------- */
 /* 区画の題の英字の下に、赤いマーカーの線。題が画面に入ったとき1回、太い線のあとに左から引く（10 の動き。2026-12-01 に指の連動をやめた＝EC の x2 とそろえる） */
-html[data-play="3"] .br-sec-head .br-title__en { position: relative; }
+/* 英字の下に 0.22em あける（2026-12-02・3回目の点検）: マーカーは英字の箱の下 0.24em まで下がる。横の明朝が下の行に回ると（スマホのほとんどの題・
+   PC の CHOPPER の BEFORE YOU RIDE）、行の間 6px ではマーカーが明朝の頭に重なっていた（BEFORE YOU RIDE の 1440px で 15px）。
+   英字の大きさに比べた値（em）にする＝ページの側で英字を大きくした題（116px）でも同じだけあく。明朝が横に並ぶときは、題の下が少し広くなるだけ */
+html[data-play="3"] .br-sec-head .br-title__en { position: relative; margin-bottom: 0.22em; }
 html[data-play="3"] .br-sec-head .br-title__en::after { content: ""; position: absolute; left: -0.02em; right: 0.02em; bottom: -0.24em; height: 0.2em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 40' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23E11B2E' stroke-width='15' stroke-linecap='round' d='M10 24 C 130 12, 320 9, 590 22'/%3E%3C/svg%3E") center / 100% 100% no-repeat; pointer-events: none; }
 html[data-play="3"] .br-sec-head { row-gap: 12px; }
 /* E-BIKE のピンクの地の上では、赤いマーカーが見えない＝白い線に */
@@ -575,6 +583,8 @@ body .brp.brp { padding-top: 33px; font-synthesis: weight style small-caps; }   
 .br-devplay.is-min { padding: 0; }
 .br-devplay.is-min > :not(.br-devplay__open) { display: none; }
 .br-devplay.is-min .br-devplay__open { display: block; padding: 10px 12px; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+/* スマホのメニューを開いている間は出さない（2026-12-02・3回目の点検。帯がメニューの下の行＝Motorcycle Sales・Custom Parts に重なっていた） */
+html.br-menu-open .br-devplay { display: none; }
 /* スマホでは右下の予約のボタン・左下の連絡のボタンより上へ（重なると、予約を押したつもりで切り替わる） */
 @media (max-width: 767px) {
   .br-devplay { left: 12px; right: 12px; bottom: 76px; transform: none; width: auto; }
