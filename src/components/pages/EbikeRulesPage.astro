@@ -4,94 +4,29 @@
  * ルール画像はNotionページと同じ3点（signal_compare / position / twostep）を
  * self-host（ob-ebike-rules-assets→/assets/rules/）。AI生成イラストは廃止（TAKE指示 2026-07-10）。
  * 見た目は EC とそろえた決まり（2026-12-01・DEV）: ルールの文と図は変えていない。変えたのは並べ方と字だけ。
+ * 2026-12-02（TAKE E4「交通ルールの CTA が弱い」の行き先として整えた）: ページの上に目次（ルールの題そのまま・押すとその区画へ）。
+ *   文は src/components/ebike/rulesCopy.ts へ移した（E-BIKE のページの入口と同じ文を使う）。動きは段 2 以上だけ（図は左から覆いが開く・行は順に出る）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
+import { rulesCopy, splitRule, lines } from '../../components/ebike/rulesCopy';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 
-const L = en ? {
-  metaTitle: 'E-Bike Riding Rules｜BEETLE RIDER Kamakura',
-  metaDesc: 'The complete riding rules for BEETLE RIDER e-bikes: follow the CAR traffic lights, keep to the far-left edge, two-step right turns, 20km/h, one rider, no alcohol.',
-  label: 'RIDE RULES',
-  heading: 'Ride Right.',
-  sub: 'Four big rules, four small ones. Three minutes — then the coast is yours.',
-  bigIdea: 'THE BIG IDEA',
-  bigIdeaTitle: 'Your E-BIKE is a VEHICLE.',
-  bigIdeaBody: 'By Japanese law, this e-bike is a small motor vehicle — not a toy, and not a pedestrian. There is really only one thing to remember:',
-  bigIdeaQuote: 'Ride like a small motorbike: on the road, at the far-left edge, obeying the CAR traffic lights.',
-  r1t: 'RULE 1 — Obey the CAR traffic light',
-  r1do: ['Car light green → go. Car light red → stop.'],
-  r1dont: ['Never move or stop based on the PEDESTRIAN light.', 'Pedestrian green + car red = you do NOT go.'],
-  r1note: 'To use a sidewalk or pedestrian signal, get off and PUSH the e-bike — then you count as a pedestrian.',
-  r2t: 'RULE 2 & 3 — Keep left, ride the far-left edge',
-  r2do: ['Ride the SAME direction as cars, on the left half of the road.', 'Stay as far to the left edge as you safely can.'],
-  r2dont: ['Riding on the right side (facing traffic) is the most dangerous violation.', 'No riding on sidewalks — they belong to pedestrians.'],
-  r4t: 'RULE 4 — Right turns: ALWAYS two steps',
-  r4steps: ['Go STRAIGHT across the intersection to the far corner.', 'Stop, turn your bike to the right, and go when the light ahead is green.'],
-  r4dont: 'Never swing diagonally across from the middle of the lane.',
-  smallTitle: 'And the four small rules',
-  small: [
-    ['MAX 20 KM/H', 'Speed is capped automatically. Don\'t fight it.'],
-    ['ONE RIDER ONLY', 'No passengers, no children on board.'],
-    ['NO ALCOHOL · PHONE · EARPHONES', 'All three are against the law while riding.'],
-    ['PARK IN DESIGNATED SPOTS', 'Bicycle lots or motorcycle bays. Fat tire won\'t fit the rack rail? Use the motorcycle bay.'],
-  ],
-  safetyTitle: 'For your safety',
-  safety: 'We strongly recommend a helmet (free to borrow). Lights on at night.',
-  oneLine: 'Ride on the road, at the left edge, obey the car lights, ride solo. Two-step every right turn. Stay off the sidewalk.',
-  cta: 'RULES CLEAR? BOOK YOUR E-BIKE',
-  faqLink: 'More questions? Read the FAQ',
-  imgAltSignal: 'Follow the car traffic light, not the pedestrian light',
-} : {
-  metaTitle: 'E-BIKEの交通ルール｜BEETLE RIDER 鎌倉',
-  metaDesc: 'BEETLE RIDERのE-BIKE交通ルール完全版。クルマの信号に従う・車道の左端を走る・二段階右折・20km/h・1人乗り・飲酒禁止。',
-  label: 'RIDE RULES',
-  heading: 'Ride Right.',
-  sub: '大きなルール4つ、小さなルール4つ。3分で読めば、海はあなたのものです。',
-  bigIdea: 'THE BIG IDEA',
-  bigIdeaTitle: 'このE-BIKEは「クルマ」です。',
-  bigIdeaBody: '法律上、このE-BIKEは「特定小型原動機付自転車」＝小さなバイクです。おもちゃでも歩行者でもありません。覚えることは、たった1つ：',
-  bigIdeaQuote: '小さなバイクのように、車道を、左端を、クルマの信号に従って走る。',
-  r1t: 'ルール1 — 信号は「クルマの信号」に従う',
-  r1do: ['クルマ用の信号が青 → 進む／赤 → 止まる。'],
-  r1dont: ['歩行者用の信号を見て進む・止まるのはNG。', '歩行者用が青でも、クルマ用が赤なら進まない。'],
-  r1note: '歩道や歩行者用信号を使うときは、必ずE-BIKEから降りて押して歩く——そのときは歩行者として扱われます。',
-  r2t: 'ルール2・3 — 左側通行、車道の一番左端を走る',
-  r2do: ['クルマと同じ方向に、道路の左半分を走る。', 'その中でも、できるだけ左の端に寄る。'],
-  r2dont: ['右側を走る「逆走」は最も危険な違反です。', '歩道は走らない——歩道は歩行者のものです。'],
-  r4t: 'ルール4 — 右折は必ず「二段階右折」',
-  r4steps: ['交差点の向こう側の角まで、まず直進する。', 'そこで止まって右に向きを変え、正面の信号が青になったら直進する。'],
-  r4dont: '車線の真ん中から斜めに右折するのはNG。「二段階右折禁止」の標識は原付用で、このE-BIKEには適用されません。',
-  smallTitle: '小さなルール4つ',
-  small: [
-    ['最高20KM/H', '速度は自動制限されています。無理に出そうとしないこと。'],
-    ['1台に1人', '二人乗り・お子様の同乗はできません。'],
-    ['飲酒・スマホ・イヤホン禁止', '3つとも走行中は法律違反です。'],
-    ['駐輪は決められた場所に', '駐輪場かバイク（原付）用スペースへ。タイヤが太くてラックに入らない時はバイク枠へ。'],
-  ],
-  safetyTitle: '安全のために',
-  safety: 'ヘルメットの着用を強くおすすめします（無料でお貸しします）。夜はライトを点けてください。',
-  oneLine: '車道の左端を、クルマの信号に従って、一人で走る。右折は必ず二段階。歩道は走らない。',
-  cta: 'ルールOK？ E-BIKEを予約する',
-  faqLink: 'ほかの疑問はFAQへ',
-  imgAltSignal: '歩行者用ではなくクルマ用の信号に従う',
-};
-
-// 見た目のためだけの切り分け（言葉は1文字も変えない）。TAKE の決まり「ダッシュ（— –）は使わない」に合わせて:
-//   ・「ルール1 — 題」は、番号（四角い札）と題に分ける
-//   ・文の中の長い線（— ——）は、線を出さずにそこで改行する
-const DASH = /\s*[—–]+\s*/;
-const splitRule = (s: string) => {
-  const [no, ...rest] = s.split(DASH);
-  return rest.length ? { no, title: rest.join(' ') } : { no: '', title: s };
-};
-const lines = (s: string) => s.split(DASH).filter(Boolean);
+// ルールの文は src/components/ebike/rulesCopy.ts（2026-12-02: E-BIKE のページの交通ルールへの入口と同じ文を使うため、ここから移した。1文字も変えていない）
+const L = rulesCopy(lang);
 const r1 = splitRule(L.r1t);
 const r2 = splitRule(L.r2t);
 const r4 = splitRule(L.r4t);
+// ページの上の目次（2026-12-02）: 入口から来た人が、読みたいルールへすぐ跳べるように。言葉はルールの題そのまま
+const toc = [
+  { href: '#rule-1', no: r1.no, title: r1.title },
+  { href: '#rule-2', no: r2.no, title: r2.title },
+  { href: '#rule-4', no: r4.no, title: r4.title },
+  { href: '#rule-small', no: '', title: L.smallTitle },
+];
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="ebike" headerLogo="ebike">
@@ -107,6 +42,20 @@ const r4 = splitRule(L.r4t);
         <header class="rl-top">
           <SectionTitle size="page" as="h1" rule={false} reveal={false} label={L.label} heading={L.heading} />
           <p class:list={['rl-lead', !en && 'br-mt']}>{lines(L.sub).map((x, i) => <>{i > 0 && <br />}{x}</>)}</p>
+          {/* 目次（2026-12-02）: 大きなルール3つと小さなルール。押すとその区画へ。点線の行・番号は白い四角の札（区画の題の札と同じ）。
+               乗せると題に下線が左から伸びる（動きの段 2 以上。段 1 はすぐ出る） */}
+          <nav class="rl-toc">
+            <ol class="rl-toc__list">
+              {toc.map((x, i) => (
+                <li style={`--i:${i}`}>
+                  <a href={x.href} class="rl-toc__a">
+                    {x.no ? <span class="br-chip br-chip--white rl-toc__no">{x.no}</span> : <span class="rl-toc__no" aria-hidden="true"></span>}
+                    <span class="rl-toc__t"><span class="br-ul">{x.title}</span></span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </header>
 
         {/* 大原則: 覚える1文は大きく（日本語は太い明朝）。遊び心 2 以上: その下に、スクロールに合わせて手描きの線が引かれる */}
@@ -118,12 +67,12 @@ const r4 = splitRule(L.r4t);
         </section>
 
         {/* ルール1: 信号（実写真） */}
-        <section class="rl-sec">
+        <section class="rl-sec" id="rule-1">
           <SectionTitle size="sub" heading={r1.title} class="rl-head">
             {r1.no && <span class="br-chip br-chip--white rl-no">{r1.no}</span>}
           </SectionTitle>
-          <img src="/assets/rules/signal_compare.png" alt={L.imgAltSignal} class="rl-img reveal" width="1200" height="615" loading="lazy" />
-          <ul class="rl-list br-rows reveal">
+          <img src="/assets/rules/signal_compare.png" alt={L.imgAltSignal} class="rl-img reveal" data-clip="right" width="1200" height="615" loading="lazy" />
+          <ul class="rl-list br-rows reveal" data-stagger="0.06">
             {L.r1do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do">✓</span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
             {L.r1dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont">✕</span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
@@ -131,26 +80,26 @@ const r4 = splitRule(L.r4t);
         </section>
 
         {/* ルール2・3: 左側通行＋左端 */}
-        <section class="rl-sec">
+        <section class="rl-sec" id="rule-2">
           <SectionTitle size="sub" heading={r2.title} class="rl-head">
             {r2.no && <span class="br-chip br-chip--white rl-no">{r2.no}</span>}
           </SectionTitle>
           {/* Notionルールページと同一の図版（position.png・OK/NG注釈入り） */}
-          <img src="/assets/rules/position.png" alt={en ? 'Keep left and ride at the far-left edge of the road. Riding against traffic (wrong way) is prohibited.' : '左側通行 — 車道の一番左端を走る。逆走は禁止（図解）'} class="rl-img reveal" width="1200" height="760" loading="lazy" />
-          <ul class="rl-list br-rows reveal">
+          <img src="/assets/rules/position.png" alt={en ? 'Keep left and ride at the far-left edge of the road. Riding against traffic (wrong way) is prohibited.' : '左側通行 — 車道の一番左端を走る。逆走は禁止（図解）'} class="rl-img reveal" data-clip="right" width="1200" height="760" loading="lazy" />
+          <ul class="rl-list br-rows reveal" data-stagger="0.06">
             {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do">✓</span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
             {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont">✕</span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
         </section>
 
         {/* ルール4: 二段階右折 */}
-        <section class="rl-sec">
+        <section class="rl-sec" id="rule-4">
           <SectionTitle size="sub" heading={r4.title} class="rl-head">
             {r4.no && <span class="br-chip br-chip--white rl-no">{r4.no}</span>}
           </SectionTitle>
           {/* Notionルールページと同一の図版（twostep.png・①②とOK/NG注釈入り） */}
-          <img src="/assets/rules/twostep.png" alt={en ? 'Two-step right turn: go straight across the intersection, stop, turn your bike right, then go when the light turns green. Never cut diagonally.' : '二段階右折 — 交差点をまず直進し、止まって向きを変え、青になったら直進（図解）'} class="rl-img reveal" width="1200" height="680" loading="lazy" />
-          <ol class="rl-list br-rows reveal">
+          <img src="/assets/rules/twostep.png" alt={en ? 'Two-step right turn: go straight across the intersection, stop, turn your bike right, then go when the light turns green. Never cut diagonally.' : '二段階右折 — 交差点をまず直進し、止まって向きを変え、青になったら直進（図解）'} class="rl-img reveal" data-clip="right" width="1200" height="680" loading="lazy" />
+          <ol class="rl-list br-rows reveal" data-stagger="0.06">
             {L.r4steps.map((x, i) => <li class="rl-li"><span class="rl-mark rl-mark--do">{i + 1}</span><span>{x}</span></li>)}
           </ol>
           <ul class="rl-list rl-list--next br-rows">
@@ -159,9 +108,9 @@ const r4 = splitRule(L.r4t);
         </section>
 
         {/* 小ルール4つ（点線の行: 左に名前・右に説明） */}
-        <section class="rl-sec">
+        <section class="rl-sec" id="rule-small">
           <SectionTitle size="sub" heading={L.smallTitle} />
-          <dl class="rl-small br-rows reveal">
+          <dl class="rl-small br-rows reveal" data-stagger="0.06">
             {L.small.map(([title, body]) => (
               <div class="br-row rl-small__row">
                 <dt>{title}</dt>
@@ -198,12 +147,25 @@ const r4 = splitRule(L.r4t);
   .rl { padding-bottom: clamp(64px, 8vw, 110px); color: #fff; }
   .rl-col { max-width: 760px; margin-inline: auto; }   /* 読み物は真ん中の1列（図が読める幅） */
   .rl-top { padding-top: var(--br-sec-top); }
-  .rl-sec { margin-top: clamp(56px, 7vw, 92px); }
+  .rl-sec { margin-top: clamp(56px, 7vw, 92px); scroll-margin-top: calc(var(--br-head-h) + 20px); }   /* 目次から跳んだとき、上に残るヘッダーの下に題が来る */
 
   /* ---- ページの題の下の一言（日本語は細い明朝） ---- */
   .rl-lead { max-width: 640px; margin-top: -4px; font-size: 15px; line-height: 1.9; color: #fff; }
   .rl-lead:not(.br-mt) { font-weight: 500; }
   .rl-lead.br-mt { font-size: 17px; line-height: 2.05; }
+
+  /* ---- 目次: 点線の行。左に番号の札（白い四角・区画の題と同じ）・右に題。行ごと押せる（高さ 52px 以上） ---- */
+  .rl-toc { margin-top: clamp(26px, 3vw, 36px); }
+  .rl-toc__list { list-style: none; margin: 0; padding: 0; border-top: var(--br-dot); }
+  .rl-toc__list > li { border-bottom: var(--br-dot); }
+  .rl-toc__a { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 18px; min-height: 54px; padding: 10px 0; color: #fff; text-decoration: none; }
+  .rl-toc__no { justify-self: start; padding: 7px 10px 5px; font-size: calc(17px * var(--br-kl)); }
+  .rl-toc__t { min-width: 0; font-size: 15.5px; font-weight: 700; line-height: 1.5; }
+  .rl-toc__t .br-ul { display: inline-block; --br-ul-y: 1px; }   /* 2行に折れても下線は1本（題の箱の下） */
+  .rl-toc__a:is(:hover, :focus-visible) .rl-toc__no { background: var(--color-ink); color: #fff; }   /* 乗せると札が墨に（ふだんの白・地のピンクのどちらとも違う色） */
+  /* 行のどこに乗せても題の下線が出る（段 2 以上は左から伸びる＝skin.css の .br-ul・段 1 以下はすぐ出る） */
+  :global(html[data-mo2]) .rl-toc__a:is(:hover, :focus-visible) .br-ul::before { transform: none; }
+  :global(html:not([data-mo2])) .rl-toc__a:is(:hover, :focus-visible) .br-ul { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
   /* ---- 区画の題: 日本語だけの題（ルールの題・小さなルール）は太い明朝を大きめに。大原則の横の明朝も大きめ ---- */
   .rl-idea :global(.br-sec-head--sub .br-title__jp) { font-size: clamp(19px, 2vw, 26px); line-height: 1.4; }
@@ -245,8 +207,18 @@ const r4 = splitRule(L.r4t);
   .rl-cta__btn:is(:hover, :focus-visible) { background: var(--color-ink); color: #fff; }   /* 赤はチョッパーの色。このページでは墨に */
   .rl-faq { margin-top: 22px; }
 
+  /* ---- 動き（2026-12-02・段 2 以上）。段 1 は 12/01 と同じ（図と行はふわっと上がる） ----
+     ・ページの題が上がったあと（読み込みの幕が上がるとき1回）、一言 → 目次の行が順に上がる
+     ・ルールの図は、スクロールに合わせて左から覆いが開く（data-clip）。同じ図のふわっと上がる動きは段 2 以上では止める（二重に動かさない）
+     ・✓✕ の行・小さなルールの行は順に出る（data-stagger） */
+  :global(html[data-mo2].br-ready) .rl-lead { animation: br-mo-up 0.9s var(--br-ease-out) 0.34s backwards; }
+  :global(html[data-mo2].br-ready) .rl-toc__list > li { animation: br-mo-up 0.8s var(--br-ease-out) calc(0.48s + var(--i, 0) * 0.07s) backwards; }
+  :global(html[data-mo2]) .rl-img.br-rv { opacity: 1; translate: none; transition: none; }
+
   @media (max-width: 767px) {
     .rl-small__row { grid-template-columns: minmax(0, 1fr); }
     .rl-cta__btn { width: 100%; padding-inline: 16px; }
+    .rl-toc__a { grid-template-columns: 90px minmax(0, 1fr); gap: 12px; }
+    .rl-toc__t { font-size: 14.5px; }
   }
 </style>
