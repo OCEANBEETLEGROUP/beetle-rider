@@ -101,8 +101,15 @@ const metaDesc = en
     button.jf-tab[class~="text-white/60"]:is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; }
 
     /* 記事のマス（3列）。いちばん新しい記事（.is-lead）は幅いっぱい・写真を大きく・題も大きく */
-    .ji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(44px, 4.8vw, 68px) clamp(20px, 2.6vw, 36px); }
-    .ji-card { position: relative; display: block; grid-column: span 2; min-width: 0; color: #fff; text-decoration: none; }
+    .ji-grid { --ji-gap-y: clamp(44px, 4.8vw, 68px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 clamp(20px, 2.6vw, 36px); margin-bottom: calc(-1 * var(--ji-gap-y)); }
+    .ji-card { position: relative; display: block; grid-column: span 2; grid-row: span 4; min-width: 0; margin-bottom: var(--ji-gap-y); color: #fff; text-decoration: none; }
+    /* 横に並ぶ記事の説明の書き出しをそろえる（2026-12-02 第三者の評価の直し）: 副題のある記事とない記事（題が1行と2行の記事）が並ぶと、説明の書き出しの高さが
+       25〜34px ずれていた（1440・1024・768。日本語の2段目と3段目・英語の2段目）。記事のマス（大きい記事のほか）を写真・札の行・題・説明の4段に分け、
+       親の格子の段に合わせる（subgrid）＝同じ段の記事は題の段の高さが同じになり、短い題の下が空いて説明の書き出しがそろう。
+       段と段の間（前の gap の縦）は記事の下の margin に移した（親の縦の gap を 0 に＝4段の間に gap が入らない。margin なので押せる所は記事の中だけのまま。
+       いちばん下の段の margin は格子の下の負の margin で消す＝ページの下の空きは前と同じ） */
+    .ji-card:not(.is-lead) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; }
+    .ji-card:not(.is-lead) .ji-card__text { display: grid; grid-row: span 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; }
     .ji-card.is-mid { grid-column: span 3; }
     .ji-card.is-mid .ji-card__title { font-size: clamp(19px, 1.75vw, 23px); line-height: 1.5; }
     .ji-card__photo { aspect-ratio: 16 / 10; }
@@ -130,8 +137,9 @@ const metaDesc = en
       .ji-card, .ji-card.is-mid { grid-column: span 1; }
       .ji-card.is-mid .ji-card__title { font-size: clamp(17px, 1.5vw, 19.5px); }
       .ji-card.is-lead, .ji-card.is-wide-t { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-      /* 最後に1つだけ残る記事は横長（写真の横に字） */
-      .ji-card.is-wide-t { grid-column: 1 / -1; display: grid; gap: 0 28px; align-items: center; }
+      /* 最後に1つだけ残る記事は横長（写真の横に字）。横に並ぶ記事が無い＝段をそろえる subgrid は使わない */
+      .ji-card.is-wide-t { grid-column: 1 / -1; display: grid; grid-template-rows: none; gap: 0 28px; align-items: center; }
+      .ji-card.is-wide-t .ji-card__text { display: block; grid-row: auto; }
       .ji-card.is-wide-t .ji-card__meta { margin-top: 0; }
     }
     @media (max-width: 767px) {
