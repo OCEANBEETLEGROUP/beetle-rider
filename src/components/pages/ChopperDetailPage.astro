@@ -2,8 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getImage } from 'astro:assets';
 import CmsImage from '../../components/CmsImage.astro';
-import IdpChecker from '../../components/IdpChecker.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
+import LicenseCard from '../../components/chopper/LicenseCard.astro';
+import RideRules from '../../components/chopper/RideRules.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import type { Vehicle } from '../../lib/microcms';
@@ -62,15 +63,18 @@ const specs = [
 ];
 
 // Gallery: hero (thumbnail) + gallery images
+// 写真の説明（alt）は日本語のページなら日本語（2026-12-02 点検の直し R3-R3-09）
 const allImages = [
-  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height, alt: `${vehicle.name}: main photo` },
+  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height, alt: en ? `${vehicle.name}: main photo` : `${vehicle.name}：写真 1` },
   ...(vehicle.gallery || []).map((img, i) => ({
     url: img.url,
     w: img.width,
     h: img.height,
-    alt: `${vehicle.name}: photo ${i + 2}`,
+    alt: en ? `${vehicle.name}: photo ${i + 2}` : `${vehicle.name}：写真 ${i + 2}`,
   })),
 ];
+// 写真送りのボタン・点の読み上げの名前（日本語のページは日本語）。点の名前はスクリプトが「写真 1」…と付ける
+const slideLabel = en ? { prev: 'Previous', next: 'Next', dot: 'Photo' } : { prev: '前の写真', next: '次の写真', dot: '写真' };
 
 // 車両別OGP画像（1200×630・SNS/DMシェア時にこの車両の写真が出る）
 const ogGen = await getImage({
@@ -82,12 +86,7 @@ const ogGen = await getImage({
   format: 'jpeg',
 });
 
-// FAQ items using chopper.faq.* keys
-const faqKeys = ['license', 'alcohol', 'weather', 'checkin', 'equipment', 'clothing', 'fuel', 'toll', 'insurance', 'tandem', 'luggage', 'extension', 'cancel'] as const;
-const faqItems = faqKeys.map(key => ({
-  title: t(`chopper.faq.${key}.title` as any) as string,
-  content: t(`chopper.faq.${key}.content` as any) as string,
-}));
+// 約束ごと（chopper.faq.*）・語り・THINK YOU CAN HANDLE THIS? は共通の部品 chopper/RideRules（CHOPPER の一覧と同じ・2026-12-02 点検の直し）
 ---
 
 {isHidden ? (
@@ -102,7 +101,8 @@ const faqItems = faqKeys.map(key => ({
 <BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src}>
 
   {/* 見た目は EC とそろえた決まり（2026-11-29・docs/20261129_skin_guide.md）。
-       予約（Bokun）・スライダー・FAQ のスクリプトと、それが触る id は変えていない。形はこのファイルの下の <style>（.cd-*） */}
+       予約（Bokun）・スライダーのスクリプトと、それが触る id は変えていない（12/02: 写真送りの点に読み上げの名前を足しただけ）。形はこのファイルの下の <style>（.cd-*）。
+       免許のチェック・Before You Ride は CHOPPER の一覧と同じ部品（src/components/chopper/LicenseCard・RideRules） */}
 
   {/* Section 1: 車両の名前・写真 */}
   <section class="br-wrap cd-hero">
@@ -147,12 +147,12 @@ const faqItems = faqKeys.map(key => ({
       </div>
 
       {/* Slider Nav（スクリプトが hidden を外す） */}
-      <button class="hidden slider-nav cd-nav cd-nav--prev" id="sliderPrev" aria-label="Previous">
+      <button class="hidden slider-nav cd-nav cd-nav--prev" id="sliderPrev" aria-label={slideLabel.prev}>
         <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
-      <button class="hidden slider-nav cd-nav cd-nav--next" id="sliderNext" aria-label="Next">
+      <button class="hidden slider-nav cd-nav cd-nav--next" id="sliderNext" aria-label={slideLabel.next}>
         <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
@@ -184,8 +184,8 @@ const faqItems = faqKeys.map(key => ({
         </div>
       )}
 
-      {/* Slider Indicator Dots（スクリプトが点を作る） */}
-      <div class="hidden cd-dots" id="sliderDots">
+      {/* Slider Indicator Dots（スクリプトが点を作る。点の読み上げの名前の頭は data-label・2026-12-02 点検の直し R3-R3-12） */}
+      <div class="hidden cd-dots" id="sliderDots" data-label={slideLabel.dot}>
       </div>
     </div>
   </section>
@@ -269,26 +269,17 @@ const faqItems = faqKeys.map(key => ({
       </div>
     </div>
 
-    {/* 乗る前に: ライドガイド（2026-12-02・TAKE A2）。予約のすぐ下に1つだけ。料金所・ガソリン・セル・コックの4つの決まりを添える（文は紙のライドガイドの冒頭のまま）。
-         予約のボタン・Bokun の部品・#planCards の中身には触らない（この行は #planCards の外） */}
-    <div class="br-wrap">
-      <a class="rg-link reveal" href={localePath('/chopper/ride-guide/', lang)}>
-        <span class="rg-link__k">{en ? 'BEFORE YOU RIDE' : '乗る前に'}</span>
-        <span class="rg-link__body">
-          <span class="rg-link__t">{en ? 'CHOPPER Ride Guide' : 'CHOPPER ライドガイド'}</span>
-          <span class="rg-link__d">{en ? 'GREEN lane at tolls. YELLOW nozzle for fuel. Starter: 1 second max. Fuel cock: ON.' : '料金所は緑のレーン。ガソリンは黄色のハイオク。セルは1秒まで。コックはON。'}</span>
-        </span>
-      </a>
-    </div>
+    {/* ライドガイド（TAKE A2）への入口は、下の Before You Ride の中の白い板（部品 chopper/RideGuideCard）。
+         12/02 点検の直し（R2-R2-17）: 前はここ（予約のすぐ下）に点線の行の文字のリンクがあり、CHOPPER の一覧の白い板と形が違った。
+         行にあった4つの決まり（料金所は緑のレーン。ガソリンは黄色のハイオク。セルは1秒まで。コックはON。）は、白い板の中に1行ずつ入れた */}
   </section>
 
-  {/* Section 2.5: License Check（BOOK NOW直後＝予約判断の瞬間に資格確認できる配置） */}
+  {/* Section 2.5: License Check（BOOK NOW直後＝予約判断の瞬間に資格確認できる配置）
+       2026-12-02 点検の直し（C4「ちょっと浮き出て目立つようなデザインに」・R1-R1-01・R2-R2-05）: CHOPPER の一覧と同じ紙のカード（部品 chopper/LicenseCard）。
+       前は区画の1つ（題＋選ぶ欄）のままだった。題の言葉は今までどおり detail.license.* */}
   <section class="br-sec cd-sec" id="licenseCheck">
     <div class="br-wrap">
-      <SectionTitle label="LICENSE CHECK" heading={t('detail.license.heading') as string} sub={noDash(t('detail.license.sub') as string, lang)} />
-      <div class="cd-license reveal">
-        <IdpChecker lang={lang} showHeader={false} />
-      </div>
+      <LicenseCard lang={lang} heading={t('detail.license.heading') as string} sub={noDash(t('detail.license.sub') as string, lang)} />
     </div>
   </section>
 
@@ -329,37 +320,19 @@ const faqItems = faqKeys.map(key => ({
     </div>
   </section>
 
-  {/* Section 4: Protocol（題 → 語り → 赤い一言 → FAQ は点線の行と「＋」）
-       2026-12-01: 日本語の語りの文は細い明朝（.br-mt・11/30 TAKE「明朝体の細いやつ」）。
-       赤い大きい一言は、本番と同じかすれた英字（.br-dirt＝Rubik Dirt）。遊び心 1 のときだけ大きい斜体（下の <style>） */}
-  <section class="br-sec cd-sec">
+  {/* Section 4: Before You Ride（約束ごと）
+       2026-12-02 点検の直し（C5「普通だと読まれなくなってしまう…うまく読ませる工夫を」・R1-R1-01・R1-R1-02・R2-R2-06）:
+       前は 12/01 の形のまま（題＋語りの1段落＋赤い一言＋閉じた 13 の行）だった。CHOPPER の一覧と同じ部品 chopper/RideRules にした:
+       語りを文ごとのチェックの行／「THINK YOU CAN / HANDLE THIS?」の2行の大きい題／守らないと乗れない2つ（大型二輪免許・飲酒）は閉じずに大きく／
+       ライドガイドの白い板／残りの約束ごとは題の横に答え（長い答えは最初の1文で、続きは＋）。言葉は今までと同じ（detail.protocol.*・chopper.protocol.*・chopper.faq.*） */}
+  <section class="br-sec cd-sec" id="beforeYouRide">
     <div class="br-wrap">
       <SectionTitle
         label={t('detail.protocol.label') as string}
         heading={t('detail.protocol.heading') as string}
         sub={t('chopper.protocol.body1') as string}
       />
-      <div class="cd-say reveal" data-scrub data-scrub-start="0.9" data-scrub-end="0.45">
-        <p class:list={['cd-say__text', !en && 'br-mt']}>{noDash(t('chopper.protocol.body2') as string, lang)}</p>
-        <p class="br-dirt cd-say__dare">{t('detail.protocol.thinkYouCan')}</p>
-        {/* 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる（言葉は足していない） */}
-        <svg class="br-swash cd-say__swash play-2 br-block" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 24 C 120 12, 260 8, 390 13 C 480 17, 548 23, 594 31"/></svg>
-      </div>
-
-      {/* Accordion */}
-      <div class="br-rows cd-faq reveal">
-        {faqItems.map((item) => (
-          <div class="accordion-item cd-faq__item">
-            <button class="accordion-trigger cd-faq__q">
-              <span>{item.title}</span>
-              <i class="br-plus accordion-icon cd-faq__plus" aria-hidden="true"></i>
-            </button>
-            <div class="accordion-body cd-faq__body">
-              <div class="cd-faq__a" set:html={noDash(item.content, lang)}></div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <RideRules dare={t('detail.protocol.thinkYouCan') as string} />
     </div>
   </section>
 
@@ -368,7 +341,7 @@ const faqItems = faqKeys.map(key => ({
     <span>{t('common.bookMachine')}</span>
   </button>
 
-  {/* Slider & Accordion Scripts */}
+  {/* Slider Scripts */}
   <script>
     // Floating CTA scroll to plans
     document.getElementById('floatingCta')?.addEventListener('click', () => {
@@ -405,12 +378,16 @@ const faqItems = faqKeys.map(key => ({
         dotsContainer?.classList.remove('hidden');
         dotsContainer?.classList.add('flex');
 
-        // Generate dots
+        // Generate dots（読み上げの名前「写真 1」…と、今の1枚の aria-current を付ける＝2026-12-02 点検の直し R3-R3-12。見た目のクラスは今までどおり）
         if (dotsContainer) {
+          const lab = dotsContainer.dataset.label || 'Photo';
           for (let i = 0; i < total; i++) {
             const dot = document.createElement('button');
+            dot.type = 'button';
             dot.className = `w-[6px] h-[6px] rounded-full border-none cursor-pointer transition-all p-0 ${i === 0 ? 'bg-white scale-125' : 'bg-white/30 hover:bg-white/50'}`;
             dot.setAttribute('data-index', String(i));
+            dot.setAttribute('aria-label', `${lab} ${i + 1}`);
+            if (i === 0) dot.setAttribute('aria-current', 'true');
             dot.addEventListener('click', () => goTo(i));
             dotsContainer.appendChild(dot);
           }
@@ -431,8 +408,10 @@ const faqItems = faqKeys.map(key => ({
             const el = dot as HTMLElement;
             if (i === current) {
               el.className = 'w-[6px] h-[6px] rounded-full bg-white scale-125 border-none cursor-pointer transition-all p-0';
+              el.setAttribute('aria-current', 'true');
             } else {
               el.className = 'w-[6px] h-[6px] rounded-full bg-white/30 hover:bg-white/50 border-none cursor-pointer transition-all p-0';
+              el.removeAttribute('aria-current');
             }
           });
         }
@@ -482,21 +461,7 @@ const faqItems = faqKeys.map(key => ({
       });
     })();
 
-    // Accordion toggle
-    document.querySelectorAll('.accordion-trigger').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const body = btn.nextElementSibling as HTMLElement;
-        const icon = btn.querySelector('.accordion-icon') as HTMLElement;
-        const isOpen = body.style.maxHeight && body.style.maxHeight !== '0px';
-        if (isOpen) {
-          body.style.maxHeight = '0px';
-          if (icon) icon.style.transform = 'rotate(0deg)';
-        } else {
-          body.style.maxHeight = body.scrollHeight + 'px';
-          if (icon) icon.style.transform = 'rotate(45deg)';
-        }
-      });
-    });
+    // 約束ごとの開く・閉じるは部品 chopper/RideRules のスクリプト（2026-12-02 点検の直し）
   </script>
   {/* Bokun Widget Loader: lazy-loaded on first BOOK NOW interaction (click/hover/scroll-into-view) */}
   <script>
@@ -549,7 +514,7 @@ const faqItems = faqKeys.map(key => ({
      is:global（2026-12-01）: ページの中だけの style（scoped）にすると、予約のボタン（.bokunButton）にも data-astro-cid-… が足される＝予約のボタンの
      属性を変えない決まりに外れる。クラスはどれも「.cd-」で始まり、ほかのページとぶつからない。
      スクリプトが付け外しするクラスを、見た目の合図に使っている所がある（スクリプトは変えない決まりのため）:
-       ・小さい写真の「今の1枚」＝ .border-brand ／ 点の「今の1つ」＝ .bg-white ／ FAQ が開いている＝「＋」の style に 45deg */
+       ・小さい写真の「今の1枚」＝ .border-brand ／ 点の「今の1つ」＝ .bg-white（約束ごとの開く・閉じるは 2026-12-02 から部品 chopper/RideRules） */
 
   /* 日本語の行の頭に「ッ」「ー」などが来ないように（スマホの語りの文で「ッドフレーム」と行が始まっていた） */
   .cd-hero, .cd-sec { line-break: strict; }
@@ -588,7 +553,9 @@ const faqItems = faqKeys.map(key => ({
   .cd-thumb:hover { opacity: 1; }
   .cd-thumb.border-brand { opacity: 1; outline: var(--br-rule) solid #fff; outline-offset: calc(var(--br-rule) * -1); }
   .cd-dots { flex: none; align-items: center; }
-  .cd-dots button { box-sizing: content-box; width: 8px; height: 8px; padding: 10px 5px; background-clip: content-box; }
+  .cd-dots button { position: relative; box-sizing: content-box; width: 8px; height: 8px; padding: 10px 5px; background-clip: content-box; }
+  /* 押せる高さ 44px（見た目は同じ・2026-12-02 点検の直し R3-R3-12）。横はとなりの点と重ねない（点の間が 18px のため） */
+  .cd-dots button::before { content: ""; position: absolute; inset: -8px 0; }
   .cd-dots button:not(.bg-white) { background-color: #fff; opacity: 0.45; }
   .cd-dots button:not(.bg-white):hover { opacity: 0.85; }
 
@@ -620,21 +587,7 @@ const faqItems = faqKeys.map(key => ({
      id・クリックの処理・予約の区画で隠れる動き（.is-away）は変えていない */
   .br-book-float.cd-float { right: max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x))); }
 
-  /* ---- 予約の下の「乗る前に: ライドガイド」（2026-12-02・TAKE A2）: 点線の行（左に小さい見出し・右に名前と4つの決まり）。行ぜんぶが押せる ----
-     名前はいつも下線（.br-more と同じく、押せると分かる）。乗せると名前が赤。箱の地の色・矢印は付けない */
-  .rg-link { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 6px 20px; align-items: baseline; margin-top: clamp(40px, 4.6vw, 60px); padding: 18px 0 17px; border-top: var(--br-dot); border-bottom: var(--br-dot); color: #fff; text-decoration: none; }
-  .rg-link__k { font-size: 14px; font-weight: 800; line-height: 1.4; }
-  html[lang="en"] .rg-link__k { font-family: var(--font-heading); font-weight: 700; letter-spacing: 0.055em; font-size: calc(16px * var(--br-kl)); }
-  .rg-link__body { display: block; min-width: 0; }
-  .rg-link__t { display: inline-block; font-size: 18px; font-weight: 800; line-height: 1.4; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 0.2s ease; }
-  .rg-link__d { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; word-break: auto-phrase; }
-  .rg-link:is(:hover, :focus-visible) .rg-link__t { color: var(--color-brand-hot); }
-  @media (max-width: 767px) {
-    .rg-link { grid-template-columns: minmax(0, 1fr); }
-  }
-
-  /* ---- 免許の確認（中身は IdpChecker。ここは幅だけ） ---- */
-  .cd-license { max-width: 760px; }
+  /* ---- 免許の確認: 紙のカードは部品 chopper/LicenseCard（形もそちら・2026-12-02 点検の直し） ---- */
 
   /* ---- 仕様: 点線の行 ---- */
   .cd-specs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
@@ -642,29 +595,7 @@ const faqItems = faqKeys.map(key => ({
   .cd-specs .br-row:first-child { border-top: var(--br-dot); }
   .cd-specs dd { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
 
-  /* ---- Protocol: 語り・赤い一言・FAQ ---- */
-  .cd-say__text { margin: 0; max-width: 680px; }
-  .cd-say__text:not(.br-mt) { font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
-  /* 日本語: 細い明朝（字体・太さ・字間・行間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう）。細い字は小さいと読めない＝15px 以上・白 */
-  .cd-say__text.br-mt { max-width: 720px; font-size: clamp(15px, 1.3vw, 17px); color: #fff; text-wrap: pretty; }
-  /* 赤い大きい一言: 本番と同じかすれた英字（Rubik Dirt）。光らせる影は付けない。左ぞろえ・2行に分かれるときは行の長さをそろえる */
-  .cd-say__dare { margin: clamp(30px, 3.8vw, 50px) 0 0; max-width: 100%; font-size: clamp(34px, 5vw, 66px); line-height: 1.04; color: var(--color-brand); text-wrap: balance; }
-  /* 遊び心 1（そろえるだけ）: かすれた字は使わず、大きい斜体（.br-d と同じ） */
-  html[data-play="1"] .cd-say__dare { font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.004em; line-height: 0.84; padding-right: 0.06em; font-size: calc(clamp(40px, 6.6vw, 88px) * var(--br-k)); }
-  .cd-say__swash { width: min(100%, 540px); height: 18px; margin-top: 12px; }
-  .cd-say__swash path { stroke: #fff; stroke-width: 7; }
-  .cd-faq { margin-top: clamp(44px, 5.4vw, 72px); border-top: var(--br-dot); }
-  .cd-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; padding: 15px 0; border: 0; background: none; color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.6; text-align: left; cursor: pointer; }
-  .cd-faq__body { max-height: 0; overflow: hidden; }   /* 開くときに高さが伸びる動きはやめた（FAQ のページと同じく、すぐ出る） */
-  .cd-faq__a { max-width: 760px; padding: 0 0 22px; font-size: 14px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
-  .cd-faq__a strong { color: #fff; }
-  /* 「＋」（形は skin.css の .br-plus）: スクリプトは開くと 45 度回す（inline style）。回さずに、その合図で「−」にして白く塗る */
-  .cd-faq__plus { transform: none !important; }
-  .cd-faq__plus[style*="45deg"] { background: #fff; border-color: #fff; color: var(--color-deep-red); }
-  .cd-faq__plus[style*="45deg"]::after { transform: translate(-50%, -50%) rotate(0deg); }
-  @media (hover: hover) {
-    .cd-faq__q:hover .cd-faq__plus:not([style*="45deg"]) { background: var(--color-brand); border-color: var(--color-brand); }
-  }
+  /* ---- Before You Ride（語り・THINK YOU CAN HANDLE THIS?・約束ごと・ライドガイドの板）: 部品 chopper/RideRules（形もそちら・2026-12-02 点検の直し） ---- */
 
   @media (min-width: 768px) {
     .cd-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); gap: 0 clamp(28px, 4.4vw, 64px); }

@@ -1,0 +1,40 @@
+---
+/**
+ * LicenseCard — 免許のチェックを載せた紙のカード（2026-12-02・3回目の点検の直し）
+ *   TAKE 12/02 C4「ライセンスチェックのところは、以前のように同じセクションの1個というよりは、ちょっと浮き出て目立つようなデザインにしてほしいです」
+ *   前は CHOPPER の一覧（/chopper/）だけが紙のカードで、予約の直前の車両のページ（/chopper/<車両>/）は区画の1つのままだった（点検 R1-R1-01・R2-R2-05）。
+ *   両方のページがこの部品を使う＝同じ形のまま保てる。
+ *   ・深い赤の地から離れて見える紙のカード（BEETLE RUN の特設ページの材料 br-paper）を真ん中に置く（ほかの区画は左ぞろえ＝ここだけ形が違って目に入る）
+ *   ・題と字と線は墨・選ぶ欄は白い地に墨の線 2px（IdpChecker の variant="paper"）。遊び心 2 以上でテープ
+ *   ・中の判定・国の一覧・id・結果の文は共通の部品（IdpChecker）のまま。題の言葉はページから渡す（ページごとに今の言葉のまま）
+ *   ・置き方: ページの区画（<section class="br-sec" id="licenseCheck">）の .br-wrap の中に置く
+ *   ・行き先のページ（DestinationPage・info の係）でも、このまま置ける
+ */
+import SectionTitle from '../SectionTitle.astro';
+import IdpChecker from '../IdpChecker.astro';
+import type { Lang } from '../../i18n/config';
+
+interface Props {
+  lang: Lang;
+  heading: string;
+  sub: string;
+}
+const { lang, heading, sub } = Astro.props;
+---
+
+<div class="br-paper br-on-paper cp-lic reveal">
+  <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
+  <SectionTitle label="LICENSE CHECK" heading={heading} sub={sub} class="cp-lic__head" />
+  <IdpChecker lang={lang} showHeader={false} variant="paper" />
+</div>
+
+<style>
+  /* 紙のカード（真ん中・字と線は墨）。前は ChopperPage の中にあった値のまま */
+  .cp-lic { box-sizing: border-box; max-width: 860px; margin-inline: auto; padding: clamp(30px, 4.4vw, 56px) clamp(22px, 5vw, 64px) clamp(32px, 4.6vw, 58px); }
+  .cp-lic :global(.cp-lic__head) { margin-bottom: 26px; }
+  .cp-lic :global(.cp-lic__head .br-sec-sub) { color: var(--color-ink); }
+  .cp-lic :global(.br-tape--top) { top: -14px; }
+  @media (max-width: 767px) {
+    .cp-lic { margin-inline: calc(var(--br-pad-x) * -0.5); }
+  }
+</style>
