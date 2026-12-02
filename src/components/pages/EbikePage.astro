@@ -89,12 +89,18 @@ const faqItems = faqKeys.map(key => ({
 // 仕様の4つ（見出し・値・一言）。2026-12-02 TAKE E3「スペックのところはカード形式にしてください」＝1つずつ墨のカードに（見た目は下の .eb-spec）。
 // 写真は public/ の E-BIKE の写真（お店の撮影）から、その仕様に合う場面を1枚ずつ: 坂の石段（力）・海沿いのマリーナ（距離）・カフェの前に並んだ車体（見た目）・手元の速度の表示（免許・20km/h）。
 // 一言の中の長い線（英語の「No license required — max 20km/h」）は出さず、そこで改行する（ダッシュは使わない決まり。言葉は変えない）
+// 写真は幅 600px と 960px の写し（2026-12-02・点検 R3-R3-07: 元の 1920px・4500px のまま 4枚で約 820KB 読んでいた。
+// 写しは 4枚で、ふつうの PC は 600px の約 135KB・iPhone と Retina の画面は 960px の約 260KB）。
+// 元の写真（同じ名前の .webp）は消していない（フッターのインスタの写真の控えが 0023・0026 を使う）。写しの作り方: PIL で縮めて webp の質 80
 const specs = [
-  { k: t(lang, 'ebike.specs.power'), v: t(lang, 'ebike.specs.powerVal'), d: t(lang, 'ebike.specs.powerDesc'), img: '/assets/ebike/ebike0023.webp', w: 1920, h: 1280, pos: '30% 58%' },
-  { k: t(lang, 'ebike.specs.range'), v: t(lang, 'ebike.specs.rangeVal'), d: t(lang, 'ebike.specs.rangeDesc'), img: '/assets/ebike/ebike0046.webp', w: 1920, h: 1280, pos: '50% 62%' },
-  { k: t(lang, 'ebike.specs.style'), v: t(lang, 'ebike.specs.styleVal'), d: t(lang, 'ebike.specs.styleDesc'), img: '/assets/ebike/ebike0039.webp', w: 1920, h: 1280, pos: '62% 70%' },
-  { k: t(lang, 'ebike.specs.license'), v: t(lang, 'ebike.specs.licenseVal'), d: t(lang, 'ebike.specs.licenseDesc'), img: '/assets/ebike/ebike0026.webp', w: 4500, h: 3000, pos: '58% 40%' },
+  { k: t(lang, 'ebike.specs.power'), v: t(lang, 'ebike.specs.powerVal'), d: t(lang, 'ebike.specs.powerDesc'), img: '/assets/ebike/ebike0023', pos: '30% 58%' },
+  { k: t(lang, 'ebike.specs.range'), v: t(lang, 'ebike.specs.rangeVal'), d: t(lang, 'ebike.specs.rangeDesc'), img: '/assets/ebike/ebike0046', pos: '50% 62%' },
+  { k: t(lang, 'ebike.specs.style'), v: t(lang, 'ebike.specs.styleVal'), d: t(lang, 'ebike.specs.styleDesc'), img: '/assets/ebike/ebike0039', pos: '62% 70%' },
+  { k: t(lang, 'ebike.specs.license'), v: t(lang, 'ebike.specs.licenseVal'), d: t(lang, 'ebike.specs.licenseDesc'), img: '/assets/ebike/ebike0026', pos: '58% 40%' },
 ];
+// 写真が画面で写る幅（ブラウザが写しを選ぶ目安）。カードの枠の幅に 1.24 倍を掛けた値＝3:2 の写真を 4:3 の枠に切る分（1.125 倍）と、
+// 動きの段 2 の「写真がゆっくり動く」の拡大（1.1 倍）。枠の幅は実測（2026-12-02）: PC 264px（4列）・1024px で 224px・768〜1023px は 2列で 341〜461px・390px で 170px
+const SPEC_SIZES = '(max-width: 767px) calc(56vw - 6px), (max-width: 1023px) calc(61vw - 54px), (max-width: 1199px) calc(29.7vw - 27px), 330px';
 
 // ページの上の題（「NO LICENSE.」「JUST RIDE.」の2行）。行ごとに床の下から上がる入れ物に入れる（言葉は同じ）
 const heroLines = (t(lang, 'ebike.hero.heading') as string).split('\n');
@@ -172,7 +178,7 @@ const ebikeSchema = [
         {specs.map((s) => (
           <div class="eb-spec">
             <dt class="eb-spec__head">
-              <span class="br-photo eb-spec__photo" data-par="0.1"><img src={s.img} alt="" width={s.w} height={s.h} loading="lazy" decoding="async" style={`object-position:${s.pos}`} /></span>
+              <span class="br-photo eb-spec__photo" data-par="0.1"><img src={`${s.img}-600.webp`} srcset={`${s.img}-600.webp 600w, ${s.img}-960.webp 960w`} sizes={SPEC_SIZES} alt="" width="600" height="400" loading="lazy" decoding="async" style={`object-position:${s.pos}`} /></span>
               <span class="br-chip br-chip--ebike eb-spec__k">{s.k}</span>
             </dt>
             <dd class="eb-spec__body">
@@ -327,7 +333,9 @@ const ebikeSchema = [
     </div>
   </section>
 
-  {/* Floating CTA（四角。白いプランの面や紙のレビューの上でも沈まないよう墨。id とスクリプトは今までどおり） */}
+  {/* Floating CTA（四角。白いプランの面や紙のレビューの上でも沈まないよう墨。id とスクリプトは今までどおり）。
+       2026-12-02（点検 R2-R2-02）: 暗い所（ページの上の動画・墨の仕様のカード・交通ルールの墨の板・行き先の写真の下）の上にいる間は白（.is-on-dark＝下のスクリプト）。
+       前は最初の画面で、墨のボタンが暗い動画に溶けて見えなかった。付け外しするのはクラスだけ（id・onclick は変えない） */}
   <button id="floating-cta" class="br-btn br-btn--ink br-book-float eb-float" onclick="(function(){var isPC=window.innerWidth>=1024;var el=document.getElementById(isPC?'plans':'planCards');if(el){var top=el.getBoundingClientRect().top+window.scrollY-(isPC?80:100);window.scrollTo({top:top,behavior:'smooth'})}})()">
     {t(lang, 'common.bookNow')}
   </button>
@@ -394,6 +402,47 @@ const ebikeSchema = [
     document.querySelectorAll('video[autoplay]').forEach((v) => {
       (v as HTMLVideoElement).play().catch(() => {});
     });
+
+    // 右下の予約のボタン（#floating-cta）の地の色（2026-12-02・点検 R2-R2-02）:
+    //   ふだんは墨（ピンクの地の上）。暗い所の上にいる間は白（.is-on-dark）＝ページの上の動画・墨の仕様のカード・交通ルールの墨の板・行き先の写真の下（暗い膜の所）。
+    //   ボタンの真ん中の高さに 1px の帯を引き（IntersectionObserver の rootMargin）、ボタンと横に重なる暗い部品がその帯に掛かっている間だけ印を付ける
+    //   （SkinRuntime が予約の区画で付ける .is-away と同じ仕掛け。スクロールのたびに layout を読まない）。
+    //   測り直すのは、字（Web フォント）が読み込まれてボタンの幅が変わったとき・画面の幅や高さが変わったときだけ
+    //   （最初に測る時はまだ字が読み込まれていないことがある＝ボタンの幅が違い、1440px で本文の右の外にあるボタンを、右の端のカードに重なると見ていた）。
+    //   付け外しするのは .is-on-dark だけ（id・onclick・計測は変えない）
+    (function () {
+      const fl = document.getElementById('floating-cta');
+      if (!fl || !('IntersectionObserver' in window)) return;
+      const dark = Array.from(document.querySelectorAll<HTMLElement>('.eb-hero, .eb-spec__body, .eb-rc__body, .eb-card__body'));
+      const under = new Set<Element>();
+      let io: IntersectionObserver | null = null;
+      const watch = () => {
+        if (io) io.disconnect();
+        io = null;
+        under.clear();
+        const b = fl.getBoundingClientRect();
+        if (!b.width) return;
+        const y = Math.round(b.top + b.height / 2);
+        const below = Math.max(0, window.innerHeight - y - 1);
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); });
+          fl.classList.toggle('is-on-dark', under.size > 0);
+        }, { rootMargin: `${-y}px 0px ${-below}px 0px` });
+        // ボタンの幅の 3割以上と横に重なる部品だけ見る（PC の広い幅では、ボタンは本文の右の外＝カードと板には掛からない）
+        let n = 0;
+        dark.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (Math.min(r.right, b.right) - Math.max(r.left, b.left) > b.width * 0.3) { obs.observe(el); n++; }
+        });
+        if (!n) fl.classList.remove('is-on-dark');
+        io = obs;
+      };
+      watch();
+      let timer = 0;
+      const again = () => { window.clearTimeout(timer); timer = window.setTimeout(watch, 150); };
+      window.addEventListener('resize', again);
+      if ('ResizeObserver' in window) new ResizeObserver(again).observe(fl);
+    })();
   </script>
 
   {/* Bokun Widget Loader: lazy-loaded on first BOOK NOW interaction or scroll-into-view */}
@@ -553,6 +602,10 @@ const ebikeSchema = [
 
   /* ---- 右下の予約のボタン: 乗せると白に（赤はチョッパーの色なので、このページでは使わない） ---- */
   .eb-float:is(:hover, :focus-visible) { background: #fff; color: var(--color-ink); }
+  /* 暗い所の上（.is-on-dark・上のスクリプトが付ける）: 白い地に墨の字（トップの E-BIKE の扉のボタンと同じ白）。
+     乗せると地は白のまま字がピンク（墨の地に戻すと、暗い所でまた消える。キーボードの枠も字の色＝ピンクになる） */
+  .eb-float.is-on-dark { background: #fff; color: var(--color-ink); }
+  .eb-float.is-on-dark:is(:hover, :focus-visible) { background: #fff; color: var(--color-ebike); }
 
 
   @media (max-width: 1023px) {
