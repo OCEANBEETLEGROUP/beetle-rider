@@ -107,6 +107,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 
 - 上の帯 `.br-topbar`: 白い地に墨の字（G2）。流れの中（sticky ではない）＝スクロールすると流れて消え、深い赤のヘッダー（`position: sticky; top: 0`）だけが上に残る
 - ブラウザの上の色（`<meta name="theme-color">`）: 最初は深い赤 `#2D0A0A`（読み込みの幕・ヘッダー・ページの地と同じ）。幕が上がると、上の帯が見えている間は白 `#ffffff`、帯が消えてヘッダーだけになると `#2D0A0A`（`Header.astro` のスクリプト・IntersectionObserver）＝iPhone の Safari の上の帯が、いつもすぐ下の色とつながる。`site.webmanifest` の色も `#2D0A0A`
+  - iPhone の Safari（iOS 26〜）は theme-color を読まない。画面の上に触れている固定（fixed・sticky）の部品の色、無ければ body の地の色で時計の所を塗る（12/02 にシミュレーターで試した: html だけ白にしても効かない・1px や透明の固定の部品は数えない・30px の白い固定の部品なら白になる）。そこで、上の帯の真後ろに同じ高さの白い固定の帯 `.br-topbar-tint`（z-index 1・上の帯は 2）を置き、上の帯が全部見えている間（ページのいちばん上）だけ `.is-on` で出す。少しでも送ると消え、ヘッダーが上に着くと Safari はヘッダーの深い赤で塗る
 - ヘッダー（PC・1081px 以上）: ロゴ → E-BIKE・CHOPPER・JOURNAL・ACCESS・FAQ の5つ → 「OCEANBEETLE GROUP ⌄」の板（Online Store・Motorcycle Sales・Custom Parts。乗せる・Tab で入る・押す（タブレット）と下に出る。`.br-gm`）→ 言語のボタン
   - CHOPPER に乗せたときのメガメニュー（行き先・車両の写真）は無い（G3）。`BaseLayout` は車両を取らない（ヘッダーに `vehicles` を渡さない・12/02 のまとめ）
   - ABOUT はヘッダーとスマホのメニューに無い（フッターの INFO に小さく・A1）

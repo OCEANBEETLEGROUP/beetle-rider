@@ -63,6 +63,11 @@ let mi = 0;
 const nx = () => `--i:${mi++}`;
 ---
 
+{/* iPhone の Safari（iOS 26 から theme-color を読まない）で、時計の所（画面のいちばん上）も白くするための帯。
+     Safari は「画面の上に触れている固定の部品の色」、無ければ body の地の色（深い赤）で上を塗る（12/02 にシミュレーターで確かめた）。
+     上の帯の真後ろに同じ高さで置き、ページのいちばん上にいる間だけ出す（下の「ブラウザの上の色」のスクリプト）。見た目は上の帯と重なるので変わらない */}
+<div class="br-topbar-tint" aria-hidden="true"></div>
+
 {/* 上の帯（1行・白い地に墨の字＝12/02 G2。スクロールすると流れて消える） */}
 <div class="br-topbar">
   <span>Kamakura, Japan</span><span class="br-topbar__sep" aria-hidden="true">／</span>
@@ -161,13 +166,18 @@ const nx = () => `--i:${mi++}`;
   // ---------- ブラウザの上の色（meta theme-color・2026-12-02） ----------
   //   上の白い帯（.br-topbar）が見えている間は白、スクロールで帯が消えてヘッダー（深い赤）だけが上に残ったら深い赤。
   //   読み込みの幕（深い赤）が上がるまでは深い赤のまま（BaseLayout の既定）。幕が上がる合図は PageLoader の 'br:ready'（html に br-ready）
+  //   iPhone の Safari（iOS 26〜）は theme-color を読まないので、上の帯が全部見えている間（ページのいちばん上）だけ
+  //   白い帯（.br-topbar-tint・固定）を出して、時計の所も白にする。少しでも下へ送ったら消す（ヘッダーに重ならない）
   {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const bar = document.querySelector<HTMLElement>('.br-topbar');
-    if (meta && bar && 'IntersectionObserver' in window) {
+    const tint = document.querySelector<HTMLElement>('.br-topbar-tint');
+    if (bar && 'IntersectionObserver' in window) {
       const start = () => new IntersectionObserver((es) => {
-        meta.setAttribute('content', es[es.length - 1].isIntersecting ? '#ffffff' : '#2D0A0A');
-      }).observe(bar);
+        const e = es[es.length - 1];
+        meta?.setAttribute('content', e.isIntersecting ? '#ffffff' : '#2D0A0A');
+        tint?.classList.toggle('is-on', e.intersectionRatio > 0.99);
+      }, { threshold: [0, 1] }).observe(bar);
       if (document.documentElement.classList.contains('br-ready')) start();
       else document.addEventListener('br:ready', start, { once: true });
     }
