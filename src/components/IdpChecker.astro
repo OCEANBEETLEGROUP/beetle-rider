@@ -24,7 +24,7 @@ interface Props {
   size?: 'section' | 'sub';
   /** 題の見出しのレベル（2026-12-01）。既定は区画の題（size="section"）なら h2・脇役なら h3。ページの h1 のすぐ下に置くとき（FAQ）は h2 を渡す */
   headingAs?: 'h2' | 'h3';
-  /** 置く地（2026-12-02・C4）。'dark'＝深い赤の地（既定・今までどおり）／'paper'＝紙のカードの上（CHOPPER の一覧。字と線は墨・選ぶ欄は白） */
+  /** 置く地（2026-12-02・C4）。'dark'＝深い赤の地（既定・今までどおり）／'paper'＝白い板の上（免許のチェックの板 chopper/LicenseCard。字と線は墨・選ぶ欄は白） */
   variant?: 'dark' | 'paper';
 }
 const { lang, showHeader = true, size = 'sub', headingAs, variant = 'dark' } = Astro.props;
@@ -93,7 +93,7 @@ const all = [
       : '※ 翻訳文（JAF発行）で運転可: ドイツ・スイス・台湾・モナコ・エストニア・スロベニア。フランス・ベルギーはIDP／翻訳文のどちらでも可。'}
   </p>
 
-  <div id="idpResult" class="idp__result hidden">
+  <div id="idpResult" class="idp__result hidden" aria-live="polite">
     <div data-verdict="ok" class="idp__verdict hidden">
       <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '✓ YOU CAN RIDE' : '✓ 乗れます'}</span></p>
       <p class="idp__text" set:html={en
@@ -173,15 +173,17 @@ const all = [
   .idp__text :global(strong) { font-weight: 700; }
   .idp__cta { margin-top: 18px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
 
-  /* 紙のカードの上（variant="paper"・2026-12-02 C4「ライセンスチェックは…浮き出て目立つようなデザインに」）: 字と線は墨。
-     選ぶ欄は白い地に墨の線 2px（EC の入力欄と同じ考え方・はっきりした縁）・高さ 58px。結果の札は墨の地に白い字（白い札は紙の上で見えない）。
+  /* 白い板の上（variant="paper"・免許のチェックの板 chopper/LicenseCard の .br-gate の中・2026-12-04）: 字と線は墨。
+     外側の箱は display: contents（板の中の並び順 order で、よく来る国のチップを欄のすぐ下に置くため。HTML は変えていない）。
+     選ぶ欄は白い地に墨の線 2px・高さ 58px・16px。結果の札は墨の地に白い字（白い札は白い板の上で見えない）。
      注記は墨に近い灰色（明るい地の上の小さい字の決まり＝var(--br-mute-ink)）。判定の中身・id・スクリプトは同じ */
-  .idp--paper { color: var(--color-ink); }
-  .idp--paper .idp__field { max-width: none; }
-  .idp--paper .idp__select { min-height: 58px; border-width: 2px; background-color: #fff; font-size: 16.5px; font-weight: 700; }
+  .idp--paper { display: contents; color: var(--color-ink); }
+  .idp--paper .idp__field { order: 2; max-width: none; }
+  .idp--paper .idp__select { min-height: 58px; border-width: 2px; background-color: #fff; font-size: 16px; font-weight: 700; }
   .idp--paper .idp__select option { background-color: #fff; color: var(--color-ink); }
-  .idp--paper .idp__note { color: var(--br-mute-ink); }
-  .idp--paper .idp__result { border-top: var(--br-dot-ink); }
+  .idp--paper .idp__note { order: 4; color: var(--br-mute-ink); }
+  .idp--paper .idp__result { order: 5; border-top: var(--br-dot-ink); }
+  .idp--paper .idp__note--last { order: 0; }
   .idp--paper .idp__chip:is(.br-chip--white) { background: var(--color-ink); color: #fff; }
   .idp--paper .idp__chip:is(.br-chip--line) { color: var(--color-ink); }
   .idp--paper .idp__text { color: var(--color-ink); font-size: 15.5px; }

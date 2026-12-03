@@ -1,13 +1,14 @@
 ---
 /**
- * RideGuideCard — チョッパーのライドガイド（/chopper/ride-guide/）への入口の白い板（2026-12-02・3回目の点検の直し）
+ * RideGuideCard：チョッパーのライドガイド（/chopper/ride-guide/）への入口（2026-12-04・4回目: 白い板をやめ、押せる行の大きい版に）
  *   TAKE 12/02 A2「以前作ったチョッパーの注意事項（エンジンのかけ方、ガソリンはハイオクで黄色／黄色じゃないものもある件、ETC の件など）を、
  *   もっとわかりやすい独立したページとして作りたいです」の入口。
- *   前は入口が3つの形に分かれていた（点検 R2-R2-17）: CHOPPER の一覧＝白い板（題・3つの絵・黒いボタン）／車両のページ＝予約の下の点線の行の文字のリンク
- *   （料金所・ガソリン・セル・コックの4つの決まりの1行）／FAQ＝題と赤いボタン。この部品を両方のページで使い、形を1つにした。
- *   ・板の真ん中は、ガイドの冒頭の4つの決まり（料金所は緑のレーン。ガソリンは黄色のハイオク。セルは1秒まで。コックはON。＝ガイドのページと車両のページの行と同じ文）を、
- *     線のアイコンと1行ずつ（前の一覧の板は「エンジンのかけ方・ガソリン・料金所（ETC）」の項目の名前だけ＝読んでも決まりが分からなかった）
- *   ・白い地に墨の字・押すと板ぜんぶが /chopper/ride-guide/ へ。乗せると墨の地に白い字・ボタンは赤（EC の押せる箱と同じ考え方）
+ *   CHOPPER の一覧・車両のページ（どちらも RideRules の中）・FAQ の3か所で同じ形（点検 R2-R2-17）。
+ *   ・押せる行（.br-row--act）の大きい版: 題 RIDE GUIDE・今の一言・3つの決まり（小さな印＋1行）・右に今の言葉のボタン。行ぜんぶが /chopper/ride-guide/ へ。
+ *     地は付けない（深い赤のページに直接・上下は点線）。乗せたときの面と押した手応えは r4.css の .br-row--act
+ *   ・決まりの文は、ガイドの冒頭の4つの決まり（料金所は緑のレーン。ガソリンは黄色のハイオク。セルは1秒まで。コックはON。）と同じ文
+ *   ・小さな印は下絵2の手（art5 の ic_toll・ic_fuel・ic_starter。48 の箱・線 3・透過。TAKE 12/03 夜「チョッパーの方の ETC とかの注意のところも同じようなデザインに」）
+ *   ・写真は足さない（前の板にも写真は無い・段取り 11 章の 10）
  */
 import { getLangFromUrl, localePath } from '../../i18n/config';
 
@@ -16,15 +17,15 @@ const en = lang === 'en';
 const L = en
   ? { lede: 'Read this before you ride.', btn: 'READ THE GUIDE', rules: ['GREEN lane at tolls.', 'YELLOW nozzle for fuel.', 'Starter: 1 second max. Fuel cock: ON.'] }
   : { lede: '乗る前に読んでおくページ', btn: 'ガイドを読む', rules: ['料金所は緑のレーン。', 'ガソリンは黄色のハイオク。', 'セルは1秒まで。コックはON。'] };
-// 線のアイコン（料金所の遮断機・給油機・エンジンのキー）。並びは決まりと同じ（料金所 → ガソリン → エンジン）
+// 小さな印（料金所のブースと上がった棒・給油機・時計）。並びは決まりと同じ（料金所 → ガソリン → エンジン）。中身は ~/brdesign_work/r4/concept/art5/out/ic_*.svg
 const ICONS = [
-  '<path d="M4 21V8h4v13M2.5 21h7M8 10h13v3.5H8M12.5 10v3.5M17 10v3.5"/>',
-  '<path d="M4 21V4h9v17M2.5 21h12M6.5 8h4M13 9h3l2 2v6.5a1.5 1.5 0 0 0 3 0V8l-2.5-2.5"/>',
-  '<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3.5M21 12v2.5"/>',
+  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"18\" width=\"16\" height=\"27\" rx=\"4\" fill=\"#FFFFFF\"/><rect x=\"7\" y=\"23\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#0A0A0A\"/><path d=\"M19 36 L44 12\" stroke-width=\"9\"/><path d=\"M19 36 L44 12\" stroke=\"#FFFFFF\" stroke-width=\"3\"/><rect x=\"2\" y=\"4\" width=\"24\" height=\"11\" rx=\"4\" fill=\"#2FB67C\"/></g>",
+  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"6\" width=\"24\" height=\"38\" rx=\"6\" fill=\"#FFFFFF\"/><rect x=\"10\" y=\"11\" width=\"14\" height=\"9\" rx=\"3\" fill=\"#0A0A0A\"/><path d=\"M29 32 C 41 32 42 22 39 14\"/><rect x=\"33\" y=\"5\" width=\"11\" height=\"17\" rx=\"4\" fill=\"#F2C230\"/></g>",
+  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"19\" y=\"2\" width=\"10\" height=\"7\" rx=\"2\" fill=\"#FFFFFF\"/><circle cx=\"24\" cy=\"27\" r=\"18\" fill=\"#FFFFFF\"/><path d=\"M24 27 L24 13 A14 14 0 0 1 31 14.9 Z\" fill=\"#0A0A0A\"/><circle cx=\"24\" cy=\"27\" r=\"2\" fill=\"#0A0A0A\"/></g>",
 ];
 ---
 
-<a href={localePath('/chopper/ride-guide/', lang)} class="cp-guide reveal">
+<a href={localePath('/chopper/ride-guide/', lang)} class="br-row br-row--act cp-guide reveal">
   <span class="cp-guide__head">
     <span class="br-d cp-guide__en">RIDE GUIDE</span>
     <span class:list={['cp-guide__lede', en ? 'br-l' : 'br-m']}>{L.lede}</span>
@@ -32,28 +33,27 @@ const ICONS = [
   <span class="cp-guide__rules">
     {L.rules.map((r, i) => (
       <span class="cp-guide__rule">
-        <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="square" aria-hidden="true" set:html={ICONS[i]} />
+        <svg class="cp-guide__ic" viewBox="0 0 48 48" aria-hidden="true" set:html={ICONS[i]} />
         <span>{r}</span>
       </span>
     ))}
   </span>
-  <span class="br-btn br-btn--ink cp-guide__btn">{L.btn}</span>
+  <span class="br-btn br-btn--white cp-guide__btn">{L.btn}</span>
 </a>
 
 <style>
-  /* 白い大きい箱（EC の「ABOUT OCEANBEETLE」の入口と同じ考え方の、押せる箱）。乗せると墨の地に白い字・ボタンは赤 */
-  .cp-guide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px clamp(24px, 3.4vw, 48px); margin-top: clamp(36px, 4.4vw, 56px); padding: clamp(24px, 2.8vw, 34px) clamp(22px, 3vw, 40px); background: #fff; color: var(--color-ink); text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
+  /* 押せる行の大きい版（深い赤の地に直接・上下は点線）。PC は 題｜3つの決まり｜ボタン の3列 */
+  .cp-guide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px clamp(24px, 3.4vw, 48px); margin-top: clamp(36px, 4.4vw, 56px); padding: clamp(22px, 2.6vw, 30px) 0; border-top: var(--br-dot); border-bottom: var(--br-dot); color: #fff; text-decoration: none; }
   .cp-guide__head { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .cp-guide__en { font-size: calc(clamp(40px, 4.6vw, 62px) * var(--br-k)); }
+  .cp-guide__en { font-size: calc(clamp(40px, 4.6vw, 62px) * var(--br-k)); padding-right: 0.06em; }
   .cp-guide__lede { font-size: clamp(15px, 1.35vw, 17px); line-height: 1.4; }
   .cp-guide__lede.br-l { font-size: calc(17px * var(--br-kl)); }
-  /* 4つの決まり（線のアイコン＋1行）。縦に並べ、板の真ん中の列の左にそろえる */
-  .cp-guide__rules { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+  /* 3つの決まり（小さな印 32px＋1行）。縦に並べ、真ん中の列の左にそろえる */
+  .cp-guide__rules { display: flex; flex-direction: column; gap: 8px; margin: 0; }
   .cp-guide__rule { display: flex; align-items: center; gap: 12px; font-size: 15.5px; font-weight: 700; line-height: 1.4; }
-  .cp-guide__rule svg { flex: none; width: 26px; height: 26px; }
+  .cp-guide__ic { flex: none; display: block; width: 32px; height: 32px; overflow: visible; }
   :global(html[lang="ja"]) .cp-guide__rule { word-break: auto-phrase; line-break: strict; }
   .cp-guide__btn { pointer-events: none; }
-  .cp-guide:is(:hover, :focus-visible) { background: var(--color-ink); color: #fff; }
   .cp-guide:is(:hover, :focus-visible) .cp-guide__btn { background: var(--color-brand); color: #fff; }
   .cp-guide:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
