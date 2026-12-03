@@ -242,6 +242,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
                 <p class="br-row__sub cd-price__desc">
                   {t('detail.dayride.desc')}
                 </p>
+                <p class="cd-price__note">{t('detail.dayride.note')}</p>
               </div>
               <p class="br-row__price cd-price__yen">
                 <span class="br-num cd-price__n">&yen;{dayPriceFormatted}</span><span class="cd-price__from">〜</span><span class="br-l cd-price__per">{t('common.perDay')}</span>
@@ -258,7 +259,6 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
                 )}
               </div>
             </div>
-            <p class="cd-price__note">{t('detail.dayride.note')}</p>
             <ul class="cd-price__items">
               {(t('detail.dayride.items') as string[]).map((item) => (
                 <li>{item}</li>
@@ -276,6 +276,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
                 <p class="br-row__sub cd-price__desc">
                   {noDash(t('detail.multiday.desc') as string, lang)}
                 </p>
+                <p class="cd-price__note">{noDash(t('detail.multiday.note') as string, lang)}</p>
               </div>
               <p class="br-row__price cd-price__yen">
                 <span class="br-num cd-price__n">&yen;{multiPriceFormatted}</span><span class="cd-price__from">〜</span><span class="br-l cd-price__per">{t('common.per2days')}</span>
@@ -292,7 +293,6 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
                 )}
               </div>
             </div>
-            <p class="cd-price__note">{noDash(t('detail.multiday.note') as string, lang)}</p>
             <ul class="cd-price__items">
               {(t('detail.multiday.items') as string[]).map((item) => (
                 <li>{item}</li>
@@ -645,7 +645,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-prices { list-style: none; margin: 0; padding: 0; }
   .cd-prices > .cd-price { padding: clamp(18px, 2.2vw, 26px) 0 clamp(20px, 2.4vw, 30px); border-top: var(--br-rule) solid var(--color-ink); border-bottom: 0; }
   /* スマホ: 上の段に名前（と札）・値段、次に説明、下に幅いっぱいのボタン */
-  .cd-price__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head yen" "desc desc" "cta cta"; gap: 10px 14px; align-items: center; padding: 0; border: 0; }
+  .cd-price__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head yen" "desc desc" "note note" "cta cta"; gap: 8px 14px; align-items: center; padding: 0; border: 0; }
   .cd-price__what { display: contents; }
   .cd-price__head { grid-area: head; }
   .cd-price__desc { grid-area: desc; }
@@ -663,11 +663,13 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-price__cta .br-btn { min-width: 0; }
   .cd-price__cta .br-btn[disabled] { pointer-events: none; }   /* 予約できない車両: 乗せても色を変えない */
   .cd-board .br-btn--line { color: var(--color-ink); }          /* 白い板の上の線のボタン（MAINTENANCE・COMING SOON）は墨の線 */
-  .cd-price__note { margin: 12px 0 0; font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--br-mute-ink); }
+  .cd-price__note { grid-area: note; margin: 0; font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--br-mute-ink); }
   /* 含まれる物: 点線の行（頭の印なし） */
-  .cd-price__items { list-style: none; margin: 14px 0 0; padding: 0; border-top: var(--br-dot); }
+  .cd-price__items { list-style: none; margin: 18px 0 0; padding: 0; border-top: var(--br-dot); }
   .cd-price__items li { padding: 11px 0 10px; border-bottom: var(--br-dot); font-size: 14px; font-weight: 500; line-height: 1.5; }
   .cd-tile--soon { cursor: not-allowed; user-select: none; }
+  /* ほかの車両の棚: 「ベース / 種類」はいつも値段の下の行（長さで折れたり折れなかったりして、カードの字の段の高さがずれないように） */
+  .cd-others .br-tile__sp { flex: 0 0 100%; margin-left: 0; }
   .cd-board__foot { margin: 0; padding-top: 16px; border-top: var(--br-rule) solid var(--color-ink); font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--color-ink); }
 
   /* ---- 免許の確認: カードは部品 chopper/LicenseCard（形もそちら・2026-12-02 点検の直し） ---- */
@@ -686,6 +688,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
     .cd-price__row { grid-template-columns: minmax(0, 1fr) clamp(190px, 21vw, 250px) clamp(190px, 20vw, 240px); grid-template-areas: "what yen cta"; gap: 12px clamp(20px, 3vw, 40px); }
     .cd-price__what { display: block; grid-area: what; }
     .cd-price__desc { margin-top: 8px; }
+    .cd-price__note { margin-top: 6px; }
     .cd-price__yen { justify-content: flex-start; }
     .cd-price__cta { margin-top: 0; }
     .cd-price__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 3vw, 40px); }
