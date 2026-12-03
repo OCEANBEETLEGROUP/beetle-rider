@@ -166,14 +166,11 @@ const ebikeSchema = [
 
   {/* Section 2: Specs（2026-12-02 TAKE E3「スペックのところはカード形式にしてください」）。4枚の墨のカード: 上に写真と見出しの札（E-BIKE のピンク）、
        下に大きい斜体の値と一言。角 0・枠と影なし（EC の部品）。墨＝読むもの・白＝予約する所（プラン）で分ける。PC は4列・タブレットとスマホは2列。
-       動きの段 2 以上: カードが左から順に出て、値が左から現れる・写真がスクロールより少しゆっくり動く。遊び心 2 以上: 題の下に手描きの波 */}
+       動きの段 2 以上: カードが左から順に出て、値が左から現れる・写真がスクロールより少しゆっくり動く。
+       2026-12-04（4回目）: 題の下の手描きの波（遊び心の段）は外した */}
   <section id="specs" class="br-sec bg-ebike">
     <div class="br-wrap">
-      <SectionTitle label={t(lang, 'ebike.specs.label') as string} heading={t(lang, 'ebike.specs.heading') as string}>
-        <span class="eb-wave play-2 br-block" aria-hidden="true">
-          <svg class="br-swash" viewBox="0 0 440 28"><path pathLength="1" d="M5 17 C 14 5, 26 5, 37 16 C 47 26, 60 27, 71 15 C 80 5, 94 6, 104 16 C 113 25, 127 26, 138 15 C 147 6, 160 4, 171 15 C 181 25, 194 27, 206 16 C 215 7, 228 6, 239 16 C 249 25, 262 26, 273 15 C 282 6, 296 5, 306 15 C 316 24, 329 26, 340 16 C 349 8, 361 7, 371 15 C 380 22, 392 24, 402 17 C 410 12, 420 11, 433 13"/></svg>
-        </span>
-      </SectionTitle>
+      <SectionTitle label={t(lang, 'ebike.specs.label') as string} heading={t(lang, 'ebike.specs.heading') as string} />
       <dl class="eb-specs reveal" data-stagger="0.08">
         {specs.map((s) => (
           <div class="eb-spec">
@@ -195,53 +192,48 @@ const ebikeSchema = [
   <TrustBar lang={lang} variant="ebike" theme="pink" />
 
   {/* Section 3: Plans（予約する所）。このページで白い面はここだけ＝選ぶ所が一目で分かる。
-       3つとも同じ高さ・枠の線なし・角 0。上から「名前 → 時間 → 値段 → 一言 → 予約のボタン → 無料キャンセル」で横に見比べられる。
-       一言は今までの字（2026-12-01: 細い明朝をやめた＝手引きの「予約のプランの説明は今までの字（読みやすさが先）」）。
-       動きの段 2 以上（2026-12-02）: 3枚が左から順に出て、値段が左から現れる（id と予約のボタンは変えない） */}
+       2026-12-04（4回目・アプリの部品）: 3枚の白いカードをやめ、1枚の白い板に3つの値段の行（.br-row--price）。
+       左に名前と時間と一言・真ん中に値段・右に予約のボタン（スマホは2段: 上に名前と値段・下にボタンが幅いっぱい）。3つを上から下へ見比べられる。
+       予約のボタン（class の bokunButton と ebike-cv-btn・data-src・data-testid・data-cv-plan・data-cv-value・言葉）は1文字も変えていない。いつも見える。
+       POPULAR は名前の横の小さい事実のチップ。無料キャンセルの文は板の下に1回（前は同じ文を3回）。
+       動きの段 2 以上: 3つの行が上から順に出て、値段が左から現れる（id は変えない） */}
   <section id="plans" class="br-sec bg-ebike">
     <div class="br-wrap">
       <SectionTitle label={t(lang, 'ebike.plans.label') as string} heading={t(lang, 'ebike.plans.heading') as string} />
-      <div class="eb-plans" id="planCards" data-stagger="0.08">
-        {/* QUICK RIDE */}
-        <div class="eb-plan reveal">
-          <div class="eb-plan__top">
-            <div>
-              <h3 class="br-d eb-plan__name">{t(lang, 'ebike.plans.quick.name')}</h3>
-              <p class="br-label eb-plan__time">{t(lang, 'ebike.plans.quick.time')}</p>
+      <div class="eb-plans" id="planCards">
+        <ul class="br-rows br-rows--ink eb-plans__rows reveal" data-stagger="0.08">
+          {/* QUICK RIDE */}
+          <li class="br-row br-row--price eb-plan">
+            <div class="br-row__what">
+              <h3 class="br-d4 eb-plan__name">{t(lang, 'ebike.plans.quick.name')}</h3>
+              <p class="br-row__sub br-l eb-plan__time">{t(lang, 'ebike.plans.quick.time')}</p>
+              <p class="eb-plan__desc">{t(lang, 'ebike.plans.quick.desc')}</p>
             </div>
-            <p class="br-d eb-plan__price">{t(lang, 'ebike.plans.quick.price')}</p>
-          </div>
-          <p class="eb-plan__desc">{t(lang, 'ebike.plans.quick.desc')}</p>
-          <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.quickRide}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</button>
-          <p class="eb-plan__note">{t(lang, 'common.freeCancelEbike')}</p>
-        </div>
-        {/* CRUISE (POPULAR) */}
-        <div class="eb-plan reveal">
-          <span class="br-chip br-chip--ink eb-plan__badge">{t(lang, 'ebike.plans.cruise.badge')}</span>
-          <div class="eb-plan__top">
-            <div>
-              <h3 class="br-d eb-plan__name">{t(lang, 'ebike.plans.cruise.name')}</h3>
-              <p class="br-label eb-plan__time">{t(lang, 'ebike.plans.cruise.time')}</p>
+            <p class="br-row__price eb-plan__price"><span class="br-num">{t(lang, 'ebike.plans.quick.price')}</span></p>
+            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.quickRide}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</button>
+          </li>
+          {/* CRUISE (POPULAR) */}
+          <li class="br-row br-row--price eb-plan">
+            <div class="br-row__what">
+              <h3 class="br-d4 eb-plan__name">{t(lang, 'ebike.plans.cruise.name')}<span class="br-chip br-chip--ink eb-plan__badge">{t(lang, 'ebike.plans.cruise.badge')}</span></h3>
+              <p class="br-row__sub br-l eb-plan__time">{t(lang, 'ebike.plans.cruise.time')}</p>
+              <p class="eb-plan__desc">{t(lang, 'ebike.plans.cruise.desc')}</p>
             </div>
-            <p class="br-d eb-plan__price">{t(lang, 'ebike.plans.cruise.price')}</p>
-          </div>
-          <p class="eb-plan__desc">{t(lang, 'ebike.plans.cruise.desc')}</p>
-          <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.cruise}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</button>
-          <p class="eb-plan__note">{t(lang, 'common.freeCancelEbike')}</p>
-        </div>
-        {/* ALL DAY */}
-        <div class="eb-plan reveal">
-          <div class="eb-plan__top">
-            <div>
-              <h3 class="br-d eb-plan__name">{t(lang, 'ebike.plans.allday.name')}</h3>
-              <p class="br-label eb-plan__time">{t(lang, 'ebike.plans.allday.time')}</p>
+            <p class="br-row__price eb-plan__price"><span class="br-num">{t(lang, 'ebike.plans.cruise.price')}</span></p>
+            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.cruise}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</button>
+          </li>
+          {/* ALL DAY */}
+          <li class="br-row br-row--price eb-plan">
+            <div class="br-row__what">
+              <h3 class="br-d4 eb-plan__name">{t(lang, 'ebike.plans.allday.name')}</h3>
+              <p class="br-row__sub br-l eb-plan__time">{t(lang, 'ebike.plans.allday.time')}</p>
+              <p class="eb-plan__desc">{t(lang, 'ebike.plans.allday.desc')}</p>
             </div>
-            <p class="br-d eb-plan__price">{t(lang, 'ebike.plans.allday.price')}</p>
-          </div>
-          <p class="eb-plan__desc">{t(lang, 'ebike.plans.allday.desc')}</p>
-          <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.allDay}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</button>
-          <p class="eb-plan__note">{t(lang, 'common.freeCancelEbike')}</p>
-        </div>
+            <p class="br-row__price eb-plan__price"><span class="br-num">{t(lang, 'ebike.plans.allday.price')}</span></p>
+            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.allDay}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</button>
+          </li>
+        </ul>
+        <p class="eb-plans__note">{t(lang, 'common.freeCancelEbike')}</p>
       </div>
     </div>
   </section>
@@ -306,15 +298,14 @@ const ebikeSchema = [
 
   {/* Section 5: Rules (Accordion)。左に交通ルールのページへの入口（墨の板・図とボタン。PC では FAQ を読む間も上に残る）、右に点線の行の FAQ。
        2026-12-02 TAKE E4: 前の「小さい字と白い小さいボタン」から、上の大きい板と同じ作りの小さい板に替えた（どこを押しても交通ルールのページへ）。
-       開く・閉じるは「＋」（開くと白い「−」）。遊び心 2 以上: 板の下に手書きの一言。動きの段 2 以上: FAQ の行が上から順に出る */}
+       開く・閉じるは「＋」（開くと白い「−」）。動きの段 2 以上: FAQ の行が上から順に出る */}
   <section id="rules" class="br-sec bg-ebike">
     <div class="br-wrap">
       <SectionTitle label={t(lang, 'ebike.faq.label') as string} heading={t(lang, 'ebike.faq.heading') as string} />
       <div class="eb-faq">
         <div class="eb-rules">
           <RulesCta lang={lang} variant="card" />
-          {/* 手書きの一言は今ある言葉から（2026-12-01）: この区画の前の小さい英字「Before You Ride」（ebike.faq.label・題が英字なので出ていない言葉。FAQ のページのメモと同じ） */}
-          <span class="br-scrawl eb-rules__note play-2 br-iblock" aria-hidden="true"><svg viewBox="0 0 40 26"><path d="M35 22 C 23 24, 10 17, 7 4"/><path d="M1 12 L 7 3 L 15 9"/></svg>{(t(lang, 'ebike.faq.label') as string).toLowerCase()}.</span>
+          {/* 2026-12-04（4回目）: 板の下の手書きの一言（遊び心の段・飾り）は外した */}
         </div>
         {/* Accordion */}
         <div class="eb-acc br-rows reveal" id="accordion" data-stagger="0.05">
@@ -532,9 +523,6 @@ const ebikeSchema = [
   @keyframes eb-brush { from { -webkit-clip-path: inset(0 0 100% 0); clip-path: inset(0 0 100% 0); } }
 
   /* ---- 仕様: 4枚の墨のカード。上に写真（4:3）と見出しの札・下に大きい斜体の値と一言。角 0・枠と影なし ---- */
-  .eb-wave { flex: 0 0 100%; margin-top: 4px; }
-  .eb-wave svg { width: min(100%, 440px); }
-  .eb-wave path { stroke: #fff; stroke-width: 5; }
   .eb-specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.3vw, 18px); margin: 0; }
   .eb-spec { display: flex; flex-direction: column; background: var(--color-ink); color: #fff; }
   .eb-spec__head { position: relative; margin: 0; }
@@ -547,18 +535,21 @@ const ebikeSchema = [
   :global(html[data-mo2] .br-st.is-in) .eb-spec__k { animation: br-mo-wipe 0.5s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.24s) backwards; }
   :global(html[data-mo2] .br-st.is-in) .eb-spec__v { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.32s) backwards; }
 
-  /* ---- プラン（予約する所）: 白い四角・墨の字・ピンクのボタン。ボタンは下にそろう ---- */
-  .eb-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
-  .eb-plan { position: relative; display: flex; flex-direction: column; padding: clamp(24px, 2.8vw, 36px); background: #fff; color: var(--color-ink); }
-  .eb-plan__badge { position: absolute; top: 0; right: 0; }
-  .eb-plan__name { font-size: calc(clamp(26px, 2.5vw, 34px) * var(--br-k)); line-height: 0.9; white-space: nowrap; }
-  .eb-plan__time { margin-top: 10px; font-size: calc(17px * var(--br-kl)); white-space: nowrap; }
-  .eb-plan__price { margin-top: clamp(22px, 2.6vw, 34px); font-size: calc(clamp(52px, 5.4vw, 76px) * var(--br-k)); white-space: nowrap; }
+  /* ---- プラン（予約する所）: 1枚の白い板・墨の字。中は3つの値段の行（形は r4.css の .br-row--price。ここは板の余白と、行の中の足し物だけ）----
+     行: 左に名前（横に POPULAR の小さいチップ）・時間・一言／真ん中に値段／右にピンクの予約のボタン。点線は墨（.br-rows--ink）。板の下に無料キャンセルの1行 */
+  .eb-plans { padding: clamp(6px, 1vw, 12px) clamp(18px, 2.8vw, 36px) clamp(18px, 2.2vw, 26px); background: #fff; color: var(--color-ink); }
+  .eb-plans__rows { list-style: none; margin: 0; padding: 0; }
+  .eb-plan { padding-block: clamp(18px, 2.2vw, 26px); }
+  .eb-plan__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: calc(clamp(24px, 2.3vw, 30px) * var(--br-k)); line-height: 1; }
+  .eb-plan__badge { font-style: normal; font-size: calc(13px * var(--br-kl)); padding: 5px 8px 3px; }
+  .eb-plan__time { margin-top: 8px; font-size: calc(15px * var(--br-kl)); }
   /* 日本語は語の途中で行を割らない（「ちょうどい／い2時間。」「自由／を。」と1〜2字だけ次の行に落ちていた）。auto-phrase は Chrome だけ・ほかは普通の折り返し */
-  .eb-plan__desc { margin-top: 18px; padding: 14px 0 24px; border-top: var(--br-dot-ink); font-size: 14px; font-weight: 500; line-height: 1.8; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
-  .eb-plan .br-btn { margin-top: auto; }
-  .eb-plan__note { margin-top: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--color-ebike); }
-  /* 動きの段 2 以上: 3枚が順に出たあと、値段が左から現れる */
+  .eb-plan__desc { margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 1.7; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
+  .eb-plan__price { margin: 0; white-space: nowrap; }
+  .eb-plan__price :global(.br-num) { font-size: clamp(34px, 4vw, 48px); line-height: 1; }
+  .eb-plan .br-btn { min-height: 48px; white-space: nowrap; }
+  .eb-plans__note { margin-top: clamp(14px, 1.8vw, 20px); font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--color-ebike); }
+  /* 動きの段 2 以上: 行が順に出たあと、値段が左から現れる */
   :global(html[data-mo2] .br-st.is-in) .eb-plan__price { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.3s) backwards; }
 
   /* ---- 交通ルールへの入口（大きい板）: プランのすぐ下。上はプランの下の余白に続け、下は行き先の区画の題までの間 ---- */
@@ -597,7 +588,6 @@ const ebikeSchema = [
   /* ---- ルールと FAQ: 左に交通ルールへの入口（小さい墨の板・FAQ を読む間も上に残る）、右に点線の行 ---- */
   .eb-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px clamp(32px, 6vw, 88px); align-items: start; }
   .eb-rules { position: sticky; top: calc(var(--br-head-h) + 28px); color: #fff; }
-  .eb-rules__note { margin: 18px 0 0 20px; color: #fff; }
   .eb-acc { border-top: var(--br-dot); }
   .eb-acc__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 0 14px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(21px * var(--br-kl)); letter-spacing: 0.04em; line-height: 1.3; text-transform: uppercase; }
   .eb-acc__q:is(:hover, :focus-visible) .br-plus { background: #fff; color: var(--color-ebike); border-color: #fff; }
@@ -631,10 +621,6 @@ const ebikeSchema = [
     .eb-spec__body { padding: 14px 13px 18px; }
     .eb-spec__v { font-size: calc(26px * var(--br-k)); }
     .eb-spec__d { margin-top: 8px; font-size: 12.5px; line-height: 1.7; }
-    /* プランは縦に3つ。名前と時間の右に値段を置いて、1つを短く（見比べやすく） */
-    .eb-plans { grid-template-columns: minmax(0, 1fr); }
-    .eb-plan__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; }
-    .eb-plan__price { margin-top: 0; font-size: calc(52px * var(--br-k)); }
     .eb-cards { grid-template-columns: minmax(0, 1fr); }
     .eb-card { aspect-ratio: 4 / 3; }
   }

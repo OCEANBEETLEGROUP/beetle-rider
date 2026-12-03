@@ -1,0 +1,164 @@
+---
+/**
+ * RuleTwoStep（ルール4・二段階右折の動く絵）。絵（<svg>）は自動で書き出した物。手で直さない
+ *   道具: ~/brdesign_work/r4/illust/gen_illust.py（枠はこの tpl_twostep.astro・形 shapes5.py・決まり art_rules5.md＝下絵2・2026-12-03 夜）
+ *   止まった形（JS なし・動きの段 0 と 1・視差効果を減らす・撮るとき br:finish）＝2本の矢印が描かれた絵。
+ *   動きの段 2 以上: 画面に入ったとき1回、E-BIKE が 1（向こうの角まで直進）→ 2（右に向きを変えて直進）と走る。
+ *   絵の下の切り替え 1｜2: 押すとその段だけ走り、もう一方の段は薄くなる（もう一度押すと戻る）。右に「もう一度」（英語 REPLAY）。
+ *   動かすのは transform・opacity・clip-path だけ（Web Animations の el.animate だけ）。動きが終わると、止まった形に戻る。
+ *   字は絵に入れない（番号 1・2 は HTML で重ねる）。読み上げの文は使う側が label で渡す（今の画像の alt の文）
+ */
+import type { Lang } from '../../i18n/config';
+
+interface Props { label?: string; segLabel?: string; lang?: Lang; class?: string; }
+const { label, segLabel, lang = 'ja', class: klass } = Astro.props;
+const en = lang === 'en';
+// 切り替えの読み上げの名前は使う側が渡す（ルールの題の文。新しい文を作らない）
+---
+
+<div class:list={['il-two', klass]} data-il-two>
+  <div class="il-two__art">
+    <svg class="il il--twostep" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false"><rect x="450" y="20" width="300" height="780" rx="56" fill="none" stroke="#FFFFFF" stroke-width="21"/><rect x="40" y="220" width="1120" height="300" rx="56" fill="none" stroke="#FFFFFF" stroke-width="21"/><rect x="450" y="20" width="300" height="780" rx="56" fill="none" stroke="#0A0A0A" stroke-width="7"/><rect x="40" y="220" width="1120" height="300" rx="56" fill="none" stroke="#0A0A0A" stroke-width="7"/><rect x="450" y="20" width="300" height="780" rx="56" fill="#0A0A0A"/><rect x="40" y="220" width="1120" height="300" rx="56" fill="#0A0A0A"/><path d="M600 30 L600 150" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><path d="M600 610 L600 790" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><path d="M50 370 L370 370" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><path d="M830 370 L1150 370" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><path d="M468 172 L468 204 M468 536 L468 568" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M508 172 L508 204 M508 536 L508 568" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M548 172 L548 204 M548 536 L548 568" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M588 172 L588 204 M588 536 L588 568" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M628 172 L628 204 M628 536 L628 568" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M668 172 L668 204 M668 536 L668 568" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M708 172 L708 204 M708 536 L708 568" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M402 246 L432 246 M768 246 L798 246" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M402 292 L432 292 M768 292 L798 292" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M402 338 L432 338 M768 338 L798 338" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M402 384 L432 384 M768 384 L798 384" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M402 430 L432 430 M768 430 L798 430" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M402 476 L432 476 M768 476 L798 476" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/><path d="M470 600 L585 600" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><g transform="translate(990 120) rotate(0)" class="il-sig-car"><rect x="-150" y="-52" width="300" height="104" rx="40" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="-95" cy="0" r="30" fill="#2FB67C" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M-125 -26 Q -95 -50 -65 -26" fill="none" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="0" r="30" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="14" paint-order="stroke" stroke-linejoin="round" stroke-linecap="round" /><path d="M-30 -26 Q 0 -50 30 -26" fill="none" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><circle cx="95" cy="0" r="30" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="14" paint-order="stroke" stroke-linejoin="round" stroke-linecap="round" /><path d="M65 -26 Q 95 -50 125 -26" fill="none" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/></g><g class="il-diag"><g class="il-no "><path d="M560 690 Q 568 340 820 298" fill="none" stroke="#0A0A0A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26 30"/><path d="M560 690 Q 568 340 820 298" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="26 30"/><polygon points="848.0,294.0 821.4,320.0 815.2,276.4" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g><g class="il-ng "><circle cx="652" cy="440" r="28" fill="#C30E23" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M642.5 430.5 L661.5 449.5 M661.5 430.5 L642.5 449.5" fill="none" stroke="#FFFFFF" stroke-width="7.0" stroke-linecap="round"/></g></g><g class="il-s1"><g class="il-go il-step1"><path d="M490 640 L490 330" fill="none" stroke="#0A0A0A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M490 640 L490 330" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><polygon points="490.0,296.0 512.0,326.0 468.0,326.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g><g transform="translate(490 718) rotate(0)" class="il-bike il-bike--start"><rect x="-16.0" y="-79.0" width="32" height="50" rx="16.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 -67.0 L0 -41.0" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><rect x="-16.0" y="29.0" width="32" height="50" rx="16.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 41.0 L0 67.0" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><path d="M0 -28 L0 30" fill="none" stroke="#0A0A0A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -28 L0 30" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -40 L40 -40" fill="none" stroke="#0A0A0A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -40 L40 -40" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="32" ry="20" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="0" cy="2" r="17" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="14" paint-order="stroke" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 -7 L0 11" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/></g></g><g class="il-s2"><g class="il-go il-step2"><path d="M560 262 L1040 262" fill="none" stroke="#0A0A0A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M560 262 L1040 262" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><polygon points="1072.0,262.0 1042.0,284.0 1042.0,240.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /></g><g transform="translate(492 262) rotate(90)" class="il-bike il-bike--turned"><rect x="-16.0" y="-79.0" width="32" height="50" rx="16.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 -67.0 L0 -41.0" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><rect x="-16.0" y="29.0" width="32" height="50" rx="16.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 41.0 L0 67.0" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><path d="M0 -28 L0 30" fill="none" stroke="#0A0A0A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -28 L0 30" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -40 L40 -40" fill="none" stroke="#0A0A0A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -40 L40 -40" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="32" ry="20" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="0" cy="2" r="17" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="14" paint-order="stroke" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 -7 L0 11" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/></g><g class="il-ok il-done"><circle cx="1072" cy="330" r="30" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><polyline points="1059.4,330.6 1069.0,339.6 1085.2,321.0" fill="none" stroke="#0A0A0A" stroke-width="7.0" stroke-linecap="round" stroke-linejoin="round"/></g></g><g opacity="0" transform="translate(490 718) rotate(0)" class="il-bike il-run"><rect x="-16.0" y="-79.0" width="32" height="50" rx="16.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 -67.0 L0 -41.0" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><rect x="-16.0" y="29.0" width="32" height="50" rx="16.0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 41.0 L0 67.0" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><path d="M0 -28 L0 30" fill="none" stroke="#0A0A0A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -28 L0 30" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -40 L40 -40" fill="none" stroke="#0A0A0A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -40 L40 -40" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="6" rx="32" ry="20" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" /><circle cx="0" cy="2" r="17" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="14" paint-order="stroke" stroke-linejoin="round" stroke-linecap="round" /><path d="M0 -7 L0 11" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/></g></svg>
+    <span class="il-two__n il-two__n--1" aria-hidden="true">1</span>
+    <span class="il-two__n il-two__n--2" aria-hidden="true">2</span>
+  </div>
+  <div class="il-two__ctl">
+    <div class="br-seg br-seg--toggle br-seg--mini il-two__seg" role="group" aria-label={segLabel || label || ''} data-seg="toggle" style="--n:2">
+      <button type="button" class="br-seg__b" aria-pressed="false" data-il-step="1">1</button>
+      <button type="button" class="br-seg__b" aria-pressed="false" data-il-step="2">2</button>
+      <i class="br-seg__thumb" aria-hidden="true"></i>
+    </div>
+    <button type="button" class="br-btn br-btn--line il-two__replay" data-il-replay>{en ? 'REPLAY' : 'もう一度'}</button>
+  </div>
+</div>
+
+<style is:global>
+  .il { display: block; width: 100%; height: auto; }
+  .il-two { position: relative; }
+  .il-two__art { position: relative; container-type: inline-size; }
+  /* 番号 1・2（絵の箱 1200x820 に対する位置。白い角丸の四角・墨の縁・墨の字＝絵の中の白い物と同じ描き方） */
+  .il-two__n { position: absolute; display: grid; place-items: center; width: 4.8%; aspect-ratio: 1; translate: -50% -50%; box-sizing: border-box; border: 0.58cqw solid #0A0A0A; border-radius: 28%; background: #fff; color: #0A0A0A; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 3.1cqw; line-height: 1; pointer-events: none; }
+  .il-two__n--1 { left: 45%; top: 57.3%; }
+  .il-two__n--2 { left: 73.3%; top: 39.3%; }
+  /* 切り替えで選んだ段だけ濃く、もう一方は薄く */
+  .il-two .il-s1, .il-two .il-s2, .il-two__n { transition: opacity 0.25s ease; }
+  .il-two[data-step="1"] :is(.il-s2, .il-two__n--2), .il-two[data-step="2"] :is(.il-s1, .il-two__n--1) { opacity: 0.28; }
+  /* 切り替えと「もう一度」: JS が動いたときだけ出す。「もう一度」は動きの段 2 以上だけ */
+  .il-two__ctl { display: none; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: 14px; }
+  html.r4-js .il-two__ctl { display: flex; }
+  html:not([data-mo2]) .il-two__replay { display: none; }
+  .il-two__replay { min-height: 44px; margin-left: auto; }
+  /* 何も選んでいないとき（最初・通しのあと）は、切り替えの白い目印を出さない */
+  .il-two .br-seg:not(:has([aria-pressed="true"])) .br-seg__thumb { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .il-two__replay { display: none; }
+    .il-two .il-s1, .il-two .il-s2, .il-two__n { transition: none; }
+  }
+</style>
+
+<script>
+  // 二段階右折の動き（段 2 以上）。止まった形は SVG のまま＝動きが終わる・止めると元の絵に戻る（fill なし）
+  const START = [490, 718], CORNER = [490, 262], TURNED = [492, 262], RUN_END = [1000, 262];
+  const tf = (p: number[], r: number) => `translate(${p[0]}px, ${p[1]}px) rotate(${r}deg)`;
+  const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
+  const HIDE_UP = 'inset(100% -40px -40px -40px)';     // 上向きの矢印: 下から上へ現れる
+  const HIDE_RIGHT = 'inset(-40px 100% -40px -40px)';  // 右向きの矢印: 左から右へ現れる
+  const SHOW = 'inset(-40px -40px -40px -40px)';
+  const moving = () => document.documentElement.hasAttribute('data-mo2') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-il-two]').forEach((fig) => {
+    const svg = fig.querySelector<SVGSVGElement>('svg.il');
+    if (!svg || typeof svg.animate !== 'function') return;
+    const q = (s: string) => svg.querySelector<SVGGElement>(s);
+    const run = q('.il-run'), start = q('.il-bike--start'), turned = q('.il-bike--turned'), a1 = q('.il-step1'), a2 = q('.il-step2'), done = q('.il-done');
+    if (!run || !start || !turned || !a1 || !a2 || !done) return;
+    const segs = Array.from(fig.querySelectorAll<HTMLElement>('[data-il-step]'));
+    let anims: Animation[] = [];
+    let finished = false;   // 撮るとき（br:finish）は、もう自動では走らせない
+
+    const stop = () => { anims.forEach((a) => a.cancel()); anims = []; timers.forEach((t) => window.clearTimeout(t)); timers = []; };
+    const go = (el: Element, frames: Keyframe[], T: number) => { anims.push(el.animate(frames, { duration: T, easing: 'linear', fill: 'none' })); };
+    let timers: number[] = [];
+    // 切り替えの印（n＝'1'・'2'・''）。dim＝もう一方の段を薄くする（自分で押したときだけ。通しで走る間は印だけ動く）
+    const setStep = (n: string, dim = true) => {
+      if (n && dim) fig.setAttribute('data-step', n); else fig.removeAttribute('data-step');
+      segs.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-il-step') === n ? 'true' : 'false'));
+    };
+
+    const play = (which: 'all' | '1' | '2') => {
+      stop();
+      if (!moving()) return;
+      if (which === 'all') {
+        const T = 4400;
+        // 通しで走る間、切り替えの印が 1 → 2 と動く（薄くはしない）。終わると印は外れる
+        setStep('1', false);
+        timers.push(window.setTimeout(() => setStep('2', false), T * 0.5), window.setTimeout(() => setStep(''), T));
+        go(start, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.9 }, { opacity: 1, offset: 1 }], T);
+        go(turned, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.9 }, { opacity: 1, offset: 1 }], T);
+        go(done, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.84 }, { opacity: 1, offset: 0.9 }, { opacity: 1, offset: 1 }], T);
+        go(a1, [{ clipPath: HIDE_UP, offset: 0 }, { clipPath: HIDE_UP, offset: 0.05, easing: EASE }, { clipPath: SHOW, offset: 0.33 }, { clipPath: SHOW, offset: 1 }], T);
+        go(a2, [{ clipPath: HIDE_RIGHT, offset: 0 }, { clipPath: HIDE_RIGHT, offset: 0.55, easing: EASE }, { clipPath: SHOW, offset: 0.84 }, { clipPath: SHOW, offset: 1 }], T);
+        go(run, [
+          { transform: tf(START, 0), opacity: 1, offset: 0 },
+          { transform: tf(START, 0), opacity: 1, offset: 0.05, easing: EASE },
+          { transform: tf(CORNER, 0), opacity: 1, offset: 0.36 },
+          { transform: tf(CORNER, 0), opacity: 1, offset: 0.4, easing: EASE },
+          { transform: tf(TURNED, 90), opacity: 1, offset: 0.49 },
+          { transform: tf(TURNED, 90), opacity: 1, offset: 0.55, easing: EASE },
+          { transform: tf(RUN_END, 90), opacity: 1, offset: 0.86 },
+          { transform: tf(RUN_END, 90), opacity: 0, offset: 0.93 },
+          { transform: tf(RUN_END, 90), opacity: 0, offset: 1 },
+        ], T);
+      } else if (which === '1') {
+        const T = 2200;
+        go(start, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.84 }, { opacity: 1, offset: 1 }], T);
+        go(turned, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.84 }, { opacity: 1, offset: 1 }], T);
+        go(a1, [{ clipPath: HIDE_UP, offset: 0 }, { clipPath: HIDE_UP, offset: 0.08, easing: EASE }, { clipPath: SHOW, offset: 0.6 }, { clipPath: SHOW, offset: 1 }], T);
+        go(run, [
+          { transform: tf(START, 0), opacity: 1, offset: 0 },
+          { transform: tf(START, 0), opacity: 1, offset: 0.08, easing: EASE },
+          { transform: tf(CORNER, 0), opacity: 1, offset: 0.66 },
+          { transform: tf(CORNER, 0), opacity: 1, offset: 0.84 },
+          { transform: tf(CORNER, 0), opacity: 0, offset: 1 },
+        ], T);
+      } else {
+        const T = 2800;
+        go(turned, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.9 }, { opacity: 1, offset: 1 }], T);
+        go(done, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.78 }, { opacity: 1, offset: 0.86 }, { opacity: 1, offset: 1 }], T);
+        go(a2, [{ clipPath: HIDE_RIGHT, offset: 0 }, { clipPath: HIDE_RIGHT, offset: 0.34, easing: EASE }, { clipPath: SHOW, offset: 0.76 }, { clipPath: SHOW, offset: 1 }], T);
+        go(run, [
+          { transform: tf(CORNER, 0), opacity: 1, offset: 0 },
+          { transform: tf(CORNER, 0), opacity: 1, offset: 0.06, easing: EASE },
+          { transform: tf(TURNED, 90), opacity: 1, offset: 0.24 },
+          { transform: tf(TURNED, 90), opacity: 1, offset: 0.34, easing: EASE },
+          { transform: tf(RUN_END, 90), opacity: 1, offset: 0.8 },
+          { transform: tf(RUN_END, 90), opacity: 0, offset: 0.9 },
+          { transform: tf(RUN_END, 90), opacity: 0, offset: 1 },
+        ], T);
+      }
+    };
+
+    // 切り替え 1｜2: 押した段だけ走る（もう一度押すと、2つとも濃い形に戻る）
+    segs.forEach((b) => b.addEventListener('click', () => {
+      const n = b.getAttribute('data-il-step') || '';
+      if (fig.getAttribute('data-step') === n) { stop(); setStep(''); return; }
+      stop();
+      setStep(n);
+      play(n === '1' ? '1' : '2');
+    }));
+    // もう一度: 1 → 2 を通しで
+    fig.querySelector('[data-il-replay]')?.addEventListener('click', () => { stop(); setStep(''); play('all'); });
+
+    // 画面に入ったとき1回
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        if (!finished) play('all');
+      }, { threshold: 0.55 });
+      io.observe(svg);
+    }
+    // 撮るとき: 描き終えた形で止める（SkinRuntime が document に br:finish を送る）
+    document.addEventListener('br:finish', () => { finished = true; stop(); setStep(''); });
+  });
+</script>
