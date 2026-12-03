@@ -1,0 +1,239 @@
+/* =============================================================================
+   r4.css  4回目（2026-12-04）のアプリの部品
+   読み込みの順: global.css → skin.css → r4.css（BaseLayout が import）→ ページの style
+   約束: ~/brdesign_work/r4/build/CONTRACT.md（props・HTML・状態のクラス）。値: 設計書 20261203_app_ui_v4_spec.md の 2・3 章
+   動き: src/components/R4Runtime.astro（状態のクラスと data 属性を付けるだけ）
+   決まり: 角 0（板の上の左右の角とつまみだけ丸い）・外へ落とす影なし（inset の線は可）・ぼかしとグラデーションなし・
+           薄い 1px の線を足さない・ベージュを使わない・動かすのは transform・opacity・clip-path（灯る行の色だけ別）
+   目次: 1 字／2 棚とカード／3 切り替え／4 板／5 帯／6 行／7 チップ／8 灯る行／9 区画の題の kind／10 状態と帯のあるページ
+   ============================================================================= */
+@layer components {
+  /* -------------------------------------------------------------------------
+     1. 字（設計書 2-3）
+     ------------------------------------------------------------------------- */
+  .br-d3, .br-d4 { margin: 0; font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.005em; text-transform: uppercase; }
+  .br-d3 { font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k)); line-height: 0.96; }
+  .br-d4 { font-size: 22px; line-height: 1.05; }
+  /* 日本語の題は立った字（斜体にしない） */
+  .br-d3--ja, .br-d4--ja { font-family: var(--font-heading-jp); font-weight: 700; font-style: normal; letter-spacing: 0; line-height: 1.3; text-transform: none; }
+  .br-num { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0; }
+  .br-u { font-family: var(--font-body); font-weight: 600; font-style: normal; font-size: 14px; line-height: 1.4; }
+  @media (max-width: 767px) {
+    .br-d4 { font-size: 20px; }
+  }
+
+  /* -------------------------------------------------------------------------
+     2. 横の棚（ui/Shelf.astro）とカード .br-tile
+        左は --br-pad-x の線から・右は画面の端まで。1枚の幅は kind で決まる（必ず端数＝次の1枚がのぞく）
+     ------------------------------------------------------------------------- */
+  .br-shelf { position: relative; container-type: inline-size; --br-shelf-pad: max(var(--br-pad-x), calc((100cqw - var(--br-maxw)) / 2 + var(--br-pad-x))); }
+  .br-shelf__head { display: flex; align-items: flex-end; gap: 16px; box-sizing: border-box; max-width: var(--br-maxw); margin: 0 auto 20px; padding-inline: var(--br-pad-x); }
+  .br-shelf__title { margin-right: auto; }
+  .br-shelf__end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .br-shelf__count { display: none; margin: 0 0 0 auto; font-size: 18px; line-height: 1; color: #FFFFFF80; white-space: nowrap; }
+  .br-shelf__end + .br-shelf__count { margin-left: 0; }
+  .br-shelf__count b { font-weight: inherit; color: #fff; }
+  .br-shelf__nav { display: none; gap: 8px; }
+  .br-shelf__sq { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; cursor: pointer; }
+  .br-shelf__sq[disabled] { opacity: 0.35; cursor: default; }
+  .br-shelf__sq .br-ico { width: 20px; height: 20px; }
+  .br-shelf__clip { overflow-x: clip; }
+  .br-shelf__track { display: flex; gap: var(--br-shelf-gap); margin: 0; padding: 0 var(--br-pad-x) 0 var(--br-shelf-pad); list-style: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline-start: var(--br-shelf-pad); overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .br-shelf__track::-webkit-scrollbar { display: none; }
+  .br-shelf__track.is-drag { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
+  .br-shelf__item { flex: none; min-width: 0; scroll-snap-align: start; }
+  /* 1枚の幅（PC）。3.4 枚＝次の1枚が 4 割のぞく */
+  .br-shelf--fleet .br-shelf__item, .br-shelf--dest .br-shelf__item { width: calc((100cqw - var(--br-shelf-pad) - var(--br-shelf-gap) * 3) / 3.4); }
+  .br-shelf--post .br-shelf__item { width: calc((100cqw - var(--br-shelf-pad) - var(--br-shelf-gap) * 3) / 3.3); }
+  .br-shelf--voice .br-shelf__item { width: 320px; }
+  .br-shelf--photo .br-shelf__item { width: calc((100cqw - var(--br-shelf-pad) - var(--br-shelf-gap) * 4) / 4.4); }
+  .br-shelf__bar { display: none; position: relative; height: 2px; max-width: calc(var(--br-maxw) - var(--br-pad-x) * 2); margin: 24px auto 0; background: var(--br-s-sunk); overflow: hidden; }
+  .br-shelf--ebike .br-shelf__bar { background: var(--br-s-sunk-ebike); }
+  .br-shelf__bar > i { position: absolute; inset: 0; background: #fff; transform-origin: 0 50%; transform: scaleX(var(--seen, 0.3)) translateX(0); }
+  /* 前へ次へ・数・進みの線は、R4Runtime がその棚を動かし始めてから出す（JS なし＝普通の横スクロール） */
+  .br-shelf[data-shelf-ready] .br-shelf__count { display: block; }
+  .br-shelf[data-shelf-ready] .br-shelf__bar { display: block; }
+  @media (min-width: 768px) {
+    .br-shelf[data-shelf-ready] .br-shelf__nav { display: flex; }
+  }
+  @media (max-width: 1199px) {
+    .br-shelf__bar { margin-inline: var(--br-pad-x); }
+  }
+  @media (max-width: 767px) {
+    .br-shelf__head { margin-bottom: 16px; }
+    .br-shelf--fleet .br-shelf__item, .br-shelf--post .br-shelf__item { width: 72cqw; }
+    .br-shelf--dest .br-shelf__item { width: 58cqw; }
+    .br-shelf--voice .br-shelf__item { width: 300px; max-width: 82cqw; }
+    .br-shelf--photo .br-shelf__item { width: 40cqw; }
+    .br-shelf__bar { margin-top: 18px; }
+  }
+  /* 題も右の端の物も無い棚（題をページが別に置く）: 数と前へ次へが出るまで、空の行を畳む */
+  .br-shelf:not([data-shelf-ready]) .br-shelf__head:not(:has(.br-shelf__title, .br-shelf__end)) { display: none; }
+  /* 3つ以下で PC の幅に収まる物: PC では並べるだけ（前へ次へ・数・線を出さない） */
+  @media (min-width: 1024px) {
+    .br-shelf--pcgrid .br-shelf__head:not(:has(.br-shelf__title, .br-shelf__end)) { display: none; }
+    .br-shelf--pcgrid .br-shelf__track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 24px; max-width: var(--br-maxw); box-sizing: border-box; margin-inline: auto; padding-inline: var(--br-pad-x); overflow: visible; scroll-snap-type: none; }
+    .br-shelf--pcgrid .br-shelf__item { width: auto; }
+    .br-shelf--pcgrid :is(.br-shelf__count, .br-shelf__nav, .br-shelf__bar) { display: none !important; }
+  }
+
+  /* カード: 地も枠も無い。写真（角 0）と下の2行だけ */
+  .br-tile { display: block; color: inherit; text-decoration: none; }
+  .br-tile__ph { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 4; background: var(--br-s-sunk); }
+  .br-shelf--ebike .br-tile__ph { background: var(--br-s-sunk-ebike); }
+  .br-tile__ph :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .br-tile__ph::after { content: ""; position: absolute; inset: 0; background: var(--color-ink); opacity: 0; pointer-events: none; }
+  .br-tile__chip { position: absolute; top: 8px; left: 8px; z-index: 1; }
+  .br-tile__t { margin: 14px 0 0; }
+  .br-tile__l2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; margin: 6px 0 0; }
+  .br-tile__l2 .br-num { font-size: 22px; line-height: 1; }
+  .br-tile__l2 .br-l { font-size: 13px; }
+  .br-tile__sp { margin-left: 8px; font-size: 13px; font-weight: 400; line-height: 1.4; }
+  .br-shelf--dest .br-tile__ph, .br-tile--43 .br-tile__ph { aspect-ratio: 4 / 3; }
+  .br-shelf--post .br-tile__ph, .br-tile--32 .br-tile__ph { aspect-ratio: 3 / 2; }
+  .br-shelf--photo .br-tile__ph, .br-tile--45 .br-tile__ph { aspect-ratio: 4 / 5; }
+  .br-tile--34 .br-tile__ph { aspect-ratio: 3 / 4; }
+  @media (max-width: 767px) {
+    .br-tile__t { margin-top: 12px; }
+    .br-tile__l2 .br-num { font-size: 20px; }
+    .br-tile__sp { flex: 0 0 100%; margin-left: 0; }
+  }
+
+  /* -------------------------------------------------------------------------
+     3. 切り替え（ui/Seg.astro・手で書くときは .br-seg[data-seg] ＞ .br-seg__b … ＋ i.br-seg__thumb）
+        JS なし: 選んでいるボタンが白い面。R4Runtime が動くと data-seg-ready が付き、白い目印 .br-seg__thumb がすべる
+     ------------------------------------------------------------------------- */
+  .br-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; margin: 0; padding: 4px; background: var(--br-s-sunk); }
+  .br-seg--wide { max-width: 720px; }
+  .br-seg--mini { max-width: 120px; }
+  .br-seg--ebike { background: var(--br-s-sunk-ebike); }
+  .br-seg__b { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 36px; margin: 0; padding: 3px 8px 1px; border: 0; background: transparent; color: #fff; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 13px; letter-spacing: 0.055em; line-height: 1.2; text-align: center; text-decoration: none; text-transform: uppercase; cursor: pointer; }
+  .br-seg__b::before { content: ""; position: absolute; inset: -6px 0; }   /* 押せる高さを 48px に広げる */
+  .br-seg__b:is([aria-pressed="true"], [aria-current="page"], .is-on) { background: #fff; color: var(--color-ink); }
+  .br-seg--mini .br-seg__b { font-size: 18px; letter-spacing: 0; padding: 2px 4px 0; }
+  .br-seg__thumb { display: none; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); background: #fff; transform: translateX(calc(100% * var(--i, 0))); pointer-events: none; }
+  .br-seg[data-seg-ready] .br-seg__thumb { display: block; }
+  .br-seg[data-seg-ready] .br-seg__b:is([aria-pressed="true"], [aria-current="page"], .is-on) { background: transparent; }
+  @media (max-width: 767px) {
+    .br-seg:not(.br-seg--mini) { max-width: none; }
+    .br-seg__b { font-size: 12.5px; }
+  }
+
+  /* -------------------------------------------------------------------------
+     4. 下から出る板（ui/Sheet.astro・dialog）
+        白い面・上の左右の角だけ 16px。スマホは下から・1024px 以上は右から幅 440px。幅は 100%（画面の幅の単位で書かない）
+     ------------------------------------------------------------------------- */
+  .br-sheet { position: fixed; inset: auto 0 0 0; box-sizing: border-box; width: 100%; max-width: 100%; height: auto; max-height: 86vh; max-height: 86dvh; margin: 0; padding: 0 var(--br-pad-x) calc(24px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: var(--br-r-sheet) var(--br-r-sheet) 0 0; background: #fff; color: var(--color-ink); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  .br-sheet:not([open]) { display: none; }
+  .br-sheet::backdrop { background: #0A0A0A8C; }
+  .br-sheet__grip { display: block; width: 36px; height: 4px; margin: 10px auto 2px; border-radius: 2px; background: var(--br-mute-ink); }
+  .br-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0 12px; }
+  .br-sheet__t { min-width: 0; }
+  .br-sheet__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -10px 0 0; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  .br-sheet__x .br-ico { width: 22px; height: 22px; }
+  .br-sheet__body { font-size: 14.5px; line-height: 1.7; }
+  @media (min-width: 1024px) {
+    .br-sheet { inset: 0 0 0 auto; width: 440px; height: 100%; max-height: none; padding: 20px 32px 32px; border-radius: 0; }
+    .br-sheet__grip { display: none; }
+  }
+
+  /* -------------------------------------------------------------------------
+     5. 画面の下の予約の帯（ui/Dock.astro）
+        墨の平らな帯（角 0・影なし・上の線なし）。PC でも同じ帯
+     ------------------------------------------------------------------------- */
+  .br-dock { position: fixed; inset: auto 0 0 0; z-index: 90; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--color-ink); color: #fff; }
+  .br-dock__in { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: var(--br-dock-h); max-width: var(--br-maxw); margin-inline: auto; padding-inline: var(--br-pad-x); }
+  .br-dock__dm { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+  .br-dock__dm .br-ico { width: 22px; height: 22px; }
+  .br-dock__what { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin: 0 auto 0 4px; white-space: nowrap; overflow: hidden; }
+  .br-dock__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .br-dock__price { margin-left: 8px; font-size: 22px; line-height: 1; }
+  .br-dock__unit { font-size: 13px; }
+  .br-dock .br-btn { flex: none; height: 44px; min-height: 44px; padding-block: 0; white-space: nowrap; }
+  @media (max-width: 767px) {
+    .br-dock__in { gap: 10px; }
+    .br-dock__what { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; gap: 3px 5px; margin-left: 2px; }
+    .br-dock__name { grid-column: 1 / -1; font-size: 17px; }
+    .br-dock__price { margin-left: 0; font-size: 19px; }
+    .br-dock__unit { font-size: 12.5px; }
+    .br-dock .br-btn { padding-inline: 16px; }
+  }
+
+  /* -------------------------------------------------------------------------
+     6. 行（今の .br-rows・.br-row に足す2つ）
+     ------------------------------------------------------------------------- */
+  .br-rows--ink > * { border-bottom: var(--br-dot-ink); }
+  /* 押せる行: 右の端に、何が起きるかの線のアイコン（電話・地図・外へ） */
+  .br-row--act { box-sizing: border-box; width: 100%; min-height: var(--br-tap); grid-template-columns: 132px minmax(0, 1fr) 24px; align-items: center; margin: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .br-row__ico { justify-self: end; width: 20px; height: 20px; }
+  @media (hover: hover) {
+    .br-row--act:hover { background: var(--br-s-rise); }
+    .br-rows--ink .br-row--act:hover { background: transparent; }
+  }
+  /* 値段の行: 白い板の上。左に名前と1行・真ん中に値段・右に Bokun のボタン */
+  .br-row--price { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px 24px; }
+  .br-row__what { min-width: 0; }
+  .br-row__sub { margin: 4px 0 0; font-size: 14.5px; line-height: 1.7; }
+  .br-row__price { display: flex; align-items: baseline; gap: 5px; margin: 0; white-space: nowrap; }
+  .br-row__price .br-num { font-size: clamp(32px, 4vw, 44px); line-height: 1; }
+  .br-row__price .br-l { font-size: 13px; }
+  @media (max-width: 767px) {
+    .br-row--act { grid-template-columns: 96px minmax(0, 1fr) 24px; }
+    .br-row--price { grid-template-columns: minmax(0, 1fr) auto; }
+    .br-row--price > :is(a, button):last-child { grid-column: 1 / -1; width: 100%; }
+  }
+
+  /* -------------------------------------------------------------------------
+     7. チップ（今の .br-chip に足す）: 選ぶチップと、スマホで横にすべる列
+     ------------------------------------------------------------------------- */
+  .br-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .br-chip--pick { position: relative; flex: none; box-sizing: border-box; height: 34px; margin: 0; padding: 2px 12px 0; border: 0; background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .br-chip--pick::before { content: ""; position: absolute; inset: -7px 0; }   /* 押せる高さを 48px に広げる */
+  .br-chip--pick .br-num { font-size: 15px; }
+  .br-chip--pick[aria-pressed="true"] { background: #fff; color: var(--color-ink); box-shadow: none; }
+  .br-chip--pick-ink { color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+  .br-chip--pick-ink[aria-pressed="true"] { background: var(--color-ink); color: #fff; box-shadow: none; }
+  @media (max-width: 767px) {
+    .br-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 7px; margin-block: -7px; }
+    .br-chips::-webkit-scrollbar { display: none; }
+    .br-chip--pick { font-size: 12.5px; }
+  }
+
+  /* -------------------------------------------------------------------------
+     8. 灯る行（BEFORE YOU RIDE）。字の大きさと並べ方は RideRules が決める。ここは色だけ
+     ------------------------------------------------------------------------- */
+  .br-lines { margin: 0; padding: 0; list-style: none; }
+  .br-line { color: #fff; }
+
+  /* -------------------------------------------------------------------------
+     9. 区画の題の kind（SectionTitle.astro）。speak は今のまま（クラスが付かない）
+     ------------------------------------------------------------------------- */
+  .br-sec-head--shelf .br-title__en, .br-sec-head--tool .br-title__en { font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k)); line-height: 0.96; }
+  .br-sec-head--shelf .br-title__jp, .br-sec-head--tool .br-title__jp { font-size: 15px; }
+  /* 日本語だけの題（英字の題が無い）: 立った太いゴシック（斜体にしない・明朝にしない） */
+  .br-sec-head--shelf .br-title__jp:only-child, .br-sec-head--tool .br-title__jp:only-child { font-family: var(--font-heading-jp); font-weight: 700; font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k)); letter-spacing: 0; line-height: 1.3; }
+  .br-sec-head--tool { color: var(--color-ink); }
+  .br-sec-head--shelf { align-items: center; }
+  .br-sec-head__end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+}
+
+/* =============================================================================
+   10. 状態（R4Runtime が付けるクラスと data 属性）と、帯のあるページの決まり
+       レイヤーの外に置く（ページの scoped の style と同じ強さ・順は後の物が勝つ）
+   ============================================================================= */
+/* 車両の棚: 止まっていないカードは字が白の 50%・写真に墨の幕。R4Runtime がその棚を動かし始めてから（JS なし・段 0 と 1 は全部明るい） */
+html.r4-js[data-mo2] .br-shelf--fleet[data-shelf-ready] .br-shelf__item:not(.is-now) .br-tile__ph::after { opacity: 0.38; }
+html.r4-js[data-mo2] .br-shelf--fleet[data-shelf-ready] .br-shelf__item:not(.is-now) :is(.br-tile__t, .br-tile__l2) { opacity: 0.5; }
+
+/* 灯る行: 灯っていない行だけ白の 50%。R4Runtime が見張りを始めてから（JS なし・段 0 と 1 は全部白） */
+html.r4-js[data-mo2] .br-lines[data-lines-ready] .br-line { transition: color 0.25s var(--br-ease-out); }
+html.r4-js[data-mo2] .br-lines[data-lines-ready] .br-line:not(.is-lit) { color: #FFFFFF80; }
+
+/* 帯: R4Runtime が動かし始めたら、出るまで下に引っこめておく（JS なしはいつも出ている） */
+html.r4-js .br-dock[data-dock-ready]:not(.is-in), html.r4-js .br-dock[data-dock-ready].is-away { transform: translateY(100%); visibility: hidden; }
+
+/* 帯のあるページ: キーボードで選んだ所とフッターの最後の行が帯に隠れない・左下の連絡のボタンを隠す・DEV の切り替えの帯を上へ */
+html:has(.br-dock) { scroll-padding-bottom: calc(var(--br-dock-h) + env(safe-area-inset-bottom, 0px)); }
+html:has(.br-dock) .br-footer { padding-bottom: calc(var(--br-dock-h) + env(safe-area-inset-bottom, 0px)); }
+html:has(.br-dock) #contactFloat { display: none; }
+html:has(.br-dock) .br-devplay { bottom: calc(var(--br-dock-h) + env(safe-area-inset-bottom, 0px) + 10px); }
