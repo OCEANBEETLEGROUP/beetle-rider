@@ -50,19 +50,18 @@ const painterIg = igLink(vehicle.painter);
 // 車両の番号（NO. 03）。名前の下の小さい英字の行に出す（2026-12-04・4回目: 名前の横の手書きは外した）
 const vehicleNo = String(index).padStart(2, '0');
 
-// 数字のところだけ .br-num（立った字・そろった幅）で包む（仕様の行の cc・速・L・kg など。文は変えない）
-const numParts = (s: string) => String(s).split(/(\d[\d,.]*)/).filter((x) => x !== '');
-const isNum = (x: string) => /^\d/.test(x);
+// 仕様の行の値は1つの字体のまま（2026-12-04 まとめ1回目 I-2: 「4-Speed」「F19in/R16in」の数字だけ .br-num にすると、1つの値の中で字体が2つ混ざって見えた。
+// 立った数字 .br-num は値段・写真の数・棚の数だけ）
 
 // 値が無いときの印（長いダッシュは使わない決まり＝ハイフンにした・2026-11-29）
 const NONE = '-';
 const specs = [
   { label: t('detail.specs.model') as string, value: vehicle.base },
   { label: t('detail.specs.engine') as string, value: vehicle.engine || 'Evolution Sportster' },
-  { label: t('detail.specs.transmission') as string, value: vehicle.transmission || NONE, num: true },
-  { label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || NONE, num: true },
-  { label: t('detail.specs.tires') as string, value: vehicle.tires || NONE, num: true },
-  { label: t('detail.specs.weight') as string, value: vehicle.weight || NONE, num: true },
+  { label: t('detail.specs.transmission') as string, value: vehicle.transmission || NONE },
+  { label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || NONE },
+  { label: t('detail.specs.tires') as string, value: vehicle.tires || NONE },
+  { label: t('detail.specs.weight') as string, value: vehicle.weight || NONE },
   { label: t('detail.specs.style') as string, value: vehicle.style || NONE },
 ];
 
@@ -326,7 +325,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
         {specs.map((spec) => (
           <div class="br-row">
             <dt>{spec.label}</dt>
-            <dd>{spec.num ? numParts(spec.value).map((x) => (isNum(x) ? <span class="br-num">{x}</span> : x)) : spec.value}</dd>
+            <dd>{spec.value}</dd>
           </div>
         ))}
 
@@ -679,7 +678,6 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-specs .br-row { grid-template-columns: 116px minmax(0, 1fr); }
   .cd-specs .br-row:first-child { border-top: var(--br-dot); }
   .cd-specs dd { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
-  .cd-specs dd .br-num { font-size: 1.2em; line-height: 1; }   /* 数（変速・L・in・kg）は立った数字。細い字体なので少し大きく */
 
   /* ---- Before You Ride（語り・THINK YOU CAN HANDLE THIS?・約束ごと・ライドガイドの板）: 部品 chopper/RideRules（形もそちら・2026-12-02 点検の直し） ---- */
 
@@ -704,5 +702,11 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
     /* スマホ: 5 枚までは全部見える。6 枚目からは半分のぞく（横に動かせると分かる） */
     .cd-thumb { --cd-th: min(72px, calc((100vw - 2 * var(--br-pad-x) - 40px) / 5.5)); width: var(--cd-th); height: var(--cd-th); }
     .cd-info { flex-direction: column; align-items: flex-start; }
+    /* 料金の2行（DAY RIDE・MULTI-DAY）で、名前と値段の上下の位置を同じに（2026-12-04 直し）。
+       DAY RIDE は名前の下に MOST POPULAR のチップが折れて2段になり、値段だけが2段の真ん中に下がっていた。
+       名前の行と値段を同じ高さの箱（36px）にして上にそろえる＝どちらの行も、名前の行の真ん中に値段が来る */
+    .cd-price__head, .cd-price__yen { align-self: start; }
+    .cd-price__name { display: flex; align-items: center; min-height: 36px; }
+    .cd-price__yen { min-height: 36px; align-content: center; }
   }
 </style>
