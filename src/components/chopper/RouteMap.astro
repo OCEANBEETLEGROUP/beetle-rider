@@ -89,7 +89,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
 <g class="r4-dest" data-g="suka" data-trip="su" data-name="YOKOSUKA" data-time="40 MIN" style="--b:1.0s"><circle class="r4-pin" cx="928.3" cy="540.1" r="7"/><text x="928.3" y="540.1" text-anchor="end" transform="translate(-12 26)" style="--dx:-12;--dy:26">YOKOSUKA</text><text x="928.3" y="540.1" text-anchor="end" class="m-s r4-time" transform="translate(-12 43)" style="--dx:-12;--dy:43">40 MIN</text></g>
 <g class="r4-dest" data-g="miura" data-trip="ke mi" data-name="MIURA PENINSULA" style="--b:1.3s"><circle class="r4-pin" cx="836" cy="664" r="7"/><text x="836" y="664" text-anchor="end" class="on-sea" transform="translate(-38 30)" style="--dx:-38;--dy:30">MIURA PENINSULA</text></g>
 <g class="r4-dest" data-g="yoko" data-trip="yo" data-name="YOKOHAMA" data-time="45 MIN" style="--b:1.0s"><circle class="r4-pin" cx="834.3" cy="211.4" r="7"/><text x="834.3" y="211.4" text-anchor="end" transform="translate(-14 0)" style="--dx:-14;--dy:0">YOKOHAMA</text><text x="834.3" y="211.4" text-anchor="end" class="m-s r4-time" transform="translate(-14 17)" style="--dx:-14;--dy:17">45 MIN</text></g>
-<g class="r4-dest" data-g="dai" data-trip="yo bb" data-name="DAIKOKU PA" style="--b:1.4s"><circle class="r4-pin" cx="1025.3" cy="263.4" r="7"/><text x="1025.3" y="263.4" class="on-sea" transform="translate(14 16)" style="--dx:14;--dy:16">DAIKOKU PA</text></g>
+<g class="r4-dest" data-g="dai" data-trip="yo bb" data-name="DAIKOKU PA" style="--b:1.4s"><circle class="r4-pin" cx="1025.3" cy="263.4" r="7"/><text x="1025.3" y="263.4" class="on-sea" transform="translate(14 16)" style="--dx:14;--dy:16">DAIKOKU</text><text x="1025.3" y="263.4" class="on-sea" transform="translate(14 35)" style="--dx:14;--dy:35">PA</text></g>
 <g class="r4-dest" data-g="oda" data-trip="kw wo" data-name="ODAWARA" data-time="60 MIN" style="--b:1.5s"><circle class="r4-pin" cx="319.5" cy="541" r="7"/><text x="319.5" y="541" class="on-sea" transform="translate(12 26)" style="--dx:12;--dy:26">ODAWARA</text><text x="319.5" y="541" class="m-s r4-time on-sea" transform="translate(12 43)" style="--dx:12;--dy:43">60 MIN</text></g>
 <g class="r4-dest" data-g="ata" data-trip="kw wo at" data-name="ATAMI · IZU" style="--b:2.0s"><circle class="r4-pin" cx="308.6" cy="649.7" r="7"/><text x="308.6" y="649.7" class="on-sea" transform="translate(16 6)" style="--dx:16;--dy:6">ATAMI · IZU</text></g>
 <g class="r4-dest" data-g="shi" data-trip="kw wo at sd" data-name="SHIMODA" data-time="3 HRS" style="--b:2.6s"><circle class="r4-pin" cx="327.5" cy="829.7" r="7"/><text x="327.5" y="829.7" class="on-sea" transform="translate(24 0)" style="--dx:24;--dy:0">SHIMODA</text><text x="327.5" y="829.7" class="m-s r4-time on-sea" transform="translate(24 17)" style="--dx:24;--dy:17">3 HRS</text></g>
@@ -282,8 +282,15 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     /* スマホ: チップの列と地図は画面の端から端まで（チップは左の余白の線から始まり、右は画面の端までのぞく） */
     .r4-chips { margin-inline: calc(var(--br-pad-x, 0px) * -1); padding-inline: var(--br-pad-x, 0px); scroll-padding-inline: var(--br-pad-x, 0px); }
     .r4-fig { margin-inline: calc(var(--br-pad-x, 0px) * -1); }
+  }
+  /* 1023px 以下はスマホの絵（2026-12-04 朝: 768〜1023px で PC の絵を出すと、絵だけ小さくなって字は --mu-max 1.5 で止まり、
+     DAIKOKU PA の PA が陸に・BEETLE RIDER BASE の終わりが海にかかって読めなかった）。タブレットでは幅 640px まで・真ん中 */
+  @media (max-width: 1023px) {
     .r4-map { display: none; }
     .r4-map--m { display: block; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .r4-map--m { max-width: 640px; margin-inline: auto; }
   }
   /* 陸と海岸（墨）。PC 2.75px・スマホ 1.8px。端と角は丸（下絵2の決まり） */
   .r4-map .r4-land { fill: var(--map-land-c); stroke: none; }
@@ -329,6 +336,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   .r4-map text.r4-time { fill: var(--map-ink-c); fill-opacity: 0.62; }
   .r4-map text.r4-time.on-sea { fill: #fff; fill-opacity: 0.7; }
   .r4-map text.r4-road { fill-opacity: 0.7; }
+  .r4-map text.r4-road.on-sea { fill-opacity: 0.92; }   /* 海の上の道の名前（BAYSHORE 湾岸線・ROUTE 134）は、深い赤の上で灰色に沈まないように（2026-12-04 朝） */
   @media (max-width: 1023px) { .r4-map .cp-tdk { display: none; } }
 
   /* 地図の隅の1行「時間は鎌倉から」（海の上＝白） */

@@ -168,14 +168,12 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
         if (id && a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
       const io = new IntersectionObserver((es) => {
-        let above = false;   // 最初のルールより上へ戻った
-        es.forEach((e) => {
-          if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
-          if (!e.isIntersecting && e.target === secs[0] && e.rootBounds && e.boundingClientRect.top > e.rootBounds.top) above = true;
-        });
+        es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
         // 画面の上から 3割の線に掛かっている区画。区画の間の余白では前の印のまま・最初のルールより上では印を外す
+        // 最初のルールより上かは、その場で測る（2026-12-04 朝: ページの下から頭へ一気に戻ると、最初のルールの見え方は変わらないので通知が来ず、「小さなルール4つ」の印が残っていた）
         const now = secs.find((s) => seen.has(s));
-        if (now) set(now.id); else if (above) set('');
+        if (now) set(now.id);
+        else if (secs[0].getBoundingClientRect().top > window.innerHeight * 0.3) set('');
       }, { rootMargin: '-30% 0px -69% 0px' });
       secs.forEach((s) => io.observe(s));
     })();
