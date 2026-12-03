@@ -10,9 +10,11 @@
  *      部品の位置は測っておき（読み込み・幅や中身の高さが変わったとき）、スクロールのたびには layout を読まない。書くのは transform・clip-path・--p だけ
  *   3. 数が増える（[data-count]・段 2 以上。国の帯の数は data-mo-lv="1" で段 1 から）
  *   4. 地図（svg.br-map）の線・印・字を、絵の大きさによらず画面で同じ太さ・大きさにする --mu（2026-12-01）
- *   5. 右下の予約のボタン（.br-book-float）を、予約の区画が画面に入っている間は隠す（2026-12-01）
+ *   5. 右下の予約のボタン（.br-book-float）を、予約の区画が画面に入っている間は隠す（2026-12-01）。
+ *      4回目（2026-12-04）の画面の下の予約の帯（.br-dock）の出し引きは R4Runtime（ここは帯に触らない＝二重に付け外ししない）
  *   6. DEV だけ: 遊び心と動きの段の切り替えの帯（本番のドメインでは出さない）
- *   window.__brScrubDone(): 撮るとき（brshot.js の @full）に、全部を描き終えた形で止める
+ *   window.__brScrubDone(): 撮るとき（brshot.js の @full）に、全部を描き終えた形で止める。最後に document へ 'br:finish' を送る
+ *      （R4Runtime・地図・絵はこれを聞いて、自分の動きを終わりの形にする。__brScrubDone があるかどうかでは決めない＝いつもある）
  *   使い方（HTML の例）は docs/20261129_skin_guide.md の「動きの段（12/02）」
  */
 ---
@@ -149,7 +151,7 @@
   // ---------- 2. 指（スクロール）に連動する仕掛け ----------
   //   ・[data-scrub]（段 1 以上）: 画面を横切る進み具合 --p（0〜1）。data-scrub-start／end＝部品の上の端が画面のどの高さで 0／1 か（既定 0.92／0.3）
   //   ・[data-scrub-path="#線のid"]: いちばん近い [data-scrub] の進み具合に合わせて、その線の上を動く（地図の上を走る点）
-  //   ・ヘッダーの下の「道」（.br-road・遊び心 2 以上で出る）: ページ全体の進み具合 --page-p（この部品にだけ入れる。html に入れるとページ全体の style を計算し直す）
+  //   ・ヘッダーの下の「道」（.br-road）: 4回目（2026-12-04）に見た目を外した。ページに無ければ何もしない（下の読み取りは残してある）
   //   ・[data-par="0.12"]（段 2 以上）: 写真の枠（overflow: hidden）の中の写真が、スクロールより少しゆっくり動く。値＝強さ（写真を 1＋値 倍に大きくし、
   //     枠が画面の下から上へ横切る間に、その余り（上下に 値÷2 ずつ）の中を動く＝写真の端は見えない）。動かすのは [data-par-in]、無ければ最初の img・video・svg・picture の中の img
   //   ・[data-clip="right"]（段 2 以上）: スクロールに連動して、枠の中で覆いが開く（clip-path）。値＝開く向き right（左から右へ・既定）／left／up（下から上へ）／
@@ -462,13 +464,12 @@
     }, { threshold: 0 }).observe(zone);
   })();
 
-  // ---------- 6. DEV だけ: 遊び心と動きの段の切り替え（本番のドメインでは出さない） ----------
-  //   ?play=n・?motion=n のリンク（BaseLayout の head が読んで、このタブの間おぼえる）。「−」でたたむ（このタブの間おぼえる）
+  // ---------- 6. DEV だけ: 動きの段の切り替え（本番のドメインでは出さない） ----------
+  //   ?motion=n のリンク（BaseLayout の head が読んで、このタブの間おぼえる）。「−」でたたむ（このタブの間おぼえる）。
+  //   遊び心の段の切り替えは 4回目（2026-12-04）に外した（<html data-play> はいつも 1）
   (function () {
     if (/(^|\.)beetlerider\.com$/.test(location.hostname)) return;
-    const play = root.getAttribute('data-play') || '1';
     const reduce = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const PLAY: [string, string][] = [['1', 'そろえる'], ['2', '遊ぶ'], ['3', 'もっと']];
     const MO: [string, string, string][] = [
       ['0', '止める', '動きなし（比べる用）'],
       ['1', '今まで', '12/01 の DEV と同じ（今ある動きだけ）'],
@@ -484,12 +485,11 @@
     bar.className = 'br-devplay' + (min ? ' is-min' : '');
     bar.innerHTML =
       '<div class="br-devplay__bar">' +
-        `<span class="br-devplay__g"><b>遊び心</b>${PLAY.map(([n, t]) => link('play', n, t, n === play, n === '1')).join('')}</span>` +
         `<span class="br-devplay__g"><b>動き</b>${MO.map(([n, t]) => link('motion', n, t, n === String(LV), n === '2')).join('')}</span>` +
         '<button type="button" class="br-devplay__fold" aria-label="たたむ">−</button>' +
       '</div>' +
       `<p class="br-devplay__note">${reduce ? '端末の「視差効果を減らす」がオン＝動き 0（止める）' : `動き ${cur[0]}（${cur[1]}）: ${cur[2]}`}</p>` +
-      `<button type="button" class="br-devplay__open">DEV 遊び心 ${play}・動き ${LV}</button>`;
+      `<button type="button" class="br-devplay__open">DEV 動き ${LV}</button>`;
     document.body.appendChild(bar);
     bar.querySelector('.br-devplay__fold')!.addEventListener('click', () => { bar.classList.add('is-min'); try { sessionStorage.setItem('br_devbar', 'min'); } catch (e) {} });
     bar.querySelector('.br-devplay__open')!.addEventListener('click', () => { bar.classList.remove('is-min'); try { sessionStorage.removeItem('br_devbar'); } catch (e) {} });
@@ -503,5 +503,9 @@
       try { const t = a.effect?.getComputedTiming(); if (t && t.endTime !== Infinity) a.finish(); } catch (e) {}
     });
   });
-  (window as any).__brScrubDone = () => finishers.forEach((f) => { try { f(); } catch (e) {} });
+  // 最後に document へ 'br:finish'（R4Runtime・地図・絵が聞いて、自分の動きを終わりの形にする）
+  (window as any).__brScrubDone = () => {
+    finishers.forEach((f) => { try { f(); } catch (e) {} });
+    try { document.dispatchEvent(new Event('br:finish')); } catch (e) {}
+  };
 </script>
