@@ -240,8 +240,15 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
   .rl-pos { max-width: 600px; margin: 4px auto 0; }
   .rl-pos :global(.rl-art) { margin-top: 0; }
   .rl-lanes { position: relative; height: 26px; margin-bottom: -1.4%; }
-  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-size: clamp(10px, 2.9vw, 13px); font-weight: 700; line-height: 1; color: #fff; white-space: nowrap; }
+  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-size: clamp(12px, 2.9vw, 13px); font-weight: 700; line-height: 1; color: #fff; white-space: nowrap; }
   .rl-lane::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: #fff; }
+  /* 399px 以下（字は 12px より小さくしない＝ISSUES I-24）: 「歩道」と「自転車道」の字がくっつくので、字だけ左右に 4px ずつ離す（指す線はレーンの真ん中のまま） */
+  @media (max-width: 399px) {
+    .rl-lane:nth-child(1) { translate: calc(-50% - 4px) 0; }
+    .rl-lane:nth-child(1)::after { margin-left: 3px; }
+    .rl-lane:nth-child(2) { translate: calc(-50% + 4px) 0; }
+    .rl-lane:nth-child(2)::after { margin-left: -5px; }
+  }
   .rl :global(.il--position) { max-width: 600px; margin-inline: auto; }   /* 走る位置の絵は縦に長い箱＝PC では幅を抑えて、ほかの絵と高さをそろえる */
   .rl-list { list-style: none; margin: 20px 0 0; padding: 0; border-top: var(--br-dot); }
   .rl-list--next { margin-top: 0; border-top: 0; }
