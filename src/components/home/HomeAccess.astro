@@ -1,19 +1,21 @@
 ---
 /**
- * HomeAccess — トップの「60 MIN FROM TOKYO.」（2026-12-02・3回目で HomePage.astro から分けて組み直した）
+ * HomeAccess: トップの「60 MIN FROM TOKYO.」（2026-12-02・3回目で HomePage.astro から分けて組み直した）
  *   TAKE 12/02 H4「『東京から60分』の写真・画像・地図は、EC サイトのようにもっとクオリティを上げてください」
  *              H5「左カラムのテキストはバランスが悪いので直してください」
  *              G4「（ABOUT より）ジャーナルやアクセスをもっと目立つようにしたほうがいいです」
  *   ・左の列: 語りの文（細い明朝）→ 行き方の3行（東京から 60分／車の場合 約1時間／鎌倉駅から 4分・点線の行）→ 店の入口（店構えの写真＋「FIND THE GARAGE.」＋ ACCESS のボタン）。
  *     右の地図と高さと重さが釣り合うように（前は短い文が地図の上下の真ん中に浮いていた）。数はページに今ある数だけ（題・文・上の帯）
- *   ・右の地図: EC の店の地図（ABOUT の Stores in Japan）の描き方。陸は県の形を1つに溶かして海岸の線だけ・角を丸めた・だ円で外へ消える。
- *     描き直す道具は ~/brdesign_tools/maps/home/gen_home.py（このフォルダの home-map.svg を書く）・字の置き場所は labels.json・重なりの点検は home_labels.js
- *   ・動き（どれも指＝スクロールに連動。段 1 は 12/01 と同じ＝紙がふわっと上がり、赤い線が伸びる）:
- *     段 2 以上: 紙の中の地図が上から下へ現れる（data-clip="down"・紙ごとのふわっとは止める）→ 赤い線が東京から伸びる（data-scrub の --p）→
+ *   ・右の地図（2026-12-04・4回目・下絵2）: 地を透過してページの地に直接置く（TAKE 12/03「地図は基本的に背景を透過」）。色は EC の地図と同じ使い方
+ *     （TAKE 12/03 夜）＝陸 --map-land-c・海岸と道は墨・海は塗らない（ページの深い赤が海）。陸の上の字は墨・海の上の字は白。
+ *     鎌倉の店の印は神社の地図記号の鳥居（TAKE 12/03 21:50）。陸の面だけ、枠の手前の短い幅で薄く消す。組み・字の大きさ・指に連動する動きは前のまま。
+ *     描き直す道具は ~/brdesign_tools/maps/home5/gen_home5.py（out/home_map.svg.txt をこのフォルダの home-map.svg に写す）・字の置き場所は labels.json
+ *   ・動き（どれも指＝スクロールに連動。段 1 は 12/01 と同じ＝地図がふわっと上がり、赤い線が伸びる）:
+ *     段 2 以上: 地図が上から下へ現れる（data-clip="down"・地図ごとのふわっとは止める）→ 赤い線が東京から伸びる（data-scrub の --p）→
  *     鎌倉に着くと店の印が大きくなり、「BEETLE RIDER」と「60 MIN」が出る（--p で）。行き方の3行は順に出て（data-stagger）、60 と 4 は数が増える（data-count）
  *   ・行の言葉は、このページの文（home.access.body）と ACCESS のページ（AccessPage.astro）にある事実だけ。文のダッシュ（—）は共通の部品 noDash で外して出す（i18n は変えない）
  *   ・2026-12-02（3回目の点検の直し）: 地図の西（小田原・134号線・箱根への矢印）も陸の色に（R1-R1-03・gen_home.py の FADE_*）／
- *     PC は地図の紙が左の列と同じ高さまで伸びる＝絵も紙いっぱいの高さ（陸は絵の上下にも続いて外へ消える）／
+ *     PC の地図は右の列の上にそろえて置く（4回目: 左の列の高さまで伸ばすのをやめた）／
  *     店構えの写真を横長に大きく（R1-R1-04）／行き方の説明は上の文と同じ事実を言わない（R1-R1-05）／写真は幅の違う写し（photos.ts・R3-R3-08）
  */
 import SectionTitle from '../SectionTitle.astro';
@@ -28,7 +30,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const en = lang === 'en';
 // i18n の文にあるダッシュ（—）は出さない（手引きの「入れないもの」・共通の部品 ../text/noDash）。言葉はそのまま、区切りだけ替える
-// 地図の絵（gen_home.py が書く）。中の <!-- --> は公開する HTML に残さない
+// 地図の絵（gen_home5.py が書く）。中の説明の行は公開する HTML に残さない
 const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '')
   .replace(/aria-label="[^"]*"/, `aria-label="${en ? 'Map: Tokyo to Kamakura, 60 minutes on the JR Yokosuka Line. BEETLE RIDER in Kamakura, Route 134 to Enoshima and Odawara' : '地図: 東京から鎌倉まで JR横須賀線で60分。鎌倉の BEETLE RIDER から134号線で江ノ島・小田原へ'}"`);
 
@@ -65,7 +67,7 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
 
 <section class="br-sec hm-acc">
   <div class="br-wrap">
-    <SectionTitle label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={noDash(t('home.access.subtitle') as string, lang)} />
+    <SectionTitle kind="map" label={t('home.access.label') as string} heading="60 Min From Tokyo." sub={noDash(t('home.access.subtitle') as string, lang)} />
     <div class="hm-access">
       <p class:list={['hm-access__text reveal', !en && 'br-mt']}>{body}</p>
 
@@ -89,7 +91,6 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
            2026-12-02（3回目の点検の直し R1-R1-04）: 写真が小さかった（1440 で 208×156）。横長にして、のれんと店頭の3台のバイクが入る所で切り取った。
            PC（1280px 以上）は左の列いっぱい・その下に題と説明（左）とボタン（右）／768〜1279px は写真（左）と字（右）／スマホは写真いっぱい・その下に字とボタン */}
       <a href={localePath('/access', lang)} class="hm-garage reveal">
-        <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
         <span class="br-photo hm-garage__photo" data-par="0.12">
           <img src={shop.src} srcset={shop.srcset} sizes="(min-width: 1280px) 456px, (min-width: 768px) 52vw, calc(100vw - 40px)" alt={en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉の店構え'} width={shop.width ?? 2000} height={shop.height ?? 1333} loading="lazy" decoding="async" />
         </span>
@@ -100,12 +101,10 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
         </span>
       </a>
 
-      {/* 鎌倉までの地図（紙に載せる・CHOPPER の行き先の地図と同じ部品 .br-map と値 --map-*）。
-           赤い線は指（スクロール）に合わせて東京から伸びる（--p）。遊び心 2 以上は、線の先を白い点が走る（id="hmRoute"）。
-           段 2 以上: 紙の中の地図が上から下へ現れ（data-clip="down"）、赤い線が鎌倉に着くと店の印が大きくなり「BEETLE RIDER」「60 MIN」が出る */}
-      <figure class="br-paper hm-map reveal" data-scrub data-scrub-start="0.85" data-scrub-end="0.3">
-        <span class="br-tape br-tape--tl play-2 br-block" aria-hidden="true"></span>
-        <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
+      {/* 鎌倉までの地図（地は透過＝ページの地に直接置く。色と線は下の is:global の style・値は THE ROAD の地図と同じ）。
+           赤い線は指（スクロール）に合わせて東京から伸びる（--p）。
+           段 2 以上: 地図が上から下へ現れ（data-clip="down"）、赤い線が鎌倉に着くと鳥居が大きくなり「BEETLE RIDER」「60 MIN」が出る */}
+      <figure class="hm-map reveal" data-scrub data-scrub-start="0.85" data-scrub-end="0.3">
         <div class="hm-map__in" data-clip="down" data-clip-start="0.98" data-clip-end="0.62" set:html={mapSvg} />
       </figure>
     </div>
@@ -116,7 +115,7 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   /* ---- 並べ方 ----
      スマホ・タブレット（1023px 以下）: 文 → 地図 → 行き方 → 店の入口
      PC（1024〜1279px）: 左に文と行き方・右に地図、店の入口は下に幅いっぱい
-     PC（1280px 以上）: 左に文・行き方・店の入口、右に地図（左の列と同じ高さの紙。地図は紙の上下の真ん中）。最後の行（1fr）は、地図が長いときの余り */
+     PC（1280px 以上）: 左に文・行き方・店の入口、右に地図（列の上にそろえる）。最後の行（1fr）は、地図が長いときの余り */
   .hm-access { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "map" "ways" "card"; row-gap: 30px; }
   .hm-access__text { grid-area: text; margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.95; color: #FFFFFFE6; }
   /* 日本語は細い明朝（字体・太さ・字間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう） */
@@ -158,7 +157,6 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   .hm-s { display: inline-block; }
   :global(html[lang="en"]) .hm-s { display: inline; }
   .hm-garage:is(:hover, :focus-visible) .hm-garage__btn { background: #fff; color: var(--color-brand); }
-  .hm-garage .br-tape--tl { top: -11px; left: 10px; }
   /* 768〜1279px: 店の入口は地図の下に幅いっぱい＝写真（左・横長）と字（右・題 → 説明 → ボタン） */
   @media (min-width: 768px) and (max-width: 1279px) {
     .hm-garage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 0 clamp(24px, 3vw, 36px); }
@@ -169,18 +167,10 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   /* PC（1280px 以上）: 左の列いっぱい。写真はもう少し横長（左の列が地図より高くなりすぎないように） */
   @media (min-width: 1280px) { .hm-garage__photo { aspect-ratio: 12 / 5; } }
 
-  /* ---- 地図の紙（地の色は海の色＝陸より明るい紙。値は global.css の地図の変数。CHOPPER の行き先の地図と同じ）。
-         PC では左の列と同じ高さまで伸び、地図は紙の上下の真ん中（地図の海と紙は同じ色＝継ぎ目は見えない） ---- */
-  .hm-map { --br-paper-bg: var(--color-map-sea); display: flex; align-items: center; margin: 0; }
+  /* ---- 地図（地は透過）。PC では右の列の上にそろえて置く ---- */
+  .hm-map { display: flex; align-items: flex-start; margin: 0; }
   .hm-map__in { width: 100%; }
-  /* PC（1024px 以上）: 紙は左の列と同じ高さまで伸びる。絵も紙いっぱいの高さに置く（2026-12-02・3回目の点検の直し）。
-     絵の真ん中（viewBox）は今までどおり紙の上下の真ん中・幅いっぱい。その上下は、絵の外まで描いてある陸が続いて、外へ消えるだ円の中で消える
-     （前は絵の上下で陸が横一直線に切れ、紙の中に四角い陸の端が見えていた） */
-  @media (min-width: 1024px) {
-    .hm-map { align-items: stretch; }
-    .hm-map__in :global(svg) { height: 100%; }
-  }
-  /* 地図の陸・線・印・字は skin.css の 12（.br-map）と global.css の --map-*。ここは絵の1単位の大きさだけ（絵は SkinRuntime が入れる --mu を使う）。
+  /* 陸・線・印・字の色と太さは下の is:global の style。ここは絵の1単位の大きさだけ（絵は SkinRuntime が入れる --mu を使う）。
      絵は 600 単位の幅: PC（1280px 以上）は幅 600px＝1。1024〜1279px は地図が小さく写る＝字も絵と一緒に小さく（--mu-max 1）。スマホは幅 350px＝1.72。
      地図は set:html で入れる＝中の部品は :global で指す */
   .hm-map :global(.hm-dm) { --mu: 1; --mu-max: 1; }
@@ -195,10 +185,33 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
     .hm-garage__cap { font-size: 13px; }
   }
 
-  /* ---- 動き（段 2 以上・指に連動）。段 1 は 12/01 と同じ（紙ごとふわっと上がり、赤い線が伸びる） ----
-     ・紙はふわっと上がらず（.reveal を止める）、紙の中の地図が上から下へ現れる（data-clip="down"。二重に動かさない）
-     ・赤い線（--p）が鎌倉に届くと、店の赤い印が小さい所から大きくなり、「BEETLE RIDER」と「60 MIN」が出る。動かすのは scale と fill-opacity だけ */
+  /* ---- 動き（段 2 以上・指に連動）。段 1 は 12/01 と同じ（地図ごとふわっと上がり、赤い線が伸びる） ----
+     ・地図はふわっと上がらず（.reveal を止める）、上から下へ現れる（data-clip="down"。二重に動かさない）
+     ・赤い線（--p）が鎌倉に届くと、鳥居が小さい所から大きくなり、「BEETLE RIDER」と「60 MIN」が出る。動かすのは scale と fill-opacity だけ */
   :global(html.br-motion[data-mo2]) .hm-map.br-rv { opacity: 1; translate: none; transition: none; }
   :global(html[data-mo2]) .hm-map :global(.hm-home) { transform-box: fill-box; transform-origin: 50% 50%; scale: calc(0.42 + 0.58 * clamp(0, (var(--p, 1) - 0.86) * 7.2, 1)); }
   :global(html[data-mo2]) .hm-map :global(.hm-arr) { fill-opacity: clamp(0, (var(--p, 1) - 0.9) * 10, 1); }
+</style>
+
+<style is:global>
+  /* ---- トップの地図の色と線（2026-12-04・下絵2。値は ~/brdesign_tools/maps/home5/r4map.py の literal_css と同じ・THE ROAD の地図と同じ使い方）----
+     陸 #E4DED3 は EC の地図と同じ（🔴 ベージュは地図の陸だけの例外）。海は塗らない（透過）。色の変数は地図の部品の中（ここ）で決める */
+  .hm-map .hm-dm { --map-land-c: #E4DED3; --map-ink-c: #0A0A0A; display: block; width: 100%; height: auto; }
+  .hm-map .hm-dm .m-land { fill: var(--map-land-c); stroke: none; }
+  .hm-map .hm-dm .m-coast { fill: none; stroke: var(--map-ink-c); stroke-opacity: 1; stroke-width: calc(2px * var(--mu)); stroke-linejoin: round; stroke-linecap: round; }
+  .hm-map .hm-dm .m-road { fill: none; stroke: var(--map-ink-c); stroke-width: calc(3px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
+  .hm-map .hm-dm .m-main-u { fill: none; stroke: var(--map-land-c); stroke-width: calc(9px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+  .hm-map .hm-dm .m-main { fill: none; stroke: var(--color-brand, #C30E23); stroke-width: calc(5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+  .hm-map .hm-dm .m-pin { fill: #fff; stroke: var(--map-ink-c); stroke-width: calc(2.2px * var(--mu)); r: calc(6px * var(--mu)); }
+  /* 鎌倉の店の印＝鳥居（赤・陸の色のふち） */
+  .hm-map .hm-dm .r4-seal { fill: var(--color-brand, #C30E23); }
+  .hm-map .hm-dm .r4-seal-u { fill: none; stroke: var(--map-land-c); stroke-linejoin: round; }
+  /* 字: 陸の上は墨・海の上（.on-sea）は白。時間（.m-t）は墨の 62% */
+  .hm-map .hm-dm text { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(var(--map-fs, 18px) * var(--mu)); letter-spacing: 0.055em; text-transform: uppercase; fill: var(--map-ink-c); }
+  .hm-map .hm-dm .m-s { font-size: calc(var(--map-fs-s, 15.5px) * var(--mu)); }
+  .hm-map .hm-dm .m-l { font-size: calc(var(--map-fs-l, 24px) * var(--mu)); letter-spacing: 0.04em; }
+  .hm-map .hm-dm .m-red { fill: var(--map-ink-c); }
+  .hm-map .hm-dm .m-t { fill: #0A0A0A9E; }
+  .hm-map .hm-dm .on-sea, .hm-map .hm-dm .on-sea tspan { fill: #fff; }
+  @media (max-width: 767px) { .hm-map .hm-dm .m-pin { r: calc(5px * var(--mu)); } }
 </style>
