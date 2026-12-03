@@ -12,6 +12,7 @@
  *   ・鎌倉の印は神社の地図記号の鳥居（赤・陸の色のふち）。ポンと出る
  *   ・上から: 行き先のチップの列（名前だけ）→ 地図 → 説明の欄。チップを押すと、その道だけ赤くなり、白い点が鎌倉から1回走り、
  *     欄に名前・「鎌倉から2時間」の文・ページのある3つは GO FURTHER の1行とリンクが出る。同じチップをもう一度押すと全部の道に戻る
+ *   ・地図の上の印と名前を押しても同じ（チップのある7つだけ・スクリプトが .is-tap を付ける）
  *   ・番号（1・2・3 の黒い丸）と、時間のチップはやめた（TAKE 12/03 夜「時間、ちょっと分かりづらい」）。地図の隅に「時間は鎌倉から」
  *   ・動き（段 2 以上）: 画面に入ったとき1回・全部で 2.6 秒。指（スクロール）には連動させない（data-scrub は外した）。
  *     隠してから描く CSS は、下のスクリプトが動いた印（.r4-fig.is-armed）があるときだけ効く＝スクリプトが落ちても描き終えた形で見える。
@@ -250,9 +251,15 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       });
       fill(off ? null : chip);
     };
+    // 地図の上の印と名前も押せる（チップのある行き先だけ。読み上げとキーボードはチップ）
+    const ids = new Set(Array.from(root.querySelectorAll<HTMLElement>('.br-chip--pick[data-r4-pick]')).map((b) => b.dataset.r4Pick || ''));
+    maps.forEach((svg) => svg.querySelectorAll<SVGGElement>('.r4-dest[data-g]').forEach((g) => { if (ids.has(g.dataset.g || '')) g.classList.add('is-tap'); }));
     root.addEventListener('click', (e) => {
-      const b = (e.target as Element | null)?.closest?.<HTMLElement>('[data-r4-pick]');
-      if (b && b.dataset.r4Pick) pick(b.dataset.r4Pick);
+      const el = e.target as Element | null;
+      const b = el?.closest?.<HTMLElement>('[data-r4-pick]');
+      if (b && b.dataset.r4Pick) { pick(b.dataset.r4Pick); return; }
+      const g = el?.closest?.<SVGGElement>('.r4-dest.is-tap');
+      if (g && g.dataset.g) pick(g.dataset.g);
     });
   })();
 </script>
@@ -332,6 +339,10 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     .br-mappin:hover, .br-mappin.is-on { transform: scale(1.15); }
     .br-mappin:active { transform: scale(0.97); }
   }
+
+  /* 地図の上の印と名前も押せる（チップのある行き先だけ・スクリプトが .is-tap を付ける）。マウスを乗せると印が赤 */
+  .r4-map .r4-dest.is-tap { cursor: pointer; }
+  @media (hover: hover) { .r4-map .r4-dest.is-tap:hover .r4-pin { fill: var(--color-brand, #C30E23); } }
 
   /* ---- 選んだとき: その道だけ赤・ほかは薄く ---- */
   .r4-fig.is-pick .r4-seg:not(.is-on), .r4-fig.is-pick .r4-dest:not(.is-on), .r4-fig.is-pick .r4-rname, .r4-fig.is-pick .r4-bridge:not(.is-on), .r4-fig.is-pick .br-mappin:not(.is-on) { opacity: 0.3; }
