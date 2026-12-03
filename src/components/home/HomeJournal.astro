@@ -34,8 +34,8 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
 // 題の「 — 」で、題と題の下の1行に分ける（共通の部品 ../text/noDash の splitDash）
 const splitTitle = (s: string) => splitDash(s, lang);
 // 写真（2026-12-02・3回目の点検の直し R3-R3-08）: 元の写真（1920px）のまま読んでいた＝幅 600px の写し（./photos.ts）から画面に合う物を読む。
-// 画面では PC 376px・タブレット（棚）約 210〜280px・スマホ（棚）幅の 72%。写しが無い cover（新しい記事）は元の写真のまま
-const jrSizes = '(min-width: 1280px) 376px, (min-width: 1024px) 31vw, (min-width: 768px) 28vw, 72vw';
+// 画面では PC 376px・タブレット 237〜319px・スマホ（棚）幅の 72%。写しが無い cover（新しい記事）は元の写真のまま
+const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 72vw';
 ---
 
 <section class="br-sec hm-jr">
@@ -89,12 +89,19 @@ const jrSizes = '(min-width: 1280px) 376px, (min-width: 1024px) 31vw, (min-width
 
   /* PC（1024px 以上・3つを並べるだけ）: 列の間は前と同じ */
   @media (min-width: 1024px) { .hm-jr :global(.br-shelf--pcgrid .br-shelf__track) { gap: 36px clamp(20px, 2.6vw, 36px); } }
-  /* スマホ・タブレット（棚）: 題の下の「1 / 3」の行の高さを先に取っておく（JS が動いて数が出たときに下がずれない） */
   @media (max-width: 1023px) {
-    .hm-jr :global(.br-shelf__head) { min-height: 18px; margin-bottom: 14px; }
     .hm-jr__cat { display: none; }   /* 1枚が狭い＝札と日付だけ（前のスマホ・タブレットと同じ） */
   }
+  /* タブレット（768〜1023px）: 3つが幅に収まる＝PC と同じく並べるだけ（棚の幅のままだと3枚とも見えて右に何ものぞかず、数と矢印だけが出る） */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hm-jr :global(.br-shelf__track) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 30px 18px; padding-inline: var(--br-pad-x); overflow: visible; scroll-snap-type: none; }
+    .hm-jr :global(.br-shelf__item) { width: auto; }
+    .hm-jr :global(:is(.br-shelf__count, .br-shelf__nav, .br-shelf__bar)) { display: none !important; }
+    .hm-jr :global(.br-shelf__head) { margin-bottom: 0; }
+  }
+  /* スマホ（棚）: 題の下の「1 / 3」の行の高さを先に取っておく（JS が動いて数が出たときに下がずれない） */
   @media (max-width: 767px) {
+    .hm-jr :global(.br-shelf__head) { min-height: 18px; margin-bottom: 14px; }
     .hm-jr__meta { margin-top: 12px; padding-bottom: 10px; }
     .hm-jr__title { margin-top: 12px; font-size: 16px; line-height: 1.5; }
     .hm-jr__sub { font-size: 13px; margin-top: 4px; }
