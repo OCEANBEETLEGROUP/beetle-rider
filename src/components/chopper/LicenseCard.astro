@@ -1,14 +1,18 @@
 ---
 /**
- * LicenseCard — 免許のチェックを載せた紙のカード（2026-12-02・3回目の点検の直し）
+ * LicenseCard：免許のチェックの白い板（.br-gate・2026-12-04・4回目）
  *   TAKE 12/02 C4「ライセンスチェックのところは、以前のように同じセクションの1個というよりは、ちょっと浮き出て目立つようなデザインにしてほしいです」
- *   前は CHOPPER の一覧（/chopper/）だけが紙のカードで、予約の直前の車両のページ（/chopper/<車両>/）は区画の1つのままだった（点検 R1-R1-01・R2-R2-05）。
- *   両方のページがこの部品を使う＝同じ形のまま保てる。
- *   ・深い赤の地から離れて見える紙のカード（BEETLE RUN の特設ページの材料 br-paper）を真ん中に置く（ほかの区画は左ぞろえ＝ここだけ形が違って目に入る）
- *   ・題と字と線は墨・選ぶ欄は白い地に墨の線 2px（IdpChecker の variant="paper"）。遊び心 2 以上でテープ
- *   ・中の判定・国の一覧・id・結果の文は共通の部品（IdpChecker）のまま。題の言葉はページから渡す（ページごとに今の言葉のまま）
+ *   TAKE 12/03「ライセンスチェックもそうですが、基本的にベージュは使わなくていいです」
+ *   ・深い赤の地の上の白い板（角 0・影なし・最大 860px・真ん中）。紙とテープはやめた
+ *   ・板のいちばん上に高さ 8px の帯（ふだんは墨）。答えで帯の色が替わる（CSS だけ・:has()）:
+ *       乗れる（ok・both）＝墨／翻訳文が要る（tr）＝深い赤／乗れない（ng）＝赤／確かめます（other）＝灰。段 2 以上は左から 0.3 秒で引く。板の面は赤くしない
+ *   ・中は上から 題 → 国を選ぶ欄 → よく来る国のチップ（旗＋国名・6つ）→ 注記 → 答え。
+ *     欄・注記・答えは共通の部品 IdpChecker（variant="paper"）の中。IdpChecker の HTML は変えない決まりなので、
+ *     IdpChecker の外側の箱を display: contents にして、板の中の並び順（order）でチップを欄のすぐ下に置く
+ *   ・チップ: 押すと、国を選ぶ欄の option の字が同じ物を選び、change を送る（判定のスクリプトは IdpChecker のまま・option の値は判定）。
+ *     選んでいる国のチップは aria-pressed="true"。6つは貸渡簿で多い国の順（United States・Australia・Germany・United Kingdom・Canada・France）
+ *   ・props は今のまま（lang・heading・sub）。CHOPPER の一覧・車両のページ・行き先の3ページ・FAQ で同じ形
  *   ・置き方: ページの区画（<section class="br-sec" id="licenseCheck">）の .br-wrap の中に置く
- *   ・行き先のページ（DestinationPage・info の係）でも、このまま置ける
  */
 import SectionTitle from '../SectionTitle.astro';
 import IdpChecker from '../IdpChecker.astro';
@@ -20,21 +24,81 @@ interface Props {
   sub: string;
 }
 const { lang, heading, sub } = Astro.props;
+const en = lang === 'en';
+// よく来る国（旗の絵は public/assets/flags の今の絵・国名は IdpChecker の option と同じ英字）
+const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'], ['de', 'Germany'], ['gb', 'United Kingdom'], ['ca', 'Canada'], ['fr', 'France']];
 ---
 
-<div class="br-paper br-on-paper cp-lic reveal">
-  <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
-  <SectionTitle label="LICENSE CHECK" heading={heading} sub={sub} class="cp-lic__head" />
-  <IdpChecker lang={lang} showHeader={false} variant="paper" />
+<div class="br-gate reveal" data-gate>
+  <span class="br-gate__band" aria-hidden="true"></span>
+  <div class="br-gate__in">
+    <SectionTitle kind="tool" label="LICENSE CHECK" heading={heading} sub={sub} class="br-gate__head" />
+    <IdpChecker lang={lang} showHeader={false} variant="paper" />
+    <div class="br-chips br-gate__quick" role="group" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
+      {QUICK.map(([code, name]) => (
+        <button type="button" class="br-chip br-chip--pick br-chip--pick-ink" aria-pressed="false" data-gate-pick={name}>
+          <img class="br-gate__flag" src={`/assets/flags/${code}.svg`} width="18" height="14" alt="" loading="lazy" decoding="async" />
+          <span>{name}</span>
+        </button>
+      ))}
+    </div>
+  </div>
 </div>
 
+<script>
+  // よく来る国のチップ → 国を選ぶ欄（#idpSelect）。判定は IdpChecker のスクリプトが change で動く
+  document.querySelectorAll<HTMLElement>('[data-gate]').forEach((gate) => {
+    const sel = gate.querySelector<HTMLSelectElement>('select.idp__select');
+    const picks = Array.from(gate.querySelectorAll<HTMLButtonElement>('[data-gate-pick]'));
+    if (!sel || !picks.length) return;
+    const sync = () => {
+      const now = sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '';
+      picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gatePick === now)));
+    };
+    picks.forEach((b) => b.addEventListener('click', () => {
+      const i = Array.from(sel.options).findIndex((o) => o.text === b.dataset.gatePick);
+      if (i < 0) return;
+      sel.selectedIndex = i;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }));
+    sel.addEventListener('change', sync);
+    sync();
+  });
+</script>
+
 <style>
-  /* 紙のカード（真ん中・字と線は墨）。前は ChopperPage の中にあった値のまま */
-  .cp-lic { box-sizing: border-box; max-width: 860px; margin-inline: auto; padding: clamp(30px, 4.4vw, 56px) clamp(22px, 5vw, 64px) clamp(32px, 4.6vw, 58px); }
-  .cp-lic :global(.cp-lic__head) { margin-bottom: 26px; }
-  .cp-lic :global(.cp-lic__head .br-sec-sub) { color: var(--color-ink); }
-  .cp-lic :global(.br-tape--top) { top: -14px; }
+  /* 白い板（真ん中・字と線は墨）。角 0・影なし */
+  .br-gate { --gate-px: clamp(22px, 5vw, 64px); box-sizing: border-box; max-width: 860px; margin-inline: auto; background: #fff; color: var(--color-ink); }
+  .br-gate__band { display: block; height: 8px; background: var(--color-ink); }
+  .br-gate__in { display: flex; flex-direction: column; padding: clamp(26px, 4vw, 48px) var(--gate-px) clamp(32px, 4.6vw, 58px); }
+  .br-gate__in > :global(.br-gate__head) { order: 1; margin-bottom: 24px; }
+  .br-gate :global(.br-gate__head .br-sec-sub) { color: var(--color-ink); }
+
+  /* よく来る国のチップ: 国を選ぶ欄のすぐ下（欄は order 2・注記は 4・答えは 5＝IdpChecker の variant="paper" の CSS）。スマホは横にすべる列（板の端まで） */
+  .br-gate__quick { order: 3; margin-top: 14px; }
+  .br-gate__flag { flex: none; display: block; width: 18px; height: 14px; }
+
+  /* 答えで帯の色が替わる（色だけに頼らない＝答えのチップの言葉は IdpChecker のまま） */
+  :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="tr"]:not(.hidden)) .br-gate__band) { background: var(--color-deep-red); }
+  :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="ng"]:not(.hidden)) .br-gate__band) { background: var(--color-brand); }
+  :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="other"]:not(.hidden)) .br-gate__band) { background: #5B5454; }
+  /* 段 2 以上: 答えが出るたびに、帯が左から 0.3 秒で引かれる（答えごとに名前を分けて、替わるたびに1回動く） */
+  @keyframes br-gate-ok { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes br-gate-both { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes br-gate-tr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes br-gate-ng { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes br-gate-other { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  :global(html[data-mo2] .br-gate:has(.idp__result:not(.hidden) [data-verdict="ok"]:not(.hidden)) .br-gate__band) { animation: br-gate-ok 0.3s var(--br-ease-out); }
+  :global(html[data-mo2] .br-gate:has(.idp__result:not(.hidden) [data-verdict="both"]:not(.hidden)) .br-gate__band) { animation: br-gate-both 0.3s var(--br-ease-out); }
+  :global(html[data-mo2] .br-gate:has(.idp__result:not(.hidden) [data-verdict="tr"]:not(.hidden)) .br-gate__band) { animation: br-gate-tr 0.3s var(--br-ease-out); }
+  :global(html[data-mo2] .br-gate:has(.idp__result:not(.hidden) [data-verdict="ng"]:not(.hidden)) .br-gate__band) { animation: br-gate-ng 0.3s var(--br-ease-out); }
+  :global(html[data-mo2] .br-gate:has(.idp__result:not(.hidden) [data-verdict="other"]:not(.hidden)) .br-gate__band) { animation: br-gate-other 0.3s var(--br-ease-out); }
+  @media (prefers-reduced-motion: reduce) {
+    .br-gate .br-gate__band { animation: none !important; }
+  }
+
   @media (max-width: 767px) {
-    .cp-lic { margin-inline: calc(var(--br-pad-x) * -0.5); }
+    .br-gate { margin-inline: calc(var(--br-pad-x) * -0.5); }
+    .br-gate__quick { margin-top: 7px; margin-inline: calc(var(--gate-px) * -1); padding-inline: var(--gate-px); }
   }
 </style>
