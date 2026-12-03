@@ -9,7 +9,7 @@
  *   字は絵に入れない（番号 1・2 は HTML で重ねる）。読み上げの文は使う側が label で渡す（今の画像の alt の文）
  */
 import type { Lang } from '../../i18n/config';
-
+import Seg from '../ui/Seg.astro';
 interface Props { label?: string; segLabel?: string; lang?: Lang; class?: string; }
 const { label, segLabel, lang = 'ja', class: klass } = Astro.props;
 const en = lang === 'en';
@@ -23,11 +23,10 @@ const en = lang === 'en';
     <span class="il-two__n il-two__n--2" aria-hidden="true">2</span>
   </div>
   <div class="il-two__ctl">
-    <div class="br-seg br-seg--toggle br-seg--mini il-two__seg" role="group" aria-label={segLabel || label || ''} data-seg="toggle" style="--n:2">
-      <button type="button" class="br-seg__b" aria-pressed="false" data-il-step="1">1</button>
-      <button type="button" class="br-seg__b" aria-pressed="false" data-il-step="2">2</button>
-      <i class="br-seg__thumb" aria-hidden="true"></i>
-    </div>
+    <Seg mode="toggle" class="br-seg--mini il-two__seg" label={segLabel || label || ''} items={[
+      { label: '1', pressed: false, attrs: { 'data-il-step': '1' } },
+      { label: '2', pressed: false, attrs: { 'data-il-step': '2' } },
+    ]} />
     <button type="button" class="br-btn br-btn--line il-two__replay" data-il-replay>{en ? 'REPLAY' : 'もう一度'}</button>
   </div>
 </div>

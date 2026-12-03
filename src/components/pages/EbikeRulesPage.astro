@@ -155,17 +155,18 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
       const secs = links.map((a) => document.getElementById(a.hash.slice(1))).filter((x): x is HTMLElement => !!x);
       if (!secs.length) return;
       const seen = new Set<Element>();
-      const mark = () => {
-        // 画面の上から 3割の線に掛かっている区画（無ければ何も選ばない）
-        const now = secs.find((s) => seen.has(s));
-        links.forEach((a) => {
-          const on = !!now && a.hash === '#' + now.id;
-          if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-        });
-      };
+      const set = (id: string) => links.forEach((a) => {
+        if (id && a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
       const io = new IntersectionObserver((es) => {
-        es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
-        mark();
+        let above = false;   // 最初のルールより上へ戻った
+        es.forEach((e) => {
+          if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
+          if (!e.isIntersecting && e.target === secs[0] && e.rootBounds && e.boundingClientRect.top > e.rootBounds.top) above = true;
+        });
+        // 画面の上から 3割の線に掛かっている区画。区画の間の余白では前の印のまま・最初のルールより上では印を外す
+        const now = secs.find((s) => seen.has(s));
+        if (now) set(now.id); else if (above) set('');
       }, { rootMargin: '-30% 0px -69% 0px' });
       secs.forEach((s) => io.observe(s));
     })();
@@ -196,15 +197,17 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
   .rl-jump__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 4px; padding-right: calc(var(--br-pad-x) + 4px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--br-s-sunk, #220707); }
   .rl-jump__list::-webkit-scrollbar { display: none; }
   .rl-jump__list > li { flex: 0 0 auto; display: flex; max-width: 72vw; }
-  .rl-jump__a { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; box-sizing: border-box; min-height: 60px; width: 100%; padding: 10px 14px 9px; color: #fff; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
+  .rl-jump__a { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 7px; box-sizing: border-box; min-height: 60px; width: 100%; padding: 10px 14px 9px; color: #fff; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
   .rl-jump__no { padding: 5px 8px 3px; font-size: calc(14px * var(--br-kl)); }
   .rl-jump__t { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .rl-jump__a:not(:has(.rl-jump__no)) { justify-content: center; }   /* 番号の無い札（小さなルール）は題を真ん中の高さに */
   .rl-jump__a:is(:hover, :focus-visible) { background: var(--br-s-rise, #3D1111); }
   .rl-jump__a[aria-current] { background: #fff; color: var(--color-ink); }
   .rl-jump__a[aria-current] .rl-jump__no { background: var(--color-ink); color: #fff; }
   .rl-jump__a:focus-visible { outline-offset: -2px; }
   @media (min-width: 1024px) {
     .rl-jump { position: sticky; top: var(--br-head-h); z-index: 5; margin-right: 0; }
+    .rl-sec { scroll-margin-top: calc(var(--br-head-h) + 96px); }   /* 貼り付いた札の列（約 76px）の下に題が来る */
     .rl-jump__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-right: 4px; overflow: visible; }
     .rl-jump__list > li { max-width: none; }
   }
@@ -236,7 +239,7 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
 
   /* ---- 小さなルール: 点線の行（頭に小さな絵 32px・左に名前・右に説明） ---- */
   .rl-small { margin: 0; border-top: var(--br-dot); }
-  .rl-small__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6px clamp(20px, 4vw, 48px); padding: 17px 0 16px; color: #fff; }
+  .rl-small__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 6px clamp(20px, 4vw, 48px); padding: 15px 0 14px; color: #fff; }
   .rl-small__row > dt { display: flex; align-items: center; gap: 12px; font-size: calc(22px * var(--br-kl)); line-height: 1.25; }
   .rl-small :global(.rl-small__ic) { flex: none; width: 32px; height: 32px; }
   .rl-small__row > dd { font-size: 15px; line-height: 1.8; }
