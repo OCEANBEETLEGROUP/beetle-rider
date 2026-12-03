@@ -16,8 +16,8 @@
  *     ・スクロールのたびに layout を読まない（読むのは scrollLeft だけ。幅は最初と、棚の大きさが変わったときだけ測る）
  *     ・requestAnimationFrame はスクロールの読み取りの間引きだけ。勝手に繰り返す時計は使わない
  *     ・灯る行は、画面の真ん中の線に掛かった1行だけ（ride の頼み 02:36）
- *     ・撮るとき: SkinRuntime が document に 'br:finish' を送る → 全部を終わりの形（棚の合図を止める・灯る行は全部白・帯は出た形）
- *       にして <html data-r4-done> を付ける
+ *     ・撮るとき: SkinRuntime が document に 'br:finish' を送る → 全部を終わりの形（棚の合図を止める・灯る行は全部白）にして
+ *       <html data-r4-done> を付ける。帯は無理に出さない（その時のスクロールの位置の形のまま。いちばん上では引っこんでいる）
  */
 ---
 
@@ -54,7 +54,8 @@
   //   ・止まったカード（.is-now）と数: scrollLeft と、最初に測った「1枚分の幅」から決める。
   //     最後の数枚は左の線まで来られない（右の端で止まる）＝そこから終わりまでの間を、残りの枚数で分ける。終わりに着いたら最後の1枚
   //   ・進みの線: 幅＝見えている割合（--seen）・位置は transform（--at）
-  //   ・前へ次へ・左右の矢印キー（フォーカスが棚の中のときだけ）・マウスでつかんで引く（5px 以上動いたらリンクのクリックを止める）
+  //   ・前へ次へ・左右の矢印キー（フォーカスが棚の中のときだけ。カードを選んでいるときは、フォーカスも隣のカードへ移す）・
+  //     マウスでつかんで引く（5px 以上動いたらリンクのクリックを止める）
   //   ・1ページで最初に画面に入った棚だけ、段 2 で1回のぞかせる（カードが左へ 28px 行って戻る・0.7 秒）
   type ShelfApi = { shelf: HTMLElement; track: HTMLElement; items: HTMLElement[]; fits: () => boolean };
   const shelves: ShelfApi[] = [];
@@ -72,6 +73,7 @@
     let max = 0;    // 送れる幅の終わり
     let k = 0;      // 左の線まで来られる最後のカードの番号
     let cur = -1;
+    let pin = -1;   // キーボードで選んでいるカードの番号（選んでいなければ -1）
 
     const measure = () => {
       step = n > 1 ? items[1].offsetLeft - items[0].offsetLeft : items[0].offsetWidth;
@@ -90,7 +92,9 @@
     };
     const paint = (x: number) => {
       if (bar) bar.style.setProperty('--at', (max > 0 ? Math.max(0, Math.min(1, x / max)) : 0).toFixed(4));
-      const i = indexAt(x);
+      // キーボードで選んだカードが、その止まる所に着いているときは、そのカードが「今の1枚」
+      // （右の端で止まる最後の数枚は、同じ位置に何枚も並ぶ＝選んだ1枚と数をそろえる）
+      const i = pin >= 0 && Math.abs(x - Math.min(max, pin * step)) <= 1 ? pin : indexAt(x);
       if (i !== cur) {
         if (cur >= 0 && items[cur]) items[cur].classList.remove('is-now');
         items[i].classList.add('is-now');
@@ -135,7 +139,38 @@
       if (t && t.closest('input, select, textarea, [contenteditable="true"], [data-seg]')) return;
       if (max <= 1) return;
       e.preventDefault();
-      go(e.key === 'ArrowRight' ? 1 : -1);
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      // カードを選んでいるとき: 隣のカードへフォーカスも一緒に移す（選んだカードが画面の外に残らない）。
+      // 前へ次へのボタンを選んでいるときは、棚だけ送る
+      const li = t ? t.closest<HTMLElement>('.br-shelf__item') : null;
+      const i = li ? items.indexOf(li) : -1;
+      if (i >= 0) {
+        const j = Math.max(0, Math.min(n - 1, i + dir));
+        if (j === i) return;
+        const to = items[j].querySelector<HTMLElement>('a[href], button:not([disabled])');
+        if (to) {
+          try { to.focus({ preventScroll: true }); } catch (err) { to.focus(); }
+          slide(Math.min(max, j * step));
+          return;
+        }
+      }
+      go(dir);
+    });
+
+    // キーボードで選んだカードを覚える（マウスで押したときは覚えない）。棚の外へ出たら忘れる
+    track.addEventListener('focusin', (e) => {
+      const t = e.target as HTMLElement | null;
+      const li = t && t.closest ? t.closest<HTMLElement>('.br-shelf__item') : null;
+      let kb = false;
+      try { kb = !!t && t.matches(':focus-visible'); } catch (err) {}
+      pin = li && kb ? items.indexOf(li) : -1;
+      paint(track.scrollLeft);
+    });
+    track.addEventListener('focusout', (e) => {
+      const to = e.relatedTarget as Node | null;
+      if (to && track.contains(to)) return;
+      pin = -1;
+      paint(track.scrollLeft);
     });
 
     // マウスでつかんで引く（指は端末のスクロールのまま）
@@ -363,7 +398,6 @@
     const inZone = new Set<Element>();
     let past = !after;
     const apply = () => {
-      if (finished) return;
       dock.classList.toggle('is-in', past);
       dock.classList.toggle('is-away', inZone.size > 0);
     };
@@ -390,10 +424,14 @@
     apply();
     dock.setAttribute('data-dock-ready', '');
     setTimeout(() => dock.setAttribute('data-dock-live', ''), 80);
+    // 撮るとき（br:finish）: 無理に出さない。その時のスクロールの位置の形をその場で決め直すだけ（見張りは続ける）。
+    // ページのいちばん上では引っこんだまま＝ページ全体の画像で、扉や料金の板に重ならない（ISSUES I-11）
     finishers.push(() => {
-      ios.forEach((io) => io.disconnect());
-      dock.classList.add('is-in');
-      dock.classList.remove('is-away');
+      const vh = window.innerHeight;
+      if (after) past = after.getBoundingClientRect().bottom <= vh * 0.6 + 1;
+      inZone.clear();
+      zones.forEach((z) => { const r = z.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) inZone.add(z); });
+      apply();
     });
   })();
 
