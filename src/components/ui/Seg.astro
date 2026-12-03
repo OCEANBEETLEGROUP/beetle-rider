@@ -25,6 +25,9 @@ interface Props {
 const { mode, label, items, id, class: klass } = Astro.props;
 const n = items.length;
 const Root = mode === 'nav' ? 'nav' : 'div';
+// 日本語の名前は、細長い英字の字体（80% に縮む）だと 12px を切る＝本文の太いゴシックで出す（r4.css の .br-seg__b--ja）
+const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
+const cls = (it: Item, extra?: string | false) => ['br-seg__b', isJa(it.label) && 'br-seg__b--ja', extra];
 ---
 
 <Root
@@ -37,10 +40,10 @@ const Root = mode === 'nav' ? 'nav' : 'div';
 >
   {items.map((it, i) => (
     mode === 'toggle'
-      ? <button type="button" class="br-seg__b" id={it.id} aria-pressed={it.pressed ? 'true' : 'false'} {...(it.attrs || {})} set:html={it.label} />
+      ? <button type="button" class:list={cls(it)} id={it.id} aria-pressed={it.pressed ? 'true' : 'false'} {...(it.attrs || {})} set:html={it.label} />
       : mode === 'nav'
-        ? <a class="br-seg__b" id={it.id} href={it.href} aria-current={it.current ? 'page' : undefined} {...(it.attrs || {})} set:html={it.label} />
-        : <a class:list={['br-seg__b', i === 0 && 'is-on']} id={it.id} href={it.href} {...(it.attrs || {})} set:html={it.label} />
+        ? <a class:list={cls(it)} id={it.id} href={it.href} aria-current={it.current ? 'page' : undefined} {...(it.attrs || {})} set:html={it.label} />
+        : <a class:list={cls(it, i === 0 && 'is-on')} id={it.id} href={it.href} {...(it.attrs || {})} set:html={it.label} />
   ))}
   <i class="br-seg__thumb" aria-hidden="true"></i>
 </Root>
