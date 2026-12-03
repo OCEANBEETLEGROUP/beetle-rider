@@ -3,6 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getImage } from 'astro:assets';
 import CmsImage from '../../components/CmsImage.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
+import Dock from '../../components/ui/Dock.astro';
+import Shelf from '../../components/ui/Shelf.astro';
+import { getVehicles } from '../../lib/microcms';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import RideRules from '../../components/chopper/RideRules.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -88,6 +91,24 @@ const ogGen = await getImage({
   format: 'jpeg',
 });
 
+// ページの下の「ほかの車両」の棚（2026-12-04）。CHOPPER の一覧と同じ出し方: 公開が終わった物（closedAt）は除く・hidden は COMING SOON・
+// 写真は一覧と同じ URL と幅 800（＝写真を取り直さない）。今見ている車両は除く。
+// microCMS へは車両のページ 16 枚で1回だけ聞く（ビルドの間 globalThis に持つ。読むだけ）
+const g = globalThis as any;
+g.__r4VehiclesAll ??= getVehicles();
+const { contents: vehiclesAll } = await g.__r4VehiclesAll;
+const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !== vehicle.slug).map((v) => ({
+  slug: v.slug,
+  name: v.name,
+  base: v.base,
+  kind: `Hard Tail ${v.style || 'Chopper'}`,
+  img: v.thumbnail.url + '?w=800&q=80',
+  imgW: v.thumbnail.width,
+  imgH: v.thumbnail.height,
+  price: v.dayRidePrice,
+  status: v.status?.[0] || 'active',
+}));
+
 // 約束ごと（chopper.faq.*）・語り・THINK YOU CAN HANDLE THIS? は共通の部品 chopper/RideRules（CHOPPER の一覧と同じ・2026-12-02 点検の直し）
 ---
 
@@ -102,7 +123,8 @@ const ogGen = await getImage({
 ) : (
 <BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src}>
 
-  {/* 見た目は EC とそろえた決まり（2026-11-29・docs/20261129_skin_guide.md）。
+  {/* 2026-12-04（4回目）: 料金は1枚の白い板の2行・予約は画面の下の帯・数字は立った字（.br-num）・手書きの番号は外した。
+       見た目は EC とそろえた決まり（2026-11-29・docs/20261129_skin_guide.md）。
        予約（Bokun）・スライダーのスクリプトと、それが触る id は変えていない（12/02: 写真送りの点に読み上げの名前を足しただけ）。形はこのファイルの下の <style>（.cd-*）。
        免許のチェック・Before You Ride は CHOPPER の一覧と同じ部品（src/components/chopper/LicenseCard・RideRules） */}
 
@@ -288,7 +310,7 @@ const ogGen = await getImage({
   </section>
 
   {/* Section 2.5: License Check（BOOK NOW直後＝予約判断の瞬間に資格確認できる配置）
-       2026-12-02 点検の直し（C4「ちょっと浮き出て目立つようなデザインに」・R1-R1-01・R2-R2-05）: CHOPPER の一覧と同じ紙のカード（部品 chopper/LicenseCard）。
+       2026-12-02 点検の直し（C4「ちょっと浮き出て目立つようなデザインに」・R1-R1-01・R2-R2-05）: CHOPPER の一覧と同じカード（部品 chopper/LicenseCard）。
        前は区画の1つ（題＋選ぶ欄）のままだった。題の言葉は今までどおり detail.license.* */}
   <section class="br-sec cd-sec" id="licenseCheck">
     <div class="br-wrap">
@@ -349,14 +371,57 @@ const ogGen = await getImage({
     </div>
   </section>
 
-  {/* Floating CTA（id とスクリプトはそのまま。cd-float は右の端を本文の右の端にそろえる見た目だけ＝下の <style>） */}
-  <button class="br-btn br-book-float cd-float" id="floatingCta">
-    <span>{t('common.bookMachine')}</span>
-  </button>
+  {/* Section 5: ほかの車両の棚（2026-12-04・部品 ui/Shelf・kind fleet。題は CHOPPER の一覧と同じ言葉・カードも同じ形）。今見ている車両は除く */}
+  {others.length > 0 && (
+    <section class="br-sec cd-sec cd-others" id="otherMachines">
+      <Shelf kind="fleet" title={t('chopper.fleet.heading') as string} total={others.length}
+             label={en ? 'Fleet' : '車両の一覧'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'}>
+        {others.map((v) => (
+          v.status === 'hidden' ? (
+            <li class="br-shelf__item">
+              <div class="br-tile cd-tile--soon">
+                <span class="br-tile__ph">
+                  <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
+                  <span class="br-chip br-chip--ink br-tile__chip">COMING SOON</span>
+                </span>
+                <h3 class="br-d4 br-tile__t">{v.name}</h3>
+              </div>
+            </li>
+          ) : (
+            <li class="br-shelf__item">
+              <a href={localePath('/chopper/' + v.slug, lang)} class="br-tile">
+                <span class="br-tile__ph">
+                  <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
+                  {v.status === 'maintenance' && (
+                    <span class="br-chip br-chip--ink br-tile__chip">MAINTENANCE</span>
+                  )}
+                </span>
+                <h3 class="br-d4 br-tile__t">{v.name}</h3>
+                <p class="br-tile__l2">
+                  {v.price && (
+                    <><span class="br-num">¥{v.price.toLocaleString()}</span><span class="br-l">/ DAY</span></>
+                  )}
+                  <span class="br-tile__sp">{v.base} / {v.kind}</span>
+                </p>
+              </a>
+            </li>
+          )
+        ))}
+      </Shelf>
+    </section>
+  )}
+
+  {/* 画面の下の予約の帯（部品 ui/Dock・2026-12-04）。前は右下に浮くボタン。中のボタンの id・言葉・スクリプト（押すと料金の板へ）は今のまま。
+       左は車両の名前と DAY RIDE の値段。出し引き（上の写真を過ぎたら出る・料金の板とフッターで引っこむ）は R4Runtime */}
+  <Dock name={vehicle.name} price={`¥${dayPriceFormatted}`} unit="/ DAY" igUrl="https://ig.me/m/beetlerider_japan" lang={lang}>
+    <button class="br-btn" id="floatingCta">
+      <span>{t('common.bookMachine')}</span>
+    </button>
+  </Dock>
 
   {/* Slider Scripts */}
   <script>
-    // Floating CTA scroll to plans
+    // 予約の帯のボタン（id は今のまま）: 押すと料金の板へ
     document.getElementById('floatingCta')?.addEventListener('click', () => {
       const el = document.getElementById('planCards');
       if (el) {
@@ -579,11 +644,17 @@ const ogGen = await getImage({
   .cd-board .cd-board__title { margin-bottom: clamp(14px, 1.8vw, 22px); color: var(--color-ink); }
   .cd-prices { list-style: none; margin: 0; padding: 0; }
   .cd-prices > .cd-price { padding: clamp(18px, 2.2vw, 26px) 0 clamp(20px, 2.4vw, 30px); border-top: var(--br-rule) solid var(--color-ink); border-bottom: 0; }
-  .cd-price__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: center; padding: 0; border: 0; }
+  /* スマホ: 上の段に名前（と札）・値段、次に説明、下に幅いっぱいのボタン */
+  .cd-price__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head yen" "desc desc" "cta cta"; gap: 10px 14px; align-items: center; padding: 0; border: 0; }
+  .cd-price__what { display: contents; }
+  .cd-price__head { grid-area: head; }
+  .cd-price__desc { grid-area: desc; }
+  .cd-price__yen { grid-area: yen; justify-content: flex-end; }
+  .cd-price__cta { grid-area: cta; margin-top: 6px; }
   .cd-price__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .cd-price__name { margin: 0; padding-right: 0.06em; }
   .cd-price__chip { flex: none; color: var(--color-ink); }
-  .cd-price__desc { margin: 8px 0 0; max-width: 36em; font-size: 14.5px; font-weight: 500; line-height: 1.7; color: var(--color-ink); }
+  .cd-price__desc { margin: 0; max-width: 36em; font-size: 14.5px; font-weight: 500; line-height: 1.7; color: var(--color-ink); }
   .cd-price__yen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; white-space: nowrap; }
   .cd-price__n { font-size: clamp(32px, 4vw, 44px); line-height: 1; }
   /* 値段の「〜」: 題の字体に無い字なので、日本語の太い字で小さく・数字の高さの真ん中に（12/01 の決まりのまま。立った数字に合わせて傾きは外した） */
@@ -596,9 +667,10 @@ const ogGen = await getImage({
   /* 含まれる物: 点線の行（頭の印なし） */
   .cd-price__items { list-style: none; margin: 14px 0 0; padding: 0; border-top: var(--br-dot); }
   .cd-price__items li { padding: 11px 0 10px; border-bottom: var(--br-dot); font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .cd-tile--soon { cursor: not-allowed; user-select: none; }
   .cd-board__foot { margin: 0; padding-top: 16px; border-top: var(--br-rule) solid var(--color-ink); font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--color-ink); }
 
-  /* ---- 免許の確認: 紙のカードは部品 chopper/LicenseCard（形もそちら・2026-12-02 点検の直し） ---- */
+  /* ---- 免許の確認: カードは部品 chopper/LicenseCard（形もそちら・2026-12-02 点検の直し） ---- */
 
   /* ---- 仕様: 点線の行 ---- */
   .cd-specs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
@@ -611,7 +683,11 @@ const ogGen = await getImage({
 
   @media (min-width: 768px) {
     /* 料金の行: 名前と説明 / 値段 / ボタン。値段とボタンの列の幅は2行で同じ（左がそろう） */
-    .cd-price__row { grid-template-columns: minmax(0, 1fr) clamp(190px, 21vw, 250px) clamp(190px, 20vw, 240px); gap: 12px clamp(20px, 3vw, 40px); }
+    .cd-price__row { grid-template-columns: minmax(0, 1fr) clamp(190px, 21vw, 250px) clamp(190px, 20vw, 240px); grid-template-areas: "what yen cta"; gap: 12px clamp(20px, 3vw, 40px); }
+    .cd-price__what { display: block; grid-area: what; }
+    .cd-price__desc { margin-top: 8px; }
+    .cd-price__yen { justify-content: flex-start; }
+    .cd-price__cta { margin-top: 0; }
     .cd-price__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 3vw, 40px); }
   }
   @media (min-width: 1100px) {

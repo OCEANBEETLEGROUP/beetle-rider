@@ -6,6 +6,8 @@ import CountriesBar from '../../components/CountriesBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
+import Shelf from '../../components/ui/Shelf.astro';
+import Dock from '../../components/ui/Dock.astro';
 import RouteMap from '../../components/chopper/RouteMap.astro';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import RideRules from '../../components/chopper/RideRules.astro';
@@ -32,6 +34,10 @@ const vehicles = published.map((v) => ({
   price: v.dayRidePrice,
   status: v.status?.[0] || 'active',
 }));
+
+// 画面の下の予約の帯に出す値段＝公開中（COMING SOON を除く）の車両の1日の値段のいちばん安い物（データから。数は作らない）
+const dayPrices = vehicles.filter((v) => v.status !== 'hidden' && v.price).map((v) => v.price as number);
+const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
 
 const faqKeys = ['license', 'alcohol', 'weather', 'checkin', 'equipment', 'clothing', 'fuel', 'toll', 'insurance', 'tandem', 'luggage', 'extension', 'cancel'] as const;
 const protocolItems = faqKeys.map(key => ({
@@ -121,73 +127,48 @@ const chopperSchema = [
   {/* ============================
        Section 2: Vehicle Gallery
        ============================ */}
-  {/* 題は区画の題の部品（太い線＋英字の大きい斜体）。カードは角 0・写真は乗せると 1.04 倍・名前は大きい斜体。
-       前へ・次へは四角いボタン、今どこかは太い線の目盛り。スクリプトが触る id と目盛りの状態のクラスはそのまま。
-       動きの段 2 以上: 車両のカードが左から順に出る（data-stagger。段 1 は今までどおり列ごとふわっと） */}
+  {/* 2026-12-04（4回目・TAKE 12/03「車両選択画面とかも…もっとスライドを促すようにしてください」）: 車両の棚（部品 ui/Shelf・kind fleet）。
+       ・右の端に次の1台がいつも途中まで見える（スマホ 72vw）・止まった1台だけ明るい・題の右に「1 / 8」・下に進みの線・PC は前へ次へとつかんで引く
+       ・カードは地も枠も無い .br-tile（写真 3:4 → 名前 → 値段と「ベース / Hard Tail 種類」）。カード全体が1つのリンク（VIEW DETAILS の字は出さない）
+       ・COMING SOON（リンクなし・ぼかし）と MAINTENANCE の札は残した
+       ・id（galleryTrack・galleryPrev・galleryNext・galleryProgress）は棚の部品に渡した。前へ次へ・進み・つかんで引くのスクリプトは R4Runtime（このページの中の物は外した）
+       ・動きの段 2 以上: 車両のカードが左から順に出る（data-stagger） */}
   <section class="br-sec cp-sec cp-fleet" id="gallery">
-    <div class="br-wrap">
-      <SectionTitle label={t(lang, 'chopper.fleet.label') as string} heading={t(lang, 'chopper.fleet.heading') as string} />
-    </div>
-    {/* Track（左の端は題と同じ位置から。右は画面の端まで続く） */}
-    <div class="cp-track reveal" id="galleryTrack" data-stagger="0.08">
+    <Shelf kind="fleet" title={t(lang, 'chopper.fleet.heading') as string} total={vehicles.length}
+           label={en ? 'Fleet' : '車両の一覧'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'}
+           trackId="galleryTrack" prevId="galleryPrev" nextId="galleryNext" barId="galleryProgress" stagger="0.08">
       {vehicles.map((v) => (
         v.status === 'hidden' ? (
-          <div class="cp-card cp-card--soon">
-            <div class="br-photo br-shade cp-card__photo">
-              <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
+          <li class="br-shelf__item">
+            <div class="br-tile cp-tile--soon">
+              <span class="br-tile__ph">
+                <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
+                <span class="br-chip br-chip--ink br-tile__chip">COMING SOON</span>
+              </span>
+              <h3 class="br-d4 br-tile__t">{v.name}</h3>
             </div>
-            <div class="cp-card__body">
-              <span class="br-chip br-chip--white">COMING SOON</span>
-              <p class="br-d cp-card__name">{v.name}</p>
-            </div>
-          </div>
+          </li>
         ) : (
-          <a href={localePath('/chopper/' + v.slug, lang)} class="cp-card">
-            <div class="br-photo br-shade cp-card__photo">
-              <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
-            </div>
-            {v.status === 'maintenance' && (
-              <span class="br-chip br-chip--white cp-card__chip">MAINTENANCE</span>
-            )}
-            <div class="cp-card__body">
-              <h3 class="br-d cp-card__name">{v.name}</h3>
-              <p class="cp-card__specs">{v.base} <span class="cp-card__sep">/</span> {v.kind}</p>
-              <div class="cp-card__foot">
-                {v.price && (
-                  <p class="br-label cp-card__price">¥{v.price.toLocaleString()} / DAY</p>
+          <li class="br-shelf__item">
+            <a href={localePath('/chopper/' + v.slug, lang)} class="br-tile">
+              <span class="br-tile__ph">
+                <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
+                {v.status === 'maintenance' && (
+                  <span class="br-chip br-chip--ink br-tile__chip">MAINTENANCE</span>
                 )}
-                <span class="br-more cp-card__more">{t(lang, 'chopper.fleet.viewDetails')}</span>
-              </div>
-            </div>
-          </a>
+              </span>
+              <h3 class="br-d4 br-tile__t">{v.name}</h3>
+              <p class="br-tile__l2">
+                {v.price && (
+                  <><span class="br-num">¥{v.price.toLocaleString()}</span><span class="br-l">/ DAY</span></>
+                )}
+                <span class="br-tile__sp">{v.base} / {v.kind}</span>
+              </p>
+            </a>
+          </li>
         )
       ))}
-    </div>
-    <div class="br-wrap">
-      <div class="cp-ctrl">
-        {/* 目盛り（今どこか）。bg-brand / w-6 はスクリプトが付け外しする「今ここ」の印で、見た目は下の style が決める。
-             読み上げの名前は日本語のページなら日本語（2026-12-02 点検の直し R3-R3-09・前は「Slide 1」「Previous」「Next」） */}
-        <div class="cp-progress" id="galleryProgress">
-          {vehicles.map((_, i) => (
-            <button class:list={['cp-seg', i === 0 ? 'bg-brand w-6' : 'bg-white/15 w-2']} data-index={i} aria-label={en ? `Slide ${i + 1}` : `${i + 1}台目`}></button>
-          ))}
-        </div>
-        <div class="cp-nav">
-          {/* Prev Button */}
-          <button class="br-btn br-btn--line cp-arrow" id="galleryPrev" aria-label={en ? 'Previous' : '前へ'}>
-            <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-          {/* Next Button */}
-          <button class="br-btn br-btn--line cp-arrow" id="galleryNext" aria-label={en ? 'Next' : '次へ'}>
-            <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
+    </Shelf>
   </section>
 
   {/* 信頼の帯（2026-12-02: 国の帯をヒーローの下へ上げたので、この帯は車両の並びの下へ。2つの帯を続けて並べない＝07-10 の決まり「TrustBarとは並べない」） */}
@@ -196,41 +177,40 @@ const chopperSchema = [
   {/* ============================
        Section 3: THE ROAD（134号線と行き先の地図）
        ============================ */}
-  {/* 題 → 一言（日本語は細い明朝）→ 地図。
-       2026-12-02（3回目 C3）: 地図を描き直した（部品 RouteMap）。陸は EC の関東の地図と同じ元の本当の形・大きく・
-       指（スクロール）に合わせて鎌倉から道が順に伸び、着いた所で印と名前と時間が出る。スマホは横にすべらせず、画面の幅いっぱいに全体を見せる */}
+  {/* 題 → 一言（日本語は細い明朝）→ 地図（部品 RouteMap）。
+       2026-12-04（4回目）: 題は kind="map"（太い線なし）。一言はどの幅でも地図の上（前は PC だけ地図の紙の左上に重ねていた＝紙をやめたので外した）。
+       行き先のチップの列・地図・写真の印・説明の欄は RouteMap の中（地図の係）。GO FURTHER と同じ配列 dests を渡す */}
   <section class="br-sec cp-sec cp-route" id="routeMap">
     <div class="br-wrap">
-      <SectionTitle label={t(lang, 'chopper.route.label') as string} heading={t(lang, 'chopper.route.heading') as string} />
-      {/* 一言は、PC（1024px 以上）では地図の紙の左上（陸の何も無い所）に墨の字で置く＝題のすぐ下から地図が始まる。タブレットとスマホは地図の上 */}
-      <div class="cp-route__map">
-        <RouteMap />
-        <p class:list={['cp-route__lead reveal', !en && 'br-mt']}>{en ? 'An hour from Tokyo, and this coastal road runs straight on to Hakone and Mt. Fuji.' : '東京から60分。この海沿いの一本道は、箱根へ、富士へと、そのまま一直線につながっている。'}</p>
-      </div>
+      <SectionTitle label={t(lang, 'chopper.route.label') as string} heading={t(lang, 'chopper.route.heading') as string} kind="map" />
+      <p class:list={['cp-route__lead reveal', !en && 'br-mt']}>{en ? 'An hour from Tokyo, and this coastal road runs straight on to Hakone and Mt. Fuji.' : '東京から60分。この海沿いの一本道は、箱根へ、富士へと、そのまま一直線につながっている。'}</p>
+      <RouteMap dests={dests} />
     </div>
   </section>
 
   {/* 3c: さらに遠くへ（独立セクション。地図と明確に分離 TAKE指示 2026-07-10） */}
-  {/* 2026-12-04（4回目・TAKE 12/03 夜）: 番号と時間の札（2 / 2 HRS）をやめ、昔の並び（名前 → 中身）に戻した。時間は「鎌倉から2時間」の文で1行。
-       写真はスクロールより少しゆっくり動き、カードは順に出る（段 2 以上） */}
+  {/* 2026-12-04（4回目）: 題は今のまま。カードは .br-tile（写真 4:3 → 名前 → 中身 → 鎌倉からの時間の文）。PC は3枚並べる・スマホは横の棚（部品 ui/Shelf・kind dest・1.6 枚）。
+       TAKE 12/03 夜「『時間』、ちょっと分かりづらいんで、別の書き方がいいです。昔の方が分かりやすかったです」＝番号と時間の札（2 / 2 HRS）をやめ、
+       昔の並び（名前 → 中身）に戻して、時間は「鎌倉から2時間」の文で1行。カードは順に出る（段 2 以上） */}
   <section class="br-sec cp-sec cp-go" id="goFurther">
     <div class="br-wrap">
-      <SectionTitle label="GO FURTHER" heading={lang === 'en' ? 'GO FURTHER' : 'さらに遠くへ'} />
-      <div class="cp-dests" data-stagger="0.09">
-        {dests.map((r) => (
-          <a href={localePath(r.href, lang)} class="cp-dest reveal">
-            <div class="br-photo br-shade cp-dest__photo" data-par="0.1">
-              <img src={r.img} alt={r.name} loading="lazy" />
-            </div>
-            <div class="cp-dest__body">
-              <p class="br-d cp-dest__name">{r.name}</p>
-              <p class="br-label cp-dest__sub">{r.sub}</p>
-              <p class:list={['cp-dest__from', en && 'br-label']}>{fromKamakura[r.time]}</p>
-            </div>
-          </a>
-        ))}
-      </div>
+      <SectionTitle label="GO FURTHER" heading={lang === 'en' ? 'GO FURTHER' : 'さらに遠くへ'} id="goFurtherTitle" />
     </div>
+    <Shelf kind="dest" pcGrid labelledby="goFurtherTitle" total={dests.length}
+           label={en ? 'Destinations' : '行き先'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'} stagger="0.09" class="cp-dests">
+      {dests.map((r) => (
+        <li class="br-shelf__item">
+          <a href={localePath(r.href, lang)} class="br-tile cp-dest">
+            <span class="br-tile__ph">
+              <img src={r.img} alt={r.name} loading="lazy" />
+            </span>
+            <h3 class="br-d4 br-tile__t">{r.name}</h3>
+            <p class="br-tile__l2"><span class="br-l cp-dest__sub">{r.sub}</span></p>
+            <p class:list={['cp-dest__from', en && 'br-l']}>{fromKamakura[r.time]}</p>
+          </a>
+        </li>
+      ))}
+    </Shelf>
   </section>
 
   {/* ============================
@@ -238,11 +218,9 @@ const chopperSchema = [
        予約検討が始まる直前＝行き先で気分が上がった直後に「自分は乗れるか」を
        30秒で解消する配置（顧客動線: 車両・価格→行き先→★資格確認→ルール→予約）
        ============================ */}
-  {/* 2026-12-02（3回目 C4「ライセンスチェックのところは…ちょっと浮き出て目立つようなデザインにしてほしい」）:
-       区画の中の1つではなく、深い赤の地から離れて見える紙のカード（BEETLE RUN の特設ページの材料）にした。題と字と線は墨・選ぶ欄は白い地に墨の線 2px。
-       カードは真ん中に置く（ほかの区画は左ぞろえ＝ここだけ形が違って目に入る。EC の「フォームは真ん中の1列」）。遊び心 2 以上でテープ。
-       中の判定・国の一覧・id・結果の文は共通の部品（IdpChecker）のまま。
-       12/02 点検の直し: カードを部品（chopper/LicenseCard）にして、車両のページでも同じカードを使う（前は車両のページだけ区画の1つのままだった） */}
+  {/* TAKE 12/02 C4「ライセンスチェックのところは…ちょっと浮き出て目立つようなデザインにしてほしい」。
+       カードの形と中身（判定・国の一覧・id・結果の文）は部品 chopper/LicenseCard（車両のページ・行き先のページ・FAQ と同じ）。
+       2026-12-04（4回目）: 紙の色とテープはやめた（TAKE 12/03「ライセンスチェックもそうですが、基本的にベージュは使わなくていいです」。形は LicenseCard の中） */}
   <section class="br-sec cp-sec cp-licsec" id="licenseCheck">
     <div class="br-wrap">
       <LicenseCard
@@ -256,32 +234,25 @@ const chopperSchema = [
   {/* ============================
        Section 5: Before You Ride（約束ごと）
        ============================ */}
-  {/* 2026-12-02（3回目 C5「『Before the Ride』と『Think you can handle this』も、普通だと読まれなくなってしまう…うまく読ませる工夫を」）:
-       ほかの区画と同じ形（題＋長い文）をやめた。
-       ①写真いっぱいの扉に題（Before You Ride.）と短い一言（これは普通のレンタルバイクではない。）
-       ②〜⑤ 中身は共通の部品 RideRules（車両のページと同じ）: 語りを文ごとのチェックの行／「THINK YOU CAN / HANDLE THIS?」の2行の大きい題／
-         守らないと乗れない2つ（大型二輪免許・飲酒）は閉じずに大きく／ライドガイドの白い板／残りの約束ごとは題の横に答え（長い答えは最初の1文で、続きは＋）。
-       12/02 点検の直し: 扉の写真を、JOURNAL の記事の上の写真（MECHANIC・うちの車両でも店でもない）から、うちの MILES のリジッドフレームの後ろの写真
-       （会社のドライブ「レンタル車両写真/Miles/674A8760.jpg」・横 1920px に縮めた）に替えた（R1-R1-08）。
-       13 の約束ごとが閉じた「＋」の行のまま FAQ と同じ形だったのを、読める形にした（R1-R1-02） */}
-  <section class="cp-ride" id="beforeYouRide">
-    <div class="cp-ride__open" data-par="0.16">
-      <img class="cp-ride__img" src="/assets/chopper/promo/674A8760.webp" alt="" loading="lazy" width="1920" height="1280" />
-      <div class="br-wrap cp-ride__head">
-        <SectionTitle label={t(lang, 'chopper.protocol.label') as string} heading={t(lang, 'chopper.protocol.heading') as string} sub={t(lang, 'chopper.protocol.body1') as string} class="cp-ride__title" />
-      </div>
-    </div>
-    <div class="br-wrap cp-ride__body">
-      <RideRules dare={t(lang, 'chopper.protocol.cta') as string} />
+  {/* 2026-12-04（4回目）: 写真いっぱいの扉をやめ、題（Before You Ride.）と一言を区画の頭に置いた。扉の写真（うちの MILES のリジッドフレームの後ろ・
+       /assets/chopper/promo/674A8760.webp）は消さずに、部品 RideRules に渡す（photo。灯る行の左の列に出る）。
+       中身（語りの行・THINK YOU CAN / HANDLE THIS?・守らないと乗れない2つ・ライドガイドの板・残りの約束ごと）は共通の部品 RideRules（車両のページと同じ） */}
+  <section class="br-sec cp-sec cp-ride" id="beforeYouRide">
+    <div class="br-wrap">
+      <SectionTitle label={t(lang, 'chopper.protocol.label') as string} heading={t(lang, 'chopper.protocol.heading') as string} sub={t(lang, 'chopper.protocol.body1') as string} />
+      <RideRules dare={t(lang, 'chopper.protocol.cta') as string} photo="/assets/chopper/promo/674A8760.webp" />
     </div>
   </section>
 
   <Reviews lang={lang} product="chopper" />
 
-  {/* Floating CTA（四角いボタン・矢印なし。id とスクリプトはそのまま） */}
-  <button class="br-btn br-book-float" id="floatingCta">
-    <span>{t(lang, 'common.bookExperience')}</span>
-  </button>
+  {/* 画面の下の予約の帯（部品 ui/Dock・2026-12-04）。前は右下に浮くボタン。中のボタンの id・言葉・スクリプト（押すと車両の棚へ）は今のまま。
+       左は CHOPPER と、公開中の車両の1日の値段のいちばん安い物。出し引き（上の動画を過ぎたら出る・車両の棚とフッターで引っこむ）は R4Runtime */}
+  <Dock name="CHOPPER" price={`¥${minDayPrice.toLocaleString()}`} from unit="/ DAY" igUrl="https://ig.me/m/beetlerider_japan" lang={lang}>
+    <button class="br-btn" id="floatingCta">
+      <span>{t(lang, 'common.bookExperience')}</span>
+    </button>
+  </Dock>
 
   {/* ============================
        Page-Scoped Styles
@@ -289,13 +260,11 @@ const chopperSchema = [
   <style>
     /* ===========================================================================
        チョッパーの一覧ページ（2026-11-29・EC とそろえた見た目／2026-12-02 3回目: 地図・免許のチェック・Before You Ride・動き）
-       色・字体・線の値は src/styles/global.css の変数、部品の形は src/styles/skin.css の .br-*。
+       2026-12-04 4回目: 車両の棚（ui/Shelf）・画面の下の予約の帯（ui/Dock）・GO FURTHER の棚・Before You Ride の扉をやめて題に。
+       色・字体・線の値は src/styles/global.css の変数、部品の形は src/styles/skin.css と src/styles/r4.css の .br-*。
        ここに書くのは、このページだけの並べ方（cp-*）。地図の絵は src/components/chopper/RouteMap.astro。
        動き: 段 2 以上（<html data-mo2>）だけで動くものは :global(html[data-mo2]) を頭に付けて書く（段 1 は 12/01 と同じ）
        =========================================================================== */
-
-    /* 左右の端（.br-wrap の中身と同じ位置）。写真いっぱいの部品が、区画の題と左をそろえるために使う */
-    .cp-hero, .cp-track { --cp-edge: max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x))); }
 
     /* ---- 区画の題（共通の部品 SectionTitle）の、このページでの調整 ---- */
     /* 長い英字の題が2行になるとき、最後の1語だけが残らないように行の長さをそろえる */
@@ -322,186 +291,33 @@ const chopperSchema = [
     :global(html[data-mo2].br-ready) .cp-hero__body .br-rise-in { animation: br-x1-up 0.68s var(--br-ease-out) calc(0.06s + var(--l, 0) * 0.14s) backwards, br-x1-fade 0.26s ease-out calc(0.06s + var(--l, 0) * 0.14s) backwards; }
     :global(html[data-mo2].br-ready) .cp-hero__desc { animation: br-mo-up 0.9s var(--br-ease-out) 0.5s backwards; }
 
-    /* ---- 車両（横に流れる列） ---- */
-    /* --cp-card-w＝カード1枚の幅。下の目盛りも同じ幅にして、1枚目の下にそろえる */
-    .cp-fleet { --cp-card-w: 400px; overflow-x: clip; }
-    /* 題と車両の列の間は 46px（ほかの区画は 28px）。右下の予約のボタンは列の上 100px へ送るので、
-       題と手書きの下の端がヘッダーの下からのぞかない高さにしてある */
-    .cp-fleet :global(.br-sec-head) { margin-bottom: 46px; }
-    /* gap の 24px は下のスクリプトが数えている幅。変えない */
-    .cp-track { display: flex; gap: 24px; padding-inline: var(--cp-edge); scroll-padding-inline: var(--cp-edge); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; cursor: grab; scrollbar-width: none; -ms-overflow-style: none; }
-    .cp-track::-webkit-scrollbar { display: none; }
-    /* 列はその場でふわっと出す（上へは動かさない）。予約のボタンが、この列の位置を測ってスクロールするため */
-    :global(html.br-motion) .cp-track.br-rv { translate: none; }
-    .cp-card { position: relative; flex: none; display: block; width: var(--cp-card-w); aspect-ratio: 3 / 4; overflow: hidden; background: var(--color-ink); color: #fff; text-decoration: none; scroll-snap-align: start; }
-    .cp-card:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-    .cp-card__photo { position: absolute; inset: 0; }
-    .cp-card__chip { position: absolute; top: 16px; left: 16px; z-index: 3; }
-    .cp-card__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 24px; }
-    .cp-card__name { margin: 0; font-size: calc(clamp(34px, 3.4vw, 46px) * var(--br-k)); line-height: 0.9; }
-    .cp-card__specs { margin: 12px 0 0; font-size: 13px; font-weight: 600; line-height: 1.5; color: #fff; }
-    .cp-card__sep { opacity: 0.6; }
-    .cp-card__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-top: 12px; }
-    .cp-card__price { margin: 0; font-size: calc(18px * var(--br-kl)); white-space: nowrap; }
-    .cp-card__more { margin-left: auto; font-size: 12.5px; color: #fff; white-space: nowrap; }
-    .cp-card:hover .cp-card__more { text-decoration-color: var(--color-brand-hot); }
-    .cp-card--soon { cursor: not-allowed; user-select: none; }
-    .cp-card--soon .cp-card__body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-    /* 段 2 以上: 乗せると名前と値段の行が少し上がる（写真の 1.04 倍と一緒に・0.4 秒・戻る） */
-    :global(html[data-mo2]) .cp-card__body { transition: translate 0.4s var(--br-ease-out); }
-    :global(html[data-mo2]) a.cp-card:is(:hover, :focus-visible) .cp-card__body { translate: 0 -6px; }
-
-    /* 目盛りは1枚目の下（左の端）、前へ・次へは本文の右の端にそろえる（2026-12-01 夕・第三者の評価「送りボタンが2枚目のカードの下の半端な位置」。
-       右の端＝区画の題の太い線の右の端と同じ）。右下の予約のボタンは車両の列が見えている間は隠れる（SkinRuntime の 5）＝この行と重ならない */
-    .cp-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 18px; }
-    .cp-progress { display: flex; flex: 0 1 var(--cp-card-w); min-width: 0; gap: 6px; }
-    .cp-seg { position: relative; flex: 1 1 0; width: auto; min-width: 0; height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
-    .cp-seg::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - var(--br-rule) / 2); height: var(--br-rule); background: #FFFFFF38; transition: background-color 0.2s ease; }
-    .cp-seg:is(:hover, :focus-visible)::before { background: #FFFFFF8C; }
-    .cp-seg.bg-brand::before { background: #fff; }
-    /* 広い画面は 2〜3 台が同時に見える＝白い目盛りも、見えている台数ぶんの長さにする（最後まで送ると右の端まで白くなる） */
-    @media (min-width: 768px) { .cp-seg.bg-brand + .cp-seg::before { background: #fff; } }
-    @media (min-width: 1200px) { .cp-seg.bg-brand + .cp-seg + .cp-seg::before { background: #fff; } }
-    .cp-nav { display: flex; flex: none; gap: 8px; }
-    .cp-arrow { width: 46px; height: 46px; padding: 0; }
-    .cp-arrow svg { width: 18px; height: 18px; }
+    /* ---- 車両の棚: 形は部品 ui/Shelf と .br-tile（src/styles/r4.css）。ここは COMING SOON のカードだけ ---- */
+    .cp-tile--soon { cursor: not-allowed; user-select: none; }
 
     /* ---- THE ROAD（134号線と行き先の地図）。地図の絵は RouteMap ---- */
-    .cp-route__map { position: relative; display: flex; flex-direction: column; }
-    .cp-route__lead { order: -1; margin: 0 0 clamp(26px, 3vw, 40px); max-width: 640px; font-size: 14.5px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
+    .cp-route__lead { margin: 0 0 clamp(20px, 2.4vw, 32px); max-width: 640px; font-size: 14.5px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
     .cp-route__lead.br-mt { font-size: clamp(15px, 1.25vw, 16.5px); font-weight: 300; color: #fff; }
-    @media (min-width: 1024px) {
-      .cp-route__lead { position: absolute; z-index: 2; top: clamp(34px, 3.6vw, 52px); left: clamp(34px, 3.6vw, 52px); max-width: 23em; margin: 0; color: var(--color-ink); }
-      .cp-route__lead.br-mt { max-width: 19.5em; color: var(--color-ink); font-size: clamp(15.5px, 1.3vw, 17.5px); }
-    }
 
-    /* ---- さらに遠くへ（写真のカード。名前 → 中身 → 鎌倉からの時間の文） ---- */
-    .cp-dests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
-    .cp-dest { position: relative; display: block; color: #fff; text-decoration: none; }
-    .cp-dest:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-    .cp-dest__photo { aspect-ratio: 3 / 4; }
-    .cp-dest__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(18px, 2.2vw, 28px); }
-    .cp-dest__name { margin: 0; font-size: calc(clamp(30px, 3.2vw, 44px) * var(--br-k)); line-height: 0.9; }
-    .cp-dest__sub { margin: 10px 0 0; color: #fff; }
+    /* ---- さらに遠くへ: 形は部品 ui/Shelf と .br-tile。ここは中身の行と、鎌倉からの時間の文だけ ---- */
+    .cp-dest__sub { font-size: 13px; line-height: 1.35; color: #fff; }
     /* 鎌倉からの時間の文（日本語は本文の字・英語は小さい英字） */
-    .cp-dest__from { margin: 8px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: #fff; }
-    .cp-dest__from.br-label { font-size: calc(15.5px * var(--br-kl)); line-height: 1.15; }
-    /* 段 2 以上: 乗せると名前の行が少し上がる（写真の 1.04 倍と一緒に） */
-    :global(html[data-mo2]) .cp-dest__body { transition: translate 0.4s var(--br-ease-out); }
-    :global(html[data-mo2]) .cp-dest:is(:hover, :focus-visible) .cp-dest__body { translate: 0 -6px; }
+    .cp-dest__from { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: #fff; }
+    .cp-dest__from.br-l { font-size: 13px; line-height: 1.35; }
 
-    /* ---- 免許のチェック: 紙のカードは部品 chopper/LicenseCard（形もそちら） ---- */
+    /* ---- 免許のチェック: カードは部品 chopper/LicenseCard（形もそちら） ---- */
 
-    /* ---- Before You Ride ---- */
-    .cp-ride { padding-block: var(--br-sec-top) var(--br-sec-bottom); }
-    /* ① 写真いっぱいの扉（題は左下・白）。写真の上は下へ向かって暗く（字の影は付けない） */
-    .cp-ride__open { position: relative; overflow: hidden; height: clamp(420px, 62vh, 640px); background: var(--color-ink); color: #fff; }
-    .cp-ride__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-    .cp-ride__open::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.34) 48%, rgba(0, 0, 0, 0.16)); pointer-events: none; }
-    .cp-ride__head { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding-bottom: clamp(26px, 3.6vw, 50px); }
-    .cp-ride__head :global(.cp-ride__title) { margin-bottom: 0; }
-    .cp-ride__head :global(.cp-ride__title .br-title__en) { font-size: calc(clamp(56px, 8.6vw, 116px) * var(--br-k)); }
-    .cp-ride__head :global(.cp-ride__title .br-title__jp) { font-size: clamp(18px, 1.9vw, 26px); }
-    .cp-ride__head :global(.cp-ride__title .br-sec-sub) { font-size: clamp(15px, 1.4vw, 18px); font-weight: 600; color: #fff; }
-    .cp-ride__body { padding-top: clamp(40px, 5vw, 64px); }
-
-    /* ②〜⑤（語りの行・THINK・約束ごと・ライドガイドの板）は部品 chopper/RideRules と chopper/RideGuideCard（形もそちら） */
-
-    @media (max-width: 1023px) {
-      .cp-fleet { --cp-card-w: 340px; }
-    }
-    @media (max-width: 767px) {
-      /* 右下に浮かぶ予約のボタン（高さ 44px・下 20px）に、題と一言が重ならないように空ける */
-      .cp-hero__body { padding-bottom: 84px; }
-      /* 次の1台が右に少し見える幅 */
-      .cp-fleet { --cp-card-w: min(320px, calc(100vw - var(--br-pad-x) * 2 - 28px)); }
-      .cp-card__body { padding: 20px; }
-      .cp-progress { flex: 1 1 auto; }
-      .cp-nav { display: none; }
-      .cp-dests { grid-template-columns: minmax(0, 1fr); }
-      .cp-dest__photo { aspect-ratio: 4 / 5; }
-      .cp-ride__open { height: min(78svh, 560px); }
-    }
+    /* ---- Before You Ride: 題は区画の題・中身（語りの行・THINK・約束ごと・ライドガイドの板・写真）は部品 chopper/RideRules と chopper/RideGuideCard（形もそちら） ---- */
   </style>
 
   {/* ============================
        Scripts
        ============================ */}
   <script>
-    /* Gallery: Horizontal Scroll with Drag */
-    (function() {
-      const track = document.getElementById('galleryTrack');
-      const prevBtn = document.getElementById('galleryPrev');
-      const nextBtn = document.getElementById('galleryNext');
-      const dots = document.querySelectorAll('#galleryProgress button');
-      const cards = track?.querySelectorAll(':scope > a, :scope > div') ?? [];
-
-      if (!track) return;
-
-      function getCardWidth(): number {
-        if (!cards[0]) return 400;
-        return (cards[0] as HTMLElement).offsetWidth + 24;
-      }
-
-      function getCurrentIndex(): number {
-        return Math.round(track.scrollLeft / getCardWidth());
-      }
-
-      function updateDots(): void {
-        const idx = getCurrentIndex();
-        dots.forEach((dot, i) => {
-          if (i === idx) {
-            dot.classList.add('bg-brand', 'w-6');
-            dot.classList.remove('bg-white/15', 'w-2');
-          } else {
-            dot.classList.remove('bg-brand', 'w-6');
-            dot.classList.add('bg-white/15', 'w-2');
-          }
-        });
-      }
-
-      prevBtn?.addEventListener('click', () => {
-        track.scrollBy({ left: -getCardWidth(), behavior: 'smooth' });
-      });
-      nextBtn?.addEventListener('click', () => {
-        track.scrollBy({ left: getCardWidth(), behavior: 'smooth' });
-      });
-
-      dots.forEach((dot) => {
-        dot.addEventListener('click', () => {
-          const idx = parseInt(dot.getAttribute('data-index') || '0');
-          track.scrollTo({ left: idx * getCardWidth(), behavior: 'smooth' });
-        });
-      });
-
-      track.addEventListener('scroll', updateDots);
-
-      // Drag to scroll (desktop)
-      let isDown = false;
-      let startX: number;
-      let scrollLeft: number;
-
-      track.addEventListener('mousedown', (e: MouseEvent) => {
-        isDown = true;
-        track.style.cursor = 'grabbing';
-        startX = e.pageX - track.offsetLeft;
-        scrollLeft = track.scrollLeft;
-        e.preventDefault();
-      });
-      track.addEventListener('mouseleave', () => { isDown = false; track.style.cursor = 'grab'; });
-      track.addEventListener('mouseup', () => { isDown = false; track.style.cursor = 'grab'; });
-      track.addEventListener('mousemove', (e: MouseEvent) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - track.offsetLeft;
-        const walk = (x - startX) * 1.5;
-        track.scrollLeft = scrollLeft - walk;
-      });
-    })();
+    /* 車両の棚の前へ次へ・進みの線・つかんで引くは R4Runtime（部品 ui/Shelf）。このページのスクリプトは外した（2026-12-04） */
 
     /* 約束ごとの開く・閉じるは部品 chopper/RideRules のスクリプト */
 
-    /* Floating CTA */
+    /* 予約の帯のボタン（id は今のまま）: 押すと車両の棚へ */
     document.getElementById('floatingCta')?.addEventListener('click', () => {
       const el = document.getElementById('galleryTrack');
       if (el) {
