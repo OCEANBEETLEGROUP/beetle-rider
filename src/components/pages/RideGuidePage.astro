@@ -335,11 +335,11 @@ const IC = [
     <section class="br-sec rg-sec" id="start">
       <div class="br-wrap">
         <SectionTitle heading={L.r3} class="rg-head"><span class="rg-no">3</span></SectionTitle>
-        {/* セルは1秒までの絵（下絵2の手）: 親指がボタンを押す・短い時計に正しい印・長い時計にだめの印。読み上げは4つの決まりの文 */}
-        <figure class="rg-art rg-art--solo" data-clip="right">
-          <div class="rg-pic">
-            <svg class="rg-svg" viewBox="0 170 1200 500" role="img" aria-label={L.four[2]} set:html={ART.starter} />
-          </div>
+        {/* セルは1秒までの絵（下絵2の手）: 親指がボタンを押す・短い時計に正しい印・長い時計にだめの印。読み上げは4つの決まりの文。
+             同じ絵を左（手）と右（時計2つ）の2つの窓で見せる: スマホとタブレットはすき間なく並べて1枚の絵・PC は手順の文の列と写真の列にそろえて置く（右だけ空かない） */}
+        <figure class="rg-art rg-start" data-clip="right" role="img" aria-label={L.four[2]}>
+          <svg class="rg-start__a" viewBox="0 170 710 500" aria-hidden="true" set:html={ART.starter} />
+          <svg class="rg-start__b" viewBox="710 170 490 500" aria-hidden="true" set:html={ART.starter} />
         </figure>
         <ol class="rg-steps">
           {L.steps.map((s, i) => (
@@ -516,7 +516,11 @@ const IC = [
   /* ---- 絵と文を並べる（PC は文が左・絵が右。スマホは絵が上） ---- */
   .rg-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .rg-art { margin: 0; }
-  .rg-art--solo { max-width: 620px; margin-bottom: clamp(18px, 2.4vw, 30px); }
+  /* セルの絵: 1枚の絵を2つの窓（左＝手 710・右＝時計 490）で並べる。すき間なく並べると元の1枚 */
+  .rg-start { display: flex; align-items: flex-start; max-width: 620px; margin-bottom: clamp(18px, 2.4vw, 30px); }
+  .rg-start > svg { display: block; height: auto; overflow: hidden; }
+  .rg-start__a { flex: 0 0 59.167%; width: 59.167%; }
+  .rg-start__b { flex: 0 0 40.833%; width: 40.833%; }
 
   /* 絵（透過の SVG）と、その上に重ねる字（看板の「一般」「ETC」・札の「ハイオク」）。字の大きさは絵の幅についてくる（cqw） */
   .rg-pic { position: relative; display: block; container-type: inline-size; }
@@ -636,6 +640,10 @@ const IC = [
     .rg-pair > .rg-art { grid-column: 2; grid-row: 1; }
     .rg-pair > .rg-txt { grid-column: 1; grid-row: 1; }
     .rg-four > li:nth-child(n) .rg-four__a { border-bottom: var(--br-dot); }
+    /* セルの絵: 手は手順の文の列・時計は写真の列（.rg-step--ph の3列目＝幅の半分＋31px から）。2つは同じ縮尺（0.62） */
+    .rg-start { display: grid; grid-template-columns: calc(50% + 31px) minmax(0, 1fr); max-width: none; }
+    .rg-start__a { width: 440px; }
+    .rg-start__b { width: 304px; }
   }
   @media (max-width: 1023px) and (min-width: 600px) {
     .rg-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
