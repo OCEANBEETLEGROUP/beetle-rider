@@ -236,7 +236,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       fig.classList.toggle('is-pick', !off);
       if (!off) done();
       maps.forEach((svg) => {
-        svg.querySelectorAll('.is-on').forEach((n) => n.classList.remove('is-on'));
+        svg.querySelectorAll('.is-on, .is-via').forEach((n) => n.classList.remove('is-on', 'is-via'));
         stop(svg);
         if (off) return;
         const d = svg.querySelector<SVGGElement>(`.r4-dest[data-g="${id}"]`);
@@ -245,6 +245,10 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
         const trip = (d.dataset.trip || '').split(' ');
         const segs = trip.map((k) => svg.querySelector(`.r4-seg[data-seg="${k}"]`)).filter(Boolean) as Element[];
         segs.forEach((g) => g.classList.add('is-on'));
+        // 通る道の名前（ROUTE 134・TURNPIKE・BAYSHORE）と、途中で通る場所（道の並びが、選んだ行き先の並びの頭と同じ場所）は薄くしない＝どこを通って行くかが読める
+        trip.forEach((k) => svg.querySelectorAll(`.r4-rname[data-g="${k}"]`).forEach((n) => n.classList.add('is-via')));
+        const head = trip.join(' ') + ' ';
+        svg.querySelectorAll<SVGGElement>('.r4-dest[data-trip]').forEach((g) => { if (g !== d && head.indexOf((g.dataset.trip || '') + ' ') === 0) g.classList.add('is-via'); });
         // ベイブリッジの絵は、道の並びに bb（横浜 → 大黒）があるときだけ一緒に光る
         const br = svg.querySelector('.r4-bridge');
         if (br && trip.indexOf('bb') >= 0) br.classList.add('is-on');
@@ -344,9 +348,10 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   /* 地図の上の印と名前も押せる（チップのある行き先だけ・スクリプトが .is-tap を付ける）。マウスを乗せると印が赤 */
   .r4-map .r4-dest.is-tap { cursor: pointer; }
   @media (hover: hover) { .r4-map .r4-dest.is-tap:hover .r4-pin { fill: var(--color-brand, #C30E23); } }
+  .r4-map .r4-dest.is-on .r4-pin { fill: var(--color-brand, #C30E23); }   /* 選んだ行き先の印は赤（途中で通る場所は白い丸のまま） */
 
   /* ---- 選んだとき: その道だけ赤・ほかは薄く ---- */
-  .r4-fig.is-pick .r4-seg:not(.is-on), .r4-fig.is-pick .r4-dest:not(.is-on), .r4-fig.is-pick .r4-rname, .r4-fig.is-pick .r4-bridge:not(.is-on), .r4-fig.is-pick .br-mappin:not(.is-on) { opacity: 0.3; }
+  .r4-fig.is-pick .r4-seg:not(.is-on), .r4-fig.is-pick .r4-dest:not(.is-on):not(.is-via), .r4-fig.is-pick .r4-rname:not(.is-via), .r4-fig.is-pick .r4-bridge:not(.is-on), .r4-fig.is-pick .br-mappin:not(.is-on) { opacity: 0.3; }
   .r4-map .r4-seg, .r4-map .r4-dest, .r4-map .r4-rname, .r4-map .r4-bridge { transition: opacity 0.25s var(--br-ease-out, ease-out); }
 
   /* ---- 動き（段 2 以上）: 画面に入ったとき1回（.is-in）。描き終えたら .is-done ----
