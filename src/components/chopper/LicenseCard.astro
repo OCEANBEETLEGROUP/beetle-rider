@@ -51,9 +51,17 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
     const sel = gate.querySelector<HTMLSelectElement>('select.idp__select');
     const picks = Array.from(gate.querySelectorAll<HTMLButtonElement>('[data-gate-pick]'));
     if (!sel || !picks.length) return;
+    const row = gate.querySelector<HTMLElement>('.br-gate__quick');
     const sync = () => {
       const now = sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '';
       picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gatePick === now)));
+      // スマホの横にすべる列: 選んだ国のチップが列の外に隠れていたら、列だけを横に送って見せる（欄で France を選んだとき など。ページは動かさない）
+      const on = picks.find((b) => b.dataset.gatePick === now);
+      if (!on || !row || row.scrollWidth <= row.clientWidth + 1) return;
+      const r = row.getBoundingClientRect(), c = on.getBoundingClientRect(), pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      if (c.left >= r.left + pad - 1 && c.right <= r.right - pad + 1) return;
+      const smooth = document.documentElement.hasAttribute('data-mo2') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollTo({ left: row.scrollLeft + c.left - r.left - pad, behavior: smooth ? 'smooth' : 'auto' });
     };
     picks.forEach((b) => b.addEventListener('click', () => {
       const i = Array.from(sel.options).findIndex((o) => o.text === b.dataset.gatePick);
@@ -70,13 +78,20 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
   /* 白い板（真ん中・字と線は墨）。角 0・影なし */
   .br-gate { --gate-px: clamp(22px, 5vw, 64px); box-sizing: border-box; max-width: 860px; margin-inline: auto; background: #fff; color: var(--color-ink); }
   .br-gate__band { display: block; height: 8px; background: var(--color-ink); }
-  .br-gate__in { display: flex; flex-direction: column; padding: clamp(26px, 4vw, 48px) var(--gate-px) clamp(32px, 4.6vw, 58px); }
+  .br-gate__in { container: br-gate / inline-size; display: flex; flex-direction: column; padding: clamp(26px, 4vw, 48px) var(--gate-px) clamp(32px, 4.6vw, 58px); }
   .br-gate__in > :global(.br-gate__head) { order: 1; margin-bottom: 24px; }
   .br-gate :global(.br-gate__head .br-sec-sub) { color: var(--color-ink); }
 
   /* よく来る国のチップ: 国を選ぶ欄のすぐ下（欄は order 2・注記は 4・答えは 5＝IdpChecker の variant="paper" の CSS）。スマホは横にすべる列（板の端まで） */
   .br-gate__quick { order: 3; margin-top: 14px; }
   .br-gate__flag { flex: none; display: block; width: 18px; height: 14px; }
+  /* PC とタブレットで板が狭く、6つが1行に入らないとき（FAQ の列・タブレット）: 3つずつの2行に幅をそろえる（1つだけ次の行に残さない） */
+  @media (min-width: 768px) {
+    @container br-gate (max-width: 719px) {
+      .br-gate__quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }   /* 行の間 14px＝押せる高さ（上下に 7px ずつ広げた分）が重ならない */
+      .br-gate__quick > .br-chip { justify-content: center; }
+    }
+  }
 
   /* 答えで帯の色が替わる（色だけに頼らない＝答えのチップの言葉は IdpChecker のまま） */
   :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="tr"]:not(.hidden)) .br-gate__band) { background: var(--color-deep-red); }
