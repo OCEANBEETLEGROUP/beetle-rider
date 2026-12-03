@@ -534,6 +534,13 @@ const ebikeSchema = [
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__body { flex: none; padding-inline: 16px; }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__v { font-size: calc(clamp(26px, 2.4vw, 32px) * var(--br-k)); }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__d { font-size: 13px; }
+    /* 4枚の墨の字の板の上の端と高さをそろえる（横に並ぶ段は高さをそろえる決まり）。字の行数がカードごとに違っても、
+       写真の段と字の段を4枚で同じ2本の行にする（subgrid）。使えないブラウザは上の形（板の下の端だけそろう）のまま */
+    @supports (grid-template-rows: subgrid) {
+      .eb-specs :global(.br-shelf__track) { grid-template-rows: auto auto; row-gap: 0; }
+      .eb-specs :global(.br-shelf__item) { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+      .eb-specs .eb-spec { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+    }
   }
   /* 動きの段 2 以上: カードが順に出たあと、見出しの札と値が左から現れる（手引きの例と同じ書き方） */
   :global(html[data-mo2] .br-st.is-in) .eb-spec__k { animation: br-mo-wipe 0.5s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.24s) backwards; }

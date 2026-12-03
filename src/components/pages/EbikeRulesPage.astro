@@ -40,6 +40,9 @@ const toc = [
 // ルールの絵の読み上げの文（前の画像の alt のまま。1文字も変えていない）
 const altPosition = en ? 'Keep left and ride at the far-left edge of the road. Riding against traffic (wrong way) is prohibited.' : '左側通行：車道の一番左端を走る。逆走は禁止（図解）';
 const altTwoStep = en ? 'Two-step right turn: go straight across the intersection, stop, turn your bike right, then go when the light turns green. Never cut diagonally.' : '二段階右折：交差点をまず直進し、止まって向きを変え、青になったら直進（図解）';
+// 走る位置の絵のレーンの名前（前の図 public/assets/rules/position.png に字で書いてあった3つ。日本語と英語のページで同じ図だった＝どちらもこの言葉）。
+// x は絵の箱（viewBox 200〜1040）の中での、レーンの真ん中の位置（%）: 歩道 300・自転車道 400・車道 560（左の車線の真ん中。670 は真ん中の破線の真上で、指す線が破線の続きに見えるため）
+const lanes = [{ name: '歩道', x: 11.9 }, { name: '自転車道', x: 23.8 }, { name: '車道', x: 42.86 }];
 // 小さなルールの頭の小さな絵（並びは rulesCopy の small と同じ順: 速さ・1人・飲酒とスマホとイヤホン・駐輪）
 const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
 ---
@@ -97,7 +100,13 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
           <SectionTitle size="sub" heading={r2.title} class="rl-head">
             {r2.no && <span class="br-chip br-chip--white rl-no">{r2.no}</span>}
           </SectionTitle>
-          <RulePosition label={altPosition} class="rl-art reveal" />
+          {/* レーンの名前（前の図に字で書いてあった3つ。言葉は前の図のまま）: 絵には字を入れない決まり＝絵の上に HTML で置き、短い線でレーンを指す。読み上げは絵の alt の文があるので重ねない */}
+          <div class="rl-pos reveal">
+            <div class="rl-lanes" aria-hidden="true" lang="ja">
+              {lanes.map((l) => <span class="rl-lane" style={`--x:${l.x}%`}>{l.name}</span>)}
+            </div>
+            <RulePosition label={altPosition} class="rl-art" />
+          </div>
           <ul class="rl-list br-rows reveal" data-stagger="0.06">
             {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
             {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
@@ -227,6 +236,12 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
   /* ---- ルール: 絵は1列の幅いっぱい（透過・枠も面もなし）。下に点線の行。行の頭の印は絵の中の印と同じ形:
      正しい＝白い丸に墨のチェック・だめ＝赤い丸に白い ×・番号＝白い角丸の四角に墨の字（絵の中の 1・2 と同じ） ---- */
   .rl :global(.rl-art) { margin-top: 4px; }
+  /* 走る位置: 絵の上にレーンの名前の列（絵と同じ幅の箱の中に、レーンの真ん中の位置で置く。下の短い白い線がレーンを指す） */
+  .rl-pos { max-width: 600px; margin: 4px auto 0; }
+  .rl-pos :global(.rl-art) { margin-top: 0; }
+  .rl-lanes { position: relative; height: 26px; margin-bottom: -1.4%; }
+  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-size: clamp(10px, 2.9vw, 13px); font-weight: 700; line-height: 1; color: #fff; white-space: nowrap; }
+  .rl-lane::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: #fff; }
   .rl :global(.il--position) { max-width: 600px; margin-inline: auto; }   /* 走る位置の絵は縦に長い箱＝PC では幅を抑えて、ほかの絵と高さをそろえる */
   .rl-list { list-style: none; margin: 20px 0 0; padding: 0; border-top: var(--br-dot); }
   .rl-list--next { margin-top: 0; border-top: 0; }
