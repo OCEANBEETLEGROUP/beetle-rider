@@ -155,7 +155,7 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
     </div>
   </div>
 
-  {/* 今読んでいるルールの札を白く（札の列の aria-current を付け替えるだけ。スクロールのたびに計算しない＝IntersectionObserver） */}
+  {/* 今読んでいるルールの札を白く（札の列の aria-current を付け替えるだけ。区画の出入りは IntersectionObserver・頭へ戻ったかは印が付いている間だけスクロールで測る） */}
   <script>
     (() => {
       const nav = document.querySelector<HTMLElement>('[data-rl-jump]');
@@ -167,15 +167,22 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
       const set = (id: string) => links.forEach((a) => {
         if (id && a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
+      const above = () => secs[0].getBoundingClientRect().top > window.innerHeight * 0.3;   // 最初のルールより上にいる
       const io = new IntersectionObserver((es) => {
         es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
         // 画面の上から 3割の線に掛かっている区画。区画の間の余白では前の印のまま・最初のルールより上では印を外す
-        // 最初のルールより上かは、その場で測る（2026-12-04 朝: ページの下から頭へ一気に戻ると、最初のルールの見え方は変わらないので通知が来ず、「小さなルール4つ」の印が残っていた）
         const now = secs.find((s) => seen.has(s));
         if (now) set(now.id);
-        else if (secs[0].getBoundingClientRect().top > window.innerHeight * 0.3) set('');
+        else if (above()) set('');
       }, { rootMargin: '-30% 0px -69% 0px' });
       secs.forEach((s) => io.observe(s));
+      // ページの下（最後のルールを読み終えた所）から頭へ一気に戻ると、どの区画も線を出入りしないので上の通知が来ない
+      //（2026-12-04 朝: 「小さなルール4つ」の印が頭でも残った）。印が付いている間だけ、スクロールのたびに1コマに1回、最初のルールより上かを測る
+      let raf = 0;
+      window.addEventListener('scroll', () => {
+        if (raf || !nav.querySelector('[aria-current]')) return;
+        raf = requestAnimationFrame(() => { raf = 0; if (above()) set(''); });
+      }, { passive: true });
     })();
   </script>
 </BaseLayout>
