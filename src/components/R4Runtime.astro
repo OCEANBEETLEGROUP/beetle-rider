@@ -1,0 +1,42 @@
+---
+/**
+ * R4Runtime：4回目（2026-12-04）のアプリの部品の動き（棚・切り替え・板・帯・灯る行）
+ *   見た目は src/styles/r4.css、約束は ~/brdesign_work/r4/build/CONTRACT.md（props・HTML・状態のクラス）。
+ *   置く所: BaseLayout の <SkinRuntime /> の次。
+ *   ここがやること: 状態のクラスと data 属性を付けるだけ（見た目は CSS）。
+ *     html.r4-js ………………… このスクリプトが動いた印（ページのスクリプトは「押した時」にこれを見る）
+ *     [data-shelf] ……………… data-shelf-ready・li.is-now・track.is-drag・[data-shelf-now] の数・前へ次への disabled
+ *     [data-seg] ……………… data-seg-ready・--i（目印の位置）
+ *     dialog[data-sheet] ……… [data-sheet-open="<id>"] で showModal・[data-sheet-close]・幕を押す・Esc で閉じる
+ *     [data-dock] ……………… data-dock-ready・.is-in・.is-away
+ *     [data-lines] …………… data-lines-ready・li.is-lit
+ *   骨組み（このコミット）: r4-js を付ける・板を開け閉めする、の2つだけ。
+ *     棚・切り替え・帯・灯る行は、ready の印が付くまで CSS が「JS なしの形」のまま見せる（全部が見えて読める）。
+ *   本体（次のコミット）で足す物は、段取り night_plan.md の 4 章「4. 本体」の R4Runtime の行。
+ */
+---
+
+<script>
+  const root = document.documentElement;
+  root.classList.add('r4-js');
+
+  // 板: 開くボタン [data-sheet-open="<id>"]（ページが書く）→ dialog.showModal()。閉じると、開いたボタンへフォーカスが戻る（dialog の働き）
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element | null;
+    if (!t || !t.closest) return;
+    const opener = t.closest<HTMLElement>('[data-sheet-open]');
+    if (opener) {
+      const dlg = document.getElementById(opener.getAttribute('data-sheet-open') || '') as HTMLDialogElement | null;
+      if (dlg && typeof dlg.showModal === 'function' && !dlg.open) { e.preventDefault(); dlg.showModal(); }
+      return;
+    }
+    const closer = t.closest<HTMLElement>('[data-sheet-close]');
+    if (closer) { closer.closest<HTMLDialogElement>('dialog')?.close(); return; }
+    // 幕（dialog の外）を押したら閉じる: dialog 自身が押された＝中身ではなく幕
+    if (t instanceof HTMLDialogElement && t.hasAttribute('data-sheet')) {
+      const r = t.getBoundingClientRect();
+      const me = e as MouseEvent;
+      if (me.clientX < r.left || me.clientX > r.right || me.clientY < r.top || me.clientY > r.bottom) t.close();
+    }
+  });
+</script>
