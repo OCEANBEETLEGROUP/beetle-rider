@@ -70,13 +70,20 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
   /* 白い板（真ん中・字と線は墨）。角 0・影なし */
   .br-gate { --gate-px: clamp(22px, 5vw, 64px); box-sizing: border-box; max-width: 860px; margin-inline: auto; background: #fff; color: var(--color-ink); }
   .br-gate__band { display: block; height: 8px; background: var(--color-ink); }
-  .br-gate__in { display: flex; flex-direction: column; padding: clamp(26px, 4vw, 48px) var(--gate-px) clamp(32px, 4.6vw, 58px); }
+  .br-gate__in { container: br-gate / inline-size; display: flex; flex-direction: column; padding: clamp(26px, 4vw, 48px) var(--gate-px) clamp(32px, 4.6vw, 58px); }
   .br-gate__in > :global(.br-gate__head) { order: 1; margin-bottom: 24px; }
   .br-gate :global(.br-gate__head .br-sec-sub) { color: var(--color-ink); }
 
   /* よく来る国のチップ: 国を選ぶ欄のすぐ下（欄は order 2・注記は 4・答えは 5＝IdpChecker の variant="paper" の CSS）。スマホは横にすべる列（板の端まで） */
   .br-gate__quick { order: 3; margin-top: 14px; }
   .br-gate__flag { flex: none; display: block; width: 18px; height: 14px; }
+  /* PC とタブレットで板が狭く、6つが1行に入らないとき（FAQ の列・タブレット）: 3つずつの2行に幅をそろえる（1つだけ次の行に残さない） */
+  @media (min-width: 768px) {
+    @container br-gate (max-width: 719px) {
+      .br-gate__quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }   /* 行の間 14px＝押せる高さ（上下に 7px ずつ広げた分）が重ならない */
+      .br-gate__quick > .br-chip { justify-content: center; }
+    }
+  }
 
   /* 答えで帯の色が替わる（色だけに頼らない＝答えのチップの言葉は IdpChecker のまま） */
   :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="tr"]:not(.hidden)) .br-gate__band) { background: var(--color-deep-red); }
