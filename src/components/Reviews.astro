@@ -5,10 +5,14 @@
  * theme: 'dark'=deep-red系ページ / 'pink'=E-BIKEページ（茶帯禁止→bg-ebike）
  * 該当productのレビューが0件の間は、総合評価ヘッダー＋Google誘導CTAのみ表示。
  * 2026-12-02（まとめ直し・点検 R3-R3-09）: 星の読み上げを日本語のページでは「星5つ」（前は「5 stars」）。見た目は変えていない
+ * 2026-12-04（4回目・DEV だけ）: レビューを横の棚（ui/Shelf の voice）に。スマホとタブレットは縦に3つ積むのをやめ、横に送る（次の1枚が右にのぞく）。
+ *   3つで PC の幅に収まるので、PC（1024px 以上）は今までどおり3つを並べるだけ（矢印も数も出さない）。星・文・名前・出典・Google への入口は今のまま。
+ *   紙・テープ・手書きの名前は外した。props は今のまま（呼んでいるページは触らない）
  */
 import type { Lang } from '../i18n/config';
 import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_MAPS_URL, REVIEWS_ARE_REAL } from '../data/reviews';
 import SectionTitle from './SectionTitle.astro';
+import Shelf from './ui/Shelf.astro';
 import { noDash } from './text/noDash';
 
 interface Props {
@@ -33,19 +37,23 @@ const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa ||
 ---
 
 {/* 見た目は EC とそろえた決まり（2026-11-29）: 題は太い線＋英字の斜体。レビューは枠なし（上に点線）。
-     動きの段 2 以上（2026-12-02）: 題の「5.0」が 0.0 から増える（data-count）・レビューが1枚ずつ出る（data-stagger）・星が左から灯る。段 1 は 12/01 と同じ（並び全体がふわっと上がる） */}
+     動きの段 2 以上（2026-12-02）: 題の「5.0」が 0.0 から増える（data-count）・レビューが1枚ずつ出る（data-stagger）・星が左から灯る。段 1 は 12/01 と同じ（並び全体がふわっと上がる）
+     2026-12-04: レビューの並びは横の棚（左右に余白の無い所に置く＝題と入口は .br-wrap の中、棚はその外） */}
 <section class:list={['br-sec rv', pink && 'bg-ebike rv--pink']} id="reviews">
   <div class="br-wrap">
     <SectionTitle
+      id="rv-title"
       label="Rider Reviews"
       heading={`<span data-count>${GOOGLE_RATING.toFixed(1)}</span> <span class="rv-star">★</span> on Google.`}
       sub={en ? '100+ reviews from riders around the world' : '世界中のライダーから100件以上のレビュー'}
     />
+  </div>
 
-    {shown.length > 0 && (
-      <div class="rv-grid reveal" data-stagger>
-        {shown.map((r, i) => (
-          <figure class:list={['rv-card', `rv-card--${i % 3}`]}>
+  {shown.length > 0 && (
+    <Shelf kind="voice" pcGrid ebike={pink} labelledby="rv-title" total={shown.length} label={en ? 'Rider Reviews' : 'レビュー'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'} stagger="0.1" class="rv-shelf">
+      {shown.map((r) => (
+        <li class="br-shelf__item">
+          <figure class="rv-card">
             <div class="rv-stars" aria-label={en ? `${r.rating} stars` : `星${r.rating}つ`}>{'★'.repeat(r.rating)}</div>
             <blockquote class="rv-text">“{quote(r)}”</blockquote>
             <figcaption class="rv-by">
@@ -53,11 +61,13 @@ const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa ||
               <span class="rv-src">{en ? `${r.source} Review` : `${r.source}レビュー・翻訳`}</span>
             </figcaption>
           </figure>
-        ))}
-      </div>
-    )}
+        </li>
+      ))}
+    </Shelf>
+  )}
 
-    {/* 一覧への入口（Google のレビューをすべて見る）。PC では並びの右の端にそろえる（EC の VIEW ALL・2026-12-01） */}
+  {/* 一覧への入口（Google のレビューをすべて見る）。PC では並びの右の端にそろえる（EC の VIEW ALL・2026-12-01） */}
+  <div class="br-wrap">
     <div class="rv-more br-more-end reveal">
       <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener" class="br-more br-ext">
         {en ? 'Read all reviews on Google' : 'Googleでレビューをすべて見る'}
@@ -72,8 +82,16 @@ const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa ||
 <style>
   .rv :global(.rv-star) { color: var(--color-brand); font-style: normal; }
   .rv--pink :global(.rv-star) { color: #fff; }
-  .rv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 3.4vw, 48px); }
-  .rv-card { position: relative; display: flex; flex-direction: column; margin: 0; padding: 20px 0 0; border-top: var(--br-dot); color: #fff; }
+  /* 棚（ui/Shelf の voice）の中の1枚。地も枠も無い（上に点線）。棚の中で高さがそろう（li が同じ高さ＝名前と出典が下にそろう） */
+  .rv :global(.br-shelf__item) { display: flex; }
+  .rv-card { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 20px 0 0; border-top: var(--br-dot); color: #fff; }
+  /* PC（1024px 以上・3つを並べるだけ）: 列の間は前と同じ */
+  @media (min-width: 1024px) { .rv :global(.br-shelf--pcgrid .br-shelf__track) { gap: 28px clamp(24px, 3.4vw, 48px); } }
+  /* スマホ・タブレット（棚）: 題の下の「1 / 3」の行の高さを先に取っておく（JS が動いて数が出たときに下がずれない）・カードの間を少し広く */
+  @media (max-width: 1023px) {
+    .rv :global(.br-shelf__head) { min-height: 18px; margin-bottom: 14px; }
+    .rv :global(.br-shelf__track) { gap: 20px; }
+  }
   .rv-stars { color: var(--color-brand-hot); font-size: 15px; letter-spacing: 0.18em; line-height: 1; margin-bottom: 14px; }
   .rv--pink .rv-stars { color: #fff; }
   .rv-text { flex: 1; margin: 0; font-size: 14px; font-weight: 500; line-height: 1.9; }
@@ -82,7 +100,6 @@ const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa ||
   .rv-src { font-size: 11.5px; font-weight: 500; color: var(--br-mute); white-space: nowrap; }
   .rv--pink .rv-src { color: #fff; }
   .rv-more { margin-top: 34px; }
-  @media (max-width: 860px) { .rv-grid { grid-template-columns: minmax(0, 1fr); } }
 
   /* 動きの段 2 以上: レビューが順に出たあと、星が左から1つずつ灯る（clip-path・1回） */
   :global(html[data-mo2] .br-st.is-in) .rv-stars { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.32s) backwards; }
