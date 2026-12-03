@@ -131,6 +131,8 @@ TAKE の続きの依頼（2026-11-30 夜）:
 
 ## 遊び心（`<html data-play="1|2|3">`）
 
+> 🔴 12/04（4回目）に外した。この節の段（2・3）と材料は今は効かない（戻すときは git から）。`<html data-play>` はいつも 1 で、URL の切り替えも読まない。遊び心は下の「4回目（12/04）」のとおり、アプリの操作で出す。
+
 | 強さ | 中身 |
 |---|---|
 | 1 そろえる（既定・12/02 TAKE「全体的に遊び心は1番をベースに作ってください」） | EC の骨格＋明朝だけ |
@@ -210,6 +212,63 @@ html[data-mo3] .cp-page .cp-route { … }
 - 撮るとき: `brshot.js` の `@full` が `window.__brScrubDone()` を呼ぶ＝指に連動する線は描き終え、写真は真ん中（設計した切り取り）、覆いは開き、数は最後の数、画面に入ったとき1回の動き（CSS の transition と animation）は終わりまで進む。回り続ける動き（旗の帯）は止めない
 - 同じ瞬間で止めて撮る: `brmotion.js`（`@line=<セレクタ>` は区画の題・`@hero` はトップの扉の題）。数が増える時計も Web Animations なので一緒に止まる。段を変えて撮るときは path に `?motion=n` を付ける（例 `"/?motion=1"`）
 - 指に連動する部品（写真がゆっくり動く・覆いが開く）は、スクロールの位置で決まる＝`@top=<px>` で撮る（`@full` は描き終えた形）
+
+## 4回目（12/04）: アプリの UI の部品
+
+TAKE 12/03「全体的にもっとアプリの UI のように。遊び心はアプリ UI のような直感性。海外のイケてるベンチャーのアプリって感じ。ただし AI 感は出さないで」。設計は `~/brdesign_work/r4/design/20261203_app_ui_v4_spec.md`、部品の約束（props・出す HTML・状態のクラス）は `~/brdesign_work/r4/build/CONTRACT.md`。
+
+### BEETLE RIDER だけの決まり（4回目から）
+
+- 🔴 ベージュ・クリーム・紙の色を使わない。面は深い赤・墨・白・赤・ピンクと、沈んだ面 `--br-s-sunk`・上がった面 `--br-s-rise`・`--br-s-rise2`・ピンクの地の溝 `--br-s-sunk-ebike` だけ。例外は地図の陸の2色（EC と同じ色）で、地図の部品の中（RouteMap・HomeAccess・AccessMap と、その SVG）にだけ書く
+- 地図は地を透過して、ページの地に直接置く（紙・枠・印のまわりの縁は無し）。海は塗らない
+- 遊び心はアプリの操作で出す: 横の棚・切り替え・下から出る板・画面の下の予約の帯・押した手応え・地図の動き。紙・テープ・手書き・スタンプは使わない
+- 影・ぼかし・すりガラス・グラデーション・薄い 1px の線・丸い角は足さない（丸いのは板の上の左右の角・板のつまみ・地図の印・走る点・信号の灯・状態の点だけ）
+- 数字は必ず `.br-num`（立った字）。斜体は英字の題だけ。日本語の題は立った字（`.br-d3--ja`・`.br-d4--ja`）
+- 🔴 押す物の字の大きさを 12.5px などの半端にしない（字体の上がり下がりの丸めで、字が箱の中で 1〜2px 下がる。12/04 に画素で測った）。字の上下は「大文字の高さの真ん中が箱の真ん中」で 0.6px 以内
+
+### ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `src/styles/r4.css` | 部品の形と動き（skin.css の次に読む）。字 `.br-d3`・`.br-d4`・`.br-num`・`.br-u`／棚とカード／切り替え／板／帯／行／選ぶチップ／灯る行／区画の題の kind／状態と動き |
+| `src/components/R4Runtime.astro` | 動き。状態のクラスと data 属性を付けるだけ（`<SkinRuntime />` の次に置く）。動くと `<html>` に `r4-js` |
+| `src/components/ui/Shelf.astro` | 横の棚。`kind`（fleet・dest・post・voice・photo）で1枚の幅が決まる。右の端に次の1枚がいつものぞく |
+| `src/components/ui/Seg.astro` | 切り替え。`mode`（toggle・nav・jump）。溝の中を白い四角の目印がすべる |
+| `src/components/ui/Sheet.astro` | 下から出る板（dialog）。開くボタンはページが `data-sheet-open="<id>"` で書く |
+| `src/components/ui/Dock.astro` | 画面の下の予約の帯。CHOPPER の一覧・車両のページ・E-BIKE の3ページだけ |
+| `SectionTitle.astro` の `kind` | speak（今のまま）・shelf・tool・map |
+
+### 使い方（くわしい props と HTML は CONTRACT.md の d）
+
+- 棚: `<Shelf kind="fleet" title=… total={数} label=… prevLabel=… nextLabel=…>` の中に `<li class="br-shelf__item">` を並べる。カードは `.br-tile`（写真 `.br-tile__ph`・名前 `h3.br-d4`・2行目 `.br-tile__l2`）。左右に余白の無い入れ物に置く。3つ以下で PC の幅に収まる物は `pcGrid`。1ページ4本まで
+- 切り替え: `<Seg mode="toggle" label=… items={[…]} />`。手で書くときは入れ物に `class="br-seg" data-seg`、ボタンに `class="br-seg__b"`、最後に `<i class="br-seg__thumb" aria-hidden="true"></i>`。選んでいる印は `aria-pressed="true"`・`aria-current="page"`・`.is-on` のどれか。タブの役（role）は付けない
+- 板: `<Sheet id=… title=… closeLabel=…>`。JS なしでは開かないので、ページは今の「＋」で開く形を残す
+- 帯: `<Dock name=… price=… igUrl=… lang=…>` の中に、ページの今の予約のボタン（id・onclick はそのまま・class は `br-btn` と色だけ）。帯のあるページの余白と、左下の連絡のボタンを隠すのは r4.css がやる
+- 行: 押せる行 `.br-row--act`（右の端に、何が起きるかの線のアイコン）・白い板の上の行 `.br-rows--ink`・値段の行 `.br-row--price`
+- チップ: 選ぶチップ `<button class="br-chip br-chip--pick" aria-pressed>`（白い板の上は `br-chip--pick-ink` も）。並べる入れ物は `.br-chips`
+- 灯る行: `<ul class="br-lines" data-lines>` の中に `<li class="br-line">`
+
+### 動き（段 2 から。段 0・1・視差効果を減らす・JS なしは、全部が見えて読める形のまま）
+
+| 何 | 値 |
+|---|---|
+| 押した手応え | 0.97 倍（カード 0.98・行 0.99）。沈む 0.09 秒・戻る 0.18 秒。`scale` で書く（部品の transform とぶつからない） |
+| 切り替えの目印 | 0.2 秒 |
+| 板 | 出る 0.32 秒・下がる 0.24 秒（スマホは下から・1024px 以上は右から）。段 1 は 0.15 秒で薄く出る |
+| 棚 | 止まった1台だけ明るい（0.25 秒・車両の棚だけ）。1ページで最初に画面に入った棚だけ、カードが左へ 28px 行って戻る（0.7 秒・1回） |
+| 帯 | 下から 0.3 秒。予約の区画（`#plans`・`#galleryTrack`・`#planCards`）とフッターが見えている間は引っこむ |
+| 灯る行 | 画面の真ん中に来た行だけ白（ほかは白の 50%）。0.25 秒 |
+
+- R4Runtime が部品を動かし始めると `data-shelf-ready`・`data-seg-ready`・`data-dock-ready`・`data-lines-ready` が付く。CSS はこの印が付くまで「JS なしの形」で見せる（隠してから JS で出す形にしない）
+- 撮るとき: `window.__brScrubDone()` の最後に、SkinRuntime が `document` へ `br:finish` を送る。R4Runtime・地図・絵はこれを聞いて終わりの形にする（`<html data-r4-done>`）
+- スクロールのたびに layout を読まない（読むのは scrollLeft だけ）。勝手に繰り返す動き・SMIL は使わない
+
+### 点検
+
+```bash
+python3 ~/brdesign_work/r4/night/tools/r4lint.py <key>          # 持ち場と決まり（🔴 0）
+python3 ~/brdesign_tools/beigecheck.py ~/br-wt/r4-<key>         # ベージュ（地図の陸の2色のほか 0 件）
+```
 
 ## EC の 11/30 の変更（そろえる）
 
