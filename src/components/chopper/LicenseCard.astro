@@ -51,9 +51,17 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
     const sel = gate.querySelector<HTMLSelectElement>('select.idp__select');
     const picks = Array.from(gate.querySelectorAll<HTMLButtonElement>('[data-gate-pick]'));
     if (!sel || !picks.length) return;
+    const row = gate.querySelector<HTMLElement>('.br-gate__quick');
     const sync = () => {
       const now = sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '';
       picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gatePick === now)));
+      // スマホの横にすべる列: 選んだ国のチップが列の外に隠れていたら、列だけを横に送って見せる（欄で France を選んだとき など。ページは動かさない）
+      const on = picks.find((b) => b.dataset.gatePick === now);
+      if (!on || !row || row.scrollWidth <= row.clientWidth + 1) return;
+      const r = row.getBoundingClientRect(), c = on.getBoundingClientRect(), pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      if (c.left >= r.left + pad - 1 && c.right <= r.right - pad + 1) return;
+      const smooth = document.documentElement.hasAttribute('data-mo2') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollBy({ left: c.left - r.left - pad, behavior: smooth ? 'smooth' : 'auto' });
     };
     picks.forEach((b) => b.addEventListener('click', () => {
       const i = Array.from(sel.options).findIndex((o) => o.text === b.dataset.gatePick);
