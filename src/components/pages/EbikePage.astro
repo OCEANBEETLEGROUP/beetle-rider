@@ -403,7 +403,8 @@ const ebikeSchema = [
         const t = ev.target as HTMLElement;
         if (document.documentElement.classList.contains('r4-js')) {
           const opener = card.querySelector<HTMLElement>('[data-sheet-open]');
-          if (opener && !t.closest('[data-sheet-open]')) opener.click();
+          // 板を閉じたとき、開いたカードの「＋」へ戻れるように、先に「＋」を選んでから押す
+          if (opener && !t.closest('[data-sheet-open]')) { opener.focus({ preventScroll: true }); opener.click(); }
           return;
         }
         const wasExpanded = card.classList.contains('expanded');
