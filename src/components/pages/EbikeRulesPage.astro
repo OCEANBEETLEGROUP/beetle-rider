@@ -177,11 +177,9 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
       }, { rootMargin: '-30% 0px -69% 0px' });
       secs.forEach((s) => io.observe(s));
       // ページの下（最後のルールを読み終えた所）から頭へ一気に戻ると、どの区画も線を出入りしないので上の通知が来ない
-      //（2026-12-04 朝: 「小さなルール4つ」の印が頭でも残った）。印が付いている間だけ、スクロールのたびに1コマに1回、最初のルールより上かを測る
-      let raf = 0;
+      //（2026-12-04 朝: 「小さなルール4つ」の印が頭でも残った）。印が付いている間だけ、スクロールのたびに最初のルールより上かを測る
       window.addEventListener('scroll', () => {
-        if (raf || !nav.querySelector('[aria-current]')) return;
-        raf = requestAnimationFrame(() => { raf = 0; if (above()) set(''); });
+        if (nav.querySelector('[aria-current]') && above()) set('');
       }, { passive: true });
     })();
   </script>
