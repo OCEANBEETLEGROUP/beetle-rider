@@ -33,7 +33,6 @@ const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa ||
 ---
 
 {/* 見た目は EC とそろえた決まり（2026-11-29）: 題は太い線＋英字の斜体。レビューは枠なし（上に点線）。
-     遊び心 2 以上では、レビューを紙に書いてテープで貼った見た目にする（BEETLE RUN の特設ページと同じ材料）。
      動きの段 2 以上（2026-12-02）: 題の「5.0」が 0.0 から増える（data-count）・レビューが1枚ずつ出る（data-stagger）・星が左から灯る。段 1 は 12/01 と同じ（並び全体がふわっと上がる） */}
 <section class:list={['br-sec rv', pink && 'bg-ebike rv--pink']} id="reviews">
   <div class="br-wrap">
@@ -47,7 +46,6 @@ const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa ||
       <div class="rv-grid reveal" data-stagger>
         {shown.map((r, i) => (
           <figure class:list={['rv-card', `rv-card--${i % 3}`]}>
-            <span class="br-tape br-tape--top play-2 br-block" aria-hidden="true"></span>
             <div class="rv-stars" aria-label={en ? `${r.rating} stars` : `星${r.rating}つ`}>{'★'.repeat(r.rating)}</div>
             <blockquote class="rv-text">“{quote(r)}”</blockquote>
             <figcaption class="rv-by">
@@ -86,22 +84,6 @@ const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa ||
   .rv-more { margin-top: 34px; }
   @media (max-width: 860px) { .rv-grid { grid-template-columns: minmax(0, 1fr); } }
 
-  /* 遊び心 2 以上: 紙に書いてテープで貼ったレビュー（影は付けない＝2026-12-01。紙らしさは紙の地とテープだけ） */
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-grid { gap: 34px clamp(20px, 2.8vw, 36px); padding-top: 14px; }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-card { padding: 30px 24px 22px; border-top: 0; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; color: var(--color-ink); }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-card--0 { rotate: -1.3deg; }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-card--1 { rotate: 0.9deg; translate: 0 10px; }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-card--2 { rotate: -0.6deg; }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-stars { color: var(--color-brand); }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-src { color: var(--br-mute-ink); }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv-name { font-family: var(--font-hand); font-weight: 400; font-size: 18px; letter-spacing: 0.02em; text-transform: none; }
-  /* E-BIKE のページ（pink）でも、紙の上では星と出典を紙の色の字に（白のままだと読めない） */
-  :global(html:is([data-play="2"], [data-play="3"])) .rv--pink .rv-stars { color: var(--color-ebike); }
-  :global(html:is([data-play="2"], [data-play="3"])) .rv--pink .rv-src { color: var(--br-mute-ink); }
-  @media (max-width: 860px) {
-    :global(html:is([data-play="2"], [data-play="3"])) .rv-card--1 { translate: none; }
-  }
-
-  /* 動きの段 2 以上: レビューが順に出たあと、星が左から1つずつ灯る（clip-path・1回。紙の札の傾きと位置はそのまま） */
+  /* 動きの段 2 以上: レビューが順に出たあと、星が左から1つずつ灯る（clip-path・1回） */
   :global(html[data-mo2] .br-st.is-in) .rv-stars { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.32s) backwards; }
 </style>

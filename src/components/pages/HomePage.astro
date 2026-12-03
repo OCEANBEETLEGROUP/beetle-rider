@@ -24,8 +24,7 @@ const roadC = photo('/assets/chopper/promo/R0006459.webp');
 const roadSizes = '(min-width: 1280px) 544px, (min-width: 768px) 46vw, calc(100vw - 40px)';
 // 2つの扉の言葉は、今ある文から（2026-12-01。新しい言葉を作らない決まり）:
 //   ボタン＝本番の扉の小さい英字（home.hero.*.label: E-BIKE RENTAL／CHOPPER EXPERIENCE）
-//   手書きの一言＝ABOUT の同じ2つの入口の一言（about.crossroads.*.sub: No license. Just ride.／Your machine awaits.）
-const scrawl = (k: 'about.crossroads.ebike.sub' | 'about.crossroads.chopper.sub') => (t(k) as string).toLowerCase();
+//   2026-12-04（4回目）: ボタンの横の手書きの一言は外した（遊び心の段をやめた。画面に出ていたのは段 2 以上のときだけ）
 // 「2つの道」の説明（日本語）は、文ごとに折り返す（2026-12-01・第三者の評価で「…世界に1台／のマシンを駆れ。」と語の途中で割れていた）。
 // 言葉は変えず、「。」までを1つの <span>（下の <style> の .hm-road__s＝入らなければ文ごと次の行へ送る塊）に包むだけ。英語はそのまま
 const sentences = (s: string) => s.match(/[^。！？]+[。！？]*/g) ?? [s];
@@ -60,7 +59,6 @@ const say = en
         <p class:list={['hm-door__sub', !en && 'br-m']}>{t('home.hero.ebike.sub')}</p>
         <div class="hm-door__cta">
           <span class="br-btn br-btn--white">{t('home.hero.ebike.label')}</span>
-          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">{scrawl('about.crossroads.ebike.sub')}</span>
         </div>
       </div>
     </a>
@@ -77,7 +75,6 @@ const say = en
         <p class:list={['hm-door__sub', !en && 'br-m']}>{t('home.hero.chopper.sub')}</p>
         <div class="hm-door__cta">
           <span class="br-btn">{t('home.hero.chopper.label')}</span>
-          <span class="br-scrawl play-2 br-iblock" aria-hidden="true">{scrawl('about.crossroads.chopper.sub')}</span>
         </div>
       </div>
     </a>
@@ -101,11 +98,8 @@ const say = en
         <span class="hm-say__ln" style="--l:1"><span class="hm-say__li">We Deliver</span></span>{' '}
         <span class="hm-say__ln" style="--l:2"><span class="hm-say__li"><em>Chopper Orgasm.</em></span></span>
       </h2>
-      {/* 遊び心 2 以上: スクロールに合わせて、手描きの線が引かれる */}
-      <svg class="br-swash hm-say__swash play-2 br-block" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 26 C 110 10, 250 6, 380 12 C 470 16, 545 22, 594 30"/></svg>
       <div class="hm-say__side">
         <p class:list={['hm-say__text reveal', !en && 'br-mt']}>{say.map((s) => <span class="hm-say__s">{s}</span>)}</p>
-        <p class="br-stamp hm-say__stamp play-3 br-iblock" aria-hidden="true">Kamakura<br>Japan</p>
       </div>
     </div>
   </section>
@@ -206,19 +200,15 @@ const say = en
      字体（Barlow Condensed）を読み込む前は代わりの字体で 432px になり、390px の画面で読み込みの最初の約 0.1 秒、ページが横にはみ出していた。
      読み込んだあとの字体では 1 行に入る（390px で約 300px）＝見た目は変わらない */
   @media (max-width: 767px) { .hm-say__title em { white-space: normal; } }
-  .hm-say__swash { width: min(100%, 560px); height: 20px; margin: 8px 0 0; }
-  .hm-say__swash :global(path) { stroke: #fff; stroke-width: 7; }
   .hm-say__side { position: relative; max-width: 460px; margin: clamp(26px, 3vw, 40px) 0 0; }
   .hm-say__text { margin: 0; font-size: clamp(15px, 1.35vw, 18px); font-weight: 500; line-height: 2; color: #fff; }
   /* 日本語は細い明朝（字体・太さ・字間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう） */
   .hm-say__text.br-mt { font-weight: 300; font-size: clamp(16.5px, 1.4vw, 19.5px); line-height: 2.15; }
   .hm-say__s { display: inline-block; }   /* 句の塊。入らなければ塊ごと次の行へ（塊が1行より長いときは中で折れる） */
-  .hm-say__stamp { position: absolute; right: 0; bottom: calc(100% + 22px); margin: 0; }
   /* PC: 題は幅いっぱい（1行目の右に空きは無い）。語りの文は右の列の下＝題の 2〜3行目（短い）の右の空きに置き、最後の行の下の端をそろえる */
   @media (min-width: 1024px) {
     .hm-say__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(400px, 33vw, 470px)); column-gap: clamp(32px, 4vw, 64px); }
     .hm-say__title { grid-column: 1 / -1; grid-row: 1; }
-    .hm-say__swash { grid-column: 1; grid-row: 2; }
     .hm-say__side { grid-column: 2; grid-row: 1; align-self: end; max-width: none; margin: 0 0 -0.3em; }
   }
 
@@ -265,13 +255,6 @@ const say = en
   .hm-road__go::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; transition: background-color 0.2s ease; }
   .hm-road:is(:hover, :focus-visible) .hm-road__go::after { background: var(--color-brand-hot); }
 
-  /* 遊び心 3: 「2つの道」の写真を、テープで貼ったポラロイドに（BEETLE RUN の特設ページと同じ材料。影は付けない＝2026-12-01） */
-  :global(html[data-play="3"]) .hm-roads { gap: clamp(22px, 3vw, 40px); padding-top: 12px; }
-  :global(html[data-play="3"]) .hm-road { padding: 12px 12px 14px; background: #FBF8F1; rotate: -1.1deg; }
-  :global(html[data-play="3"]) .hm-road:nth-child(2) { rotate: 0.9deg; translate: 0 12px; }
-  :global(html[data-play="3"]) .hm-road__body { left: 12px; right: 12px; bottom: 14px; }
-  :global(html[data-play="3"]) .hm-road::before { content: ""; position: absolute; z-index: 3; top: -13px; left: 50%; margin-left: -56px; width: 112px; height: 28px; rotate: -3deg; background: rgba(240, 229, 198, 0.82); clip-path: polygon(2% 0, 98% 5%, 100% 24%, 97% 46%, 100% 70%, 98% 100%, 3% 95%, 0 76%, 3% 52%, 0 28%); }
-
   @media (max-width: 1023px) {
     .hm-hero { flex-direction: column; height: auto; min-height: 0; }
     /* flex-grow は PC と同じ 1 のまま（縦に並ぶので伸びる余りは無い）。0 にすると、幅が 1024px をまたいだとき（撮る道具が画面の大きさを変えたときも）
@@ -283,9 +266,7 @@ const say = en
        字に影は付けず、写真の上の暗い膜を、題の高さ（扉の下から 40〜62%）まで濃くする。上の 15% は前と同じ薄さ。
        題の後ろの明るい所（明るい方から 1%）と白い字の差: 前 1.4〜1.8:1 → 4.4〜6.5:1（幅 375〜414 の poster の絵で測った） */
     .hm-door::after { background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.52) 66%, rgba(0, 0, 0, 0.1) 86%); }
-    .hm-say__stamp { position: static; margin-top: 26px; }
     .hm-roads { grid-template-columns: minmax(0, 1fr); }
-    :global(html[data-play="3"]) .hm-road:nth-child(2) { translate: none; }
   }
 
   /* 動きを止める（端末の「視差効果を減らす」・DEV の動き 0）: 乗せたときの写真の拡大・字の塊の移動もすぐ変わるだけ */
