@@ -16,6 +16,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import LegalBlocks from '../legal/LegalBlocks.astro';
+import Seg from '../ui/Seg.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { LEGAL, LEGAL_ORDER, LEGAL_PATH, LEGAL_UPDATED, type LegalKey } from '../legal/docs';
 
@@ -41,17 +42,16 @@ const tocRows = Math.ceil(d.sections.length / 2);
       <SectionTitle as="h1" size="page" label={en ? undefined : d.label} heading={d.title} reveal={false} class="lg-head" />
 
       <div class="lg-intro">
-        {/* 3つの規約の切り替え（今のページは赤・ほかは白抜き。FAQ のタブと同じ形） */}
-        <nav class="lg-docs" aria-label={en ? 'Policies' : '規約'} style="--i:0">
-          {LEGAL_ORDER.map((k) => (
-            <a
-              href={localePath(LEGAL_PATH[k], lang)}
-              class:list={['br-btn br-btn--sm lg-docs__a', k !== doc && 'br-btn--line', !en && 'lg-docs__a--ja']}
-              aria-current={k === doc ? 'page' : undefined}
-              set:html={LEGAL[k][lang].nav}
-            />
-          ))}
-        </nav>
+        {/* 3つの規約の切り替え＝土台の切り替え（Seg の nav・今のページに aria-current="page"）。r4 2026-12-04 から。
+             名前が2行になっても3つのボタンは同じ高さ（grid の行で伸びる）。短い呼び名は作らない（新しい言葉になる） */}
+        <div class="lg-docs" style="--i:0">
+          <Seg
+            mode="nav"
+            label={en ? 'Policies' : '規約'}
+            class="br-seg--wide"
+            items={LEGAL_ORDER.map((k) => ({ label: LEGAL[k][lang].nav, href: localePath(LEGAL_PATH[k], lang), current: k === doc }))}
+          />
+        </div>
 
         {/* 最終更新日（元のページの日付）と運営会社 */}
         <p class="lg-meta" style="--i:1">
@@ -99,20 +99,8 @@ const tocRows = Math.ceil(d.sections.length / 2);
   @media (max-width: 700px) {
     .lg :global(.lg-head .br-title__en) { font-size: min(calc(48px * var(--br-k)), calc((100vw - 2 * var(--br-pad-x)) / 9.4)); }
   }
-  /* 規約は遊ばない（遊び心 1・2・3 で同じ見た目）: 遊び心 3 の題の下の赤いマーカー（skin.css の 9b）は、規約のページでは引かない。
-     明朝を英字の下の行に置いたので、マーカー（英字の下 0.24em まで）が明朝の頭に重なっていた。区画の題の行の間も 3 で広げない */
-  :global(html[data-play="3"]) .lg :global(.br-sec-head .br-title__en::after) { content: none; }
-  :global(html[data-play="3"]) .lg :global(.br-sec-head) { row-gap: 4px; }
-  /* 遊び心 3 で英字の題の下をあける共通の決まり（skin.css の 9b・マーカーの下を 0.22em。shared の係が同じ日に足した）も、規約のページでは使わない＝
-     マーカーを引かないので、あけると題だけ遊び心 1 より下がる（2026-12-02 まとめ直し: r3-chrome と r3-legal を重ねたときの食い違い） */
-  :global(html[data-play="3"]) .lg :global(.br-sec-head .br-title__en) { margin-bottom: 0; }
-
-  /* ---- 3つの規約の切り替え: 同じ幅の四角いボタン3つ。日本語は字の切れ目（<wbr>）だけで折る ---- */
-  .lg-docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .lg-docs__a { min-height: 50px; padding: 12px 10px 10px; white-space: normal; text-align: center; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
-  .lg-docs__a--ja { padding-top: 11px; font-family: var(--font-heading-jp); font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em; }
-  .lg-docs__a[aria-current="page"] { cursor: default; }
-  .lg-docs__a[aria-current="page"]:is(:hover, :focus-visible) { background: var(--color-brand); }
+  /* ---- 3つの規約の切り替え（土台の .br-seg--nav・r4 から）: 今のページのボタンは押しても動かない見た目 ---- */
+  .lg-docs :global(.br-seg__b[aria-current="page"]) { cursor: default; }
 
   /* ---- 最終更新日・運営会社 ---- */
   .lg-meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 18px 0 0; font-size: 13px; font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
@@ -140,9 +128,4 @@ const tocRows = Math.ceil(d.sections.length / 2);
   /* ---- 動き（段 2 以上）: 読み込みの幕が上がるとき、題のあとに切り替え → 最終更新日 → はじめの1文 → 目次の順にふわっと出る（1回だけ） ---- */
   :global(html[data-mo2].br-ready) .lg-intro > * { animation: br-mo-up 0.9s var(--br-ease-out) calc(0.34s + var(--i, 0) * 0.08s) backwards; }
 
-  @media (max-width: 420px) {
-    .lg-docs { gap: 6px; }
-    .lg-docs__a { padding-inline: 6px; }
-    .lg-docs__a--ja { font-size: 12.5px; letter-spacing: 0.02em; }
-  }
 </style>
