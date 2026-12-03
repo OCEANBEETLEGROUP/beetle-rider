@@ -513,8 +513,6 @@ const ebikeSchema = [
   /* ---- 仕様: 4枚の墨のカード。上に写真と見出しの札・下に大きい値と一言。角 0・枠と影なし ----
      スマホとタブレットは横の棚（1枚の幅は r4.css の棚が決める）。PC（1024px 以上）は1枚目を大きく（6）・残りを 2・2・2（高さはそろえる。細い3枚は写真が残りの高さを埋める） */
   .eb-specs { margin-top: 0; }
-  /* 棚の数（1 / 4）の分母: ピンクの地の上では薄い白（50%）が 2.6:1 で読めない＝白に（このページの決まり「ピンクの上の小さい字は白」。仕様と行き先の2本） */
-  :is(.eb-specs, .eb-cards) :global(.br-shelf__count) { color: #fff; }
   .eb-specs :global(.br-shelf__item) { display: flex; }
   .eb-spec { display: flex; flex-direction: column; width: 100%; background: var(--color-ink); color: #fff; }
   .eb-spec__head { position: relative; margin: 0; }
@@ -534,6 +532,13 @@ const ebikeSchema = [
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__body { flex: none; padding-inline: 16px; }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__v { font-size: calc(clamp(26px, 2.4vw, 32px) * var(--br-k)); }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__d { font-size: 13px; }
+    /* 4枚の墨の字の板の上の端と高さをそろえる（横に並ぶ段は高さをそろえる決まり）。字の行数がカードごとに違っても、
+       写真の段と字の段を4枚で同じ2本の行にする（subgrid）。使えないブラウザは上の形（板の下の端だけそろう）のまま */
+    @supports (grid-template-rows: subgrid) {
+      .eb-specs :global(.br-shelf__track) { grid-template-rows: auto auto; row-gap: 0; }
+      .eb-specs :global(.br-shelf__item) { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+      .eb-specs .eb-spec { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+    }
   }
   /* 動きの段 2 以上: カードが順に出たあと、見出しの札と値が左から現れる（手引きの例と同じ書き方） */
   :global(html[data-mo2] .br-st.is-in) .eb-spec__k { animation: br-mo-wipe 0.5s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.24s) backwards; }
