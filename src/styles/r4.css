@@ -33,6 +33,7 @@
   .br-shelf__count { display: none; margin: 0 0 0 auto; font-size: 18px; line-height: 1; color: #FFFFFF80; white-space: nowrap; }
   .br-shelf__end + .br-shelf__count { margin-left: 0; }
   .br-shelf__count b { font-weight: inherit; color: #fff; }
+  .br-shelf--ebike .br-shelf__count { color: #fff; }   /* ピンクの地の上では白の 50% が読めない（2.6:1）＝分母も白（ebike の頼み 02:43） */
   .br-shelf__nav { display: none; gap: 8px; }
   .br-shelf__sq { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
   .br-shelf__sq[disabled] { opacity: 0.35; cursor: default; }
@@ -122,11 +123,11 @@
   .br-seg--mini { max-width: 120px; }
   .br-seg--ebike { background: var(--br-s-sunk-ebike); }
   /* 字の上下: 大文字の高さの真ん中を箱の真ん中に（画素で測って 0.6px 以内）。🔴 字の大きさを 12.5px などの半端にしない＝字体の上がり下がりの丸めで字が 1〜2px 下がる（スマホも 13px のまま） */
-  .br-seg__b { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 36px; margin: 0; padding: 3px 8px 1px; border: 0; background: transparent; color: #fff; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 13px; letter-spacing: 0.055em; line-height: 1.2; text-align: center; text-decoration: none; text-transform: uppercase; cursor: pointer; }
+  .br-seg__b { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 36px; margin: 0; padding: 2px 8px 1px; border: 0; background: transparent; color: #fff; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 13px; letter-spacing: 0.055em; line-height: 1.2; text-align: center; text-decoration: none; text-transform: uppercase; cursor: pointer; }
   .br-seg__b::before { content: ""; position: absolute; inset: -6px 0; }   /* 押せる高さを 48px に広げる */
   .br-seg__b:focus-visible { outline-offset: -4px; }
   .br-seg__b:is([aria-pressed="true"], [aria-current="page"], .is-on) { background: #fff; color: var(--color-ink); }
-  .br-seg--mini .br-seg__b { font-size: 18px; letter-spacing: 0; padding: 0 4px 1px; }
+  .br-seg--mini .br-seg__b { font-size: 18px; letter-spacing: 0; padding: 0 4px; }
   /* 日本語の名前（規約の3つなど・Seg が自分で付ける）: 細長い英字の字体だと字が 80% に縮んで 12px を切る＝本文の太いゴシック・字間 0 */
   .br-seg__b--ja { padding: 0 6px; font-family: var(--font-body); font-weight: 600; font-size: 13px; letter-spacing: 0; line-height: 1.25; text-transform: none; word-break: auto-phrase; text-wrap: balance; }
   .br-seg__thumb { display: none; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); background: #fff; transform: translateX(calc(100% * var(--i, 0))); pointer-events: none; }
@@ -220,7 +221,7 @@
      7. チップ（今の .br-chip に足す）: 選ぶチップと、スマホで横にすべる列
      ------------------------------------------------------------------------- */
   .br-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .br-chip--pick { position: relative; flex: none; box-sizing: border-box; height: 34px; margin: 0; padding: 2px 12px 0; border: 0; background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .br-chip--pick { position: relative; flex: none; box-sizing: border-box; height: 34px; margin: 0; padding: 0 12px; border: 0; background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
   .br-chip--pick::before { content: ""; position: absolute; inset: -7px 0; }   /* 押せる高さを 48px に広げる */
   .br-chip--pick .br-num { font-size: 15px; }
   .br-chip--pick[aria-pressed="true"] { background: #fff; color: var(--color-ink); box-shadow: none; }
@@ -280,6 +281,8 @@ html.r4-js[data-mo2] .br-shelf--fleet[data-shelf-ready] .br-tile__ph::after { tr
 html.r4-js[data-mo2] .br-shelf--fleet[data-shelf-ready] :is(.br-tile__t, .br-tile__l2) { transition: opacity 0.25s var(--br-ease-out); }
 html.r4-js[data-mo2] .br-shelf--fleet[data-shelf-ready]:not([data-shelf-fit]) .br-shelf__item:not(.is-now) .br-tile__ph::after { opacity: 0.38; }
 html.r4-js[data-mo2] .br-shelf--fleet[data-shelf-ready]:not([data-shelf-fit]) .br-shelf__item:not(.is-now) :is(.br-tile__t, .br-tile__l2) { opacity: 0.5; }
+/* ピンクの地（E-BIKE）: 白の 50% は 2.6:1 で読めない＝字は白の 80%（4.5:1）まで。止まっていない印は写真の墨の幕で出す */
+html.r4-js[data-mo2] .br-shelf--fleet.br-shelf--ebike[data-shelf-ready]:not([data-shelf-fit]) .br-shelf__item:not(.is-now) :is(.br-tile__t, .br-tile__l2) { opacity: 0.8; }
 
 /* ---- c. 切り替え: 白い目印がすべる（0.2 秒）。段 1 以下はすぐ替わる ---- */
 html[data-mo2] .br-seg[data-seg-ready] .br-seg__thumb { transition: transform 0.2s var(--br-ease-io); }
