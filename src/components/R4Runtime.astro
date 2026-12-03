@@ -15,6 +15,7 @@
  *     ・動きは段 2 から（<html data-motion> が 2 以上で、端末の「視差効果を減らす」がオフ）。段 0・1 は状態を付けるだけ（CSS がすぐ替える）
  *     ・スクロールのたびに layout を読まない（読むのは scrollLeft だけ。幅は最初と、棚の大きさが変わったときだけ測る）
  *     ・requestAnimationFrame はスクロールの読み取りの間引きだけ。勝手に繰り返す時計は使わない
+ *     ・灯る行は、画面の真ん中の線に掛かった1行だけ（ride の頼み 02:36）
  *     ・撮るとき: SkinRuntime が document に 'br:finish' を送る → 全部を終わりの形（棚の合図を止める・灯る行は全部白・帯は出た形）
  *       にして <html data-r4-done> を付ける
  */
@@ -397,23 +398,25 @@
   })();
 
   // ---------- 5. 灯る行（BEFORE YOU RIDE） ----------
-  //   画面の真ん中（高さの 42%〜58% の帯）に来た行に .is-lit。並びが真ん中より下にある間は最初の行、上へ過ぎたら最後の行を灯したままにする
-  //   （全部が薄い時を作らない）。段 2 だけ（段 0・1・視差効果を減らすは CSS が全部白のまま見せる＝印を付けない）
+  //   画面の高さのちょうど真ん中の線に掛かった1行だけに .is-lit（見張る帯の高さは 0＝行は上下に並ぶので、掛かるのは1本。境目だけ2本＝後から入った方）。
+  //   どの行も掛かっていない間（並びが真ん中より下・上へ過ぎた・行の間のすき間）は、最後に灯った行を灯したままにする
+  //   （最初は1行目。全部が薄い時を作らない）。段 2 だけ（段 0・1・視差効果を減らすは CSS が全部白のまま見せる＝印を付けない）
   if (mo2 && hasIO) {
     document.querySelectorAll<HTMLElement>('[data-lines]').forEach((ul) => {
       const lines = Array.from(ul.querySelectorAll<HTMLElement>('.br-line'));
       if (!lines.length) return;
-      const lit = new Set<Element>();
-      let side = 1;   // 1＝並びは真ん中の帯より下・-1＝上
+      const on = new Set<Element>();
+      let cur: Element = lines[0];
       const io = new IntersectionObserver((entries) => {
         if (finished) return;
+        let lastIn: Element | null = null;
         entries.forEach((en) => {
-          if (en.isIntersecting) lit.add(en.target); else lit.delete(en.target);
-          if (!en.isIntersecting && en.rootBounds) side = en.boundingClientRect.top >= en.rootBounds.bottom - 1 ? 1 : en.boundingClientRect.bottom <= en.rootBounds.top + 1 ? -1 : side;
+          if (en.isIntersecting) { on.add(en.target); lastIn = en.target; } else on.delete(en.target);
         });
-        const keep = lit.size ? null : side > 0 ? lines[0] : lines[lines.length - 1];
-        lines.forEach((l) => l.classList.toggle('is-lit', lit.has(l) || l === keep));
-      }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
+        if (lastIn) cur = lastIn;
+        else if (on.size && !on.has(cur)) cur = lines.find((l) => on.has(l)) || cur;
+        lines.forEach((l) => l.classList.toggle('is-lit', l === cur));
+      }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
       lines.forEach((l) => io.observe(l));
       lines[0].classList.add('is-lit');
       ul.setAttribute('data-lines-ready', '');
