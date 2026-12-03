@@ -17,6 +17,12 @@
  *     英字の題 → 0.14 秒遅れて横の明朝。題の下の1行と中に入れた部品（slot）は、そのあとふわっと出る。
  *     下にある題は画面に入ったとき1回、読み込んだときに見えている題（ページの上の題）は読み込みの幕が上がるとき1回（SkinRuntime の 1）。
  *     そのための入れ物 .br-rise-ln（床つきの窓）＞ .br-rise-in（上がる中身）を、英字と明朝の中に置く（段 1 以下では何もしない＝見た目は前と同じ）
+ *   ・kind（2026-12-04・4回目。見た目は src/styles/r4.css の 9・約束は CONTRACT.md の d-9）。渡さない所は今と同じ HTML・同じ見た目:
+ *     speak（既定）＝今のまま（太い線 → 大きい斜体 → 横に明朝・床から上がる）
+ *     shelf＝太い線なし・D3。中に入れた部品（slot）は同じ行の右の端（.br-sec-head__end）。ふわっと出るだけ
+ *     tool＝太い線なし・D3・墨の字（白い板の中に置く）。ふわっと出るだけ
+ *     map＝太い線なし・D2・横に明朝（地図に重ねるかはページが決める）。床から上がる
+ *     rule・rise を渡せば、そちらが勝つ
  */
 interface Props {
   label?: string;
@@ -28,10 +34,15 @@ interface Props {
   rule?: boolean;      // 上の太い線（既定: 区画の題は true・ページの上の題 size="page" は false＝EC のページの上の題と同じく線なし）
   reveal?: boolean;    // スクロールでふわっと出す（既定 true）
   rise?: boolean;      // 動きの段 2 以上で、字が床の下から上がる（既定 true）。false＝この題だけ 12/01 と同じ動き（ふわっと上がる）
+  kind?: 'speak' | 'shelf' | 'tool' | 'map';   // 区画の題の種類（既定 speak＝今のまま）
   class?: string;
   id?: string;
 }
-const { label, heading, sub, jp: jpProp, as: Tag = 'h2', size = 'section', rule = size !== 'page', reveal = true, rise = true, class: klass, id } = Astro.props;
+const { label, heading, sub, jp: jpProp, as: Tag = 'h2', size = 'section', kind = 'speak', reveal = true, class: klass, id } = Astro.props;
+const plain = kind === 'speak';
+const rule = Astro.props.rule ?? (plain ? size !== 'page' : false);
+const rise = Astro.props.rise ?? (plain || kind === 'map');
+const endSlot = kind === 'shelf' && Astro.slots.has('default');
 const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
 const headingJa = isJa(heading);
 const en = headingJa ? (label || '') : heading;
@@ -40,11 +51,11 @@ let subText = sub;
 if (!jp && isJa(sub)) { jp = sub; subText = undefined; }
 ---
 
-<div class:list={['br-sec-head', `br-sec-head--${size}`, !rule && 'br-sec-head--norule', !rise && 'br-sec-head--norise', reveal && 'reveal', klass]} id={id}>
+<div class:list={['br-sec-head', `br-sec-head--${size}`, !plain && `br-sec-head--${kind}`, !rule && 'br-sec-head--norule', !rise && 'br-sec-head--norise', reveal && 'reveal', klass]} id={id}>
   <Tag class="br-title">
     {en && <span class="br-title__en"><span class="br-rise-ln"><span class="br-rise-in" set:html={en} /></span></span>}
     {jp && <span class="br-title__jp"><span class="br-rise-ln" style={en ? '--l:1' : undefined}><span class="br-rise-in" set:html={jp} /></span></span>}
   </Tag>
   {subText && <p class:list={['br-sec-sub', isJa(subText) && 'br-mt']} set:html={subText} />}
-  <slot />
+  {endSlot ? <div class="br-sec-head__end"><slot /></div> : <slot />}
 </div>
