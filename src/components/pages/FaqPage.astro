@@ -11,7 +11,7 @@
  *     答えの文のダッシュ（—・–）は、出すときだけ共通の部品 noDash で「：」「: 」「, 」「to」に替える（i18n は変えない・手引きの「入れないもの」）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import IdpChecker from '../../components/IdpChecker.astro';
+import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import RideGuideCard from '../../components/chopper/RideGuideCard.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -74,18 +74,17 @@ const faqSchema = {
     <div class="br-wrap fq">
       <SectionTitle as="h1" size="page" heading="FAQ" jp={en ? undefined : 'よくある質問'} reveal={false} />
 
-      {/* タブ（四角いボタン）。id・data-tab・.faq-tab はスクリプトが使う */}
-      <div class="fq-tabs">
-        <button type="button" id="tabChopper" data-tab="chopper" class="faq-tab fq-tab br-btn" aria-pressed="true">CHOPPER</button>
-        <button type="button" id="tabEbike" data-tab="ebike" class="faq-tab fq-tab br-btn br-btn--line" aria-pressed="false">E-BIKE</button>
+      {/* タブ＝土台の切り替え（.br-seg を手で書く・role=tab は付けない）。id・data-tab・.faq-tab・aria-pressed はスクリプトが使う */}
+      <div class="fq-tabs br-seg" data-seg style="--n:2">
+        <button type="button" id="tabChopper" data-tab="chopper" class="faq-tab br-seg__b" aria-pressed="true">CHOPPER</button>
+        <button type="button" id="tabEbike" data-tab="ebike" class="faq-tab br-seg__b" aria-pressed="false">E-BIKE</button>
+        <i class="br-seg__thumb" aria-hidden="true"></i>
       </div>
 
       {panels.map((p) => (
         <div id={p.id} data-panel={p.name} class:list={[p.name === 'ebike' && 'hidden']}>
-          {/* よくある4つ（2つずつ並べたマス）。遊び心 2 以上では、テープで貼った紙のメモ */}
+          {/* よくある4つ（2つずつ並べたマス） */}
           <div class="fq-memo">
-            <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
-            <p class="br-scrawl br-scrawl--red play-2 br-block fq-memo__note" aria-hidden="true">before you ride.</p>
             <dl class="fq-facts" data-stagger="0.08">
               {p.facts.map(([k, v]) => (
                 <div class="fq-fact">
@@ -115,7 +114,13 @@ const faqSchema = {
           {p.name === 'chopper' && (
             <div class="fq-idp">
               {/* 題はページの h1（FAQ）のすぐ下の見出し＝h2（2026-12-01） */}
-              <IdpChecker lang={lang} headingAs="h2" />
+              <LicenseCard
+                lang={lang}
+                heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
+                sub={en
+                  ? 'Select the country that issued your license. We’ll tell you what documents you need to ride a chopper in Japan.'
+                  : '免許を発行した国を選ぶと、日本でチョッパーに乗るために必要な書類がわかります。'}
+              />
             </div>
           )}
 
@@ -183,9 +188,13 @@ const faqSchema = {
   /* 読み物のページ: PC では題も中身も真ん中の1列（EC の決まり: 表の多いページは 760px） */
   .fq { max-width: calc(760px + 2 * var(--br-pad-x)); }
 
-  /* タブ（四角いボタン） */
-  .fq-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 clamp(30px, 3.6vw, 44px); }
-  .fq-tab { min-width: 150px; }
+  /* タブ＝土台の切り替え（.br-seg・r4 2026-12-04）。今のスクリプトが付け外しする br-btn--line・br-btn--ebike の色は、ここで切り替えの見た目に戻す
+     （選んでいる面は白・字は墨。選んでいない方は溝の上の白い字。目印がすべる間は面を塗らない） */
+  .fq-tabs { margin: 0 0 clamp(30px, 3.6vw, 44px); }
+  .fq-tabs .br-seg__b:is(.br-btn--line, .br-btn--ebike) { background: transparent; box-shadow: none; }
+  .fq-tabs .br-seg__b.br-btn--line { color: #fff; }
+  .fq-tabs .br-seg__b.br-btn--ebike { color: var(--color-ink); }
+  .fq-tabs:not([data-seg-ready]) .br-seg__b[aria-pressed="true"] { background: #fff; color: var(--color-ink); }
 
   /* よくある4つ: 2つずつ並べたマス。マスの上に太い線（線で囲わない）・小さい見出し・太い字の答え */
   .fq-memo { position: relative; }
@@ -194,10 +203,6 @@ const faqSchema = {
   .fq-fact dt { margin: 0 0 9px; }
   .fq-fact__k { font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: 0.04em; }
   .fq-fact dd { margin: 0; font-size: clamp(16px, 1.5vw, 18.5px); font-weight: 700; line-height: 1.55; color: #fff; word-break: auto-phrase; line-break: strict; }
-  .fq-memo__note { margin: 0 0 18px -2px; }
-  /* 遊び心 2 以上: テープで貼った紙のメモ（BEETLE RUN の特設ページ・レビューと同じ材料）。影は付けない（2026-12-01） */
-  :global(html:is([data-play="2"], [data-play="3"])) .fq-memo { padding: 22px 26px 26px; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; color: var(--color-ink); rotate: -0.6deg; }
-  :global(html:is([data-play="2"], [data-play="3"])) .fq-fact dd { color: var(--color-ink); }
 
   /* CHOPPER のタブの入口（2026-12-02 まとめ直しから部品 chopper/RideGuideCard）。上の間だけここで決める（部品の上の間は使わない）。
      PC（1024px 以上）でも、この 760px の列では板をタブレットの組み（左に題と決まり・下にボタン）にする＝3列だと決まりの行が「コックは／ON。」と折れた */
@@ -217,7 +222,7 @@ const faqSchema = {
   .fq-go:is(:hover, :focus-visible) .fq-go__btn { background: var(--color-brand-hot); color: #fff; }
   .fq-go:is(:hover, :focus-visible) .fq-go__btn.br-btn--ebike { background: var(--color-ink); color: #fff; }
 
-  /* 免許のチェック（部品は IdpChecker） */
+  /* 免許のチェック（部品は chopper/LicenseCard・r4 から。題の文は前の IdpChecker の題のまま） */
   .fq-idp { margin-top: clamp(44px, 5vw, 64px); }
 
   /* 質問の一覧 */
@@ -234,8 +239,6 @@ const faqSchema = {
   .fq-more { margin: clamp(40px, 5vw, 56px) 0 0; font-size: 14px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
 
   @media (max-width: 600px) {
-    .fq-tab { flex: 1 1 0; min-width: 0; }
-    :global(html:is([data-play="2"], [data-play="3"])) .fq-memo { padding: 20px 18px 22px; }
     .fq-facts { gap: 22px 16px; }
     .fq-fact dd { font-size: 15.5px; }
     .fq-go__btn { flex: 1 1 100%; }

@@ -100,14 +100,12 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
       </div>
       <p class:list={['ac-hero__cap', !en && 'br-mt']}>{L.landmarkCap}</p>
     </div>
-    {/* 遊び心 2 以上: 店先のバイクを指す手書きの一言 */}
-    <p class="br-scrawl play-2 br-iblock ac-hero__note" aria-hidden="true">bikes out front.<svg viewBox="0 0 60 40"><path d="M2 8 C 24 4, 40 12, 44 34"/><path d="M33 26 L 44 36 L 53 24"/></svg></p>
   </section>
 
   {/* ACCESS: 左に地図（東京から鎌倉の店まで）・右に行き方の3行と荷物預かり（EC の「STORES IN JAPAN」と同じ組み＝地図の横に一覧） */}
   <section class="br-sec ac-way">
     <div class="br-wrap">
-      <SectionTitle heading="ACCESS" jp={en ? undefined : 'アクセス'} />
+      <SectionTitle kind="map" heading="ACCESS" jp={en ? undefined : 'アクセス'} />
       <div class="ac-way__grid">
         <AccessMap lang={lang} />
         <div class="ac-way__side">
@@ -144,20 +142,27 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
   <section class="br-sec ac-loc">
     <div class="br-wrap ac-loc__grid">
       <div class="ac-loc__info">
-        <dl class="br-rows ac-where__rows" data-stagger="0.08">
-          <div class="br-row">
-            <dt>{t(lang, 'footer.location')}</dt>
-            <dd>{addrM ? <><span class="ac-zip">{addrM[1]}</span> {addrM[2]}</> : L.addr}</dd>
-          </div>
-          <div class="br-row">
-            <dt>{t(lang, 'footer.hours')}</dt>
-            <dd>{hours}</dd>
-          </div>
-          <div class="br-row">
-            <dt>{t(lang, 'footer.tel')}</dt>
-            <dd><a href={`tel:${phone.replace(/-/g, '')}`}>{phoneShown}</a></dd>
-          </div>
-        </dl>
+        {/* 店の3行（r4 2026-12-04）: 住所と電話は押せる行（形と手応えは r4.css の .br-row--act・フッターの店の行と同じ形）。住所＝Google マップ・電話＝tel:。言葉と数は今のまま */}
+        <ul class="br-rows ac-where__rows" data-stagger="0.08">
+          <li>
+            <a class="br-row br-row--act" href={mapUrl} target="_blank" rel="noopener">
+              <span class="br-row__k">{t(lang, 'footer.location')}</span>
+              <span class="br-row__v">{addrM ? <><span class="ac-zip">{addrM[1]}</span> {addrM[2]}</> : L.addr}</span>
+              <svg class="br-ico br-row__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><path d="M12 8v4"/></svg>
+            </a>
+          </li>
+          <li class="br-row">
+            <span class="br-row__k">{t(lang, 'footer.hours')}</span>
+            <span class="br-row__v">{hours}</span>
+          </li>
+          <li>
+            <a class="br-row br-row--act" href={`tel:${phone.replace(/-/g, '')}`}>
+              <span class="br-row__k">{t(lang, 'footer.tel')}</span>
+              <span class="br-row__v">{phoneShown}</span>
+              <svg class="br-ico br-row__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>
+            </a>
+          </li>
+        </ul>
         {/* 2026-12-02 点検の直し: フッターの店の行と同じ白いボタン・同じ言葉（「Google マップで開く」）。このページでは主な操作なので大きいまま。赤は下の予約のボタンだけ */}
         <a href={mapUrl} target="_blank" rel="noopener" class="br-btn br-btn--white br-btn--lg br-ext ac-where__btn reveal">
           <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -165,7 +170,6 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
         </a>
       </div>
       <div class="ac-gmap reveal">
-        <span class="br-tape br-tape--tr play-2 br-block" aria-hidden="true"></span>
         <iframe
           src={`https://www.google.com/maps?q=BEETLE%20RIDER%20OCEANBEETLE%20KAMAKURA&output=embed&hl=${lang}`}
           width="100%"
@@ -217,7 +221,6 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
   .ac-chips .br-chip { font-size: calc(18px * var(--br-kl)); padding: 8px 12px 6px; }
   .ac-hero__cap { margin: 16px 0 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: #fff; }
   .ac-hero__cap.br-mt { font-size: 15.5px; font-weight: 300; line-height: 1.7; }
-  .ac-hero__note { position: absolute; z-index: 2; right: 15%; top: 39%; color: var(--color-paper); }
 
   /* ---- ACCESS: 地図＋行き方（PC は2列。地図は左・行は右の上にそろえる） ---- */
   .ac-way__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 40px clamp(36px, 5.4vw, 80px); align-items: start; }
@@ -240,15 +243,15 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
   /* ---- 店の地図（Google マップ・暗くする filter をやめ、白黒寄りで薄く＝EC の地図の色に近い見え方）と住所 ---- */
   .ac-loc__grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 36px clamp(36px, 5.4vw, 80px); align-items: center; }
   .ac-where__rows { border-top: var(--br-rule) solid currentColor; }
+  .ac-where__rows { list-style: none; margin: 0; padding: 0; }
   .ac-where__rows .br-row { grid-template-columns: 104px minmax(0, 1fr); padding: 15px 0; }
-  .ac-where__rows dd { font-size: 15px; color: #fff; }
-  .ac-where__rows a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: color 0.2s ease; }
-  .ac-where__rows a:is(:hover, :focus-visible) { color: var(--color-brand-hot); }
+  .ac-where__rows .br-row--act { grid-template-columns: 104px minmax(0, 1fr) auto; color: inherit; text-decoration: none; }
+  .ac-where__rows .br-row--act .br-row__ico { width: 20px; height: 20px; justify-self: end; align-self: center; }
+  .ac-where__rows .br-row__v { font-size: 15px; color: #fff; }
   .ac-where__btn { margin-top: 26px; }
   .ac-where__btn svg { width: 18px; height: 18px; flex: none; }
   .ac-gmap { position: relative; }
-  .ac-gmap iframe { display: block; width: 100%; height: clamp(320px, 34vw, 460px); background: var(--color-map-land); filter: grayscale(1) sepia(0.12) contrast(0.95); }
-  :global(html:is([data-play="2"], [data-play="3"])) .ac-gmap { padding: 10px; background-color: var(--color-paper); background-image: url(/assets/after-run/paper-grain.png); background-size: 256px; }   /* 影は付けない（2026-12-01・地図の決まり「足さないもの: ドロップシャドウ」） */
+  .ac-gmap iframe { display: block; width: 100%; height: clamp(320px, 34vw, 460px); background: #111; filter: grayscale(1) sepia(0.12) contrast(0.95); }
 
   /* ---- 二択 ---- */
   .ac-rides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
@@ -277,6 +280,7 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
   @media (max-width: 600px) {
     .ac-modes .ac-mode { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .ac-where__rows .br-row { grid-template-columns: 84px minmax(0, 1fr); }
+    .ac-where__rows .br-row--act { grid-template-columns: 84px minmax(0, 1fr) auto; }
     .ac-zip { display: block; }
   }
 </style>
