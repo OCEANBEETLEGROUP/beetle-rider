@@ -11,11 +11,17 @@
  *     M1 スマホのメニューは白い地に墨の字（紙の色をやめた）／M2 E-BIKE・CHOPPER の開け閉め（＋）をやめた／M3 いちばん下の車両の写真をやめた
  *   動き（段 2 以上・skin.css の 5・6）: グループのメニューを開くと上の赤い線が左から引かれ、行が順に出る／スマホのメニューを開くと行が右から順に出る
  *   2026-12-02（3回目の点検の直しのまとめ直し・R3-R3-09）: 日本語のページの読み上げの名前を日本語に（三本線とメニュー＝「メニュー」・ナビ＝「主なページ」・言語のボタン＝「言語」）
+ *   2026-12-04（4回目・DEV だけ）:
+ *     ・ヘッダーの下を走るチョッパーの線を外した（遊び心の段をやめた）
+ *     ・PC（1081px 以上）: ロゴは左のまま、メニューを右へ寄せて JP｜EN の左に並べる（TAKE 12/03 夜「ヘッダーも左寄りなので、ちょっとバランス悪いよね。右とかに寄せた方がいいんじゃない？」）。
+ *       OCEANBEETLE GROUP の開く箱は右の端にそろえる（左そろえのままだと 1180px で画面の外へ出る）。スマホ（三本線）は今のまま。値は下の <style is:global>
+ *     ・Online Store の行に WORLDWIDE SHIPPING の小さい札（TAKE 12/03 夜・言葉は groupBadges.ts の1か所。箱とスマホのメニュー）
  */
 import { localePath, alternateUrl } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import type { Lang } from '../i18n/config';
 import { groupSites } from './groupSites';
+import { groupBadges } from './groupBadges';
 
 interface Props {
   /** 'legal'＝規約の3ページ（どれも赤くしない） */
@@ -95,7 +101,7 @@ const nx = () => `--i:${mi++}`;
           {groupSites.map((g, i) => (
             <li style={`--i:${i}`}>
               <a href={g.href} target="_blank" rel="noopener" class="br-gm__link">
-                <span class="br-gm__name">{g.label}</span>
+                <span class="br-gm__name">{g.label}{groupBadges[g.label] && <span class="br-gbadge">{groupBadges[g.label]}</span>}</span>
                 <span class="br-gm__sub">{en ? g.en : g.jp}</span>
                 <i class="br-gm__arr" aria-hidden="true">↗</i>
               </a>
@@ -116,8 +122,6 @@ const nx = () => `--i:${mi++}`;
     </button>
   </div>
 
-  {/* ヘッダーの下の「道」。ページの進み具合に合わせてチョッパーが走る（遊び心 2 以上） */}
-  <div class="br-road play-2 br-block" aria-hidden="true"><span class="br-road__done"></span><span class="br-road__bike"></span></div>
 </header>
 
 {/* スマホのメニュー（EC と同じ型: 右から出る白い板・後ろに幕・上に言語のボタンと閉じる×・小さい見出し・行の下に短い一言）。
@@ -145,7 +149,7 @@ const nx = () => `--i:${mi++}`;
 
     <span class="br-mh" style={nx()}>{groupName}</span>
     {groupSites.map((g) => (
-      <a href={g.href} class="br-mlink is-ext" target="_blank" rel="noopener" style={nx()}>{g.label}<em>{en ? g.en : g.jp}</em></a>
+      <a href={g.href} class="br-mlink is-ext" target="_blank" rel="noopener" style={nx()}>{groupBadges[g.label] ? <span class="br-mlink__nm">{g.label}<span class="br-gbadge">{groupBadges[g.label]}</span></span> : g.label}<em>{en ? g.en : g.jp}</em></a>
     ))}
 
     <div class="br-drawer__ig" style={nx()}>
@@ -239,3 +243,24 @@ const nx = () => `--i:${mi++}`;
     });
   });
 </script>
+
+<style is:global>
+  /* PC（1081px 以上）: メニューを右へ寄せて JP｜EN の左に並べる（2026-12-04・TAKE 12/03 夜）。ロゴは左のまま。
+     skin.css はメニューの右を空けて（margin-right: auto）左に寄せていた＝ここで左を空ける形に替える。スマホ・タブレットは三本線なので今のまま */
+  @media (min-width: 1081px) {
+    .br-header .br-nav { margin-right: 0; margin-left: auto; }
+    .br-header .br-header__tools { margin-left: 0; }
+    /* OCEANBEETLE GROUP の開く箱は右の端にそろえる（ボタンの右の端＝箱の右の端。左そろえのままだと 1180px で画面の外へ出る） */
+    .br-header .br-gm__panel { left: auto; right: 0; }
+  }
+
+  /* OCEANBEETLE GROUP のサイトの名前の横の小さい札（WORLDWIDE SHIPPING・言葉は groupBadges.ts）。
+     線だけの札・角 0（線の色は置いた所の字の色＝白い箱とスマホのメニューでは墨、フッターでは白）。字はチップと同じ字体と字間。
+     上下の余白は、大文字が箱の上下の真ん中に来る値（4倍で撮って画素で測った: 線と字の間が上 3.75px・下 4px） */
+  .br-gbadge { display: inline-block; vertical-align: middle; box-sizing: border-box; padding: 2.5px 6px 4.5px; box-shadow: inset 0 0 0 1.5px currentColor; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 12px; letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .br-gm__name .br-gbadge { margin: -3px 0 0 10px; }
+  /* スマホのメニュー: 名前と札を1行に。入らない幅（360px など）では札が次の行へ落ち、左が名前とそろう */
+  .br-mlink__nm { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
+  .br-mlink .br-gbadge { margin: -2px 0 0; }
+  .br-foot__cols .br-gbadge { margin: -1px 0 0 9px; font-size: 11px; padding: 2px 5px 3px; color: #fff; }
+</style>

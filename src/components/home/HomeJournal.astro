@@ -8,9 +8,13 @@
  *   ・動き: 段 2 以上で3つが順に出る（data-stagger）・写真がゆっくり動く（data-par）。段 1 は1つずつふわっと上がる（12/01 の一覧と同じ）
  *   ・スマホ（767px 以下）は、写真を左・字を右の詰めた行（3つで画面1枚に収める）
  *   ・写真の見せる位置は JOURNAL の一覧・記事のページと同じ（../info/journalCover の coverStyle。縦長の表紙で顔が切れない。2026-12-02 まとめ直し・info の係の handoff R2-R2-11）
+ *   2026-12-04（4回目・DEV だけ）: 3つを横の棚（ui/Shelf の post）に。スマホとタブレットは横に送る（1枚の幅 72%・次の1枚が右にのぞく）。
+ *     3つで PC の幅に収まるので、PC（1024px 以上）は今までどおり並べるだけ（矢印も数も出さない）。題は区画の題の shelf（太い線なし）。
+ *     カードは写真（3:2）とその下の字（札・種類・日付 → 題）。言葉・写真・表紙の見せる位置・一覧への入口は今のまま
  */
 import { getCollection } from 'astro:content';
 import SectionTitle from '../SectionTitle.astro';
+import Shelf from '../ui/Shelf.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { splitDash } from '../text/noDash';
 import { photo } from './photos';
@@ -30,20 +34,23 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
 // 題の「 — 」で、題と題の下の1行に分ける（共通の部品 ../text/noDash の splitDash）
 const splitTitle = (s: string) => splitDash(s, lang);
 // 写真（2026-12-02・3回目の点検の直し R3-R3-08）: 元の写真（1920px）のまま読んでいた＝幅 600px の写し（./photos.ts）から画面に合う物を読む。
-// 画面では PC 376px・タブレット 237〜319px・スマホ 144px。写しが無い cover（新しい記事）は元の写真のまま
-const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 38vw';
+// 画面では PC 376px・タブレット 237〜319px・スマホ（棚）幅の 72%。写しが無い cover（新しい記事）は元の写真のまま
+const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 72vw';
 ---
 
 <section class="br-sec hm-jr">
   <div class="br-wrap">
-    <SectionTitle heading="Ride Journal" sub={en ? 'Routes, guides and tips, written from the saddle.' : 'サドルの上から書いた、<span class="hm-nw">ルートとガイドとTips。</span>'} />
-    <div class="hm-jr__grid" data-stagger="0.1">
-      {posts.map((p) => {
-        const tt = splitTitle(p.data.title);
-        const ph = photo(p.data.cover);
-        return (
-          <a href={localePath('/journal/' + slugOf(p.id), lang)} class="hm-jr__card reveal">
-            <div class="br-photo hm-jr__photo" data-par="0.08">
+    <SectionTitle kind="shelf" id="hm-jr-title" heading="Ride Journal" sub={en ? 'Routes, guides and tips, written from the saddle.' : 'サドルの上から書いた、<span class="hm-nw">ルートとガイドとTips。</span>'} />
+  </div>
+  {/* 横の棚（左右に余白の無い所に置く＝題と入口は .br-wrap の中、棚はその外） */}
+  <Shelf kind="post" pcGrid labelledby="hm-jr-title" total={posts.length} label={en ? 'Ride Journal' : '読みもの'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'} stagger="0.1" class="hm-jr__shelf">
+    {posts.map((p) => {
+      const tt = splitTitle(p.data.title);
+      const ph = photo(p.data.cover);
+      return (
+        <li class="br-shelf__item">
+          <a href={localePath('/journal/' + slugOf(p.id), lang)} class="br-tile hm-jr__card">
+            <div class="br-photo br-tile__ph hm-jr__photo" data-par="0.08">
               <img src={ph.src} srcset={ph.srcset} sizes={ph.srcset && jrSizes} width={ph.width} height={ph.height} alt={tt.main} style={coverStyle(p.data.cover)} loading="lazy" decoding="async" />
             </div>
             <div class="hm-jr__text">
@@ -57,10 +64,12 @@ const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 38vw';
               <h3 class="hm-jr__title"><span class="hm-jr__main">{tt.main}</span>{tt.sub && <span class="hm-jr__sub">{tt.sub}</span>}</h3>
             </div>
           </a>
-        );
-      })}
-    </div>
-    {/* 一覧への入口（PC では並びの右の端・EC の VIEW ALL と同じ） */}
+        </li>
+      );
+    })}
+  </Shelf>
+  {/* 一覧への入口（PC では並びの右の端・EC の VIEW ALL と同じ） */}
+  <div class="br-wrap">
     <p class="br-more-end hm-jr__more reveal"><a href={localePath('/journal', lang)} class="br-more">{en ? 'See all stories' : '読みものをすべて見る'}</a></p>
   </div>
 </section>
@@ -68,9 +77,8 @@ const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 38vw';
 <style>
   /* 題の横の明朝: スマホで「Tips。」だけが次の行に落ちないように、後ろの句を塊に（言葉は JOURNAL の一覧の一言と同じ） */
   .hm-jr :global(.hm-nw) { white-space: nowrap; }
-  .hm-jr__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(20px, 2.6vw, 36px); }
+  /* 棚（ui/Shelf の post）の中の1枚: 写真（3:2・比は r4.css）とその下の字。地も枠も無い */
   .hm-jr__card { display: block; min-width: 0; color: #fff; text-decoration: none; }
-  .hm-jr__photo { aspect-ratio: 16 / 10; }
   .hm-jr__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-bottom: 12px; border-bottom: var(--br-dot); }
   .hm-jr__date { margin-left: auto; }
   .hm-jr__title { margin: 14px 0 0; font-family: var(--font-body); font-size: clamp(16.5px, 1.4vw, 18.5px); font-weight: 700; font-style: normal; line-height: 1.55; letter-spacing: 0.01em; text-transform: none; line-break: strict; word-break: auto-phrase; }
@@ -79,20 +87,24 @@ const jrSizes = '(min-width: 1280px) 376px, (min-width: 768px) 31vw, 38vw';
   .hm-jr__card:is(:hover, :focus-visible) .hm-jr__main { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
   .hm-jr__more { margin: 30px 0 0; }
 
-  @media (min-width: 768px) and (max-width: 1023px) {
-    .hm-jr__grid { gap: 30px 18px; }
-    .hm-jr__cat { display: none; }   /* 3つが並ぶとマスが狭い＝札と日付だけ */
+  /* PC（1024px 以上・3つを並べるだけ）: 列の間は前と同じ */
+  @media (min-width: 1024px) { .hm-jr :global(.br-shelf--pcgrid .br-shelf__track) { gap: 36px clamp(20px, 2.6vw, 36px); } }
+  @media (max-width: 1023px) {
+    .hm-jr__cat { display: none; }   /* 1枚が狭い＝札と日付だけ（前のスマホ・タブレットと同じ） */
   }
-  /* スマホ: 写真を左・字を右の行（点線で区切る） */
+  /* タブレット（768〜1023px）: 3つが幅に収まる＝PC と同じく並べるだけ（棚の幅のままだと3枚とも見えて右に何ものぞかず、数と矢印だけが出る） */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hm-jr :global(.br-shelf__track) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 30px 18px; padding-inline: var(--br-pad-x); overflow: visible; scroll-snap-type: none; }
+    .hm-jr :global(.br-shelf__item) { width: auto; }
+    .hm-jr :global(:is(.br-shelf__count, .br-shelf__nav, .br-shelf__bar)) { display: none !important; }
+    .hm-jr :global(.br-shelf__head) { margin-bottom: 0; }
+  }
+  /* スマホ（棚）: 題の下の「1 / 3」の行の高さを先に取っておく（JS が動いて数が出たときに下がずれない） */
   @media (max-width: 767px) {
-    .hm-jr__grid { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: var(--br-dot); }
-    .hm-jr__card { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 0 14px; align-items: start; padding: 14px 0; border-bottom: var(--br-dot); }
-    .hm-jr__photo { aspect-ratio: 4 / 3; }
-    .hm-jr__meta { margin-top: 0; padding-bottom: 8px; gap: 6px 8px; border-bottom: 0; }
-    .hm-jr__cat { display: none; }
-    .hm-jr__date { margin-left: 0; }
-    .hm-jr__title { margin-top: 2px; font-size: 15px; line-height: 1.5; }
-    .hm-jr__sub { font-size: 12.5px; margin-top: 3px; }
+    .hm-jr :global(.br-shelf__head) { min-height: 18px; margin-bottom: 14px; }
+    .hm-jr__meta { margin-top: 12px; padding-bottom: 10px; }
+    .hm-jr__title { margin-top: 12px; font-size: 16px; line-height: 1.5; }
+    .hm-jr__sub { font-size: 13px; margin-top: 4px; }
     .hm-jr__more { margin-top: 22px; }
   }
 </style>
