@@ -1,0 +1,62 @@
+---
+/**
+ * ui/Shelf：横の棚（4回目・2026-12-04）。約束は ~/brdesign_work/r4/build/CONTRACT.md の d-1
+ *   左は --br-pad-x の線から・右は画面の端まで。右の端に次の1枚がいつものぞく（1枚の幅は kind で決まる・r4.css）。
+ *   slot: 既定＝<li class="br-shelf__item"> の並び／head-end＝題の行の右（数の左）
+ *   動き（止まったカード .is-now・数・進みの線・前へ次へ・つかんで引く）は R4Runtime。JS なしは普通の横スクロール。
+ *   🔴「左右に余白の無い入れ物」に置く（.br-wrap の中に入れると右がのぞかない）
+ */
+interface Props {
+  kind: 'fleet' | 'dest' | 'post' | 'voice' | 'photo';
+  title?: string;
+  titleAs?: 'h2' | 'h3';
+  labelledby?: string;   // 題をページが別に置くとき、その題の id
+  total: number;         // 数の分母
+  label: string;         // ul の読み上げの名前（車両の一覧／Fleet など）
+  prevLabel: string;     // 前へ／Previous
+  nextLabel: string;     // 次へ／Next
+  trackId?: string;
+  prevId?: string;
+  nextId?: string;
+  barId?: string;
+  pcGrid?: boolean;      // 3つ以下で PC の幅に収まる物は、PC では並べるだけ
+  ebike?: boolean;       // 溝を --br-s-sunk-ebike に
+  stagger?: string;      // ul の data-stagger の値
+  id?: string;
+  class?: string;
+}
+const { kind, title, titleAs: T = 'h2', labelledby, total, label, prevLabel, nextLabel, trackId, prevId, nextId, barId, pcGrid = false, ebike = false, stagger, id, class: klass } = Astro.props;
+// 題の id: 同じページに同じ kind の棚が2本あっても重ならないように、題の字から作る（ビルドのたびに同じ値）
+const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)!) >>> 0; return h.toString(36); };
+const headId = labelledby || (title ? `sh-${trackId || id || kind}-${hash(title)}` : undefined);
+const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
+const hasEnd = Astro.slots.has('head-end');
+---
+
+<section
+  class:list={['br-shelf', `br-shelf--${kind}`, pcGrid && 'br-shelf--pcgrid', ebike && 'br-shelf--ebike', klass]}
+  id={id}
+  data-shelf={kind}
+  aria-labelledby={headId}
+  aria-label={headId ? undefined : label}
+>
+  <header class="br-shelf__head">
+    {title && <T class:list={['br-d3', isJa(title) && 'br-d3--ja', 'br-shelf__title']} id={headId} set:html={title} />}
+    {hasEnd && <div class="br-shelf__end"><slot name="head-end" /></div>}
+    <p class="br-shelf__count br-num" aria-hidden="true"><b data-shelf-now>1</b> / <span>{total}</span></p>
+    <div class="br-shelf__nav">
+      <button type="button" class="br-shelf__sq" id={prevId} data-shelf-prev aria-label={prevLabel} disabled>
+        <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><polyline points="14.5 5 7.5 12 14.5 19"/></svg>
+      </button>
+      <button type="button" class="br-shelf__sq" id={nextId} data-shelf-next aria-label={nextLabel}>
+        <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><polyline points="9.5 5 16.5 12 9.5 19"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="br-shelf__clip">
+    <ul class="br-shelf__track" id={trackId} data-shelf-track aria-label={label} data-stagger={stagger}>
+      <slot />
+    </ul>
+  </div>
+  <div class="br-shelf__bar" aria-hidden="true"><i id={barId} data-shelf-bar></i></div>
+</section>
