@@ -1,10 +1,12 @@
 ---
 import '../styles/global.css';
 import '../styles/skin.css';
+import '../styles/r4.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageLoader from '../components/PageLoader.astro';
 import SkinRuntime from '../components/SkinRuntime.astro';
+import R4Runtime from '../components/R4Runtime.astro';
 import { getSiteConfig, getInstagramPosts } from '../lib/microcms';
 import ContactFloat from '../components/ContactFloat.astro';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS_ARE_REAL } from '../data/reviews';
@@ -147,31 +149,27 @@ const websiteLd = {
 ---
 
 <!DOCTYPE html>
-<html lang={lang} data-play-default="1" data-motion-default="2">
+<html lang={lang} data-play="1" data-motion-default="2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  {/* 遊び心の強さ（1＝そろえるだけ／2＝遊ぶ／3＝もっと遊ぶ）と、動きの段（0＝止める／1＝12/01 の DEV と同じ／2＝増やした／3＝もっと）。
-       描く前に <html data-play> と <html data-motion> を決める（最初の描画からずれないように）。
-       ・遊び心の既定は 1（2026-12-02 TAKE「全体的に遊び心は1番をベースに作ってください」）。前は 2
+  {/* 動きの段（0＝止める／1＝12/01 の DEV と同じ／2＝増やした／3＝もっと）。描く前に <html data-motion> を決める（最初の描画からずれないように）。
        ・動きの既定は 2（G5「全体的なアニメーションを増やしてください」）。段が 2 以上なら data-mo2、3 なら data-mo3 も付ける（CSS で [data-mo2] .x {…} と書ける）
-       ・?play=1〜3・?motion=0〜3 で切り替え（このタブの間おぼえる）は DEV（プレビュー・手元）だけ。本番のドメインでは、いつも既定（遊び心 1・動き 2）
+       ・?motion=0〜3 で切り替え（このタブの間おぼえる）は DEV（プレビュー・手元）だけ。本番のドメインでは、いつも既定（動き 2）
        ・端末の「視差効果を減らす」がオンなら、どこでも動き 0
-       ・おぼえる名前は br_play2（12/02 に既定を 1 に替えた。前の br_play に残った「2」で、既定が変わったのに 2 のまま見えないように）
-       見た目は src/styles/skin.css、動きは src/components/SkinRuntime.astro */}
+       ・遊び心の強さ（<html data-play>）は 4回目（2026-12-04）からいつも 1（そろえるだけ）。URL の切り替えと、おぼえた値は読まない
+       見た目は src/styles/skin.css と src/styles/r4.css、動きは src/components/SkinRuntime.astro と R4Runtime.astro */}
   <script is:inline>
     (function () {
-      var d = document.documentElement, v = null, m = null;
+      var d = document.documentElement, m = null;
       if (!/(^|\.)beetlerider\.com$/.test(location.hostname)) {
         try {
-          var sp = new URLSearchParams(location.search), q = sp.get('play'), qm = sp.get('motion');
-          if (/^[123]$/.test(q || '')) { sessionStorage.setItem('br_play2', q); v = q; }
-          else v = sessionStorage.getItem('br_play2');
+          var sp = new URLSearchParams(location.search), qm = sp.get('motion');
           if (/^[0-3]$/.test(qm || '')) { sessionStorage.setItem('br_motion', qm); m = qm; }
           else m = sessionStorage.getItem('br_motion');
         } catch (e) {}
       }
-      d.setAttribute('data-play', /^[123]$/.test(v || '') ? v : d.getAttribute('data-play-default') || '1');
+      d.setAttribute('data-play', '1');
       if (!/^[0-3]$/.test(m || '')) m = d.getAttribute('data-motion-default') || '2';
       try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) m = '0'; } catch (e) {}
       d.setAttribute('data-motion', m);
@@ -293,6 +291,8 @@ const websiteLd = {
 
   {/* スクロールで出る動き・指に連動する仕掛け・DEV の切り替え（EC とそろえた決まり） */}
   <SkinRuntime />
+  {/* 4回目（2026-12-04）: アプリの部品（棚・切り替え・板・帯・灯る行）の動き。見た目は src/styles/r4.css */}
+  <R4Runtime />
 
   {/* Google Ads Conversion: Site_BookNow_Click を全ページ・全予約ボタン(.bokunButton=E-BIKE/Chopper共通)で発火 */}
   {/* P-MAXの最適化信号の本体。イベント委譲で遅延描画ボタンも捕捉。重複発火防止のためここに一元化 */}
