@@ -33,14 +33,14 @@ const ariaLabel = en
 // 時間は「鎌倉から」と出どころの分かる文で（段取り 13 章の 13）。数は地図の字と同じ（下田だけ AI の見積もり 3 HRS）
 const from = (enT: string, jaT: string) => (en ? `${enT} FROM KAMAKURA` : `鎌倉から${jaT}`);
 const page = (n: number) => dests.find((d) => d.n === n);
-// 写真の印の場所（%）は road5/pins.json の pins_percent.pc（PC の絵）
+// 写真の印の場所（x・y の %）は road5/pins.json の pins_percent.pc（PC の絵）。b＝道が着く時（秒・pins.json の arrive_s）＝写真の印が出る時
 const picks = [
   { id: 'eno', name: 'ENOSHIMA', time: from('15 MIN', '15分') },
   { id: 'zus', name: 'ZUSHI · HAYAMA', time: from('15-20 MIN', '15〜20分') },
   { id: 'suka', name: 'YOKOSUKA', time: from('40 MIN', '40分') },
-  { id: 'hak', name: 'HAKONE', time: from('90 MIN', '90分'), page: page(1), x: 17.96, y: 61.22 },
-  { id: 'fuji', name: 'MT. FUJI', time: from('2 HRS', '2時間'), page: page(2), x: 14.29, y: 39.45 },
-  { id: 'c1', name: page(3)?.name ?? 'TOKYO', time: from('70 MIN', '70分'), page: page(3), x: 80.78, y: 11.49 },
+  { id: 'hak', name: 'HAKONE', time: from('90 MIN', '90分'), page: page(1), x: 17.96, y: 61.22, b: 2.0 },
+  { id: 'fuji', name: 'MT. FUJI', time: from('2 HRS', '2時間'), page: page(2), x: 14.29, y: 39.45, b: 2.6 },
+  { id: 'c1', name: page(3)?.name ?? 'TOKYO', time: from('70 MIN', '70分'), page: page(3), x: 80.78, y: 11.49, b: 2.3 },
   { id: 'shi', name: 'SHIMODA', time: from('3 HRS', '3時間') },
 ];
 const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
@@ -130,12 +130,12 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
 <g class="r4-dest r4-dest--pg" data-g="hak" data-trip="kw wo tp" data-name="HAKONE" data-time="90 MIN · ONSEN" style="--b:2.0s"><circle class="r4-pin r4-pin--pg" cx="38.4" cy="283.4" r="5"/><text x="38.4" y="283.4" transform="translate(15 -24)" style="--dx:15;--dy:-24">HAKONE</text><text x="38.4" y="283.4" class="m-s r4-time" transform="translate(15 -11)" style="--dx:15;--dy:-11">90 MIN</text></g>
 <g class="r4-dest r4-dest--pg" data-g="fuji" data-trip="kw wo tp fj" data-name="MT. FUJI" data-time="2 HRS" style="--b:2.6s"><path class="r4-mk" d="M8.4,164.4L38.4,142.4L53.4,121.4L57.9,118.4L62.4,120.4L67.4,117.9L71.9,120.9L86.4,141.4L116.4,164.4"/><path class="r4-mk-f" d="M46.4,131.4L53.4,121.4L57.9,118.4L62.4,120.4L67.4,117.9L71.9,120.9L78.9,130.9L74.9,128.4L70.9,134.4L66.4,127.4L61.9,135.4L57.4,127.9L52.4,133.4Z"/><circle class="r4-pin r4-pin--pg" cx="68.4" cy="179.4" r="5"/><text x="68.4" y="179.4" transform="translate(16 0)" style="--dx:16;--dy:0">MT. FUJI</text><text x="68.4" y="179.4" class="m-s r4-time" transform="translate(16 13)" style="--dx:16;--dy:13">2 HRS</text></g>
 <g class="r4-dest r4-dest--pg" data-g="c1" data-trip="yo bb wn c1" data-name="TOKYO" data-time="SHUTO EXPWY · 70 MIN" style="--b:2.3s"><circle class="r4-pin r4-pin--pg" cx="321.8" cy="80" r="5"/><text x="321.8" y="80" text-anchor="end" class="m-l" transform="translate(-16 -3)" style="--dx:-16;--dy:-3">TOKYO</text><text x="321.8" y="80" text-anchor="end" class="m-s r4-time" transform="translate(-16 12)" style="--dx:-16;--dy:12">70 MIN</text></g>
-<g class="r4-home"><circle class="r4-ping" cx="226" cy="250" r="16"/><g transform="rotate(0 226 250)"><g class="r4-stamp r4-stamp--B" id="r4mHome"><path class="r4-seal-u" stroke-width="3.4" d="M210.5,237L215.5,239.8L236.5,239.8L241.5,237L240.6,241.9L211.4,241.9ZM214.2,241.9L237.8,241.9L237.8,244.1L214.2,244.1ZM214.8,247.8L237.2,247.8L237.2,250.3L214.8,250.3ZM217,244.1L219.8,244.1L220.3,263.6L216.8,263.6ZM232.2,244.1L235,244.1L235.2,263.6L231.7,263.6ZM224.8,244.1L227.2,244.1L227.2,247.8L224.8,247.8Z"/><path class="r4-seal" d="M210.5,237L215.5,239.8L236.5,239.8L241.5,237L240.6,241.9L211.4,241.9ZM214.2,241.9L237.8,241.9L237.8,244.1L214.2,244.1ZM214.8,247.8L237.2,247.8L237.2,250.3L214.8,250.3ZM217,244.1L219.8,244.1L220.3,263.6L216.8,263.6ZM232.2,244.1L235,244.1L235.2,263.6L231.7,263.6ZM224.8,244.1L227.2,244.1L227.2,247.8L224.8,247.8Z"/></g></g><text x="226" y="250" text-anchor="end" class="m-l" transform="translate(-15 -10)" style="--dx:-15;--dy:-10">KAMAKURA</text></g>
+<g class="r4-home"><circle class="r4-ping" cx="226" cy="250" r="16"/><g transform="rotate(0 226 250)"><g class="r4-stamp r4-stamp--B" id="r4mHome"><path class="r4-seal-u" stroke-width="3.4" d="M210.5,237L215.5,239.8L236.5,239.8L241.5,237L240.6,241.9L211.4,241.9ZM214.2,241.9L237.8,241.9L237.8,244.1L214.2,244.1ZM214.8,247.8L237.2,247.8L237.2,250.3L214.8,250.3ZM217,244.1L219.8,244.1L220.3,263.6L216.8,263.6ZM232.2,244.1L235,244.1L235.2,263.6L231.7,263.6ZM224.8,244.1L227.2,244.1L227.2,247.8L224.8,247.8Z"/><path class="r4-seal" d="M210.5,237L215.5,239.8L236.5,239.8L241.5,237L240.6,241.9L211.4,241.9ZM214.2,241.9L237.8,241.9L237.8,244.1L214.2,244.1ZM214.8,247.8L237.2,247.8L237.2,250.3L214.8,250.3ZM217,244.1L219.8,244.1L220.3,263.6L216.8,263.6ZM232.2,244.1L235,244.1L235.2,263.6L231.7,263.6ZM224.8,244.1L227.2,244.1L227.2,247.8L224.8,247.8Z"/></g></g><text x="226" y="250" text-anchor="end" class="m-l" transform="translate(-22 -10)" style="--dx:-22;--dy:-10">KAMAKURA</text></g>
 </svg>
     {/* MAP:END */}
     {/* 写真の印（ページのある3つ・PC の広い画面だけ）。チップと同じ物を選ぶ。読み上げとフォーカスはチップだけ（二重に読ませない） */}
     {picks.filter((p) => p.page).map((p) => (
-      <button type="button" class="br-mappin" data-r4-pick={p.id} data-r4-pin aria-hidden="true" tabindex="-1" style={`--x:${p.x}%;--y:${p.y}%`}>
+      <button type="button" class="br-mappin" data-r4-pick={p.id} data-r4-pin aria-hidden="true" tabindex="-1" style={`--x:${p.x}%;--y:${p.y}%;--b:${p.b}s`}>
         <img src={p.page!.img} alt="" width="40" height="40" loading="lazy" decoding="async" />
       </button>
     ))}
@@ -345,7 +345,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     html[data-mo2] .r4-fig.is-armed:not(.is-done) .r4-seg path { stroke-dasharray: 1; stroke-dashoffset: 1; }
     html[data-mo2] .r4-fig.is-in:not(.is-done) .r4-landg { animation: r4fade 0.4s var(--br-ease-out, ease-out) forwards; }
     html[data-mo2] .r4-fig.is-in:not(.is-done) .r4-stamp { animation: r4stamp 0.5s cubic-bezier(.3, 1.5, .5, 1) 0.05s forwards; }
-    html[data-mo2] .r4-fig.is-in:not(.is-done) .r4-ping { animation: r4ping 0.6s var(--br-ease-out, ease-out) 0.3s 1 both; }
+    html[data-mo2] .r4-fig.is-in:not(.is-done) .r4-ping { animation: r4ping 0.6s var(--br-ease-out, ease-out) 0.3s 1 forwards; }
     html[data-mo2] .r4-fig.is-in:not(.is-done) .r4-seg path { animation: r4draw var(--d, 0.5s) var(--br-ease-io, ease-in-out) var(--a, 0s) forwards; }
     html[data-mo2] .r4-fig.is-in:not(.is-done) .r4-dest,
     html[data-mo2] .r4-fig.is-in:not(.is-done) .r4-rname,
@@ -365,8 +365,9 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   .br-mapcard__name { margin: 0; flex: none; font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k, 1)); line-height: 1; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; }
   .br-mapcard__time { margin: 0; flex: none; font-family: var(--font-heading); font-weight: 700; font-size: 17px; line-height: 1.1; letter-spacing: 0.055em; text-transform: uppercase; white-space: nowrap; }
   .br-mapcard__sub { margin: 0; min-width: 0; font-family: var(--font-heading); font-weight: 700; font-size: 14px; line-height: 1.15; letter-spacing: 0.055em; text-transform: uppercase; color: #FFFFFFB3; }
-  .br-mapcard__time.r4-ja, .br-mapcard__sub.r4-ja { font-family: var(--font-heading-jp, sans-serif); letter-spacing: 0; }
-  .br-mapcard__time.r4-ja { font-size: 15px; }
+  /* 日本語のページ: 選んだときの「鎌倉から2時間」と GO FURTHER の1行は日本語の字（選んでいないときの BEETLE RIDER BASE は英字のまま） */
+  .br-mapcard.is-open .br-mapcard__time.r4-ja, .br-mapcard__sub.r4-ja { font-family: var(--font-heading-jp, sans-serif); letter-spacing: 0; }
+  .br-mapcard.is-open .br-mapcard__time.r4-ja { font-size: 15px; }
   .br-mapcard__sub.r4-ja { font-size: 13px; }
   .br-mapcard__link { flex: none; margin-left: auto; }
   @media (max-width: 767px) {
@@ -376,6 +377,6 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     .br-mapcard__link { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-left: 0; }
     .br-mapcard__time { grid-column: 1; grid-row: 2; font-size: 15px; }
     .br-mapcard__sub { grid-column: 1 / -1; grid-row: 3; font-size: 13px; }
-    .br-mapcard__time.r4-ja { font-size: 14px; }
+    .br-mapcard.is-open .br-mapcard__time.r4-ja { font-size: 14px; }
   }
 </style>
