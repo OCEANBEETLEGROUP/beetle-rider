@@ -8,7 +8,8 @@
  *     開いた答えがその場で薄く出る。開く・閉じるは高さを動かさない（すぐ出る）
  *   ・文の中のダッシュ（——・—）は句点や「:」「,」に替えた（手引きの「入れないもの」）。言葉と数は変えていない。ページの題と説明（meta）は前のまま
  *   ・出発前の欄の下に、CHOPPER のライドガイド（/chopper/ride-guide/・料金所・ガソリンの決まり）への入口
- *   ・2026-12-02（3回目の点検の直しのまとめ直し）: 免許のチェックを CHOPPER の一覧・車両のページと同じ紙のカード（chopper/LicenseCard・R2-R2-05）に。
+ *   ・2026-12-02（3回目の点検の直しのまとめ直し）: 免許のチェックを CHOPPER の一覧・車両のページと同じカード（chopper/LicenseCard・R2-R2-05）に。
+ *   ・2026-12-04（4回目）: 道の絵の色を地図の決まりに（白い下地の上に赤・店は赤い丸に白い縁）。線の上を走る点（遊び心 2）を外した。LicenseCard の形は乗る前の係
  *     右上の看板（縦書きの明朝）の字の影をやめ、写真の上の膜を看板の所だけ少し濃くした（R2-R2-16「影で浮かせない」）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -202,16 +203,15 @@ const noDash = (s: string) => noDashFor(s, lang);
     <div class="br-wrap dp-intro">
       <p class:list={['dp-intro__text reveal', !en && 'br-mt']}>{L.intro}</p>
       <div class="dp-intro__side">
-        {/* 指（スクロール）に合わせて、鎌倉から行き先まで赤い線が伸びる（2026-12-02: 遊び心 1 でも出す＝線と印は地図の部品。走る点だけ遊び心 2 以上）。
-             印は EC の地図と同じ決まり: 塗りつぶした赤は BEETLE RIDER の店（鎌倉）だけ・行き先は白い丸。
-             2026-12-01「地図をそろえる回」: 線と印はトップと CHOPPER の地図と同じ部品（skin.css の 12・.br-map）。深い赤の地の上なので .br-map--dark（墨の線を白に）。
-             下に敷く道は、前の「白の 32%」（灰色に見える線）をやめて、地図の道と同じ太さの白い線 */}
+        {/* 指（スクロール）に合わせて、鎌倉から行き先まで赤い線が伸びる。地は透過（深い赤の上に直接）。
+             2026-12-04（4回目）: 色は地図の決まり（設計書 4-1）にそろえた＝下の道は白・主役の道は白い下地の上に赤（深い赤の地でも赤が見える）・
+             鎌倉の店は赤い丸に白い縁・行き先は白い丸。線の上を走る点（遊び心 2 の m-rider）は外した。色と太さは下の style（.dp-route） */}
         <div class="dp-route" data-scrub data-scrub-start="0.95" data-scrub-end="0.45" aria-hidden="true">
           <svg viewBox="0 0 520 60" xmlns="http://www.w3.org/2000/svg" class="br-map br-map--dark">
             <path class="m-road" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
+            <path class="m-main-u" pathLength="1" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
             <path class="m-main" id="dpRoute" pathLength="1" d="M12,44 C 86,44 112,18 182,20 S 292,48 352,40 S 448,10 506,14" />
             <circle class="m-pin" cx="506" cy="14" r="6" />
-            <circle class="m-rider play-2" r="6" data-scrub-path="#dpRoute" />
             <circle class="m-home" cx="12" cy="44" r="9" />
           </svg>
           <div class="dp-route__ends">
@@ -330,10 +330,15 @@ const noDash = (s: string) => noDashFor(s, lang);
     .dp-facts :global(dd) { line-break: strict; word-break: auto-phrase; }   /* 「MULTI-DAYプラン」の「ン」だけが次の行に落ちないように */
     .dp-facts :global(.dp-nw) { white-space: nowrap; }
 
-    /* 鎌倉から行き先までの線（遊び心 2 以上）。線と印は地図と同じ部品（skin.css の 12）。ここは絵の1単位の大きさだけ
-       （--mu は SkinRuntime が実際の幅から入れ直す。下の値はスクリプトが動かないとき＝PC は幅 467px に 520 単位） */
+    /* 鎌倉から行き先までの線。地は透過（深い赤の上に直接）。色は地図の決まり（設計書 4-1）: 下の道＝白・主役の道＝白い下地の上に赤・
+       店（鎌倉）＝赤い丸に白い縁・行き先＝白い丸。太さは --mu（SkinRuntime が実際の幅から入れ直す。下の値はスクリプトが動かないとき＝PC は幅 467px に 520 単位） */
     .dp-route { margin: 0 0 26px; }
     .dp-route svg { overflow: visible; --mu: 1.1; }
+    .dp-route svg .m-road { fill: none; stroke: #FFFFFFB3; stroke-width: calc(2px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
+    .dp-route svg .m-main-u { fill: none; stroke: #fff; stroke-width: calc(7px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+    .dp-route svg .m-main { fill: none; stroke: var(--color-brand); stroke-width: calc(4px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+    .dp-route svg .m-pin { fill: #fff; stroke: none; r: calc(5.5px * var(--mu)); }
+    .dp-route svg .m-home { fill: var(--color-brand); stroke: #fff; stroke-width: calc(2.5px * var(--mu)); r: calc(8.5px * var(--mu)); }
     .dp-route__ends { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; }
 
     /* ---- Spots ---- */
