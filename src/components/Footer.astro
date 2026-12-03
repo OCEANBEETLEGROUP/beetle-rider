@@ -248,6 +248,12 @@ const igIcon = '<rect x="3.5" y="3.5" width="17" height="17"/><circle cx="12" cy
   /* 写真は縦長（4:5）のまま。CMS の写真が 400×500 なので切り抜かない */
   .br-footer .br-follow__ph > .br-photo { aspect-ratio: 4 / 5; }
 
+  /* 写真が左から開く動き（段 2 以上・画面に入ったとき1回）: 1枚ずつではなく、3枚の入れ物を1回で左から右へ開く（見た目は前とほぼ同じ）。
+     🔴 1枚ずつ（skin.css の 7）のままだと、スマホで隠す2枚目・3枚目（display: none）が、幅が 767px をまたいだときに出直して、動きが始めからやり直しになる。
+     撮る道具がページ全体を撮るときも一瞬またぐので、PC の画面に1枚目しか写らなかった（2026-12-04 に brshot.js で見つけた）。入れ物は出したり隠したりしないのでやり直さない */
+  html[data-mo2] .br-footer .br-follow__cards.br-st.is-in .br-follow__ph > .br-photo { animation: none; }
+  html[data-mo2] .br-footer .br-follow__cards.br-st.is-in .br-follow__ph { animation: br-mo-wipe 0.86s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.3s) backwards; }
+
   /* スマホ: 札＋縦長の写真1枚で1枚のカード（札と写真のすき間 0・2枚目からは出さない＝loading="lazy" なので読み込まない） */
   @media (max-width: 767px) {
     .br-footer .br-follow__ph { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
