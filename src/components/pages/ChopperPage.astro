@@ -43,12 +43,17 @@ const protocolItems = faqKeys.map(key => ({
 // ヒーローの題: 改行ごとに1行（床の下から上がる行の箱にする。前は <br>）
 const heroLines = (t(lang, 'chopper.hero.heading') as string).split('\n');
 // Before You Ride の中身（語りのチェックの行・THINK・約束ごと・ライドガイドの入口）は共通の部品 RideRules（車両のページと同じ・12/02 点検の直し）
-// さらに遠くへ: 地図の番号（1〜3）と、地図に書いてある時間（どれも地図の字のまま）
+// さらに遠くへ: 地図の番号（1〜3）と、地図に書いてある時間（どれも地図の字のまま）。この配列は地図の部品 RouteMap にもそのまま渡す（n・href・img・name・time・sub）
 const dests = [
   { n: 1, href: '/hakone', img: '/assets/route/HAKONE.webp', name: 'HAKONE', time: '90 MIN', sub: en ? 'ONSEN · DAY TRIP / OVERNIGHT' : '温泉・日帰り / 1泊2日' },
   { n: 2, href: '/fuji', img: '/assets/route/MT FUJI VIEW.webp', name: 'MT. FUJI', time: '2 HRS', sub: en ? 'OVERNIGHT · 2 DAYS' : '1泊2日' },
   { n: 3, href: '/night-run', img: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', name: 'TOKYO NIGHT RUN', time: '70 MIN', sub: en ? 'NIGHT RUN · OVERNIGHT / 2 DAYS' : 'ナイトラン・1泊2日' },
 ];
+// カードに出す時間の文（2026-12-04・TAKE 12/03 夜「『時間』、ちょっと分かりづらいんで、別の書き方がいいです。昔の方が分かりやすかったです」）。
+// 番号と時間の札（2 / 2 HRS）をやめ、昔の並び（名前 → 中身）に戻して、時間は「どこから」の分かる文で出す。数は地図の字と同じ（新しい数は作らない）
+const fromKamakura: Record<string, string> = en
+  ? { '90 MIN': '90 MIN FROM KAMAKURA', '2 HRS': '2 HRS FROM KAMAKURA', '70 MIN': '70 MIN FROM KAMAKURA' }
+  : { '90 MIN': '鎌倉から90分', '2 HRS': '鎌倉から2時間', '70 MIN': '鎌倉から70分' };
 
 // SEO structured data (Service + FAQPage)
 const chopperPageUrl = `https://beetlerider.com${Astro.url.pathname}`;
@@ -206,7 +211,8 @@ const chopperSchema = [
   </section>
 
   {/* 3c: さらに遠くへ（独立セクション。地図と明確に分離 TAKE指示 2026-07-10） */}
-  {/* 2026-12-02: 写真の左上に地図と同じ番号（1〜3）と時間（地図の字のまま）。写真はスクロールより少しゆっくり動き、カードは順に出る（段 2 以上） */}
+  {/* 2026-12-04（4回目・TAKE 12/03 夜）: 番号と時間の札（2 / 2 HRS）をやめ、昔の並び（名前 → 中身）に戻した。時間は「鎌倉から2時間」の文で1行。
+       写真はスクロールより少しゆっくり動き、カードは順に出る（段 2 以上） */}
   <section class="br-sec cp-sec cp-go" id="goFurther">
     <div class="br-wrap">
       <SectionTitle label="GO FURTHER" heading={lang === 'en' ? 'GO FURTHER' : 'さらに遠くへ'} />
@@ -217,9 +223,9 @@ const chopperSchema = [
               <img src={r.img} alt={r.name} loading="lazy" />
             </div>
             <div class="cp-dest__body">
-              <p class="cp-dest__key" aria-hidden="true"><span class="cp-dest__n">{r.n}</span><span class="br-label cp-dest__time">{r.time}</span></p>
               <p class="br-d cp-dest__name">{r.name}</p>
               <p class="br-label cp-dest__sub">{r.sub}</p>
+              <p class:list={['cp-dest__from', en && 'br-label']}>{fromKamakura[r.time]}</p>
             </div>
           </a>
         ))}
@@ -369,18 +375,17 @@ const chopperSchema = [
       .cp-route__lead.br-mt { max-width: 19.5em; color: var(--color-ink); font-size: clamp(15.5px, 1.3vw, 17.5px); }
     }
 
-    /* ---- さらに遠くへ（写真のカード。左上に地図と同じ番号と時間） ---- */
+    /* ---- さらに遠くへ（写真のカード。名前 → 中身 → 鎌倉からの時間の文） ---- */
     .cp-dests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
     .cp-dest { position: relative; display: block; color: #fff; text-decoration: none; }
     .cp-dest:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
     .cp-dest__photo { aspect-ratio: 3 / 4; }
-    /* 名前の上に、地図の番号つきの印と同じ形（白い丸に墨の線 2px・数字は墨の立った字）＋地図に書いてある時間 */
-    .cp-dest__key { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
-    .cp-dest__n { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 30px; height: 30px; border: 2px solid var(--color-ink); border-radius: 50%; background: #fff; color: var(--color-ink); font-family: var(--font-heading); font-weight: 700; font-size: 16px; line-height: 1; }
-    .cp-dest__time { color: #fff; font-size: calc(18px * var(--br-kl)); }
     .cp-dest__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(18px, 2.2vw, 28px); }
     .cp-dest__name { margin: 0; font-size: calc(clamp(30px, 3.2vw, 44px) * var(--br-k)); line-height: 0.9; }
     .cp-dest__sub { margin: 10px 0 0; color: #fff; }
+    /* 鎌倉からの時間の文（日本語は本文の字・英語は小さい英字） */
+    .cp-dest__from { margin: 8px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: #fff; }
+    .cp-dest__from.br-label { font-size: calc(15.5px * var(--br-kl)); line-height: 1.15; }
     /* 段 2 以上: 乗せると名前の行が少し上がる（写真の 1.04 倍と一緒に） */
     :global(html[data-mo2]) .cp-dest__body { transition: translate 0.4s var(--br-ease-out); }
     :global(html[data-mo2]) .cp-dest:is(:hover, :focus-visible) .cp-dest__body { translate: 0 -6px; }
