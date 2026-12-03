@@ -15,7 +15,7 @@
  *   ・番号（1・2・3 の黒い丸）と、時間のチップはやめた（TAKE 12/03 夜「時間、ちょっと分かりづらい」）。地図の隅に「時間は鎌倉から」
  *   ・動き（段 2 以上）: 画面に入ったとき1回・全部で 2.6 秒。指（スクロール）には連動させない（data-scrub は外した）。
  *     隠してから描く CSS は、下のスクリプトが動いた印（.r4-fig.is-armed）があるときだけ効く＝スクリプトが落ちても描き終えた形で見える。
- *     段 0・1・視差効果を減らす・JS なし＝描き終えた形。撮るとき（document の br:finish）も描き終えた形
+ *     段 0・1・視差効果を減らす・JS なし＝描き終えた形。撮るとき（document の br:finish）も描き終えた形。JS なしではチップの列を出さない（.r4-road.is-js のときだけ）
  *   ・props: dests（ChopperPage の GO FURTHER の配列 {n, href, img, name, time, sub}）。無くても動く（写真の印なし・欄は名前と時間だけ）
  */
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -168,6 +168,8 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     const card = root.querySelector<HTMLElement>('[data-r4-card]');
     let timer = 0;
     const done = () => { window.clearTimeout(timer); fig.classList.add('is-done'); };
+    // スクリプトが動いた印（チップは押せるときだけ出す＝JS なしで押しても動かないボタンを見せない）
+    (root as Element).classList?.add('is-js');
     document.addEventListener('br:finish', done);
     if (level() >= 2 && 'IntersectionObserver' in window) {
       fig.classList.add('is-armed');
@@ -260,6 +262,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
      陸 #E4DED3・遠くの陸 #E9E4DC は EC の地図と同じ（🔴 ベージュは地図の陸だけの例外・ほかの部品に使わない）。海は塗らない（透過） */
   .r4-road { position: relative; }
   .r4-chips { margin: 0 0 14px; }
+  .r4-road:not(.is-js) .r4-chips { display: none; }   /* JS なし: チップは出さない（地図と出発地の欄は見える） */
   .r4-fig { position: relative; margin: 0; }
   .r4-map { --mu: 1; --mu-max: 1.5; --map-land-c: #E4DED3; --map-land-far-c: #E9E4DC; --map-ink-c: #0A0A0A; display: block; width: 100%; height: auto; }
   .r4-map--m { display: none; --mu-max: 1.1; }
