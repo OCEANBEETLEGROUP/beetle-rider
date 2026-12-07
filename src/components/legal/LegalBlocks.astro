@@ -75,13 +75,14 @@ const isObj = (it: Item): it is Exclude<Item, string> => typeof it !== 'string';
      規約の中身の組み（色・字体・線の値は global.css の変数、点線の行は skin.css の .br-rows / .br-row）
      .br-* は @layer の中＝ここの指定が勝つ
      =========================================================================== */
-  .lg-flow > * + * { margin-top: 16px; }
-  .lg-flow--in > * + * { margin-top: 10px; }
+  .lg-flow > * + * { margin-top: 22px; }
+  .lg-flow--in > * + * { margin-top: 12px; }
   .lg-flow > .lg-note + .lg-note { margin-top: 3px; }
 
   /* ---- 文・注記 ---- */
-  .lg-p { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.95; color: #fff; }
-  .lg-note { margin: 0; font-size: 13.5px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
+  /* r6（2026-12-08）: 本文は --br-fs-body・1行は 40em まで（行の下の点線は列の幅いっぱいのまま） */
+  .lg-p { margin: 0; max-width: 40em; font-size: var(--br-fs-body); font-weight: 500; line-height: 1.95; color: #fff; }
+  .lg-note { margin: 0; max-width: 44em; font-size: 13.5px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
   .lg-flow :global(strong) { font-weight: 700; color: #fff; }
   .lg-flow :global(.nw) { white-space: nowrap; }   /* 1つの語（「全額返金」など）を行の途中で割らない */
   .lg-flow :global(a) { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: color 0.2s ease; }
@@ -90,14 +91,14 @@ const isObj = (it: Item): it is Exclude<Item, string> => typeof it !== 'string';
   /* ---- 箇条書き: 点線の行＋左に小さい四角（入れ子は白抜きの四角・①②③ は印なし） ---- */
   .lg-list { list-style: none; margin: 0; padding: 0; }
   .lg-list.br-rows { border-top: var(--br-dot); }
-  .lg-li { position: relative; padding-left: 20px; font-size: 15px; font-weight: 500; line-height: 1.85; color: #fff; }
+  .lg-li { position: relative; padding-left: 20px; padding-right: max(0px, calc(100% - 40em - 20px)); font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: #fff; }
   .lg-li::before { content: ""; position: absolute; left: 2px; top: calc(0.925em - 2.5px); width: 5px; height: 5px; background: currentColor; }
-  .lg-list.br-rows > .lg-li { padding-top: 14px; padding-bottom: 13px; }
-  .lg-list.br-rows > .lg-li::before { top: calc(14px + 0.925em - 2.5px); }
+  .lg-list.br-rows > .lg-li { padding-top: 18px; padding-bottom: 17px; }
+  .lg-list.br-rows > .lg-li::before { top: calc(18px + 0.925em - 2.5px); }
   .lg-list--in > .lg-li + .lg-li { margin-top: 7px; }
-  .lg-sub { list-style: none; margin: 8px 0 2px; padding: 0; }
-  .lg-sub > li { position: relative; padding-left: 17px; font-size: 14.5px; line-height: 1.8; }
-  .lg-sub > li + li { margin-top: 4px; }
+  .lg-sub { list-style: none; margin: 10px 0 2px; padding: 0; }
+  .lg-sub > li { position: relative; padding-left: 17px; font-size: 15px; line-height: 1.8; }
+  .lg-sub > li + li { margin-top: 6px; }
   .lg-sub > li::before { content: ""; position: absolute; left: 1px; top: calc(0.9em - 3px); width: 6px; height: 6px; box-shadow: inset 0 0 0 1.5px currentColor; }
   .lg-sub--num > li { padding-left: 0; }
   .lg-sub--num > li::before { display: none; }
@@ -105,20 +106,20 @@ const isObj = (it: Item): it is Exclude<Item, string> => typeof it !== 'string';
   /* ---- 左に項目・右に中身（点線の行）。スマホは項目の下に中身 ---- */
   .lg-rows { margin: 0; border-top: var(--br-dot); }
   /* 項目の列は 220px（いちばん長い「損害・破損・事故時の費用負担」が1行に入る幅。196px だと「費用負／担」と語の途中で折れた） */
-  .lg-row { grid-template-columns: 220px minmax(0, 1fr); gap: 6px 28px; padding: 18px 0 17px; scroll-margin-top: calc(var(--br-head-h) + 16px); }
+  .lg-row { grid-template-columns: 220px minmax(0, 1fr); gap: 6px clamp(28px, 3.2vw, 44px); padding: 22px 0 21px; scroll-margin-top: calc(var(--br-head-h) + 16px); }
   .lg-row > dt { font-size: calc(19px * var(--br-kl)); line-height: 1.4; color: #fff; word-break: auto-phrase; }
-  .lg-row > dd { font-size: 15px; font-weight: 500; line-height: 1.85; color: #fff; }
+  .lg-row > dd { font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: #fff; }
 
   /* ---- 表: 点線の行（縦の線・囲いなし）。表の名前は小さい札 ---- */
-  .lg-tbls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .lg-tbls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .lg-tbls--in { gap: 22px; }
   .lg-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .lg-tbl caption { caption-side: top; padding: 0 0 12px; text-align: left; }
-  .lg-tbl :is(th, td) { padding: 12px 16px 11px 0; border-bottom: var(--br-dot); text-align: left; vertical-align: baseline; color: #fff; }
+  .lg-tbl :is(th, td) { padding: 15px 16px 14px 0; border-bottom: var(--br-dot); text-align: left; vertical-align: baseline; color: #fff; }
   .lg-tbl :is(th, td):last-child { padding-right: 0; }
   .lg-tbl thead th { padding-top: 0; padding-bottom: 9px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(15.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; }
   .is-ja .lg-tbl thead th { font-family: var(--font-heading-jp); font-size: 12.5px; letter-spacing: 0.06em; }
-  .lg-tbl tbody th { font-size: 14.5px; font-weight: 500; line-height: 1.6; }
+  .lg-tbl tbody th { font-size: 15px; font-weight: 500; line-height: 1.6; }
   .lg-tbl td { font-size: 15px; font-weight: 700; line-height: 1.6; }
   .lg-tbl--c2 tbody th { width: 58%; }
   .lg-tbl--c3 tbody th { width: 40%; }

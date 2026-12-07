@@ -8,6 +8,11 @@
  *   ・ACCESS: 左に東京から鎌倉の店までの地図（EC の地図の描き方・AccessMap）、右に行き方の3行（電車・徒歩・車）と荷物預かり
  *   ・店の地図: Google マップ（白黒寄り）＋住所・営業時間・電話・Google マップで開くボタン。「どっちで走る？」の直上
  *   ・言葉と数はこのページに前からある事実だけ。文の中のダッシュ（——・—）は句点や「:」に替えた（手引きの「入れないもの」）。英語の「→」も文に直した
+ * r6（2026-12-08・5回目）: TAKE「全ページ情報量が密集しすぎていて余裕がない」「ただ背景を四角置いてドーンと載せているだけ」「地図の色味もECと同じにしてね」
+ *   ・ACCESS の区切りそのものを地図の帯にした（画面の幅いっぱい・地は --map-sea）。明るい地の地図が、深い赤の上に置いた四角い板に見えないように。
+ *     題・地図・行き方の3行が同じ帯の上（EC の STORES IN JAPAN と同じ組み＝地図の横に一覧）。字と線の色は --map-on-sea・--map-on-sea-sub だけ（?map=dark では前と同じ白い字）
+ *   ・荷物預かりは行き方の列の下から出して、1つの区切りに。行き方の印（電車・徒歩・車）と時間の字を大きく・本文は --br-fs-body
+ *   ・言葉・数・リンク・写真は前のまま
  *   ・動き（段 2 以上）: 写真がゆっくり動く（data-par）・地図の紙が上から開く（data-clip）・行が順に出る（data-stagger）・時間の数が増える（data-count）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -124,15 +129,22 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
             ))}
           </dl>
 
-          {/* 荷物預かり / Bounce */}
-          <div class="ac-lug reveal">
-            <p class="br-label ac-lug__k">{L.lugK}</p>
-            <p><strong>{L.lugRide[0]}</strong> {L.lugRide[1]}</p>
-            <p><strong>{L.lugBounce[0]}</strong> {L.lugBounce[1]}</p>
-            <a href="https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44" target="_blank" rel="noopener" class="br-btn br-btn--line br-ext ac-lug__btn">
-              {L.lugBtn}
-            </a>
-          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 荷物預かり / Bounce（r6 2026-12-08: 行き方の列の下に詰めていたのを、1つの話として分けた。左に題・右に文とボタン。言葉は前のまま） */}
+  <section class="br-sec br-sec--tight ac-lugsec">
+    <div class="br-wrap">
+      <div class="ac-lug reveal">
+        <p class="ac-lug__k">{L.lugK}</p>
+        <div class="ac-lug__body">
+          <p><strong>{L.lugRide[0]}</strong> {L.lugRide[1]}</p>
+          <p><strong>{L.lugBounce[0]}</strong> {L.lugBounce[1]}</p>
+          <a href="https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44" target="_blank" rel="noopener" class="br-btn br-btn--line br-btn--lg br-ext ac-lug__btn">
+            {L.lugBtn}
+          </a>
         </div>
       </div>
     </div>
@@ -223,45 +235,55 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
   .ac-hero__cap.br-mt { font-size: 15.5px; font-weight: 300; line-height: 1.7; }
 
   /* ---- ACCESS: 地図＋行き方（PC は2列。地図は左・行は右の上にそろえる） ---- */
-  .ac-way__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 40px clamp(36px, 5.4vw, 80px); align-items: start; }
-  .ac-way__grid :global(.ac-map) { max-width: 600px; }
+  /* r6: 区切りそのものが地図の帯（幅いっぱい）。色は地図の変数だけ（?map=dark では地は透過・字は白＝ほかの区切りと同じ見え方） */
+  .ac-way { background: var(--map-sea); color: var(--map-on-sea); }
+  .ac-way :global(.br-sec-head) { color: var(--map-on-sea); }
+  .ac-way .br-rows > * { border-bottom-color: color-mix(in srgb, var(--map-on-sea) 45%, transparent); }
+  /* 海の上の字（地図の絵の中）も同じ変数で。絵は road の係（絵が替わっても同じ変数を指す） */
+  .ac-way :global(.ac-map .ac-dm .on-sea), .ac-way :global(.ac-map .ac-dm .on-sea tspan) { fill: var(--map-on-sea); }
+  .ac-way :global(.ac-map .ac-dm .on-sea .m-t) { fill: var(--map-on-sea-sub); }
+  .ac-way__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--br-gap-block) clamp(40px, 6vw, 96px); align-items: center; }
+  .ac-way__grid :global(.ac-map) { max-width: 660px; }
   .ac-modes { border-top: var(--br-rule) solid currentColor; }
-  .ac-modes .ac-mode { grid-template-columns: 148px minmax(0, 1fr); padding: 20px 0 22px; }
-  .ac-mode dt { display: flex; align-items: center; gap: 10px; font-size: calc(18px * var(--br-kl)); line-height: 1.25; }
-  .ac-mode__ic { flex: none; width: 22px; height: 22px; }
+  /* r6: 印（電車・徒歩・車）を左に大きく置き、その右に 見出し → 太い時間 → 説明 を縦に（前は印 22px・見出しと説明が横に2列で、説明が 20 字で折れた） */
+  .ac-modes .ac-mode { --ac-pad: clamp(24px, 2.4vw, 34px); position: relative; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: var(--ac-pad) 0 var(--ac-pad) 76px; }
+  .ac-mode dt { font-size: calc(19px * var(--br-kl)); line-height: 1.25; }
+  .ac-mode__ic { position: absolute; left: 0; top: calc(var(--ac-pad) - 2px); width: 48px; height: 48px; stroke-width: 1.4; }
   /* 太い1行（直通60分・徒歩4分・約15分）。英字の題の字体で大きく＝時間が一目で読める */
-  .ac-mode__v { display: block; margin: -4px 0 8px; font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: calc(clamp(30px, 2.9vw, 40px) * var(--br-k)); letter-spacing: 0.004em; line-height: 0.95; text-transform: uppercase; color: #fff; }
-  .ac-mode__b { display: block; font-size: 14px; font-weight: 500; line-height: 1.85; color: #FFFFFFE6; }
+  .ac-mode__v { display: block; margin: 0 0 14px; font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: calc(clamp(36px, 3.4vw, 50px) * var(--br-k)); letter-spacing: 0.004em; line-height: 0.95; text-transform: uppercase; color: var(--map-on-sea); }
+  .ac-mode__b { display: block; max-width: var(--br-measure); font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: var(--map-on-sea); }
   :global(html[lang="ja"]) .ac-s { display: inline-block; }
   .ac-mode__b :global(.ac-nw) { white-space: nowrap; }
-  .ac-lug { margin-top: clamp(30px, 3.4vw, 44px); }
-  .ac-lug__k { margin: 0 0 12px; }
-  .ac-lug p:not(.ac-lug__k) { margin: 0 0 8px; font-size: 14px; font-weight: 500; line-height: 1.85; color: #FFFFFFE6; }
+  /* 荷物預かり（r6）: 左に題・右に文とボタン。地の上に直接（板なし） */
+  .ac-lug { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--br-gap-title) clamp(40px, 6vw, 96px); align-items: start; }
+  .ac-lug__k { margin: 0; font-family: var(--font-heading-jp); font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; line-height: 1.4; color: #fff; }
+  :global(html[lang="en"]) .ac-lug__k { font-family: var(--font-heading); font-style: italic; font-weight: 800; font-size: calc(clamp(30px, 3.3vw, 42px) * var(--br-k)); line-height: 1; text-transform: uppercase; }
+  .ac-lug__body p { margin: 0 0 12px; max-width: var(--br-measure); font-size: var(--br-fs-body); font-weight: 500; line-height: var(--br-lh-body); color: #FFFFFFE6; }
   .ac-lug strong { color: #fff; font-weight: 700; }
-  .ac-lug__btn { margin-top: 14px; }
+  .ac-lug__btn { margin-top: 16px; }
 
   /* ---- 店の地図（Google マップ・暗くする filter をやめ、白黒寄りで薄く＝EC の地図の色に近い見え方）と住所 ---- */
-  .ac-loc__grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 36px clamp(36px, 5.4vw, 80px); align-items: center; }
+  .ac-loc__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--br-gap-block) clamp(40px, 6vw, 96px); align-items: center; }
   .ac-where__rows { border-top: var(--br-rule) solid currentColor; }
   .ac-where__rows { list-style: none; margin: 0; padding: 0; }
-  .ac-where__rows .br-row { grid-template-columns: 104px minmax(0, 1fr); padding: 15px 0; }
+  .ac-where__rows .br-row { grid-template-columns: 104px minmax(0, 1fr); padding: 20px 0; }
   .ac-where__rows .br-row--act { grid-template-columns: 104px minmax(0, 1fr) auto; color: inherit; text-decoration: none; }
   .ac-where__rows .br-row--act .br-row__ico { width: 20px; height: 20px; justify-self: end; align-self: center; }
-  .ac-where__rows .br-row__v { font-size: 15px; color: #fff; }
+  .ac-where__rows .br-row__v { font-size: var(--br-fs-body); color: #fff; }
   /* 番地「1-15-2」の途中で折らない（PC は右にアイコンの列が増えて、前の幅だと「1-／15-2」と折れた）。入らないときは郵便番号の後ろで折れる */
   @media (min-width: 601px) { .ac-addr { white-space: nowrap; } }
-  .ac-where__btn { margin-top: 26px; }
+  .ac-where__btn { margin-top: var(--br-gap-title); }
   .ac-where__btn svg { width: 18px; height: 18px; flex: none; }
   .ac-gmap { position: relative; }
-  .ac-gmap iframe { display: block; width: 100%; height: clamp(320px, 34vw, 460px); background: #111; filter: grayscale(1) sepia(0.12) contrast(0.95); }
+  .ac-gmap iframe { display: block; width: 100%; height: clamp(340px, 36vw, 520px); background: #111; filter: grayscale(1) sepia(0.12) contrast(0.95); }
 
   /* ---- 二択 ---- */
-  .ac-rides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  .ac-rides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); }
   .ac-ride { position: relative; display: block; color: #fff; text-decoration: none; }
   .ac-ride__ph { aspect-ratio: 16 / 9; }
   .ac-ride:first-child .ac-ride__ph img { object-position: center 30%; }
   .ac-ride__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: clamp(18px, 2.4vw, 30px); }
-  .ac-ride__sub { font-size: 13.5px; font-weight: 600; line-height: 1.5; color: #FFFFFFE6; }
+  .ac-ride__sub { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: #FFFFFFE6; }
   .ac-ride:is(:hover, :focus-visible) .br-btn { background: var(--color-brand-hot); color: #fff; }
   .ac-ride:is(:hover, :focus-visible) .br-btn--ebike { background: var(--color-ink); color: #fff; }
 
@@ -270,7 +292,7 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
 
   @media (max-width: 1023px) {
     .ac-way__grid, .ac-loc__grid { grid-template-columns: minmax(0, 1fr); }
-    .ac-way__grid :global(.ac-map) { max-width: 640px; }
+    .ac-way__grid :global(.ac-map) { width: 100%; max-width: 640px; margin-inline: auto; }
     .ac-loc__info { order: 2; }
   }
   @media (max-width: 767px) {
@@ -280,7 +302,10 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
     .ac-where__btn { display: flex; width: 100%; }
   }
   @media (max-width: 600px) {
-    .ac-modes .ac-mode { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ac-modes .ac-mode { padding-left: 60px; }
+    .ac-mode__ic { width: 40px; height: 40px; }
+    .ac-lug { grid-template-columns: minmax(0, 1fr); }
+    .ac-lug__btn { display: flex; width: 100%; }
     .ac-where__rows .br-row { grid-template-columns: 84px minmax(0, 1fr); }
     .ac-where__rows .br-row--act { grid-template-columns: 84px minmax(0, 1fr) auto; }
     .ac-zip { display: block; }
