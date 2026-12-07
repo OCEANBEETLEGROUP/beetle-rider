@@ -1,12 +1,13 @@
 ---
 /**
- * RIDE JOURNAL の一覧（2026-12-02・3回目・DEV）: TAKE 12/02 G4「（ABOUT より）ジャーナルやアクセスをもっと目立つようにしたほうがいいです」
- *   ＝一覧が読みたくなる形に。いちばん新しい記事を大きく（写真を大きく・題・日付・説明）、あとは3列の記事のマス。
+ * RIDE JOURNAL の一覧（2026-12-07・5回目・DEV）: TAKE 12/07「ジャーナルページは目玉を一番上に一番でっかく持ってこなくていいよ」
+ *   ＝いちばん新しい記事を一番上に大きく置く形（12/02 G4 で作った幅いっぱいの1本と、その下の2つで1段）をやめ、
+ *     全部の記事を同じ大きさのカードで並べる（新しい順）。PC 3列・タブレット 2列・スマホ 1列（12/01 の並べ方と同じ数）。
  *   見た目は EC とそろえた決まり（2026-11-29・12-01）。docs/20261129_skin_guide.md
  *   ・ページの題は <SectionTitle size="page">（英字の大きい斜体。上の線なし）＋ 題の下の一言（日本語は細い明朝）
  *   ・記事は枠なしの写真のマス＋小さい英字（札・種類・日付）＋ 読みやすい太さの題。区切りは点線
- *   ・CHOPPER／E-BIKE で絞ったときも、絞った中でいちばん新しい記事を大きく出す（下の2つ目のスクリプト。1つ目のスクリプトは前のまま）
- *   ・動き: 段 1 は 12/01 と同じ（記事がふわっと上がる）。段 2 以上は、記事が上がったあと写真が左から開く・大きい記事の写真はスクロールより少しゆっくり動く
+ *   ・CHOPPER／E-BIKE で絞るのは前のまま（下のスクリプトは変えない）。絞ったあとも同じ大きさのカードが前へ詰まるだけ
+ *   ・動き: 段 1 は 12/01 と同じ（記事がふわっと上がる）。段 2 以上は、記事が上がったあと写真が左から開く
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
@@ -23,17 +24,16 @@ const posts = (await getCollection('journal'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 const slugOf = (id: string) => id.replace(/-(ja|en)$/, '');
-// 段をそろえる（PC の 6 つ割りの格子）: いちばん新しい記事は幅いっぱい・次の記事から「2つで1段」（中くらい）・残りは「3つで1段」。
-// 中くらいの数＝残りが3で割り切れる、いちばん小さい偶数（記事が増えても、最後の段に1つだけ残らない）。絞ったときは下のスクリプトが同じ数え方で付け直す
-const midCount = (r: number) => { for (let m = 0; m <= r; m += 2) if ((r - m) % 3 === 0) return m; return 0; };
-const MID = midCount(posts.length - 1);
-// タブレット（2列）: 残りが奇数なら、最後の記事を横長に（1つだけ残らない）
-const WIDE_T = (posts.length - 1) % 2 === 1 ? posts.length - 1 : -1;
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
 // 記事の題の「A — B」は、題（A）と副題（B）に分けて出す（ダッシュは出さない＝手引きの「入れないもの」。記事の題・ページの題は変えない）
 // 説明の文のダッシュも出さない（記事の説明・ページの説明は変えない）。どちらも共通の部品 ../text/noDash
 const splitT = (t: string) => splitDash(t, lang);
 const nd = (t: string) => noDash(t, lang);
+// 日本語の題は「、」「？」「！」までを1つのかたまり（.ji-t＝inline-block）に分ける（2026-12-07）。行に入ればそのまま並び、入らなければかたまりの切れ目で折る。
+// なぜ: 全部を同じ大きさのカード（PC 347px）にしたら「箱根ターンパイクと、タトゥーOKの／温泉」「…完璧な1日の／回し方」と最後の行に2〜3字だけ落ちた。
+//       text-wrap: balance だと「外国免許で日本のバイクに／乗れる？…」「完璧な／1日コース」と意味の切れ目でない所で折れたため、かたまりにした。
+//       言葉は変えない（手引きの「2つ以上の文の短い説明を文ごとに折りたいときは inline-block の span に包む」と同じ作り）。英語の題は下の CSS の balance
+const chunks = (t: string): string[] => (en ? [t] : t.match(/[^、？！]+[、？！]*/g) ?? [t]);
 
 const metaTitle = en ? 'RIDE JOURNAL — Kamakura Routes & Rider Guides｜BEETLE RIDER' : 'RIDE JOURNAL — 鎌倉ルート＆ライダーガイド｜BEETLE RIDER';
 const metaDesc = en
@@ -58,11 +58,11 @@ const metaDesc = en
         </div>
       </div>
 
-      {/* 記事のマス。1つ目（いちばん新しい記事）は .is-lead＝幅いっぱいで写真を大きく */}
+      {/* 記事のマス。全部同じ大きさ（いちばん新しい記事も大きくしない・TAKE 12/07）。新しい順に左上から */}
       <div class="ji-grid" id="journalGrid">
-        {posts.map((p, i) => { const T = splitT(p.data.title); return (
-          <a href={localePath('/journal/' + slugOf(p.id), lang)} data-product={p.data.product} class:list={['ji-card reveal', i === 0 && 'is-lead', i > 0 && i <= MID && 'is-mid', i === WIDE_T && 'is-wide-t']}>
-            <div class="br-photo ji-card__photo" data-par={i === 0 ? '0.1' : undefined}>
+        {posts.map((p, i) => { const T = splitT(p.data.title); const C = chunks(T.main); return (
+          <a href={localePath('/journal/' + slugOf(p.id), lang)} data-product={p.data.product} class="ji-card reveal">
+            <div class="br-photo ji-card__photo">
               <img src={p.data.cover} alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading={i < 4 ? 'eager' : 'lazy'} style={coverStyle(p.data.cover)} />
             </div>
             <div class="ji-card__text">
@@ -73,7 +73,7 @@ const metaDesc = en
                 <span class="br-label">{p.data.category}</span>
                 <span class="br-label ji-card__date">{fmt(p.data.date)}</span>
               </div>
-              <h2 class="ji-card__title">{T.main}{T.sub && <span class="ji-card__sub">{T.sub}</span>}</h2>
+              <h2 class="ji-card__title">{C.length > 1 ? C.map((c) => <span class="ji-t">{c}</span>) : T.main}{T.sub && <span class="ji-card__sub">{T.sub}</span>}</h2>
               <p class="ji-card__desc">{nd(p.data.description)}</p>
             </div>
           </a>
@@ -98,60 +98,38 @@ const metaDesc = en
     button.jf-tab[class~="text-white/60"] { background: transparent; color: #fff; }
     button.jf-tab[class~="text-white/60"]:is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; }
 
-    /* 記事のマス（3列）。いちばん新しい記事（.is-lead）は幅いっぱい・写真を大きく・題も大きく */
-    .ji-grid { --ji-gap-y: clamp(44px, 4.8vw, 68px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 clamp(20px, 2.6vw, 36px); margin-bottom: calc(-1 * var(--ji-gap-y)); }
-    .ji-card { position: relative; display: block; grid-column: span 2; grid-row: span 4; min-width: 0; margin-bottom: var(--ji-gap-y); color: #fff; text-decoration: none; }
+    /* 記事のマス: PC 3列（タブレット 2列・スマホ 1列は下）。全部の記事が同じ大きさ（TAKE 12/07。12/02 の幅いっぱいの1本と2つで1段はやめた） */
+    .ji-grid { --ji-gap-y: clamp(44px, 4.8vw, 68px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 2.6vw, 36px); margin-bottom: calc(-1 * var(--ji-gap-y)); }
+    .ji-card { position: relative; grid-row: span 4; min-width: 0; margin-bottom: var(--ji-gap-y); color: #fff; text-decoration: none; }
     /* 横に並ぶ記事の説明の書き出しをそろえる（2026-12-02 第三者の評価の直し）: 副題のある記事とない記事（題が1行と2行の記事）が並ぶと、説明の書き出しの高さが
-       25〜34px ずれていた（1440・1024・768。日本語の2段目と3段目・英語の2段目）。記事のマス（大きい記事のほか）を写真・札の行・題・説明の4段に分け、
+       25〜34px ずれていた（1440・1024・768。日本語の2段目と3段目・英語の2段目）。記事のマスを写真・札の行・題・説明の4段に分け、
        親の格子の段に合わせる（subgrid）＝同じ段の記事は題の段の高さが同じになり、短い題の下が空いて説明の書き出しがそろう。
        段と段の間（前の gap の縦）は記事の下の margin に移した（親の縦の gap を 0 に＝4段の間に gap が入らない。margin なので押せる所は記事の中だけのまま。
        いちばん下の段の margin は格子の下の負の margin で消す＝ページの下の空きは前と同じ） */
-    .ji-card:not(.is-lead) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; }
-    .ji-card:not(.is-lead) .ji-card__text { display: grid; grid-row: span 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; }
-    .ji-card.is-mid { grid-column: span 3; }
-    .ji-card.is-mid .ji-card__title { font-size: clamp(19px, 1.75vw, 23px); line-height: 1.5; }
+    .ji-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; }
+    .ji-card .ji-card__text { display: grid; grid-row: span 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; }
     .ji-card__photo { aspect-ratio: 16 / 10; }
     .ji-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-bottom: 12px; border-bottom: var(--br-dot); }
     .ji-card__date { margin-left: auto; }
     .ji-card__title { margin: 14px 0 0; font-family: var(--font-body); font-size: clamp(17px, 1.5vw, 19.5px); font-weight: 700; font-style: normal; line-height: 1.55; letter-spacing: 0.01em; text-transform: none; line-break: strict; word-break: auto-phrase; }
     .ji-card:is(:hover, :focus-visible) .ji-card__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+    /* 題の折り方（2026-12-07・同じ大きさのカードにして幅が狭くなった記事の直し）:
+       日本語＝上の chunks のかたまり（inline-block）。inline-block の中には親の下線が届かないので、乗せたときの下線は inherit で受け取る
+       英語＝balance（「Sunset by E-／Bike」「Tattoo-／Friendly」とハイフンで折れる・最後の行に1語だけ落ちる、を 360〜1920px で 0 に） */
+    .ji-t { display: inline-block; text-decoration: inherit; }
+    .ji-card__title:lang(en) { text-wrap: balance; }
     .ji-card__sub { display: block; margin-top: 3px; font-size: 0.82em; font-weight: 600; line-height: 1.55; color: #FFFFFFE6; }
-    .ji-card.is-lead .ji-card__sub { margin-top: 6px; font-size: 0.66em; }
     .ji-card__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin: 9px 0 0; font-size: 13.5px; font-weight: 500; line-height: 1.85; color: #FFFFFFE6; line-break: strict; }
 
-    /* いちばん新しい記事: PC は写真（左・大きく）と字（右）の2列。字は下の端にそろえる */
-    .ji-card.is-lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px clamp(28px, 3.6vw, 52px); align-items: end; }
-    .ji-card.is-lead .ji-card__photo { aspect-ratio: 3 / 2; }
-    .ji-card.is-lead .ji-card__meta { margin-top: 0; border-bottom: 0; padding-bottom: 0; }
-    .ji-card.is-lead .ji-card__text { border-top: var(--br-rule) solid currentColor; padding-top: 18px; }
-    .ji-card.is-lead .ji-card__title { margin-top: 18px; font-size: clamp(24px, 2.5vw, 34px); line-height: 1.42; }
-    .ji-card.is-lead .ji-card__desc { display: block; margin-top: 16px; font-size: 14.5px; line-height: 1.9; }
-
-    /* 動き（段 2 以上）: 記事が上がったあと、写真が左から開く（覆いが開く・1回）。大きい記事の写真はスクロールより少しゆっくり動く（data-par） */
+    /* 動き（段 2 以上）: 記事が上がったあと、写真が左から開く（覆いが開く・1回） */
     :global(html[data-mo2] .ji-card.br-rv.is-in) .ji-card__photo { animation: br-mo-wipe 0.9s var(--br-ease-io) calc(var(--br-rv-d, 0s) + 0.08s) backwards; }
 
+    /* タブレット 2列・スマホ 1列（12/01 と同じ数）。スマホで2列にすると1枚が約 170px になり、札の行が折れ・題が3〜4行・説明が 12px を切るため1列 */
     @media (max-width: 1023px) {
       .ji-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ji-card, .ji-card.is-mid { grid-column: span 1; }
-      .ji-card.is-mid .ji-card__title { font-size: clamp(17px, 1.5vw, 19.5px); }
-      .ji-card.is-lead, .ji-card.is-wide-t { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-      /* 最後に1つだけ残る記事は横長（写真の横に字）。横に並ぶ記事が無い＝段をそろえる subgrid は使わない */
-      .ji-card.is-wide-t { grid-column: 1 / -1; display: grid; grid-template-rows: none; gap: 0 28px; align-items: center; }
-      .ji-card.is-wide-t .ji-card__text { display: block; grid-row: auto; }
-      .ji-card.is-wide-t .ji-card__meta { margin-top: 0; }
-    }
-    @media (max-width: 767px) {
-      .ji-card.is-wide-t { display: block; }
-      .ji-card.is-wide-t .ji-card__meta { margin-top: 14px; }
-      .ji-card.is-lead { grid-template-columns: minmax(0, 1fr); gap: 0; }
-      .ji-card.is-lead .ji-card__text { border-top: 0; padding-top: 0; }
-      .ji-card.is-lead .ji-card__meta { margin-top: 16px; padding-bottom: 12px; border-bottom: var(--br-dot); }
-      .ji-card.is-lead .ji-card__title { margin-top: 14px; font-size: 22px; }
-      .ji-card.is-lead .ji-card__desc { font-size: 14px; }
     }
     @media (max-width: 639px) {
       .ji-grid { grid-template-columns: minmax(0, 1fr); }
-      .ji-card.is-lead { grid-column: 1 / -1; }
     }
   </style>
 
@@ -170,21 +148,5 @@ const metaDesc = en
       });
     }));
   </script>
-  <script>
-    // 2026-12-02: 絞ったあと、見えている中でいちばん新しい記事（並びの最初）を大きく出し（.is-lead）、段をそろえ直す（.is-mid）。上のスクリプトのあとに動く
-    document.querySelectorAll('.jf-tab').forEach((b) => b.addEventListener('click', () => {
-      const cards = Array.from(document.querySelectorAll<HTMLElement>('#journalGrid > .ji-card'));
-      const shown = cards.filter((c) => c.style.display !== 'none');
-      // 段をそろえる数え方（上の --- の midCount と同じ）: 2つ目から「2つで1段」をいくつ置くか
-      const r = Math.max(0, shown.length - 1);
-      let mid = 0;
-      for (let m = 0; m <= r; m += 2) if ((r - m) % 3 === 0) { mid = m; break; }
-      cards.forEach((c) => {
-        const k = shown.indexOf(c);
-        c.classList.toggle('is-lead', k === 0);
-        c.classList.toggle('is-mid', k > 0 && k <= mid);
-        c.classList.toggle('is-wide-t', k > 0 && k === shown.length - 1 && r % 2 === 1);   // タブレット（2列）で最後に1つだけ残る記事
-      });
-    }));
-  </script>
+  {/* 2026-12-07: 絞ったあと、見えている中でいちばん新しい記事を大きく出し直すスクリプト（12/02）は外した＝大きい記事が無くなったため（TAKE 12/07） */}
 </BaseLayout>
