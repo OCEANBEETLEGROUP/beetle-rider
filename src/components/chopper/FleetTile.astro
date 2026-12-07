@@ -1,0 +1,102 @@
+---
+/**
+ * chopper/FleetTile：車両を選ぶ棚（ui/Shelf の kind="fleet"）の1枚（2026-12-07・5回目）。
+ *   使う所: CHOPPER の一覧の CHOOSE YOUR MACHINE.（ChopperPage）と、車両のページの下の「ほかの車両」（ChopperDetailPage）。
+ *   TAKE 12/07「車両選択画面ですが、車両の中に文字があったときの方が良かった気がします」
+ *   ＝12/02 の版の形に戻す: 写真の下の暗い膜（.br-shade・12/02 と同じ膜）の上に、名前 → 型式 → 値段と VIEW DETAILS。
+ *   4回目の棚の動き（横にすべる・のぞく・つかんで引く・前へ次へ・数・進みの線・止まっていない車両の写真の幕）は部品 ui/Shelf と R4Runtime のまま。
+ *   止まっていない車両の幕（.br-tile__ph::after・r4.css）は写真の箱の中だけ＝字はその上の別の層なので暗くならない（12/04 の点検で直した所を守る）。
+ *   COMING SOON（リンクなし・写真をぼかす）と MAINTENANCE の札は今のまま（左上・墨の面）。名前だけ写真の中に。
+ *   字の大きさはカードの幅で決める（カードを幅の入れ物にして cqi）＝スマホ・タブレット・PC のどの幅でも 12/02 と同じ割合。
+ *   E-BIKE の BUILT FOR THE COAST も kind="fleet" の棚だが、このカードは使わない（形は r4.css の .br-tile のまま）。
+ */
+import CmsImage from '../CmsImage.astro';
+import { localePath } from '../../i18n/config';
+import { t } from '../../i18n/index';
+
+interface Props {
+  v: {
+    slug: string;
+    name: string;
+    base: string;
+    kind: string;
+    img: string;
+    imgW?: number;
+    imgH?: number;
+    price?: number | null;
+    status: string;
+  };
+  lang: 'ja' | 'en';
+}
+const { v, lang } = Astro.props;
+const more = t(lang, 'chopper.fleet.viewDetails') as string;
+---
+
+{v.status === 'hidden' ? (
+  <li class="br-shelf__item">
+    <div class="br-tile fl-card fl-card--soon">
+      <span class="br-tile__ph">
+        <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
+        <span class="br-chip br-chip--ink br-tile__chip fl-chip">COMING SOON</span>
+      </span>
+      <div class="fl-in br-shade">
+        <h3 class="br-d4 fl-t">{v.name}</h3>
+      </div>
+    </div>
+  </li>
+) : (
+  <li class="br-shelf__item">
+    <a href={localePath('/chopper/' + v.slug, lang)} class="br-tile fl-card">
+      <span class="br-tile__ph">
+        <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
+        {v.status === 'maintenance' && (
+          <span class="br-chip br-chip--ink br-tile__chip fl-chip">MAINTENANCE</span>
+        )}
+      </span>
+      <div class="fl-in br-shade">
+        <h3 class="br-d4 fl-t">{v.name}</h3>
+        <p class="fl-sp">{v.base}{' '}/ {v.kind}</p>
+        <p class="fl-foot">
+          {v.price && (
+            <span class="fl-price"><span class="br-num">¥{v.price.toLocaleString()}</span><span class="br-l">/ DAY</span></span>
+          )}
+          <span class="br-more fl-more">{more}</span>
+        </p>
+      </div>
+    </a>
+  </li>
+)}
+
+<style>
+  /* カード＝写真の箱だけの高さ（字は写真の上に重ねる）。カードを幅の入れ物にして、中の字と余白はカードの幅の割合（cqi）で決める */
+  .fl-card { position: relative; container-type: inline-size; color: #fff; }
+  /* 字の層: 写真の箱いっぱい・下にそろえる。暗い膜は .br-shade（::after・12/02 と同じ値）。字は膜の上 */
+  .fl-in { --fl-pad: clamp(16px, 6.4cqi, 24px); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--fl-pad); color: #fff; }
+  .fl-in > * { position: relative; z-index: 1; }
+  /* 札（COMING SOON・MAINTENANCE）の左の端を字の左の端にそろえる */
+  .fl-chip { top: clamp(16px, 6.4cqi, 24px); left: clamp(16px, 6.4cqi, 24px); }
+  /* 名前: 12/02 の版と同じ割合（カードの幅の約 10%・PC で約 38px・スマホで約 29px） */
+  .fl-t { margin: 0; font-size: clamp(26px, 10.4cqi, 42px); line-height: 0.92; overflow-wrap: anywhere; }
+  /* 型式: 12/02 と同じ 13px の太字。長い物は2行（行の長さをそろえる）。「/」の前は折れない空き（2行目が「/」で始まらない） */
+  .fl-sp { margin: 10px 0 0; font-size: 13px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+  /* 値段（左）と VIEW DETAILS（右）。幅が足りないときは VIEW DETAILS が次の行の右へ */
+  .fl-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin: 12px 0 0; }
+  .fl-price { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+  .fl-price .br-num { font-size: clamp(19px, 6cqi, 22px); line-height: 1; }
+  .fl-price .br-l { font-size: 13px; }
+  .fl-more { margin-left: auto; font-size: 13px; line-height: 1.2; text-underline-offset: 4px; white-space: nowrap; }
+  a.fl-card:is(:hover, :focus-visible) .fl-more { text-decoration-color: var(--color-brand-hot); }
+  /* キーボードで選んだ枠は写真の内側に（棚は上下を切るので、外に出すと見えない） */
+  a.fl-card:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .fl-card--soon { cursor: not-allowed; user-select: none; }
+  /* タブレット（768〜1023px）: 部品の 3.4 枚だとカードが約 200px になり、写真の中の字が写真の半分を埋める（型式が2行・VIEW DETAILS が次の行）。
+     この棚だけ 2.4 枚（768px で約 290px＝スマホのカードと同じ幅・右に 0.4 枚のぞく）。12/02 の版もこの幅は1枚 340px だった。
+     1024px からは部品のまま（3.4 枚・1024px で約 280px） */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .br-shelf__item { width: calc((100cqw - var(--br-shelf-pad) - var(--br-shelf-gap) * 2) / 2.4); }
+  }
+  /* 念のため: カードが 240px より細いときは VIEW DETAILS を出さない（カード全体が押せる）。今の幅の決まりでは出ない */
+  @container (max-width: 239px) {
+    .fl-more { display: none; }
+  }
+</style>

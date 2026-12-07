@@ -5,6 +5,7 @@ import CmsImage from '../../components/CmsImage.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import Dock from '../../components/ui/Dock.astro';
 import Shelf from '../../components/ui/Shelf.astro';
+import FleetTile from '../../components/chopper/FleetTile.astro';
 import { getVehicles } from '../../lib/microcms';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import RideRules from '../../components/chopper/RideRules.astro';
@@ -370,42 +371,13 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
     </div>
   </section>
 
-  {/* Section 5: ほかの車両の棚（2026-12-04・部品 ui/Shelf・kind fleet。題は CHOPPER の一覧と同じ言葉・カードも同じ形）。今見ている車両は除く */}
+  {/* Section 5: ほかの車両の棚（2026-12-04・部品 ui/Shelf・kind fleet。題は CHOPPER の一覧と同じ言葉・カードも同じ形）。今見ている車両は除く。
+       2026-12-07: カードは CHOPPER の一覧と同じ部品 chopper/FleetTile（字を写真の中に・TAKE「車両の中に文字があったときの方が良かった」） */}
   {others.length > 0 && (
     <section class="br-sec cd-sec cd-others" id="otherMachines">
       <Shelf kind="fleet" title={t('chopper.fleet.heading') as string} total={others.length}
              label={en ? 'Fleet' : '車両の一覧'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'}>
-        {others.map((v) => (
-          v.status === 'hidden' ? (
-            <li class="br-shelf__item">
-              <div class="br-tile cd-tile--soon">
-                <span class="br-tile__ph">
-                  <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
-                  <span class="br-chip br-chip--ink br-tile__chip">COMING SOON</span>
-                </span>
-                <h3 class="br-d4 br-tile__t">{v.name}</h3>
-              </div>
-            </li>
-          ) : (
-            <li class="br-shelf__item">
-              <a href={localePath('/chopper/' + v.slug, lang)} class="br-tile">
-                <span class="br-tile__ph">
-                  <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
-                  {v.status === 'maintenance' && (
-                    <span class="br-chip br-chip--ink br-tile__chip">MAINTENANCE</span>
-                  )}
-                </span>
-                <h3 class="br-d4 br-tile__t">{v.name}</h3>
-                <p class="br-tile__l2">
-                  {v.price && (
-                    <><span class="br-num">¥{v.price.toLocaleString()}</span><span class="br-l">/ DAY</span></>
-                  )}
-                  <span class="br-tile__sp">{v.base} / {v.kind}</span>
-                </p>
-              </a>
-            </li>
-          )
-        ))}
+        {others.map((v) => <FleetTile v={v} lang={lang} />)}
       </Shelf>
     </section>
   )}
@@ -666,9 +638,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   /* 含まれる物: 点線の行（頭の印なし） */
   .cd-price__items { list-style: none; margin: 18px 0 0; padding: 0; border-top: var(--br-dot); }
   .cd-price__items li { padding: 11px 0 10px; border-bottom: var(--br-dot); font-size: 14px; font-weight: 500; line-height: 1.5; }
-  .cd-tile--soon { cursor: not-allowed; user-select: none; }
-  /* ほかの車両の棚: 「ベース / 種類」はいつも値段の下の行（長さで折れたり折れなかったりして、カードの字の段の高さがずれないように） */
-  .cd-others .br-tile__sp { flex: 0 0 100%; margin-left: 0; }
+  /* ほかの車両の棚: カードの形は部品 chopper/FleetTile（2026-12-07） */
   .cd-board__foot { margin: 0; padding-top: 16px; border-top: var(--br-rule) solid var(--color-ink); font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--color-ink); }
 
   /* ---- 免許の確認: カードは部品 chopper/LicenseCard（形もそちら・2026-12-02 点検の直し） ---- */
