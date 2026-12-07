@@ -26,6 +26,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { rulesCopy, splitRule, lines } from '../../components/ebike/rulesCopy';
+import { noDash, type NoDashOpt } from '../../components/text/noDash';
 import RuleSignal from '../../components/illust/RuleSignal.astro';
 import RulePosition from '../../components/illust/RulePosition.astro';
 import RuleTwoStep from '../../components/illust/RuleTwoStep.astro';
@@ -53,6 +54,10 @@ const altTwoStep = en ? 'Two-step right turn: go straight across the intersectio
 // x は絵の箱（viewBox 200〜1040）の中での、レーンの真ん中の位置（%）: 歩道 300・自転車道 400・車道 560（左の車線の真ん中。670 は真ん中の破線の真上で、指す線が破線の続きに見えるため）
 const lanes = [{ name: '歩道', x: 11.9 }, { name: '自転車道', x: 23.8 }, { name: '車道', x: 42.86 }];
 // 「E-BIKE」の途中（ハイフン）で行が折れないように、本文の3か所（大原則の説明・ルール1の注記・ルール4のだめの行）で語を包む（.rl-nw。文は変えない・2026-12-08: スマホで「必ずE- / BIKEから」と折れていた）
+// 2026-12-08（直しの2回目）: 文の中の長い線の所。日本語は前のまま、線を出さずにそこで改行（lines）。
+// 英語は改行にすると句読点の無い行の切れ目になる（「Three minutes ⏎ then the coast is yours.」・スマホで「motor vehicle」だけの行）ので、
+// サイトの共通の決まり（../text/noDash）でつなぐ: then などのつなぎ言葉の前は「, 」・ほかは「: 」（大原則の説明だけ「, 」を指定）。文の元（rulesCopy.ts）は変えていない
+const brk = (s: string, o?: NoDashOpt) => (en ? [noDash(s, 'en', o)] : lines(s));
 // 小さなルールの頭の小さな絵（並びは rulesCopy の small と同じ順: 速さ・1人・飲酒とスマホとイヤホン・駐輪）
 const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
 ---
@@ -67,7 +72,7 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
         {/* ページの題 */}
         <header class="rl-top">
           <SectionTitle size="page" as="h1" rule={false} reveal={false} label={L.label} heading={L.heading} />
-          <p class:list={['rl-lead', !en && 'br-mt']}>{lines(L.sub).map((x, i) => <>{i > 0 && <br />}{x}</>)}</p>
+          <p class:list={['rl-lead', !en && 'br-mt']}>{brk(L.sub).map((x, i) => <>{i > 0 && <br />}{x}</>)}</p>
         </header>
 
         {/* ルールへ跳ぶ札の列（言葉は前の目次のまま）。スマホは横にすべる列・1024px 以上は4つ並べてヘッダーの下に貼り付く。
@@ -88,7 +93,7 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
         {/* 大原則: 覚える1文は大きく（日本語は太い明朝） */}
         <section class="rl-sec rl-idea">
           <SectionTitle size="sub" label={L.bigIdea} heading={L.bigIdeaTitle} />
-          <p class:list={['rl-body reveal', !en && 'br-mt']}>{lines(L.bigIdeaBody).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="rl-nw">E-BIKE</span>}{p}</>)}</>)}</p>
+          <p class:list={['rl-body reveal', !en && 'br-mt']}>{brk(L.bigIdeaBody, { en: ', ' }).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="rl-nw">E-BIKE</span>}{p}</>)}</>)}</p>
           <p class:list={['rl-say reveal', !en && 'br-m']}>“{L.bigIdeaQuote}”</p>
         </section>
 
@@ -99,10 +104,10 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
           </SectionTitle>
           <RuleSignal label={L.imgAltSignal} class="rl-art reveal" />
           <ul class="rl-list br-rows reveal" data-stagger="0.06">
-            {L.r1do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
-            {L.r1dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r1do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r1dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
-          <p class="rl-note">{lines(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="rl-nw">E-BIKE</span>}{p}</>)}</>)}</p>
+          <p class="rl-note">{brk(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="rl-nw">E-BIKE</span>}{p}</>)}</>)}</p>
         </section>
 
         {/* ルール2・3: 左側通行＋左端（自転車の通る所も走ってよい＝前の図にあった事実を絵に残した） */}
@@ -118,8 +123,8 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
             <RulePosition label={altPosition} class="rl-art" />
           </div>
           <ul class="rl-list br-rows reveal" data-stagger="0.06">
-            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
-            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{lines(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
         </section>
 
@@ -210,7 +215,7 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
 
   /* ---- ページの題の下の一言（日本語は細い明朝） ---- */
   .rl-lead { max-width: 42em; margin-top: -4px; font-size: var(--br-fs-body); line-height: var(--br-lh-body); color: #fff; }
-  .rl-lead:not(.br-mt) { font-weight: 500; }
+  .rl-lead:not(.br-mt) { font-weight: 500; max-width: 34em; }
   .rl-lead.br-mt { font-size: 17px; line-height: 2.05; text-wrap: pretty; }
 
   /* ---- ルールへ跳ぶ札の列: 溝（沈んだ面）の上に札。札＝番号の白い四角＋題。行ごと押せる（高さ 48px 以上）。
@@ -243,7 +248,8 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
   /* ---- 大原則: 説明（日本語は細い明朝）→ 覚える1文（大きく） ---- */
   .rl-body { max-width: 42em; font-size: var(--br-fs-body); line-height: var(--br-lh-body); color: #fff; text-wrap: pretty; }   /* 1行は 1列の幅（760px）の中で全角 42 字まで（36 字だと句の折り返しで行の右ががたがたになった） */
   .rl-nw { white-space: nowrap; }
-  .rl-body:not(.br-mt) { font-weight: 500; }
+  /* 英語は長い線の所で改行しなくなった（2026-12-08・直しの2回目）ので、1行を英字 75 字ほどまでに（42em のままだと1行 93 字） */
+  .rl-body:not(.br-mt) { font-weight: 500; max-width: 34em; }
   .rl-body.br-mt { font-size: 16px; line-height: 2.05; }
   .rl-say { margin-top: var(--br-gap-block); font-size: clamp(19px, 2.1vw, 24px); font-weight: 700; line-height: 1.55; color: #fff; }
   .rl-say.br-m { font-size: clamp(20px, 2.3vw, 27px); line-height: 1.75; }

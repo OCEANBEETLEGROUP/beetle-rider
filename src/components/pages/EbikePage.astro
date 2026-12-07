@@ -568,6 +568,15 @@ const ebikeSchema = [
   @media (max-width: 767px) {
     .eb-cards :global(.br-shelf__item) { width: 74cqw; }
   }
+  /* 2026-12-08（直しの2回目）: 768〜1199px は2列×2段に並べる（スマホは棚・1200px 以上は4枚を横に）。
+     768〜1023px は棚のままだと1枚が 204px で、説明が1行 13 字ほど×5〜6行に詰まり、4枚目は字が途中で切れていた。1024〜1199px も4枚を横に並べると1枚 210〜250px で同じ詰まり方。
+     2列なら1枚 333〜532px（写真 4:3・説明は1行 20 字より長い）で、4か所とも送らずに読める。すべる所が無いので、数・前へ次へ・進みの線は出さない（PC の「並べるだけ」と同じ）。
+     1024px 以上は土台の「並べるだけ」（r4.css の pcgrid＝横に流す）が掛かるので、流す向きを行に戻す */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .eb-cards :global(.br-shelf__head), .eb-cards :global(.br-shelf__bar) { display: none !important; }
+    .eb-cards :global(.br-shelf__track) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-gap-block) var(--br-gap-col); padding-inline: var(--br-pad-x); overflow: visible; scroll-snap-type: none; cursor: auto; }
+    .eb-cards :global(.br-shelf__item) { width: auto; }
+  }
 
   /* ---- ルールと FAQ: 左に交通ルールへの入口（2026-12-08: 板なし・地に直接。FAQ を読む間も上に残る）、右に点線の行。
      2026-12-08: 行の上下を広げ（16/14 → 20/18px）・答えを本文の大きさ（15/16px・1行 36 字まで）に。閉じている答えは見えなくする（visibility。読み上げと Tab が閉じた答えに入らない） ---- */
@@ -593,8 +602,13 @@ const ebikeSchema = [
   @media (max-width: 767px) {
     .eb-hero__body { padding-bottom: 88px; }   /* 画面の下の予約の帯に、題と一言が重ならないように（JS なしでは帯がいつも出ている。前の右下のボタンのときと同じ値） */
     .eb-hero__kanji { font-size: clamp(38px, 10.6vw, 46px); top: 22px; }
-    /* プランは縦に3つ。名前と時間の右に値段を置いて、1つを短く（見比べやすく）＝12/02 と同じ */
-    .eb-plans { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* プランは縦に3つ。名前と時間の右に値段を置いて、1つを短く（見比べやすく）＝12/02 と同じ。
+     2026-12-08（直しの2回目）: この形を 767px 以下 → 1023px 以下に広げた。768px で3枚を横に並べると1枚 220px（内側 172px）で、
+     説明が1行 11 字ほど・「24時間前まで無料キャンセル」が2行に折れていた（900px でも内側 208px で英語の同じ行が2行）。
+     3枚を横に並べるのは 1024px から（1枚 296px・内側 238px）。カードの形（白い3枚）と中身は同じ */
+  @media (max-width: 1023px) {
+    .eb-plans { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .eb-plan__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; }
     .eb-plan__price { margin-top: 0; font-size: calc(52px * var(--br-k)); }
   }
