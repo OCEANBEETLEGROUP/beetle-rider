@@ -175,7 +175,8 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
      地図は set:html で入れる＝中の部品は :global で指す */
   .hm-map :global(.hm-dm) { --mu: 1; --mu-max: 1; }
   @media (min-width: 768px) and (max-width: 1023px) { .hm-map :global(.hm-dm) { --mu: 0.75; } }
-  @media (max-width: 767px) { .hm-map :global(.hm-dm) { --mu: 1.72; --mu-max: 1.72; } }
+  /* 12/07: 幅 350px の画面（地図 310px）でも字が 12px より小さくならないよう、スマホの上限を 1.95 に（前は 1.72＝10.7px だった） */
+  @media (max-width: 767px) { .hm-map :global(.hm-dm) { --mu: 1.72; --mu-max: 1.95; } }
 
   @media (max-width: 767px) {
     .hm-access { row-gap: 26px; }
@@ -198,7 +199,10 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
      陸 #E4DED3 は EC の地図と同じ（🔴 ベージュは地図の陸だけの例外）。海は塗らない（透過）。色の変数は地図の部品の中（ここ）で決める */
   .hm-map .hm-dm { --map-land-c: #E4DED3; --map-ink-c: #0A0A0A; display: block; width: 100%; height: auto; }
   .hm-map .hm-dm .m-land { fill: var(--map-land-c); stroke: none; }
-  .hm-map .hm-dm .m-coast { fill: none; stroke: var(--map-ink-c); stroke-opacity: 1; stroke-width: calc(2.6px * var(--mu)); stroke-linejoin: round; stroke-linecap: round; }
+  /* 12/07（TAKE「ECサイトの地図と同じデザインにして」）: 塗るのは神奈川と東京の県の形だけ（陸の色＋細い墨の線・県の境も墨）。
+     まわりの県は陸の色の薄い線だけ（m-far・枠の近くは SVG の stroke-opacity で段々に薄く）。四角い陸の面と端のぼかしは無い */
+  .hm-map .hm-dm .m-coast { fill: none; stroke: var(--map-ink-c); stroke-opacity: 1; stroke-width: calc(2px * var(--mu)); stroke-linejoin: round; stroke-linecap: round; }
+  .hm-map .hm-dm .m-far { fill: none; stroke: var(--map-land-c); stroke-width: calc(1.3px * var(--mu)); stroke-linejoin: round; stroke-linecap: round; opacity: 0.42; }
   .hm-map .hm-dm .m-road { fill: none; stroke: var(--map-ink-c); stroke-width: calc(4px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
   .hm-map .hm-dm .m-main-u { fill: none; stroke: var(--map-land-c); stroke-width: calc(10.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
   .hm-map .hm-dm .m-main { fill: none; stroke: var(--color-brand, #C30E23); stroke-width: calc(6.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
@@ -216,7 +220,7 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   /* 線の太さ: PC とタブレットは THE ROAD の地図と同じ手に見える太さ（上の値）。スマホは --mu が大きい（字を読める大きさに保つため）＝前の値のまま（画面の上で約 2px・3px・5px） */
   @media (max-width: 767px) {
     .hm-map .hm-dm .m-pin { r: calc(5px * var(--mu)); stroke-width: calc(2.2px * var(--mu)); }
-    .hm-map .hm-dm .m-coast { stroke-width: calc(2px * var(--mu)); }
+    .hm-map .hm-dm .m-coast { stroke-width: calc(1.4px * var(--mu)); } .hm-map .hm-dm .m-far { stroke-width: calc(1px * var(--mu)); }
     .hm-map .hm-dm .m-road { stroke-width: calc(3px * var(--mu)); }
     .hm-map .hm-dm .m-main-u { stroke-width: calc(9px * var(--mu)); }
     .hm-map .hm-dm .m-main { stroke-width: calc(5px * var(--mu)); }
