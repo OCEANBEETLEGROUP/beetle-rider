@@ -123,7 +123,8 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
 ) : (
 <BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src}>
 
-  {/* 2026-12-04（4回目）: 料金は1枚の白い板の2行・予約は画面の下の帯・数字は立った字（.br-num）・手書きの番号は外した。
+  {/* 2026-12-08（5回目）: 色の板をやめて余白を広げた（TAKE 12/08）。料金は2枚のカード・免許のチェックと Before You Ride は地の上に直接（部品の中）。
+       2026-12-04（4回目）: 料金は1枚の白い板の2行・予約は画面の下の帯・数字は立った字（.br-num）・手書きの番号は外した。
        見た目は EC とそろえた決まり（2026-11-29・docs/20261129_skin_guide.md）。
        予約（Bokun）・スライダーのスクリプトと、それが触る id は変えていない（12/02: 写真送りの点に読み上げの名前を足しただけ）。形はこのファイルの下の <style>（.cd-*）。
        免許のチェック・Before You Ride は CHOPPER の一覧と同じ部品（src/components/chopper/LicenseCard・RideRules） */}
@@ -214,99 +215,88 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
 
   {/* Section 2: Plans & Booking
        2026-12-04（4回目）: 1枚の白い板に、2つの値段の行（DAY RIDE・MULTI-DAY）。前は左右2つの段（上に太い線）だった。
-       ・行＝左に名前と1行の説明・真ん中に値段（.br-num）・右に予約のボタン。2つのボタンはどちらもいつも見える（切り替えで隠さない）
-       ・含まれる物は点線の行（頭のチェックの絵は外した）。無料キャンセルの1行は板のいちばん下に1回（前は題の横）
-       ・Most Popular の札は、名前の横の小さい事実のチップ（墨の線）で残した
-       ・予約のボタン（.bokunButton）の data-src・data-testid・disabled・言葉は1文字も変えていない。見た目のクラスだけ（白い板の上なので MULTI-DAY は白 → 墨） */}
+       2026-12-08（5回目・TAKE 12/08「全体的に、ただ背景を四角置いてドーンと載せているだけに見えてしまっています。もっとアプリライクにわかりやすく」
+       「もっと余裕を持たせてください」）: 幅いっぱいの白い板をやめた。題はほかの区切りと同じ区画の題（地の上）。
+       プランは2枚のカード（E-BIKE の料金と同じ形＝TAKE 12/07「プランも普通にカード形式の方が分かりやすかった」）: 名前（と札）→ 値段 → 説明 → 含まれる物 → 予約のボタン → 注記。
+       2枚のボタンは同じ高さに並ぶ。無料キャンセルの1行はカードの下に1回（地の上）
+       ・Most Popular の札は、名前の横の小さい事実のチップ（墨の線）のまま
+       ・予約のボタン（.bokunButton）の data-src・data-testid・disabled・言葉・クラスは1文字も変えていない（置く場所だけ） */}
   <section class="br-sec cd-sec cd-book" id="plans">
     {/* id="planCards" は画面の下の帯の「BOOK THIS MACHINE」が連れてくる場所（スクリプトはこの上の端の 100px 上で止まる） */}
     <div class="br-wrap" id="planCards">
-      <div class="cd-board reveal">
-        <SectionTitle
-          label={t('detail.plans.label') as string}
-          heading={t('detail.plans.heading') as string}
-          kind="tool"
-          reveal={false}
-          class="cd-board__title"
-        />
+      <SectionTitle
+        label={t('detail.plans.label') as string}
+        heading={t('detail.plans.heading') as string}
+      />
 
-        <ul class="br-rows br-rows--ink cd-prices">
-          {/* DAY RIDE */}
-          <li class="cd-price">
-            <div class="br-row br-row--price cd-price__row">
-              <div class="br-row__what cd-price__what">
-                <div class="cd-price__head">
-                  <h3 class="br-d4 cd-price__name">{t('detail.dayride.name')}</h3>
-                  <span class="br-chip br-chip--line cd-price__chip">{t('detail.dayride.badge')}</span>
-                </div>
-                <p class="br-row__sub cd-price__desc">
-                  {t('detail.dayride.desc')}
-                </p>
-                <p class="cd-price__note">{t('detail.dayride.note')}</p>
-              </div>
-              <p class="br-row__price cd-price__yen">
-                <span class="br-num cd-price__n">&yen;{dayPriceFormatted}</span><span class="cd-price__from">〜</span><span class="br-l cd-price__per">{t('common.perDay')}</span>
-              </p>
-              <div class="cd-price__cta">
-                {isMaintenance ? (
-                  <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
-                ) : vehicle.bokunDayRideId ? (
-                  <button class="bokunButton br-btn br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunDayRideId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
-                ) : (
-                  <button class="br-btn br-btn--lg br-btn--block" disabled>
-                    <span>{t('common.comingSoon')}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-            <ul class="cd-price__items">
-              {(t('detail.dayride.items') as string[]).map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </li>
+      <ul class="cd-plans reveal" data-stagger="0.08">
+        {/* DAY RIDE */}
+        <li class="cd-plan">
+          <div class="cd-plan__head">
+            <h3 class="br-d4 cd-plan__name">{t('detail.dayride.name')}</h3>
+            <span class="br-chip br-chip--line cd-plan__chip">{t('detail.dayride.badge')}</span>
+          </div>
+          <p class="cd-plan__yen">
+            <span class="br-num cd-plan__n">&yen;{dayPriceFormatted}</span><span class="cd-plan__from">〜</span><span class="br-l cd-plan__per">{t('common.perDay')}</span>
+          </p>
+          <p class="cd-plan__desc">
+            {t('detail.dayride.desc')}
+          </p>
+          <ul class="cd-plan__items">
+            {(t('detail.dayride.items') as string[]).map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <div class="cd-plan__cta">
+            {isMaintenance ? (
+              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
+            ) : vehicle.bokunDayRideId ? (
+              <button class="bokunButton br-btn br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunDayRideId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            ) : (
+              <button class="br-btn br-btn--lg br-btn--block" disabled>
+                <span>{t('common.comingSoon')}</span>
+              </button>
+            )}
+          </div>
+          <p class="cd-plan__note">{t('detail.dayride.note')}</p>
+        </li>
 
-          {/* MULTI-DAY */}
-          <li class="cd-price">
-            <div class="br-row br-row--price cd-price__row">
-              <div class="br-row__what cd-price__what">
-                <div class="cd-price__head">
-                  <h3 class="br-d4 cd-price__name">{t('detail.multiday.name')}</h3>
-                </div>
-                <p class="br-row__sub cd-price__desc">
-                  {noDash(t('detail.multiday.desc') as string, lang)}
-                </p>
-                <p class="cd-price__note">{noDash(t('detail.multiday.note') as string, lang)}</p>
-              </div>
-              <p class="br-row__price cd-price__yen">
-                <span class="br-num cd-price__n">&yen;{multiPriceFormatted}</span><span class="cd-price__from">〜</span><span class="br-l cd-price__per">{t('common.per2days')}</span>
-              </p>
-              <div class="cd-price__cta">
-                {isMaintenance ? (
-                  <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
-                ) : vehicle.bokunMultiDayId ? (
-                  <button class="bokunButton br-btn br-btn--ink br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunMultiDayId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
-                ) : (
-                  <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>
-                    <span>{t('common.comingSoon')}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-            <ul class="cd-price__items">
-              {(t('detail.multiday.items') as string[]).map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </li>
-        </ul>
+        {/* MULTI-DAY */}
+        <li class="cd-plan">
+          <div class="cd-plan__head">
+            <h3 class="br-d4 cd-plan__name">{t('detail.multiday.name')}</h3>
+          </div>
+          <p class="cd-plan__yen">
+            <span class="br-num cd-plan__n">&yen;{multiPriceFormatted}</span><span class="cd-plan__from">〜</span><span class="br-l cd-plan__per">{t('common.per2days')}</span>
+          </p>
+          <p class="cd-plan__desc">
+            {noDash(t('detail.multiday.desc') as string, lang)}
+          </p>
+          <ul class="cd-plan__items">
+            {(t('detail.multiday.items') as string[]).map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <div class="cd-plan__cta">
+            {isMaintenance ? (
+              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
+            ) : vehicle.bokunMultiDayId ? (
+              <button class="bokunButton br-btn br-btn--ink br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunMultiDayId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            ) : (
+              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>
+                <span>{t('common.comingSoon')}</span>
+              </button>
+            )}
+          </div>
+          <p class="cd-plan__note">{noDash(t('detail.multiday.note') as string, lang)}</p>
+        </li>
+      </ul>
 
-        {/* 無料キャンセルの1行（板のいちばん下に1回） */}
-        <p class="cd-board__foot">{t('common.freeCancelChopper')}</p>
-      </div>
+      {/* 無料キャンセルの1行（カードの下に1回） */}
+      <p class="cd-book__foot">{t('common.freeCancelChopper')}</p>
     </div>
 
-    {/* ライドガイド（TAKE A2）への入口は、下の Before You Ride の中の白い板（部品 chopper/RideGuideCard） */}
+    {/* ライドガイド（TAKE A2）への入口は、下の Before You Ride の中（部品 chopper/RideGuideCard） */}
   </section>
 
   {/* Section 2.5: License Check（BOOK NOW直後＝予約判断の瞬間に資格確認できる配置）
@@ -565,7 +555,9 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-hero, .cd-sec { line-break: strict; }
 
   /* ---- 上: 戻るリンク・名前（ページの題）・番号・ベース車両・状態 ---- */
-  .cd-hero { padding-top: clamp(20px, 2.8vw, 34px); }
+  /* 2026-12-08: 上 20〜34px・下 0 → 上下とも 40〜56px（下の料金の区切りと合わせて、写真の下が詰まらない） */
+  .cd-hero { padding-block: 44px; }
+  @media (min-width: 768px) { .cd-hero { padding-block: clamp(56px, 4.2vw, 64px); } }
   .cd-back { position: relative; display: inline-block; }
   .cd-back::before { content: ""; position: absolute; inset: -12px -6px; }   /* 押せる高さ 44px（見た目は同じ） */
   .cd-head { margin: clamp(22px, 2.6vw, 32px) 0 clamp(20px, 2.4vw, 28px); }
@@ -604,38 +596,30 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-dots button:not(.bg-white) { background-color: #fff; opacity: 0.45; }
   .cd-dots button:not(.bg-white):hover { opacity: 0.85; }
 
-  /* ---- 料金: 1枚の白い板に2つの値段の行（2026-12-04・4回目）。角 0・影なし・枠の線なし。字と線は墨 ----
-     板の中の並び: 題 → DAY RIDE の行 → 含まれる物（点線の行）→ MULTI-DAY の行 → 含まれる物 → 無料キャンセルの1行。
-     行（.cd-price__row）: PC は「名前と説明 / 値段 / ボタン」の3列（2行とも同じ列の幅＝値段とボタンの左がそろう）。スマホは「名前と説明」の下に「値段・ボタン」 */
-  .cd-board { --br-dot: var(--br-dot-ink); background: #fff; color: var(--color-ink); padding: clamp(20px, 3vw, 40px); }
-  .cd-board .cd-board__title { margin-bottom: clamp(14px, 1.8vw, 22px); color: var(--color-ink); }
-  .cd-prices { list-style: none; margin: 0; padding: 0; }
-  .cd-prices > .cd-price { padding: clamp(18px, 2.2vw, 26px) 0 clamp(20px, 2.4vw, 30px); border-top: var(--br-rule) solid var(--color-ink); border-bottom: 0; }
-  /* スマホ: 上の段に名前（と札）・値段、次に説明、下に幅いっぱいのボタン */
-  .cd-price__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head yen" "desc desc" "note note" "cta cta"; gap: 8px 14px; align-items: center; padding: 0; border: 0; }
-  .cd-price__what { display: contents; }
-  .cd-price__head { grid-area: head; }
-  .cd-price__desc { grid-area: desc; }
-  .cd-price__yen { grid-area: yen; justify-content: flex-end; }
-  .cd-price__cta { grid-area: cta; margin-top: 6px; }
-  .cd-price__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-  .cd-price__name { margin: 0; padding-right: 0.06em; }
-  .cd-price__chip { flex: none; color: var(--color-ink); }
-  .cd-price__desc { margin: 0; max-width: 36em; font-size: 14.5px; font-weight: 500; line-height: 1.7; color: var(--color-ink); }
-  .cd-price__yen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 0; white-space: nowrap; }
-  .cd-price__n { font-size: clamp(32px, 4vw, 44px); line-height: 1; }
-  /* 値段の「〜」: 題の字体に無い字なので、日本語の太い字で小さく・数字の高さの真ん中に（12/01 の決まりのまま。立った数字に合わせて傾きは外した） */
-  .cd-price__from { display: inline-block; margin: 0 0 0 -0.02em; font-family: var(--font-heading-jp); font-weight: 700; font-size: 20px; line-height: 1; transform: translateY(-0.28em); -webkit-text-stroke: 0.06em currentColor; }
-  .cd-price__per { font-size: 13px; }
-  .cd-price__cta .br-btn { min-width: 0; }
-  .cd-price__cta .br-btn[disabled] { pointer-events: none; }   /* 予約できない車両: 乗せても色を変えない */
-  .cd-board .br-btn--line { color: var(--color-ink); }          /* 白い板の上の線のボタン（MAINTENANCE・COMING SOON）は墨の線 */
-  .cd-price__note { grid-area: note; margin: 0; font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--br-mute-ink); }
-  /* 含まれる物: 点線の行（頭の印なし） */
-  .cd-price__items { list-style: none; margin: 18px 0 0; padding: 0; border-top: var(--br-dot); }
-  .cd-price__items li { padding: 11px 0 10px; border-bottom: var(--br-dot); font-size: 14px; font-weight: 500; line-height: 1.5; }
-  /* ほかの車両の棚: カードの形は部品 chopper/FleetTile（2026-12-07） */
-  .cd-board__foot { margin: 0; padding-top: 16px; border-top: var(--br-rule) solid var(--color-ink); font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--color-ink); }
+  /* ---- 料金: 2枚のカード（2026-12-08・5回目。前は幅いっぱいの白い板に2行）。角 0・影なし・枠の線なし。カードの字と線は墨 ----
+     カード＝予約のボタンを持つ押せるかたまり（面を持つのは押せる物だけ）。E-BIKE の料金のカードと同じ白い面。
+     中の並び: 名前（と札）→ 値段 → 説明 → 含まれる物（点線の行・伸びてボタンの高さをそろえる）→ 予約のボタン → 注記 */
+  .cd-plans { --br-dot: var(--br-dot-ink); list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 0; padding: 0; }
+  .cd-plan { display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; padding: var(--br-card-pad); padding-bottom: calc(var(--br-card-pad) - 4px); background: #fff; color: var(--color-ink); }
+  .cd-plan__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 30px; }
+  .cd-plan__name { margin: 0; padding-right: 0.06em; font-size: clamp(26px, 2.4vw, 32px); }
+  .cd-plan__chip { flex: none; color: var(--color-ink); }
+  .cd-plan__yen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: clamp(18px, 2vw, 26px) 0 0; white-space: nowrap; }
+  .cd-plan__n { font-size: clamp(44px, 4.6vw, 64px); line-height: 1; }
+  /* 値段の「〜」: 題の字体に無い字なので、日本語の太い字で小さく・数字の高さの真ん中に（12/01 の決まりのまま） */
+  .cd-plan__from { display: inline-block; margin: 0 0 0 -0.02em; font-family: var(--font-heading-jp); font-weight: 700; font-size: 24px; line-height: 1; transform: translateY(-0.34em); -webkit-text-stroke: 0.06em currentColor; }
+  .cd-plan__per { font-size: 14px; }
+  .cd-plan__desc { margin: clamp(16px, 1.8vw, 22px) 0 0; padding-top: clamp(16px, 1.8vw, 22px); border-top: var(--br-hair-ink); font-size: var(--br-fs-body); font-weight: 500; line-height: 1.8; color: var(--color-ink); }
+  /* 含まれる物: 点線の行（頭の印なし）。伸びて、2枚のボタンを同じ高さに */
+  .cd-plan__items { flex: 1; list-style: none; margin: clamp(14px, 1.6vw, 20px) 0 0; padding: 0; border-top: var(--br-dot); }
+  .cd-plan__items li { padding: 13px 0 12px; border-bottom: var(--br-dot); font-size: 15px; font-weight: 500; line-height: 1.5; }
+  .cd-plan__cta { margin-top: clamp(22px, 2.4vw, 30px); }
+  .cd-plan__cta .br-btn { min-width: 0; min-height: 60px; }
+  .cd-plan__cta .br-btn[disabled] { pointer-events: none; }   /* 予約できない車両: 乗せても色を変えない */
+  .cd-plan .br-btn--line { color: var(--color-ink); }          /* 白いカードの上の線のボタン（MAINTENANCE・COMING SOON）は墨の線 */
+  .cd-plan__note { margin: 12px 0 0; font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--br-mute-ink); }
+  /* 無料キャンセルの1行（カードの下・地の上） */
+  .cd-book__foot { margin: clamp(20px, 2.2vw, 28px) 0 0; font-size: var(--br-fs-body); font-weight: 700; line-height: 1.6; color: #fff; }
 
   /* ---- 免許の確認: カードは部品 chopper/LicenseCard（形もそちら・2026-12-02 点検の直し） ---- */
 
@@ -643,19 +627,14 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-specs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
   .cd-specs .br-row { grid-template-columns: 116px minmax(0, 1fr); }
   .cd-specs .br-row:first-child { border-top: var(--br-dot); }
-  .cd-specs dd { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .cd-specs dd { font-size: var(--br-fs-body); font-weight: 600; overflow-wrap: anywhere; }
+  .cd-specs .br-row { padding-block: 22px; }
 
   /* ---- Before You Ride（語り・THINK YOU CAN HANDLE THIS?・約束ごと・ライドガイドの板）: 部品 chopper/RideRules（形もそちら・2026-12-02 点検の直し） ---- */
 
   @media (min-width: 768px) {
-    /* 料金の行: 名前と説明 / 値段 / ボタン。値段とボタンの列の幅は2行で同じ（左がそろう） */
-    .cd-price__row { grid-template-columns: minmax(0, 1fr) clamp(190px, 21vw, 250px) clamp(190px, 20vw, 240px); grid-template-areas: "what yen cta"; gap: 12px clamp(20px, 3vw, 40px); }
-    .cd-price__what { display: block; grid-area: what; }
-    .cd-price__desc { margin-top: 8px; }
-    .cd-price__note { margin-top: 6px; }
-    .cd-price__yen { justify-content: flex-start; }
-    .cd-price__cta { margin-top: 0; }
-    .cd-price__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 3vw, 40px); }
+    /* 料金のカード: 2枚を横に（間は列の間の決まり）。含まれる物は1列のまま（カードの幅 590px で2列にすると詰まる） */
+    .cd-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2vw, 28px); }
   }
   @media (min-width: 1100px) {
     .cd-specs { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(28px, 3.4vw, 48px); }
@@ -668,11 +647,5 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
     /* スマホ: 5 枚までは全部見える。6 枚目からは半分のぞく（横に動かせると分かる） */
     .cd-thumb { --cd-th: min(72px, calc((100vw - 2 * var(--br-pad-x) - 40px) / 5.5)); width: var(--cd-th); height: var(--cd-th); }
     .cd-info { flex-direction: column; align-items: flex-start; }
-    /* 料金の2行（DAY RIDE・MULTI-DAY）で、名前と値段の上下の位置を同じに（2026-12-04 直し）。
-       DAY RIDE は名前の下に MOST POPULAR のチップが折れて2段になり、値段だけが2段の真ん中に下がっていた。
-       名前の行と値段を同じ高さの箱（36px）にして上にそろえる＝どちらの行も、名前の行の真ん中に値段が来る */
-    .cd-price__head, .cd-price__yen { align-self: start; }
-    .cd-price__name { display: flex; align-items: center; min-height: 36px; }
-    .cd-price__yen { min-height: 36px; align-content: center; }
   }
 </style>
