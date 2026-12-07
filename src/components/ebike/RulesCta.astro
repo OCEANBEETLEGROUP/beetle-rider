@@ -11,6 +11,14 @@
  * 2026-12-04（4回目・TAKE 12/03「交通ルールの画像は自作」「背景はピンクじゃなくて透過で」）: 図を自作の透過の絵に替えた（src/components/illust/）。
  *   大きい板＝二段階右折の動かない版（RuleTwoStepSmall）・小さい板＝走る位置（RulePosition）。前と同じ組み合わせ。絵は墨の板の上に透過のまま、切らずに置く
  *   （前は写真の枠 .br-photo で端を切って拡大していた＝絵では信号や印が切れる。ゆっくり動かす data-par と乗せたときの拡大も外した）。飾りなので読み上げない（前の alt="" と同じ）
+ * 2026-12-08（5回目・TAKE「E-Bikeの交通ルールへのリンクですが、浮いているのでライセンスチェックのように黒じゃない方がいいかもしれません。
+ *   黒以外をメインにして飛ぶセクションを作ってください（黒色を使ってはいけないわけではないです）」「ただ背景を四角置いてドーンと載せているだけに見えてしまっています」）:
+ *   ・墨の板をやめ、ページのピンクの地の上に直接組む（交通ルールのページと同じ見え方＝透過の絵がピンクの上にそのまま乗る）。面を付けるのは押せる物＝白いボタンだけ
+ *   ・大きい方（variant="panel"）は1つの区切りの中身になった: 題「RIDE RIGHT.」はページの側が区切りの題（SectionTitle・上に太い線）で出す。ここは 絵｜一言・3つの決まり・ボタン
+ *   ・ボタンは列の幅いっぱい・高さ 60px（スマホ 56px）。入口ごと1つのリンクのまま（どこを押しても交通ルールのページへ）
+ *   ・小さい方（variant="card"・RULES & GUIDELINES の左）も同じ考え: 板なしで、絵・名前・時間・白いボタンを地に直接。消していない
+ *   ・走る位置の絵の自転車の通る所は、交通ルールのページと同じくページの地がのぞく（絵の部品は直さず、ここの CSS で塗りを外す）
+ *   ・言葉・絵・3つの決まり・リンクの行き先は前のまま
  */
 import type { Lang } from '../../i18n/config';
 import { localePath } from '../../i18n/config';
@@ -40,18 +48,17 @@ const time = en ? 'a 3-minute read' : '3分で読めます';
       <RuleTwoStepSmall class="eb-rc__art" />
     </span>
     <span class="eb-rc__body">
-      <span class="br-d eb-rc__t">{L.heading}</span>
       <span class:list={['eb-rc__hook', !en && 'br-m']}>{L.bigIdeaTitle}</span>
       <span class="eb-rc__rows">
         {rules.map((r, i) => (
           <span class="eb-rc__row" style={`--i:${i}`}>
-            {r.no && <span class="br-chip br-chip--ebike eb-rc__no">{r.no}</span>}
+            {r.no && <span class="br-chip br-chip--white eb-rc__no">{r.no}</span>}
             <span class="eb-rc__rule">{r.title}</span>
           </span>
         ))}
       </span>
       <span class="eb-rc__foot">
-        <span class="br-btn br-btn--white br-btn--lg eb-rc__btn">{L.label}</span>
+        <span class="br-btn br-btn--white br-btn--lg br-btn--block eb-rc__btn">{L.label}</span>
         <span class="eb-rc__note"><span class:list={['eb-rc__name', !en && 'br-m']}>{name}</span><span class="eb-rc__time">{time}</span></span>
       </span>
     </span>
@@ -70,85 +77,68 @@ const time = en ? 'a 3-minute read' : '3分で読めます';
 )}
 
 <style>
-  /* 板: 墨の地・白い字・角 0・枠と影なし。どこを押しても交通ルールのページへ */
-  .eb-rc { position: relative; display: grid; background: var(--color-ink); color: #fff; text-decoration: none; }
-  /* 絵は墨の板の上に透過のまま、切らずに真ん中に置く（板の縦横比が変わっても、信号や印が端で切れない） */
-  .eb-rc__media { display: grid; place-items: center; min-width: 0; padding: clamp(14px, 2.2vw, 30px); }
-  .eb-rc__media :global(.eb-rc__art) { width: 100%; height: auto; max-width: 600px; }
+  /* 入口: 板なし。ページのピンクの地の上に直接組む（2026-12-08）。白い字・角 0・枠と影なし。どこを押しても交通ルールのページへ。面があるのは白いボタンだけ */
+  .eb-rc { position: relative; display: grid; color: #fff; text-decoration: none; }
+  /* 絵は地の上に透過のまま、切らずに置く（信号や印が端で切れない） */
+  .eb-rc__media { display: grid; place-items: center; min-width: 0; }
+  .eb-rc__media :global(.eb-rc__art) { width: 100%; height: auto; max-width: 640px; }
   .eb-rc__body { display: flex; flex-direction: column; min-width: 0; }
+  .eb-rc__btn { min-height: 60px; }
 
-  /* ---- 大きい板（プランの下）: PC は左に図・右に字。スマホは図が上 ---- */
-  .eb-rc--panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: clamp(380px, 33vw, 460px); }
-  .eb-rc--panel .eb-rc__body { padding: clamp(28px, 3.2vw, 44px) clamp(24px, 3vw, 44px) clamp(28px, 3.2vw, 40px); }
-  .eb-rc__t { display: block; font-size: calc(clamp(48px, 5.4vw, 76px) * var(--br-k)); padding-right: 0.06em; }
-  .eb-rc__hook { display: block; margin-top: 16px; font-size: clamp(16px, 1.45vw, 19px); font-weight: 700; line-height: 1.5; }
-  .eb-rc__hook.br-m { font-size: clamp(18px, 1.7vw, 22px); line-height: 1.55; }
-  .eb-rc__rows { display: block; margin-top: clamp(18px, 2vw, 26px); border-top: var(--br-dot); }
-  .eb-rc__row { display: flex; align-items: center; gap: 14px; padding: 12px 0 11px; border-bottom: var(--br-dot); }
-  .eb-rc__no { flex: none; min-width: 6.2em; justify-content: center; padding: 5px 8px; }
-  .eb-rc__rule { min-width: 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; }
-  .eb-rc__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: auto; padding-top: clamp(22px, 2.4vw, 30px); }
-  .eb-rc__note { display: flex; flex-direction: column; gap: 3px; }
-  .eb-rc__name { font-size: 15px; font-weight: 700; line-height: 1.4; }
+  /* ---- 大きい方（区切り RIDE RIGHT. の中身）: PC は左に絵・右に一言と3つの決まりとボタン（縦の真ん中でそろえる）。スマホは絵が上 ---- */
+  .eb-rc--panel { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--br-gap-block) var(--br-gap-col); align-items: center; }
+  .eb-rc__hook { display: block; font-size: clamp(19px, 1.7vw, 24px); font-weight: 700; line-height: 1.5; }
+  .eb-rc__hook.br-m { font-size: clamp(21px, 2vw, 28px); line-height: 1.55; }
+  .eb-rc__rows { display: block; margin-top: clamp(20px, 2.2vw, 30px); border-top: var(--br-dot); }
+  .eb-rc__row { display: flex; align-items: center; gap: 16px; padding: 17px 0 16px; border-bottom: var(--br-dot); }
+  .eb-rc__no { flex: none; min-width: 6.2em; justify-content: center; padding: 6px 8px; }
+  .eb-rc__rule { min-width: 0; font-size: var(--br-fs-body); font-weight: 700; line-height: 1.55; }
+  .eb-rc__foot { display: flex; flex-direction: column; gap: 14px; margin-top: var(--br-gap-block); }
+  .eb-rc__note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+  .eb-rc__name { font-size: 15px; font-weight: 700; line-height: 1.5; }
   .eb-rc__name.br-m { font-size: 17px; }
-  .eb-rc__time { font-size: 13.5px; font-weight: 500; line-height: 1.5; }
+  .eb-rc__time { font-size: 14px; font-weight: 500; line-height: 1.5; }
 
-  /* ---- 小さい板（FAQ の左）: 図が上・下に名前とボタン ---- */
-  .eb-rc--card { grid-template-columns: minmax(0, 1fr); }
-  .eb-rc--card .eb-rc__media { padding: clamp(14px, 1.6vw, 20px) clamp(14px, 1.6vw, 20px) 0; }
-  .eb-rc--card .eb-rc__media :global(.eb-rc__art) { max-width: 300px; }
-  .eb-rc--card .eb-rc__body { padding: clamp(20px, 2.2vw, 28px); }
+  /* ---- 小さい方（FAQ の左）: 絵が上・下に名前と時間とボタン。板なし・左にそろえる ---- */
+  .eb-rc--card { grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 2.2vw, 28px); max-width: 380px; }
+  .eb-rc--card .eb-rc__media { place-items: start; }
+  .eb-rc--card .eb-rc__media :global(.eb-rc__art) { max-width: 320px; }
   .eb-rc--card .eb-rc__name { font-size: 17px; }
   .eb-rc--card .eb-rc__name.br-m { font-size: clamp(21px, 2vw, 25px); line-height: 1.35; }
   .eb-rc--card .eb-rc__name.br-d { font-size: calc(clamp(30px, 2.8vw, 38px) * var(--br-k)); }
   .eb-rc--card .eb-rc__time { margin-top: 6px; }
-  .eb-rc--card .eb-rc__btn { margin-top: 20px; }
+  .eb-rc--card .eb-rc__btn { margin-top: 22px; }
+  /* 走る位置の絵の自転車の通る所: 絵の部品は深い赤で塗ってある（＝道の中にページの地がのぞく見え方）。ピンクの地でも同じ見え方にする（交通ルールのページと同じ上書き） */
+  .eb-rc :global(.il--position rect[fill="#2D0A0A"]) { fill: none; }
 
-  /* 乗せたとき: ボタンは地を白のまま字をピンクに（EC の白いボタンと同じ型。地をピンクにすると、となりのルールの札のふだんの色と同じになる）。
-     ボタンの上に直に乗せたときも同じ（.bg-ebike の白いボタンの「墨の地」は、墨の板の上では消えて見える）。キーボードの枠は白 */
-  .eb-rc:is(:hover, :focus-visible) .eb-rc__btn { background: #fff; color: var(--color-ebike); }
-  .eb-rc:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  /* 乗せたとき: 白いボタンは墨の地に白い字（E-BIKE のページの白いボタンの決まり .bg-ebike .br-btn--white と同じ）。入口のどこに乗せても同じ。キーボードの枠は白 */
+  .eb-rc:is(:hover, :focus-visible) .eb-rc__btn { background: var(--color-ink); color: #fff; }
+  .eb-rc:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
 
-  /* 動き（段 2 以上）: 板がふわっと出たあと、題が左から現れ、1行・ルール・ボタンが順に上がる（段 1 は板ごとふわっと上がるだけ＝今までの部品と同じ） */
-  /* 板そのものが .br-rv（SkinRuntime が付ける）。読み込んだときに見えている板は .br-rv が付かない＝動かない */
-  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__t { animation: br-mo-wipe 0.8s var(--br-ease-io) calc(var(--br-rv-d, 0s) + 0.25s) backwards; }
-  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__hook { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.42s) backwards; }
-  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__row { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.52s + var(--i, 0) * 0.08s) backwards; }
-  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__foot { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.82s) backwards; }
+  /* 動き（段 2 以上）: 入口がふわっと出たあと、一言・決まり・ボタンが順に上がる（段 1 は入口ごとふわっと上がるだけ＝今までの部品と同じ） */
+  /* 入口そのものが .br-rv（SkinRuntime が付ける）。読み込んだときに見えている入口は .br-rv が付かない＝動かない */
+  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__hook { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.3s) backwards; }
+  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__row { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.4s + var(--i, 0) * 0.08s) backwards; }
+  :global(html[data-mo2]) .eb-rc.br-rv.is-in .eb-rc__foot { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.7s) backwards; }
   :global(html[data-mo2]) .eb-rc--card.br-rv.is-in .eb-rc__body > * { animation: br-mo-up 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + 0.3s) backwards; }
 
   @media (prefers-reduced-motion: reduce) {
     .eb-rc * { animation: none !important; }
   }
-  /* 1023px 以下は絵を上に・1024〜1180px は字の列を詰めて板を低くする */
-  @media (max-width: 1023px) {
-    .eb-rc--panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .eb-rc--panel .eb-rc__media { padding-bottom: 0; }
+  /* 899px 以下は絵を上に（1列）。絵は大きくしすぎない */
+  @media (max-width: 899px) {
+    .eb-rc--panel { grid-template-columns: minmax(0, 1fr); }
+    .eb-rc--panel .eb-rc__media :global(.eb-rc__art) { max-width: 520px; }
   }
-  @media (min-width: 1024px) and (max-width: 1180px) {
-    .eb-rc--panel { min-height: 380px; }
-    .eb-rc--panel .eb-rc__body { padding: 24px 24px 26px; }
-    .eb-rc--panel .eb-rc__hook { margin-top: 12px; }
-    .eb-rc--panel .eb-rc__hook.br-m { font-size: 17px; }
-    .eb-rc--panel .eb-rc__rows { margin-top: 14px; }
-    .eb-rc--panel .eb-rc__row { padding: 9px 0 8px; }
-    .eb-rc--panel .eb-rc__foot { gap: 12px 16px; padding-top: 18px; }
-    .eb-rc--panel .eb-rc__btn { font-size: calc(19px * var(--br-kl)); padding: 14px 24px 12px; }
-    .eb-rc--panel .eb-rc__name, .eb-rc--panel .eb-rc__name.br-m { font-size: 15px; }
-  }
-  /* タブレット（FAQ が1列になる幅）: 小さい板は図を左・字を右に（縦に長くしない） */
+  /* タブレット（FAQ が1列になる幅）: 小さい方は絵を左・字を右に（縦に長くしない） */
   @media (min-width: 768px) and (max-width: 899px) {
-    .eb-rc--card { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-    .eb-rc--card .eb-rc__media { padding-bottom: clamp(14px, 1.6vw, 20px); }
-    .eb-rc--card .eb-rc__body { justify-content: center; }
+    .eb-rc--card { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--br-gap-col); align-items: center; max-width: none; }
   }
   @media (max-width: 767px) {
-    .eb-rc__t { font-size: calc(clamp(44px, 12.4vw, 56px) * var(--br-k)); }
-    .eb-rc__row { gap: 12px; }
+    .eb-rc__btn { min-height: 56px; }
+    .eb-rc__row { gap: 12px; padding: 15px 0 14px; }
     .eb-rc__no { min-width: 5.6em; }
-    .eb-rc__rule { font-size: 14px; }
-    .eb-rc__foot .eb-rc__btn { width: 100%; }
-    /* 縦に積む幅では、小さい板（RULES & GUIDELINES）と同じ並び＝名前と時間が上・ボタンが下（同じ働きの部品は同じ並び。ISSUES I-27） */
-    .eb-rc__foot .eb-rc__note { order: -1; }
+    .eb-rc--card { max-width: none; }
+    .eb-rc--card .eb-rc__media { place-items: center; }
   }
 </style>

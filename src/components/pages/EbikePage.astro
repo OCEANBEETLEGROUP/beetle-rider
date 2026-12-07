@@ -8,8 +8,7 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import RulesCta from '../../components/ebike/RulesCta.astro';
 import Dock from '../../components/ui/Dock.astro';
 import Shelf from '../../components/ui/Shelf.astro';
-import Sheet from '../../components/ui/Sheet.astro';
-import { lines } from '../../components/ebike/rulesCopy';
+import { lines, rulesCopy } from '../../components/ebike/rulesCopy';
 import { noDash } from '../text/noDash';
 import { EBIKE_WIDGETS } from '../../lib/bokun';
 import { getDestinations } from '../../lib/microcms';
@@ -110,6 +109,8 @@ const SPEC_SIZES_BIG = '(max-width: 767px) 72vw, (max-width: 1023px) 30vw, (max-
 const SPEC_SIZES = '(max-width: 767px) 72vw, (max-width: 1023px) 30vw, 440px';
 const isNum = (v: string) => /\d/.test(v);   // 値に数字があれば立った数字の字（.br-num）
 const en = lang === 'en';
+// 交通ルールへの入口の区切りの題（交通ルールのページの題と同じ言葉・rulesCopy）
+const RL = rulesCopy(lang);
 
 // ページの上の題（「NO LICENSE.」「JUST RIDE.」の2行）。行ごとに床の下から上がる入れ物に入れる（言葉は同じ）
 const heroLines = (t(lang, 'ebike.hero.heading') as string).split('\n');
@@ -158,7 +159,8 @@ const ebikeSchema = [
         <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
       </video>
     </div>
-    <span class="eb-hero__kanji" lang="ja" aria-hidden="true"><span class="eb-hero__col" style="--c:0">鎌倉</span><span class="eb-hero__col" style="--c:1">散策</span></span>
+    {/* 2026-12-08（TAKE「トップの「鎌倉散策」は縦1列で大丈夫です」）: 2字ずつ2列（鎌倉｜散策）をやめ、上から 鎌・倉・散・策 の1列。字体（細い明朝）・色・右の端の位置は前のまま。スマホも1列 */}
+    <span class="eb-hero__kanji" lang="ja" aria-hidden="true"><span class="eb-hero__col" style="--c:0">鎌倉散策</span></span>
     <div class="br-wrap eb-hero__body">
       <h1 class="br-d eb-hero__title">{heroLines.map((ln, i) => <><span class="eb-hero__ln" style={`--l:${i}`}><span class="eb-hero__in">{ln}</span></span>{' '}</>)}</h1>
       <p class:list={['eb-hero__sub', lang === 'ja' && 'br-m']}>{t(lang, 'ebike.hero.sub')}</p>
@@ -264,19 +266,25 @@ const ebikeSchema = [
     </div>
   </section>
 
-  {/* 交通ルールへの入口（2026-12-02 TAKE E4「交通ルールの CTA が弱いので、もっと飛びやすいように強くしてください」）。
-       予約のすぐ下＝走る前に読む所に、幅いっぱいの墨の板。どこを押しても交通ルールのページへ（同じ入口は下のルールと FAQ の区画にも） */}
-  <section class="bg-ebike eb-rc-sec" aria-label={lang === 'en' ? 'The riding rules' : '交通ルールまとめ'}>
+  {/* 交通ルールへの入口（2026-12-02 TAKE E4「交通ルールの CTA が弱いので、もっと飛びやすいように強くしてください」）。予約のすぐ下＝走る前に読む所。
+       2026-12-08（5回目・TAKE「浮いているのでライセンスチェックのように黒じゃない方がいいかもしれません。黒以外をメインにして飛ぶセクションを作ってください」）:
+       幅いっぱいの墨の板をやめ、ほかの区切りと同じ作りの1つの区切りにした（上に太い線・題 RIDE RIGHT.・上下の余白は --br-sec-y）。
+       中身はピンクの地の上に直接: 左に透過の絵（二段階右折）・右に一言と3つの決まりと、列の幅いっぱいの白いボタン（高さ 60px）。どこを押しても交通ルールのページへ
+       （同じ入口は下のルールと FAQ の区画にも）。題の言葉は交通ルールのページの題（rulesCopy の heading）のまま */}
+  <section id="ride-rules" class="br-sec bg-ebike eb-rr">
     <div class="br-wrap">
+      <SectionTitle label={RL.label} heading={RL.heading} />
       <RulesCta lang={lang} variant="panel" />
     </div>
   </section>
 
   {/* Section 4: Destinations。題は英字の大きい斜体＋横に細い明朝の「鎌倉散策」。
        2026-12-04（4回目・アプリの部品）: 4枚を横の棚に（ui/Shelf の dest・スマホは次の1枚がのぞく・PC は4枚が幅に収まるので並べるだけ）。
-       カードは写真（4:3・角 0・左上に時間の札）と、その下の名前と場所と1文（地も枠も無い＝.br-tile）。
-       説明（d.detail）は、名前の右の「＋」で下から出る板（ui/Sheet・今夜ここだけ。PC は右から出る）。カードのどこを押しても開く。
-       土台のスクリプト（R4Runtime）が動いていないときは、前と同じ「＋」でその場に説明が開く（押した時に html.r4-js を見る）。言葉は前のまま */}
+       2026-12-08（5回目・TAKE「右からハンバーガーメニューのように場所の詳細が出てくる仕様は嫌なので、別にしてください。右から出てくる割には内容量が少なすぎます」）:
+       右から（スマホは下から）出る板（ui/Sheet）と、それを開く「＋」をやめた。説明は 2〜3 文と短い＝最初から全部カードに出す（押す物・画面を覆う物は無い）。
+       カードは 写真（4:3・角 0・左上に時間の札）→ 名前 → 場所の名前（明朝）→ 説明の全文。板の中にあった物（名前・時間の札・説明）は全部カードにある。
+       説明の頭の太字の名前（<strong>）は、カードの「場所の名前」と同じ言葉なので重ねない。前のカードの1文は説明の最初の文と同じ＝説明がその文で始まるときは重ねない
+       （microCMS が空で予備の文を使うときは、1文と説明が別の文＝両方出す）。言葉は前のまま */}
   <section id="destinations" class="br-sec bg-ebike eb-dest">
     <div class="br-wrap">
       {/* 2026-12-01: 手書きの「shrine to sea.」を外した（新しく作った言葉。今ある文から選ぶ決まり） */}
@@ -284,14 +292,21 @@ const ebikeSchema = [
     </div>
     <div class="eb-cards dest-grid">
       <Shelf kind="dest" ebike pcGrid total={destinations.length} label={en ? 'Destinations' : '行き先'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'} stagger="0.08">
-        {destinations.map((d, i) => {
+        {destinations.map((d) => {
           // 説明は「場所の名前」と「最初の1文」が長い線（U+2014）でつながった形で来る。
-          // 線は出さず、名前と1文に分けて置く（言葉は変えない）。英語は場所の名前が上の題と同じなので、1文だけ出す
+          // 線は出さず、名前と1文に分けて置く（言葉は変えない）。英語は場所の名前が上の題と同じなので、名前は重ねない
           const cut = d.desc.indexOf(DESC_SEP);
-          const place = cut > -1 ? d.desc.slice(0, cut) : '';
+          const descPlace = cut > -1 ? d.desc.slice(0, cut) : '';
           // 1文の中のダッシュ（microCMS の英語の文「…shrine—just a short ride…」）は出さない（共通の部品 ../text/noDash）
           const line = noDash(cut > -1 ? d.desc.slice(cut + DESC_SEP.length) : d.desc, lang);
-          const more = lang === 'ja' ? '詳しく見る' : t(lang, 'ebike.dest.tap') as string;
+          // 説明の全文（前は板の中）: 頭の太字の名前と改行を外した残り
+          const head = d.detail.match(/^\s*<strong>(.*?)<\/strong>\s*(?:<br\s*\/?>)?\s*/);
+          const body = noDash(head ? d.detail.slice(head[0].length) : d.detail, lang);
+          const place = descPlace || (head ? head[1] : '');
+          const plain = (x: string) => x.replace(/<[^>]+>/g, '').replace(/[\s。.]+$/g, '').trim();
+          const showLine = !!plain(line) && !plain(body).startsWith(plain(line));
+          // 「E-BIKE」の途中（ハイフン）で行が折れないように包むだけ（「最高のE- / BIKEコース」になっていた。文は変えない）
+          const nw = (x: string) => x.split('E-BIKE').join('<span class="eb-nw">E-BIKE</span>');
           return (
             <li class="br-shelf__item">
               <div class="dest-card eb-card br-tile">
@@ -307,20 +322,10 @@ const ebikeSchema = [
                 </div>
                 {/* Content */}
                 <div class="eb-card__body">
-                  <div class="eb-card__top">
-                    <h3 class="br-d4 br-tile__t eb-card__name">{d.name}</h3>
-                    {/* 「＋」は2つを出し分ける: 土台のスクリプトが動いていれば板を開くボタン・動いていなければ前と同じ「その場で開く」ボタン。
-                         読み上げの言葉は前のまま（日本語のページは日本語・2026-12-02 点検 R3-R3-09） */}
-                    <button type="button" class="eb-card__more eb-card__more--sheet" data-sheet-open={`sheet-dest-${i}`} aria-haspopup="dialog" aria-label={more}><i class="br-plus" aria-hidden="true"></i></button>
-                    <button type="button" class="eb-card__more eb-card__more--here" aria-label={more} aria-expanded="false"><i class="br-plus" aria-hidden="true"></i></button>
-                  </div>
+                  <h3 class="br-d4 br-tile__t eb-card__name">{d.name}</h3>
                   {place && place.toUpperCase() !== d.name && <p class:list={['eb-card__place', lang === 'ja' && 'br-m']}>{place}</p>}
-                  {/* 「E-BIKE」の途中（ハイフン）で行が折れないように包むだけ（「最高のE- / BIKEコース」になっていた。文は変えない） */}
-                  <p class="eb-card__line">{line.split('E-BIKE').map((part, i) => i === 0 ? part : <><span class="eb-nw">E-BIKE</span>{part}</>)}</p>
-                </div>
-                {/* Detail Panel (expand): 土台のスクリプトが動いていないときだけ、その場で開く */}
-                <div class:list={['dest-card__detail eb-card__detail', lang === 'ja' && 'is-ja']}>
-                  <p set:html={noDash(d.detail, lang)}></p>
+                  {showLine && <p class="eb-card__line" set:html={nw(line)}></p>}
+                  <p class="eb-card__desc" set:html={nw(body)}></p>
                 </div>
               </div>
             </li>
@@ -328,18 +333,6 @@ const ebikeSchema = [
         })}
       </Shelf>
     </div>
-    {/* 下から出る板（説明は前の文のまま・noDash）。時間の札も同じ物を置く */}
-    {destinations.map((d, i) => (
-      <Sheet id={`sheet-dest-${i}`} title={d.name} closeLabel={en ? 'Close' : '閉じる'} class="eb-sheet">
-        {d.time && (
-          <p class="eb-sheet__time"><span class="br-chip br-chip--ebike">
-            <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            {d.time}
-          </span></p>
-        )}
-        <p class:list={['eb-sheet__detail', lang === 'ja' && 'is-ja']} set:html={noDash(d.detail, lang)}></p>
-      </Sheet>
-    ))}
   </section>
 
   <Reviews lang={lang} product="ebike" theme="pink" />
@@ -383,7 +376,7 @@ const ebikeSchema = [
     </button>
   </Dock>
 
-  {/* Inline Scripts: Accordion + Destination Cards（開け閉めの決まりは今までどおり。「＋」の向きは CSS が .active / .expanded を見て変える） */}
+  {/* Inline Scripts: Accordion（開け閉めの決まりは今までどおり。「＋」の向きは CSS が .active を見て変える）。行き先のカードを開く仕掛けは 2026-12-08 に外した（説明は最初から出ている） */}
   <script>
     // Accordion toggle（1つ開くと、ほかは閉じる）
     document.querySelectorAll('.accordion-trigger').forEach((trigger) => {
@@ -406,34 +399,6 @@ const ebikeSchema = [
           const body = item.querySelector('.accordion-body') as HTMLElement;
           if (body) body.style.maxHeight = body.scrollHeight + 'px';
           trigger.setAttribute('aria-expanded', 'true');
-        }
-      });
-    });
-
-    // Destination card（カードのどこを押しても説明が開く）。
-    //   土台のスクリプトが動いているとき（html.r4-js・押した時に見る）: 下から出る板を開く（板を開くボタンを押したのと同じ。開け閉めは R4Runtime）。
-    //   動いていないとき: 前と同じく、その場に説明が開く・もう一度で閉じる（1つ開くと、ほかは閉じる）
-    document.querySelectorAll('.dest-card').forEach((card) => {
-      card.addEventListener('click', (ev) => {
-        const t = ev.target as HTMLElement;
-        if (document.documentElement.classList.contains('r4-js')) {
-          const opener = card.querySelector<HTMLElement>('[data-sheet-open]');
-          // 板を閉じたとき、開いたカードの「＋」へ戻れるように、先に「＋」を選んでから押す
-          if (opener && !t.closest('[data-sheet-open]')) { opener.focus({ preventScroll: true }); opener.click(); }
-          return;
-        }
-        const wasExpanded = card.classList.contains('expanded');
-
-        // Close all
-        document.querySelectorAll('.dest-card').forEach((el) => {
-          el.classList.remove('expanded');
-          el.querySelector('.eb-card__more--here')?.setAttribute('aria-expanded', 'false');
-        });
-
-        // Toggle clicked
-        if (!wasExpanded) {
-          card.classList.add('expanded');
-          card.querySelector('.eb-card__more--here')?.setAttribute('aria-expanded', 'true');
         }
       });
     });
@@ -506,19 +471,20 @@ const ebikeSchema = [
   .eb-hero__media { position: absolute; inset: 0; }
   .eb-hero__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
   /* 右上の「鎌倉散策」の所だけ、膜を少し濃くする（2026-12-02 まとめ直し・点検 R2-R2-16「影で浮かせない」）。前は字に text-shadow を付けて読ませていた */
-  .eb-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 26% 40% at 84% 14%, #00000052, #00000000 100%), linear-gradient(180deg, #0000004D 0%, #00000026 38%, #000000B8 100%); pointer-events: none; }
+  /* 2026-12-08: 「鎌倉散策」が縦1列（細く・長く）になったので、濃くする所も縦に長い楕円に（右の端の列の真ん中） */
+  .eb-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 17% 46% at 90% 25%, #00000052, #00000000 100%), linear-gradient(180deg, #0000004D 0%, #00000026 38%, #000000B8 100%); pointer-events: none; }
   .eb-hero__body { position: relative; z-index: 2; padding-bottom: clamp(30px, 4.4vw, 60px); }
   .eb-hero__title { margin: 0; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
   .eb-hero__ln, .eb-hero__in { display: block; }
   .eb-hero__sub { margin-top: 18px; font-size: clamp(15px, 1.35vw, 18px); font-weight: 600; line-height: 1.6; color: #fff; }
-  /* 「鎌倉散策」: @beetlerider_ebike の投稿と同じ細い明朝・2字ずつ2列（縦書きで、右の列が「鎌倉」）。字の間は詰める（投稿と同じ）。
-     細い字は小さいと消える＝PC は1字 70px ほど。右の端は本文とヘッダー（言語のボタン）の右の端にそろえる。
+  /* 「鎌倉散策」: @beetlerider_ebike の投稿と同じ細い明朝。2026-12-08（TAKE「縦1列で大丈夫です」）: 2字ずつ2列をやめ、縦書きの1列（上から 鎌・倉・散・策）。
+     1列は字の間を少し空ける（0.1em）。細い字は小さいと消える＝PC は1字 70px ほど。右の端は本文とヘッダー（言語のボタン）の右の端にそろえる。
      字に影は付けない（2026-12-02 まとめ直し・R2-R2-16）: 葉の明るい所で線が切れないように、上の .eb-hero::after の膜を字の所だけ少し濃くした */
-  .eb-hero__kanji { position: absolute; z-index: 2; top: clamp(26px, 3.6vw, 52px); right: max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x))); writing-mode: vertical-rl; font-family: var(--font-serif-thin); font-weight: 300; font-style: normal; font-size: clamp(44px, 4.9vw, 74px); letter-spacing: 0.05em; line-height: 1.16; color: #fff; font-feature-settings: "vert"; font-synthesis: none; }
+  .eb-hero__kanji { position: absolute; z-index: 2; top: clamp(26px, 3.6vw, 52px); right: max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x))); writing-mode: vertical-rl; font-family: var(--font-serif-thin); font-weight: 300; font-style: normal; font-size: clamp(44px, 4.9vw, 74px); letter-spacing: 0.1em; line-height: 1.16; color: #fff; font-feature-settings: "vert"; font-synthesis: none; }
   .eb-hero__col { display: block; }
 
   /* 動きの段 2 以上（読み込みの幕が上がるとき1回）: 題は1行ずつ床の下から上がる（トップの扉の題 br-x1-h と同じ値）→ 一言がふわっと →
-     「鎌倉散策」は右の列から、上から下へ現れる（clip-path。縦書きの筆の向き）。段 1 以下は動かない＝12/01 と同じ */
+     「鎌倉散策」は上から下へ現れる（clip-path。縦書きの筆の向き）。段 1 以下は動かない＝12/01 と同じ */
   :global(html[data-mo2].br-ready) .eb-hero__ln { animation: br-x1-floor 1.1s linear backwards; }
   :global(html[data-mo2].br-ready) .eb-hero__in { animation: br-x1-up 0.68s var(--br-ease-out) calc(0.06s + var(--l, 0) * 0.14s) backwards, br-x1-fade 0.26s ease-out calc(0.06s + var(--l, 0) * 0.14s) backwards; }
   :global(html[data-mo2].br-ready) .eb-hero__sub { animation: br-mo-up 0.9s var(--br-ease-out) 0.42s backwards; }
@@ -534,18 +500,18 @@ const ebikeSchema = [
   .eb-spec__head { position: relative; margin: 0; }
   .eb-spec__photo { aspect-ratio: 4 / 3; }
   .eb-spec__k { position: absolute; top: 0; left: 0; z-index: 2; height: 34px; padding: 0 12px; }   /* 行き先のカードの時間の札と同じ置き方（写真の左上の角にぴったり） */
-  .eb-spec__body { display: flex; flex-direction: column; flex: 1; margin: 0; padding: clamp(18px, 1.9vw, 24px) clamp(16px, 1.8vw, 24px) clamp(22px, 2.3vw, 28px); }
+  .eb-spec__body { display: flex; flex-direction: column; flex: 1; margin: 0; padding: var(--br-card-pad); }   /* 2026-12-08: 内側の余白を土台の数に（20〜36px。前は 16〜28px） */
   .eb-spec__v { display: block; font-size: calc(clamp(30px, 2.8vw, 40px) * var(--br-k)); line-height: 0.95; padding-right: 0.06em; }
   .eb-spec__v:global(.br-num) { text-transform: uppercase; }
-  .eb-spec__d { display: block; margin-top: 12px; font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #fff; text-wrap: pretty; }   /* 最後の行に1語だけ落とさない（2026-12-07・細いカードの英語「Conquers any Kamakura / hill」）。効かないブラウザは普通の折り返し */
+  .eb-spec__d { display: block; margin-top: 14px; font-size: 14.5px; font-weight: 500; line-height: 1.8; color: #fff; text-wrap: pretty; }   /* 最後の行に1語だけ落とさない（2026-12-07・細いカードの英語「Conquers any Kamakura / hill」）。効かないブラウザは普通の折り返し */
   @media (min-width: 1024px) {
-    .eb-specs :global(.br-shelf__track) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 4fr 2fr 2fr 2fr; gap: clamp(10px, 1.3vw, 18px); }
+    .eb-specs :global(.br-shelf__track) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 4fr 2fr 2fr 2fr; gap: clamp(14px, 1.7vw, 24px); }
     .eb-specs :global(.br-shelf__item:first-child) .eb-spec__photo { aspect-ratio: 16 / 10; }
     .eb-specs :global(.br-shelf__item:first-child) .eb-spec__v { font-size: calc(clamp(44px, 4.4vw, 60px) * var(--br-k)); }
-    .eb-specs :global(.br-shelf__item:first-child) .eb-spec__d { font-size: 15px; }
+    .eb-specs :global(.br-shelf__item:first-child) .eb-spec__d { font-size: var(--br-fs-body); }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__head { flex: 1; min-height: 0; display: flex; }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__photo { aspect-ratio: auto; flex: 1; min-height: 160px; }
-    .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__body { flex: none; padding-inline: 20px; }
+    .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__body { flex: none; padding: 24px 22px 26px; }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__v { font-size: calc(clamp(26px, 2.4vw, 32px) * var(--br-k)); }
     .eb-specs :global(.br-shelf__item:not(:first-child)) .eb-spec__d { font-size: 14px; }
     /* 4枚の墨の字の板の上の端と高さをそろえる（横に並ぶ段は高さをそろえる決まり）。字の行数がカードごとに違っても、
@@ -562,21 +528,20 @@ const ebikeSchema = [
 
   /* ---- プラン（予約する所）: 12/02 の3枚の白いカード（2026-12-07 に戻した・値は d910c5b と同じ）。白い四角・墨の字・ピンクのボタン。ボタンは下にそろう ----
      値段だけ 4回目の数字の字（.br-num＝立った字）。大きさと行の高さ（0.84）は 12/02 の斜体の値段と同じ */
-  .eb-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
-  .eb-plan { position: relative; display: flex; flex-direction: column; padding: clamp(24px, 2.8vw, 36px); background: #fff; color: var(--color-ink); }
+  .eb-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
+  .eb-plan { position: relative; display: flex; flex-direction: column; padding: clamp(24px, 2.8vw, 40px); background: #fff; color: var(--color-ink); }
   .eb-plan__badge { position: absolute; top: 0; right: 0; }
   .eb-plan__name { font-size: calc(clamp(26px, 2.5vw, 34px) * var(--br-k)); line-height: 0.9; white-space: nowrap; }
   .eb-plan__time { margin-top: 10px; font-size: calc(17px * var(--br-kl)); white-space: nowrap; }
   .eb-plan__price { margin-top: clamp(22px, 2.6vw, 34px); font-size: calc(clamp(52px, 5.4vw, 76px) * var(--br-k)); line-height: 0.84; white-space: nowrap; }
   /* 日本語は語の途中で行を割らない（「ちょうどい／い2時間。」「自由／を。」と1〜2字だけ次の行に落ちていた）。auto-phrase は Chrome だけ・ほかは普通の折り返し */
-  .eb-plan__desc { margin-top: 18px; padding: 14px 0 24px; border-top: var(--br-dot-ink); font-size: 14px; font-weight: 500; line-height: 1.8; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
+  .eb-plan__desc { margin-top: 20px; padding: 18px 0 28px; border-top: var(--br-dot-ink); font-size: 15px; font-weight: 500; line-height: 1.85; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
   .eb-plan .br-btn { margin-top: auto; }
-  .eb-plan__note { margin-top: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--color-ebike); }
+  .eb-plan__note { margin-top: 14px; font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--color-ebike); }
   /* 動きの段 2 以上: 3枚が順に出たあと、値段が左から現れる */
   :global(html[data-mo2] .br-st.is-in) .eb-plan__price { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.3s) backwards; }
 
-  /* ---- 交通ルールへの入口（大きい板）: プランのすぐ下。上はプランの下の余白に続け、下は行き先の区画の題までの間 ---- */
-  .eb-rc-sec { padding-top: clamp(28px, 3.4vw, 48px); }
+  /* ---- 交通ルールへの入口（2026-12-08）: ほかの区切りと同じ .br-sec（上下の余白は土台の --br-sec-y）。中身の並べ方は部品 ebike/RulesCta ---- */
 
   /* ---- 鎌倉散策: 題の横の明朝は看板なので大きめ。写真は角 0・時間は札・右上の「＋」で説明が開く ---- */
   /* 題の横の「鎌倉散策」も、ページの上の「鎌倉散策」と同じ細い明朝（2026-12-02 TAKE E1「右の『鎌倉散策』の文字は、インスタと同様に細い明朝体に」。
@@ -584,46 +549,36 @@ const ebikeSchema = [
      細い字は小さいと消える＝前より大きく（PC 46px） */
   .eb-dest :global(.br-title__jp) { font-family: var(--font-serif-thin); font-weight: 300; font-size: clamp(30px, 3.4vw, 46px); letter-spacing: 0.08em; line-height: 1; font-synthesis: none; }
   .eb-dest :global(.br-sec-sub) { order: 2; max-width: none; }   /* 副題はいつも題の下の行に（幅の上限があると、題の横に入ってしまう） */
-  /* カード（.br-tile）: 写真 4:3（比は r4.css の棚の dest）＋下に名前・場所・1文。地も枠も無い。カードのどこを押しても説明が開く */
-  .eb-card { position: relative; color: #fff; cursor: pointer; }
-  .eb-card:hover .eb-card__photo :global(img) { scale: 1.04; }
+  /* カード（.br-tile）: 写真 4:3（比は r4.css の棚の dest）＋下に名前・場所の名前・説明の全文。地も枠も無い。
+     2026-12-08: 押して開く物をやめた（「＋」・右から出る板・その場で開く説明）。説明は最初から出ている＝カードは押せない（手の形にしない・乗せても動かない） */
+  .eb-card { position: relative; color: #fff; }
   /* 時間の札は、地と同じピンクの四角を写真の左上の角にぴったり付ける（白い空の写真でも沈まない） */
-  .eb-card__time { position: absolute; top: 0; left: 0; z-index: 2; height: 34px; padding: 1px 12px 0; }
-  .eb-card__time svg { flex: none; width: 13px; height: 13px; margin-top: -2px; }
-  .eb-card__body { padding-top: 12px; }
-  .eb-card__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .eb-card__name { margin: 0; min-width: 0; font-size: calc(clamp(24px, 2.4vw, 30px) * var(--br-k)); }
-  .eb-card__place { margin-top: 8px; font-size: 15px; line-height: 1.4; }
-  .eb-card__line { margin-top: 6px; font-size: 13px; font-weight: 500; line-height: 1.65; color: #fff; }
-  /* 「＋」は FAQ・メニューと同じ丸（.br-plus）。押せる広さは 44px（ボタンの箱）・丸は 30px。乗せたときは白い丸にピンクの「＋」。
-     2つを出し分ける: 土台のスクリプトが動いていれば板を開くボタン（--sheet）・動いていなければその場で開くボタン（--here） */
-  .eb-card__more { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -7px -8px 0; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
-  .eb-card:hover .eb-card__more .br-plus, .eb-card.expanded .eb-card__more .br-plus, .eb-card__more:focus-visible .br-plus { background: #fff; border-color: #fff; color: var(--color-ebike); }
-  .eb-card.expanded .br-plus::after { transform: translate(-50%, -50%) rotate(0deg); }
-  :global(html.r4-js) .eb-card__more--here { display: none; }
-  :global(html:not(.r4-js)) .eb-card__more--sheet { display: none; }
-  /* その場で開く説明（土台のスクリプトが動いていないときだけ）: カードの下に続けて出す */
-  .eb-card__detail { display: none; margin-top: 10px; padding-top: 10px; border-top: var(--br-dot); }
-  :global(html:not(.r4-js)) .eb-card.expanded .eb-card__detail { display: block; }
-  .eb-card__detail p { font-size: 13.5px; font-weight: 500; line-height: 1.8; color: #fff; }
-  .eb-card__detail :global(strong) { display: inline-block; margin-bottom: 4px; font-size: 16px; font-weight: 700; line-height: 1.4; }
-  .eb-card__detail.is-ja :global(strong) { font-family: var(--font-serif-jp); letter-spacing: 0.06em; }
-  .eb-nw { white-space: nowrap; }
-  /* 下から出る板の中（白い面・墨の字）: 時間の札 → 場所の名前（太く）→ 説明 */
-  :global(.eb-sheet) .eb-sheet__time { margin: 0 0 12px; }
-  :global(.eb-sheet) .eb-sheet__time svg { flex: none; width: 13px; height: 13px; margin-top: -2px; }
-  :global(.eb-sheet) .eb-sheet__detail { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.85; }
-  :global(.eb-sheet) .eb-sheet__detail :global(strong) { display: inline-block; margin-bottom: 6px; font-size: 18px; font-weight: 700; line-height: 1.4; }
-  :global(.eb-sheet) .eb-sheet__detail.is-ja :global(strong) { font-family: var(--font-serif-jp); letter-spacing: 0.06em; }
+  .eb-card__time { position: absolute; top: 0; left: 0; z-index: 2; height: 36px; padding: 1px 13px 0; font-size: calc(16px * var(--br-kl)); }
+  .eb-card__time svg { flex: none; width: 15px; height: 15px; margin-top: -2px; }
+  .eb-card__body { padding-top: 6px; }
+  .eb-card__name { margin-bottom: 0; min-width: 0; font-size: calc(clamp(26px, 2.5vw, 32px) * var(--br-k)); }
+  .eb-card__place { margin-top: 10px; font-size: 17px; line-height: 1.4; }
+  .eb-card__line { margin-top: 12px; font-size: var(--br-fs-body); font-weight: 700; line-height: 1.7; color: #fff; }
+  .eb-card__desc { margin-top: 12px; max-width: var(--br-measure); font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: #fff; text-wrap: pretty; }
+  .eb-card :global(.eb-nw) { white-space: nowrap; }
+  /* 並べ方: PC は4枚の間を広げる（前は 24px）。スマホは1枚を広く（前は画面の 58%＝説明の1行が 13 字ほどで詰まる）→ 74%（次の1枚がのぞく） */
+  @media (min-width: 1024px) {
+    .eb-cards :global(.br-shelf__track) { gap: clamp(24px, 2.8vw, 40px); }
+  }
+  @media (max-width: 767px) {
+    .eb-cards :global(.br-shelf__item) { width: 74cqw; }
+  }
 
-  /* ---- ルールと FAQ: 左に交通ルールへの入口（小さい墨の板・FAQ を読む間も上に残る）、右に点線の行 ---- */
-  .eb-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px clamp(32px, 6vw, 88px); align-items: start; }
+  /* ---- ルールと FAQ: 左に交通ルールへの入口（2026-12-08: 板なし・地に直接。FAQ を読む間も上に残る）、右に点線の行。
+     2026-12-08: 行の上下を広げ（16/14 → 20/18px）・答えを本文の大きさ（15/16px・1行 36 字まで）に。閉じている答えは見えなくする（visibility。読み上げと Tab が閉じた答えに入らない） ---- */
+  .eb-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--br-gap-block) clamp(32px, 6vw, 88px); align-items: start; }
   .eb-rules { position: sticky; top: calc(var(--br-head-h) + 28px); color: #fff; }
   .eb-acc { border-top: var(--br-dot); }
-  .eb-acc__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 0 14px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(21px * var(--br-kl)); letter-spacing: 0.04em; line-height: 1.3; text-transform: uppercase; }
+  .eb-acc__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 20px 0 18px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(21px * var(--br-kl)); letter-spacing: 0.04em; line-height: 1.3; text-transform: uppercase; }
   .eb-acc__q:is(:hover, :focus-visible) .br-plus { background: #fff; color: var(--color-ebike); border-color: #fff; }
-  .eb-acc__body { max-height: 0; overflow: hidden; }   /* 開くときに高さが伸びる動きはやめた（FAQ のページと同じく、すぐ出る） */
-  .eb-acc__a { max-width: 640px; padding: 2px 46px 22px 0; font-size: 14px; font-weight: 500; line-height: 1.9; color: #fff; }
+  .eb-acc__body { max-height: 0; overflow: hidden; visibility: hidden; }
+  .accordion-item.active .eb-acc__body { visibility: visible; }   /* 開くときに高さが伸びる動きはやめた（FAQ のページと同じく、すぐ出る） */
+  .eb-acc__a { max-width: var(--br-measure); padding: 4px 46px 28px 0; font-size: var(--br-fs-body); font-weight: 500; line-height: var(--br-lh-body); color: #fff; }
   .eb-acc__a :global(strong) { color: #fff; font-weight: 700; }
   .accordion-item.active .br-plus { background: #fff; color: var(--color-ebike); border-color: #fff; }
   .accordion-item.active .br-plus::after { transform: translate(-50%, -50%) rotate(0deg); }
