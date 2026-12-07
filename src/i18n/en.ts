@@ -151,7 +151,7 @@ export default {
   'chopper.faq.checkin.title': 'Check-in & Return',
   'chopper.faq.checkin.content': 'Please arrive 15 minutes before your reservation time. Return the vehicle by the end of your reserved time. Late arrivals may result in reduced ride time.',
   'chopper.faq.fuel.title': 'Fuel',
-  'chopper.faq.fuel.content': 'Please return the motorcycle with a full tank. Use <strong class="text-white/80">high-octane (premium) fuel — the YELLOW nozzle</strong> at Japanese gas stations. Fuel costs are not included in the rental price.',
+  'chopper.faq.fuel.content': 'Before you return the motorcycle, refill the tank to about 90% (a brim-full tank can overflow). Use <strong class="text-white/80">high-octane (premium) fuel — the YELLOW nozzle</strong> at Japanese gas stations. Fuel costs are not included in the rental price.',
   'chopper.faq.toll.title': 'Highway Tolls & ETC',
   'chopper.faq.toll.content': 'Our motorcycles have <strong class="text-white/80">no ETC device</strong>. At toll gates, take the <strong class="text-white/80">GREEN「一般 / General」lane</strong> and pay there.<br><br><strong class="text-white/70">For international riders:</strong> please carry both cash and a credit card — around Hakone, some toll booths and shops are cash-only.',
   'chopper.faq.insurance.title': 'Insurance',

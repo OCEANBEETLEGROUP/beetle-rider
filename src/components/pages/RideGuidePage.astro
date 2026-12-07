@@ -15,6 +15,10 @@
  *     絵の道具: ~/brdesign_work/r4/night/ride/gen_guide.py（形は ~/brdesign_work/r4/concept/art5/shapes5.py・決まりは art_rules5.md）。
  *     紙の材料・地図の色の変数・遊び心 2 の部品は外した。「困ったときは」は押せる行（.br-row--act）
  *   ・2026-12-04 朝（点検の直し I-18〜I-20）: 給油機の看板に名前3つを重ねた／電話番号を立った本文の字に／一覧の正しい・だめの印を丸に（絵の印・E-BIKE の交通ルールと同じ）
+ *   ・2026-12-07（TAKE 12/07 の直し）: 料金所に「一般のレーンが緑ではない（色が無い）料金所もたまにある」の行を足した／料金所の絵の ETC への点線の矢印を外し、
+ *     矢印は一般のレーンだけ（✕の印は ETC のレーンの上へ）／「ハイオクが赤いノズル」の例外を一覧の行から給油機の絵の下へ移した／
+ *     満タン返しを「9割まで入れて返す」に（満タンまで入れるとあふれるため）／エンジンのかけ方の絵（手とセル・タイマー）と燃料コックの絵を外した（写真は残す）・
+ *     4つの決まりの小さな印も4つとも外した（3・4 が外れると 1・2 だけ残って形がそろわない）
  *   ・お客さんが乗る前にスマホで読む＝スマホを先に決めた: 4つの決まり → 料金所 → ガソリン → エンジンのかけ方 → 燃料コック → その他 → 困ったときは
  *   ・日本語と英語で同じ組み（/chopper/ride-guide/・/en/chopper/ride-guide/）。動きは段 2 から（段 1 では動かない）
  */
@@ -26,7 +30,7 @@ const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 
 type Mark = 'ok' | 'ng' | 'info' | 'warn';
-type Row = { k: Mark; t: string; red?: boolean };
+type Row = { k: Mark; t: string };
 type Photo = { n: string; cap: string };
 
 // 文（<b> は太字。言葉はマスターのまま。行の分け方だけ画面に合わせた）
@@ -43,6 +47,7 @@ const L = en ? {
   r1: 'Tolls: the GREEN lane only',
   r1rows: [
     { k: 'ok', t: 'Take the GREEN <b>一般 (General)</b> lane. Pay by cash or credit card.' },
+    { k: 'info', t: 'Now and then the <b>一般</b> lane isn\'t green (no color at all). Look for the word <b>一般</b>.' },
     { k: 'ng', t: 'NEVER the PURPLE <b>ETC</b> lane. This bike has no ETC.' },
     { k: 'ng', t: 'No ORANGE or other local-only lanes either. Always go through <b>一般</b>.' },
     { k: 'info', t: 'Got a ticket? Keep it and pay at the exit.' },
@@ -58,8 +63,7 @@ const L = en ? {
     { k: 'info', t: 'Small tank (6 to 8.5 L). Check your fuel often.' },
     { k: 'ok', t: 'Always <b>ハイオク (high-octane): the YELLOW nozzle</b>' },
     { k: 'ng', t: 'NEVER regular (RED) or diesel (GREEN).' },
-    { k: 'info', t: 'Some <b>ハイオク</b> nozzles are <b>RED</b>: read the label.', red: true },
-    { k: 'info', t: 'Return it <b>full</b>. Staffed station? Say <b class="nw">"Hai-oku, mantan"</b>.' },
+    { k: 'info', t: 'Refill to <b>about 90%</b> before you return it (a brim-full tank overflows). Staffed station? Say <b class="nw">"Hai-oku"</b>.' },
     { k: 'info', t: 'Fuel costs are not included in the rental price.' },
     { k: 'info', t: 'There\'s a gas station two minutes from our shop.' },
     { k: 'warn', t: 'Wrong fuel? We will charge you for cleaning the fuel system.' },
@@ -67,6 +71,7 @@ const L = en ? {
   r2lg: [['ng', 'レギュラー', 'REGULAR'], ['ok', 'ハイオク', 'HIGH-OCTANE'], ['ng', '軽油', 'DIESEL']],
   r2alt: 'A fuel pump with three nozzles. From the left: RED レギュラー (regular), YELLOW ハイオク (high-octane) and GREEN 軽油 (diesel). Use the YELLOW ハイオク nozzle.',
   redAlt: 'A RED nozzle with a ハイオク (high-octane) label',
+  red: 'Some <b>ハイオク</b> nozzles are <b>RED</b>: read the label.',
   r3: 'Starting: 1 second on the starter',
   steps: [
     { t: 'Fuel cock ON. Gear in neutral.' },
@@ -94,7 +99,7 @@ const L = en ? {
   ],
   otherTitle: 'Other',
   other: [
-    ['Full tank', 'Fill up with high-octane before you return'],
+    ['Refill to 90%', 'Before you return, fill up with high-octane to about 90% (a brim-full tank overflows)'],
     ['Late return', '¥1,250 per 15 min'],
     ['Accident', 'Call the police (110) and us'],
     ['Breakdown', 'Fix it with the onboard tools. Call us. A nearby bike shop is OK too.'],
@@ -116,6 +121,7 @@ const L = en ? {
   r1: '料金所は<span class="rg-nw">「緑の一般レーン」だけ</span>',
   r1rows: [
     { k: 'ok', t: '緑の<b>「一般」</b>レーンに入り、現金かクレジットカードで払う' },
+    { k: 'info', t: '「一般」のレーンが緑ではない（色が無い）料金所もたまにあります。<b>「一般」の文字</b>を見て入る' },
     { k: 'ng', t: '紫の<b>「ETC」</b>レーンには絶対に入らない（このバイクにETCは付いていません）' },
     { k: 'ng', t: 'オレンジなど、地方限定のレーンにも入らない。必ず<b>「一般」</b>を通る' },
     { k: 'info', t: '通行券が出たら、出口で渡して払う' },
@@ -131,8 +137,7 @@ const L = en ? {
     { k: 'info', t: 'タンクは6〜8.5Lと小さめ。こまめに残量を確認' },
     { k: 'ok', t: '必ず<b>ハイオク（黄色のノズル）</b>を入れる' },
     { k: 'ng', t: 'レギュラー（赤）・軽油（緑）は絶対に入れない' },
-    { k: 'info', t: '例外：<b>ハイオクが赤いノズル</b>のスタンドもあります。色だけで決めず、<b>「ハイオク」の文字</b>を確かめて入れる', red: true },
-    { k: 'info', t: '返却は<b>満タン</b>で（満タン返し）' },
+    { k: 'info', t: '返却は<b>9割まで入れて</b>（満タンまで入れるとあふれるため）' },
     { k: 'info', t: 'ガソリン代はご利用料金に含まれていません' },
     { k: 'info', t: 'お店から2分のところにスタンドがあります' },
     { k: 'warn', t: '間違えて入れた場合は、燃料の洗浄代をご請求します。' },
@@ -140,6 +145,7 @@ const L = en ? {
   r2lg: [['ng', 'レギュラー', '赤'], ['ok', 'ハイオク', '黄'], ['ng', '軽油', '緑']],
   r2alt: '給油機の3つのノズルの絵。左から赤のレギュラー、黄色のハイオク、緑の軽油。黄色のハイオクを入れる',
   redAlt: '「ハイオク」の札が付いた赤いノズルの絵',
+  red: '例外：<b>ハイオクが赤いノズル</b>のスタンドもあります。色だけで決めず、<b>「ハイオク」の文字</b>を確かめて入れる',
   r3: 'エンジンのかけ方<span class="rg-nw">（セルは1秒まで）</span>',
   steps: [
     { t: 'コックをON、ギアはニュートラル' },
@@ -167,7 +173,7 @@ const L = en ? {
   ],
   otherTitle: 'その他',
   other: [
-    ['満タン返し', '返却前にハイオクで満タンに'],
+    ['9割まで入れて返す', '返却前にハイオクを9割まで（満タンまで入れるとあふれるため）'],
     ['延滞料金', '15分ごと ¥1,250'],
     ['事故', '警察（110）とお店に連絡'],
     ['故障・異常', '車両付属の工具で直す。お店に連絡。近くのバイク屋に相談も可。'],
@@ -197,19 +203,10 @@ const IG = 'https://ig.me/m/beetlerider_japan';
 const FOUR_ID = ['toll', 'fuel', 'start', 'cock'];
 // 絵（下絵2の手・透過）。中身は gen_guide.py が書き出した SVG（viewBox は下の ART_BOX）。字は入っていない
 const ART = {
-  toll: "<path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"21\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"#0A0A0A\"/><path d=\"M450 372 L450 668\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-dasharray=\"40 36\" stroke-linecap=\"round\"/><path d=\"M750 372 L750 668\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-dasharray=\"40 36\" stroke-linecap=\"round\"/><path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"120\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"134\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"420\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"434\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"720\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"734\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"1020\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"1034\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M180 268 L265 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M180 268 L265 268\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M480 268 L565 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M480 268 L565 268\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M780 268 L865 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M780 268 L865 268\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"185\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#2FB67C\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"485\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#7B4FC9\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"785\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#F08A24\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-go\"><path class=\"il-go__l\" pathLength=\"1\" d=\"M300 420 L300 230\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path id=\"rgTollRoute\" class=\"il-go__l\" pathLength=\"1\" d=\"M300 420 L300 230\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon class=\"il-go__h\" points=\"300.0,194.0 322.0,224.0 278.0,224.0\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g class=\"il-no \"><path d=\"M331 440 C 455 446 600 470 600 330\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"26 30\"/><path d=\"M331 440 C 455 446 600 470 600 330\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"26 30\"/><polygon points=\"600.0,296.0 622.0,326.0 578.0,326.0\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(300 566) rotate(0)\" class=\"il-chopper\"><rect x=\"-14.0\" y=\"-135.0\" width=\"28\" height=\"50\" rx=\"14.0\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 -123.0 L0 -97.0\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"-20.0\" y=\"49.0\" width=\"40\" height=\"58\" rx=\"20.0\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 61.0 L0 95.0\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M0 -86 L0 -52\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 -86 L0 -52\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-16\" y=\"22\" width=\"32\" height=\"52\" rx=\"15\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 -60 C 24 -56 24 -8 0 0 C -24 -8 -24 -56 0 -60 Z\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-52 -40 Q -46 -68 -16 -62 L16 -62 Q 46 -68 52 -40\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-52 -40 Q -46 -68 -16 -62 L16 -62 Q 46 -68 52 -40\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"28\" rx=\"33\" ry=\"20\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"0\" cy=\"22\" r=\"17\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 13 L0 31\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\"/></g><circle class=\"rg-dot\" data-scrub-path=\"#rgTollRoute\" transform=\"translate(300 420)\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-ok \"><circle cx=\"369\" cy=\"222\" r=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"356.4,222.6 366.0,231.6 382.2,213.0\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.0\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"il-ng \"><circle cx=\"671\" cy=\"300\" r=\"28\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M661.5 290.5 L680.5 309.5 M680.5 290.5 L661.5 309.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g><g class=\"il-ng \"><circle cx=\"969\" cy=\"222\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M960.8 213.8 L977.2 230.2 M977.2 213.8 L960.8 230.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g>",
+  toll: "<path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"21\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"#0A0A0A\"/><path d=\"M450 372 L450 668\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-dasharray=\"40 36\" stroke-linecap=\"round\"/><path d=\"M750 372 L750 668\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-dasharray=\"40 36\" stroke-linecap=\"round\"/><path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"120\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"134\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"420\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"434\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"720\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"734\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"1020\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"1034\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M180 268 L265 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M180 268 L265 268\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M480 268 L565 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M480 268 L565 268\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M780 268 L865 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M780 268 L865 268\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"185\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#2FB67C\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"485\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#7B4FC9\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"785\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#F08A24\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-go\"><path class=\"il-go__l\" pathLength=\"1\" d=\"M300 420 L300 230\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path id=\"rgTollRoute\" class=\"il-go__l\" pathLength=\"1\" d=\"M300 420 L300 230\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon class=\"il-go__h\" points=\"300.0,194.0 322.0,224.0 278.0,224.0\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(300 566) rotate(0)\" class=\"il-chopper\"><rect x=\"-14.0\" y=\"-135.0\" width=\"28\" height=\"50\" rx=\"14.0\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 -123.0 L0 -97.0\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"-20.0\" y=\"49.0\" width=\"40\" height=\"58\" rx=\"20.0\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 61.0 L0 95.0\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M0 -86 L0 -52\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 -86 L0 -52\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-16\" y=\"22\" width=\"32\" height=\"52\" rx=\"15\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 -60 C 24 -56 24 -8 0 0 C -24 -8 -24 -56 0 -60 Z\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-52 -40 Q -46 -68 -16 -62 L16 -62 Q 46 -68 52 -40\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-52 -40 Q -46 -68 -16 -62 L16 -62 Q 46 -68 52 -40\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"28\" rx=\"33\" ry=\"20\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"0\" cy=\"22\" r=\"17\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 13 L0 31\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\"/></g><circle class=\"rg-dot\" data-scrub-path=\"#rgTollRoute\" transform=\"translate(300 420)\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-ok \"><circle cx=\"369\" cy=\"222\" r=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"356.4,222.6 366.0,231.6 382.2,213.0\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.0\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"il-ng \"><circle cx=\"669\" cy=\"222\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M660.8 213.8 L677.2 230.2 M677.2 213.8 L660.8 230.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g><g class=\"il-ng \"><circle cx=\"969\" cy=\"222\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M960.8 213.8 L977.2 230.2 M977.2 213.8 L960.8 230.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g>",
   fuel: "<rect x=\"210\" y=\"40\" width=\"780\" height=\"620\" rx=\"60\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"250\" y=\"100\" width=\"700\" height=\"120\" rx=\"30\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M386 380 C 400 470 330 520 360 650\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M386 380 C 400 470 330 520 360 650\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M616 380 C 630 470 560 520 590 650\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M616 380 C 630 470 560 520 590 650\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M846 380 C 860 470 790 520 820 650\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M846 380 C 860 470 790 520 820 650\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g transform=\"translate(370 330) rotate(0)\" ><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-34\" y=\"-66\" width=\"76\" height=\"40\" rx=\"18\" fill=\"#E11B2E\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"-4\" y=\"-40\" width=\"40\" height=\"100\" rx=\"18\" fill=\"#E11B2E\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(600 330) rotate(0)\" ><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-34\" y=\"-66\" width=\"76\" height=\"40\" rx=\"18\" fill=\"#F2C230\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"-4\" y=\"-40\" width=\"40\" height=\"100\" rx=\"18\" fill=\"#F2C230\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(830 330) rotate(0)\" ><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-34\" y=\"-66\" width=\"76\" height=\"40\" rx=\"18\" fill=\"#2FB67C\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"-4\" y=\"-40\" width=\"40\" height=\"100\" rx=\"18\" fill=\"#2FB67C\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><rect x=\"170\" y=\"650\" width=\"860\" height=\"40\" rx=\"20\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-ok \"><circle cx=\"600\" cy=\"470\" r=\"36\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"584.9,470.7 596.4,481.5 615.8,459.2\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"il-ng \"><circle cx=\"370\" cy=\"470\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M361.8 461.8 L378.2 478.2 M378.2 461.8 L361.8 478.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g><g class=\"il-ng \"><circle cx=\"830\" cy=\"470\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M821.8 461.8 L838.2 478.2 M838.2 461.8 L821.8 478.2\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g>",
   fuelRed: "<path d=\"M130 80 Q 80 80 76 130\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"36\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M130 80 Q 80 80 76 130\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"120\" y=\"50\" width=\"130\" height=\"60\" rx=\"26\" fill=\"#E11B2E\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"160\" y=\"90\" width=\"90\" height=\"260\" rx=\"34\" fill=\"#E11B2E\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"178\" y=\"168\" width=\"54\" height=\"76\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M447 287 L512 352\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M447 287 L512 352\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"370\" cy=\"206\" r=\"112\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M370 94 A112 112 0 1 1 369.9 94\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M370 94 A112 112 0 1 1 369.9 94\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g class=\"il-ok \"><circle cx=\"540\" cy=\"84\" r=\"34\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"525.7,84.7 536.6,94.9 555.0,73.8\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
-  starter: "<path d=\"M40 300 L440 300\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40 300 L440 300\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"50\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"420\" y=\"190\" width=\"250\" height=\"230\" rx=\"50\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"548\" cy=\"300\" r=\"46\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"548\" cy=\"300\" r=\"20\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M566 234 L574 203\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"23\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M566 234 L574 203\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M604 261 L630 243\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"23\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M604 261 L630 243\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M616 306 L648 309\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"23\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M616 306 L648 309\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M596 348 L619 371\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"23\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M596 348 L619 371\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M120 600 L300 400\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"110\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M120 600 L300 400\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"96\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"236\" y=\"232\" width=\"176\" height=\"166\" rx=\"62\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M262 300 Q 300 290 330 300\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M262 336 Q 300 326 330 336\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M262 370 Q 300 360 330 370\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M372 268 Q 446 236 512 282\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"58\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M372 268 Q 446 236 512 282\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"44\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g transform=\"translate(506 270) rotate(32)\" ><rect x=\"-18\" y=\"-13\" width=\"36\" height=\"26\" rx=\"11\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><rect x=\"814\" y=\"202\" width=\"32\" height=\"24\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"830\" cy=\"312\" r=\"84\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M830 312 L830 246.5 A65.5 65.5 0 0 1 862.8 255.3 Z\" fill=\"#0A0A0A\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\"/><circle cx=\"830\" cy=\"312\" r=\"7\" fill=\"#0A0A0A\"/><g class=\"il-ok \"><circle cx=\"908\" cy=\"214\" r=\"28\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"896.2,214.6 905.2,223.0 920.3,205.6\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.0\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><rect x=\"1044\" y=\"202\" width=\"32\" height=\"24\" rx=\"8\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"1060\" cy=\"312\" r=\"84\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M1060 312 L1060 246.5 A65.5 65.5 0 1 1 994.5 312.0 Z\" fill=\"#0A0A0A\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\"/><circle cx=\"1060\" cy=\"312\" r=\"7\" fill=\"#0A0A0A\"/><g class=\"il-ng \"><circle cx=\"1138\" cy=\"214\" r=\"28\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M1128.5 204.5 L1147.5 223.5 M1147.5 204.5 L1128.5 223.5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g>",
-  cock: "<path d=\"M100 210 L1100 222\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"26\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M100 210 L1100 222\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M200 150 C 200 60 300 26 450 26 C 640 26 880 66 970 124 C 1004 150 986 186 920 186 L 330 186 C 250 186 200 180 200 150 Z\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M600 184 L600 250\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M600 184 L600 250\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"510\" y=\"240\" width=\"180\" height=\"150\" rx=\"40\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"790\" y=\"476\" width=\"240\" height=\"150\" rx=\"34\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M820 514 L1000 514\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M820 551 L1000 551\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M820 588 L1000 588\" stroke=\"#FFFFFF\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M690 330 L850 330 L850 486\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M690 330 L850 330 L850 486\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M600 320 L600 520\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"42\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M600 320 L600 520\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"600\" cy=\"542\" r=\"30\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"600\" cy=\"320\" r=\"16\" fill=\"#0A0A0A\" stroke=\"#FFFFFF\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M850 370 C 866 392 866 406 850 406 C 834 406 834 392 850 370 Z\" fill=\"#F2C230\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"  class=\"il-drop\"/><path d=\"M850 424 C 866 446 866 460 850 460 C 834 460 834 446 850 424 Z\" fill=\"#F2C230\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"  class=\"il-drop\"/><g class=\"il-ok \"><circle cx=\"480\" cy=\"470\" r=\"34\" fill=\"#FFFFFF\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"465.7,470.7 476.6,480.9 495.0,459.8\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
 };
-// 4つの決まりの頭の小さい印（48 の箱・線 3）。並びは決まりと同じ（料金所 → ガソリン → セル → コック）
-const IC = [
-  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"18\" width=\"16\" height=\"27\" rx=\"4\" fill=\"#FFFFFF\"/><rect x=\"7\" y=\"23\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#0A0A0A\"/><path d=\"M19 36 L44 12\" stroke-width=\"9\"/><path d=\"M19 36 L44 12\" stroke=\"#FFFFFF\" stroke-width=\"3\"/><rect x=\"2\" y=\"4\" width=\"24\" height=\"11\" rx=\"4\" fill=\"#2FB67C\"/></g>",
-  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"6\" width=\"24\" height=\"38\" rx=\"6\" fill=\"#FFFFFF\"/><rect x=\"10\" y=\"11\" width=\"14\" height=\"9\" rx=\"3\" fill=\"#0A0A0A\"/><path d=\"M29 32 C 41 32 42 22 39 14\"/><rect x=\"33\" y=\"5\" width=\"11\" height=\"17\" rx=\"4\" fill=\"#F2C230\"/></g>",
-  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"19\" y=\"2\" width=\"10\" height=\"7\" rx=\"2\" fill=\"#FFFFFF\"/><circle cx=\"24\" cy=\"27\" r=\"18\" fill=\"#FFFFFF\"/><path d=\"M24 27 L24 13 A14 14 0 0 1 31 14.9 Z\" fill=\"#0A0A0A\"/><circle cx=\"24\" cy=\"27\" r=\"2\" fill=\"#0A0A0A\"/></g>",
-  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11 C3 4 12 2 22 2 L37 3 C44 4 46 8 45 11 C44 16 38 18 33 18 L12 18 C6 18 3 16 3 11 Z\" fill=\"#FFFFFF\"/><rect x=\"13\" y=\"20\" width=\"20\" height=\"12\" rx=\"4\" fill=\"#FFFFFF\"/><path d=\"M23 28 L23 41\" stroke-width=\"10\"/><path d=\"M23 28 L23 41\" stroke=\"#FFFFFF\" stroke-width=\"4\"/><circle cx=\"23\" cy=\"42\" r=\"5\" fill=\"#FFFFFF\"/><path d=\"M40 27 C 44 33 44 37 40 37 C 36 37 36 33 40 27 Z\" fill=\"#F2C230\"/></g>",
-];
 ---
 
 
@@ -221,14 +218,14 @@ const IC = [
       <SectionTitle size="page" as="h1" heading={L.title} jp={L.jp || undefined} sub={L.sub} reveal={false} />
       <p class:list={['rg-lead', !en && 'br-mt']}>{L.lead}</p>
 
-      {/* 4つの決まり: 押すとその区画へ。行の頭に番号と小さな印（下絵2の手・透過）。PC は4列・タブレットは2列・スマホは行 */}
+      {/* 4つの決まり: 押すとその区画へ。行の頭に番号（PC は4列・タブレットは2列・スマホは行）。
+           2026-12-07: 小さな印を4つとも外した（TAKE 12/07 でタイマーとコックの絵が「何を示しているか分かりづらい」＝3・4の印が外れ、1・2だけ印が残ると形がそろわない） */}
       <ol class="rg-four">
         {L.four.map((txt, i) => (
           <li class="rg-four__item" style={`--i:${i}`}>
             <a class="rg-four__a" href={`#${FOUR_ID[i]}`}>
               <span class="rg-four__head">
                 <span class="rg-no rg-four__no">{i + 1}</span>
-                <svg class="rg-ic" viewBox="0 0 48 48" aria-hidden="true" set:html={IC[i]} />
               </span>
               <span class:list={['rg-four__t', !en && 'br-m']}>{txt}</span>
             </a>
@@ -308,26 +305,29 @@ const IC = [
                 ))}
               </ul>
             </div>
+            {/* 例外（TAKE 12/07「ハイオクがたまに赤い場合は、レギュラー・ハイオク・軽油の図の下の方に書いておく」）: 給油機の絵と見本のすぐ下に、
+                 文と赤いノズルの「ハイオク」の札の絵。前は右の一覧の行の中にあった。虫めがねの中の字は HTML で重ねる */}
+            <figcaption class="rg-redbox">
+              <span class="rg-mk rg-mk--info" aria-hidden="true"></span>
+              <p set:html={b(L.red)} />
+              <span class="rg-red">
+                <span class="rg-pic">
+                  <svg class="rg-svg" viewBox="0 0 600 400" role="img" aria-label={L.redAlt} set:html={ART.fuelRed} />
+                  <span class="rg-sign rg-sign--ink" style="left:61.67%;top:51.5%" aria-hidden="true">ハイオク</span>
+                </span>
+              </span>
+            </figcaption>
           </figure>
           <div class="rg-txt">
             <ul class="rg-list" data-stagger="0.06">
               {L.r2rows.map((r) => (
-                <li class:list={['rg-row', `rg-row--${r.k}`, r.red && 'rg-row--art']}>
+                <li class:list={['rg-row', `rg-row--${r.k}`]}>
                   <span class:list={['rg-mk', `rg-mk--${r.k}`]} aria-hidden="true">
                     {r.k === 'ok' && <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
                     {r.k === 'ng' && <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6 18 18M18 6 6 18" /></svg>}
                     {r.k === 'warn' && <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v9" /><path d="M12 18.5v.5" /></svg>}
                   </span>
                   <p set:html={b(r.t)} />
-                  {r.red && (
-                    /* 例外の絵: 赤いノズルでも「ハイオク」の札（色だけで決めない＝文字を確かめる）。虫めがねの中の字は HTML で重ねる */
-                    <span class="rg-red">
-                      <span class="rg-pic">
-                        <svg class="rg-svg" viewBox="0 0 600 400" role="img" aria-label={L.redAlt} set:html={ART.fuelRed} />
-                        <span class="rg-sign rg-sign--ink" style="left:61.67%;top:51.5%" aria-hidden="true">ハイオク</span>
-                      </span>
-                    </span>
-                  )}
                 </li>
               ))}
             </ul>
@@ -340,12 +340,6 @@ const IC = [
     <section class="br-sec rg-sec" id="start">
       <div class="br-wrap">
         <SectionTitle heading={L.r3} class="rg-head"><span class="rg-no">3</span></SectionTitle>
-        {/* セルは1秒までの絵（下絵2の手）: 親指がボタンを押す・短い時計に正しい印・長い時計にだめの印。読み上げは4つの決まりの文。
-             同じ絵を左（手）と右（時計2つ）の2つの窓で見せる: スマホとタブレットはすき間なく並べて1枚の絵・PC は手順の文の列と写真の列にそろえて置く（右だけ空かない） */}
-        <figure class="rg-art rg-start" data-clip="right" role="img" aria-label={L.four[2]}>
-          <svg class="rg-start__a" viewBox="0 170 710 500" aria-hidden="true" set:html={ART.starter} />
-          <svg class="rg-start__b" viewBox="710 170 490 500" aria-hidden="true" set:html={ART.starter} />
-        </figure>
         <ol class="rg-steps">
           {L.steps.map((s, i) => (
             <li class:list={['rg-step reveal', s.ph && 'rg-step--ph', s.ph && s.ph.length > 1 && 'rg-step--ph2']}>
@@ -395,12 +389,6 @@ const IC = [
         <div class="rg-pair">
           {/* 写真: タイプA（2枚）とタイプB（3枚）を同じ3列にそろえる（ON・OFF・R が縦にそろう） */}
           <div class="rg-art rg-cock">
-            {/* コックは ON の絵（下絵2の手）: タンクの下のコック・レバーは下向き。読み上げは4つの決まりの文 */}
-            <figure class="rg-art rg-cock__art" data-clip="right">
-              <div class="rg-pic">
-                <svg class="rg-svg" viewBox="0 0 1200 640" role="img" aria-label={L.four[3]} set:html={ART.cock} />
-              </div>
-            </figure>
             {L.cock.map((g) => (
               <div class="rg-cock__grp">
                 <p class:list={['rg-cock__type', en ? 'br-label' : '']}>{g.type}</p>
@@ -439,7 +427,7 @@ const IC = [
       </div>
     </section>
 
-    {/* ===== その他（満タン返し・延滞料金・事故・故障） ===== */}
+    {/* ===== その他（9割まで入れて返す・延滞料金・事故・故障） ===== */}
     <section class="br-sec rg-sec" id="other">
       <div class="br-wrap">
         <SectionTitle heading={L.otherTitle} class="rg-head" />
@@ -496,13 +484,11 @@ const IC = [
   .rg-lead { margin: 22px 0 0; max-width: 680px; font-size: 16px; font-weight: 700; line-height: 1.8; color: #fff; }
   .rg-lead.br-mt { font-weight: 300; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.9; }
 
-  /* ---- 4つの決まり: 番号＋小さな印＋1行。押すとその区画へ（点線で区切る行。PC は4列） ---- */
+  /* ---- 4つの決まり: 番号＋1行。押すとその区画へ（点線で区切る行。PC は4列）。小さな印は 12/07 に外した ---- */
   .rg-four { list-style: none; margin: clamp(26px, 3vw, 40px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(16px, 2vw, 28px); }
   .rg-four__a { display: block; height: 100%; box-sizing: border-box; padding: 18px 0 20px; border-top: var(--br-dot); color: #fff; text-decoration: none; }
   .rg-four__head { display: flex; align-items: center; gap: 14px; }
-  .rg-ic { flex: none; display: block; width: 56px; height: 56px; overflow: visible; transition: translate 0.3s var(--br-ease-out); }
-  .rg-four__a:is(:hover, :focus-visible) .rg-ic { translate: 4px 0; }
-  .rg-four__t { display: block; margin-top: 14px; font-size: clamp(17px, 1.65vw, 21px); font-weight: 700; line-height: 1.55; word-break: auto-phrase; line-break: strict; transition: color 0.2s ease; }
+  .rg-four__t { display: block; margin-top: 12px; font-size: clamp(17px, 1.65vw, 21px); font-weight: 700; line-height: 1.55; word-break: auto-phrase; line-break: strict; transition: color 0.2s ease; }
   .rg-four__t.br-m { font-size: clamp(18px, 1.7vw, 22px); }
   .rg-four__t:not(.br-m) { font-family: var(--font-heading); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.004em; font-size: calc(clamp(24px, 2.4vw, 32px) * var(--br-k)); line-height: 1.02; }
   .rg-four__a:is(:hover, :focus-visible) .rg-four__t { color: var(--color-brand-hot); }
@@ -521,11 +507,6 @@ const IC = [
   /* ---- 絵と文を並べる（PC は文が左・絵が右。スマホは絵が上） ---- */
   .rg-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .rg-art { margin: 0; }
-  /* セルの絵: 1枚の絵を2つの窓（左＝手 710・右＝時計 490）で並べる。すき間なく並べると元の1枚 */
-  .rg-start { display: flex; align-items: flex-start; max-width: 620px; margin-bottom: clamp(18px, 2.4vw, 30px); }
-  .rg-start > svg { display: block; height: auto; overflow: hidden; }
-  .rg-start__a { flex: 0 0 59.167%; width: 59.167%; }
-  .rg-start__b { flex: 0 0 40.833%; width: 40.833%; }
 
   /* 絵（透過の SVG）と、その上に重ねる字（看板の「一般」「ETC」・札の「ハイオク」）。字の大きさは絵の幅についてくる（cqw） */
   .rg-pic { position: relative; display: block; container-type: inline-size; }
@@ -578,9 +559,12 @@ const IC = [
   .rg-mk--info::before { content: ""; width: 6px; height: 6px; background: #fff; }
   .rg-mk--n { background: #fff; color: var(--color-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(19px * var(--br-kl)); line-height: 1; }
   .rg-row .rg-mk { margin-top: 1px; }
-  .rg-row--art { grid-template-columns: 26px minmax(0, 1fr); }
-  /* 例外の絵（赤いノズルの「ハイオク」）: 文の下に */
-  .rg-red { grid-column: 2; display: block; width: min(300px, 88%); margin-top: 10px; }
+  /* 例外（赤いノズルの「ハイオク」）: 給油機の絵と見本の下に、印・文・赤いノズルの絵（点線の行1本。字は一覧の行と同じ） */
+  .rg-redbox { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 14px; align-items: start; margin-top: clamp(20px, 2.4vw, 28px); padding: 14px 0 13px; border-top: var(--br-dot); border-bottom: var(--br-dot); }
+  .rg-redbox .rg-mk { margin-top: 1px; }
+  .rg-redbox p { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.75; color: #fff; }
+  .rg-redbox p :global(strong) { font-weight: 800; }
+  .rg-red { grid-column: 2; display: block; width: min(260px, 80%); margin-top: 8px; }
 
   /* ---- 手順（エンジンのかけ方）: 番号・文・その手順の写真 ---- */
   .rg-steps { list-style: none; margin: 0; padding: 0; border-top: var(--br-dot); }
@@ -611,7 +595,7 @@ const IC = [
   .rg-h3.br-m { font-size: clamp(20px, 1.9vw, 24px); }
   .rg-h3:not(.br-m) { font-family: var(--font-heading); font-style: italic; text-transform: uppercase; font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k)); line-height: 1; }
 
-  /* ---- 燃料コックの絵と写真: 絵の下に、写真3列（タイプA は2枚・タイプB は3枚） ---- */
+  /* ---- 燃料コックの写真: 写真3列（タイプA は2枚・タイプB は3枚）。絵は 12/07 に外した（TAKE「何を示しているか分かりづらい」） ---- */
   .rg-cock { display: grid; gap: 18px; }
   .rg-cock__type { margin: 0 0 8px; font-size: 14px; font-weight: 800; line-height: 1.3; }
   .rg-cock__type.br-label { font-size: calc(16px * var(--br-kl)); }
@@ -650,15 +634,10 @@ const IC = [
     .rg-pair > .rg-art { grid-column: 2; grid-row: 1; }
     .rg-pair > .rg-txt { grid-column: 1; grid-row: 1; }
     .rg-four > li:nth-child(n) .rg-four__a { border-bottom: var(--br-dot); }
-    /* セルの絵: 手は手順の文の列・時計は写真の列（.rg-step--ph の3列目＝幅の半分＋31px から）。2つは同じ縮尺（0.62） */
-    .rg-start { display: grid; grid-template-columns: calc(50% + 31px) minmax(0, 1fr); max-width: none; }
-    .rg-start__a { width: 440px; }
-    .rg-start__b { width: 304px; }
   }
   @media (max-width: 1023px) and (min-width: 600px) {
     .rg-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .rg-pair > .rg-art:not(.rg-cock) { max-width: 600px; }   /* タブレット: 絵が大きくなりすぎない（文の幅に合わせる） */
-    .rg-cock__art { max-width: 600px; }
     .rg-four > li:nth-child(n + 3) .rg-four__a { border-bottom: var(--br-dot); }
   }
   @media (max-width: 700px) {
@@ -668,7 +647,6 @@ const IC = [
     .rg-four { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .rg-four__a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; min-height: 64px; padding: 10px 0; }
     .rg-four > li:last-child .rg-four__a { border-bottom: var(--br-dot); }
-    .rg-ic { width: 44px; height: 44px; }
     .rg-four__t { margin-top: 0; }
     .rg-step--ph2 .rg-step__ph { grid-column: 1 / -1; }
   }

@@ -16,6 +16,13 @@
  *   ④ ライドガイドへの入口（押せる行の大きい版・部品 RideGuideCard）
  *   ⑤ 残りの 11 は、題の横に答えを出す（開かなくても読める）。短い答え（改行なし・日本語 70 字／英語 180 字まで）は全部、長い答えは最初の1文を出し、
  *      続きは「＋」で開く（いくつでも開ける）
+ *   2026-12-07（TAKE 12/07「『Before You Ride』のところの写真もいらない」「『Before You Ride』から『Think You Can Handle This』までは、
+ *   別の書き方でいいので、ちょっと強調しまとめてかたにして」）:
+ *   ・写真（photo）を外した（CHOPPER の一覧の左の写真）
+ *   ・区画の題（BEFORE YOU RIDE.＋一言）・語りの行・THINK YOU CAN / HANDLE THIS? を、ブランドの赤の1枚の面（.cp-brief）にまとめた。
+ *     題はこの部品が出す（ページは label・heading・sub を渡す）。語りの行は詰めて1つの段落の塊に。2行の大きい題の2行目は墨（赤の面の上で赤は消える）
+ *   ・画面の真ん中の行が灯る動きは外した（まとめた面の中で行を詰めると、薄い行が読みにくいだけ＝全部白のまま）
+ *   ・守らないと乗れない2つ・ライドガイドの入口・残りの約束ごとは前のまま（面の下）
  *   文はどれも i18n の文のまま（chopper.faq.*・chopper.protocol.*）。分けて出すだけ。ダッシュは共通の部品 noDash で外す
  *   置き方: ページの区画の .br-wrap の中（題 SectionTitle の下）に置く
  */
@@ -23,14 +30,17 @@ import { t } from '../../i18n/index';
 import { getLangFromUrl } from '../../i18n/config';
 import { noDash } from '../text/noDash';
 import RideGuideCard from './RideGuideCard.astro';
+import SectionTitle from '../SectionTitle.astro';
 
 interface Props {
   /** 大きい2行の題の文（一覧は chopper.protocol.cta・車両のページは detail.protocol.thinkYouCan。どちらも THINK YOU CAN HANDLE THIS?） */
   dare: string;
-  /** ① の灯る行の左に置く写真の道（CHOPPER の一覧だけが渡す。前は区画の頭の扉にあった写真）。渡さなければ文だけ */
-  photo?: string;
+  /** 区画の題（SectionTitle にそのまま渡す。BEFORE YOU RIDE.・PROTOCOL・一言）。2026-12-07 からこの部品が赤の面の中に出す */
+  label?: string;
+  heading: string;
+  sub?: string;
 }
-const { dare, photo } = Astro.props;
+const { dare, label, heading, sub } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 
@@ -99,23 +109,19 @@ const rules = items.filter((it) => !it.must);
 ---
 
 <div class="cp-rr">
-  {/* ① 灯る行（語りを文ごとに・全部見えたまま、画面の真ん中の1行が灯る） */}
-  <div class:list={['cp-lit', photo && 'cp-lit--ph']}>
-    {photo && (
-      <div class="cp-lit__ph">
-        <span class="br-photo cp-lit__frame"><img src={photo} alt="" loading="lazy" decoding="async" width="1920" height="1280" /></span>
-      </div>
-    )}
-    <ul class="br-lines cp-lines" data-lines>
+  {/* ①② 題から THINK YOU CAN / HANDLE THIS? までを、ブランドの赤の1枚の面にまとめる（TAKE 12/07「ちょっと強調しまとめてかたにして」） */}
+  <div class="cp-brief">
+    <SectionTitle label={label} heading={heading} sub={sub} rule={false} class="cp-brief__head" />
+    {/* 語り（文ごとの行・詰めて1つの塊に。全部白） */}
+    <ul class="br-lines cp-lines">
       {rideLines.map(keepTail).map(([a, b]) => <li class:list={['br-line', !en && 'br-mt']}>{a}{b && <span class="cp-line__keep">{b}</span>}</li>)}
     </ul>
-  </div>
-
-  {/* ② THINK YOU CAN / HANDLE THIS? */}
-  <div class="cp-dare-box">
-    <p class="cp-dare reveal">
-      {dareLines.map((ln, i) => <span class="cp-dare__ln" style={`--l:${i}`}><span class="cp-dare__in">{ln}</span></span>)}
-    </p>
+    {/* THINK YOU CAN / HANDLE THIS?（面の下の端・2行目は墨） */}
+    <div class="cp-dare-box">
+      <p class="cp-dare reveal">
+        {dareLines.map((ln, i) => <span class="cp-dare__ln" style={`--l:${i}`}><span class="cp-dare__in">{ln}</span></span>)}
+      </p>
+    </div>
   </div>
 
   {/* ③ 守らないと乗れない2つ（閉じない・大きく） */}
@@ -182,30 +188,29 @@ const rules = items.filter((it) => !it.must);
   /* ===== Before You Ride の中身（色・字体・線の値は global.css の変数、部品の形は skin.css の .br-*）。
      動き: 段 2 以上（<html data-mo2>）だけで動くものは :global(html[data-mo2]) を頭に付けて書く ===== */
 
-  /* ① 灯る行: 字は大きく（日本語は細い明朝・英語は Libre Franklin 500）。区切りの線・行の頭の絵・番号は付けない。
-     灯る・灯らないの色は r4.css（段 2 以上で .is-lit の無い行だけ白の 50%）。ここは字の大きさと並べ方だけ */
-  .cp-lit { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 3vw, 36px); }
-  /* 行の間: 画面の高さの 6.4%。R4Runtime が灯すのは、画面の真ん中の線に掛かった1行だけ（線が行の間にある間は、最後に灯った行のまま）＝
-     行の間はどの広さでも1行だけ灯る。この広さは、PC の左の写真（留まる）と文の高さの釣り合いで決めた */
-  .cp-lines { list-style: none; margin: 0; padding: 0; max-width: 880px; display: grid; gap: clamp(30px, 6.4vh, 60px); }
-  .cp-lines > .br-line { margin: 0; font-family: var(--font-body); font-weight: 500; font-size: clamp(19px, 2.2vw, 26px); line-height: 1.7; letter-spacing: 0; }
-  .cp-lines > .br-line.br-mt { font-family: var(--font-serif-thin); font-weight: 300; font-size: clamp(20px, 2.6vw, 30px); line-height: 1.7; letter-spacing: 0.06em; }
+  /* ①② まとめた面（2026-12-07）: ブランドの赤の1枚（角は四角・影なし）。中に 題 → 語りの行 → THINK YOU CAN / HANDLE THIS?。
+     字は白（白と赤 #C30E23 は 5.9:1）。2行の大きい題の2行目は墨（大きい字なので 3:1 以上で読める） */
+  .cp-brief { box-sizing: border-box; padding: clamp(26px, 4.4vw, 60px) clamp(22px, 4.6vw, 64px) clamp(30px, 4.6vw, 64px); background: var(--color-brand); color: #fff; }
+  .cp-brief :global(.cp-brief__head) { margin-bottom: clamp(20px, 2.6vw, 30px); }
+  .cp-brief :global(.cp-brief__head .br-sec-sub) { color: #fff; font-size: 16px; }
+  /* 語りの行: 字の大きさは前と同じ（日本語は細い明朝・英語は Libre Franklin 500）。行の間は詰めて1つの塊に（前は画面の高さの 6.4% あけて1行ずつ灯した） */
+  .cp-lines { list-style: none; margin: 0; padding: 0; max-width: 900px; display: grid; gap: clamp(6px, 1vw, 12px); }
+  .cp-lines > .br-line { margin: 0; color: #fff; font-family: var(--font-body); font-weight: 500; font-size: clamp(19px, 2.2vw, 26px); line-height: 1.6; letter-spacing: 0; }
+  .cp-lines > .br-line.br-mt { font-family: var(--font-serif-thin); font-weight: 300; font-size: clamp(20px, 2.6vw, 30px); line-height: 1.6; letter-spacing: 0.06em; }
   :global(html[lang="ja"]) .cp-lines > .br-line { word-break: auto-phrase; line-break: strict; }
-  /* 最後の行に2〜3字だけ落とさない（PC の写真の横で「…別の／店へ。」になった）。
-     日本語: 最後の読点のあと（12 字まで）を1行のまま保つ（.cp-line__keep）。text-wrap: balance は使わない＝Chrome は balance で句の切れ目を守らず「ベースに／した」と折れた。
-     英語: 行の長さをそろえる（語の間でしか折れないので崩れない） */
+  /* 日本語の行は 1 行 21 字ほどで折る（前の 3 回目・4 回目と同じ折り方「…ダビッドソン・／スポーツスターをベースにした／カスタムチョッパー。」。
+     面いっぱいに広げると「ベースに／した」と句の途中で折れた） */
+  :global(html[lang="ja"]) .cp-lines { max-width: calc(clamp(20px, 2.6vw, 30px) * 1.06 * 21.5); }
+  /* 最後の行に2〜3字だけ落とさない。日本語: 最後の読点のあと（12 字まで）を1行のまま保つ（.cp-line__keep）。英語: 行の長さをそろえる */
   .cp-line__keep { white-space: nowrap; }
   :global(html[lang="en"]) .cp-lines > .br-line { text-wrap: balance; }
-  /* 写真（CHOPPER の一覧だけ）: スマホは上に横長の1枚（留めない） */
-  .cp-lit__frame { aspect-ratio: 16 / 9; }
-  .cp-lit__frame > img { object-position: 50% 42%; }
 
-  /* ② THINK YOU CAN / HANDLE THIS?（灯る行のすぐ下・2行の大きい題・2行目は赤） */
-  .cp-dare-box { margin-top: clamp(44px, 6vw, 84px); }
-  .cp-dare { margin: 0; font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.004em; line-height: 0.86; text-transform: uppercase; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); color: #fff; }
+  /* ② THINK YOU CAN / HANDLE THIS?（面の下の端・2行の大きい題・2行目は墨） */
+  .cp-dare-box { margin-top: clamp(30px, 4.4vw, 56px); padding-top: clamp(20px, 2.6vw, 30px); border-top: var(--br-rule) solid #fff; }
+  .cp-dare { margin: 0; font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.004em; line-height: 0.86; text-transform: uppercase; font-size: calc(clamp(52px, 9vw, 116px) * var(--br-k)); color: #fff; }
   .cp-dare__ln { display: block; padding-right: 0.06em; }
   .cp-dare__in { display: block; }
-  .cp-dare__ln + .cp-dare__ln { color: var(--color-brand-hot); }
+  .cp-dare__ln + .cp-dare__ln { color: var(--color-ink); }
   /* 段 2 以上: 画面に入ったとき、1行ずつ床の下から上がる（区画の題と同じ値）。.reveal の箱そのものは動かさない */
   :global(html[data-mo2]) .cp-dare.br-rv { opacity: 1; translate: none; }
   :global(html[data-mo2]) .cp-dare.br-rv:not(.is-in) .cp-dare__in { opacity: 0; translate: 0 104%; }
@@ -239,13 +244,6 @@ const rules = items.filter((it) => !it.must);
   /* 乗せた・開いたとき: ＋の丸が白く塗られる（FAQ の行と同じ）。開くと「−」（skin.css の [aria-expanded="true"] .br-plus） */
   :is(.cp-rule__row, .cp-must__btn):is(:hover, :focus-visible) .br-plus, :is(.cp-rule__row, .cp-must__btn)[aria-expanded="true"] .br-plus { background: #fff; color: var(--color-ink); }
 
-  /* PC: 左に写真（幅 38%・スクロールの間、ヘッダーの下に留まる）・右に灯る行 */
-  @media (min-width: 1024px) {
-    .cp-lit--ph { grid-template-columns: 38% minmax(0, 1fr); gap: clamp(36px, 4.6vw, 68px); align-items: start; }
-    .cp-lit--ph .cp-lit__ph { position: sticky; top: calc(var(--br-bar-h) + var(--br-head-h) + 24px); }
-    .cp-lit--ph .cp-lit__frame { aspect-ratio: 4 / 5; }
-    .cp-lit--ph .cp-lines { padding-block: clamp(8px, 2vw, 28px); }
-  }
 
   @media (max-width: 767px) {
     .cp-must { grid-template-columns: minmax(0, 1fr); }
