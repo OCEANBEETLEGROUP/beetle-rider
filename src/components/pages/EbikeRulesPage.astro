@@ -10,6 +10,12 @@
  *   ・目次は、ルールへ跳ぶ札の列に（言葉は前の目次のまま）。1024px 以上はヘッダーの下に貼り付く。今読んでいるルールの札が白くなる
  *   ・行の頭の印は絵の印と同じ丸（正しい＝白い丸に墨のチェック・だめ＝赤い丸に白い ×）。二段階右折は動く絵（RuleTwoStep）
  *   ・手描きの線と、遊び心の段でだけ出る飾りは外した
+ * 2026-12-07（TAKE「E-Bike の交通ルールのページの背景はピンクにしましょう」）: 地を 12/02 と同じ E-BIKE のピンク（bg-ebike・#B42550）に戻した。
+ *   上の「地は深い赤」（12/03「どっちもチョッパー」を深い赤と読んだ物）は取り消し。絵（透過・白い線と墨の面）・札・ボタン・字は 12/04 のまま、ピンクの上で読める色だけ合わせた:
+ *   ・目次の札の溝と二段階右折の 1｜2 の溝は、ピンクの地の溝（--br-s-sunk-ebike・E-BIKE のページの棚と切り替えと同じ）。乗せた札はページのピンク
+ *   ・行の頭の印（正しい・だめ・番号）に、絵の中の印と同じ墨の縁（赤い丸はピンクの地とほぼ同じ明るさ＝縁が無いと丸が消える）
+ *   ・走る位置の絵の自転車の通る所は、ページの地がのぞく（12/04 の深い赤の地のときと同じ見え方。絵の部品は直さず、このページの CSS で塗りを外す）
+ *   ・白いボタンに乗せたときは E-BIKE のページと同じ墨（bg-ebike の決まり）。目次の「今ここ」の動き（12/04 朝の直し）はそのまま
  * 2026-12-02（TAKE E4「交通ルールの CTA が弱い」の行き先として整えた）: ページの上に目次（ルールの題そのまま・押すとその区画へ）。
  *   文は src/components/ebike/rulesCopy.ts へ移した（E-BIKE のページの入口と同じ文を使う）。動きは段 2 以上だけ（図は左から覆いが開く・行は順に出る）
  */
@@ -48,9 +54,9 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="ebike" headerLogo="ebike">
-  {/* 2026-12-04（4回目）: 地は深い赤（チョッパーのライドガイドと同じ。TAKE 12/03「背景はピンクじゃなくて透過で。どっちもチョッパー」）・字と線は白・角 0・箱と枠なし。
+  {/* 2026-12-07: 地は E-BIKE のピンク（TAKE「E-Bike の交通ルールのページの背景はピンクにしましょう」・12/02 と同じ bg-ebike）。字と線は白・角 0・箱と枠なし。
        読み物のページなので、PC でも真ん中の1列。ルールは「番号の四角い札＋題 → 透過の絵（幅いっぱい）→ 点線の行（印は絵と同じ丸）」 */}
-  <div class="rl">
+  <div class="rl bg-ebike">
     <div class="br-wrap">
       <div class="rl-col">
 
@@ -189,7 +195,8 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
   /* ===========================================================================
      E-BIKE の交通ルールのページの並べ方（2026-12-01・EC の見た目とそろえた回）
      ・色・字体・線の値は src/styles/global.css の変数、部品の形は src/styles/skin.css の .br-*。ここは並べ方と大きさだけ
-     ・地は深い赤（2026-12-04・チョッパーのライドガイドと同じ）。字と線は白。絵は透過のまま、枠も面も付けずに置く
+     ・地は E-BIKE のピンク（2026-12-07・TAKE の指示で 12/02 と同じ bg-ebike に戻した）。字と線は白。絵は透過のまま、枠も面も付けずに置く
+     ・ピンクの地の上の溝は --br-s-sunk-ebike（E-BIKE のページの棚・切り替えと同じ）。赤い面（だめの印）は地とほぼ同じ明るさ＝墨の縁で形を出す
      ・.br-* は @layer の中にある＝ここで太さや行間を書くと .br-m・.br-mt の値より勝つ。明朝の所は太さを書かない
      =========================================================================== */
   .rl { padding-bottom: clamp(64px, 8vw, 110px); color: #fff; }
@@ -206,14 +213,14 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
      スマホは横にすべる列（右は画面の端まで＝次の札がのぞく）。1024px 以上は4つを同じ幅で並べ、ヘッダーの下に貼り付く。
      今読んでいるルールの札は白い面に墨の字（切り替えの目印と同じ見え方） ---- */
   .rl-jump { margin-top: clamp(26px, 3vw, 36px); margin-right: calc(var(--br-pad-x) * -1); }
-  .rl-jump__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 4px; padding-right: calc(var(--br-pad-x) + 4px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--br-s-sunk, #220707); }
+  .rl-jump__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 4px; padding-right: calc(var(--br-pad-x) + 4px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--br-s-sunk-ebike, #971D42); }
   .rl-jump__list::-webkit-scrollbar { display: none; }
   .rl-jump__list > li { flex: 0 0 auto; display: flex; max-width: 72vw; }
   .rl-jump__a { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 7px; box-sizing: border-box; min-height: 60px; width: 100%; padding: 10px 14px 9px; color: #fff; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
   .rl-jump__no { padding: 4px 8px; font-size: calc(14px * var(--br-kl)); }
   .rl-jump__t { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
   .rl-jump__a:not(:has(.rl-jump__no)) { justify-content: center; }   /* 番号の無い札（小さなルール）は題を真ん中の高さに */
-  .rl-jump__a:is(:hover, :focus-visible) { background: var(--br-s-rise, #3D1111); }
+  .rl-jump__a:is(:hover, :focus-visible) { background: var(--color-ebike); }   /* 乗せた札は溝から上がってページのピンクに（深い赤のページの --br-s-rise と同じ役） */
   .rl-jump__a[aria-current] { background: #fff; color: var(--color-ink); }
   .rl-jump__a[aria-current] .rl-jump__no { background: var(--color-ink); color: #fff; }
   .rl-jump__a:focus-visible { outline-offset: -2px; }
@@ -253,10 +260,16 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
     .rl-lane:nth-child(2)::after { margin-left: -5px; }
   }
   .rl :global(.il--position) { max-width: 600px; margin-inline: auto; }   /* 走る位置の絵は縦に長い箱＝PC では幅を抑えて、ほかの絵と高さをそろえる */
+  /* 走る位置の絵の自転車の通る所（2026-12-07）: 絵の部品は深い赤のページに合わせて深い赤で塗ってある（＝道の中にページの地がのぞく見え方）。
+     ピンクの地でも同じ見え方にするため、このページだけ塗りを外す（絵の部品・E-BIKE のページの墨の板の中の小さい版は前のまま） */
+  .rl :global(.il--position rect[fill="#2D0A0A"]) { fill: none; }
+  /* 二段階右折の 1｜2 の溝はピンクの地の溝（E-BIKE のページの切り替え .br-seg--ebike と同じ色） */
+  .rl :global(.il-two__seg) { background: var(--br-s-sunk-ebike); }
   .rl-list { list-style: none; margin: 20px 0 0; padding: 0; border-top: var(--br-dot); }
   .rl-list--next { margin-top: 0; border-top: 0; }
   .rl-li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 0 13px; font-size: 15px; font-weight: 500; line-height: 1.75; color: #fff; }
-  .rl-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 17px; line-height: 1; }
+  /* 印の墨の縁（2026-12-07・ピンクの地）: 絵の中の印（白い丸・赤い丸・番号の四角）と同じく、墨の線で縁どる。赤い丸はピンクの地とほぼ同じ明るさ（1.03:1）＝縁が無いと丸が消える */
+  .rl-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--color-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 17px; line-height: 1; }
   .rl-mark--do { background: #fff; color: var(--color-ink); }
   .rl-mark--dont { background: var(--color-brand); color: #fff; }
   .rl-mark--n { box-sizing: border-box; padding-bottom: 1px; border-radius: 28%; background: #fff; color: var(--color-ink); }   /* 数字を 0.5px 上へ（この字体は字が少し下がる） */
