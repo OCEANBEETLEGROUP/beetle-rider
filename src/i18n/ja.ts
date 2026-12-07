@@ -151,7 +151,7 @@ export default {
   'chopper.faq.checkin.title': '集合・返却について',
   'chopper.faq.checkin.content': 'ご予約時間の15分前にお越しください。返却は予約時間までにお願いします。遅刻の場合、ご利用時間が短くなる場合があります。',
   'chopper.faq.fuel.title': 'ガソリンについて',
-  'chopper.faq.fuel.content': '満タン返しでお願いします。ガソリンは<strong class="text-white/80">ハイオク（スタンドでは黄色のノズル）</strong>です。ガソリン代はご利用料金に含まれておりません。',
+  'chopper.faq.fuel.content': '返却の前に、ガソリンを9割まで入れてください（満タンまで入れるとあふれるため）。ガソリンは<strong class="text-white/80">ハイオク（スタンドでは黄色のノズル）</strong>です。ガソリン代はご利用料金に含まれておりません。',
   'chopper.faq.toll.title': '高速道路の料金・ETCについて',
   'chopper.faq.toll.content': '車両に<strong class="text-white/80">ETC車載器は付いていません</strong>（日本の方もご注意ください）。料金所では<strong class="text-white/80">「一般」＝緑色のゲート</strong>を通り、現金またはカードでお支払いください。<br><br><strong class="text-white/70">海外からのお客様へ：</strong>現金とクレジットカードの両方をご用意ください。箱根方面はカードが使えない料金所・施設もあるため、現金があると安心です。',
   'chopper.faq.insurance.title': '保険について',

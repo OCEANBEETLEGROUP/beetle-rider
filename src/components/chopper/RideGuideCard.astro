@@ -8,6 +8,8 @@
  *     地は付けない（深い赤のページに直接・上下は点線）。乗せたときの面と押した手応えは r4.css の .br-row--act
  *   ・決まりの文は、ガイドの冒頭の4つの決まり（料金所は緑のレーン。ガソリンは黄色のハイオク。セルは1秒まで。コックはON。）と同じ文
  *   ・小さな印は下絵2の手（art5 の ic_toll・ic_fuel・ic_starter。48 の箱・線 3・透過。TAKE 12/03 夜「チョッパーの方の ETC とかの注意のところも同じようなデザインに」）
+ *   ・2026-12-07: 小さな印（料金所・給油機・時計）を番号に替えた（TAKE 12/07 でライドガイドのタイマーの絵が「何を示しているか分かりづらい」＝
+ *     ガイドの冒頭の4つの決まりも印を外して番号だけにした。同じ時計の絵がここにも出ていたので、ガイドとそろえた）
  *   ・写真は足さない（前の板にも写真は無い・段取り 11 章の 10）
  */
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -17,12 +19,6 @@ const en = lang === 'en';
 const L = en
   ? { lede: 'Read this before you ride.', btn: 'READ THE GUIDE', rules: ['GREEN lane at tolls.', 'YELLOW nozzle for fuel.', 'Starter: 1 second max. Fuel cock: ON.'] }
   : { lede: '乗る前に読んでおくページ', btn: 'ガイドを読む', rules: ['料金所は緑のレーン。', 'ガソリンは黄色のハイオク。', 'セルは1秒まで。コックはON。'] };
-// 小さな印（料金所のブースと上がった棒・給油機・時計）。並びは決まりと同じ（料金所 → ガソリン → エンジン）。中身は ~/brdesign_work/r4/concept/art5/out/ic_*.svg
-const ICONS = [
-  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"18\" width=\"16\" height=\"27\" rx=\"4\" fill=\"#FFFFFF\"/><rect x=\"7\" y=\"23\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#0A0A0A\"/><path d=\"M19 36 L44 12\" stroke-width=\"9\"/><path d=\"M19 36 L44 12\" stroke=\"#FFFFFF\" stroke-width=\"3\"/><rect x=\"2\" y=\"4\" width=\"24\" height=\"11\" rx=\"4\" fill=\"#2FB67C\"/></g>",
-  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"6\" width=\"24\" height=\"38\" rx=\"6\" fill=\"#FFFFFF\"/><rect x=\"10\" y=\"11\" width=\"14\" height=\"9\" rx=\"3\" fill=\"#0A0A0A\"/><path d=\"M29 32 C 41 32 42 22 39 14\"/><rect x=\"33\" y=\"5\" width=\"11\" height=\"17\" rx=\"4\" fill=\"#F2C230\"/></g>",
-  "<g fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"19\" y=\"2\" width=\"10\" height=\"7\" rx=\"2\" fill=\"#FFFFFF\"/><circle cx=\"24\" cy=\"27\" r=\"18\" fill=\"#FFFFFF\"/><path d=\"M24 27 L24 13 A14 14 0 0 1 31 14.9 Z\" fill=\"#0A0A0A\"/><circle cx=\"24\" cy=\"27\" r=\"2\" fill=\"#0A0A0A\"/></g>",
-];
 ---
 
 <a href={localePath('/chopper/ride-guide/', lang)} class="br-row br-row--act cp-guide reveal">
@@ -33,7 +29,7 @@ const ICONS = [
   <span class="cp-guide__rules">
     {L.rules.map((r, i) => (
       <span class="cp-guide__rule">
-        <svg class="cp-guide__ic" viewBox="0 0 48 48" aria-hidden="true" set:html={ICONS[i]} />
+        <span class="cp-guide__no" aria-hidden="true">{i + 1}</span>
         <span>{r}</span>
       </span>
     ))}
@@ -48,10 +44,11 @@ const ICONS = [
   .cp-guide__en { font-size: calc(clamp(40px, 4.6vw, 62px) * var(--br-k)); padding-right: 0.06em; }
   .cp-guide__lede { font-size: clamp(15px, 1.35vw, 17px); line-height: 1.4; }
   .cp-guide__lede.br-l { font-size: calc(17px * var(--br-kl)); }
-  /* 3つの決まり（小さな印 32px＋1行）。縦に並べ、真ん中の列の左にそろえる */
+  /* 3つの決まり（番号＋1行）。縦に並べ、真ん中の列の左にそろえる */
   .cp-guide__rules { display: flex; flex-direction: column; gap: 8px; margin: 0; }
   .cp-guide__rule { display: flex; align-items: center; gap: 12px; font-size: 15.5px; font-weight: 700; line-height: 1.4; }
-  .cp-guide__ic { flex: none; display: block; width: 32px; height: 32px; overflow: visible; }
+  /* 番号（ガイドの冒頭の4つの決まりと同じ白い四角に墨の数字）。2026-12-07 に小さな印から替えた */
+  .cp-guide__no { flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; background: #fff; color: var(--color-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(16px * var(--br-kl)); line-height: 1; }
   :global(html[lang="ja"]) .cp-guide__rule { word-break: auto-phrase; line-break: strict; }
   .cp-guide__btn { pointer-events: none; }
   .cp-guide:is(:hover, :focus-visible) .cp-guide__btn { background: var(--color-brand); color: #fff; }
