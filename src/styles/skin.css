@@ -55,8 +55,29 @@
      1. 幅・区画
      ------------------------------------------------------------------------- */
   .br-wrap { width: 100%; max-width: var(--br-maxw); margin-inline: auto; padding-inline: var(--br-pad-x); }
-  .br-sec { padding-block: var(--br-sec-top) var(--br-sec-bottom); }
-  .br-sec--tight { padding-block: clamp(36px, 4vw, 52px) var(--br-sec-bottom); }
+  /* 5回目（2026-12-08）: 区切りの上と下は同じ広さ（--br-sec-y）。数と使い方は global.css と ~/brdesign_work/r6/ROOM.md。
+     🔴 ページの側で下だけ・上だけを詰めない（片寄ると roomcheck.js が 🔴 を出す）。続きの話で間を詰めたいときは両方に --tight */
+  .br-sec { padding-block: var(--br-sec-y); }
+  .br-sec--tight { padding-block: var(--br-sec-y-tight); }
+  /* 同じ地の区切りを細い線で分ける（色の板で分けない）。線は中身の幅（.br-wrap の中）に引く */
+  .br-hair { border: 0; border-top: var(--br-hair); margin: 0; }
+  .br-hair--ink { border-top: var(--br-hair-ink); }
+  /* 余白の部品（係が自分のページで使う）: 列の組み・縦に離す・カードの内側・本文・注記・1行の長さ */
+  .br-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--br-gap-block) var(--br-gap-col); }
+  @media (min-width: 900px) {
+    .br-cols--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .br-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .br-cols--12 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .br-cols--21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  }
+  .br-stack > * + * { margin-top: var(--br-gap-block); }
+  .br-pad { padding: var(--br-card-pad); }
+  .br-body { font-size: var(--br-fs-body); line-height: var(--br-lh-body); max-width: var(--br-measure); }
+  .br-body > :first-child { margin-top: 0; }
+  .br-body > :last-child { margin-bottom: 0; }
+  .br-body p + p { margin-top: 1em; }
+  .br-note { font-size: var(--br-fs-note); line-height: var(--br-lh-note); max-width: var(--br-measure); }
+  .br-measure { max-width: var(--br-measure); }
 
   /* -------------------------------------------------------------------------
      2. 字: 大きい題（.br-d）・小さい英字（.br-l）・明朝（.br-m）
@@ -80,8 +101,8 @@
   :where(html[lang="ja"]) :where(p, li, dd, figcaption, blockquote, .eb-acc__a, .dp-faq__text, .fq-a, .br-title__jp):not(:where(.brp *, .arb *, .jp-body *)) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
 
   /* 区画の題: 上に太い線 → 英字の大きい斜体 ＋ 横に明朝の日本語 */
-  .br-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; align-items: last baseline; justify-content: flex-start; gap: 4px 20px; margin-bottom: 28px; color: #fff; }
-  .br-sec-head::before { content: ""; flex: 0 0 100%; height: var(--br-rule); background: currentColor; margin-bottom: 18px; }
+  .br-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; align-items: last baseline; justify-content: flex-start; gap: 4px 20px; margin-bottom: var(--br-gap-title); color: #fff; }
+  .br-sec-head::before { content: ""; flex: 0 0 100%; height: var(--br-rule); background: currentColor; margin-bottom: 20px; }
   .br-sec-head--norule::before { display: none; }
   .br-title { display: flex; flex-wrap: wrap; align-items: flex-end; align-items: last baseline; gap: 6px 20px; margin: 0; font-weight: inherit; }
   .br-title__en { font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.004em; line-height: 0.84; text-transform: uppercase; font-size: calc(clamp(40px, 4.9vw, 64px) * var(--br-k)); padding-right: 0.06em; }
@@ -89,21 +110,20 @@
   .br-title__jp:only-child { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.3; }
   .br-sec-head--page .br-title__en { font-size: calc(clamp(48px, 6.1vw, 88px) * var(--br-k)); }   /* EC のページの上の題。写真の上の大きい題（ヒーロー）は clamp(56px,9.4vw,120px) */
   .br-sec-head--page .br-title__jp { font-size: clamp(17px, 1.7vw, 23px); }
-  .br-sec-head--sub { margin-bottom: 20px; }
+  .br-sec-head--sub { margin-bottom: clamp(20px, 2vw, 28px); }
   .br-sec-head--sub::before { margin-bottom: 14px; }
   .br-sec-head--sub .br-title__en { font-size: calc(clamp(26px, 3.1vw, 38px) * var(--br-k)); }
   .br-sec-head--sub .br-title__jp { font-size: 15px; }
   .br-sec-head--sub .br-title__jp:only-child { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.4; }   /* 日本語だけの小さい題（英字の題が無い）は 15px にしない */
   /* 題の下の1行。行いっぱいに取り、字の幅は右の余白で 640px までに収める（最大幅だけだと、題が短いとき題の横に並んでしまう） */
-  .br-sec-sub { flex: 0 0 100%; box-sizing: border-box; margin: 12px 0 0; max-width: none; padding-right: max(0px, calc(100% - 640px)); font-size: 14px; font-weight: 500; line-height: 1.9; line-break: strict; color: #FFFFFFD9; }
+  .br-sec-sub { flex: 0 0 100%; box-sizing: border-box; margin: 14px 0 0; max-width: none; padding-right: max(0px, calc(100% - var(--br-measure))); font-size: var(--br-fs-body); font-weight: 500; line-height: var(--br-lh-body); line-break: strict; color: #FFFFFFD9; }
   /* 題の下の1行が日本語のときは細い明朝（SectionTitle が .br-mt を付ける・2026-12-01・11/30 TAKE「明朝体の細いやつ」）。
      細い字は小さいと読めない＝15.5px・白。太さは .br-mt と同じ 300（.br-sec-sub の 500 に負けないようにここで書く） */
-  .br-sec-sub.br-mt { font-weight: 300; font-size: 15.5px; line-height: 1.95; color: #fff; word-break: auto-phrase; text-wrap: pretty; }   /* 最後の行に1〜2字だけ落ちないように（auto-phrase は Chrome だけ。ほかは普通の折り返し） */
+  .br-sec-sub.br-mt { font-weight: 300; font-size: calc(var(--br-fs-body) + 0.5px); line-height: 1.95; color: #fff; word-break: auto-phrase; text-wrap: pretty; }   /* 最後の行に1〜2字だけ落ちないように（auto-phrase は Chrome だけ。ほかは普通の折り返し） */
 
   @media (max-width: 700px) {
     .br-title__en { font-size: calc(clamp(36px, 10.6vw, 46px) * var(--br-k)); }
-    .br-sec-head::before { margin-bottom: 14px; }
-    .br-sec-head { margin-bottom: 22px; }
+    .br-sec-head::before { margin-bottom: 16px; }
     .br-btn { font-size: calc(18px * var(--br-kl)); }
     .br-btn--lg { font-size: calc(20px * var(--br-kl)); padding: 16px 28px 13px; }
   }
@@ -159,9 +179,9 @@
      4. 行（点線）・写真のマス
      ------------------------------------------------------------------------- */
   .br-rows > * { border-bottom: var(--br-dot); }
-  .br-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px 20px; align-items: baseline; padding: 15px 0; }
+  .br-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px clamp(20px, 2.4vw, 32px); align-items: baseline; padding: 18px 0; }
   .br-row > dt, .br-row > .br-row__k { font-family: var(--font-heading); font-weight: 700; font-size: calc(16px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; }
-  .br-row > dd, .br-row > .br-row__v { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.7; }
+  .br-row > dd, .br-row > .br-row__v { margin: 0; font-size: var(--br-fs-body); font-weight: 500; line-height: 1.8; }
 
   /* 写真のマス: 枠なし・角 0。乗せると写真が少し大きく（1.04 倍） */
   .br-photo { position: relative; display: block; overflow: hidden; background: #111; }
@@ -174,12 +194,12 @@
      ------------------------------------------------------------------------- */
   /* 上の帯: 白い地に墨の字（2026-12-02 TAKE G2「一番上のバナーは白にしてください」）。下の深い赤のヘッダーとは色の差だけで分ける（線を足さない）。
      行の高さは px で決める（2026-12-01）: 全角の「／」と日本語の字で行が高くならないように。上下 8px＋14px＝30px（--br-bar-h） */
-  .br-topbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; min-height: var(--br-bar-h); box-sizing: border-box; padding: 8px 16px; background: #fff; color: var(--color-ink); font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; line-height: 14px; text-align: center; }
+  .br-topbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; min-height: var(--br-bar-h); box-sizing: border-box; padding: 8px 16px; background: #fff; color: var(--color-ink); font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; line-height: 14px; text-align: center; }
   /* iPhone の Safari（iOS 26〜）の上の色のための白い帯（Header.astro）。ページのいちばん上にいる間だけ .is-on で出る。上の帯の真後ろで、見た目は変わらない */
   .br-topbar-tint { display: none; position: fixed; top: 0; left: 0; right: 0; height: var(--br-bar-h); background: #fff; z-index: 1; pointer-events: none; }
   .br-topbar-tint.is-on { display: block; }
   .br-topbar__sep { margin: 0 0.45em; color: var(--br-mute-ink); }
-  @media (max-width: 560px) { .br-topbar { font-size: 10.5px; line-height: 16px; padding: 7px 14px; } .br-topbar__opt { display: none; } }
+  @media (max-width: 560px) { .br-topbar { font-size: 12px; line-height: 16px; padding: 7px 14px; } .br-topbar__opt { display: none; } }
 
   .br-header { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 24px; height: var(--br-head-h); box-sizing: border-box; padding: 0 max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x))); background: #2D0A0AF5; color: #fff; }   /* EC と同じ地の色の 96%。地の色だけ BEETLE RIDER の深い赤。12/07 final: 10px のぼかしは外した（96% なので見た目はほぼ同じ） */
   .br-header__logo { display: flex; align-items: center; flex: none; height: 44px; }   /* 押せる高さ 44px（見た目は同じ） */
@@ -265,7 +285,7 @@
   .br-mh { display: block; margin: 30px 0 4px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(14.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; color: var(--br-mute-ink); }
   .br-drawer__inner > .br-mh:first-child { margin-top: 0; }
   .br-mlink { position: relative; display: block; padding: 14px 28px 14px 0; border-bottom: var(--br-dot-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(22px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; color: var(--color-ink); text-decoration: none; transition: color 0.2s ease; }
-  .br-mlink em { display: block; margin-top: 6px; font-family: var(--font-body); font-style: normal; font-weight: 500; font-size: 11.5px; letter-spacing: 0.02em; line-height: 1.3; text-transform: none; color: var(--br-mute-ink); }
+  .br-mlink em { display: block; margin-top: 6px; font-family: var(--font-body); font-style: normal; font-weight: 500; font-size: 12px; letter-spacing: 0.02em; line-height: 1.3; text-transform: none; color: var(--br-mute-ink); }
   /* 乗り物の2行（E-BIKE・CHOPPER）: 大きい斜体（Barlow Condensed 800）。下の一言は立った字のまま */
   .br-mlink--big { padding-block: 18px 16px; font-weight: 800; font-style: italic; font-size: calc(40px * var(--br-k)); letter-spacing: 0.004em; line-height: 0.86; }
   .br-mlink--big em { margin-top: 10px; font-size: 12px; }

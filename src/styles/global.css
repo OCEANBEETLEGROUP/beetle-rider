@@ -58,7 +58,30 @@
   --br-rule: 3px;                  /* 区画の題の上の太い線 */
   --br-dot: 1px dotted #FFFFFF73;  /* 行の区切り（暗い地）。EC は白い地なので #0A0A0A73 */
   --br-dot-ink: 1px dotted #0A0A0A73;   /* 行の区切り（白い地） */
-  /* 地図の色は、地図の部品の中で決める（4回目・2026-12-04。陸の色は RouteMap・HomeAccess・AccessMap の中）。ここには線・印・字の大きさだけ */
+  --br-hair: 1px solid #FFFFFF33;       /* 区切りを分ける細い線（暗い地。5回目・2026-12-08＝色の板の代わりに余白と細い線で分ける） */
+  --br-hair-ink: 1px solid #0A0A0A2E;   /* 同じ（白い地・地図の明るい帯の上） */
+  /* 地図の色（5回目・2026-12-08・TAKE 07:00「地図の色味もECと同じにしてね」）。3つの地図（THE ROAD・トップ・ACCESS）はこの変数だけで色を決める（絵と部品に色を直書きしない）。
+     値は EC の地図（oceanbeetle.com/pages/about の FROM SAITAMA TO THE WORLD・ob-mock.css の .ob-map2・.ob-pin）と同じ:
+       海（地図の区切りの地）＝EC の --ob-paper／陸＝EC の地図の陸（遠くの陸は少し明るい）／縁と地名＝墨 #0A0A0A／地名の下の小さい字＝EC の世界地図の .ob-pin__label em の #5F584F／
+       点と選んだ道＝EC の赤 #C30E23／点のまわりの薄い輪＝#C30E2329（赤の 16%）
+     既定は「EC の地（明るい）」。アドレスに ?map=dark を付けて開くと <html data-map="dark"> が付き、海が透過（ページの深い赤）・海の上の字が白になる（?map=ec で戻る。
+     同じタブの中ではおぼえる・BaseLayout の head。本番のドメインでは読まない）。
+     🔴 海の色（EC の --ob-paper の値）を書いてよいのは下の --map-sea の1か所だけ。コメントにも色の値を書かない（beigecheck.py はここだけ地図の例外として通す。地図の外で使うと今までどおり止まる）。
+     🔴 明るい地の地図は、画面の幅いっぱいの帯か、区切りの端まで届く面にする（小さな明るい四角を深い赤の上に浮かせない） */
+  --map-sea: #FAF8F5;              /* 海＝地図の区切りの地。?map=dark では transparent */
+  --map-land: #E4DED3;             /* 陸（まわりの県も同じ色で塗る・TAKE 12/08「地方にも色をつけて」） */
+  --map-land-far: #E9E4DC;         /* 遠くの陸（要るときだけ。EC の世界地図は1色） */
+  --map-ink: #0A0A0A;              /* 陸の縁の線・陸の上の地名・道 */
+  --map-sub: #5F584F;              /* 地名の下の小さい字（時間・距離）。EC の世界地図の小さい字と同じ。陸の上で 5.2:1・明るい海の上で 6.6:1 */
+  --map-red: #C30E23;              /* 自分の店の点・選んだ道・つなぐ点線 */
+  --map-red-ring: #C30E2329;       /* 点のまわりの薄い赤の輪 */
+  --map-on-sea: #0A0A0A;           /* 海の上の字と線（既定は墨。?map=dark では白） */
+  --map-on-sea-sub: #5F584F;       /* 海の上の小さい字（?map=dark では --br-mute） */
+  /* 地図の字体: EC の地図と同じ League Gothic（立った大文字・字間 0.04em）。BaseLayout の Google Fonts で読む。無いときは今の地図の字体（Barlow Condensed）
+     日本語は League Gothic に無い＝後ろの 'BR CJK S'（端末の太いゴシックの 80%）で出る */
+  --font-map: 'League Gothic', 'Barlow Condensed', 'BR CJK S', 'Libre Franklin', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --map-ls: 0.04em;                /* 地名の字間（EC の .ob-pin__label b と同じ） */
+  /* 下は線・印・字の大きさ */
   /* 地図の線・印・字（2026-12-01・トップの地図と CHOPPER の行き先の地図で同じ値。EC の地図の描き方）。どれも「画面の px」で書く。
      地図の絵は1単位の大きさが違う＝絵の側の --mu（絵の1単位 ÷ 画面の 1px）を掛けて使う（skin.css の 12・SkinRuntime の 4）。
      海岸の線は EC の関東の地図（mapgen_kanto6.py）と同じ 1.2・まわりは 1（墨の 34%）。印の線は EC の取扱店の地図と同じ 2px */
@@ -77,20 +100,42 @@
   /* 小さい字の灰色（地との差 5.5:1 以上） */
   --br-mute: #AFA2A0;              /* 暗い地の上 */
   --br-mute-ink: #5B5454;          /* 白い地の上（赤みの灰・白との差 7.4:1。4回目に黄みの灰から替えた） */
-  /* 幅と余白（EC と同じ: 1200px・左右 clamp(20px,5vw,44px)） */
-  --br-maxw: 1200px;
-  --br-pad-x: clamp(20px, 5vw, 44px);
-  /* 区画の上下の余白。EC は「上 76px・下 12px」（区画の間は約 88px）。同じ密度にそろえる（前は上下 112px ずつで間が広すぎた） */
-  --br-sec-top: clamp(52px, 5.4vw, 76px);
-  --br-sec-bottom: clamp(18px, 2.2vw, 30px);
-  --br-sec-y: clamp(52px, 5.4vw, 76px);
+  /* 幅と余白（5回目・2026-12-08 に広げた。決まりと使い方は ~/brdesign_work/r6/ROOM.md・測る道具は ~/brdesign_tools/roomcheck.js）
+     TAKE 12/08「全ページ情報量が密集しすぎていて余裕がない」「下に行き過ぎていませんか？」「このセクション狭すぎませんか？」
+     「セクションの幅や文字の幅が密集しすぎていて、パッと見で何が書いてあるか読みづらい」。
+     前（12/07 まで）: 幅 1200px・左右 clamp(20px,5vw,44px)・区切りの上 52〜76px／下 18〜30px（EC と同じ密度）＝中身が下の区切りの線にくっついて見えた。
+     今: 区切りの上と下は同じ広さ（--br-sec-y）。中身の幅は 1320px（中身 1224px・1440px の画面で左右 108px ずつ）。
+     ヘッダー・フッター・棚・予約の帯も同じ変数を使う＝左右の線はそろったまま */
+  --br-maxw: 1320px;
+  --br-pad-x: clamp(22px, 5vw, 48px);
+  /* 区切りの上と下の余白（同じ広さ）: スマホ 64px・768px 64px・1440px 104px・1556px 以上 112px */
+  --br-sec-y: clamp(64px, 7.2vw, 112px);
+  --br-sec-top: var(--br-sec-y);       /* 前の名前（同じ値を指す） */
+  --br-sec-bottom: var(--br-sec-y);    /* 前の名前（同じ値を指す。前は 18〜30px） */
+  /* 詰めた区切り（.br-sec--tight・同じ話の続き）: スマホ 44px・1440px 72px。これより狭くしない（roomcheck の下限は PC 56px・スマホ 40px） */
+  --br-sec-y-tight: clamp(44px, 5vw, 72px);
+  /* 題と中身の間: スマホ 24px・1440px 37px・1540px 以上 40px */
+  --br-gap-title: clamp(24px, 2.6vw, 40px);
+  /* 列と列の間（2列・3列の組み）: スマホ 24px・1024px 33px・1440px 46px・1500px 以上 48px */
+  --br-gap-col: clamp(24px, 3.2vw, 48px);
+  /* 段と段の間（同じ区切りの中で、かたまりを縦に離す）: スマホ 32px・1440px 52px・1556px 以上 56px＝--br-sec-y の半分 */
+  --br-gap-block: clamp(32px, 3.6vw, 56px);
+  /* カード・入力のかたまりの内側の余白: スマホ 20px・1024px 24px・1440px 33px・1566px 以上 36px */
+  --br-card-pad: clamp(20px, 2.3vw, 36px);
+  /* 本文の字（.br-body）: スマホ 15px・1024px 以上 16px、行間 1.9。注記・補足（.br-note）は 13px 以上・行間 1.75。12px 未満の字は作らない */
+  --br-fs-body: 15px;
+  --br-lh-body: 1.9;
+  --br-fs-note: 13px;
+  --br-lh-note: 1.75;
+  /* 1行の長さの上限: 全角 36 字（＝36em）。英語は同じ 36em で 70 字前後になる（Libre Franklin の1字は約 0.5em） */
+  --br-measure: 36em;
   /* ヘッダーの高さ（上の黒い帯は流れて消える。ヘッダーだけ上に残る） */
   --br-bar-h: 30px;                /* EC と同じ（11px の字＋上下 8px） */
   --br-head-h: 68px;               /* EC と同じ（PC もスマホも 68px） */
   /* 動きのカーブ（2026-12-02・EC と同じ値。ページの側で別のカーブを増やさない。秒数の目安は手引きの「動きの段」） */
   --br-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);    /* 出る・上がる（EC の ob-motion・床から上がる題） */
   --br-ease-io: cubic-bezier(0.65, 0, 0.35, 1);     /* 線を引く・覆いが開く・下線が伸びる（EC の x2） */
-  /* 4回目（2026-12-04）: アプリの部品の値（設計書 2-1・部品は src/styles/r4.css）。地図の色（--map-*）は地図の部品の中で決める＝ここには足さない */
+  /* 4回目（2026-12-04）: アプリの部品の値（設計書 2-1・部品は src/styles/r4.css） */
   --br-s-sunk: #220707;            /* 沈んだ面: 切り替えの溝・棚の進みの線の溝・入力の欄（深い赤のページ） */
   --br-s-rise: #3D1111;            /* 上がった面: 押している間の行・地図の説明の欄だけ（カードの地には使わない） */
   --br-s-rise2: #521818;           /* 選んでいる行 */
@@ -105,7 +150,13 @@
   --br-sig-stop: #E11B2E;
 }
 @media (min-width: 1024px) {
-  :root { --br-dock-h: 56px; }
+  :root { --br-dock-h: 56px; --br-fs-body: 16px; }
+}
+/* 地図の色の切り替え（DEV で2つを見比べるため）: ?map=dark＝海は透過（ページの深い赤のまま）・陸と線と点は EC の色・海の上の字は白 */
+html[data-map="dark"] {
+  --map-sea: transparent;
+  --map-on-sea: #fff;
+  --map-on-sea-sub: var(--br-mute);
 }
 /* スマホの地図: 絵が小さく写る（トップの地図は幅 350px ほど）＝印と字を少し小さく。どちらの地図も同じ値（読める大きさの下限 12px） */
 @media (max-width: 767px) {

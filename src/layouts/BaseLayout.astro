@@ -174,6 +174,18 @@ const websiteLd = {
       d.setAttribute('data-motion', m);
       if (m === '2' || m === '3') d.setAttribute('data-mo2', '');
       if (m === '3') d.setAttribute('data-mo3', '');
+      // 地図の色の切り替え（5回目・2026-12-08・TAKE 07:00「地図の色味もECと同じにしてね」の2つの読み方を見比べるため。色は global.css の --map-*）:
+      //   既定＝EC の地（明るい海・--map-sea）。?map=dark＝海は透過（ページの深い赤）・海の上の字は白。?map=ec で戻る。
+      //   同じタブの中ではおぼえる（sessionStorage の br_map）。画面に切り替えの部品は出さない。本番のドメインでは読まない
+      if (!/(^|\.)beetlerider\.com$/.test(location.hostname)) {
+        var mp = null;
+        try { mp = new URLSearchParams(location.search).get('map'); } catch (e) {}
+        try {
+          if (mp === 'dark' || mp === 'ec') sessionStorage.setItem('br_map', mp);
+          else mp = sessionStorage.getItem('br_map');
+        } catch (e) {}
+        if (mp === 'dark') d.setAttribute('data-map', 'dark');
+      }
     })();
   </script>
   <title>{title}</title>
@@ -251,7 +263,8 @@ const websiteLd = {
        本文＝Libre Franklin／明朝の漢字＝Zen Old Mincho／細い明朝＝端末の Hiragino Mincho、無ければ Noto Serif JP 300（本番の語りの文の字・11/30 TAKE）／
        手書きの字体とかすれた英字の字体は 4回目（2026-12-04）に読み込みを外した（BEETLE RUN の特設ページとその帯は、自分の中で字体を読む）。
        日本語の本文は端末のゴシック（Hiragino など）＝読み込まない。家族の名前は src/styles/skin.css の変数と合わせる */}
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&display=block">
+  {/* 5回目（2026-12-08）: 地図の地名の字体 League Gothic を足した（EC の地図と同じ字。TAKE「フォントも合わせて」。変数は global.css の --font-map） */}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=League+Gothic&display=block">
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet"></noscript>

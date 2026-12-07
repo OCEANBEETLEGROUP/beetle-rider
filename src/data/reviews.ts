@@ -10,6 +10,9 @@
 
 export const GOOGLE_RATING = 5.0;
 export const GOOGLE_REVIEW_COUNT = 111;
+/** 画面に出す数（TAKE 2026-12-08「Googleレビュー200件以上です」）。ページの字はこれを使う。
+ *  上の GOOGLE_REVIEW_COUNT（2026-07-06 に数えた 111）は構造化データ（JSON-LD の reviewCount）だけが使う＝実際の数を TAKE に確かめてから直す */
+export const GOOGLE_REVIEW_LABEL = '200+';
 export const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/BiByu9Q6iXXFKN9E9';
 /** データが実レビューか（サンプル時は false にして schema 出力を止める） */
 export const REVIEWS_ARE_REAL = true;
