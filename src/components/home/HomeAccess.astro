@@ -29,6 +29,13 @@
  *       下の段＝左に行き方の3行（大きい印・大きい数・説明）・右に店の入口（写真・FIND THE GARAGE.・ACCESS）。高さが釣り合う。899px 以下は縦に並べる
  *     印（電車・車・歩く人）は PC 52px・スマホ 40px（前は 17px）。線は画面で 2.2px（スマホ 2px）。歩く人の絵は、大きくすると形が読めなかったので描き直した
  *     地図の絵（home-map.svg）と、下の is:global の地図の色と線は road の係の持ち場（ここでは触らない）。枠の縦横の比は絵のまま（決めていない）
+ *   ・2026-12-08（5回目・直しの2回目。別の目の判定「明るい地図の面が、左と下で深い赤の中に切れて、白い四角い板に見える」「縦の線が4本ばらばら」
+ *     「スマホは字が明るい帯のすぐ上に寄って下寄り」）:
+ *       900px 以上: 上の段と下の段を同じ列の線で組む（2本だけ）。左の列（題と文・行き方）の右の端と、右の列（地図の面・店の写真）の左の端が上下でそろう。
+ *         地図の面は右の列＋右の余白（画面の右の端まで）、店の写真は右の列（ほかの区切りの右の線まで）。
+ *         上の段の下の端に、画面の左から右まで通る細い線（--br-hair）を引き、地図の面をその線に載せる
+ *         ＝上の段は「上の帯の線と下の線にはさまれた 左＝字／右＝地図 の段」（面の下の端が深い赤の中で浮かない）
+ *       899px 以下: 文の下〜地図の帯・帯の下〜行き方を、題の上と同じ広さ（--br-sec-y）に（前は 32px・44px で、題の上 64px の半分）
  */
 import SectionTitle from '../SectionTitle.astro';
 import { localePath, type Lang } from '../../i18n/config';
@@ -72,7 +79,8 @@ const body = noDash(t('home.access.body') as string, lang);
 const sents = (s: string) => (en ? [s] : (s.match(/[^。]+。?/g) ?? [s]));
 // 英語の「Yokohama-Yokosuka」「Komachi-dori」「2-minute」などは「-」の所で折らない（スマホで「Komachi-／dori」になっていた）。
 // 日本語の「約15分」「2分圏内」も数の前後で折らない（「…朝比奈ICから約／15分。」になっていた・言葉は変えない）
-const keep = (s: string) => s.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+|約?[0-9]+(?:分|時間)(?:圏内)?)/).map((x, i) => (i % 2 ? { nw: true, x } : { nw: false, x }));
+// 12/08: 「方面へ。」も途中で折らない（左の列が狭い 900〜1023px の画面で「小町通り方／面へ。」になっていた・言葉は変えない）
+const keep = (s: string) => s.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+|約?[0-9]+(?:分|時間)(?:圏内)?|方面へ。?)/).map((x, i) => (i % 2 ? { nw: true, x } : { nw: false, x }));
 const cap = en ? 'Look for this storefront. Bikes out front.' : 'この店構えが目印。店頭にバイクが並んでいます。';
 // 店構えの写真（2026-12-02 R1-R1-04・R3-R3-08）: 幅の違う写し（photos.ts）から画面に合う物を読む
 const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
@@ -95,7 +103,7 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   </div>
 
   {/* 下の段: 行き方の3行（左）・店の入口（右） */}
-  <div class="br-wrap hm-acc__more">
+  <div class="hm-acc__more">
     {/* 行き方（点線の行）。段 2 以上は1行ずつ順に出て、60 と 4 は数が増える。印は大きく、数の左に並べる（12/08） */}
     <dl class="br-rows hm-ways" data-stagger="0.09">
       {ways.map((w) => (
@@ -117,7 +125,7 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
          2026-12-08: 900px 以上は右の列（写真いっぱい・その下に題と説明（左）とボタン（右））／600〜899px は写真（左）と字（右）／スマホは写真いっぱい・その下に字とボタン */}
     <a href={localePath('/access', lang)} class="hm-garage reveal">
       <span class="br-photo hm-garage__photo" data-par="0.12">
-        <img src={shop.src} srcset={shop.srcset} sizes="(min-width: 1320px) 520px, (min-width: 900px) 40vw, (min-width: 600px) 52vw, calc(100vw - 44px)" alt={en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉の店構え'} width={shop.width ?? 2000} height={shop.height ?? 1333} loading="lazy" decoding="async" />
+        <img src={shop.src} srcset={shop.srcset} sizes="(min-width: 1440px) 560px, (min-width: 900px) 42vw, (min-width: 600px) 52vw, calc(100vw - 44px)" alt={en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉の店構え'} width={shop.width ?? 2000} height={shop.height ?? 1333} loading="lazy" decoding="async" />
       </span>
       <span class="hm-garage__body">
         <span class="br-d hm-garage__title">Find the Garage.</span>
@@ -129,23 +137,39 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
 </section>
 
 <style>
-  /* ---- 並べ方（2026-12-08 組み直し）----
-     区切りそのものには上下の余白を付けない（地図の面を、区切りの上の端＝上の帯のすぐ下まで届かせるため）。余白は中の段が持つ:
-       上の段の題と文＝上下に --br-sec-y（900〜1023px は --br-sec-y-tight）・下の段＝上に --br-sec-y-tight・下に --br-sec-y
-     スマホ・タブレット（899px 以下）: 題と文 → 地図の帯（画面の幅いっぱい）→ 行き方 → 店の入口
-     900px 以上: 上の段＝題と文（左・上下の真ん中）｜地図の面（右・画面の右の端まで）／下の段＝行き方（左）｜店の入口（右） */
-  .hm-acc { --hm-map-w: min(46vw, 760px); }
+  /* ---- 並べ方（2026-12-08 組み直し・同じ日の直しの2回目で列の線をそろえた）----
+     区切りそのものには上下の余白を付けない（地図の面を、区切りの上の端＝上の帯のすぐ下まで届かせるため）。余白は中の段が持つ。
+     899px 以下: 題と文 → 地図の帯（画面の幅いっぱい）→ 行き方 → 店の入口。かたまりの間は、題の上と同じ --br-sec-y（上と下を同じ広さに。字が帯の上に寄らない）
+     900px 以上: 上の段と下の段を、同じ5本の列で組む（どちらも区切りの幅いっぱいの grid＝% は区切りの幅で決まり、上下で同じ数になる）
+         ｜左の余白 --hm-e｜左の列 1fr｜列の間 --hm-g｜右の列 --hm-m − --hm-e｜右の余白 --hm-e｜
+       上の段＝題と文（左の列・上下の真ん中）｜地図の面（右の列＋右の余白＝幅 --hm-m・画面の右の端まで）
+       下の段＝行き方（左の列）｜店の入口（右の列＝地図の面の左の端から、ほかの区切りの右の線まで）
+       --hm-e は .br-wrap と同じ線（ヘッダーのロゴ・ほかの区切りの題の左とそろう）。1440 の画面で 左の列 108〜714・右の列 778〜1332・地図 778〜1440
+       上の段の下の端に細い線（画面の左から右まで）。地図の面はその線に載る */
+  .hm-acc {
+    --hm-m: min(46%, 820px);
+    --hm-g: clamp(40px, 4.4vw, 64px);
+    --hm-e: max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x)));
+  }
   .hm-acc__lead { padding: var(--br-sec-y) var(--br-pad-x) 0; }
   .hm-acc__lead :global(.br-sec-head) { margin-bottom: var(--br-gap-title); }
   .hm-access__text { margin: 0; max-width: var(--br-measure); font-size: var(--br-fs-body); font-weight: 500; line-height: var(--br-lh-body); color: #FFFFFFE6; }
   /* 日本語は細い明朝（字体・太さ・字間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう） */
   .hm-access__text.br-mt { font-weight: 300; font-size: clamp(16px, 1.25vw, 17px); line-height: 2.1; color: #fff; line-break: strict; }
-  .hm-acc__more { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--br-gap-block); padding-block: var(--br-sec-y-tight) var(--br-sec-y); }
+  .hm-acc__more { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--br-gap-block); padding: var(--br-sec-y) var(--br-pad-x); }
   @media (min-width: 900px) {
-    /* 左の余白は .br-wrap と同じ線（ヘッダーのロゴ・ほかの区切りの題の左とそろう）。右は画面の端まで */
-    .hm-acc__split { display: grid; grid-template-columns: minmax(0, 1fr) var(--hm-map-w); column-gap: clamp(28px, 4.4vw, 72px); align-items: center; padding-left: max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x))); }
-    .hm-acc__lead { padding: var(--br-sec-y-tight) 0; }
-    .hm-acc__more { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(36px, 5vw, 80px); align-items: start; }
+    .hm-acc__split, .hm-acc__more { display: grid; grid-template-columns: var(--hm-e) minmax(0, 1fr) var(--hm-g) calc(var(--hm-m) - var(--hm-e)) var(--hm-e); column-gap: 0; }
+    .hm-acc__split { align-items: center; border-bottom: var(--br-hair); }
+    .hm-acc__lead { grid-column: 2; padding: var(--br-sec-y-tight) 0; }
+    .hm-map { grid-column: 4 / 6; }
+    /* 下の段: 左右の高さをそろえる（行き方の上の線＝写真の上の端・行き方の下の線＝ACCESS のボタンの下の端）。
+       行き方の方が高い幅（900〜1100px＝説明が3〜4行に折れる）: 店の入口が同じ高さまで伸び、伸びた分は写真が受ける（2:1 から 3:2 くらいまで縦に広がる）
+       店の入口の方が高い幅: 行き方の3行が同じだけ伸びる（行の中身は上下の真ん中） */
+    .hm-acc__more { align-items: stretch; padding: var(--br-sec-y-tight) 0 var(--br-sec-y); }
+    .hm-ways { grid-column: 2; align-self: stretch; display: flex; flex-direction: column; }
+    .hm-way { flex: 1 1 auto; }
+    .hm-garage { grid-column: 4; grid-template-rows: minmax(0, 1fr) auto; }
+    .hm-garage__photo { width: 100%; min-height: 100%; }
   }
   @media (min-width: 1024px) { .hm-acc__lead { padding: var(--br-sec-y) 0; } }
 
@@ -153,7 +177,7 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
      12/08: 印を 17px → PC 52px・スマホ 40px（TAKE「小さすぎて、あまり意味をなしていない」）。数の左に置き、数と同じ高さで読む。
      線の太さは画面で決める（--hm-ic-pen。絵を大きくしても線が太りすぎず、細りすぎない）。数も大きく（31〜40px → 38〜50px）
      600px 以上: 印｜数と見出し｜説明 の3列（上下の真ん中でそろえる）。599px 以下: 印｜数と見出し（横に並べる）、その下に説明 */
-  .hm-ways { --hm-ic: 52px; --hm-ic-pen: 2.2px; margin: 0; border-top: var(--br-dot); align-self: start; }
+  .hm-ways { --hm-ic: 52px; --hm-ic-pen: 2.2px; margin: 0; border-top: var(--br-dot); }
   .hm-way { grid-template-columns: minmax(0, 236px) minmax(0, 1fr); align-items: center; gap: 10px clamp(20px, 2.4vw, 32px); padding: 22px 0; }
   .hm-way > .hm-way__k { display: grid; grid-template-columns: var(--hm-ic) minmax(0, 1fr); align-items: center; column-gap: 20px; font-size: inherit; letter-spacing: normal; text-transform: none; }
   .hm-way__ic { display: block; width: var(--hm-ic); height: var(--hm-ic); stroke-width: var(--hm-ic-pen); color: #fff; }
@@ -165,6 +189,12 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   .hm-way > .hm-way__d { margin: 0; font-size: var(--br-fs-body); font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
   /* 英語の説明は、最後の行に1語だけ落ちないように（「No ／ transfers.」になっていた）。日本語は句の折り返し（auto-phrase）と一緒に使わない決まり＝英語だけ */
   :global(html[lang="en"]) .hm-way > .hm-way__d { text-wrap: pretty; }
+  /* 900〜1199px は左の列が 400〜550px＝数の列を 236 → 190px（900〜1023px は 172px）に詰めて、説明の列に幅を回す（説明が1行 9〜12 字で折れるのを防ぐ） */
+  @media (min-width: 900px) and (max-width: 1199px) {
+    .hm-way { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); column-gap: 20px; }
+    .hm-way > .hm-way__k { column-gap: 16px; }
+  }
+  @media (min-width: 900px) and (max-width: 1023px) { .hm-way { grid-template-columns: minmax(0, 172px) minmax(0, 1fr); } }
   @media (max-width: 599px) {
     .hm-ways { --hm-ic: 40px; --hm-ic-pen: 2px; }
     .hm-way { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0 21px; }
@@ -187,6 +217,11 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   .hm-s { display: inline-block; }
   :global(html[lang="en"]) .hm-s { display: inline; }
   .hm-garage:is(:hover, :focus-visible) .hm-garage__btn { background: #fff; color: var(--color-brand); }
+  /* 900〜1099px: 右の列が 370〜460px と狭い＝字は 題 → 説明 → ボタン と縦に（写真が縦に伸びすぎて、のれんと右のバイクが切れるのを防ぐ。写真は 3:2 前後に収まる） */
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .hm-garage__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "cap" "btn"; justify-items: start; gap: 10px; }
+    .hm-garage__btn { margin-top: 6px; }
+  }
   /* 600〜899px: 店の入口は行き方の下に幅いっぱい＝写真（左・横長）と字（右・題 → 説明 → ボタン） */
   @media (min-width: 600px) and (max-width: 899px) {
     .hm-garage { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 0 clamp(24px, 3.4vw, 36px); }
@@ -196,10 +231,10 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
 
   /* ---- 地図の面。地の色は --map-sea（global.css。既定＝EC の地図と同じ明るい地・?map=dark では透過＝ページの深い赤が海）----
      面の大きさ＝絵（svg）の箱（幅いっぱい・高さは絵の縦横の比のまま）。絵のまわりに地の色だけの余りは作らない。
-     900px 以上: 右の列（--hm-map-w）＝区切りの上の端から下の段の手前まで・画面の右の端まで。左の題と文は、この高さの真ん中。
+     900px 以上: 右の列＋右の余白（幅 --hm-m）＝区切りの上の端から、上の段の下の細い線まで・画面の右の端まで。左の題と文は、この高さの真ん中。
        左の方が高くなったとき（字がとても大きい設定など）だけ、面が伸びて絵は上下の真ん中に来る
-     899px 以下: 画面の幅いっぱいの帯（左右の余白なし） */
-  .hm-map { display: flex; align-items: center; align-self: stretch; margin: var(--br-gap-block) 0 0; background: var(--map-sea); }
+     899px 以下: 画面の幅いっぱいの帯（左右の余白なし）。帯の上（文との間）と下（行き方との間）は、題の上と同じ --br-sec-y */
+  .hm-map { display: flex; align-items: center; align-self: stretch; margin: var(--br-sec-y) 0 0; background: var(--map-sea); }
   @media (min-width: 900px) { .hm-map { margin: 0; } }
   .hm-map__in { width: 100%; }
   /* 海の上の字（絵の中の .on-sea）は、地の色に合わせる（既定＝墨・?map=dark＝白）。road の係が下の is:global を --map-* に替えるまでの手当て（同じ値になる） */
