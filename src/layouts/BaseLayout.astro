@@ -154,8 +154,11 @@ const websiteLd = {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   {/* 動きの段（0＝止める／1＝12/01 の DEV と同じ／2＝増やした／3＝もっと）。描く前に <html data-motion> を決める（最初の描画からずれないように）。
-       ・動きの既定は 2（G5「全体的なアニメーションを増やしてください」）。段が 2 以上なら data-mo2、3 なら data-mo3 も付ける（CSS で [data-mo2] .x {…} と書ける）
-       ・?motion=0〜3 で切り替え（このタブの間おぼえる）は DEV（プレビュー・手元）だけ。本番のドメインでは、いつも既定（動き 2）
+       ・動きは 2 で決まり（2026-12-07 TAKE「アニメーションの動きも2でいい」。12/02 G5「全体的なアニメーションを増やしてください」で作った段）。
+         段が 2 以上なら data-mo2、3 なら data-mo3 も付ける（CSS で [data-mo2] .x {…} と書ける）
+       ・DEV の画面の下の切り替えの帯は 12/07 に外した。前の帯がこのタブにおぼえさせた段（sessionStorage の br_motion）も読まない＝どのページも動き 2
+       ・?motion=0〜3 は、DEV（プレビュー・手元）でアドレスに付けて開いたそのページだけ（撮る道具・点検の道具が段を変えて確かめるため。おぼえない・画面には出さない）。
+         本番のドメインでは読まない
        ・端末の「視差効果を減らす」がオンなら、どこでも動き 0
        ・遊び心の強さ（<html data-play>）は 4回目（2026-12-04）からいつも 1（そろえるだけ）。URL の切り替えと、おぼえた値は読まない
        見た目は src/styles/skin.css と src/styles/r4.css、動きは src/components/SkinRuntime.astro と R4Runtime.astro */}
@@ -163,11 +166,7 @@ const websiteLd = {
     (function () {
       var d = document.documentElement, m = null;
       if (!/(^|\.)beetlerider\.com$/.test(location.hostname)) {
-        try {
-          var sp = new URLSearchParams(location.search), qm = sp.get('motion');
-          if (/^[0-3]$/.test(qm || '')) { sessionStorage.setItem('br_motion', qm); m = qm; }
-          else m = sessionStorage.getItem('br_motion');
-        } catch (e) {}
+        try { m = new URLSearchParams(location.search).get('motion'); } catch (e) {}
       }
       d.setAttribute('data-play', '1');
       if (!/^[0-3]$/.test(m || '')) m = d.getAttribute('data-motion-default') || '2';
