@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CmsImage from '../../components/CmsImage.astro';
 import TrustBar from '../../components/TrustBar.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import Shelf from '../../components/ui/Shelf.astro';
+import FleetTile from '../../components/chopper/FleetTile.astro';
 import Dock from '../../components/ui/Dock.astro';
 import RouteMap from '../../components/chopper/RouteMap.astro';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
@@ -129,45 +129,16 @@ const chopperSchema = [
        ============================ */}
   {/* 2026-12-04（4回目・TAKE 12/03「車両選択画面とかも…もっとスライドを促すようにしてください」）: 車両の棚（部品 ui/Shelf・kind fleet）。
        ・右の端に次の1台がいつも途中まで見える（スマホ 72vw）・止まった1台だけ明るい・題の右に「1 / 8」・下に進みの線・PC は前へ次へとつかんで引く
-       ・カードは地も枠も無い .br-tile（写真 3:4 → 名前 → 値段と「ベース / Hard Tail 種類」）。カード全体が1つのリンク（VIEW DETAILS の字は出さない）
        ・COMING SOON（リンクなし・ぼかし）と MAINTENANCE の札は残した
        ・id（galleryTrack・galleryPrev・galleryNext・galleryProgress）は棚の部品に渡した。前へ次へ・進み・つかんで引くのスクリプトは R4Runtime（このページの中の物は外した）
-       ・動きの段 2 以上: 車両のカードが左から順に出る（data-stagger） */}
+       ・動きの段 2 以上: 車両のカードが左から順に出る（data-stagger）
+       2026-12-07（5回目・TAKE「車両選択画面ですが、車両の中に文字があったときの方が良かった気がします」）: カードは部品 chopper/FleetTile。
+       12/02 の版の形＝写真の下の暗い膜の上に 名前 → 型式 → 値段と VIEW DETAILS（前は写真の下に字）。棚の動きは上のまま。車両のページの「ほかの車両」も同じカード */}
   <section class="br-sec cp-sec cp-fleet" id="gallery">
     <Shelf kind="fleet" title={t(lang, 'chopper.fleet.heading') as string} total={vehicles.length}
            label={en ? 'Fleet' : '車両の一覧'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'}
            trackId="galleryTrack" prevId="galleryPrev" nextId="galleryNext" barId="galleryProgress" stagger="0.08">
-      {vehicles.map((v) => (
-        v.status === 'hidden' ? (
-          <li class="br-shelf__item">
-            <div class="br-tile cp-tile--soon">
-              <span class="br-tile__ph">
-                <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
-                <span class="br-chip br-chip--ink br-tile__chip">COMING SOON</span>
-              </span>
-              <h3 class="br-d4 br-tile__t">{v.name}</h3>
-            </div>
-          </li>
-        ) : (
-          <li class="br-shelf__item">
-            <a href={localePath('/chopper/' + v.slug, lang)} class="br-tile">
-              <span class="br-tile__ph">
-                <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
-                {v.status === 'maintenance' && (
-                  <span class="br-chip br-chip--ink br-tile__chip">MAINTENANCE</span>
-                )}
-              </span>
-              <h3 class="br-d4 br-tile__t">{v.name}</h3>
-              <p class="br-tile__l2">
-                {v.price && (
-                  <><span class="br-num">¥{v.price.toLocaleString()}</span><span class="br-l">/ DAY</span></>
-                )}
-                <span class="br-tile__sp">{v.base} / {v.kind}</span>
-              </p>
-            </a>
-          </li>
-        )
-      ))}
+      {vehicles.map((v) => <FleetTile v={v} lang={lang} />)}
     </Shelf>
   </section>
 
@@ -291,10 +262,7 @@ const chopperSchema = [
     :global(html[data-mo2].br-ready) .cp-hero__body .br-rise-in { animation: br-x1-up 0.68s var(--br-ease-out) calc(0.06s + var(--l, 0) * 0.14s) backwards, br-x1-fade 0.26s ease-out calc(0.06s + var(--l, 0) * 0.14s) backwards; }
     :global(html[data-mo2].br-ready) .cp-hero__desc { animation: br-mo-up 0.9s var(--br-ease-out) 0.5s backwards; }
 
-    /* ---- 車両の棚: 形は部品 ui/Shelf と .br-tile（src/styles/r4.css）。ここは COMING SOON のカードだけ ---- */
-    .cp-tile--soon { cursor: not-allowed; user-select: none; }
-    /* 「ベース / 種類」はいつも値段の下の行（長さで折れたり折れなかったりして、カードの字の段の高さがずれないように） */
-    .cp-fleet .br-tile__sp { flex: 0 0 100%; margin-left: 0; }
+    /* ---- 車両の棚: 形は部品 ui/Shelf（src/styles/r4.css）とカード chopper/FleetTile（字を写真の中に・2026-12-07）。ここに書く物は無い ---- */
 
     /* ---- THE ROAD（134号線と行き先の地図）。地図の絵は RouteMap ---- */
     .cp-route__lead { margin: 0 0 clamp(20px, 2.4vw, 32px); max-width: 640px; font-size: 14.5px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
