@@ -12,7 +12,7 @@
  *   4. 地図（svg.br-map）の線・印・字を、絵の大きさによらず画面で同じ太さ・大きさにする --mu（2026-12-01）
  *   5. 右下の予約のボタン（.br-book-float）を、予約の区画が画面に入っている間は隠す（2026-12-01）。
  *      4回目（2026-12-04）の画面の下の予約の帯（.br-dock）の出し引きは R4Runtime（ここは帯に触らない＝二重に付け外ししない）
- *   6. DEV だけ: 遊び心と動きの段の切り替えの帯（本番のドメインでは出さない）
+ *   （6. DEV だけの動きの段の切り替えの帯は 2026-12-07 に外した＝TAKE「アニメーションの動きも2でいい」。段はいつも 2・BaseLayout の head）
  *   window.__brScrubDone(): 撮るとき（brshot.js の @full）に、全部を描き終えた形で止める。最後に document へ 'br:finish' を送る
  *      （R4Runtime・地図・絵はこれを聞いて、自分の動きを終わりの形にする。__brScrubDone があるかどうかでは決めない＝いつもある）
  *   使い方（HTML の例）は docs/20261129_skin_guide.md の「動きの段（12/02）」
@@ -462,37 +462,6 @@
     new IntersectionObserver((entries) => {
       entries.forEach((e) => fl.classList.toggle('is-away', e.isIntersecting));
     }, { threshold: 0 }).observe(zone);
-  })();
-
-  // ---------- 6. DEV だけ: 動きの段の切り替え（本番のドメインでは出さない） ----------
-  //   ?motion=n のリンク（BaseLayout の head が読んで、このタブの間おぼえる）。「−」でたたむ（このタブの間おぼえる）。
-  //   遊び心の段の切り替えは 4回目（2026-12-04）に外した（<html data-play> はいつも 1）
-  (function () {
-    if (/(^|\.)beetlerider\.com$/.test(location.hostname)) return;
-    const reduce = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const MO: [string, string, string][] = [
-      ['0', '止める', '動きなし（比べる用）'],
-      ['1', '今まで', '12/01 の DEV と同じ（今ある動きだけ）'],
-      ['2', '増やす', 'おすすめ: 題が床から上がる・写真がゆっくり動く・覆いが開く・数が増える・順に出る・下線が左から伸びる'],
-      ['3', 'もっと', 'おすすめしない: 題が1字ずつ上がる（遅くて読みにくい）・写真が大きい所から縮む（EC で TAKE が止めた拡大に近い）・旗の帯が指の速さで速くなる（目が追いにくい）'],
-    ];
-    const cur = MO[LV];
-    let min = false;
-    try { min = sessionStorage.getItem('br_devbar') === 'min'; } catch (e) {}
-    const link = (k: string, n: string, t: string, on: boolean, def: boolean) =>
-      `<a href="?${k}=${n}"${on ? ' aria-current="true"' : ''}>${n} ${t}${def ? '<i>既定</i>' : ''}</a>`;
-    const bar = document.createElement('div');
-    bar.className = 'br-devplay' + (min ? ' is-min' : '');
-    bar.innerHTML =
-      '<div class="br-devplay__bar">' +
-        `<span class="br-devplay__g"><b>動き</b>${MO.map(([n, t]) => link('motion', n, t, n === String(LV), n === '2')).join('')}</span>` +
-        '<button type="button" class="br-devplay__fold" aria-label="たたむ">−</button>' +
-      '</div>' +
-      `<p class="br-devplay__note">${reduce ? '端末の「視差効果を減らす」がオン＝動き 0（止める）' : `動き ${cur[0]}（${cur[1]}）: ${cur[2]}`}</p>` +
-      `<button type="button" class="br-devplay__open">DEV 動き ${LV}</button>`;
-    document.body.appendChild(bar);
-    bar.querySelector('.br-devplay__fold')!.addEventListener('click', () => { bar.classList.add('is-min'); try { sessionStorage.setItem('br_devbar', 'min'); } catch (e) {} });
-    bar.querySelector('.br-devplay__open')!.addEventListener('click', () => { bar.classList.remove('is-min'); try { sessionStorage.removeItem('br_devbar'); } catch (e) {} });
   })();
 
   // ---------- 撮影用: 全部を描き終えた形で止める（brshot.js の @full が呼ぶ） ----------
