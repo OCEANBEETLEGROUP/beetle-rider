@@ -32,6 +32,9 @@
  *   ・ライドガイドの入口と残りの約束ごと: 間を広げた（行の上下 17 → 24px・答えは本文の大きさで1行 36 字まで・入口の上下に余白）。項目と文は同じ
  *   ・比べた案: 案A＝この形（左にそろえた2列）／案B＝真ん中にそろえた1列（本番の並びに近い）。案A を残した（ページのほかの区切りと同じ左の線・5つの文が1行ずつ読める）。
  *     案B の画像は ~/brdesign_shots/r6/chopper/alt/byr_B_*.jpg
+ *   2026-12-08（直しの2回目・別の目の判定「英語の一言が本文の字体の2行で、左の列が約 300px 空き、雛形に見える」）:
+ *   ・英語の一言（This is not a rental bike.）を見出しの字体（Barlow Condensed 800・大文字・立った字）で大きく。PC の2列では3行（THIS IS／NOT A／RENTAL BIKE.）で左の列を埋める。文は同じ（大文字は CSS・言葉を3つの箱に分けるだけ）
+ *   ・5つの文の行の上下を 22 → 15px（1440）・英語の字 19 → 21px・THINK の上の間 84 → 64px。題から THINK YOU CAN の下まで 1440 で 日本語 794px・英語 769px（前は約 880px）
  *   文はどれも i18n の文のまま（chopper.faq.*・chopper.protocol.*）。分けて出すだけ。ダッシュは共通の部品 noDash で外す
  *   置き方: ページの区画の .br-wrap の中（題 SectionTitle の下）に置く
  */
@@ -64,7 +67,9 @@ const keepTail = (s: string): [string, string] => {
 
 // 一言（これは普通のレンタルバイクではない。）: 日本語は句の切れ目（「の」のあと・「では」の前）でだけ折る＝「ではな／い。」と切れない。
 // 文は同じ（箱に分けるだけ）。1つの箱が幅より長いときは箱の中で普通に折れる
-const thesisParts = sub ? (en ? [sub] : sub.split(/(?<=の)(?=[^。、])|(?=では)/).filter(Boolean)) : [];
+// 英語（2026-12-08 直しの2回目）: 言葉を3つの箱に等分する（This is / not a / rental bike.）。PC の2列では1箱1行＝左の列を3行で埋める。文は同じ
+const enParts = (s: string) => { const w = s.trim().split(/\s+/); const n = Math.ceil(w.length / 3); return w.length < 3 ? [s] : [w.slice(0, n), w.slice(n, 2 * n), w.slice(2 * n)].filter((x) => x.length).map((x) => x.join(' ')); };
+const thesisParts = sub ? (en ? enParts(sub) : sub.split(/(?<=の)(?=[^。、])|(?=では)/).filter(Boolean)) : [];
 
 // ② 2行に（1行ずつ床の下から上がる）。言葉は同じ
 const dareCut = dare.indexOf(' HANDLE');
@@ -127,7 +132,7 @@ const rules = items.filter((it) => !it.must);
     <SectionTitle label={label} heading={heading} class="cp-brief__head" />
     <div class="cp-brief__grid">
       {/* 一言（これは普通のレンタルバイクではない。）を大きく */}
-      {sub && <p class:list={['cp-thesis reveal', !en && 'br-m']}>{thesisParts.length > 1 ? thesisParts.map((x) => <span class="cp-thesis__p">{x}</span>) : sub}</p>}
+      {sub && <p class:list={['cp-thesis reveal', !en && 'br-m']}>{thesisParts.length > 1 ? thesisParts.map((x, i) => <><span class="cp-thesis__p">{x}</span>{en && i < thesisParts.length - 1 ? ' ' : ''}</>) : sub}</p>}
       {/* 語り（文ごとの行・細い線で区切る） */}
       <ul class="br-lines cp-lines reveal" data-stagger="0.06">
         {rideLines.map(keepTail).map(([a, b]) => <li class:list={['br-line', !en && 'br-mt']}>{a}{b && <span class="cp-line__keep">{b}</span>}</li>)}
@@ -209,13 +214,16 @@ const rules = items.filter((it) => !it.must);
   .cp-brief { color: #fff; }
   .cp-brief__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--br-gap-block) var(--br-gap-col); align-items: start; }
   /* 一言: 日本語は太い明朝・英語は本文の字体の太い字。行の長さをそろえて折る */
-  .cp-thesis { margin: 0; color: #fff; font-family: var(--font-body); font-weight: 600; font-size: clamp(28px, 3.3vw, 46px); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
-  .cp-thesis.br-m { font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(27px, 3.3vw, 46px); line-height: 1.5; letter-spacing: 0.05em; }
+  /* 2026-12-08（直しの2回目）: 英語の一言は本文の字体 46px だと左の列が空いて雛形に見えた（別の目の判定）。
+     見出しの字体（Barlow Condensed 800・大文字・立った字＝斜めの区画の題と見分ける）で大きく組み、左の列を3行で埋める。文は同じ（大文字は CSS） */
+  .cp-thesis { margin: 0; max-width: 7.2em; color: #fff; font-family: var(--font-heading); font-weight: 800; font-style: normal; text-transform: uppercase; font-size: calc(clamp(44px, 6.4vw, 92px) * var(--br-k)); line-height: 0.96; letter-spacing: 0.006em; text-wrap: balance; }
+  .cp-thesis.br-m { max-width: none; font-family: var(--font-serif-jp); font-weight: 700; text-transform: none; font-size: clamp(27px, 3.3vw, 46px); line-height: 1.5; letter-spacing: 0.05em; }
   :global(html[lang="ja"]) .cp-thesis { word-break: auto-phrase; line-break: strict; text-wrap: wrap; }
   .cp-thesis__p { display: inline-block; }
   /* 語りの行: 細い線で区切る（上と下にも線）。日本語は細い明朝・英語は Libre Franklin 500 */
   .cp-lines { list-style: none; margin: 0; padding: 0; border-top: var(--br-hair); }
-  .cp-lines > .br-line { margin: 0; padding: clamp(16px, 1.7vw, 22px) 0; border-bottom: var(--br-hair); color: #fff; font-family: var(--font-body); font-weight: 500; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.7; letter-spacing: 0; }
+  /* 行の上下: 22 → 15px（1440）。題から THINK YOU CAN までをノート PC の1画面（約 780px）に収める＝ひとまとまりに見せる（TAKE 12/07）。英語の字は 19 → 21px（22px だと 1440 で1つ目の文が 3px 足りずに2行に折れる） */
+  .cp-lines > .br-line { margin: 0; padding: clamp(13px, 1.05vw, 15px) 0; border-bottom: var(--br-hair); color: #fff; font-family: var(--font-body); font-weight: 500; font-size: clamp(16.5px, 1.47vw, 21px); line-height: 1.6; letter-spacing: 0; }
   .cp-lines > .br-line.br-mt { font-family: var(--font-serif-thin); font-weight: 300; font-size: clamp(17px, 1.55vw, 21px); line-height: 1.8; letter-spacing: 0.06em; }
   :global(html[lang="ja"]) .cp-lines > .br-line { word-break: auto-phrase; line-break: strict; }
   /* 最後の行に2〜3字だけ落とさない。日本語: 最後の読点のあと（12 字まで）を1行のまま保つ（.cp-line__keep）。英語: pretty */
@@ -225,10 +233,12 @@ const rules = items.filter((it) => !it.must);
   :global(html[lang="en"]) .cp-lines > .br-line { padding-right: max(0px, calc(100% - var(--br-measure))); }
   @media (min-width: 900px) {
     .cp-brief__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    /* 英語の一言: 2列のときは1箱1行（THIS IS／NOT A／RENTAL BIKE.） */
+    .cp-thesis:not(.br-m) .cp-thesis__p { display: block; }
   }
 
   /* ② THINK YOU CAN / HANDLE THIS?（幅いっぱい・2行の大きい題・2行目は明るい赤） */
-  .cp-dare { margin: clamp(44px, 5.6vw, 84px) 0 0; font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.004em; line-height: 0.86; text-transform: uppercase; font-size: calc(clamp(56px, 16.5vw, 152px) * var(--br-k)); color: #fff; }   /* 390px で 58px・920px から上は 137px（1行目「THINK YOU CAN」が幅に収まる大きさ） */
+  .cp-dare { margin: clamp(40px, 4.4vw, 64px) 0 0; font-family: var(--font-heading); font-weight: 800; font-style: italic; letter-spacing: 0.004em; line-height: 0.86; text-transform: uppercase; font-size: calc(clamp(56px, 16.5vw, 152px) * var(--br-k)); color: #fff; }   /* 390px で 58px・920px から上は 137px（1行目「THINK YOU CAN」が幅に収まる大きさ） */
   .cp-dare__ln { display: block; padding-right: 0.06em; }
   .cp-dare__in { display: block; }
   .cp-dare__ln + .cp-dare__ln { color: var(--color-brand-hot); }
