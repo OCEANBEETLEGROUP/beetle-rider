@@ -33,6 +33,23 @@ const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
 <style is:global>
   /* 地図の地は置く側（AccessPage の地図の帯）が --map-sea で塗る。ここは絵の箱だけ */
   .ac-map { margin: 0; }
+  /* 直しの2回目（12/08・別の目の判定「ACCESS の地図が四角い板。区切り全体を地図に」）:
+     絵を枠の外まで見せる（svg の overflow: visible）＝陸が区切り（.ac-way）の上と左右の端まで続き、区切りの端で切れる（.ac-way の overflow: clip）。
+     題（ACCESS）は陸の上・1024px 以上（info の係の2列の形）の右の列（道順の3行）は房総の陸の上＝どちらの海の色でも墨の字（info の係の --map-on-sea の指定より強く書く）。
+     上から現れる動き（data-clip）は clip-path で枠の外を切るので、この形では止める（赤い線が伸びる動きは残る）。
+     1023px 以下（地図の下に3行が並ぶ形）: 絵の下の辺から下は見せない（陸の海岸の線が3行の字に掛かるため）。上と左右は端まで続く。3行は海の上＝info の係の色のまま */
+  .ac-way { overflow: hidden; overflow: clip; }
+  .ac-way .ac-map { clip-path: none !important; }
+  .ac-way .ac-map .ac-dm { overflow: visible; }
+  .ac-way .br-sec-head, .ac-way .ac-way__side { position: relative; z-index: 1; }
+  html .ac-way.br-sec .br-sec-head { color: var(--map-ink); }
+  @media (min-width: 1024px) {
+    html .ac-way.br-sec .ac-way__side, html .ac-way.br-sec .ac-way__side .ac-mode__v, html .ac-way.br-sec .ac-way__side .ac-mode__b { color: var(--map-ink); }
+    html .ac-way.br-sec .ac-way__side .br-rows > * { border-bottom-color: color-mix(in srgb, var(--map-ink) 45%, transparent); }
+  }
+  @media (max-width: 1023px) {
+    .ac-way .ac-map .ac-dm { clip-path: inset(-200vh -100vw 0 -100vw); }
+  }
   /* 絵の1単位の大きさ（--mu は SkinRuntime の 4 が実際の幅から入れ直す。ここはスクリプトが動かないときの値。
      --mu-max＝スマホで地図が細く写っても字は読める大きさのまま＝gen_access5.py の点検で 335px まで重なり 0 件） */
   .ac-map .ac-dm { --mu: 1.1; --mu-max: 2.4; display: block; width: 100%; height: auto; }
