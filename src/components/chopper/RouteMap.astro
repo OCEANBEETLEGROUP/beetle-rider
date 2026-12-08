@@ -209,12 +209,31 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
         timer = window.setTimeout(() => {
           done();
           if (fig.dataset.pick) return;
-          if (window.matchMedia('(min-width: 1024px) and (hover: hover)').matches && info.has('hak')) pick('hak');
-          else fig.classList.add('is-hint');
+          // final（12/08・崩れ探し「1024px で箱根の札が MT. FUJI の印を隠し、閉じるまで押せない」）: 自動で開いた札がほかの押せる印に掛かる幅と高さでは、
+          //   開かずに輪の合図（.is-hint）にする。自動で開いている間（.is-auto）は、ほかの地名を薄くしない（開いたままでも地図が全部読める）
+          if (window.matchMedia('(min-width: 1024px) and (hover: hover)').matches && info.has('hak')) {
+            pick('hak');
+            if (covers()) { pick(''); fig.classList.add('is-hint'); }
+            else fig.classList.add('is-auto');
+          } else fig.classList.add('is-hint');
         }, 3000);
       }, { threshold: 0.3 });
       io.observe(fig);
     } else done();
+
+    // 開いている札が、選んでいない押せる印（輪の半径 16px まで）に掛かっているか
+    const covers = () => {
+      const svg = shownMap();
+      if (!card || card.hidden || !svg) return false;
+      const c = card.getBoundingClientRect();
+      return Array.from(svg.querySelectorAll<SVGGElement>('.r4-dest.is-tap')).some((g) => {
+        if (g.dataset.g === fig.dataset.pick) return false;
+        const p = g.querySelector('.r4-pin--tap');
+        if (!p) return false;
+        const r = p.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        return x > c.left - 16 && x < c.right + 16 && y > c.top - 16 && y < c.bottom + 16;
+      });
+    };
 
     // ---- 札の中身 ----
     const fill = (b: HTMLElement | null) => {
@@ -398,7 +417,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       const off = !id || fig.dataset.pick === id;
       fig.dataset.pick = off ? '' : id;
       fig.classList.toggle('is-pick', !off);
-      fig.classList.remove('is-hint');
+      fig.classList.remove('is-hint', 'is-auto');
       if (!off) done();
       maps.forEach((svg) => {
         svg.querySelectorAll<SVGGElement>('.r4-dest.is-tap').forEach((g) => g.setAttribute('aria-pressed', String(!off && g.dataset.g === id)));
@@ -664,7 +683,10 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   }
 
   /* ---- 選んだとき: その道だけ赤・ほかは薄く ---- */
-  .r4-fig.is-pick .r4-seg:not(.is-on), .r4-fig.is-pick .r4-dest:not(.is-on):not(.is-via), .r4-fig.is-pick .r4-rname:not(.is-via), .r4-fig.is-pick .r4-bridge:not(.is-on), .r4-fig.is-pick .r4-art { opacity: 0.3; }
+  /* final（12/08・崩れ探しと第三者の評価「札が開くと、ほかの地名が薄い灰色で読みにくい・地図が色あせて見える」）:
+     道と絵は薄く（0.3 のまま）、地名と印は読める濃さ（0.3 → 0.62）。自動で開いた札（.is-auto）の間は何も薄くしない */
+  .r4-fig.is-pick:not(.is-auto) .r4-seg:not(.is-on), .r4-fig.is-pick:not(.is-auto) .r4-bridge:not(.is-on), .r4-fig.is-pick:not(.is-auto) .r4-art { opacity: 0.3; }
+  .r4-fig.is-pick:not(.is-auto) .r4-dest:not(.is-on):not(.is-via), .r4-fig.is-pick:not(.is-auto) .r4-rname:not(.is-via) { opacity: 0.62; }
   .r4-map .r4-seg, .r4-map .r4-dest, .r4-map .r4-rname, .r4-map .r4-bridge, .r4-map .r4-art { transition: opacity 0.25s var(--br-ease-out, ease-out); }
   /* 札に掛かる字は、半分だけ残さず字ごと消す（スクリプトが .is-cov を付ける） */
   .r4-map text.is-cov { opacity: 0; }

@@ -172,6 +172,25 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
     .hm-garage__photo { width: 100%; min-height: 100%; }
   }
   @media (min-width: 1024px) { .hm-acc__lead { padding: var(--br-sec-y) 0; } }
+  /* final（12/08・別の目の判定2つ・崩れ探し・第三者の評価2人とも「明るい地図が、深い赤の上の四角い板（箱）に見える」）:
+     900px 以上は、上の段そのものを地図にする（THE ROAD・ACCESS と同じ見せ方）。絵は枠の外まで陸が描いてある＝svg の枠の外も見せて（下の .hm-dm の overflow: visible）、
+     段の端で切る。段の地は海の色（--map-sea。?map=dark は透過）。題と文は陸の上＝墨の字（どちらの海の色でも同じ）。列の線・大きさ・絵は前のまま。
+     絵の陸は左へ 800 単位まで＝とても広い画面で届かない左の端は、陸の色の面で続ける（そこは全部陸）。
+     上から現れる動き（data-clip）は枠の外をまっすぐ切るので、この形では止める（赤い線が伸びる動き・鳥居が大きくなる動きは残る）。899px 以下は前のまま（題と文の下に幅いっぱいの地図の帯） */
+  @media (min-width: 900px) {
+    .hm-acc__split { position: relative; overflow: hidden; overflow: clip; background: var(--map-sea); border-bottom: 0; }
+    .hm-acc__split::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% - var(--hm-m) * 2.2); background: var(--map-land); }
+    .hm-acc__lead { position: relative; z-index: 1; }
+    .hm-acc__lead :global(.br-sec-head), .hm-acc__lead :global(.br-sec-sub), .hm-acc__lead .hm-access__text, .hm-acc__lead .hm-access__text.br-mt { color: var(--map-ink); }
+    .hm-acc__split .hm-map { background: none; }
+    .hm-acc__split .hm-map__in { clip-path: none !important; }
+    .hm-acc__split .hm-map :global(.hm-dm) { overflow: visible; }
+  }
+  /* 899px 以下（幅いっぱいの帯）: 絵の左下の角に、海岸の線の切れ端（6 単位の三角）が写っていた＝絵を右上を軸に少しだけ大きくして、角の外へ出す */
+  @media (max-width: 899px) {
+    .hm-map { overflow: hidden; }
+    .hm-map :global(.hm-dm) { transform: scale(1.035); transform-origin: 100% 0; }
+  }
 
   /* ---- 行き方（点線の行）: 大きい印・大きい数（Barlow の斜体・日本語の単位は端末の太いゴシックの 80%＝EC と同じ）と小さい見出し・説明 ----
      12/08: 印を 17px → PC 52px・スマホ 40px（TAKE「小さすぎて、あまり意味をなしていない」）。数の左に置き、数と同じ高さで読む。
@@ -262,8 +281,8 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
 
 <style is:global>
   /* ---- トップの地図の色と線（2026-12-04・下絵2。値は ~/brdesign_tools/maps/home5/r4map.py の literal_css と同じ・THE ROAD の地図と同じ使い方）----
-     陸 #E4DED3 は EC の地図と同じ（🔴 ベージュは地図の陸だけの例外）。海は塗らない（透過）。色の変数は地図の部品の中（ここ）で決める */
-  .hm-map .hm-dm { --map-land-c: #E4DED3; --map-ink-c: #0A0A0A; display: block; width: 100%; height: auto; }
+     final（12/08）: 色は global.css の --map-* を指すだけ（直書きをやめた）。今の絵（mp6）は絵の中の style が勝つ＝ここは絵の箱の大きさと、古い絵のための控え */
+  .hm-map .hm-dm { --map-land-c: var(--map-land); --map-ink-c: var(--map-ink); display: block; width: 100%; height: auto; }
   .hm-map .hm-dm .m-land { fill: var(--map-land-c); stroke: none; }
   /* 12/07（TAKE「ECサイトの地図と同じデザインにして」）: 塗るのは神奈川と東京の県の形だけ（陸の色＋細い墨の線・県の境も墨）。
      まわりの県は陸の色の薄い線だけ（m-far・枠の近くは SVG の stroke-opacity で段々に薄く）。四角い陸の面と端のぼかしは無い */
@@ -271,18 +290,18 @@ const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
   .hm-map .hm-dm .m-far { fill: none; stroke: var(--map-land-c); stroke-width: calc(1.3px * var(--mu)); stroke-linejoin: round; stroke-linecap: round; opacity: 0.42; }
   .hm-map .hm-dm .m-road { fill: none; stroke: var(--map-ink-c); stroke-width: calc(4px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
   .hm-map .hm-dm .m-main-u { fill: none; stroke: var(--map-land-c); stroke-width: calc(10.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-  .hm-map .hm-dm .m-main { fill: none; stroke: var(--color-brand, #C30E23); stroke-width: calc(6.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-  .hm-map .hm-dm .m-pin { fill: #fff; stroke: var(--map-ink-c); stroke-width: calc(2.6px * var(--mu)); r: calc(6px * var(--mu)); }
+  .hm-map .hm-dm .m-main { fill: none; stroke: var(--map-red); stroke-width: calc(6.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
+  .hm-map .hm-dm .m-pin { fill: var(--map-land); stroke: var(--map-ink-c); stroke-width: calc(2.6px * var(--mu)); r: calc(6px * var(--mu)); }
   /* 鎌倉の店の印＝鳥居（赤・陸の色のふち） */
-  .hm-map .hm-dm .r4-seal { fill: var(--color-brand, #C30E23); }
+  .hm-map .hm-dm .r4-seal { fill: var(--map-red); }
   .hm-map .hm-dm .r4-seal-u { fill: none; stroke: var(--map-land-c); stroke-linejoin: round; }
   /* 字: 陸の上は墨・海の上（.on-sea）は白。時間（.m-t）は墨の 62% */
   .hm-map .hm-dm text { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(var(--map-fs, 18px) * var(--mu)); letter-spacing: 0.055em; text-transform: uppercase; fill: var(--map-ink-c); }
   .hm-map .hm-dm .m-s { font-size: calc(var(--map-fs-s, 15.5px) * var(--mu)); }
   .hm-map .hm-dm .m-l { font-size: calc(var(--map-fs-l, 24px) * var(--mu)); letter-spacing: 0.04em; }
   .hm-map .hm-dm .m-red { fill: var(--map-ink-c); }
-  .hm-map .hm-dm .m-t { fill: #0A0A0A9E; }
-  .hm-map .hm-dm .on-sea, .hm-map .hm-dm .on-sea tspan { fill: #fff; }
+  .hm-map .hm-dm .m-t { fill: var(--map-sub); }
+  .hm-map .hm-dm .on-sea, .hm-map .hm-dm .on-sea tspan { fill: var(--map-on-sea); }
   /* 線の太さ: PC とタブレットは THE ROAD の地図と同じ手に見える太さ（上の値）。スマホは --mu が大きい（字を読める大きさに保つため）＝前の値のまま（画面の上で約 2px・3px・5px） */
   @media (max-width: 767px) {
     .hm-map .hm-dm .m-pin { r: calc(5px * var(--mu)); stroke-width: calc(2.2px * var(--mu)); }

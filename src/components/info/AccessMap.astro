@@ -49,6 +49,15 @@ const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
   }
   @media (max-width: 1023px) {
     .ac-way .ac-map .ac-dm { clip-path: inset(-200vh -100vw 0 -100vw); }
+    /* final（12/08・崩れ探し「帯の上半分はベージュの陸、下半分（行き方の3行）は白い海の色で、1つの区切りが2色に割れて見える」）:
+       1023px 以下は、地図の帯を 題＋地図 までにして、行き方の3行はページの地（深い赤）に下ろす（字と線は白）。
+       帯は地図の下の辺でまっすぐ終わる（THE ROAD の帯の終わり方と同じ）。地図の外に明るい地を使わない。1024px 以上（3行は陸の上）は前のまま */
+    .ac-way.br-sec { padding-bottom: 0; }
+    html .ac-way.br-sec .ac-way__grid { row-gap: 0; }
+    .ac-way .ac-way__side { padding: var(--br-sec-y-tight) 0 var(--br-sec-y); }
+    .ac-way .ac-way__side::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: var(--color-deep-red); }
+    html .ac-way.br-sec .ac-way__side, html .ac-way.br-sec .ac-way__side .ac-mode__v, html .ac-way.br-sec .ac-way__side .ac-mode__b { color: #fff; }
+    html .ac-way.br-sec .ac-way__side .br-rows > * { border-bottom-color: #FFFFFF73; }
   }
   /* 絵の1単位の大きさ（--mu は SkinRuntime の 4 が実際の幅から入れ直す。ここはスクリプトが動かないときの値。
      --mu-max＝スマホで地図が細く写っても字は読める大きさのまま＝gen_access5.py の点検で 335px まで重なり 0 件） */
