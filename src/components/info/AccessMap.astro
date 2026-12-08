@@ -7,6 +7,9 @@
  *   ・赤＝JR 横須賀線（東京から鎌倉・直通60分）／墨＝湘南新宿ライン（新宿・渋谷から）と車（横浜横須賀道路・朝比奈IC から約15分）
  *   ・鎌倉の店の印は神社の地図記号の鳥居（赤）。駅と IC は白い丸に墨の線。陸の面だけ、枠の手前の短い幅で薄く消す
  *   描き直す道具（リポジトリの外）: ~/brdesign_tools/maps/access5/gen_access5.py（out/access_map.svg.txt をこのフォルダの access-map.svg に写す）
+ *   5回目（2026-12-08・r6）: TAKE「地方にも色をつけてベージュに」「地図の色味もECと同じにしてね」＝THE ROAD と同じ塗りと字体と色の変数にそろえた。
+ *     陸は全部（まわりの県も）--map-land で塗る・海岸だけ細い墨の線・県の境の線は無い・地名は League Gothic（--font-map）・色は global.css の --map-* だけ（絵の中の style）。
+ *     枠の縦横の比（602×686）と字の場所は前のまま。陸は枠の外まで描いてある（svg は既定で枠の外を切る。置く側が overflow: visible にすれば端まで続く）
  *   動き（どれも指＝スクロールに連動・前のまま）:
  *     段 1: 赤い線が東京から伸びる（data-scrub の --p）。字は最初から出ている
  *     段 2 以上: 地図が上から下へ現れる（data-clip="down"＝東京から鎌倉の向き）→ 赤い線が伸びる → 鎌倉に着くと「BEETLE RIDER」「60 MIN」「15 MIN」が出る
@@ -28,42 +31,31 @@ const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
 </figure>
 
 <style is:global>
-  /* 地は透過（ページの地に直接置く） */
+  /* 地図の地は置く側（AccessPage の地図の帯）が --map-sea で塗る。ここは絵の箱だけ */
   .ac-map { margin: 0; }
+  /* 直しの2回目（12/08・別の目の判定「ACCESS の地図が四角い板。区切り全体を地図に」）:
+     絵を枠の外まで見せる（svg の overflow: visible）＝陸が区切り（.ac-way）の上と左右の端まで続き、区切りの端で切れる（.ac-way の overflow: clip）。
+     題（ACCESS）は陸の上・1024px 以上（info の係の2列の形）の右の列（道順の3行）は房総の陸の上＝どちらの海の色でも墨の字（info の係の --map-on-sea の指定より強く書く）。
+     上から現れる動き（data-clip）は clip-path で枠の外を切るので、この形では止める（赤い線が伸びる動きは残る）。
+     1023px 以下（地図の下に3行が並ぶ形）: 絵の下の辺から下は見せない（陸の海岸の線が3行の字に掛かるため）。上と左右は端まで続く。3行は海の上＝info の係の色のまま */
+  .ac-way { overflow: hidden; overflow: clip; }
+  .ac-way .ac-map { clip-path: none !important; }
+  .ac-way .ac-map .ac-dm { overflow: visible; }
+  .ac-way .br-sec-head, .ac-way .ac-way__side { position: relative; z-index: 1; }
+  html .ac-way.br-sec .br-sec-head { color: var(--map-ink); }
+  @media (min-width: 1024px) {
+    html .ac-way.br-sec .ac-way__side, html .ac-way.br-sec .ac-way__side .ac-mode__v, html .ac-way.br-sec .ac-way__side .ac-mode__b { color: var(--map-ink); }
+    html .ac-way.br-sec .ac-way__side .br-rows > * { border-bottom-color: color-mix(in srgb, var(--map-ink) 45%, transparent); }
+  }
+  @media (max-width: 1023px) {
+    .ac-way .ac-map .ac-dm { clip-path: inset(-200vh -100vw 0 -100vw); }
+  }
   /* 絵の1単位の大きさ（--mu は SkinRuntime の 4 が実際の幅から入れ直す。ここはスクリプトが動かないときの値。
      --mu-max＝スマホで地図が細く写っても字は読める大きさのまま＝gen_access5.py の点検で 335px まで重なり 0 件） */
-  .ac-map .ac-dm { --mu: 1.1; --mu-max: 2.4; }
-  /* ---- 色と線（2026-12-04・下絵2。値は ~/brdesign_tools/maps/home5/r4map.py の literal_css と同じ・THE ROAD とトップの地図と同じ使い方）----
-     陸 #E4DED3 は EC の地図と同じ（🔴 ベージュは地図の陸だけの例外）。海は塗らない（透過）。色の変数は地図の部品の中（ここ）で決める */
-  .ac-map .ac-dm { --map-land-c: #E4DED3; --map-ink-c: #0A0A0A; display: block; width: 100%; height: auto; }
-  .ac-map .ac-dm .m-land { fill: var(--map-land-c); stroke: none; }
-  /* 12/07（TAKE「ECサイトの地図と同じデザインにして」）: 塗るのは神奈川と東京の県の形だけ（陸の色＋細い墨の線・県の境も墨）。
-     まわりの県は陸の色の薄い線だけ（m-far・枠の近くは SVG の stroke-opacity で段々に薄く）。四角い陸の面と端のぼかしは無い */
-  .ac-map .ac-dm .m-coast { fill: none; stroke: var(--map-ink-c); stroke-opacity: 1; stroke-width: calc(2px * var(--mu)); stroke-linejoin: round; stroke-linecap: round; }
-  .ac-map .ac-dm .m-far { fill: none; stroke: var(--map-land-c); stroke-width: calc(1.3px * var(--mu)); stroke-linejoin: round; stroke-linecap: round; opacity: 0.42; }
-  .ac-map .ac-dm .m-road { fill: none; stroke: var(--map-ink-c); stroke-width: calc(4px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
-  .ac-map .ac-dm .m-main-u { fill: none; stroke: var(--map-land-c); stroke-width: calc(10.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-  .ac-map .ac-dm .m-main { fill: none; stroke: var(--color-brand, #C30E23); stroke-width: calc(6.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-  .ac-map .ac-dm .m-pin { fill: #fff; stroke: var(--map-ink-c); stroke-width: calc(2.6px * var(--mu)); r: calc(6px * var(--mu)); }
-  /* 鎌倉の店の印＝鳥居（赤・陸の色のふち） */
-  .ac-map .ac-dm .r4-seal { fill: var(--color-brand, #C30E23); }
-  .ac-map .ac-dm .r4-seal-u { fill: none; stroke: var(--map-land-c); stroke-linejoin: round; }
-  /* 字: 陸の上は墨・海の上（.on-sea）は白。時間（.m-t）は墨の 62% */
-  .ac-map .ac-dm text { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(var(--map-fs, 18px) * var(--mu)); letter-spacing: 0.055em; text-transform: uppercase; fill: var(--map-ink-c); }
-  .ac-map .ac-dm .m-s { font-size: calc(var(--map-fs-s, 15.5px) * var(--mu)); }
-  .ac-map .ac-dm .m-l { font-size: calc(var(--map-fs-l, 24px) * var(--mu)); letter-spacing: 0.04em; }
-  .ac-map .ac-dm .m-red { fill: var(--map-ink-c); }
-  .ac-map .ac-dm .m-t { fill: #0A0A0A9E; }
-  .ac-map .ac-dm .on-sea, .ac-map .ac-dm .on-sea tspan { fill: #fff; }
-  .ac-map .ac-dm .on-sea .m-t { fill: #FFFFFFB3; }
-  /* 線の太さ: PC とタブレットは THE ROAD の地図と同じ手に見える太さ（上の値）。スマホは --mu が大きい（字を読める大きさに保つため）＝前の値のまま（画面の上で約 2px・3px・5px） */
-  @media (max-width: 767px) {
-    .ac-map .ac-dm .m-pin { r: calc(5px * var(--mu)); stroke-width: calc(2.2px * var(--mu)); }
-    .ac-map .ac-dm .m-coast { stroke-width: calc(1.4px * var(--mu)); } .ac-map .ac-dm .m-far { stroke-width: calc(1px * var(--mu)); }
-    .ac-map .ac-dm .m-road { stroke-width: calc(3px * var(--mu)); }
-    .ac-map .ac-dm .m-main-u { stroke-width: calc(9px * var(--mu)); }
-    .ac-map .ac-dm .m-main { stroke-width: calc(5px * var(--mu)); }
-  }
+  .ac-map .ac-dm { --mu: 1.1; --mu-max: 2.4; display: block; width: 100%; height: auto; }
+  /* 色・線・字（5回目・2026-12-08）: 絵のファイル（access-map.svg）の中の <style> が global.css の --map-*（EC の地図と同じ値）で決める＝ここに色の値を書かない。
+     陸は全部（まわりの県も）--map-land・海岸だけ細い墨の線・地名は --font-map（League Gothic）・時間は本文の字体で --map-sub。
+     絵の <style> は ~/brdesign_tools/maps/home5/r4map.py の map6_css が書く（トップの地図と同じ決まり） */
   /* 段 2 以上: 赤い線が鎌倉に着いたら出る字（店の名前・時間）。--p は figure の data-scrub。段 0・1 と撮るとき（--p 1）は出ている */
   html[data-mo2] .ac-map .ac-dm .ac-arr { opacity: clamp(0, calc((var(--p, 1) - 0.82) * 8), 1); }
 </style>
