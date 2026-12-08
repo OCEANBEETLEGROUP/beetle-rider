@@ -24,7 +24,7 @@ interface Props {
   size?: 'section' | 'sub';
   /** 題の見出しのレベル（2026-12-01）。既定は区画の題（size="section"）なら h2・脇役なら h3。ページの h1 のすぐ下に置くとき（FAQ）は h2 を渡す */
   headingAs?: 'h2' | 'h3';
-  /** 置く地（2026-12-02・C4）。'dark'＝深い赤の地（既定・今までどおり）／'paper'＝免許のチェックの板の上（chopper/LicenseCard。2026-12-07 から明るい茶色の板・字と線は白） */
+  /** 置く形（2026-12-02・C4）。'dark'＝今までどおり（既定・BEETLE RUN の特設ページ）／'paper'＝免許のチェック chopper/LicenseCard の中（2026-12-08 から板なし＝ページの地に直接・大きい欄と大きい答え。名前は前のまま） */
   variant?: 'dark' | 'paper';
 }
 const { lang, showHeader = true, size = 'sub', headingAs, variant = 'dark' } = Astro.props;
@@ -173,17 +173,27 @@ const all = [
   .idp__text :global(strong) { font-weight: 700; }
   .idp__cta { margin-top: 18px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
 
-  /* 板の上（variant="paper"・免許のチェックの板 chopper/LicenseCard の .br-gate の中）。2026-12-07 から板は白ではなく明るい茶色（TAKE 12/07）:
-     字と線は白。選ぶ欄は沈んだ面（--br-s-sunk）に白い線 2px・高さ 58px・16px。結果の札は今の色（白い札・線の札・赤の札）のまま。
-     注記は白の 90%（板 #6B3530 との差 8 以上）。
-     外側の箱は display: contents（板の中の並び順 order で、よく来る国のチップを欄のすぐ下に置くため。HTML は変えていない）。判定の中身・id・スクリプトは同じ */
+  /* 免許のチェック（chopper/LicenseCard の .br-gate の中・variant="paper"）。2026-12-08（5回目）: 板をやめ、ページの地（深い赤）に直接組む
+     （TAKE 12/08「全然馴染んでいません。背景に埋め込んであるような今のサイトのデザインの方がまだマシです」）。名前 paper は前のまま（呼ぶ側を変えないため）。
+     ・外側の箱は display: contents（LicenseCard の並び順 order と列で、よく選ばれる国の札を欄のすぐ下・答えをその下に置くため。HTML は変えていない）
+     ・国を選ぶ欄: 押せる物なので面を持つ（沈んだ面 --br-s-sunk に白い線 2px）。高さ 60px・17px（スマホ 16px＝iPhone で勝手に拡大されない下限）
+     ・答え: 押した所のすぐ下に大きく。大きい札（乗れる＝白い札／翻訳文が要る・確かめます＝線の札／乗れない＝赤い札。色は今の札のまま・大きさだけ）→ 本文（本文の大きさ・1行 36 字まで）
+     ・注記は 13px・白の 90%（地 #2D0A0A との差 14:1）・1行 36 字まで。判定の中身・id・スクリプトは同じ */
   .idp--paper { display: contents; color: #fff; }
   .idp--paper .idp__field { order: 2; max-width: none; }
-  .idp--paper .idp__select { min-height: 58px; border-width: 2px; background-color: var(--br-s-sunk); font-size: 16px; font-weight: 700; }
+  .idp--paper .idp__field::after { right: 22px; width: 10px; height: 10px; margin-top: -8px; }
+  .idp--paper .idp__select { min-height: 60px; padding: 16px 56px 15px 18px; border-width: 2px; background-color: var(--br-s-sunk); font-size: 17px; font-weight: 700; }
   .idp--paper .idp__select option { background-color: var(--color-ink); color: #fff; }
-  .idp--paper .idp__note { order: 4; color: #FFFFFFE6; text-wrap: pretty; }   /* pretty＝最後の行に2字だけ残さない（スマホの板の幅で「可。」だけ落ちた） */
-  .idp--paper .idp__result { order: 5; border-top: var(--br-dot); }
-  .idp--paper .idp__text { color: #fff; font-size: 15.5px; }
+  .idp--paper .idp__result { order: 5; margin-top: 0; padding-top: clamp(20px, 2.2vw, 28px); border-top: 0; }
+  .idp--paper .idp__status { margin: 0 0 clamp(16px, 1.8vw, 22px); }
+  .idp--paper .idp__chip { padding: 12px 18px 10px; font-size: calc(clamp(24px, 2.6vw, 34px) * var(--br-kl)); line-height: 1.1; white-space: normal; }
+  .idp--paper .idp__text { max-width: var(--br-measure); font-size: var(--br-fs-body); line-height: var(--br-lh-body); color: #fff; }
+  .idp--paper .idp__cta { margin-top: 22px; }
+  .idp--paper .idp__note { order: 6; margin-top: clamp(18px, 2vw, 24px); max-width: var(--br-measure); font-size: var(--br-fs-note); line-height: var(--br-lh-note); color: #FFFFFFE6; text-wrap: pretty; }   /* pretty＝最後の行に2字だけ残さない */
+  .idp--paper .idp__note--last { margin-top: 18px; }
+  @media (max-width: 767px) {
+    .idp--paper .idp__select { font-size: 16px; }
+  }
 
   /* BEETLE RUN の特設ページ: 墨のカード（AfterRunPage の .ink-card）が地・傾き・影を持つ。カードの内側の余白だけここで持ち、
      題の上の太い線は出さない（特設ページは触らない決まりのため、こちらで合わせる）。

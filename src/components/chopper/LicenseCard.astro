@@ -16,6 +16,16 @@
  *     字と線は白（白と板は 9.6:1・注記の白 90% も 4.5 以上）。国を選ぶ欄は沈んだ面（--br-s-sunk）に白い線。
  *     答えの帯の色は茶色の板の上で見分けがつく4色に替えた: ふだん＝墨／乗れる（ok・both）＝白／翻訳文が要る（tr）＝明るい灰（--br-mute）／
  *     乗れない（ng）＝明るい赤（--color-brand-hot）／確かめます（other）＝墨。よく来る国のチップは白の線（押したら白い地に墨）
+ *   ・2026-12-08（5回目・TAKE 12/08「『ライセンスチェック』：全然馴染んでいません。背景に埋め込んであるような今のサイトのデザインの方がまだマシです」
+ *     「全体的に、ただ背景を四角置いてドーンと載せているだけに見えてしまっています。もっとアプリライクにわかりやすく」）:
+ *     明るい茶色の板と、板のいちばん上の帯をやめた。ページの地（深い赤）の上に直接組む（本番の形＝地に埋める。字体と決め事は今のまま）。
+ *     ・題はほかの区切りと同じ区画の題（太い線 → LICENSE CHECK → 横に明朝 → 下に1行）。前は板の中の小さい題（kind="tool"）
+ *     ・入れ物が広いとき（900px 以上＝CHOPPER の一覧・車両・行き先のページの PC）は2列: 左に題と1行、右に 国を選ぶ欄 → よく選ばれる国の札 → 答え → 注記。
+ *       狭いとき（FAQ の列・タブレット・スマホ）は上から順に1列
+ *     ・面を持つのは押せる物だけ: 国を選ぶ欄（沈んだ面 --br-s-sunk に白い線・高さ 60px）と、国の札（高さ 44px・押すと白い地に墨）
+ *     ・答えは押した所のすぐ下に大きく出る: 太い線（答えで色が替わる。前の「板の上の帯」を答えの上の線として残した）→ 大きい札 → 本文。
+ *       乗れる（ok・both）＝白い線と白い札／翻訳文が要る（tr）＝白い点線と線の札／乗れない（ng）＝赤い線と赤い札／確かめます（other）＝灰の線と線の札。
+ *       色だけに頼らない（札の言葉と ✓ △ ✕ ? は IdpChecker のまま）。字は白（地 #2D0A0A との差 17:1）・赤い札の白い字は 5.9:1
  *   ・props は今のまま（lang・heading・sub）。CHOPPER の一覧・車両のページ・行き先の3ページ・FAQ で同じ形
  *   ・置き方: ページの区画（<section class="br-sec" id="licenseCheck">）の .br-wrap の中に置く
  */
@@ -35,18 +45,19 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
 ---
 
 <div class="br-gate reveal" data-gate>
-  <span class="br-gate__band" aria-hidden="true"></span>
   <div class="br-gate__in">
-    <SectionTitle kind="tool" label="LICENSE CHECK" heading={heading} sub={sub} class="br-gate__head" />
+    <SectionTitle label="LICENSE CHECK" heading={heading} sub={sub} reveal={false} class="br-gate__head" />
     <IdpChecker lang={lang} showHeader={false} variant="paper" />
     <div class="br-chips br-gate__quick" role="group" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
       {QUICK.map(([code, name]) => (
         <button type="button" class="br-chip br-chip--pick" aria-pressed="false" data-gate-pick={name}>
-          <img class="br-gate__flag" src={`/assets/flags/${code}.svg`} width="18" height="14" alt="" loading="lazy" decoding="async" />
+          <img class="br-gate__flag" src={`/assets/flags/${code}.svg`} width="22" height="16" alt="" loading="lazy" decoding="async" />
           <span>{name}</span>
         </button>
       ))}
     </div>
+    {/* 答えの上の太い線（答えで色が替わる・答えが出るまで出ない）。前の「板のいちばん上の帯」 */}
+    <span class="br-gate__band" aria-hidden="true"></span>
   </div>
 </div>
 
@@ -80,32 +91,28 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
 </script>
 
 <style>
-  /* 明るい茶色の板（真ん中・字と線は白）。角 0・影なし。色はページの地 #2D0A0A と同じ色相で明るくした茶色（ベージュにしない） */
-  .br-gate { --gate-px: clamp(22px, 5vw, 64px); --gate-bg: #6B3530; box-sizing: border-box; max-width: 860px; margin-inline: auto; background: var(--gate-bg); color: #fff; }
-  .br-gate__band { display: block; height: 8px; background: var(--color-ink); }
-  .br-gate__in { container: br-gate / inline-size; display: flex; flex-direction: column; padding: clamp(26px, 4vw, 48px) var(--gate-px) clamp(32px, 4.6vw, 58px); }
-  .br-gate__in > :global(.br-gate__head) { order: 1; margin-bottom: 24px; }
-  .br-gate :global(.br-gate__head) { color: #fff; }
-  .br-gate :global(.br-gate__head .br-sec-sub), .br-gate :global(.br-gate__head .br-sec-sub.br-mt) { color: #fff; }
+  /* 地に直接組む（2026-12-08）。板・帯の面は無い。並べ方は入れ物（.br-gate__in）の幅で決める:
+     ・狭い（〜899px）: 1列（題 → 欄 → 札 → 答えの線 → 答え → 注記）
+     ・広い（900px〜）: 2列（左 5: 題と1行／右 7: 欄 → 札 → 答えの線 → 答え → 注記）。上の太い線は2列の上を端から端まで
+     欄・注記・答えは IdpChecker（variant="paper"＝外側の箱は display: contents）の中。ここの order・grid-column で置く */
+  .br-gate { box-sizing: border-box; color: #fff; container: br-gate / inline-size; }
+  .br-gate__in { display: flex; flex-direction: column; }
+  .br-gate__in > :global(.br-gate__head) { order: 1; margin-bottom: var(--br-gap-title); }
 
-  /* よく来る国のチップ: 国を選ぶ欄のすぐ下（欄は order 2・注記は 4・答えは 5＝IdpChecker の variant="paper" の CSS）。スマホは横にすべる列（板の端まで） */
-  .br-gate__quick { order: 3; margin-top: 14px; }
-  .br-gate__flag { flex: none; display: block; width: 18px; height: 14px; }
-  /* PC とタブレットで板が狭く、6つが1行に入らないとき（FAQ の列・タブレット）: 3つずつの2行に幅をそろえる（1つだけ次の行に残さない） */
-  @media (min-width: 768px) {
-    @container br-gate (max-width: 719px) {
-      .br-gate__quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }   /* 行の間 14px＝押せる高さ（上下に 7px ずつ広げた分）が重ならない */
-      .br-gate__quick > .br-chip { justify-content: center; }
-    }
-  }
+  /* よく選ばれる国の札: 国を選ぶ欄のすぐ下。高さ 44px（押せる高さは上下に広げて 48px）・旗 22×16・字 15px */
+  .br-gate__quick { order: 3; margin-top: 16px; gap: 10px; }
+  .br-gate__quick > .br-chip { height: 44px; padding: 0 14px 0 12px; gap: 9px; font-size: calc(16px * var(--br-kl)); }
+  .br-gate__quick > .br-chip::before { inset: -2px 0; }
+  .br-gate__flag { flex: none; display: block; width: 22px; height: 16px; }
 
-  /* 答えで帯の色が替わる（色だけに頼らない＝答えのチップの言葉は IdpChecker のまま）。茶色の板の上で見分けられる4色（2026-12-07）:
-     乗れる＝白（板との差 9.6:1）・翻訳文が要る＝明るい灰（3.9:1）・乗れない＝明るい赤（色相で分かれる）・確かめます＝墨（ふだんと同じ） */
-  :global(.br-gate:has(.idp__result:not(.hidden) :is([data-verdict="ok"], [data-verdict="both"]):not(.hidden)) .br-gate__band) { background: #fff; }
-  :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="tr"]:not(.hidden)) .br-gate__band) { background: var(--br-mute); }
+  /* 答えの上の太い線: 答えが出るまで出ない。答えで色と形が替わる（色だけに頼らない＝札の言葉と印は IdpChecker のまま）。
+     乗れる＝白／翻訳文が要る＝白の点線／乗れない＝赤／確かめます＝灰 */
+  .br-gate__band { order: 4; display: none; height: 4px; margin-top: var(--br-gap-block); background: #fff; }
+  :global(.br-gate:has(.idp__result:not(.hidden)) .br-gate__band) { display: block; }
+  :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="tr"]:not(.hidden)) .br-gate__band) { height: 0; background: none; border-top: 4px dashed #fff; }   /* 点線は線の種類で描く（グラデーションを使わない） */
   :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="ng"]:not(.hidden)) .br-gate__band) { background: var(--color-brand-hot); }
-  :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="other"]:not(.hidden)) .br-gate__band) { background: var(--color-ink); }
-  /* 段 2 以上: 答えが出るたびに、帯が左から 0.3 秒で引かれる（答えごとに名前を分けて、替わるたびに1回動く） */
+  :global(.br-gate:has(.idp__result:not(.hidden) [data-verdict="other"]:not(.hidden)) .br-gate__band) { background: var(--br-mute); }
+  /* 段 2 以上: 答えが出るたびに、線が左から 0.3 秒で引かれる（答えごとに名前を分けて、替わるたびに1回動く） */
   @keyframes br-gate-ok { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes br-gate-both { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes br-gate-tr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -120,8 +127,31 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
     .br-gate .br-gate__band { animation: none !important; }
   }
 
+  /* 入れ物が狭い PC・タブレット（FAQ の列 など）: 題は脇役の大きさ（列の中の小さい題。区画の題の大きさだと列に対して大きすぎる） */
+  @media (min-width: 768px) {
+    @container br-gate (max-width: 899px) {
+      .br-gate__in > :global(.br-gate__head .br-title__en) { font-size: calc(clamp(30px, 3.4vw, 42px) * var(--br-k)); }
+      /* 6つの札が1行に入らない幅: 3つずつの2行に幅をそろえる（1つだけ次の行に残さない） */
+      .br-gate__quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .br-gate__quick > .br-chip { justify-content: center; }
+    }
+  }
+  /* 入れ物が広い: 2列。上の太い線（題の ::before）は端から端まで・その下の左に題と1行、右に道具 */
+  @container br-gate (min-width: 900px) {
+    .br-gate__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: var(--br-gap-col); align-items: start; }
+    .br-gate__in::before { content: ""; grid-column: 1 / -1; grid-row: 1; height: var(--br-rule); margin-bottom: 20px; background: #fff; }
+    .br-gate__in > :global(.br-gate__head) { grid-column: 1; grid-row: 2 / -1; margin-bottom: 0; flex-direction: column; align-items: flex-start; }
+    .br-gate__in > :global(.br-gate__head)::before { display: none; }
+    .br-gate__in > :global(.br-gate__head .br-title) { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .br-gate__in > :global(.br-gate__head .br-sec-sub) { margin-top: 20px; padding-right: 0; max-width: 24em; }
+    .br-gate__quick, .br-gate__band, .br-gate__in :global(:is(.idp__field, .idp__result, .idp__note)) { grid-column: 2; }
+    .br-gate__quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .br-gate__quick > .br-chip { justify-content: center; }
+  }
+  /* 段 2 以上で題の太い線を左から引く動きは、2列のときは上の線（.br-gate__in::before）に付けない＝動かない線。字は今までどおり上がる */
+
   @media (max-width: 767px) {
-    /* スマホ: 板の左右の端は、ほかの白い板・区画の題と同じ線（--br-pad-x）にそろえる（前は半分だけ外へ出していた＝端が 10px ずれた。点検 I-22） */
-    .br-gate__quick { margin-top: 7px; margin-inline: calc(var(--gate-px) * -1); padding-inline: var(--gate-px); }
+    /* スマホ: 国の札は横にすべる列（画面の端まで）。前と同じ */
+    .br-gate__quick { margin-top: 12px; margin-inline: calc(var(--br-pad-x) * -1); padding-inline: var(--br-pad-x); }
   }
 </style>
