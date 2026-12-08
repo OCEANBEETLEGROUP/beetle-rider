@@ -101,7 +101,10 @@ const say = en
   {/* Section 2: Statement。2026-12-02（3回目・TAKE H3「『Not just a rental』のところの鎌倉の漢字はいりません」）:
        右の縦書きの「鎌倉」を外し、組み直した: PC（1024px 以上）は大きい題を幅いっぱいに、語りの文（細い明朝）を右の下へ（題の最後の行の高さにそろえる）。
        文は句ごとの塊で折る（「東京からわずか60分。／鎌倉の海と山が交差する地で、／あなたの日常を…」）。
-       動きの段 2 以上: 題の3行が、画面に入ったとき1行ずつ床から上がる（扉の題と同じ値）／読み進めると1行目と3行目が左右に少し離れる（指に連動・EC のトップの社訓の帯と同じ考え） */}
+       動きの段 2 以上: 題の3行が、画面に入ったとき1行ずつ床から上がる（扉の題と同じ値）／読み進めると1行目と3行目が左右に少し離れる（指に連動・EC のトップの社訓の帯と同じ考え）
+       2026-12-08（5回目・TAKE「セクション内のバランスが悪いです。下に行き過ぎていませんか？あと、このセクション狭すぎませんか？」）:
+         区切りの上と下を同じ広さで、ほかの区切りより広く（--hm-say-y）。語りの文は題の下の端にそろえるのをやめ、題の3行の真ん中の高さに置く（左右の釣り合い）。
+         題と文を少し大きく。下の帯（★ 5.0 GOOGLE…）との間は、上の帯（国旗）との間と同じ */}
   <section class="br-sec hm-say">
     <div class="br-wrap hm-say__in" data-scrub data-scrub-start="0.9" data-scrub-end="0.15">
       <h2 class="br-d hm-say__title reveal">
@@ -203,26 +206,30 @@ const say = en
     :global(html[data-mo2]) .hm-hero:has(.hm-door:hover) .hm-door:not(:hover)::before { opacity: 0.32; }
   }
 
-  /* ---- Statement（2026-12-02 H3: 縦書きの「鎌倉」を外して組み直した） ---- */
-  /* 大きさの上限は 98px（2026-12-02 第三者の評価の直し・前は 104px）: 字が上限に届く広い画面（1405px 以上）で、3行目「CHOPPER ORGASM.」（609px）が左の列（578〜584px）より広く、
-     右の語りの文との間が 33px しかなかった（列の間は 58〜64px のはず）。98px で 3行目は 574px＝間は 68px（1440・1600・1920 で同じ）。1323px 以下の大きさは前と同じ */
-  .hm-say__title { margin: 0; font-size: calc(clamp(44px, 7.4vw, 98px) * var(--br-k)); }
+  /* ---- Statement（2026-12-02 H3: 縦書きの「鎌倉」を外して組み直した・2026-12-08 余白と釣り合いを組み直した） ---- */
+  /* 12/08: 区切りの上と下は同じ広さで、ほかの区切り（--br-sec-y＝64〜112px）より広く。ここはトップの最初の言葉＝1画面に1つの話として置く
+     （390 で 76px・768 で 81px・1024 で 108px・1440 で 148px）。12/07 は上 76 / 下 30px で、中身が下の帯にくっついて見えた */
+  .hm-say { --hm-say-y: clamp(76px, 10.5vw, 148px); padding-block: var(--hm-say-y); }
+  /* 題の大きさ（12/08: 上限 98 → 100px・スマホ 44 → 46px）。1行目「NOT JUST A RENTAL.」は 100px で約 660px＝PC の左の列（690px 以上）に入る */
+  .hm-say__title { margin: 0; font-size: calc(clamp(46px, 7.4vw, 100px) * var(--br-k)); }
   .hm-say__ln, .hm-say__li { display: block; }
   .hm-say__title em { font-style: inherit; color: var(--color-brand); white-space: nowrap; }
   /* スマホ（767px 以下）は「Chopper Orgasm.」を1行に留めない（2026-12-02 まとめ直し・shared の係の handoff R1-R1-10）:
      字体（Barlow Condensed）を読み込む前は代わりの字体で 432px になり、390px の画面で読み込みの最初の約 0.1 秒、ページが横にはみ出していた。
      読み込んだあとの字体では 1 行に入る（390px で約 300px）＝見た目は変わらない */
   @media (max-width: 767px) { .hm-say__title em { white-space: normal; } }
-  .hm-say__side { position: relative; max-width: 460px; margin: clamp(26px, 3vw, 40px) 0 0; }
-  .hm-say__text { margin: 0; font-size: clamp(15px, 1.35vw, 18px); font-weight: 500; line-height: 2; color: #fff; }
+  .hm-say__side { position: relative; max-width: 470px; margin: var(--br-gap-block) 0 0; }
+  .hm-say__text { margin: 0; font-size: clamp(16px, 1.35vw, 18.5px); font-weight: 500; line-height: 2; color: #fff; }
   /* 日本語は細い明朝（字体・太さ・字間は skin.css の .br-mt。ここで太さを書くと .br-mt に勝ってしまう） */
-  .hm-say__text.br-mt { font-weight: 300; font-size: clamp(16.5px, 1.4vw, 19.5px); line-height: 2.15; }
+  .hm-say__text.br-mt { font-weight: 300; font-size: clamp(17px, 1.4vw, 20px); line-height: 2.2; }
+  /* 題の下に文が来る幅（1023px 以下）: 文の最後の行の下の空き（行間 2.2 の半分）の分だけ、下の余白が上より広く見える＝その分を引いて上下をそろえる */
+  @media (max-width: 1023px) { .hm-say__text { margin-bottom: -0.5em; } }
   .hm-say__s { display: inline-block; }   /* 句の塊。入らなければ塊ごと次の行へ（塊が1行より長いときは中で折れる） */
-  /* PC: 題は幅いっぱい（1行目の右に空きは無い）。語りの文は右の列の下＝題の 2〜3行目（短い）の右の空きに置き、最後の行の下の端をそろえる */
+  /* PC: 左に題・右に語りの文。文は題の3行の真ん中の高さ（12/08。前は題の最後の行の下の端にそろえていた＝右の列の上が大きく空き、文が下に落ちて見えた） */
   @media (min-width: 1024px) {
-    .hm-say__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(400px, 33vw, 470px)); column-gap: clamp(32px, 4vw, 64px); }
+    .hm-say__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(380px, 33vw, 470px)); column-gap: clamp(32px, 4vw, 64px); align-items: center; }
     .hm-say__title { grid-column: 1 / -1; grid-row: 1; }
-    .hm-say__side { grid-column: 2; grid-row: 1; align-self: end; max-width: none; margin: 0 0 -0.3em; }
+    .hm-say__side { grid-column: 2; grid-row: 1; align-self: center; max-width: none; margin: 0; }
   }
 
   /* 段 2 以上: 題の3行が、画面に入ったとき1行ずつ床の下から上がる（扉の題・区画の題と同じ値: 0.68 秒・0.14 秒ずつ遅れ）。題の箱そのものはふわっとさせない */
@@ -246,7 +253,7 @@ const say = en
      ・カードを縦に伸ばす: 1024px 以上は真四角、1023px 以下は 4:5（字の塊はカードの約半分になる）
      ・2枚の字を同じ組み方に（題は文ごとに1行・説明は2行＝上の titleLines・subLines）。横に並ぶ 768px 以上は、札・題・説明・入口の高さを2枚でそろえる（下の subgrid）
      ・字の塊の中の間を少し広く（札→題 14→16・題→説明 12→14・説明→入口 16→20・まわり 34→40px。スマホのまわりは 20px のまま） */
-  .hm-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+  .hm-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
   .hm-road { position: relative; display: block; color: #fff; text-decoration: none; }
   .hm-road__photo { aspect-ratio: 1 / 1; }
   /* CHOPPER の写真（縦長 2:3）は、切り取りを下へ: 顔（写真の高さの 37〜48%）をカードの上の方に、題を黒い革の上着とバイクの上に（R1-R1-09・R2-R2-01）。
@@ -265,7 +272,9 @@ const say = en
   .hm-road:hover :global(.br-photo img) { scale: 1.04; }
   .hm-road__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(20px, 2.8vw, 40px); }   /* スマホは前と同じ 20px（390px で CHOPPER の説明の1行目「…保持者限定。」が1行に入る幅） */
   .hm-road__title { margin: 16px 0 0; font-size: calc(clamp(34px, 4vw, 54px) * var(--br-k)); }
-  .hm-road__sub { margin: 14px 0 0; max-width: 380px; font-size: 13.5px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; }
+  /* 12/08: 説明の字を 13.5px → 14px（1024px 以上は 15px）・行間を少し広く（TAKE「文字の幅が密集しすぎていて…読みづらい」）。390px で CHOPPER の1行目「…保持者限定。」は前と同じ所で折れる */
+  .hm-road__sub { margin: 14px 0 0; max-width: 420px; font-size: 14px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
+  @media (min-width: 1024px) { .hm-road__sub { font-size: 15px; } }
   .hm-road__sub .hm-nw { white-space: nowrap; }
   /* 説明の1行（上の subLines）。1行に入らないときは、行の中で句の切れ目で折り、行の長さをそろえる（前の「…世界に1台／のマシンを駆れ。」の割れを防ぐ） */
   .hm-road__ln { display: block; text-wrap: balance; word-break: auto-phrase; }
