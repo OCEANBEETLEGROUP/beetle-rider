@@ -79,10 +79,11 @@ const L = en ? {
   ebikeCta: 'E-BIKEを予約', ebikeSub: '免許不要',
 };
 
-const icons: Record<string, string> = {
-  train: 'M4 15.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h12v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V5c0-3-8-3-8-3s-8 0-8 3v10.5zM8 6h8M4 11h16M7.5 15.5h.01M16.5 15.5h.01',
-  walk: 'M13 4a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM10 22l2-5 1.5 2V22M8 12l2-4 3 1 2.5 3M10 8l-2 9',
-  car: 'M5 17h14M6 12l1.5-4.5A2 2 0 0 1 9.4 6h5.2a2 2 0 0 1 1.9 1.5L18 12M5 12h14a1 1 0 0 1 1 1v4h-2a2 2 0 1 1-4 0H10a2 2 0 1 1-4 0H4v-4a1 1 0 0 1 1-1zM7 17h.01M17 17h.01',
+// 2026-12-08（まとめ）: トップ（HomeAccess.astro）と同じ絵・同じ箱にそろえた（歩く人は 48px で形が読めなかった。印は3つのまま）
+const icons: Record<string, { d: string; vb: string }> = {
+  train: { vb: '2 0.5 20 21.5', d: 'M4 15.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h12v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V5c0-3-8-3-8-3s-8 0-8 3v10.5zM8 6h8M4 11h16M7.5 15.5h.01M16.5 15.5h.01' },
+  car: { vb: '2.5 3 19 18', d: 'M5 17h14M6 12l1.5-4.5A2 2 0 0 1 9.4 6h5.2a2 2 0 0 1 1.9 1.5L18 12M5 12h14a1 1 0 0 1 1 1v4h-2a2 2 0 1 1-4 0H10a2 2 0 1 1-4 0H4v-4a1 1 0 0 1 1-1zM7 17h.01M17 17h.01' },
+  walk: { vb: '2 1 20 21.5', d: 'M13 4m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M7 21l3-4M16 21l-2-4l-3-3l1-6M6 12l2-3l4-1l3 3l3 1' },
 };
 // 日本語の説明は文（「。」まで）ごとの塊で折る（文の途中の「新宿・／渋谷から」のような割れを防ぐ。言葉は変えない）
 const sents = (s: string) => (en ? [s] : (s.match(/[^。]+。?/g) ?? [s]));
@@ -118,7 +119,7 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
             {L.modes.map((m) => (
               <div class="br-row ac-mode reveal">
                 <dt>
-                  <svg class="ac-mode__ic br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[m.icon]} /></svg>
+                  <svg class="ac-mode__ic br-ico" viewBox={icons[m.icon].vb} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[m.icon].d} /></svg>
                   <span>{m.k}</span>
                 </dt>
                 <dd>
@@ -248,7 +249,8 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
   /* r6: 印（電車・徒歩・車）を左に大きく置き、その右に 見出し → 太い時間 → 説明 を縦に（前は印 22px・見出しと説明が横に2列で、説明が 20 字で折れた） */
   .ac-modes .ac-mode { --ac-pad: clamp(24px, 2.4vw, 34px); position: relative; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: var(--ac-pad) 0 var(--ac-pad) 76px; }
   .ac-mode dt { font-size: calc(19px * var(--br-kl)); line-height: 1.25; }
-  .ac-mode__ic { position: absolute; left: 0; top: calc(var(--ac-pad) - 2px); width: 48px; height: 48px; stroke-width: 1.4; }
+  .ac-mode__ic { position: absolute; left: 0; top: calc(var(--ac-pad) - 2px); width: 48px; height: 48px; stroke-width: 2.2px; }
+  .ac-mode__ic :global(path) { vector-effect: non-scaling-stroke; }
   /* 太い1行（直通60分・徒歩4分・約15分）。英字の題の字体で大きく＝時間が一目で読める */
   .ac-mode__v { display: block; margin: 0 0 14px; font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: calc(clamp(36px, 3.4vw, 50px) * var(--br-k)); letter-spacing: 0.004em; line-height: 0.95; text-transform: uppercase; color: var(--map-on-sea); }
   .ac-mode__b { display: block; max-width: var(--br-measure); font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: var(--map-on-sea); }
