@@ -164,7 +164,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   // THE ROAD の地図の動きと、選んだ行き先の札（5回目・2026-12-08 に作り直した）
   // ・画面に入ったとき1回だけ .is-in（段 2 以上）→ 3 秒後に .is-done（描き終えた形で止める）。撮るときは document の br:finish で .is-done
   // ・隠してから描く CSS は .is-armed（このスクリプトが動いた印）があるときだけ効く
-  // ・行き先を選ぶ: 地図の上の押せる行き先（.r4-dest.is-tap）を押す → その道と行き先に .is-on・figure に .is-pick・鎌倉からその場所まで赤い線が伸びる（CSS の transition）・
+  // ・行き先を選ぶ: 地図の上の押せる行き先（.r4-dest.is-tap）を押す → その道と行き先に .is-on・figure に .is-pick・鎌倉からその場所まで赤い線が伸びる（CSS の transition）・その先頭を白い点が走って着いたら消える（段 2 以上・element.animate）・
   //   印のすぐ近くに札（[data-r4-card]）が出る。札の場所は place() が決める（地図の枠の中・印を隠さない・選んだ道とほかの押せる印をなるべく隠さない）
   // ・閉じる: 札の ×・地図のほかの所・Esc・同じ印をもう一度。rAF の回しっぱなしと SMIL は使わない
   (function () {
@@ -284,6 +284,32 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       card.style.setProperty('--ty', cl(py - b.y, 18, ch - 18).toFixed(1) + 'px');
     };
     // ---- 鎌倉からその場所まで赤い線が伸びる（道ごとに、長さに合わせた遅れ --rd と時間 --rt を入れる。伸ばすのは CSS の transition） ----
+    // 走る点（白い丸）は赤い線の先頭を同じ速さで走り、着いたら消える（着いた先の赤い印を隠さない）。段 2 以上だけ
+    type Dot = SVGGElement & { _a?: Animation | null };
+    const stop = (svg: SVGSVGElement) => {
+      const dot = svg.querySelector<Dot>('.r4-runner');
+      if (dot && dot._a) { dot._a.cancel(); dot._a = null; }
+    };
+    const run = (svg: SVGSVGElement, segs: SVGGElement[], all: number) => {
+      const dot = svg.querySelector<Dot>('.r4-runner');
+      if (!dot || !dot.animate || !all) return;
+      const parts = segs.map((g) => g.querySelector<SVGGeometryElement>('.r4-o')).filter(Boolean).map((p) => [p!, p!.getTotalLength()] as [SVGGeometryElement, number]);
+      const total = parts.reduce((a, c) => a + c[1], 0);
+      if (!total) return;
+      const N = 56, fade = 0.22, k = all / (all + fade);
+      const kf: Keyframe[] = [];
+      let last = '';
+      for (let i = 0; i <= N; i++) {
+        let d = (total * i) / N;
+        let j = 0;
+        while (j < parts.length - 1 && d > parts[j][1]) { d -= parts[j][1]; j++; }
+        const q = parts[j][0].getPointAtLength(Math.min(d, parts[j][1]));
+        last = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`;
+        kf.push({ transform: last, opacity: 1, offset: (i / N) * k });
+      }
+      kf.push({ transform: last, opacity: 0, offset: 1 });
+      dot._a = dot.animate(kf, { duration: (all + fade) * 1000, easing: 'linear', fill: 'forwards' });
+    };
     const draw = (svg: SVGSVGElement, segs: SVGGElement[], id: string) => {
       const lens = segs.map((g) => { const p = g.querySelector<SVGGeometryElement>('.r4-o'); return p ? p.getTotalLength() : 0; });
       const total = lens.reduce((a, c) => a + c, 0) || 1;
@@ -295,6 +321,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
         g.style.setProperty('--rt', tm.toFixed(3) + 's');
         at += tm;
       });
+      run(svg, segs, all);
     };
     const pick = (id: string, viaKey = false) => {
       const off = !id || fig.dataset.pick === id;
@@ -305,6 +332,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       maps.forEach((svg) => {
         svg.querySelectorAll<SVGGElement>('.r4-dest.is-tap').forEach((g) => g.setAttribute('aria-pressed', String(!off && g.dataset.g === id)));
         svg.querySelectorAll('.is-on, .is-via').forEach((n) => n.classList.remove('is-on', 'is-via'));
+        stop(svg);
         if (off) return;
         const d = svg.querySelector<SVGGElement>(`.r4-dest[data-g="${id}"]`);
         if (!d) return;
@@ -461,7 +489,9 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   .r4-map .r4-seal-u { fill: none; stroke: var(--map-land); stroke-linejoin: round; }
   .r4-map .r4-stamp { transform-box: fill-box; transform-origin: center; }
   .r4-map .r4-ping { fill: none; stroke: var(--map-red); stroke-width: calc(2px * var(--mu)); opacity: 0; transform-box: fill-box; transform-origin: center; }
-  .r4-map .r4-runner { display: none; }   /* 12/08: 走る点はやめて、赤い線が伸びる形にした */
+  /* 走る点: 選んだ道の赤い線の先頭を走り、着いたら消える（スクリプトの animate が動かす。動かない間は見えない） */
+  .r4-map .r4-runner { opacity: 0; pointer-events: none; }
+  .r4-map .r4-runner circle { fill: var(--color-light); stroke: var(--map-ink); stroke-width: calc(2.5px * var(--mu)); }
   @media (max-width: 1023px) {   /* 1023px 以下で見えるのはスマホの絵だけ＝線もスマホの太さ */
     .r4-map .r4-coast, .r4-map .r4-isl { stroke-width: calc(1px * var(--mu)); }
     .r4-map .r4-o { stroke-width: calc(2.8px * var(--mu)); }
