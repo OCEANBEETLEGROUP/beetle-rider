@@ -131,13 +131,12 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
     </section>
   </article>
 
-  {/* ほかの記事（3つ・一覧と同じ写真のカード）。一覧への入口は題の右の端 */}
+  {/* ほかの記事（3つ・一覧と同じ写真のカード）。一覧への入口はカードの下（題の横に同じ言葉を2回並べない・前の版と同じ置き場所） */}
   {more.length > 0 && (
     <section class="app-sec jp-more" aria-labelledby="jp-more-t">
       <div class="app-wrap">
         <div class="app-head">
           <div class="app-head__t"><h2 class="app-h2" id="jp-more-t">RIDE JOURNAL</h2></div>
-          <AppMore href={localePath('/journal', lang)} class="jp-more__all">RIDE JOURNAL</AppMore>
         </div>
         <div class="jp-more__grid">
           {more.map((p, i) => { const T = splitT(p.data.title); return (
@@ -156,6 +155,7 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
             </a>
           ); })}
         </div>
+        <p class="jp-more__end"><AppMore href={localePath('/journal', lang)} class="jp-more__all">RIDE JOURNAL</AppMore></p>
       </div>
     </section>
   )}
@@ -244,7 +244,12 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
     .jp-cta__note { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-15); letter-spacing: .06em; color: var(--app-soft); }
 
     /* ---- ほかの記事（3つ・一覧と同じ写真のカード） ---- */
-    .jp-more__all { flex: none; }
+    /* 押す高さ 44px の中で丸い矢印 28px は真ん中＝下に 8px の空き。区切りの下の余白が --app-sec-y に見えるように、その分だけ下を詰める */
+    .jp-more__end { display: flex; margin: 24px 0 -8px; }
+    .jp-more__all { transition: opacity .16s var(--app-ease); }
+    .jp-more__all:active { opacity: .6; }
+    .jp-more__all:active > :global(i) { transform: scale(.9); }
+    :global(html[data-motion="0"]) .jp-more__all:active > :global(i) { transform: none; }
     .jp-more__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .jp-card { display: block; min-width: 0; color: #fff; text-decoration: none; }
     .jp-card:active .jp-card__photo { transform: scale(var(--app-press)); }
@@ -269,6 +274,7 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
       .jp-cta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
       .jp-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .jp-more__grid > :nth-child(3) { display: none; }
+      .jp-more__end { justify-content: flex-end; margin-top: 28px; }
     }
     @media (min-width: 1024px) {
       .jp { padding-top: 48px; }
