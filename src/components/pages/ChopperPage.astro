@@ -3,15 +3,14 @@
  * CHOPPER の一覧（/chopper/・/en/chopper/）
  * 2026-12-09（7回目・アプリの組み。TAKE 12/08 夜「よりアプリっぽく」・KIT.md・見本 proto/final/chopper.html・LEAD.md）
  *   上から: 最初の画面（角丸の面いっぱいの動画）→ ページの中のタブ（ヘッダーの下に張り付く・PC は右に値段と予約）→ 国の帯 →
- *   Choose Your Machine.（車両の棚・スマホは小さい写真の列・PC 1280px から 4×2）→ 要点の行（信頼の帯）→ THE ROAD（今のまま・地図の係）→
- *   GO FURTHER（行き先のカード3枚）→ LICENSE CHECK → BEFORE YOU RIDE（問い5つ・黒い板・決まり2つ・FAQ・RIDE GUIDE）→ レビュー → スマホの下のバー
+ *   Choose Your Machine.（車両の棚・スマホは小さい写真の列・PC は1行の横スライド）→ THE ROAD（今のまま・地図の係）→
+ *   GO FURTHER（行き先のカード3枚）→ LICENSE CHECK → BEFORE YOU RIDE（言い切りのカード4つ・黒い板・決まり2つ・FAQ・RIDE GUIDE）→ レビュー → スマホの下のバー
  *   ・変えていないもの: 動画と写真（#heroVideo・ポスター・車両・行き先）・id（galleryTrack・galleryPrev・galleryNext・galleryProgress・floatingCta・
  *     licenseCheck・idpSelect・idpResult・idpChecker）・構造化データ（Service＋FAQPage）・i18n の文・THE ROAD の区切り（部品 RouteMap と一言）
  *   ・前の画面の下の予約の帯（ui/Dock）は、スマホの下のバー（AppBar）と PC のタブの右の予約に替えた。#floatingCta はスマホのバーのボタン
  *     （地図の部品 RouteMap が、札を出すときにバーの高さをこの id で読む・押すと車両の棚へ のスクリプトは今のまま）。PC のタブの右のボタンは #gallery へのリンク
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TrustBar from '../../components/TrustBar.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
@@ -36,12 +35,12 @@ const { contents: vehiclesRaw } = await getVehicles();
 // Exclude 公開終了 items (closedAt present = ended publication, even if API key returns them)
 const published = vehiclesRaw.filter(v => !v.closedAt);
 // Display logic: active → normal, maintenance → viewable/no booking, hidden → COMING SOON
-// 仕様の行は「ベース車 / Hard Tail 種類」。間はダッシュではなく「/」で区切る（見た目の手引き 2026-11-29）
+// 仕様の行は「ベース車 / Hard Tail 種類」（style が Stock の車両＝RILEY は「Stock」だけ・TAKE 12/10）。間はダッシュではなく「/」で区切る（見た目の手引き 2026-11-29）
 const vehicles = published.map((v) => ({
   slug: v.slug,
   name: v.name,
   base: v.base,
-  kind: `Hard Tail ${v.style || 'Chopper'}`,
+  kind: v.style === 'Stock' ? 'Stock' : `Hard Tail ${v.style || 'Chopper'}`,
   img: v.thumbnail.url + '?w=800&q=80',
   imgW: v.thumbnail.width,
   imgH: v.thumbnail.height,
@@ -143,7 +142,9 @@ const chopperSchema = [
   ]} />
 
   {/* 4. Choose Your Machine.（KIT.md 3-10・操作＝1台を選ぶ）。
-       スマホ: 棚（次の1台が右に見える）＋小さい写真の列（押すとその1台へ）・題の右に「1 / 8」。768〜1279px: 棚（2枚・3枚）＋矢印。1280px から 4×2 の格子。
+       スマホ: 棚（次の1台が右に見える）＋小さい写真の列（押すとその1台へ）・題の右に「1 / 8」。768〜1023px: 棚（2枚）＋矢印。
+       1024px から（2026-12-10・TAKE「スライド車両選択にもどして」＝5回目の cp-fleet の形）: 1行の横スライド（3.4 枚見える・右に次の1台がのぞく）・前へ／次へ・
+       下に進みの棒（.cp-fleet__bar）・つかんで送る（マウス。下のスクリプト）。小さい写真の列は出さない。4×2 の格子はやめた。
        カードは部品 chopper/FleetTile（字は写真の中・TAKE 12/07）。COMING SOON と MAINTENANCE の札は今のまま。
        この区切りが見えている間は、スマホの下のバーが引っこむ（同じ行き先のボタンが画面にある） */}
   <section class="app-sec cp-fleet" id="gallery" aria-labelledby="cp-fleet-t" data-bar-away>
@@ -161,6 +162,7 @@ const chopperSchema = [
       <ul class="app-shelf cp-fleet__sh" id="galleryTrack" data-shelf="fleet" aria-label={en ? 'Fleet' : '車両の一覧'} tabindex="0">
         {vehicles.map((v) => <FleetTile v={v} lang={lang} shelf="app" />)}
       </ul>
+      <div class="cp-fleet__bar" aria-hidden="true"><i></i></div>
       <div class="app-roster cp-roster" data-roster="fleet" role="group" aria-label={en ? 'Choose a machine' : '車両を選ぶ'}>
         {vehicles.map((v, i) => (
           <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={v.name} class:list={[v.status === 'hidden' && 'is-soon']}>
@@ -172,8 +174,7 @@ const chopperSchema = [
     </div>
   </section>
 
-  {/* 5. 要点の行（部品 TrustBar・shell の係。この入れ物は余白を持たない＝前後の区切りの余白で置く） */}
-  <TrustBar lang={lang} variant="chopper" />
+  {/* 5. 要点の行（TrustBar）は 2026-12-10 に外した（TAKE「これいらない」）。部品はほかのページに残る */}
 
   {/* 6. THE ROAD（134号線と行き先の地図）。今のまま（題 → 一言 → 部品 RouteMap・地図の係） */}
   <section class="br-sec cp-sec cp-route" id="routeMap">
@@ -255,6 +256,12 @@ const chopperSchema = [
     .cp-fleet__head { align-items: flex-end; }
     .cp-fleet__ctl { display: flex; align-items: center; gap: 14px; flex: none; }
     .cp-fleet__sh { margin-block: 0; }
+    /* 進みの棒（1024px から）: 見えている幅の割合の長さで、送った分だけ右へ動く（5回目の棚の進みの線と同じ形） */
+    .cp-fleet__bar { display: none; position: relative; height: 2px; margin-top: 24px; background: var(--app-sunk); overflow: hidden; }
+    .cp-fleet__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--seen, .3) * 100%); background: #fff; transform: translateX(calc(var(--at, 0) * (100% / var(--seen, .3) - 100%))); }
+    /* つかんで送っている間は、吸い付き（scroll-snap）と字の選択を止める */
+    .cp-fleet__sh.is-drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+    .cp-fleet__sh.is-drag :global(a) { pointer-events: none; }
     /* 小さい写真の列（押すとその1台へ）。写真は車両のカードと同じ絵の小さい版 */
     .cp-roster { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px calc(var(--app-pad-x) * -1) 0; padding: 3px var(--app-pad-x); }
     .cp-roster::-webkit-scrollbar { display: none; }
@@ -301,11 +308,12 @@ const chopperSchema = [
       .cp-dest__card { aspect-ratio: 4 / 3.4; }
       .cp-dest__n { font-size: var(--app-fs-h2s); }
     }
-    /* 1280px から: 車両は 4×2 の格子（矢印・位置の数・小さい写真の列は出さない） */
-    @media (min-width: 1280px) {
-      .cp-fleet__sh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; overflow: visible; margin: 0; padding: 0; }
-      .cp-fleet__sh > :global(*) { width: auto; }
-      .cp-fleet__ctl, .cp-roster { display: none; }
+    /* 1024px から: 1行の横スライド（3.4 枚見える）・進みの棒・つかんで送る。小さい写真の列は出さない */
+    @media (min-width: 1024px) {
+      .cp-fleet__sh { gap: 14px; cursor: grab; }
+      .cp-fleet__sh > :global(*) { width: calc((100% - 14px * 3) / 3.4); }
+      .cp-roster { display: none; }
+      .cp-fleet__bar { display: block; }
     }
     @media (prefers-reduced-motion: reduce) {
       .cp-roster button, .cp-roster button :global(img) { transition: none; }
@@ -322,6 +330,56 @@ const chopperSchema = [
         window.scrollTo({ top, behavior: 'smooth' });
       }
     });
+
+    /* 車両の棚（1024px から）: 進みの棒と、マウスでつかんで送る。前へ／次へ・「1 / 8」は土台の AppRuntime（.app-shelf） */
+    (() => {
+      const sh = document.getElementById('galleryTrack');
+      const bar = document.querySelector<HTMLElement>('.cp-fleet__bar');
+      if (!sh) return;
+      const pc = matchMedia('(min-width: 1024px)');
+      const paint = () => {
+        if (!bar) return;
+        const max = sh.scrollWidth - sh.clientWidth;
+        bar.style.setProperty('--seen', (sh.scrollWidth > 0 ? Math.min(1, sh.clientWidth / sh.scrollWidth) : 1).toFixed(4));
+        bar.style.setProperty('--at', (max > 0 ? Math.max(0, Math.min(1, sh.scrollLeft / max)) : 0).toFixed(4));
+      };
+      sh.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+      window.addEventListener('resize', paint);
+      window.addEventListener('load', paint);
+      paint();
+      let down = false, moved = false, sx = 0, sl = 0, pid = -1;
+      sh.addEventListener('pointerdown', (e) => {
+        if (!pc.matches || e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; moved = false; sx = e.clientX; sl = sh.scrollLeft; pid = e.pointerId;
+      });
+      sh.addEventListener('pointermove', (e) => {
+        if (!down || e.pointerId !== pid) return;
+        const dx = e.clientX - sx;
+        if (!moved && Math.abs(dx) > 6) { moved = true; sh.classList.add('is-drag'); sh.setPointerCapture(pid); }
+        if (moved) sh.scrollLeft = sl - dx;
+      });
+      const up = (e: PointerEvent) => {
+        if (!down || e.pointerId !== pid) return;
+        down = false;
+        if (!moved) return;
+        // 離したら、いちばん近い1台の頭にそろえる（吸い付きを戻してから送る）
+        const items = Array.from(sh.children) as HTMLElement[];
+        const pad = parseFloat(getComputedStyle(sh).scrollPaddingLeft) || 0;
+        const x = sh.scrollLeft + pad;
+        let best = 0, bd = 1e9;
+        items.forEach((it, i) => { const d = Math.abs(it.offsetLeft - x); if (d < bd) { bd = d; best = i; } });
+        sh.classList.remove('is-drag');
+        const go = (sh as any).__go;
+        if (typeof go === 'function') go(best);
+        // つかんだ後のクリックでカードのリンクが開かないように（1回だけ止める）
+        const block = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
+        sh.addEventListener('click', block, { capture: true, once: true });
+        setTimeout(() => { sh.removeEventListener('click', block, { capture: true }); moved = false; }, 60);
+      };
+      sh.addEventListener('pointerup', up);
+      sh.addEventListener('pointercancel', up);
+      sh.addEventListener('dragstart', (e) => e.preventDefault());
+    })();
 
     /* Video autoplay fallback */
     document.querySelectorAll('video[autoplay]').forEach((v) => {

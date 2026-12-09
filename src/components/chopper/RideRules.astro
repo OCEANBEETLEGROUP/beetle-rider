@@ -6,16 +6,14 @@
  *   CHOPPER の一覧（/chopper/）と車両のページ（/chopper/<車両>/）で同じ部品。上から:
  *   ① 題 Before You Ride. → 2行の大きい題 THINK YOU CAN ／ HANDLE THIS?（2行目は明るい赤・今の DEV 並みの大きさ）→ 日本語だけの一言
  *      （まず聞く。本当に乗れるのか。）→ 前置き（chopper.protocol.body1＋body2 の最初の1文。今の文のまま）
- *   ② 問い5つ（li.app-q・data-q="1"〜"5"）: 言い切りの題 → 1行 → 2択のチップ（白い線の枠・選んだ側は白い面に墨の字）→ 店の一言
- *      （返事は HTML の中に hidden で置く。JS の中や <template> に置かない）。リジッドでない車両（rigid={false}）は問い 1 を出さない（data-q は 2〜5 のまま・「/ 4」）
- *   ③ 黒い板（--app-ink・.app-verdict・data-k="none|yes|learn|no"）: 「はい」の数 N / 5 とメーター → 締めの一言（3通り＋答える前）→ ボタン（予約は止めない）
- *      締めの一言: 全部 はい側＝yes／いいえ側が 2・4 だけ＝learn（知らないだけ）／いいえ側に 1・3・5 のどれか＝no（向いていない）
- *      ボタン: 一覧＝マシンを選ぶ（#gallery）／車両のページ（detail）＝BOOK THIS MACHINE（#planCards）・全部 はい側の一言は「言うことはない。」
- *   ④ 決まりの前の一言（この2つは、質問ではない。決まりだ。）→ 2つの決まり（免許・飲酒）を開いたまま。免許の「外国人の方」の続きは押して開く（今のまま）
+ *   ② 2026-12-10（8回目・TAKE 12/10「質問回答形式やめて。…以前みたいな書き方で大丈夫」・BRIEF8 4 章）: 問いをやめて言い切りのカード4つ（li.app-q・data-q="1"〜"4"）
+ *      題 → 文。押す字・返事・数える板・メーター・もう一度答える・答えの JS・「車両保険は無い。」・決まりの前の一言は外した
+ *      リジッドでない車両（rigid={false}）はカード 1 を出さない（data-q は 2〜4 のまま）
+ *   ③ 黒い板（--app-ink・.app-verdict）: 締めの一言（chopper.byr.end）→ ボタン（予約は止めない）
+ *      ボタン: 一覧＝マシンを選ぶ（#gallery）／車両のページ（detail）＝BOOK THIS MACHINE（#planCards）
+ *   ④ 2つの決まり（免許・飲酒）を開いたまま。免許の「外国人の方」の続きは押して開く（今のまま）
  *   ⑤ 残りの 11 の約束ごと（質問の一覧 .app-qa・種類のチップ・開く行）と RIDE GUIDE（部品 RideGuideCard）。PC は右に RIDE GUIDE が付いてくる
- *   ・スマホ（1023px まで）は問いを1問ずつ（.byr--step）: 答えた問いは「題＋答えの札＋店の一言」の1行にたたむ。たたんだ行は押すと開き直す（button aria-expanded）
- *     PC は5問とも開いたまま・左に黒い板が付いてくる。JS が無いときは5問とも開いたまま（板は「答えなくても予約はできる」のまま）
- *   ・PC の問いのカード5枚と決まりのカード2枚は、同じ左の端（どちらも .8fr / 1.2fr・間 56px の右の列。LEAD.md 08:20 chopper の 1）
+ *   ・PC は題が横いっぱい → 左に黒い板（付いてくる）・右にカード4枚。決まりのカード2枚も同じ右の列（.8fr / 1.2fr・間 56px）
  *   ・写真は入れない。新しい約束（返金・代車・迎え 等）は書かない。文は i18n のまま（chopper.byr.*・chopper.faq.*・chopper.protocol.*）。ダッシュは noDash で外す
  *   置き方: ページの区切り（section.app-sec#beforeYouRide > .app-wrap）の中に置く
  *   props: dare・heading・sub（前のまま）／label（使わない・前の呼び方のため残す）／detail／rigid（既定 true）／faqId（質問の一覧の id。CHOPPER の一覧のタブの行き先 #faq）
@@ -25,7 +23,7 @@ import { getLangFromUrl } from '../../i18n/config';
 import { noDash } from '../text/noDash';
 import RideGuideCard from './RideGuideCard.astro';
 import { nwText, nwHtml } from './nw';
-// 問いの題: たたんだ行で「予定どおりに行かない日も／ある。」と2字だけ落ちる（別の目 12/10）＝文の終わりの「日もある。」を1つの塊に。字は変えない
+// カードの題: 「予定どおりに行かない日も／ある。」と2字だけ落ちない（別の目 12/10）＝文の終わりの「日もある。」を1つの塊に。字は変えない
 const nwTitle = (s: string) => nwText(s, ja).replace(/日もある。$/, '<span class="hm-nw">日もある。</span>');
 
 interface Props {
@@ -38,7 +36,7 @@ interface Props {
   sub?: string;
   /** 車両のページ（ボタンが BOOK THIS MACHINE・#planCards） */
   detail?: boolean;
-  /** リジッドフレームの車両か（false＝問い 1 を出さない） */
+  /** リジッドフレームの車両か（false＝カード 1 を出さない） */
   rigid?: boolean;
   /** 質問の一覧の id（CHOPPER の一覧のタブの行き先） */
   faqId?: string;
@@ -57,18 +55,8 @@ const lead = tx('chopper.byr.lead');
 const body2 = tx('chopper.protocol.body2');
 const pre2 = (en ? body2.split(/(?<=\.)\s+/) : body2.split(/(?<=。)/))[0]?.trim() || '';
 
-// ② 問い（rigid でない車両は 1 を出さない）
-const QN = (rigid ? [1, 2, 3, 4, 5] : [2, 3, 4, 5]).map((n) => ({
-  n,
-  t: tx(`chopper.byr.q${n}.t`),
-  d: tx(`chopper.byr.q${n}.d`),
-  yes: tx(`chopper.byr.q${n}.yes`),
-  no: tx(`chopper.byr.q${n}.no`),
-  ry: tx(`chopper.byr.q${n}.ry`),
-  rn: tx(`chopper.byr.q${n}.rn`),
-}));
-const total = QN.length;
-const endYes = detail ? tx('chopper.byr.end.yesDetail') : tx('chopper.byr.end.yes');
+// ② 言い切りのカード（rigid でない車両は 1 を出さない）
+const CARDS = (rigid ? [1, 2, 3, 4] : [2, 3, 4]).map((n) => ({ n, t: tx(`chopper.byr.c${n}.t`), d: tx(`chopper.byr.c${n}.d`) }));
 const go = detail
   ? { href: '#planCards', label: t(lang, 'common.bookMachine') as string, jp: false }
   : { href: '#gallery', label: tx('chopper.byr.choose'), jp: ja };
@@ -77,7 +65,6 @@ const go = detail
 const BR2 = /<br\s*\/?>\s*<br\s*\/?>/i;
 const trimBr = (s: string) => s.replace(/^(?:\s|<br\s*\/?>)+/i, '').replace(/(?:\s|<br\s*\/?>)+$/i, '');
 const paras = (html: string) => html.split(BR2).map(trimBr).filter(Boolean);
-const rulesLead = tx('chopper.byr.rules').split('\n');
 const MUST = ['license', 'alcohol'].map((k) => {
   const ps = paras(tx(`chopper.faq.${k}.content`));
   let moreLabel = '';
@@ -97,7 +84,7 @@ const UI = en
 ---
 
 <div class="byr-all">
-  <div class="byr" data-byr>
+  <div class="byr">
     {/* ① 題・2行の大きい題・一言・前置き */}
     <div class="byr__top">
       <h2 class="byr__k">{heading}</h2>
@@ -106,45 +93,27 @@ const UI = en
       {sub && <p class:list={['byr__pre', en && 'byr__pre--en']}><b set:html={nwText(noDash(sub, lang), ja)} />{en ? ' ' : ''}<span set:html={nwText(pre2, ja)} /></p>}
     </div>
 
-    {/* ② 問い */}
+    {/* ② 言い切りのカード */}
     <ol class="byr__qs">
-      {QN.map((q) => (
+      {CARDS.map((q) => (
         <li class="app-q byr-q" data-q={String(q.n)}>
           <h3 class="byr-q__t" set:html={nwTitle(q.t)} />
           <p class="byr-q__d" set:html={nwText(q.d, ja)} />
-          <span class:list={['app-tag byr-q__ans', ja && 'app-tag--jp']} hidden></span>
-          <svg class="app-ic byr-q__more" aria-hidden="true"><use href="#i-down" /></svg>
-          <div class="byr-q__a" role="group" aria-label={q.t}>
-            <button type="button" class:list={['app-chip byr-q__c', en && 'app-chip--en']} data-v="yes" aria-pressed="false">{q.yes}</button>
-            <button type="button" class:list={['app-chip byr-q__c', en && 'app-chip--en']} data-v="no" aria-pressed="false">{q.no}</button>
-          </div>
-          <p class="byr-q__r" data-v="yes" hidden set:html={nwText(q.ry, ja)} />
-          <p class="byr-q__r" data-v="no" hidden set:html={nwText(q.rn, ja)} />
-          <button type="button" class="byr-q__open" aria-expanded="false" hidden><span class="app-vh">{q.t}</span></button>
         </li>
       ))}
     </ol>
 
-    {/* ③ 黒い板（店の声）。予約のボタンはいつでも押せる */}
-    <div class="app-verdict byr__v" data-k="none" aria-live="polite">
-      <div class="byr__vh">
-        <span class="byr__n"><b>0</b> / <i>{total}</i></span>
-        <span class="app-meter byr__m" aria-hidden="true">{QN.map(() => <i></i>)}</span>
-      </div>
-      <p class="byr__end" data-end="none" set:html={nwText(tx('chopper.byr.end.none'), ja)} />
-      <p class="byr__end" data-end="yes" hidden set:html={nwText(endYes, ja)} />
-      <p class="byr__end" data-end="learn" hidden set:html={nwText(tx('chopper.byr.end.learn'), ja)} />
-      <p class="byr__end" data-end="no" hidden set:html={nwText(tx('chopper.byr.end.no'), ja)} />
+    {/* ③ 黒い板（店の声）: 締めの一言とボタン */}
+    <div class="app-verdict byr__v">
+      <p class="byr__end" set:html={nwText(tx('chopper.byr.end'), ja)} />
       <div class="byr__act">
         <a class:list={['app-btn byr__go', go.jp && 'app-btn--jp']} href={go.href}>{go.label}<span class="app-btn__go"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span></a>
-        <button type="button" class:list={['app-btn app-btn--line', ja && 'app-btn--jp']} data-again hidden>{tx('chopper.byr.again')}</button>
       </div>
     </div>
   </div>
 
-  {/* ④ 決まりの前の一言と、2つの決まり（開いたまま） */}
+  {/* ④ 2つの決まり（開いたまま・前の一言は 12/10 に外した） */}
   <div class="byr-rules">
-    <p class="byr-rules__t">{rulesLead.map((x, i) => <Fragment>{en && i > 0 ? ' ' : ''}<span class="byr__l">{x}</span></Fragment>)}</p>
     {MUST.map((it, i) => (
       <div class="app-rule byr-rule">
         <h3 set:html={nwText(it.title, ja)} />
@@ -193,85 +162,6 @@ const UI = en
 </div>
 
 <script>
-  // ---- BEFORE YOU RIDE: 2択 → 店の一言。黒い板が数える。予約のボタンは止めない（KIT.md 3-13） ----
-  document.querySelectorAll<HTMLElement>('[data-byr]').forEach((byr) => {
-    const qs = Array.from(byr.querySelectorAll<HTMLElement>('.byr-q'));
-    const vd = byr.querySelector<HTMLElement>('.app-verdict');
-    if (!qs.length || !vd) return;
-    const cn = vd.querySelector('.byr__n b');
-    const mt = Array.from(vd.querySelectorAll('.byr__m i'));
-    const ends = Array.from(vd.querySelectorAll<HTMLElement>('[data-end]'));
-    const again = vd.querySelector<HTMLButtonElement>('[data-again]');
-    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const stepMq = matchMedia('(max-width: 1023px)');
-    const st = (q: HTMLElement) => (q.classList.contains('is-yes') ? 'yes' : q.classList.contains('is-no') ? 'no' : '');
-    let lastK = 'none';
-    const paint = () => {
-      let done = 0, no = 0;
-      qs.forEach((q, i) => {
-        const s = st(q);
-        if (s) done++;
-        if (s === 'no') no++;
-        mt[i]?.classList.toggle('is-on', s === 'yes');
-        mt[i]?.classList.toggle('is-no', s === 'no');
-      });
-      if (cn) cn.textContent = String(done - no);
-      // 締めの一言: 全部はい側＝yes／いいえ側が 2・4 だけ＝learn／いいえ側に 1・3・5 のどれか＝no
-      const hard = qs.some((q) => st(q) === 'no' && /^(1|3|5)$/.test(q.dataset.q || ''));
-      const k = done < qs.length ? 'none' : !no ? 'yes' : hard ? 'no' : 'learn';
-      ends.forEach((e) => { e.hidden = e.dataset.end !== k; });
-      vd.dataset.k = k;
-      if (k !== lastK) {
-        vd.classList.remove('is-pop'); void vd.offsetWidth;
-        if (k !== 'none' && !still()) vd.classList.add('is-pop');
-        lastK = k;
-      }
-      if (again) again.hidden = done === 0;
-    };
-    // スマホは1問ずつ: 開いているのは1問だけ。答えた問いはたたんだ1行（押すと開き直す）。PC と JS なしは5問とも開いたまま
-    byr.classList.add('byr--step');
-    let openNow: HTMLElement | null = null;
-    const openQ = (q: HTMLElement | null) => {
-      openNow = q;
-      qs.forEach((x) => {
-        const on = x === q;
-        x.classList.toggle('is-open', on);
-        const ob = x.querySelector<HTMLButtonElement>('.byr-q__open');
-        if (ob) ob.hidden = on || !stepMq.matches;
-      });
-    };
-    const nextQ = () => qs.find((x) => !st(x)) || null;
-    // 付いてくる: 送るのは見えていないときだけ（block: 'nearest'）。上はヘッダーとタブ（html の scroll-padding-top）・下はバー（scroll-margin-bottom）を避ける
-    const follow = (el: HTMLElement) => requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }));
-    const ans = (q: HTMLElement, v: string, stay?: boolean) => {
-      q.classList.toggle('is-yes', v === 'yes');
-      q.classList.toggle('is-no', v === 'no');
-      let chosen = '';
-      q.querySelectorAll<HTMLElement>('.byr-q__c').forEach((b) => { const on = b.dataset.v === v; b.setAttribute('aria-pressed', String(on)); if (on) chosen = b.textContent || ''; });
-      q.querySelectorAll<HTMLElement>('.byr-q__r').forEach((r) => { r.hidden = r.dataset.v !== v; });
-      const tag = q.querySelector<HTMLElement>('.byr-q__ans');
-      if (tag) { tag.textContent = chosen; tag.hidden = !v; tag.classList.toggle('app-tag--white', v === 'yes'); }
-      paint();
-      if (stay) return;
-      const had = q.contains(document.activeElement);
-      const nx = v ? nextQ() : qs[0];
-      openQ(nx);
-      // スマホの1問ずつ: 答えたら画面が付いてくる＝次に開いた問い（5問目の後は黒い板）を、下のバーの上に見える所まで送る（別の目 12/10 must_fix 2）
-      if (stepMq.matches) follow(nx || vd);
-      // キーボードで答えたとき: たたんだ問いの中のフォーカスを、次に開いた問いの最初のチップへ（スマホの1問ずつのときだけ）
-      if (had && stepMq.matches) (nx?.querySelector<HTMLElement>('.byr-q__c') || q.querySelector<HTMLElement>('.byr-q__open'))?.focus({ preventScroll: true });
-    };
-    qs.forEach((q) => {
-      q.querySelectorAll<HTMLElement>('.byr-q__c').forEach((b) => b.addEventListener('click', () => ans(q, b.dataset.v || '')));
-      const ob = q.querySelector<HTMLButtonElement>('.byr-q__open');
-      ob?.addEventListener('click', () => { openQ(q); q.querySelector<HTMLElement>('.byr-q__c')?.focus({ preventScroll: true }); });
-    });
-    again?.addEventListener('click', () => { qs.forEach((q) => ans(q, '', true)); openQ(qs[0]); qs[0].querySelector<HTMLElement>('.byr-q__c')?.focus({ preventScroll: true }); if (stepMq.matches) follow(qs[0]); });
-    stepMq.addEventListener?.('change', () => openQ(openNow));
-    openQ(nextQ());
-    paint();
-  });
-
   // ---- 決まりの続き（外国人の方）を開く・閉じる ----
   document.querySelectorAll<HTMLButtonElement>('[data-cp-rule]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -286,7 +176,7 @@ const UI = en
 
 <style>
   /* ===== BEFORE YOU RIDE（形は KIT.md 3-13・見本 kit.css の .app-byr・.app-q・.app-verdict・.app-rules・.app-faq--g を、この部品の名前で写した） ===== */
-  /* PC の付いてくる物（黒い板・決まりの前の一言）の上の位置。ページの中のタブがあるページ（/chopper/）はタブの下 */
+  /* PC の付いてくる物（黒い板）の上の位置。ページの中のタブがあるページ（/chopper/）はタブの下 */
   .byr-all { display: grid; --byr-top: calc(var(--br-head-h) + 24px); }
   :global(html:has(.app-tabs)) .byr-all { --byr-top: calc(var(--br-head-h) + var(--app-tabs-h) + 12px); }
   .byr { display: grid; gap: 18px; }
@@ -300,63 +190,31 @@ const UI = en
   .byr__pre--en { font-family: var(--font-body); line-height: 1.8; }
   .byr__pre--en b { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-22); text-transform: uppercase; letter-spacing: .01em; }
 
-  /* 問いのカード（上がった面）。頭の番号は数えた順（リジッドでない車両は 1〜4） */
+  /* 言い切りのカード（上がった面）。頭の番号は数えた順（リジッドでない車両は 1〜3） */
   .byr__qs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: q; }
-  .byr-q { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; border-radius: var(--app-r-card); background: var(--app-rise); padding: 18px 18px 16px; transition: background-color .25s; }
-  .byr-q::before { counter-increment: q; content: counter(q); grid-row: 1 / span 2; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-h2s); line-height: .86; color: var(--app-mute); min-width: .62em; transition: color .25s; }
+  .byr-q { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; border-radius: var(--app-r-card); background: var(--app-rise); padding: 18px 18px 16px; }
+  .byr-q::before { counter-increment: q; content: counter(q); grid-row: 1 / span 2; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-h2s); line-height: .86; color: var(--app-mute); min-width: .62em; }
   .byr-q__t { grid-column: 2; grid-row: 1; margin: 0; font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-22); line-height: 1.35; }
   :global(html[lang="en"]) .byr-q__t { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-26); letter-spacing: .01em; text-transform: uppercase; line-height: 1.05; }
   .byr-q__d { grid-column: 2; margin: 0; max-width: 36em; font-size: var(--app-fs-15); line-height: 1.8; color: var(--app-soft); }
-  .byr-q__ans, .byr-q__more { display: none; }
-  .byr-q__ans[hidden] { display: none !important; }
-  .byr-q__a { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  /* 答えのチップ: 白い線の枠（押せると分かる形）・選んだ側は白い面に墨の字（LEAD.md F1） */
-  .byr-q__c { justify-content: center; min-height: var(--app-tap); background: transparent; box-shadow: inset 0 0 0 1.5px #fff; font-size: var(--app-fs-16); white-space: normal; text-align: center; line-height: 1.2; transition: background-color .18s, color .18s, transform var(--app-t1) var(--app-ease); }
-  .byr-q__c:active { transform: scale(var(--app-press)); }
-  @media (hover: hover) { .byr-q__c:hover { background: #FFFFFF1F; } }
-  .byr-q__c[aria-pressed="true"] { background: #fff; color: var(--color-ink); box-shadow: none; }
-  .byr-q__r { grid-column: 1 / -1; margin: 0; padding-top: 6px; font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-17); line-height: 1.6; }
-  :global(html[lang="en"]) .byr-q__r { font-family: var(--font-body); font-weight: 700; }
-  .byr-q__r:not([hidden]) { animation: byr-say .42s var(--app-spring) both; }
-  .byr-q.is-yes, .byr-q.is-no { background: var(--app-sel); }
-  .byr-q.is-yes::before { color: #fff; }
-  .byr-q.is-no::before { color: var(--color-brand-hot); }
-  .byr-q__open { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; transition: background-color var(--app-t1) var(--app-ease); }
-  .byr-q__open:active { background: rgba(255, 255, 255, .05); }
-  .byr-q__open:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-  /* 答えた後に送る先（問い・黒い板）は、下のバーの上 16px に止まる（1023px まで。上はページの scroll-padding-top がヘッダーとタブを避ける＝ここでは足さない） */
-  @media (max-width: 1023px) { .byr-q, .byr__v { scroll-margin-bottom: calc(var(--app-bar-h) + 16px + env(safe-area-inset-bottom, 0px)); } }
-  @keyframes byr-say { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  /* 黒い板（--app-ink）。全部 はい側の時だけ赤い面 */
-  .byr__v { display: grid; gap: 14px; border-radius: var(--app-r-card); background: var(--app-ink); padding: 20px; transition: background-color .35s; }
-  .byr__vh { display: flex; align-items: flex-end; gap: 16px; }
-  .byr__n { display: flex; align-items: baseline; gap: 6px; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-30); line-height: .8; white-space: nowrap; }
-  .byr__n b { display: inline-block; min-width: .5em; font-size: var(--app-fs-num); font-variant-numeric: tabular-nums; }
-  .byr__n i { font-style: inherit; }
-  .byr__m { flex: 1; margin-bottom: 6px; }
-  .byr__m :global(i), .byr__m i { background: #FFFFFF2E; }
+  /* 黒い板（--app-ink）: 締めの一言とボタン */
+  .byr__v { display: grid; gap: 14px; border-radius: var(--app-r-card); background: var(--app-ink); padding: 20px; }
   .byr__end { margin: 0; font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-19); line-height: 1.6; }
   :global(html[lang="en"]) .byr__end { font-family: var(--font-body); font-weight: 700; font-size: var(--app-fs-17); }
   .byr__act { display: flex; flex-wrap: wrap; gap: 10px; }
-  .byr__v[data-k="yes"] { background: var(--color-brand); }
-  .byr__v[data-k="yes"] .byr__m i { background: #FFFFFF4D; }
-  .byr__v.is-pop { animation: byr-pop .45s var(--app-spring); }
-  @keyframes byr-pop { 0% { transform: scale(.97); } 60% { transform: scale(1.01); } 100% { transform: none; } }
   @media (hover: hover) { .byr__go:hover .app-btn__go { transform: translateX(4px); } }
 
   /* 決まり2つ（赤い線の枠・開いたまま） */
   .byr-rules { display: grid; gap: 12px; margin-top: var(--app-sec-y2); }
-  .byr-rules__t { margin: 0; font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-19); line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
-  :global(html[lang="en"]) .byr-rules__t { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-26); line-height: 1.1; text-transform: uppercase; }
   .byr-rule { border-radius: var(--app-r-card); padding: 20px; box-shadow: inset 0 0 0 2px var(--color-brand-hot); }
   .byr-rule h3 { margin: 0 0 8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-19); line-height: 1.4; word-break: auto-phrase; }
   :global(html[lang="en"]) .byr-rule h3 { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-26); line-height: 1.05; text-transform: uppercase; }
   .byr-rule p { margin: 0; max-width: 36em; font-size: var(--app-fs-15); line-height: 1.85; }
   .byr-rule p + p { margin-top: .7em; }
   .byr-rule__more { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-top: 12px; padding: 0; border: 0; border-top: 1px solid var(--app-hair); background: none; color: #fff; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); text-align: left; cursor: pointer; }
-  .byr-rule__more > i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--app-sunk); transition: background-color .2s, transform .3s var(--app-spring); }
-  .byr-rule__more > i::before, .byr-rule__more > i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: var(--app-r-pill); background: #fff; transition: transform .3s var(--app-spring), background-color .2s; }
+  .byr-rule__more > i { position: relative; flex: none; width: 32px; height: 32px; border-radius: 0; background: var(--app-sunk); transition: background-color .2s, transform .3s var(--app-spring); }
+  .byr-rule__more > i::before, .byr-rule__more > i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 0; background: #fff; transition: transform .3s var(--app-spring), background-color .2s; }
   .byr-rule__more > i::after { transform: rotate(90deg); }
   .byr-rule__more[aria-expanded="true"] > i { background: #fff; transform: rotate(180deg); }
   .byr-rule__more[aria-expanded="true"] > i::before, .byr-rule__more[aria-expanded="true"] > i::after { background: var(--color-ink); }
@@ -367,25 +225,17 @@ const UI = en
   /* 質問の一覧と RIDE GUIDE（スマホは RIDE GUIDE が先） */
   .byr-faq { margin-top: 36px; }
   .byr-faq__side > :global(*) { order: -1; }
-  :global(html[lang="ja"]) .byr-all :is(.byr-q__d, .byr-q__r, .byr__end, .byr__pre, .byr-rule p) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
+  :global(html[lang="ja"]) .byr-all :is(.byr-q__d, .byr__end, .byr__pre, .byr-rule p) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
 
-  /* スマホ（1023px まで）・JS がある時: 1問ずつ。答えた問いは1行にたたむ */
   @media (max-width: 1023px) {
     .byr-faq__main { margin-top: 26px; }
-    .byr--step .byr-q:not(.is-open) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 60px; padding: 10px 16px 10px 18px; }
-    .byr--step .byr-q:not(.is-open)::before { grid-row: 1; font-size: var(--app-fs-30); line-height: 1; }
-    .byr--step .byr-q:not(.is-open) .byr-q__t { padding-block: 10px; font-size: var(--app-fs-17); line-height: 1.35; }
-    .byr--step .byr-q:not(.is-open) :is(.byr-q__d, .byr-q__a) { display: none; }
-    .byr--step .byr-q:not(.is-open):not(.is-yes):not(.is-no) .byr-q__more { display: block; grid-column: 3; grid-row: 1; color: var(--app-mute); }
-    .byr--step .byr-q:is(.is-yes, .is-no):not(.is-open) .byr-q__ans { display: inline-flex; grid-column: 3; grid-row: 1; }
-    .byr--step .byr-q:not(.is-open) .byr-q__r { grid-column: 2 / -1; padding-top: 0; font-size: var(--app-fs-15); line-height: 1.6; animation: none; }
   }
 
   @media (min-width: 768px) {
     .byr__t { font-size: 96px; }
   }
 
-  /* PC: 題は横いっぱい → 左に黒い板（付いてくる）・右に問い。決まりも同じ左右の比（左の端がそろう） */
+  /* PC: 題は横いっぱい → 左に黒い板（付いてくる）・右にカード。決まりも同じ左右の比（右の列の左の端がそろう） */
   @media (min-width: 1024px) {
     .byr { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-areas: "top top" "end qs"; gap: 40px 56px; align-items: start; }
     .byr__top { grid-area: top; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 14px 56px; align-items: start; }
@@ -396,22 +246,16 @@ const UI = en
     .byr__qs { grid-area: qs; gap: 12px; }
     .byr-q { padding: 22px 24px 20px; }
     .byr-q__t { font-size: var(--app-fs-26); }
-    .byr-q__a { grid-column: 2; max-width: 440px; }
-    .byr-q__r { grid-column: 2; }
     .byr__v { grid-area: end; padding: 26px; position: sticky; top: var(--byr-top); }
     .byr-rules { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 16px 56px; align-items: start; }
-    .byr-rules__t { grid-column: 1; grid-row: 1 / span 2; font-size: var(--app-fs-26); line-height: 1.55; position: sticky; top: var(--byr-top); }
-    :global(html[lang="en"]) .byr-rules__t { font-size: var(--app-fs-h2s); line-height: 1; }
     .byr-rule { grid-column: 2; padding: 26px; }
     .byr-faq { margin-top: 64px; }
     .byr-faq__side > :global(*) { order: 0; }
   }
   /* 撮るとき（html.app-shot）は付いてくる物を流れの中に戻す */
-  :global(.app-shot) .byr__v, :global(.app-shot) .byr-rules__t { position: relative; top: auto; }
+  :global(.app-shot) .byr__v { position: relative; top: auto; }
 
   @media (prefers-reduced-motion: reduce) {
-    .byr-q__r:not([hidden]), .byr__v.is-pop { animation: none; }
-    .byr-q, .byr-q::before, .byr__v, .byr-q__c, .byr-rule__more > i, .byr-rule__more > i::before, .byr-rule__more > i::after { transition: none; }
-    .byr-q__c:active { transform: none; }
+    .byr-rule__more > i, .byr-rule__more > i::before, .byr-rule__more > i::after { transition: none; }
   }
 </style>
