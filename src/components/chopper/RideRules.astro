@@ -25,6 +25,8 @@ import { getLangFromUrl } from '../../i18n/config';
 import { noDash } from '../text/noDash';
 import RideGuideCard from './RideGuideCard.astro';
 import { nwText, nwHtml } from './nw';
+// 問いの題: たたんだ行で「予定どおりに行かない日も／ある。」と2字だけ落ちる（別の目 12/10）＝文の終わりの「日もある。」を1つの塊に。字は変えない
+const nwTitle = (s: string) => nwText(s, ja).replace(/日もある。$/, '<span class="hm-nw">日もある。</span>');
 
 interface Props {
   /** 大きい2行の題の文（一覧は chopper.protocol.cta・車両のページは detail.protocol.thinkYouCan。どちらも THINK YOU CAN HANDLE THIS?） */
@@ -108,7 +110,7 @@ const UI = en
     <ol class="byr__qs">
       {QN.map((q) => (
         <li class="app-q byr-q" data-q={String(q.n)}>
-          <h3 class="byr-q__t" set:html={nwText(q.t, ja)} />
+          <h3 class="byr-q__t" set:html={nwTitle(q.t)} />
           <p class="byr-q__d" set:html={nwText(q.d, ja)} />
           <span class:list={['app-tag byr-q__ans', ja && 'app-tag--jp']} hidden></span>
           <svg class="app-ic byr-q__more" aria-hidden="true"><use href="#i-down" /></svg>
@@ -239,6 +241,8 @@ const UI = en
       });
     };
     const nextQ = () => qs.find((x) => !st(x)) || null;
+    // 付いてくる: 送るのは見えていないときだけ（block: 'nearest'）。上はヘッダーとタブ（html の scroll-padding-top）・下はバー（scroll-margin-bottom）を避ける
+    const follow = (el: HTMLElement) => requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }));
     const ans = (q: HTMLElement, v: string, stay?: boolean) => {
       q.classList.toggle('is-yes', v === 'yes');
       q.classList.toggle('is-no', v === 'no');
@@ -252,6 +256,8 @@ const UI = en
       const had = q.contains(document.activeElement);
       const nx = v ? nextQ() : qs[0];
       openQ(nx);
+      // スマホの1問ずつ: 答えたら画面が付いてくる＝次に開いた問い（5問目の後は黒い板）を、下のバーの上に見える所まで送る（別の目 12/10 must_fix 2）
+      if (stepMq.matches) follow(nx || vd);
       // キーボードで答えたとき: たたんだ問いの中のフォーカスを、次に開いた問いの最初のチップへ（スマホの1問ずつのときだけ）
       if (had && stepMq.matches) (nx?.querySelector<HTMLElement>('.byr-q__c') || q.querySelector<HTMLElement>('.byr-q__open'))?.focus({ preventScroll: true });
     };
@@ -260,7 +266,7 @@ const UI = en
       const ob = q.querySelector<HTMLButtonElement>('.byr-q__open');
       ob?.addEventListener('click', () => { openQ(q); q.querySelector<HTMLElement>('.byr-q__c')?.focus({ preventScroll: true }); });
     });
-    again?.addEventListener('click', () => { qs.forEach((q) => ans(q, '', true)); openQ(qs[0]); qs[0].querySelector<HTMLElement>('.byr-q__c')?.focus({ preventScroll: true }); });
+    again?.addEventListener('click', () => { qs.forEach((q) => ans(q, '', true)); openQ(qs[0]); qs[0].querySelector<HTMLElement>('.byr-q__c')?.focus({ preventScroll: true }); if (stepMq.matches) follow(qs[0]); });
     stepMq.addEventListener?.('change', () => openQ(openNow));
     openQ(nextQ());
     paint();
@@ -318,6 +324,8 @@ const UI = en
   .byr-q__open { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; transition: background-color var(--app-t1) var(--app-ease); }
   .byr-q__open:active { background: rgba(255, 255, 255, .05); }
   .byr-q__open:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  /* 答えた後に送る先（問い・黒い板）は、下のバーの上 16px に止まる（1023px まで。上はページの scroll-padding-top がヘッダーとタブを避ける＝ここでは足さない） */
+  @media (max-width: 1023px) { .byr-q, .byr__v { scroll-margin-bottom: calc(var(--app-bar-h) + 16px + env(safe-area-inset-bottom, 0px)); } }
   @keyframes byr-say { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
   /* 黒い板（--app-ink）。全部 はい側の時だけ赤い面 */

@@ -39,7 +39,7 @@ const ICONS = [
     <ul class="rg__rows">
       {L.rules.map((r, i) => (
         <li class="rg__row">
-          <span class="rg__txt" set:html={nwText(r, !en)} />
+          <span class="rg__txt" set:html={en ? nwText(r, false).replace('Fuel cock: ON.', '<span class="rg__nb">Fuel cock: ON.</span>') : nwText(r, true)} />
           {ICONS[i] && <svg class="rg__ic" viewBox="0 0 48 48" aria-hidden="true" set:html={ICONS[i]} />}
         </li>
       ))}
@@ -65,6 +65,7 @@ const ICONS = [
   .rg__row:last-child { border-bottom: 1px solid var(--app-hair); }
   .rg__txt { min-width: 0; }
   :global(html[lang="ja"]) .rg__txt { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
+  .rg__txt :global(.rg__nb) { white-space: nowrap; }   /* 英語の3行目で「ON.」だけ次の行に落ちない（別の目 12/10） */
   .rg__ic { flex: none; display: block; width: 40px; height: 40px; overflow: visible; }
   .rg__btn { pointer-events: none; }
   @media (hover: hover) { .rg:hover .app-btn__go { transform: translateX(4px); } }
@@ -80,6 +81,9 @@ const ICONS = [
     .rg__in { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding: 26px 26px 24px; }
     .rg__rows { grid-column: 1 / -1; grid-row: 2; }
     .rg__btn { grid-column: 2; grid-row: 1; white-space: nowrap; }
+    /* 最後の行の下の線を外し、下の空きを上とそろえる（線で終わって見えない・別の目 12/10） */
+    .rg__in { padding-bottom: 10px; }
+    .rg__row:last-child { border-bottom: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .rg { transition: none; } .rg:active { transform: none; } }
 </style>
