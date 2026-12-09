@@ -29,7 +29,7 @@ export default {
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',
   'home.access.subtitle': 'A sacred sixty minutes from the capital.',
-  'home.access.body': "Walking distance from Kamakura Station. About 60 minutes from Tokyo Station via JR Yokosuka Line, or roughly one hour by car via the Shuto Expressway and Yokohama-Yokosuka Road. Where the Shonan coastline meets a thousand years of history—your machine is waiting.",
+  'home.access.body': "Walking distance from Kamakura Station. 55 minutes from Tokyo Station via JR Yokosuka Line. Where the Shonan coastline meets a thousand years of history—your machine is waiting.",
   'home.access.minFromTokyo': 'Min from Tokyo',
   'home.access.minWalk': 'Min walk from station',
 

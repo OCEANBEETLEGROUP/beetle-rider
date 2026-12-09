@@ -1,43 +1,144 @@
 ---
 /**
- * AccessMap: ACCESS のページの「東京から鎌倉の店まで」の地図（2026-12-02・3回目 → 2026-12-04・4回目・下絵2で色を替えた）
- *   TAKE 12/02 G4「ジャーナルやアクセスをもっと目立つように」＝道順が一目で分かる地図（電車と車）。
- *   TAKE 12/03「地図は基本的に背景を透過」・12/03 夜「マップは EC と同じようにベージュみたいな色使いでいい」・21:50「普通に神社マークでいいよ」「地図はぼかしましょう」
- *   ・地は透過（ページの地に直接置く）。陸 --map-land-c（EC の地図と同じ）・海岸と道は墨・海は塗らない。陸の上の字は墨・海の上の字は白
- *   ・赤＝JR 横須賀線（東京から鎌倉・直通60分）／墨＝湘南新宿ライン（新宿・渋谷から）と車（横浜横須賀道路・朝比奈IC から約15分）
- *   ・鎌倉の店の印は神社の地図記号の鳥居（赤）。駅と IC は白い丸に墨の線。陸の面だけ、枠の手前の短い幅で薄く消す
- *   描き直す道具（リポジトリの外）: ~/brdesign_tools/maps/access5/gen_access5.py（out/access_map.svg.txt をこのフォルダの access-map.svg に写す）
- *   5回目（2026-12-08・r6）: TAKE「地方にも色をつけてベージュに」「地図の色味もECと同じにしてね」＝THE ROAD と同じ塗りと字体と色の変数にそろえた。
- *     陸は全部（まわりの県も）--map-land で塗る・海岸だけ細い墨の線・県の境の線は無い・地名は League Gothic（--font-map）・色は global.css の --map-* だけ（絵の中の style）。
- *     枠の縦横の比（602×686）と字の場所は前のまま。陸は枠の外まで描いてある（svg は既定で枠の外を切る。置く側が overflow: visible にすれば端まで続く）
- *   動き（どれも指＝スクロールに連動・前のまま）:
- *     段 1: 赤い線が東京から伸びる（data-scrub の --p）。字は最初から出ている
- *     段 2 以上: 地図が上から下へ現れる（data-clip="down"＝東京から鎌倉の向き）→ 赤い線が伸びる → 鎌倉に着くと「BEETLE RIDER」「60 MIN」「15 MIN」が出る
+ * AccessMap: ACCESS のページの「東京から鎌倉の店まで」の地図（7回目・2026-12-09・road の係が「帯」に描き直した）
+ *   TAKE 12/08 夜「地図の海の部分茶色にして背景と同化させましょう」「実際の平均分数5分単位で書いて」「車はかかなくていいや」
+ *     ＋22:10「1と2は外さなくていいです」＝地図の中の ASAHINA IC／15 MIN の字と車の道の線（ac-car）・読み上げの車の一文は残す
+ *   形＝帯（LEAD.md A「決まった形」・「ACCESS の分け方」・KIT.md 3-11）。外の形は前のまま: <AccessMap lang /> → figure.ac-map > svg
+ *     ・road の持ち場＝絵と絵の箱の全部（figure.ac-map と svg の決まり: --pu・高さ・svg の幅・切り出しの負の margin・スマホで画面の左右いっぱいにする負の margin-inline・
+ *       overflow: visible・pointer-events: none・z-index: 1）。info の入れ物の名前（.ac-way など）には頼らない
+ *     ・info の持ち場＝区切り（section の overflow: clip・padding-top 0）・題と副題（陸の上に墨・z-index 2）・部品の入れ物（z-index 3）と列の分け方
+ *     ・2人の間の合図は document の br:station（detail.key＝tokyo・shinagawa・shinjuku・shibuya・yokohama・haneda）だけ
+ *   絵は ~/brdesign_tools/maps/access7/gen_access7.py が書く（access-map.svg・手で直さない）。絵の中の線と字の決まりは ../map/mapband.css
+ *   駅を選ぶ: 絵の中の赤い線・始まりの丸の赤い輪・2行の字（上＝路線の名前 data-mt="cap"／下＝分 data-mt="min"）をその駅の形に替える。
+ *     駅ごとの上の字と分の数は src/data/travelTimes.ts の stations から、ここ（frontmatter）で駅の丸（.app-o[data-o]）の data- 属性に入れる（英字と数だけ）。
+ *     下の字は台本が「数＋ MIN」で作る（羽田だけ前に ABOUT）。品川・羽田の丸と白い字・京急の線は絵に最初から入っていて、選んでいる間だけ .is-on で出す。
+ *     途中の駅（品川・横浜）を選んでも、東京からの墨の細い線路（.ac-jr）は残る。新宿・渋谷は湘南新宿ラインの線（.ac-ss）が赤くなり、墨の SHONAN-SHINJUKU LINE を隠す
+ *     JS が無いとき＝東京駅の形（JR YOKOSUKA LINE／55 MIN）。読み上げ（aria-label）は駅を替えても替えない（選んだ駅の読み上げは info の部品が言う）
+ *   動き: 地図が画面に入ったら1回、選んでいる駅から鎌倉へ赤い線が引かれる（../map/mapdraw.ts）。駅を替えたら引き直す（字は消さずに替えるだけ）。
+ *     動きを減らす設定・段 0・撮るとき（br:finish）は描き終えた形
  */
 import mapRaw from './access-map.svg?raw';
+import { stations } from '../../data/travelTimes';
+import '../map/mapband.css';
 
 interface Props { lang: 'ja' | 'en' }
 const { lang } = Astro.props;
 const en = lang === 'en';
-// 地図の絵（gen_access5.py が書く）。中の説明の行は公開する HTML に残さない
-const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
+const tokyo = stations.find((s) => s.key === 'tokyo')!;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+// 地図の絵（gen_access7.py が書く）。中の説明の行は公開する HTML に残さない。読み上げの文は TEXT7.md 3-2（数は travelTimes.ts）
+let mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
   .replace(/aria-label="[^"]*"/, `aria-label="${en
-    ? 'Map: JR Yokosuka Line from Tokyo to Kamakura, 60 minutes direct. Shonan-Shinjuku Line from Shinjuku and Shibuya. By car, Yokohama-Yokosuka Road to Asahina IC, then 15 minutes. BEETLE RIDER in Kamakura.'
-    : '地図: 東京から鎌倉まで JR横須賀線で直通60分。新宿・渋谷からは湘南新宿ライン。車は横浜横須賀道路の朝比奈ICから約15分。鎌倉の BEETLE RIDER'}"`);
+    ? `Map: JR Yokosuka Line from Tokyo Station to Kamakura Station, ${tokyo.min} minutes direct. Shonan-Shinjuku Line from Shinjuku and Shibuya. By car, Yokohama-Yokosuka Road to Asahina IC, then 15 minutes. BEETLE RIDER in Kamakura.`
+    : `地図: 東京駅から鎌倉駅まで JR横須賀線で直通${tokyo.min}分。新宿・渋谷からは湘南新宿ライン。車は横浜横須賀道路の朝比奈ICから約15分。鎌倉の BEETLE RIDER`}"`)
+  .replace(/(data-mt="min" data-unit="MIN">)\d+( MIN<)/, `$1${tokyo.min}$2`);
+// 駅の丸に、その駅の上の字（英字）と分の数を入れる（羽田空港だけ ABOUT の印）。日本語と、stations の中身の丸ごとは入れない
+for (const s of stations) {
+  const attrs = ` data-cap="${esc(s.map.cap)}" data-min="${s.min}"${s.approx ? ` data-approx="${esc(s.approx.en)}"` : ''}${s.map.from !== s.key ? ` data-from="${s.map.from}"` : ''}`;
+  mapSvg = mapSvg.replace(`<circle class="app-o" data-o="${s.key}"`, `<circle class="app-o" data-o="${s.key}"${attrs}`);
+}
 ---
 
-<figure class="ac-map" data-scrub data-scrub-start="0.9" data-scrub-end="0.1" data-clip="down" data-clip-start="0.96" data-clip-end="0.5">
+<figure class="ac-map app-map" data-ac-map>
   <Fragment set:html={mapSvg} />
 </figure>
 
+<script>
+  // 駅を選ぶ（document の br:station）→ 赤い線・輪・2行の字をその駅の形に。地図が画面に入ったら1回、赤い線を引く
+  import { drawOnView, drawRoute, fracNear, ringAt, still } from '../map/mapdraw';
+  document.querySelectorAll<HTMLElement>('[data-ac-map]').forEach((fig) => {
+    const svg = fig.querySelector<SVGSVGElement>('svg.app-mapsvg--band');
+    if (!svg) return;
+    const main = svg.querySelector<SVGGeometryElement>('.m-main');
+    const ss = svg.querySelector<SVGGeometryElement>('.m-road.ac-ss');
+    const capT = svg.querySelector<SVGTextElement>('[data-mt="cap"]');
+    const minT = svg.querySelector<SVGTextElement>('[data-mt="min"]');
+    const ring = (k: string) => svg.querySelector<SVGCircleElement>(`.app-o[data-o="${k}"]`);
+    // 赤い線を引き始める所（東京 0 〜 鎌倉 1）。形の数だけ（字は丸の data- 属性）
+    const ORI: Record<string, { f: number; ss?: boolean; hn?: boolean }> = { tokyo: { f: 0 }, shinagawa: { f: 0.14 }, shinjuku: { f: 0.57, ss: true }, shibuya: { f: 0.57, ss: true }, yokohama: { f: 0.57 }, haneda: { f: 0.57, hn: true } };
+    let ssL = 0, ssShibuya = 0;
+    const measure = () => {
+      if (!main) return;
+      const yf = fracNear(main, 423.6, 365.2);
+      ORI.yokohama.f = yf; ORI.haneda.f = yf;
+      ORI.shinagawa.f = fracNear(main, 488.2, 254.4);
+      if (ss) {
+        try {
+          ssL = ss.getTotalLength();
+          const ep = ss.getPointAtLength(ssL);
+          const jf = Math.max(0, fracNear(main, ep.x, ep.y) - 0.03);
+          ORI.shinjuku.f = jf; ORI.shibuya.f = jf;
+          ssShibuya = fracNear(ss, 467.6, 234.3) * ssL;
+        } catch { /* 測れないときは前の数 */ }
+      }
+    };
+    measure();
+    let cur = 'tokyo';
+    const setText = (k: string) => {
+      const r = ring(k);
+      if (!r) return;
+      const d = r.dataset;
+      if (capT && d.cap) {
+        const [t1, t2] = Array.from(capT.querySelectorAll('tspan'));
+        const a = d.cap, i = a.lastIndexOf(' ');
+        // 18 字より長い名前（SHONAN-SHINJUKU LINE）は最後の語を下の行へ（スマホで画面の左へはみ出さない）。下の行の場所は変えない（上へ 1 行増える）
+        if (t1 && t2) {
+          if (a.length > 18 && i > 0) { t1.textContent = a.slice(0, i); t1.setAttribute('dy', '-1.1em'); t2.textContent = a.slice(i + 1); t2.setAttribute('dy', '1.1em'); }
+          else { t1.textContent = a; t1.setAttribute('dy', '0'); t2.textContent = ''; }
+        }
+      }
+      if (minT && d.min) minT.textContent = (d.approx ? d.approx + ' ' : '') + d.min + ' ' + (minT.dataset.unit || 'MIN');
+    };
+    const setStation = (k: string, ms: number) => {
+      const o = ORI[k];
+      if (!o || !ring(k)) return;
+      cur = k;
+      svg.querySelectorAll<SVGGeometryElement>('.ac-ss').forEach((p) => { p.classList.toggle('is-on', !!o.ss); p.style.strokeDasharray = (k === 'shibuya' && ssL) ? `0 ${ssShibuya} ${ssL}` : ''; });
+      svg.querySelectorAll('.ac-ssname').forEach((t) => t.classList.toggle('is-off', !!o.ss));
+      svg.querySelectorAll('.ac-opt').forEach((x) => x.classList.toggle('is-on', x.getAttribute('data-for') === k));
+      svg.querySelectorAll('.ac-hn').forEach((x) => x.classList.toggle('is-on', !!o.hn));
+      setText(k);
+      ringAt(svg, k);
+      // 羽田空港: 先に京急の線（.3 秒）を羽田の丸から横浜へ、その後に横浜 → 鎌倉
+      drawRoute(svg, o.f, still() ? 0 : ms, o.hn ? 300 : 0);
+    };
+    ringAt(svg, 'tokyo');
+    drawOnView(svg, () => ORI[cur].f, 1300);
+    document.addEventListener('br:station', (e) => {
+      const k = (e as CustomEvent<{ key?: string }>).detail?.key;
+      if (k && k in ORI) setStation(k, 900);
+    });
+  });
+</script>
+
 <style is:global>
-  /* 地図の地は置く側（AccessPage の地図の帯）が --map-sea で塗る。ここは絵の箱だけ */
-  .ac-map { margin: 0; }
-  /* 直しの2回目（12/08・別の目の判定「ACCESS の地図が四角い板。区切り全体を地図に」）:
-     絵を枠の外まで見せる（svg の overflow: visible）＝陸が区切り（.ac-way）の上と左右の端まで続き、区切りの端で切れる（.ac-way の overflow: clip）。
-     題（ACCESS）は陸の上・1024px 以上（info の係の2列の形）の右の列（道順の3行）は房総の陸の上＝どちらの海の色でも墨の字（info の係の --map-on-sea の指定より強く書く）。
-     上から現れる動き（data-clip）は clip-path で枠の外を切るので、この形では止める（赤い線が伸びる動きは残る）。
-     1023px 以下（地図の下に3行が並ぶ形）: 絵の下の辺から下は見せない（陸の海岸の線が3行の字に掛かるため）。上と左右は端まで続く。3行は海の上＝info の係の色のまま */
+  /* ==========================================================================
+     絵の箱（figure.ac-map と、その中の svg だけに掛ける。info の入れ物の名前に頼らない）。数は見本の帯（kit.css 1468〜・KIT.md 3-11 の表）。
+     絵は 1771.4×1000 単位で置く（トップと同じ数＝同じ所に同じ物がある絵）。縮めも寄せもしない＝「1 単位の大きさ --pu」で見せる所を切り出すだけ。
+       --bx＝絵の左から何単位を画面（1200px からは中身）の左の端に合わせるか／--by＝絵の上から何単位を箱の上に合わせるか／--bh＝箱の高さ（単位）
+     箱は info の入れ物（ページの標準の左右の余白 --app-pad-x を持つ入れ物）の直下に置かれる前提＝スマホと 768〜1199 は負の margin-inline で画面の左右いっぱい。
+     svg は overflow: visible（陸が箱の上と左の外まで続く。切るのは info の区切りの overflow: clip）・pointer-events: none（題や札に重なっても下の物が押せる）
+     ========================================================================== */
+  figure.ac-map { --pu: clamp(.56px, calc(100vw / 610), .9px); --bx: 108; --by: 170; --bh: 650; --bxl: calc(var(--pu) * var(--bx));
+    display: flow-root; position: relative; z-index: 1; margin: 0 calc(var(--app-pad-x) * -1); padding: 0; height: calc(var(--pu) * var(--bh)); overflow: visible; pointer-events: none; }
+  figure.ac-map > svg { width: calc(var(--pu) * 1771.4); height: calc(var(--pu) * 1000); margin: calc(var(--pu) * var(--by) * -1) 0 0 calc(var(--bxl) * -1); pointer-events: none; }
+  /* 伊豆大島は 1200px から（それより狭い幅では箱の下＝部品の後ろに来る） */
+  figure.ac-map > svg .m-isl { display: none; }
+  @media (min-width: 768px) {
+    /* 768〜1199: 絵は PC と同じ縮尺に近い 1 単位 0.8px（赤い線 約212px）。箱の下の辺＝房総の先のすぐ下 */
+    figure.ac-map { --pu: .8px; --bx: 70; --bh: 640; }
+  }
+  @media (min-width: 1200px) {
+    /* 1 単位＝中身の幅×0.000653（1440px で 0.81px＝トップと同じ縮尺）。中身の左の端＝絵の 62 単位。
+       とても広い画面は、画面の左の端が御前崎の東（絵の -335 単位）より西へ出ない所で止める（遠州灘のまっすぐな海岸を見せない）。
+       箱の高さ＝区切りの下の辺が伊豆の先のすぐ下に来る高さ。info の区切りが見本の grid（題＝左の列の1段目／絵＝2段目で左右をまたぐ／部品＝右の列）なら、
+       絵は 2 段目で左右をまたぐ（grid でない入れ物では grid-column・grid-row は効かない） */
+    figure.ac-map { --pu: calc(min(100vw - var(--app-pad-x) * 2, var(--app-maxw)) * .000653); --bx: 62; --by: 170; --bxl: max(calc(var(--pu) * var(--bx)), calc(50vw - var(--app-maxw) / 2 - var(--pu) * 365));
+      grid-column: 1 / -1; grid-row: 2; margin-inline: 0; height: max(calc(var(--pu) * 805 - var(--app-sec-y) + 8px), calc(var(--pu) * 560)); }
+    figure.ac-map > svg .m-isl { display: inline; }
+  }
+
+  /* ---- ここから下は前の回の ACCESS の区切り（.ac-way＝info の係の入れ物）に掛かる行。info の係が新しい名前で組み直すまでの物＝変えない・足さない・外さない（頼みの文 6） ---- */
   .ac-way { overflow: hidden; overflow: clip; }
   .ac-way .ac-map { clip-path: none !important; }
   .ac-way .ac-map .ac-dm { overflow: visible; }
@@ -49,9 +150,6 @@ const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
   }
   @media (max-width: 1023px) {
     .ac-way .ac-map .ac-dm { clip-path: inset(-200vh -100vw 0 -100vw); }
-    /* final（12/08・崩れ探し「帯の上半分はベージュの陸、下半分（行き方の3行）は白い海の色で、1つの区切りが2色に割れて見える」）:
-       1023px 以下は、地図の帯を 題＋地図 までにして、行き方の3行はページの地（深い赤）に下ろす（字と線は白）。
-       帯は地図の下の辺でまっすぐ終わる（THE ROAD の帯の終わり方と同じ）。地図の外に明るい地を使わない。1024px 以上（3行は陸の上）は前のまま */
     .ac-way.br-sec { padding-bottom: 0; }
     html .ac-way.br-sec .ac-way__grid { row-gap: 0; }
     .ac-way .ac-way__side { padding: var(--br-sec-y-tight) 0 var(--br-sec-y); }
@@ -59,12 +157,4 @@ const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
     html .ac-way.br-sec .ac-way__side, html .ac-way.br-sec .ac-way__side .ac-mode__v, html .ac-way.br-sec .ac-way__side .ac-mode__b { color: #fff; }
     html .ac-way.br-sec .ac-way__side .br-rows > * { border-bottom-color: #FFFFFF73; }
   }
-  /* 絵の1単位の大きさ（--mu は SkinRuntime の 4 が実際の幅から入れ直す。ここはスクリプトが動かないときの値。
-     --mu-max＝スマホで地図が細く写っても字は読める大きさのまま＝gen_access5.py の点検で 335px まで重なり 0 件） */
-  .ac-map .ac-dm { --mu: 1.1; --mu-max: 2.4; display: block; width: 100%; height: auto; }
-  /* 色・線・字（5回目・2026-12-08）: 絵のファイル（access-map.svg）の中の <style> が global.css の --map-*（EC の地図と同じ値）で決める＝ここに色の値を書かない。
-     陸は全部（まわりの県も）--map-land・海岸だけ細い墨の線・地名は --font-map（League Gothic）・時間は本文の字体で --map-sub。
-     絵の <style> は ~/brdesign_tools/maps/home5/r4map.py の map6_css が書く（トップの地図と同じ決まり） */
-  /* 段 2 以上: 赤い線が鎌倉に着いたら出る字（店の名前・時間）。--p は figure の data-scrub。段 0・1 と撮るとき（--p 1）は出ている */
-  html[data-mo2] .ac-map .ac-dm .ac-arr { opacity: clamp(0, calc((var(--p, 1) - 0.82) * 8), 1); }
 </style>
