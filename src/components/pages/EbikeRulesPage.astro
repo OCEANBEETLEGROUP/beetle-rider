@@ -19,11 +19,21 @@
  * 2026-12-08（5回目・TAKE「全ページ情報量が密集しすぎていて余裕がない」「セクションの幅や文字の幅が密集しすぎていて、パッと見で何が書いてあるか読みづらい」）:
  *   余白と字だけ直した（言葉・絵・並びは同じ）。区切りの間を広げ（56〜92px → 80〜130px）、本文と行を本文の大きさ（15/16px・行間 1.9）に、注記を 15px に、
  *   1行の長さを 36 字までに、行の頭の印を 28 → 32px に、行の上下を 14 → 18px に。最後の区切り（一行まとめと予約）は上と下を同じ広さに（前は 上 43 / 下 4＋ページの下の余白）
+ * 2026-12-09（7回目・TAKE 12/08「よりアプリっぽく」・KIT.md 4-2）: アプリの部品で組み直した（言葉は1文字も変えていない）。
+ *   題 → ページの中のタブ（ルール1・2・3・4・小さなルール。PC は右に E-BIKE の値段と予約）→ 大原則（語りの1段・カードにしない）→ ルールごと 題（番号の白い札）＋絵＋○×の行（行のまとまり .app-list）
+ *   → 二段階右折の切り替えは .app-seg → 小さなルール（行4つ）→ 終わりのボタン（/ebike#plans）と FAQ へ。スマホの下のバー＝E-BIKE の値段と予約。
+ *   「走る位置」の絵は色を3つ（地のピンク・白・墨）にした（TAKE 12/08「左側通行、車道の一番左端を走る。これの図色複数あってみずらい」）。
+ *   走ってよい所だけ墨の帯・だめな所は白い細い線＝下の行の × も同じ白い輪に（ルール1・4 の絵は触らない＝行の × は赤い丸のまま）
  * 2026-12-02（TAKE E4「交通ルールの CTA が弱い」の行き先として整えた）: ページの上に目次（ルールの題そのまま・押すとその区画へ）。
  *   文は src/components/ebike/rulesCopy.ts へ移した（E-BIKE のページの入口と同じ文を使う）。動きは段 2 以上だけ（図は左から覆いが開く・行は順に出る）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
+import AppTabs from '../../components/app/AppTabs.astro';
+import AppBar from '../../components/app/AppBar.astro';
+import AppBtn from '../../components/app/AppBtn.astro';
+import AppTag from '../../components/app/AppTag.astro';
+import { t } from '../../i18n/index';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { rulesCopy, splitRule, lines } from '../../components/ebike/rulesCopy';
 import { noDash, type NoDashOpt } from '../../components/text/noDash';
@@ -60,94 +70,87 @@ const lanes = [{ name: '歩道', x: 11.9 }, { name: '自転車道', x: 23.8 }, {
 const brk = (s: string, o?: NoDashOpt) => (en ? [noDash(s, 'en', o)] : lines(s));
 // 小さなルールの頭の小さな絵（並びは rulesCopy の small と同じ順: 速さ・1人・飲酒とスマホとイヤホン・駐輪）
 const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
+// 大原則の説明の中で折らない語（文は変えない）。「特定小型原動機付／自転車」と折れていた（12/09 brbreaks・390px）
+const NW_WORDS = ['E-BIKE', '特定小型原動機付自転車'];
+const NW_RE = /(E-BIKE|特定小型原動機付自転車)/;
+// E-BIKE のいちばん安い値段と予約の言葉（E-BIKE のページの下のバーと同じ文）。予約は E-BIKE のページの料金のカードへ
+const fromPrice = t(lang, 'ebike.plans.quick.price') as string;
+const bookNow = t(lang, 'common.bookNow') as string;
+const plansHref = localePath('/ebike', lang) + '#plans';
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="ebike" headerLogo="ebike">
-  {/* 2026-12-07: 地は E-BIKE のピンク（TAKE「E-Bike の交通ルールのページの背景はピンクにしましょう」・12/02 と同じ bg-ebike）。字と線は白・角 0・箱と枠なし。
-       読み物のページなので、PC でも真ん中の1列。ルールは「番号の四角い札＋題 → 透過の絵（幅いっぱい）→ 点線の行（印は絵と同じ丸）」 */}
-  <div class="rl bg-ebike">
-    <div class="br-wrap">
+  {/* 地は E-BIKE のピンク（TAKE 12/07）。読み物のページなので、PC でも真ん中の1列（.rl-col） */}
+  <div class="app-pink rl">
+
+    {/* ページの題 */}
+    <header class="app-wrap rl-top">
+      <div class="rl-col">
+        <SectionTitle size="page" as="h1" rule={false} reveal={false} label={L.label} heading={L.heading} />
+        <p class:list={['rl-lead', !en && 'br-mt']}>{brk(L.sub).map((x, i) => <>{i > 0 && <br />}{x}</>)}</p>
+      </div>
+    </header>
+
+    {/* ページの中のタブ（ルールの番号と「小さなルール4つ」＝前の目次の言葉）。今読んでいるルールのタブが白くなる（土台の AppRuntime の 7） */}
+    <AppTabs label={en ? 'On this page' : 'このページの中'} items={toc.map((x) => ({ label: x.no || x.title, href: x.href }))}>
+      <span class="app-tabs__price">{fromPrice} <small>〜</small></span>
+      <AppBtn tone="ink" href={plansHref}>{bookNow}</AppBtn>
+    </AppTabs>
+
+    <div class="app-wrap">
       <div class="rl-col">
 
-        {/* ページの題 */}
-        <header class="rl-top">
-          <SectionTitle size="page" as="h1" rule={false} reveal={false} label={L.label} heading={L.heading} />
-          <p class:list={['rl-lead', !en && 'br-mt']}>{brk(L.sub).map((x, i) => <>{i > 0 && <br />}{x}</>)}</p>
-        </header>
-
-        {/* ルールへ跳ぶ札の列（言葉は前の目次のまま）。スマホは横にすべる列・1024px 以上は4つ並べてヘッダーの下に貼り付く。
-             今読んでいるルールの札が白くなる（下のスクリプト。JS なしでは色は変わらないだけ） */}
-        <nav class="rl-jump" data-rl-jump>
-          <ol class="rl-jump__list">
-            {toc.map((x, i) => (
-              <li style={`--i:${i}`}>
-                <a href={x.href} class="rl-jump__a">
-                  {x.no && <span class="br-chip br-chip--white rl-jump__no">{x.no}</span>}
-                  <span class="rl-jump__t">{x.title}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        {/* 大原則: 覚える1文は大きく（日本語は太い明朝） */}
-        <section class="rl-sec rl-idea">
+        {/* 大原則: 語りの1段（カードにしない＝部品を数えない読み物） */}
+        <section class="rl-sec rl-idea" data-prose>
           <SectionTitle size="sub" label={L.bigIdea} heading={L.bigIdeaTitle} />
-          <p class:list={['rl-body reveal', !en && 'br-mt']}>{brk(L.bigIdeaBody, { en: ', ' }).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="rl-nw">E-BIKE</span>}{p}</>)}</>)}</p>
-          <p class:list={['rl-say reveal', !en && 'br-m']}>“{L.bigIdeaQuote}”</p>
+          <p class:list={['rl-body', !en && 'br-mt']}>{brk(L.bigIdeaBody, { en: ', ' }).map((x, i) => <>{i > 0 && <br />}{x.split(NW_RE).map((p) => (NW_WORDS.includes(p) ? <span class="hm-nw">{p}</span> : p))}</>)}</p>
+          <p class:list={['rl-say', !en && 'br-m']}>“{L.bigIdeaQuote}”</p>
         </section>
 
         {/* ルール1: 信号 */}
-        <section class="rl-sec" id="rule-1" data-rl-sec>
-          <SectionTitle size="sub" heading={r1.title} class="rl-head">
-            {r1.no && <span class="br-chip br-chip--white rl-no">{r1.no}</span>}
-          </SectionTitle>
-          <RuleSignal label={L.imgAltSignal} class="rl-art reveal" />
-          <ul class="rl-list br-rows reveal" data-stagger="0.06">
+        <section class="rl-sec" id="rule-1">
+          <h2 class="rl-h">{r1.no && <AppTag tone="white" jp={!en}>{r1.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r1.title}</span></h2>
+          <RuleSignal label={L.imgAltSignal} class="rl-art" />
+          <ul class="app-list rl-list">
             {L.r1do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
             {L.r1dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
-          <p class="rl-note">{brk(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="rl-nw">E-BIKE</span>}{p}</>)}</>)}</p>
+          <p class="rl-note">{brk(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</>)}</p>
         </section>
 
-        {/* ルール2・3: 左側通行＋左端（自転車の通る所も走ってよい＝前の図にあった事実を絵に残した） */}
-        <section class="rl-sec" id="rule-2" data-rl-sec>
-          <SectionTitle size="sub" heading={r2.title} class="rl-head">
-            {r2.no && <span class="br-chip br-chip--white rl-no">{r2.no}</span>}
-          </SectionTitle>
-          {/* レーンの名前（前の図に字で書いてあった3つ。言葉は前の図のまま）: 絵には字を入れない決まり＝絵の上に HTML で置き、短い線でレーンを指す。読み上げは絵の alt の文があるので重ねない */}
-          <div class="rl-pos reveal">
+        {/* ルール2・3: 左側通行＋左端。絵は地のピンク・白・墨の3つ（走ってよい所だけ墨の帯・だめな所は白い細い線）。
+             行の × も絵と同じ白い輪（.rl-mark--ghost） */}
+        <section class="rl-sec" id="rule-2">
+          <h2 class="rl-h">{r2.no && <AppTag tone="white" jp={!en}>{r2.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r2.title}</span></h2>
+          {/* レーンの名前（前の図に字で書いてあった3つ。言葉は前の図のまま）: 絵の上に HTML で置き、短い線でレーンを指す。読み上げは絵の alt の文があるので重ねない */}
+          <div class="rl-pos">
             <div class="rl-lanes" aria-hidden="true" lang="ja">
               {lanes.map((l) => <span class="rl-lane" style={`--x:${l.x}%`}>{l.name}</span>)}
             </div>
             <RulePosition label={altPosition} class="rl-art" />
           </div>
-          <ul class="rl-list br-rows reveal" data-stagger="0.06">
+          <ul class="app-list rl-list">
             {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
-            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--ghost" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
         </section>
 
-        {/* ルール4: 二段階右折（動く絵。段 2 以上: 画面に入ったとき1回、1 → 2 と走る。絵の下の 1｜2 でその段だけ） */}
-        <section class="rl-sec" id="rule-4" data-rl-sec>
-          <SectionTitle size="sub" heading={r4.title} class="rl-head">
-            {r4.no && <span class="br-chip br-chip--white rl-no">{r4.no}</span>}
-          </SectionTitle>
-          <RuleTwoStep label={altTwoStep} segLabel={r4.title} lang={lang} class="rl-art reveal" />
-          <ol class="rl-list br-rows reveal" data-stagger="0.06">
+        {/* ルール4: 二段階右折（今の動く絵。下の 1｜2 は .app-seg） */}
+        <section class="rl-sec" id="rule-4">
+          <h2 class="rl-h">{r4.no && <AppTag tone="white" jp={!en}>{r4.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r4.title}</span></h2>
+          <RuleTwoStep label={altTwoStep} segLabel={r4.title} lang={lang} class="rl-art" />
+          <ol class="app-list rl-list">
             {L.r4steps.map((x, i) => <li class="rl-li"><span class="rl-mark rl-mark--n">{i + 1}</span><span>{x}</span></li>)}
+            <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{L.r4dont.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</span></li>
           </ol>
-          <ul class="rl-list rl-list--next br-rows">
-            <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{[L.r4dont].map((x) => x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="rl-nw">E-BIKE</span>}{p}</>))}</span></li>
-          </ul>
         </section>
 
-        {/* 小ルール4つ（点線の行: 頭に小さな絵・左に名前・右に説明。カードにしない） */}
-        <section class="rl-sec" id="rule-small" data-rl-sec>
-          <SectionTitle size="sub" heading={L.smallTitle} />
-          <dl class="rl-small br-rows reveal" data-stagger="0.06">
+        {/* 小さなルール4つ（行のまとまり: 頭に小さな絵・名前・説明） */}
+        <section class="rl-sec" id="rule-small">
+          <h2 class="rl-h"><span class:list={['rl-h__t', !en && 'br-m']}>{L.smallTitle}</span></h2>
+          <dl class="app-list rl-small">
             {L.small.map(([title, body], i) => (
-              <div class="br-row rl-small__row">
+              <div class="rl-small__row">
                 <dt><RuleIcon name={smallIcons[i]} class="rl-small__ic" />{title}</dt>
                 <dd>{body}</dd>
               </div>
@@ -156,163 +159,111 @@ const smallIcons = ['speed', 'solo', 'ban', 'park'] as const;
           <p class="rl-safety"><strong>{L.safetyTitle}:</strong> {L.safety}</p>
         </section>
 
-        {/* 一行まとめ ＋ 予約へ */}
+        {/* 一行まとめ ＋ 予約へ ＋ FAQ へ */}
         <section class="rl-sec rl-end">
-          <p class:list={['rl-say rl-say--end reveal', !en && 'br-m']}>{L.oneLine}</p>
-          <div class="rl-cta reveal">
-            <a href={localePath('/ebike', lang) + '#plans'} class="br-btn br-btn--white br-btn--lg rl-cta__btn">{L.cta}</a>
+          <p class:list={['rl-say rl-say--end', !en && 'br-m']}>{L.oneLine}</p>
+          <div class="rl-cta">
+            <AppBtn size="lg" block go jp={!en} href={plansHref} class="rl-cta__btn">{L.cta}</AppBtn>
+            <AppBtn tone="line" jp={!en} href={localePath('/faq', lang) + '#ebike'}>{L.faqLink}</AppBtn>
           </div>
-          {/* 一覧（FAQ）への入口。PC では並びの右の端にそろえる（EC の VIEW ALL・2026-12-01） */}
-          <p class="rl-faq br-more-end"><a href={localePath('/faq', lang) + '#ebike'} class="br-more">{L.faqLink}</a></p>
         </section>
 
       </div>
     </div>
   </div>
 
-  {/* 今読んでいるルールの札を白く（札の列の aria-current を付け替えるだけ。区画の出入りは IntersectionObserver・頭へ戻ったかは印が付いている間だけスクロールで測る） */}
-  <script>
-    (() => {
-      const nav = document.querySelector<HTMLElement>('[data-rl-jump]');
-      if (!nav || !('IntersectionObserver' in window)) return;
-      const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
-      const secs = links.map((a) => document.getElementById(a.hash.slice(1))).filter((x): x is HTMLElement => !!x);
-      if (!secs.length) return;
-      const seen = new Set<Element>();
-      const set = (id: string) => links.forEach((a) => {
-        if (id && a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-      });
-      const above = () => secs[0].getBoundingClientRect().top > window.innerHeight * 0.3;   // 最初のルールより上にいる
-      const io = new IntersectionObserver((es) => {
-        es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
-        // 画面の上から 3割の線に掛かっている区画。区画の間の余白では前の印のまま・最初のルールより上では印を外す
-        const now = secs.find((s) => seen.has(s));
-        if (now) set(now.id);
-        else if (above()) set('');
-      }, { rootMargin: '-30% 0px -69% 0px' });
-      secs.forEach((s) => io.observe(s));
-      // ページの下（最後のルールを読み終えた所）から頭へ一気に戻ると、どの区画も線を出入りしないので上の通知が来ない
-      //（2026-12-04 朝: 「小さなルール4つ」の印が頭でも残った）。印が付いている間だけ、スクロールのたびに最初のルールより上かを測る
-      window.addEventListener('scroll', () => {
-        if (nav.querySelector('[aria-current]') && above()) set('');
-      }, { passive: true });
-    })();
-  </script>
+  {/* スマホの下のバー（1023px まで）: E-BIKE の値段と予約（E-BIKE のページの料金のカードへ）。終わりのボタンが画面にある間は引っこむ */}
+  <AppBar pink label={en ? 'Booking' : '予約'}>
+    <p class="app-bar__t">E-BIKE<b>{fromPrice} <small>〜</small></b></p>
+    <AppBtn href={plansHref}>{bookNow}</AppBtn>
+  </AppBar>
 </BaseLayout>
 
 <style>
   /* ===========================================================================
-     E-BIKE の交通ルールのページの並べ方（2026-12-01・EC の見た目とそろえた回）
-     ・色・字体・線の値は src/styles/global.css の変数、部品の形は src/styles/skin.css の .br-*。ここは並べ方と大きさだけ
-     ・地は E-BIKE のピンク（2026-12-07・TAKE の指示で 12/02 と同じ bg-ebike に戻した）。字と線は白。絵は透過のまま、枠も面も付けずに置く
-     ・ピンクの地の上の溝は --br-s-sunk-ebike（E-BIKE のページの棚・切り替えと同じ）。赤い面（だめの印）は地とほぼ同じ明るさ＝墨の縁で形を出す
-     ・.br-* は @layer の中にある＝ここで太さや行間を書くと .br-m・.br-mt の値より勝つ。明朝の所は太さを書かない
+     E-BIKE の交通ルールのページ（7回目・2026-12-09・KIT.md 4-2）。土台の部品（src/styles/app.css）の上に、このページの組みだけ書く。
+     字の大きさは土台の段（--app-fs-*）。地はピンク（.app-pink）。絵は透過のまま、枠も面も付けずに置く
      =========================================================================== */
-  .rl { color: #fff; }   /* 下の余白は最後の区切り（.rl-end）が持つ（2026-12-08） */
-  .rl-col { max-width: 760px; margin-inline: auto; }   /* 読み物は真ん中の1列（図が読める幅） */
-  .rl-top { padding-top: var(--br-sec-top); }
-  .rl-sec { margin-top: calc(var(--br-sec-y) * 1.25); scroll-margin-top: calc(var(--br-head-h) + 20px); }   /* 札から跳んだとき、上に残るヘッダーの下に題が来る */
+  .rl { padding-bottom: 0; }
+  .rl-col { max-width: 760px; margin-inline: auto; }
+  .rl-top { padding-top: var(--app-sec-y); padding-bottom: 0; }
+  /* 区切りの上と下は同じ広さ（土台の --app-sec-y・LEAD.md N）。区切りの間はその2倍 */
+  .rl-sec { padding-block: var(--app-sec-y); }
+  .rl-lead { max-width: 42em; margin-top: -4px; font-size: var(--app-fs-15); line-height: var(--app-lh); color: #fff; }
+  .rl-lead.br-mt { font-size: var(--app-fs-17); line-height: 2.05; text-wrap: pretty; }
 
-  /* ---- ページの題の下の一言（日本語は細い明朝） ---- */
-  .rl-lead { max-width: 42em; margin-top: -4px; font-size: var(--br-fs-body); line-height: var(--br-lh-body); color: #fff; }
-  .rl-lead:not(.br-mt) { font-weight: 500; max-width: 34em; }
-  .rl-lead.br-mt { font-size: 17px; line-height: 2.05; text-wrap: pretty; }
+  /* ---- ルールの題: 番号の白い札（読める大きさ）＋題 ---- */
+  .rl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 18px; font-family: var(--app-font-head); font-weight: 800; font-size: var(--app-fs-22); line-height: 1.4; color: #fff; }
+  .rl-h :global(.app-tag) { flex: none; min-height: 34px; padding-inline: 14px; font-size: var(--app-fs-15); }
+  .rl-h__t.br-m { font-size: var(--app-fs-22); }
+  .rl-h__t:not(.br-m) { font-style: italic; text-transform: uppercase; font-size: var(--app-fs-26); line-height: 1.1; }
 
-  /* ---- ルールへ跳ぶ札の列: 溝（沈んだ面）の上に札。札＝番号の白い四角＋題。行ごと押せる（高さ 48px 以上）。
-     スマホは横にすべる列（右は画面の端まで＝次の札がのぞく）。1024px 以上は4つを同じ幅で並べ、ヘッダーの下に貼り付く。
-     今読んでいるルールの札は白い面に墨の字（切り替えの目印と同じ見え方） ---- */
-  .rl-jump { margin-top: var(--br-gap-block); margin-right: calc(var(--br-pad-x) * -1); }
-  .rl-jump__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 4px; padding-right: calc(var(--br-pad-x) + 4px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--br-s-sunk-ebike, #971D42); }
-  .rl-jump__list::-webkit-scrollbar { display: none; }
-  .rl-jump__list > li { flex: 0 0 auto; display: flex; max-width: 72vw; }
-  .rl-jump__a { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 7px; box-sizing: border-box; min-height: 64px; width: 100%; padding: 12px 16px 11px; color: #fff; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
-  .rl-jump__no { padding: 4px 8px; font-size: calc(14px * var(--br-kl)); }
-  .rl-jump__t { font-size: 14px; font-weight: 700; line-height: 1.45; }
-  .rl-jump__a:not(:has(.rl-jump__no)) { justify-content: center; }   /* 番号の無い札（小さなルール）は題を真ん中の高さに */
-  .rl-jump__a:is(:hover, :focus-visible) { background: var(--color-ebike); }   /* 乗せた札は溝から上がってページのピンクに（深い赤のページの --br-s-rise と同じ役） */
-  .rl-jump__a[aria-current] { background: #fff; color: var(--color-ink); }
-  .rl-jump__a[aria-current] .rl-jump__no { background: var(--color-ink); color: #fff; }
-  .rl-jump__a:focus-visible { outline-offset: -2px; }
-  @media (min-width: 1024px) {
-    .rl-jump { position: sticky; top: var(--br-head-h); z-index: 5; margin-right: 0; }
-    .rl-sec { scroll-margin-top: calc(var(--br-head-h) + 96px); }   /* 貼り付いた札の列（約 76px）の下に題が来る */
-    .rl-jump__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-right: 4px; overflow: visible; }
-    .rl-jump__list > li { max-width: none; }
-  }
-
-  /* ---- 区画の題: 日本語だけの題（ルールの題・小さなルール）は太い明朝を大きめに。大原則の横の明朝も大きめ ---- */
-  .rl-idea :global(.br-sec-head--sub .br-title__jp) { font-size: clamp(19px, 2vw, 26px); line-height: 1.4; }
-  .rl :global(.rl-head::before) { order: -2; }
-  .rl-no { order: -1; align-self: center; padding: 6px 12px 7px; font-size: calc(19px * var(--br-kl)); }
-
-  /* ---- 大原則: 説明（日本語は細い明朝）→ 覚える1文（大きく） ---- */
-  .rl-body { max-width: 42em; font-size: var(--br-fs-body); line-height: var(--br-lh-body); color: #fff; text-wrap: pretty; }   /* 1行は 1列の幅（760px）の中で全角 42 字まで（36 字だと句の折り返しで行の右ががたがたになった） */
-  .rl-nw { white-space: nowrap; }
-  /* 英語は長い線の所で改行しなくなった（2026-12-08・直しの2回目）ので、1行を英字 75 字ほどまでに（42em のままだと1行 93 字） */
+  /* ---- 大原則 ---- */
+  .rl-idea :global(.br-sec-head--sub .br-title__jp) { font-size: var(--app-fs-26); line-height: 1.4; }
+  .rl-body { max-width: 42em; font-size: var(--app-fs-15); line-height: var(--app-lh); color: #fff; text-wrap: pretty; }
   .rl-body:not(.br-mt) { font-weight: 500; max-width: 34em; }
-  .rl-body.br-mt { font-size: 16px; line-height: 2.05; }
-  .rl-say { margin-top: var(--br-gap-block); font-size: clamp(19px, 2.1vw, 24px); font-weight: 700; line-height: 1.55; color: #fff; }
-  .rl-say.br-m { font-size: clamp(20px, 2.3vw, 27px); line-height: 1.75; }
+  .rl-body.br-mt { font-size: var(--app-fs-16); line-height: 2.05; }
+  .rl-say { margin-top: 24px; font-size: var(--app-fs-22); font-weight: 700; line-height: 1.55; color: #fff; }
+  .rl-say.br-m { font-size: var(--app-fs-22); line-height: 1.75; }
 
-  /* ---- ルール: 絵は1列の幅いっぱい（透過・枠も面もなし）。下に点線の行。行の頭の印は絵の中の印と同じ形:
-     正しい＝白い丸に墨のチェック・だめ＝赤い丸に白い ×・番号＝白い角丸の四角に墨の字（絵の中の 1・2 と同じ） ---- */
-  .rl :global(.rl-art) { margin-top: 8px; }
-  /* 走る位置: 絵の上にレーンの名前の列（絵と同じ幅の箱の中に、レーンの真ん中の位置で置く。下の短い白い線がレーンを指す） */
+  /* ---- 絵（透過・1列の幅いっぱい） ---- */
+  /* 絵は 600px まで・真ん中（3つの絵を同じ幅に。走る位置の絵と同じ） */
+  .rl :global(.rl-art) { max-width: 600px; margin: 4px auto 0; }
   .rl-pos { max-width: 600px; margin: 4px auto 0; }
   .rl-pos :global(.rl-art) { margin-top: 0; }
   .rl-lanes { position: relative; height: 26px; margin-bottom: -1.4%; }
-  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-size: clamp(12px, 2.9vw, 13px); font-weight: 700; line-height: 1; color: #fff; white-space: nowrap; }
+  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-size: var(--app-fs-13); font-weight: 700; line-height: 1; color: #fff; white-space: nowrap; }
   .rl-lane::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: #fff; }
-  /* 399px 以下（字は 12px より小さくしない＝ISSUES I-24）: 「歩道」と「自転車道」の字がくっつくので、字だけ左右に 4px ずつ離す（指す線はレーンの真ん中のまま） */
   @media (max-width: 399px) {
+    .rl-lane { font-size: var(--app-fs-12); }
     .rl-lane:nth-child(1) { translate: calc(-50% - 4px) 0; }
     .rl-lane:nth-child(1)::after { margin-left: 3px; }
     .rl-lane:nth-child(2) { translate: calc(-50% + 4px) 0; }
     .rl-lane:nth-child(2)::after { margin-left: -5px; }
   }
-  .rl :global(.il--position) { max-width: 600px; margin-inline: auto; }   /* 走る位置の絵は縦に長い箱＝PC では幅を抑えて、ほかの絵と高さをそろえる */
-  /* 走る位置の絵の自転車の通る所（2026-12-07）: 絵の部品は深い赤のページに合わせて深い赤で塗ってある（＝道の中にページの地がのぞく見え方）。
-     ピンクの地でも同じ見え方にするため、このページだけ塗りを外す（絵の部品・E-BIKE のページの墨の板の中の小さい版は前のまま） */
-  .rl :global(.il--position rect[fill="#2D0A0A"]) { fill: none; }
-  /* 二段階右折の 1｜2 の溝はピンクの地の溝（E-BIKE のページの切り替え .br-seg--ebike と同じ色） */
-  .rl :global(.il-two__seg) { background: var(--br-s-sunk-ebike); }
-  .rl-list { list-style: none; margin: var(--br-gap-block) 0 0; padding: 0; border-top: var(--br-dot); }
-  .rl-list--next { margin-top: 0; border-top: 0; }
-  .rl-li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 0 17px; font-size: var(--br-fs-body); font-weight: 500; line-height: 1.8; color: #fff; }
-  .rl-li > span:last-child { max-width: var(--br-measure); padding-top: 1px; }
-  /* 印の墨の縁（2026-12-07・ピンクの地）: 絵の中の印（白い丸・赤い丸・番号の四角）と同じく、墨の線で縁どる。赤い丸はピンクの地とほぼ同じ明るさ（1.03:1）＝縁が無いと丸が消える */
-  .rl-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--color-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 19px; line-height: 1; }
-  .rl-mark--do { background: #fff; color: var(--color-ink); }
-  .rl-mark--dont { background: var(--color-brand); color: #fff; }
-  .rl-mark--n { box-sizing: border-box; padding-bottom: 1px; border-radius: 28%; background: #fff; color: var(--color-ink); }   /* 数字を 0.5px 上へ（この字体は字が少し下がる） */
-  .rl-mark svg { width: 20px; height: 20px; stroke-width: 3; }
-  .rl-note { max-width: var(--br-measure); margin-top: 20px; font-size: 15px; font-weight: 500; line-height: 1.85; color: #fff; }
+  .rl :global(.il--position) { max-width: 600px; margin-inline: auto; }
 
-  /* ---- 小さなルール: 点線の行（頭に小さな絵 32px・左に名前・右に説明） ---- */
-  .rl-small { margin: 0; border-top: var(--br-dot); }
-  .rl-small__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 6px var(--br-gap-col); padding: 20px 0 19px; color: #fff; }
-  .rl-small__row > dt { display: flex; align-items: center; gap: 12px; font-size: calc(22px * var(--br-kl)); line-height: 1.25; }
+  /* ---- ○× の行（行のまとまり .app-list）。行の頭の印は絵の中の印と同じ形 ---- */
+  .rl-list { margin-top: 20px; }
+  .rl-li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 18px; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.8; color: #fff; }
+  .rl-li > span:last-child { padding-top: 2px; }
+  .rl-mark { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-19); line-height: 1; }
+  .rl-mark svg { width: 20px; height: 20px; stroke-width: 3; }
+  /* 正しい＝白い丸に墨のチェック（絵と同じ）。だめ（ルール1・4）＝赤い丸に白い ×・墨の縁（絵と同じ）。番号＝白い角丸の四角 */
+  .rl-mark--do { background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); }
+  .rl-mark--dont { background: var(--color-brand); color: #fff; box-shadow: inset 0 0 0 2px var(--color-ink); }
+  .rl-mark--n { border-radius: var(--app-r-ctl); background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); padding-bottom: 1px; }
+  /* だめ（ルール2・3）＝白い細い輪に白い ×（走る位置の絵の × と同じ。12/09） */
+  .rl-mark--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+  .rl-mark--ghost svg { stroke-width: 2.6; }
+  .rl-note { max-width: 42em; margin-top: 16px; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.85; color: #fff; }
+
+  /* ---- 小さなルール ---- */
+  .rl-small { margin: 0; }
+  .rl-small__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 18px; color: #fff; }
+  .rl-small__row > dt { display: flex; align-items: center; gap: 12px; font-family: var(--app-font-head); font-weight: 800; font-size: var(--app-fs-19); line-height: 1.25; }
   .rl-small :global(.rl-small__ic) { flex: none; width: 36px; height: 36px; }
-  .rl-small__row > dd { font-size: var(--br-fs-body); line-height: 1.8; }
-  .rl-safety { max-width: var(--br-measure); margin-top: 24px; font-size: 15px; font-weight: 500; line-height: 1.85; color: #fff; }
+  .rl-small__row > dd { margin: 0; font-size: var(--app-fs-15); line-height: 1.8; }
+  .rl-safety { max-width: 42em; margin-top: 18px; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.85; color: #fff; }
   .rl-safety strong { font-weight: 700; }
 
-  /* ---- 一行まとめと予約のボタン: 上に太い線（区画の題と同じ） ---- */
-  .rl-end { padding-block: clamp(48px, 7.4vw, 72px); border-top: var(--br-rule) solid #fff; }   /* 上と下を同じ広さに（2026-12-08・スマホ 48px・768px で 57px・PC 72px。下はフッターの帯まで） */
+  /* ---- 一行まとめと予約のボタン ---- */
   .rl-say--end { margin-top: 0; }
-  .rl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: var(--br-gap-block); }
-  .rl-cta__btn { min-height: 60px; }
-  .rl-cta__btn { white-space: normal; text-align: center; line-height: 1.15; }
-  .rl-faq { margin-top: 28px; }
+  .rl-cta { display: grid; gap: 14px; justify-items: start; margin-top: 24px; }
+  .rl-cta :global(.rl-cta__btn) { white-space: normal; text-align: center; line-height: 1.2; }
 
-  /* ---- 動き（段 2 以上）。段 1 は絵と行がふわっと上がるだけ ----
-     ・ページの題が上がったあと（読み込みの幕が上がるとき1回）、一言 → 札の列が順に上がる
-     ・✓✕ の行・小さなルールの行は順に出る（data-stagger）。二段階右折の絵は画面に入ったとき1回走る（RuleTwoStep） */
-  :global(html[data-mo2].br-ready) .rl-lead { animation: br-mo-up 0.9s var(--br-ease-out) 0.34s backwards; }
-  :global(html[data-mo2].br-ready) .rl-jump__list > li { animation: br-mo-up 0.8s var(--br-ease-out) calc(0.48s + var(--i, 0) * 0.07s) backwards; }
-
-  @media (max-width: 767px) {
-    .rl-small__row { grid-template-columns: minmax(0, 1fr); }
-    .rl-cta__btn { width: 100%; padding-inline: 16px; }
+  @media (min-width: 768px) {
+    .rl-h { font-size: var(--app-fs-26); }
+    .rl-h__t.br-m { font-size: var(--app-fs-26); }
+    .rl-small__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 6px 24px; }
+    .rl-cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  }
+  @media (min-width: 1024px) {
+    /* 印（数字・○×）は PC で 36px（LEAD.md D） */
+    .rl-li { grid-template-columns: 36px minmax(0, 1fr); gap: 16px; padding: 18px 22px; font-size: var(--app-fs-16); }
+    .rl-mark { width: 36px; height: 36px; }
+    .rl-mark svg { width: 22px; height: 22px; }
+    .rl-say { font-size: var(--app-fs-26); }
+    .rl-say.br-m { font-size: var(--app-fs-26); }
   }
 </style>
