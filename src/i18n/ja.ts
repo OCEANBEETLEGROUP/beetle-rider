@@ -28,7 +28,7 @@ export default {
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',
   'home.access.subtitle': '首都圏からわずか60分の聖域。',
-  'home.access.body': '鎌倉駅から徒歩圏内。東京駅からJR横須賀線で約60分、車なら首都高から横浜横須賀道路経由で約1時間。湘南の海と古都の風情が交差するこの地に、あなたのマシンが待っている。',
+  'home.access.body': '鎌倉駅から徒歩圏内。東京駅からJR横須賀線で55分。湘南の海と古都の風情が交差するこの地に、あなたのマシンが待っている。',
   'home.access.minFromTokyo': 'Min from Tokyo',
   'home.access.minWalk': 'Min walk from station',
 
