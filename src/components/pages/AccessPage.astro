@@ -1,188 +1,147 @@
 ---
 /**
- * Access v4（2026-12-02・3回目・DEV）: TAKE 12/02 G4「（ABOUT より）ジャーナルやアクセスをもっと目立つようにしたほうがいいです」
- *   ＝道順が一目で分かるページに。G5「全体的なアニメーションを増やしてください」・G6「デザインの手を抜かずに、完成度を高めて」。
- *   前の版の考え方（TAKE指示 2026-07-06・07-10）はそのまま:
- *    「駅から◯分」を上で札に／交通手段別の行／店構えの写真が目印／地図と住所は「どっちで走る？」の直上／最後は CHOPPER・E-BIKE の二択
- *   ・ページの上: 店構えの写真（目印）＋英字の大きい斜体＋事実の札＋「この店構えが目印」の一言
- *   ・ACCESS: 左に東京から鎌倉の店までの地図（EC の地図の描き方・AccessMap）、右に行き方の3行（電車・徒歩・車）と荷物預かり
- *   ・店の地図: Google マップ（白黒寄り）＋住所・営業時間・電話・Google マップで開くボタン。「どっちで走る？」の直上
- *   ・言葉と数はこのページに前からある事実だけ。文の中のダッシュ（——・—）は句点や「:」に替えた（手引きの「入れないもの」）。英語の「→」も文に直した
- * r6（2026-12-08・5回目）: TAKE「全ページ情報量が密集しすぎていて余裕がない」「ただ背景を四角置いてドーンと載せているだけ」「地図の色味もECと同じにしてね」
- *   ・ACCESS の区切りそのものを地図の帯にした（画面の幅いっぱい・地は --map-sea）。明るい地の地図が、深い赤の上に置いた四角い板に見えないように。
- *     題・地図・行き方の3行が同じ帯の上（EC の STORES IN JAPAN と同じ組み＝地図の横に一覧）。字と線の色は --map-on-sea・--map-on-sea-sub だけ（?map=dark では前と同じ白い字）
- *   ・荷物預かりは行き方の列の下から出して、1つの区切りに。行き方の印（電車・徒歩・車）と時間の字を大きく・本文は --br-fs-body
- *   ・言葉・数・リンク・写真は前のまま
- *   ・動き（段 2 以上）: 写真がゆっくり動く（data-par）・地図の紙が上から開く（data-clip）・行が順に出る（data-stagger）・時間の数が増える（data-count）
+ * ACCESS（7回目・2026-12-09・info の係）: TAKE 12/08 夜「もっとアプリライクなレイアウト・デザイン・アニメーション」「ACCESS、FAQ ページ手抜きすぎ」
+ *   「車はかかなくていいや。誰も車でこないし」（22:10「1と2は外さなくていいです」＝駐車場の一文と地図の車の道は残す）
+ *   見本: ~/brdesign_work/r7/proto/final/src/access.html・KIT.md 3-11・3-12・4-1／決まり: LEAD.md（A・H・08:20 の info 1〜4・09:37）・TEXT7.md 3-3・3-5・6-5
+ *   上から:
+ *   ・最初の画面（アプリの画面）: 題 FIND THE GARAGE. と一言（写真の外＝バイクに重ねない）→ 店の写真（大きく・data-vt="shop"）→ 押せない要点の字の行（札にしない）
+ *     →「Google マップで開く」＋電話の丸 → 事実の行（印＋目に見えない見出し: 所在地・営業時間・電話・駐車場）→ Google マップの埋め込み（今の iframe のまま）
+ *     PC（1024〜）は 左＝要点の字の行・埋め込み・ボタン／右＝事実の行
+ *   ・ACCESS（地図＝帯）: 題（陸の上・墨）→ <AccessMap />（road の係の絵。箱の決まりも road）→ 部品（地の上）: どこから来る？・駅の札6つ・大きい数字・道のり・小さい説明
+ *     駅の字は札の data- 属性（src/data/travelTimes.ts の stationAttrs）。JS は属性を読んで替えるだけ。札を押したときだけ 'br:station'（detail.key）を送る（地図の係が受ける）
+ *   ・LUGGAGE 荷物預かり（行3つ）→ Pick Your Ride.（写真のカード2枚）→ スマホの下のバー（地図と電話。上のボタンが見えている間は引っこむ）
+ *   言葉と数: 今のサイトの字と TEXT7.md の字だけ。車の行き方（行・印・時間）は書かない
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
 import AccessMap from '../../components/info/AccessMap.astro';
+import AppBtn from '../../components/app/AppBtn.astro';
+import AppIbtn from '../../components/app/AppIbtn.astro';
+import AppIc from '../../components/app/AppIc.astro';
+import AppBar from '../../components/app/AppBar.astro';
 import { getSiteConfig } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
-import { t } from '../../i18n/index';
 import { GOOGLE_RATING, GOOGLE_REVIEW_LABEL } from '../../data/reviews';
+import { stations, stationOf, stationAttrs } from '../../data/travelTimes';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 const siteConfig = await getSiteConfig();
 const mapUrl = siteConfig?.mapUrl || 'https://maps.app.goo.gl/BiByu9Q6iXXFKN9E9';
 const phone = siteConfig?.phone || '0467379926';
-// 見せる電話番号は「0467-37-9926」（2026-12-02 点検の直し: フッターと同じ書き方・同じ決まり。CMS の値は区切りなしのまま。tel: のリンクは区切りなし）
+// 見せる電話番号は「0467-37-9926」（フッターと同じ書き方。tel: のリンクは区切りなし）
 const phoneShown = phone.replace(/^(0467)(\d{2})(\d{4})$/, '$1-$2-$3');
-// 時間の幅は上の黒い帯・フッターと同じ書き方「10:00〜18:00」「10:00 to 18:00」（2026-12-01。同じページで書き方が違わないように）
+const tel = `tel:${phone.replace(/-/g, '')}`;
+// 時間の幅は上の黒い帯・フッターと同じ書き方「10:00〜18:00」「10:00 to 18:00」
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
 
-// 行き方の行: k＝左の見出し・pre／n／u＝太い1行（n が数＝段 2 以上で数が増える）・body＝説明
-type Mode = { icon: string; k: string; pre?: string; n: string; u: string; body: string };
+// 日本語は折ってよい所で区切って1つずつ折れ止めに入れる（LEAD.md E。字は変えない・間に空白を入れない）
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const ph = (parts: string[]) => parts.map((p) => `<span class="hm-nw">${esc(p)}</span>`).join('');
+// 英語は「2-minute」などをハイフンで折らない
+const nwEn = (s: string) => esc(s).replace(/(\d+-minute)/g, '<span class="hm-nw">$1</span>');
+
+const tokyo = stationOf('tokyo');
 const L = en ? {
   metaTitle: 'Access — 4 Min from Kamakura Station｜BEETLE RIDER',
-  metaDesc: 'BEETLE RIDER is a 4-minute walk from Kamakura Station (60 min direct from Tokyo). Address, dark-mode map, walking directions, luggage storage and parking.',
-  heading: 'Find the Garage.',
-  badges: ['4 MIN FROM KAMAKURA STA.', `★ ${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`, hours],
-  addr: '1-15-2 Komachi, Kamakura, Kanagawa 248-0006',
-  mapBtn: 'Open in Google Maps',
-  modes: [
-    { icon: 'train', k: 'FROM TOKYO', n: '60', u: ' MIN DIRECT', body: 'JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line. No transfers.' },
-    { icon: 'walk', k: 'FROM KAMAKURA STATION', n: '4', u: ' MIN', body: 'East Exit, then toward Komachi-dori: 4 minutes on foot. You’ll see the bikes lined up out front. That’s us.' },
-    { icon: 'car', k: 'BY CAR', n: '15', u: ' MIN', body: 'Yokohama-Yokosuka Road to Asahina IC, then 15 minutes. No private lot: coin parking within a 2-minute walk.' },
-  ] as Mode[],
+  metaDesc: 'BEETLE RIDER is a 4-minute walk from Kamakura Station (55 min direct from Tokyo Station). Address, dark-mode map, walking directions, luggage storage and parking.',
+  heroAlt: 'BEETLE RIDER Kamakura storefront with bikes lined up out front',
   landmarkCap: 'Look for this storefront. Bikes out front.',
-  lugK: 'LUGGAGE',
+  factsLabel: 'Shop at a glance',
+  walkFact: '4 MIN FROM KAMAKURA STA.',
+  mapBtn: 'Open in Google Maps',
+  telLabel: `Call ${phoneShown}`,
+  rowAddr: 'Location', rowHours: 'Hours', rowTel: 'Tel', rowPark: 'PARKING',
+  addrHtml: '<span class="hm-nw">1-15-2 Komachi,</span> Kamakura, Kanagawa <span class="hm-nw">248-0006</span>',
+  parkHtml: nwEn('No private lot: coin parking within a 2-minute walk.'),
+  wayTitle: 'ACCESS', waySub: '',
+  oriQ: 'WHERE ARE YOU COMING FROM?', oriGroup: 'Departure station', unit: 'MIN',
+  kamakura: 'Kamakura Station (East Exit)', walkB: '4 MIN WALK',
+  walkHtml: esc('East Exit, then toward Komachi-dori: 4 minutes on foot. You’ll see the bikes lined up out front. That’s us.'),
+  trainNote: esc('JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line. No transfers.'),
+  lugTitle: 'LUGGAGE', lugSub: '',
   lugRide: ['While you ride:', 'we store your luggage at the shop for free.'],
   lugBounce: ['Before / after your ride:', 'we are an official Bounce luggage-storage partner. Book hourly storage in advance via the Bounce app or website.'],
   lugBtn: 'BOOK LUGGAGE STORAGE (BOUNCE)',
-  ctaLabel: 'YOU’RE 4 MINUTES AWAY.',
-  ctaHeading: 'Pick Your Ride.',
+  pickSub: 'YOU’RE 4 MINUTES AWAY.',
   chopperCta: 'BOOK CHOPPER', chopperSub: 'License + IDP required',
   ebikeCta: 'BOOK E-BIKE', ebikeSub: 'No license needed',
+  barLabel: 'Get to the shop',
 } : {
   metaTitle: 'アクセス — 鎌倉駅から徒歩4分｜BEETLE RIDER',
-  metaDesc: 'BEETLE RIDERは鎌倉駅から徒歩4分（東京から直通60分）。住所・地図・駅からの道順・荷物預かり・駐車場情報。',
-  heading: 'Find the Garage.',
-  badges: ['鎌倉駅から徒歩4分', `★ ${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`, hours],
-  addr: '〒248-0006 神奈川県鎌倉市小町1-15-2',
+  metaDesc: 'BEETLE RIDERは鎌倉駅から徒歩4分（東京駅から直通55分）。住所・地図・駅からの道順・荷物預かり・駐車場情報。',
+  heroAlt: 'BEETLE RIDER 鎌倉の店構え。店頭にバイクが並んでいる',
+  landmarkCap: ph(['この店構えが', '目印。', '店頭に', 'バイクが', '並んでいます。']),
+  factsLabel: '店の要点',
+  walkFact: '鎌倉駅から徒歩4分',
   mapBtn: 'Google マップで開く',
-  modes: [
-    { icon: 'train', k: '東京から', pre: '直通', n: '60', u: '分', body: 'JR横須賀線で東京駅・品川駅から鎌倉駅まで直通。新宿・渋谷からは湘南新宿ラインで。乗り換えなしで着きます。' },
-    { icon: 'walk', k: '鎌倉駅から', pre: '徒歩', n: '4', u: '分', body: '東口を出て小町通り方面へ、歩いて4分。店頭に並んだバイクが見えたら、そこがガレージです。' },
-    { icon: 'car', k: '車の場合', pre: '約', n: '15', u: '分', body: '横浜横須賀道路・朝比奈ICから約15分。専用駐車場はありません。徒歩2分圏内のコインパーキングへ。' },
-  ] as Mode[],
-  landmarkCap: 'この店構えが目印。店頭にバイクが並んでいます。',
-  lugK: '荷物預かり',
-  lugRide: ['ライド中：', '店舗で無料でお預かりします。'],
-  lugBounce: ['ライド前後：', '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'],
+  telLabel: `電話 ${phoneShown}`,
+  rowAddr: '所在地', rowHours: '営業時間', rowTel: '電話', rowPark: '駐車場',
+  addrHtml: `${ph(['〒248-0006'])} ${ph(['神奈川県', '鎌倉市', '小町1-15-2'])}`,
+  parkHtml: ph(['専用駐車場は', 'ありません。', '徒歩2分圏内の', 'コインパーキングへ。']),
+  wayTitle: 'ACCESS', waySub: 'アクセス',
+  oriQ: 'どこから来る？', oriGroup: '出発の駅', unit: '分',
+  kamakura: '鎌倉駅 東口', walkB: '徒歩4分',
+  walkHtml: ph(['東口を出て', '小町通り方面へ、', '歩いて4分。', '店頭に並んだ', 'バイクが', '見えたら、', 'そこが', 'ガレージです。']),
+  trainNote: ph(['JR横須賀線で', '東京駅・品川駅から', '鎌倉駅まで直通。', '新宿・渋谷からは', '湘南新宿ラインで。', '乗り換えなしで', '着きます。']),
+  lugTitle: 'LUGGAGE', lugSub: '荷物預かり',
+  // 行の見出しとして組むので「：」は出さない（TEXT7.md 6-9。言葉は今のまま）
+  lugRide: ['ライド中', '店舗で無料でお預かりします。'],
+  lugBounce: ['ライド前後', '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'],
   lugBtn: 'Bounceで荷物預かりを予約',
-  ctaLabel: 'ここから4分。',
-  ctaHeading: 'どっちで走る？',
+  pickSub: 'どっちで走る？　ここから4分。',
   chopperCta: 'CHOPPERを予約', chopperSub: '要免許・IDP',
   ebikeCta: 'E-BIKEを予約', ebikeSub: '免許不要',
+  barLabel: '店へ行く',
 };
-
-// 2026-12-08（まとめ）: トップ（HomeAccess.astro）と同じ絵・同じ箱にそろえた（歩く人は 48px で形が読めなかった。印は3つのまま）
-const icons: Record<string, { d: string; vb: string }> = {
-  train: { vb: '2 0.5 20 21.5', d: 'M4 15.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h12v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V5c0-3-8-3-8-3s-8 0-8 3v10.5zM8 6h8M4 11h16M7.5 15.5h.01M16.5 15.5h.01' },
-  car: { vb: '2.5 3 19 18', d: 'M5 17h14M6 12l1.5-4.5A2 2 0 0 1 9.4 6h5.2a2 2 0 0 1 1.9 1.5L18 12M5 12h14a1 1 0 0 1 1 1v4h-2a2 2 0 1 1-4 0H10a2 2 0 1 1-4 0H4v-4a1 1 0 0 1 1-1zM7 17h.01M17 17h.01' },
-  walk: { vb: '2 1 20 21.5', d: 'M13 4m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M7 21l3-4M16 21l-2-4l-3-3l1-6M6 12l2-3l4-1l3 3l3 1' },
-};
-// 日本語の説明は文（「。」まで）ごとの塊で折る（文の途中の「新宿・／渋谷から」のような割れを防ぐ。言葉は変えない）
-const sents = (s: string) => (en ? [s] : (s.match(/[^。]+。?/g) ?? [s]));
-// 「2-minute」などをハイフンで折らない（英語。言葉は変えない）
-const nw = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(\d+-minute)/g, '<span class="ac-nw">$1</span>');
-// 住所の「〒000-0000」はスマホでは1行目に分ける（番地の途中で折れないように。文は変えない）
-const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
+const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="access" headerLogo="chopper">
-  {/* ページの上: 店構えの写真（目印）＋英字の大きい斜体＋事実の札。段 2 以上は写真がスクロールより少しゆっくり動く */}
-  <section class="ac-hero br-shade" data-par="0.1">
-    <img src="/assets/shop/BR_SHOP_FRONT.webp" alt="BEETLE RIDER Kamakura storefront with bikes lined up out front" class="ac-hero__img" loading="eager" />
-    <div class="br-wrap ac-hero__body">
-      <h1 class="br-d ac-hero__title">{L.heading}</h1>
-      <div class="ac-chips">
-        {L.badges.map((b, i) => (
-          <span class:list={['br-chip', i > 0 && 'br-chip--white']}>{b}</span>
-        ))}
+  {/* 1 最初の画面: 題は写真の外（バイクに重ねない）・写真は大きく・押せない要点はただの字の行・すぐ使う操作（地図を開く・電話）・事実の行・Google マップ */}
+  <section class="ac-top" data-room="head" aria-labelledby="ac-t">
+    <div class="app-wrap ac-top__g">
+      <div class="ac-ttl">
+        <h1 class="app-h1" id="ac-t">Find the Garage.</h1>
+        <p class="app-sub" set:html={L.landmarkCap} />
       </div>
-      <p class:list={['ac-hero__cap', !en && 'br-mt']}>{L.landmarkCap}</p>
-    </div>
-  </section>
-
-  {/* ACCESS: 左に地図（東京から鎌倉の店まで）・右に行き方の3行と荷物預かり（EC の「STORES IN JAPAN」と同じ組み＝地図の横に一覧） */}
-  <section class="br-sec ac-way">
-    <div class="br-wrap">
-      <SectionTitle kind="map" heading="ACCESS" jp={en ? undefined : 'アクセス'} />
-      <div class="ac-way__grid">
-        <AccessMap lang={lang} />
-        <div class="ac-way__side">
-          <dl class="br-rows ac-modes" data-stagger="0.1">
-            {L.modes.map((m) => (
-              <div class="br-row ac-mode reveal">
-                <dt>
-                  <svg class="ac-mode__ic br-ico" viewBox={icons[m.icon].vb} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[m.icon].d} /></svg>
-                  <span>{m.k}</span>
-                </dt>
-                <dd>
-                  <span class="ac-mode__v">{m.pre}<span data-count>{m.n}</span>{m.u}</span>
-                  <span class="ac-mode__b">{sents(m.body).map((s) => <span class="ac-s" set:html={nw(s)} />)}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {/* 荷物預かり / Bounce（r6 2026-12-08: 行き方の列の下に詰めていたのを、1つの話として分けた。左に題・右に文とボタン。言葉は前のまま） */}
-  <section class="br-sec br-sec--tight ac-lugsec">
-    <div class="br-wrap">
-      <div class="ac-lug reveal">
-        <p class="ac-lug__k">{L.lugK}</p>
-        <div class="ac-lug__body">
-          <p><strong>{L.lugRide[0]}</strong> {L.lugRide[1]}</p>
-          <p><strong>{L.lugBounce[0]}</strong> {L.lugBounce[1]}</p>
-          <a href="https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44" target="_blank" rel="noopener" class="br-btn br-btn--line br-btn--lg br-ext ac-lug__btn">
-            {L.lugBtn}
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {/* 店の地図＋住所・営業時間・電話（「どっちで走る？」の直上に配置 TAKE指示 2026-07-10） */}
-  <section class="br-sec ac-loc">
-    <div class="br-wrap ac-loc__grid">
-      <div class="ac-loc__info">
-        {/* 店の3行（r4 2026-12-04）: 住所と電話は押せる行（形と手応えは r4.css の .br-row--act・フッターの店の行と同じ形）。住所＝Google マップ・電話＝tel:。言葉と数は今のまま */}
-        <ul class="br-rows ac-where__rows" data-stagger="0.08">
-          <li>
-            <a class="br-row br-row--act" href={mapUrl} target="_blank" rel="noopener">
-              <span class="br-row__k">{t(lang, 'footer.location')}</span>
-              <span class="br-row__v">{addrM ? <><span class="ac-zip">{addrM[1]}</span> <span class="ac-addr">{addrM[2]}</span></> : L.addr}</span>
-              <svg class="br-ico br-row__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><path d="M12 8v4"/></svg>
-            </a>
-          </li>
-          <li class="br-row">
-            <span class="br-row__k">{t(lang, 'footer.hours')}</span>
-            <span class="br-row__v">{hours}</span>
-          </li>
-          <li>
-            <a class="br-row br-row--act" href={`tel:${phone.replace(/-/g, '')}`}>
-              <span class="br-row__k">{t(lang, 'footer.tel')}</span>
-              <span class="br-row__v">{phoneShown}</span>
-              <svg class="br-ico br-row__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>
-            </a>
-          </li>
+      <figure class="ac-hero" data-vt="shop">
+        <img src="/assets/shop/BR_SHOP_FRONT.webp" alt={L.heroAlt} loading="eager" fetchpriority="high" />
+      </figure>
+      {/* 要点の字の行（札にしない）。区切りの「／」は行の頭で切り落とす＝行の終わりにも頭にも「／」が残らない */}
+      <div class="ac-facts">
+        <ul aria-label={L.factsLabel}>
+          <li>{L.walkFact}</li>
+          <li><span class="ac-facts__star">★</span> {rating}</li>
+          <li>{hours}</li>
         </ul>
-        {/* 2026-12-02 点検の直し: フッターの店の行と同じ白いボタン・同じ言葉（「Google マップで開く」）。このページでは主な操作なので大きいまま。赤は下の予約のボタンだけ */}
-        <a href={mapUrl} target="_blank" rel="noopener" class="br-btn br-btn--white br-btn--lg br-ext ac-where__btn reveal">
-          <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          {L.mapBtn}
-        </a>
       </div>
-      <div class="ac-gmap reveal">
+      <div class="ac-acts" data-bar-away>
+        <AppBtn href={mapUrl} target="_blank" rel="noopener" size="lg" jp class="ac-acts__map"><AppIc name="pin" />{L.mapBtn}</AppBtn>
+        <AppIbtn icon="tel" tone="white" label={L.telLabel} href={tel} class="ac-acts__tel" />
+      </div>
+      <div class="app-list ac-rows">
+        <a class="app-row" href={mapUrl} target="_blank" rel="noopener">
+          <span class="app-row__ic"><AppIc name="pin" /></span>
+          <span class="app-row__v"><span class="app-vh">{L.rowAddr}</span><span set:html={L.addrHtml} /></span>
+          <span class="app-row__go"><AppIc name="out" /></span>
+        </a>
+        <div class="app-row">
+          <span class="app-row__ic"><AppIc name="clock" /></span>
+          <span class="app-row__v"><span class="app-vh">{L.rowHours}</span>{hours}</span>
+        </div>
+        <a class="app-row" href={tel}>
+          <span class="app-row__ic"><AppIc name="tel" /></span>
+          <span class="app-row__v"><span class="app-vh">{L.rowTel}</span>{phoneShown}</span>
+          <span class="app-row__go"><AppIc name="chev" /></span>
+        </a>
+        <div class="app-row">
+          <span class="app-row__ic"><AppIc name="park" /></span>
+          <span class="app-row__v"><span class="app-vh">{L.rowPark}</span><span set:html={L.parkHtml} /></span>
+        </div>
+      </div>
+      {/* Google マップの埋め込み（今の src・lazy・色の落とし方のまま＝LEAD.md 08:20 の 1-1）。読み込めないときは下の地の上に印と「Google マップで開く」が見える＝空の黒い箱にならない */}
+      <div class="ac-gmap">
+        <a class="ac-gmap__fb" href={mapUrl} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><AppIc name="pin" size="l" /><span>{L.mapBtn}</span></a>
         <iframe
           src={`https://www.google.com/maps?q=BEETLE%20RIDER%20OCEANBEETLE%20KAMAKURA&output=embed&hl=${lang}`}
           width="100%"
@@ -196,120 +155,282 @@ const addrM = L.addr.match(/^(〒\d{3}-\d{4})\s+(.+)$/);
     </div>
   </section>
 
-  {/* 二択: どちらの予約に進むかを明確に */}
-  <section class="br-sec ac-pick">
-    <div class="br-wrap">
-      <SectionTitle heading="Pick Your Ride." jp={en ? undefined : L.ctaHeading} sub={L.ctaLabel} />
-      <div class="ac-rides" data-stagger="0.12">
-        <a href={localePath('/chopper', lang)} class="ac-ride reveal">
-          <div class="br-photo br-shade ac-ride__ph" data-par="0.12">
-            <img src="/assets/chopper/promo/R0006459.webp" alt="Chopper" loading="lazy" />
+  {/* 2 ACCESS（地図＝帯）: 題は陸の上に墨 → 地図（road の係）→ 部品は地の上。区切りは縦も横も clip・上の余白は題の入れ物の padding-top */}
+  <section class="ac-band" data-mapform="band" aria-labelledby="ac-way-t">
+    <div class="app-wrap ac-band__w">
+      <div class="ac-band__head">
+        <h2 class="app-h2" id="ac-way-t">{L.wayTitle}</h2>
+        {L.waySub && <p class="app-sub">{L.waySub}</p>}
+      </div>
+      <AccessMap lang={lang} />
+      <div class="ac-band__side" data-ori-box>
+        <div class="ac-ori">
+          <p class="ac-ori__q">{L.oriQ}</p>
+          <div class:list={['app-chips ac-oris', en && 'ac-oris--en']} role="group" aria-label={L.oriGroup}>
+            {stations.map((s) => (
+              <button type="button" class:list={['app-chip', en && 'app-chip--en']} aria-pressed={s.key === 'tokyo' ? 'true' : 'false'} {...stationAttrs(s, lang)}>{s.name[lang]}</button>
+            ))}
           </div>
-          <div class="ac-ride__body">
-            <span class="br-btn">{L.chopperCta}</span>
-            <span class="ac-ride__sub">{L.chopperSub}</span>
+          <div class="app-read ac-read" data-r="read">
+            <span class="app-read__pre" data-r="pre" hidden></span><span class="app-read__n" data-r="n">{tokyo.min}</span><span class="app-read__u">{L.unit}</span>
+            <p class="app-read__cap"><span data-r="from">{tokyo.cap[lang]}</span></p>
           </div>
-        </a>
-        <a href={localePath('/ebike', lang)} class="ac-ride reveal">
-          <div class="br-photo br-shade ac-ride__ph" data-par="0.12">
-            <img src="/assets/ebike/ebike0035.webp" alt="E-Bike" loading="lazy" />
+          <p class="app-vh" aria-live="polite" data-r="say">{tokyo.say[lang]}</p>
+        </div>
+        <div class="app-card ac-tripcard">
+          <div class="app-trip">
+            <div class="app-trip__stop"><span class="app-trip__dot"></span><span class="app-trip__name" data-r="o-name">{tokyo.stop[lang]}</span></div>
+            <div class="app-trip__leg"><span class="app-trip__line" data-r="o-leg"></span><p class="app-trip__txt"><b data-r="o-line">{tokyo.line[lang]}</b><span data-r="o-sub">{tokyo.sub[lang]}</span></p></div>
+            <div class="app-trip__stop"><span class="app-trip__dot"></span><span class="app-trip__name">{L.kamakura}</span></div>
+            <div class="app-trip__leg"><span class="app-trip__line app-trip__line--walk"></span><p class="app-trip__txt"><b>{L.walkB}</b><span set:html={L.walkHtml} /></p></div>
+            <div class="app-trip__stop"><span class="app-trip__dot app-trip__dot--goal"><AppIc name="torii" /></span><span class="app-trip__name app-trip__name--en">BEETLE RIDER</span></div>
           </div>
-          <div class="ac-ride__body">
-            <span class="br-btn br-btn--ebike">{L.ebikeCta}</span>
-            <span class="ac-ride__sub">{L.ebikeSub}</span>
-          </div>
+        </div>
+        <p class="app-note ac-band__note" set:html={L.trainNote} />
+      </div>
+    </div>
+  </section>
+
+  {/* 3 LUGGAGE 荷物預かり（帯のすぐ後＝上の余白はふつうに取る。PC の一覧は 640px まで） */}
+  <section class="app-sec ac-lugsec" aria-labelledby="ac-lug-t">
+    <div class="app-wrap ac-lug">
+      <div class="ac-lug__head">
+        <h2 class="app-h2" id="ac-lug-t">{L.lugTitle}</h2>
+        {L.lugSub && <p class="app-sub">{L.lugSub}</p>}
+      </div>
+      <div class="app-list ac-lug__list">
+        <div class="app-row">
+          <span class="app-row__ic"><AppIc name="bag" /></span>
+          <span class="app-row__v">{L.lugRide[0]}<small>{L.lugRide[1]}</small></span>
+        </div>
+        <div class="app-row">
+          <span class="app-row__ic"><AppIc name="clock" /></span>
+          <span class="app-row__v">{L.lugBounce[0]}<small>{L.lugBounce[1]}</small></span>
+        </div>
+        <a class="app-row ac-lug__go" href="https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44" target="_blank" rel="noopener">
+          <span class="app-row__ic ac-lug__ic"><AppIc name="out" /></span>
+          <span class="app-row__v">{L.lugBtn}</span>
+          <span class="app-row__go"><AppIc name="chev" /></span>
         </a>
       </div>
     </div>
   </section>
+
+  {/* 4 Pick Your Ride.（写真のカード2枚。カード全体が1つのリンク・中のボタンは形だけ） */}
+  <section class="app-sec ac-pick" aria-labelledby="ac-pick-t">
+    <div class="app-wrap">
+      <div class="app-head">
+        <div class="app-head__t"><h2 class="app-h2" id="ac-pick-t">Pick Your Ride.</h2><p class="app-sub">{L.pickSub}</p></div>
+      </div>
+      <div class="app-two app-two--s">
+        <a class="app-photo app-in ac-pick__card" href={localePath('/chopper', lang)}>
+          <img src="/assets/chopper/promo/R0006459.webp" alt="Chopper" loading="lazy" />
+          <span class="app-photo__in app-photo__in--stack">
+            <span class:list={['app-tag', !en && 'app-tag--jp']}>{L.chopperSub}</span>
+            <AppBtn as="span" tone="red" block jp={!en} go>{L.chopperCta}</AppBtn>
+          </span>
+        </a>
+        <a class="app-photo app-in ac-pick__card" href={localePath('/ebike', lang)} style="--app-i:1">
+          <img src="/assets/ebike/ebike0035.webp" alt="E-Bike" loading="lazy" />
+          <span class="app-photo__in app-photo__in--stack">
+            <span class:list={['app-tag app-tag--pink', !en && 'app-tag--jp']}>{L.ebikeSub}</span>
+            <AppBtn as="span" tone="pink" block jp={!en} go>{L.ebikeCta}</AppBtn>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* スマホの下のバー（この画面でする事＝店へ行く。上の「Google マップで開く」が見えている間は引っこむ） */}
+  <AppBar label={L.barLabel}>
+    <AppBtn href={mapUrl} target="_blank" rel="noopener" jp={!en}><AppIc name="pin" />{L.mapBtn}</AppBtn>
+    <AppIbtn icon="tel" label={L.telLabel} href={tel} />
+  </AppBar>
 </BaseLayout>
 
+<script>
+  // 出発の駅を選ぶ部品（TEXT7.md 3-5）。字は札の data- 属性から読むだけ（このファイルに日本語・英語を書かない）。
+  // 押した札だけ選んだ形に・大きい数字・横の字・道のりの1つ目の点と路線と一言・読み上げを替え、'br:station' を送る（地図の係が受ける）。読み込んだときは送らない
+  const box = document.querySelector<HTMLElement>('[data-ori-box]');
+  if (box) {
+    const chips = Array.from(box.querySelectorAll<HTMLButtonElement>('button[data-ori]'));
+    const pick = (r: string) => box.querySelector<HTMLElement>(`[data-r="${r}"]`);
+    const n = pick('n'), pre = pick('pre'), from = pick('from'), say = pick('say'), read = pick('read');
+    const oName = pick('o-name'), oLine = pick('o-line'), oSub = pick('o-sub'), oLeg = pick('o-leg');
+    const still = () => document.documentElement.getAttribute('data-motion') === '0' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 日本語の文は「。」「、」の後ろで区切って塊ごとに折る（字は変えない）。区切りの無い文（英語など）はそのまま入れる
+    const setText = (el: HTMLElement | null, text: string) => {
+      if (!el) return;
+      const parts = text.split(/(?<=[。、])/).filter(Boolean);
+      if (parts.length < 2) { el.textContent = text; return; }
+      el.textContent = '';
+      parts.forEach((p) => { const s = document.createElement('span'); s.className = 'ac-ph'; s.textContent = p; el.append(s); });
+    };
+    let raf = 0;
+    const countTo = (to: number) => {
+      if (!n) return;
+      const fromN = parseInt(n.textContent || '0', 10) || to;
+      cancelAnimationFrame(raf);
+      if (still() || fromN === to) { n.textContent = String(to); return; }
+      const t0 = performance.now(), dur = 420;
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        n.textContent = String(Math.round(fromN + (to - fromN) * e));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const choose = (b: HTMLButtonElement) => {
+      const d = b.dataset;
+      chips.forEach((c) => c.setAttribute('aria-pressed', c === b ? 'true' : 'false'));
+      countTo(parseInt(d.min || '0', 10));
+      if (pre) { pre.textContent = d.approx || ''; pre.hidden = !d.approx; }
+      if (from) from.textContent = d.cap || '';
+      if (oName) oName.textContent = d.stop || '';
+      if (oLine) oLine.textContent = d.line || '';
+      setText(oSub, d.sub || '');
+      if (say) say.textContent = d.say || '';
+      // 道のりの赤い線を引き直す・数字を軽く弾ませる（動きを減らす設定では CSS が止める）
+      [oLeg, read].forEach((el) => { if (!el) return; el.classList.remove('is-go'); void el.offsetWidth; el.classList.add('is-go'); });
+      document.dispatchEvent(new CustomEvent('br:station', { detail: { key: d.ori } }));
+    };
+    chips.forEach((b) => b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') !== 'true') choose(b); }));
+  }
+</script>
+
 <style>
-  /* ---- ページの上（店の写真が見えるよう高さは画面の 72%・TAKE指示 2026-07-10） ---- */
-  .ac-hero { position: relative; height: max(520px, calc(var(--br-svh, 100svh) * 0.72)); overflow: hidden; background: #111; }
-  .ac-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; }
-  .ac-hero__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding-bottom: clamp(28px, 4vw, 52px); color: #fff; }
-  .ac-hero__title { margin: 0 0 20px; font-size: calc(clamp(56px, 9.4vw, 120px) * var(--br-k)); }
-  .ac-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .ac-chips .br-chip { font-size: calc(18px * var(--br-kl)); padding: 6px 12px 8px; }
-  .ac-hero__cap { margin: 16px 0 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: #fff; }
-  .ac-hero__cap.br-mt { font-size: 15.5px; font-weight: 300; line-height: 1.7; }
+  /* ---- 1 最初の画面 ---- */
+  .ac-top { padding: 22px 0 var(--app-sec-y); }
+  .ac-top__g { display: grid; gap: 16px; }
+  .ac-top__g > * { min-width: 0; }
+  .ac-ttl .app-sub { margin-top: 8px; }
+  .ac-hero { position: relative; margin: 0; overflow: hidden; border-radius: var(--app-r-card); aspect-ratio: 4 / 3; background: var(--app-ink); }
+  .ac-hero > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 
-  /* ---- ACCESS: 地図＋行き方（PC は2列。地図は左・行は右の上にそろえる） ---- */
-  /* r6: 区切りそのものが地図の帯（幅いっぱい）。色は地図の変数だけ（?map=dark では地は透過・字は白＝ほかの区切りと同じ見え方） */
-  .ac-way { background: var(--map-sea); color: var(--map-on-sea); }
-  .ac-way :global(.br-sec-head) { color: var(--map-on-sea); }
-  .ac-way .br-rows > * { border-bottom-color: color-mix(in srgb, var(--map-on-sea) 45%, transparent); }
-  /* 海の上の字（地図の絵の中）も同じ変数で。絵は road の係（絵が替わっても同じ変数を指す） */
-  .ac-way :global(.ac-map .ac-dm .on-sea), .ac-way :global(.ac-map .ac-dm .on-sea tspan) { fill: var(--map-on-sea); }
-  .ac-way :global(.ac-map .ac-dm .on-sea .m-t) { fill: var(--map-on-sea-sub); }
-  .ac-way__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--br-gap-block) clamp(40px, 6vw, 96px); align-items: center; }
-  .ac-way__grid :global(.ac-map) { max-width: 660px; }
-  .ac-modes { border-top: var(--br-rule) solid currentColor; }
-  /* r6: 印（電車・徒歩・車）を左に大きく置き、その右に 見出し → 太い時間 → 説明 を縦に（前は印 22px・見出しと説明が横に2列で、説明が 20 字で折れた） */
-  .ac-modes .ac-mode { --ac-pad: clamp(24px, 2.4vw, 34px); position: relative; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: var(--ac-pad) 0 var(--ac-pad) 76px; }
-  .ac-mode dt { font-size: calc(19px * var(--br-kl)); line-height: 1.25; }
-  .ac-mode__ic { position: absolute; left: 0; top: calc(var(--ac-pad) - 2px); width: 48px; height: 48px; stroke-width: 2.2px; }
-  .ac-mode__ic :global(path) { vector-effect: non-scaling-stroke; }
-  /* 太い1行（直通60分・徒歩4分・約15分）。英字の題の字体で大きく＝時間が一目で読める */
-  .ac-mode__v { display: block; margin: 0 0 14px; font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: calc(clamp(36px, 3.4vw, 50px) * var(--br-k)); letter-spacing: 0.004em; line-height: 0.95; text-transform: uppercase; color: var(--map-on-sea); }
-  .ac-mode__b { display: block; max-width: var(--br-measure); font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: var(--map-on-sea); }
-  :global(html[lang="ja"]) .ac-s { display: inline-block; }
-  .ac-mode__b :global(.ac-nw) { white-space: nowrap; }
-  /* 荷物預かり（r6）: 左に題・右に文とボタン。地の上に直接（板なし） */
-  .ac-lug { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--br-gap-title) clamp(40px, 6vw, 96px); align-items: start; }
-  .ac-lug__k { margin: 0; font-family: var(--font-heading-jp); font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; line-height: 1.4; color: #fff; }
-  :global(html[lang="en"]) .ac-lug__k { font-family: var(--font-heading); font-style: italic; font-weight: 800; font-size: calc(clamp(30px, 3.3vw, 42px) * var(--br-k)); line-height: 1; text-transform: uppercase; }
-  .ac-lug__body p { margin: 0 0 12px; max-width: var(--br-measure); font-size: var(--br-fs-body); font-weight: 500; line-height: var(--br-lh-body); color: #FFFFFFE6; }
-  .ac-lug strong { color: #fff; font-weight: 700; }
-  .ac-lug__btn { margin-top: 16px; }
+  /* 要点の字の行: 札・チップの形にしない（押せない）。区切りの「／」は各項目の頭に付けて、行の頭に来た物は左の外で切る */
+  .ac-facts { overflow: hidden; }
+  .ac-facts ul { display: flex; flex-wrap: wrap; row-gap: 4px; margin: 0 0 0 -1.5em; padding: 0; list-style: none; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .04em; line-height: 1.35; }
+  .ac-facts li { display: flex; align-items: baseline; white-space: nowrap; }
+  .ac-facts li::before { content: "／"; display: inline-block; width: 1.5em; text-align: center; font-family: var(--font-body); font-weight: 400; color: var(--app-mute); }
+  .ac-facts__star { margin-right: .2em; color: var(--color-brand-hot); }
 
-  /* ---- 店の地図（Google マップ・暗くする filter をやめ、白黒寄りで薄く＝EC の地図の色に近い見え方）と住所 ---- */
-  .ac-loc__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--br-gap-block) clamp(40px, 6vw, 96px); align-items: center; }
-  .ac-where__rows { border-top: var(--br-rule) solid currentColor; }
-  .ac-where__rows { list-style: none; margin: 0; padding: 0; }
-  .ac-where__rows .br-row { grid-template-columns: 104px minmax(0, 1fr); padding: 20px 0; }
-  .ac-where__rows .br-row--act { grid-template-columns: 104px minmax(0, 1fr) auto; color: inherit; text-decoration: none; }
-  .ac-where__rows .br-row--act .br-row__ico { width: 20px; height: 20px; justify-self: end; align-self: center; }
-  .ac-where__rows .br-row__v { font-size: var(--br-fs-body); color: #fff; }
-  /* 番地「1-15-2」の途中で折らない（PC は右にアイコンの列が増えて、前の幅だと「1-／15-2」と折れた）。入らないときは郵便番号の後ろで折れる */
-  @media (min-width: 601px) { .ac-addr { white-space: nowrap; } }
-  .ac-where__btn { margin-top: var(--br-gap-title); }
-  .ac-where__btn svg { width: 18px; height: 18px; flex: none; }
-  .ac-gmap { position: relative; }
-  .ac-gmap iframe { display: block; width: 100%; height: clamp(340px, 36vw, 520px); background: #111; filter: grayscale(1) sepia(0.12) contrast(0.95); }
+  .ac-acts { display: flex; align-items: center; gap: 10px; }
+  .ac-acts > :global(.app-btn) { flex: 1; min-width: 0; }
+  .ac-acts > :global(.app-ibtn) { width: 60px; height: 60px; }
 
-  /* ---- 二択 ---- */
-  .ac-rides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); }
-  .ac-ride { position: relative; display: block; color: #fff; text-decoration: none; }
-  .ac-ride__ph { aspect-ratio: 16 / 9; }
-  .ac-ride:first-child .ac-ride__ph img { object-position: center 30%; }
-  .ac-ride__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: clamp(18px, 2.4vw, 30px); }
-  .ac-ride__sub { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: #FFFFFFE6; }
-  .ac-ride:is(:hover, :focus-visible) .br-btn { background: var(--color-brand-hot); color: #fff; }
-  .ac-ride:is(:hover, :focus-visible) .br-btn--ebike { background: var(--color-ink); color: #fff; }
+  .ac-rows a.app-row:active { background: var(--app-sel); }
 
-  /* ---- 動き（段 2 以上）: 行の太い時間の字は、行が出たあと左から現れる ---- */
-  :global(html[data-mo2] .br-st.is-in) .ac-mode__v { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.2s) backwards; }
+  /* Google マップ: 地（--app-rise）の上に印と字を敷いておき、その上に埋め込み。読み込めなければ地と印が見える */
+  .ac-gmap { position: relative; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-rise); min-height: 260px; }
+  .ac-gmap__fb { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--app-mute); font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); text-decoration: none; }
+  .ac-gmap iframe { position: relative; display: block; width: 100%; height: 260px; filter: grayscale(1) sepia(0.12) contrast(0.95); }
 
-  @media (max-width: 1023px) {
-    .ac-way__grid, .ac-loc__grid { grid-template-columns: minmax(0, 1fr); }
-    .ac-way__grid :global(.ac-map) { width: 100%; max-width: 640px; margin-inline: auto; }
-    .ac-loc__info { order: 2; }
+  @media (min-width: 768px) {
+    .ac-hero { aspect-ratio: 16 / 8; }
+    .ac-gmap, .ac-gmap iframe { height: 320px; }
   }
-  @media (max-width: 767px) {
-    .ac-hero { height: max(440px, calc(var(--br-svh, 100svh) * 0.62)); }
-    .ac-rides { grid-template-columns: minmax(0, 1fr); }
-    .ac-ride__ph { aspect-ratio: 4 / 3; }
-    .ac-where__btn { display: flex; width: 100%; }
+  @media (min-width: 1024px) {
+    .ac-top { padding-top: 44px; }
+    .ac-top__g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 22px 40px; }
+    .ac-ttl { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+    .ac-ttl .app-sub { margin: 0 0 8px; text-align: right; }
+    .ac-hero { grid-column: 1 / -1; aspect-ratio: 1240 / 520; }
+    .ac-facts { grid-column: 1; grid-row: 3; }
+    .ac-facts ul { font-size: var(--app-fs-22); }
+    .ac-gmap { grid-column: 1; grid-row: 4; min-height: 180px; height: auto; }
+    .ac-gmap iframe { position: absolute; inset: 0; height: 100%; }
+    .ac-acts { grid-column: 1; grid-row: 5; }
+    .ac-rows { grid-column: 2; grid-row: 3 / span 3; align-self: start; }
+    .ac-rows .app-row { min-height: 72px; }
   }
-  @media (max-width: 600px) {
-    .ac-modes .ac-mode { padding-left: 60px; }
-    .ac-mode__ic { width: 40px; height: 40px; }
-    .ac-lug { grid-template-columns: minmax(0, 1fr); }
-    .ac-lug__btn { display: flex; width: 100%; }
-    .ac-where__rows .br-row { grid-template-columns: 84px minmax(0, 1fr); }
-    .ac-where__rows .br-row--act { grid-template-columns: 84px minmax(0, 1fr) auto; }
-    .ac-zip { display: block; }
+
+  /* ---- 2 ACCESS（地図＝帯）。地図の絵と箱（figure.ac-map）は road の係＝ここでは触らない ---- */
+  .ac-band { position: relative; overflow: hidden; overflow: clip; padding: 0 0 var(--app-sec-y); }
+  .ac-band__w { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ac-band__head { position: relative; z-index: 2; padding-top: var(--app-sec-y); padding-bottom: 10px; color: var(--map-ink); }
+  .ac-band__head .app-h2, .ac-band__head .app-sub { color: var(--map-ink); }
+  .ac-band__side { position: relative; z-index: 3; display: grid; gap: 16px; margin-top: 22px; min-width: 0; }
+  .ac-band__side > * { min-width: 0; }
+
+  .ac-ori { display: grid; gap: 12px; }
+  .ac-ori__q { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-19); line-height: 1.3; }
+  :global(html[lang="en"]) .ac-ori__q { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-22); letter-spacing: .01em; }
+  /* 駅の札: 横に送らない。スマホは 3＋3 の同じ幅（英語は 2 列×3 段）＝6つとも最初から見える（LEAD.md 08:20 の 2-1） */
+  .ac-oris { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ac-oris--en { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-oris .app-chip { justify-content: center; min-width: 0; padding: 0 8px; white-space: normal; text-align: center; line-height: 1.15; }
+  .ac-oris .app-chip--en { font-size: var(--app-fs-15); }
+  .ac-oris .app-chip:active { transform: scale(var(--app-press)); }
+
+  /* 大きい数字（駅を替えると数が動く・軽く弾む） */
+  .ac-read { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; }
+  .app-read__pre { font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-17); margin-bottom: .2em; }
+  .app-read__n { display: inline-block; min-width: 1.05em; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-num); line-height: .8; font-variant-numeric: tabular-nums; transform-origin: left bottom; }
+  .app-read__u { font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-22); }
+  :global(html[lang="en"]) .app-read__u { font-family: var(--app-font-head); font-weight: 800; font-style: italic; }
+  .app-read__cap { margin: 0 0 4px 8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-15); line-height: 1.4; }
+  :global(html[lang="en"]) .app-read__cap { font-family: var(--app-font-head); font-size: var(--app-fs-17); letter-spacing: .03em; }
+  .ac-read.is-go .app-read__n { animation: ac-tick .36s var(--app-spring); }
+  @keyframes ac-tick { from { transform: scale(.86); } to { transform: scale(1); } }
+
+  /* 道のり（駅 → 路線 → 鎌倉駅 東口 → 徒歩 → BEETLE RIDER） */
+  .ac-tripcard { padding: 20px 20px 16px; }
+  .app-trip { display: grid; }
+  .app-trip__stop { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 34px; }
+  .app-trip__dot { justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: var(--app-bg); box-shadow: inset 0 0 0 3px #fff; }
+  .app-trip__dot--goal { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 0; background: none; box-shadow: none; color: var(--color-brand-hot); }
+  .app-trip__name { font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); line-height: 1.3; }
+  .app-trip__name--en { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-22); line-height: 1; }
+  .app-trip__leg { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+  .app-trip__line { position: relative; justify-self: center; width: 4px; min-height: 58px; overflow: hidden; border-radius: var(--app-r-pill); background: var(--app-sunk); }
+  .app-trip__line::after { content: ""; position: absolute; inset: 0; background: var(--color-brand-hot); transform-origin: top; }
+  .app-trip__line.is-go::after { animation: ac-draw .5s var(--app-ease-io); }
+  @keyframes ac-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .app-trip__line--walk { width: 0; border-radius: 0; background: none; border-left: 4px dotted #fff; }
+  .app-trip__line--walk::after { display: none; }
+  .app-trip__txt { margin: 0; padding: 8px 0 12px; font-size: var(--app-fs-14); line-height: 1.7; color: var(--app-soft); }
+  .app-trip__txt b { display: block; font-family: var(--font-heading-jp); font-size: var(--app-fs-15); color: #fff; }
+  .app-trip__txt :global(.ac-ph) { display: inline-block; }
+  .ac-band__note { margin: 0; font-size: var(--app-fs-14); }   /* 長い注記（英語は 130 字を超える）は 13px にしない（roomcheck 2） */
+
+  @media (prefers-reduced-motion: reduce) {
+    .ac-read.is-go .app-read__n, .app-trip__line.is-go::after { animation: none; }
   }
+  :global(html[data-motion="0"]) .ac-read.is-go .app-read__n, :global(html[data-motion="0"]) .app-trip__line.is-go::after { animation: none; }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    /* 部品は地図の下に2列: 上＝問いと札（ja は 6 つ 1 行・en は 3＋3）／左＝大きい数字と説明／右＝道のりのカード */
+    .ac-band__head { padding-bottom: 0; }
+    .ac-band__side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 32px; align-items: start; margin-top: 8px; }   /* 帯の上から札まで 700px を目安に（LEAD.md ACCESS の 8）＝地図の下の空きを詰める */
+    .ac-ori { display: contents; }
+    .ac-ori__q, .ac-oris { grid-column: 1 / -1; }
+    .ac-oris { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .ac-oris--en { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ac-read { grid-column: 1; grid-row: 3; }
+    .ac-band__note { grid-column: 1; grid-row: 4; }
+    .ac-tripcard { grid-column: 2; grid-row: 3 / span 2; }
+  }
+  @media (min-width: 1200px) {
+    /* 題（左・中身の 55% まで）→ 地図（2 段目・中身の幅いっぱい）／部品は右の列（1〜2 段目をまたぐ・上ぞろえ・地の上）。
+       格子は「中身の幅の列」と「幅 0 の列」。部品は幅 0 の列に置いて左へ自分の幅だけずらす＝中身の右の端にそろう。
+       地図（road の係の figure）には何も書かない＝空いている 2 段目の左の列（中身の幅いっぱい）に自然に入る。
+       右の列が地図より高くなっても、段が伸びる＝切れない（LEAD.md A「1200px からの右の列」） */
+    .ac-band__w { --ac-side-w: min(440px, calc(min(100vw - var(--app-pad-x) * 2, var(--app-maxw)) * .331 - 28px)); grid-template-columns: minmax(0, 1fr) 0; grid-template-rows: auto 1fr; column-gap: 0; }
+    .ac-band__head { grid-row: 1; grid-column: 1; max-width: 55%; padding-bottom: 0; }
+    .ac-band__side { grid-row: 1 / span 2; grid-column: 2; align-self: start; width: var(--ac-side-w); margin: 0 0 0 calc(var(--ac-side-w) * -1); padding-top: var(--app-sec-y); gap: 18px; }
+  }
+
+  /* ---- 3 LUGGAGE ---- */
+  .ac-lug { display: grid; gap: 14px; }
+  .ac-lug__head .app-sub { margin-top: 8px; }
+  .ac-lug__list { max-width: 640px; }
+  .ac-lug__list .app-row__v small { margin-top: 2px; font-size: var(--app-fs-14); }   /* 英語は 110 字を超える＝13px にしない */
+  .ac-lug__ic { background: #fff; color: var(--color-ink); }
+  .ac-lug__go:active { background: var(--app-sel); }
+  @media (min-width: 1024px) {
+    .ac-lug { grid-template-columns: 260px minmax(0, 640px); gap: 24px; align-items: start; }
+  }
+
+  /* ---- 4 Pick Your Ride. ---- */
+  .ac-pick__card:first-child > img { object-position: center 30%; }
 </style>

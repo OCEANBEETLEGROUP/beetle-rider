@@ -7,12 +7,21 @@
  *   ・いちばん下に「運営会社」（会社情報の事実だけ・点線の行・文は src/i18n の about.company.*）
  *   ・変えていないもの: 文（src/i18n）・section の id。マニフェストは日本語のページでも英語（意図的なアートディレクション。TAKE裁定 2026-07-10）
  * r6（2026-12-08・5回目）: 余白と字を ROOM.md の変数に（本文 --br-fs-body・列の間・帯の写真の下の間・運営会社の行）。文・写真・項目は前のまま
+ * r7（2026-12-09・6回目・info の係）: KIT.md 4-2「ここだけは読み物でよい。写真と語りを今の順のまま、余白と字と角丸だけ新しい決まりに。
+ *   2つの道はトップと同じ写真のカード2枚。会社の行は .app-list」。文・写真・順・id は前のまま。
+ *   ・区切りの中の写真（帯・縦の写真）は角丸の写真（--app-r-card）。ページの上と引用の写真は画面の幅いっぱいのまま
+ *   ・THE CROSSROADS＝土台の .app-two（写真のカード2枚・カード全体が1つのリンク・右下に丸い矢印＝字は足さない）
+ *   ・運営会社＝.app-list＋.app-row（左に見出し・右に値。押せない）
+ *   ・区切りの中の角丸の写真は、スクロールでゆっくり動かさない（data-par を外した＝ほかの係の角丸の写真と同じ。写真は前のまま）。
+ *     ページの上と引用の、画面の幅いっぱいの写真は前のまま動く
+ *   ・はじめの1文の区切り（行間の広い文だけ）: スマホは上下を行間の半分だけ詰める＝見た目の空きが決まりの数（56px）
  * 2026-12-02（3回目・DEV）: TAKE A1「アバウトページに関しては、誰も読まないと思うのでいらないかもしれません」＝ページは残して軽く整えるだけ（ヘッダーから外すのは chrome の係）。
  *   ・段 2 以上: 大きい写真がスクロールより少しゆっくり動く（data-par）・2つの入口・マニフェスト・運営会社の行が順に出る（data-stagger）
  *   ・マニフェストの「—」は「,」に（手引きの「入れないもの」）。i18n の文のダッシュは、出すときだけ共通の部品 noDash で外す（i18n は変えない）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
+import AppIc from '../app/AppIc.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations, type TranslationKey } from '../../i18n/index';
 import { noDash } from '../text/noDash';
@@ -51,7 +60,7 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   </section>
 
   {/* 語りの文（細い明朝）＋縦書きの明朝（文の中の言葉「異世界」） */}
-  <section class="br-sec">
+  <section class="br-sec ab-saysec">
     <div class="br-wrap ab-say">
       <p class:list={['ab-text ab-say__text reveal', !en && 'br-mt']}>{t('about.s1.editorial')}</p>
       <span class="br-kanji ab-say__kanji" lang="ja" aria-hidden="true">異世界</span>
@@ -62,7 +71,7 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   <section class="br-sec" id="sec-ritual">
     <div class="br-wrap">
       <SectionTitle heading={one('about.s2.heading')} sub={nd(s('about.s2.sub'))} />
-      <div class="br-photo ab-band reveal" data-par="0.12">
+      <div class="br-photo ab-band reveal">
         <img src="/assets/chopper/promo/674A3883.webp" alt="" loading="lazy" decoding="async" />
       </div>
       <div class="ab-pair">
@@ -92,12 +101,12 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   <section class="br-sec" id="sec-rebel">
     <div class="br-wrap">
       <SectionTitle heading={one('about.s3.heading')} sub={s('about.s3.sub')} />
-      <div class="br-photo ab-band reveal" data-par="0.12">
+      <div class="br-photo ab-band reveal">
         <img src="/assets/route/KAMAKURA.webp" alt="" loading="lazy" decoding="async" />
       </div>
       <div class="ab-pair">
         <p class:list={['ab-text reveal', !en && 'br-mt']}>{t('about.s3.editorial')}</p>
-        <div class="br-photo ab-pic reveal" data-par="0.1">
+        <div class="br-photo ab-pic reveal">
           <img src="/assets/route/KAMAKURA_BIG BUDA1.webp" alt="Great Buddha of Kamakura" loading="lazy" decoding="async" />
         </div>
       </div>
@@ -119,7 +128,7 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   <section class="br-sec" id="sec-craft">
     <div class="br-wrap">
       <SectionTitle heading={one('about.s4.heading')} sub={s('about.s4.subtitle')} />
-      <div class="br-photo ab-band ab-band--craft reveal" data-par="0.12">
+      <div class="br-photo ab-band ab-band--craft reveal">
         <img src="/assets/chopper/promo/beetle_shop_brc_008.webp" alt="" loading="lazy" decoding="async" />
       </div>
       {/* マニフェスト（日本語ページでも英語＝意図的なアートディレクション。TAKE裁定 2026-07-10）。PC は写真が左・文が右 */}
@@ -132,7 +141,7 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
           <p class="br-d reveal">This country was built by hands, not desks.<br>We're here to remind you.</p>
           <p class="br-d reveal">That's <span class="ab-mani__brand">OCEANBEETLE</span>.</p>
         </div>
-        <div class="br-photo ab-pic reveal" data-par="0.1">
+        <div class="br-photo ab-pic reveal">
           <img src="/assets/chopper/promo/beetle_shop_brc_044.webp" alt="OCEANBEETLE Craftsman" loading="lazy" decoding="async" />
         </div>
       </div>
@@ -143,23 +152,21 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   <section class="br-sec" id="sec-crossroads">
     <div class="br-wrap">
       <SectionTitle heading={s('about.crossroads.heading')} sub={s('about.crossroads.sub')} />
-      <div class="ab-roads" id="crossroadsGrid" data-stagger="0.12">
-        <a href={localePath('/ebike', lang)} class="ab-road reveal">
-          <div class="br-photo br-shade ab-road__ph">
-            <img src="/assets/ebike/ebike0010.webp" alt="" loading="lazy" decoding="async" />
-          </div>
-          <div class="ab-road__body">
-            <h3 class="br-d ab-road__t" set:html={br('about.crossroads.ebike')} />
-            <p class="ab-road__sub">{t('about.crossroads.ebike.sub')}</p>
+      <div class="app-two ab-roads" id="crossroadsGrid">
+        <a href={localePath('/ebike', lang)} class="app-photo app-in ab-road">
+          <img src="/assets/ebike/ebike0010.webp" alt="" loading="lazy" decoding="async" />
+          <div class="app-photo__in ab-road__in">
+            <h3 class="ab-road__t" set:html={br('about.crossroads.ebike')} />
+            <span class="ab-road__sub">{t('about.crossroads.ebike.sub')}</span>
+            <span class="ab-road__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>
           </div>
         </a>
-        <a href={localePath('/chopper', lang)} class="ab-road reveal">
-          <div class="br-photo br-shade ab-road__ph">
-            <img src="/assets/chopper/promo/R0006459.webp" alt="" loading="lazy" decoding="async" />
-          </div>
-          <div class="ab-road__body">
-            <h3 class="br-d ab-road__t" set:html={br('about.crossroads.chopper')} />
-            <p class="ab-road__sub">{t('about.crossroads.chopper.sub')}</p>
+        <a href={localePath('/chopper', lang)} class="app-photo app-in ab-road" style="--app-i:1">
+          <img src="/assets/chopper/promo/R0006459.webp" alt="" loading="lazy" decoding="async" />
+          <div class="app-photo__in ab-road__in">
+            <h3 class="ab-road__t" set:html={br('about.crossroads.chopper')} />
+            <span class="ab-road__sub">{t('about.crossroads.chopper.sub')}</span>
+            <span class="ab-road__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>
           </div>
         </a>
       </div>
@@ -170,11 +177,11 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   <section class="br-sec ab-co" id="company">
     <div class="br-wrap">
       <SectionTitle label={s('about.company.label')} heading={s('about.company.heading')} />
-      <dl class="br-rows ab-co__rows reveal" data-stagger="0.06">
+      <dl class="app-list ab-co__rows">
         {company.map((r) => (
-          <div class="br-row">
-            <dt>{r.k}</dt>
-            <dd>{r.zip ? <><span class="ab-co__zip">{r.zip}</span> {r.rest}</> : r.v}</dd>
+          <div class="app-row ab-co__row">
+            <dt class:list={['app-row__k ab-co__k', !en && 'app-row__k--jp']}>{r.k}</dt>
+            <dd class="app-row__v ab-co__v">{r.zip ? <><span class="ab-co__zip">{r.zip}</span> {r.rest}</> : r.v}</dd>
           </div>
         ))}
       </dl>
@@ -201,9 +208,11 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   .ab-say__text { font-size: clamp(16px, 1.4vw, 18px); }
   .ab-say__text.br-mt { font-size: clamp(17px, 1.55vw, 21px); }
   .ab-say__kanji { flex: none; font-size: clamp(44px, 5vw, 72px); color: #fff; }
+  @media (max-width: 767px) { .ab-saysec { padding-block: calc(var(--br-sec-y) - 9px); } }   /* 行間 2.15 の半分（約 9px）を引く */
 
-  /* ---- 写真の帯・2列 ---- */
-  .ab-band { aspect-ratio: 21 / 9; margin-bottom: clamp(44px, 5.4vw, 80px); }
+  /* ---- 写真の帯・2列（r7: 区切りの中の写真は角丸の写真） ---- */
+  .ab-band, .ab-pic { border-radius: var(--app-r-card); }
+  .ab-band { aspect-ratio: 21 / 9; margin-bottom: var(--app-sec-y2, 64px); }
   .ab-band--craft img { object-position: center 46%; }
   .ab-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--br-gap-block) clamp(40px, 7vw, 112px); align-items: center; }
   .ab-pair + .ab-pair { margin-top: clamp(72px, 9vw, 136px); }
@@ -232,22 +241,22 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
   .ab-mani p:last-child { margin-bottom: 0; }
   .ab-mani__brand { color: var(--color-brand); }
 
-  /* ---- THE CROSSROADS ---- */
-  .ab-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 32px); }
-  .ab-road { position: relative; display: block; color: #fff; text-decoration: none; }
-  .ab-road__ph { aspect-ratio: 3 / 2; }
-  /* CHOPPER の写真（縦長 R0006459）: 2026-12-02 点検の直し。真ん中より上（30%）で切ると、左下の字（CHOPPER EXPERIENCE）が白い欄干の上に来て読みにくく（768）、
-     1440 では字の端が髭に掛かった。少し下（56%）で切る＝乗っている人の顔は上の 1/4 に上がり、字の後ろは暗い道とバイクになる（写真の中身は同じ・字の大きさと位置も同じ） */
-  .ab-road:last-child .ab-road__ph img { object-position: center 56%; }
-  .ab-road__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: clamp(20px, 2.6vw, 34px); }
-  .ab-road__t { margin: 0; font-size: calc(clamp(34px, 4vw, 54px) * var(--br-k)); }
-  .ab-road__sub { margin: 14px 0 0; font-size: 15px; font-weight: 500; line-height: 1.75; color: #FFFFFFE6; }
+  /* ---- THE CROSSROADS（土台の .app-two＝写真のカード2枚。字は写真の下の方・右下に丸い矢印） ---- */
+  /* CHOPPER の写真（縦長 R0006459）: 少し下（56%）で切る＝字の後ろが暗い道とバイクになる（2026-12-02 から） */
+  .ab-road:last-child > img { object-position: center 56%; }
+  .ab-road__in { display: grid; gap: 10px; padding: 22px 76px 22px 22px; }
+  .ab-road__t { display: block; margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-h2s); line-height: .95; letter-spacing: .004em; text-transform: uppercase; }
+  .ab-road__sub { display: block; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.7; color: var(--app-soft); }
+  .ab-road__go { position: absolute; right: 22px; bottom: 22px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--color-ink); transition: transform .25s var(--app-spring); }
+  @media (hover: hover) { .ab-road:hover .ab-road__go { transform: translateX(4px); } }
 
-  /* ---- 運営会社 ---- */
+  /* ---- 運営会社（.app-list の行。押せない） ---- */
   .ab-co__rows { max-width: 880px; }
-  .ab-co__rows .br-row { grid-template-columns: 250px minmax(0, 1fr); padding: 22px 0; }
-  .ab-co__rows dt { font-size: calc(19px * var(--br-kl)); line-height: 1.35; }
-  .ab-co__rows dd { font-size: var(--br-fs-body); color: #fff; }
+  .ab-co__row { align-items: baseline; padding-block: 16px; }
+  /* 英語のページの社名の（オーシャンビートル有限会社）は語の途中で折らない（360 で「オーシャンビー／トル」と折れた・brbreaks）。英語の行は空白で折れるので変わらない */
+  :global(html[lang="en"]) .ab-co__v { word-break: keep-all; overflow-wrap: anywhere; }
+  .ab-co__k { width: 220px; }
+  .ab-co__v { margin: 0; font-size: var(--app-fs-16); line-height: 1.7; color: #fff; }
 
   @media (max-width: 860px) {
     .ab-pair { grid-template-columns: minmax(0, 1fr); }
@@ -259,11 +268,11 @@ const company = (['name', 'rep', 'hq', 'est', 'invoice'] as const).map((r) => {
     .ab-say { gap: 14px; }
     .ab-say__kanji { font-size: clamp(36px, 11vw, 52px); }
     .ab-quote { height: clamp(380px, 64vh, 560px); }
-    .ab-roads { grid-template-columns: minmax(0, 1fr); }
-    .ab-road__ph { aspect-ratio: 4 / 3; }
+    .ab-road__t { font-size: var(--app-fs-h3); }
   }
   @media (max-width: 739px) {
-    .ab-co__rows .br-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 18px 0; }
+    .ab-co__row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .ab-co__k { width: auto; }
     .ab-co__zip { display: block; }
   }
 </style>

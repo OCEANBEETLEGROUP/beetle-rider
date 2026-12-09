@@ -1,19 +1,24 @@
 ---
 /**
- * FAQ v4（2026-12-02・3回目・DEV）: 遊び心 1 で完成して見えるように（TAKE 12/02 G1「遊び心は1番をベースに」）・動きを足す（G5）・完成度（G6）
- *   前の版の考え方（TAKE指示 2026-07-06）はそのまま: CHOPPER / E-BIKE のタブ、よくある4つ、免許のチェック、質問の一覧の順。免許まわりを各タブの先頭に固定。
- *   ・題は SectionTitle（英字の大きい斜体＋日本語は横に明朝）。読み物のページなので、PC では真ん中の1列（760px・EC と同じ決まり）
- *   ・よくある4つ: 2つずつ並べたマス（上に太い線・小さい見出し・太い字の答え）。遊び心 2 以上では、テープで貼った紙のメモに手書きの「before you ride.」
- *   ・乗る前に読むページへの入口を強く（CHOPPER＝ライドガイド /chopper/ride-guide/・E-BIKE＝交通ルール /ebike-rules/）。言葉はそのページの題と、前からある一言
- *     2026-12-02（点検 R2-R2-17・まとめ直し）: CHOPPER のタブはライドガイドの白い板（部品 chopper/RideGuideCard＝CHOPPER の一覧・車両のページと同じ）
- *   ・質問は点線の行＋右の「＋」。開くと「−」。高さが伸びる動きは付けない（すぐ出る）。段 2 以上は、開いた答えがその場で薄く出る（0.35 秒）
- *   ・変えていないもの: 質問と答えの文（i18n）・構造化データ（FAQPage）・id・data-faq-*・#ebike で E-BIKE のタブを開く動き。
- *     答えの文のダッシュ（—・–）は、出すときだけ共通の部品 noDash で「：」「: 」「, 」「to」に替える（i18n は変えない・手引きの「入れないもの」）
+ * FAQ（r7・2026-12-09・6回目・TAKE 12/08 夜「もっとアプリライクなレイアウト・デザイン・アニメーション」「ACCESS、FAQページ手抜きすぎ」）
+ *   見本: ~/brdesign_work/r7/proto/final/src/faq.html・KIT.md 3-6・LEAD.md I（ヘルプセンターの型に見せない）
+ *   ・題 FAQ ＋ CHOPPER／E-BIKE の切り替え（土台の .app-seg・既定の大きさ）。id（tabChopper・tabEbike・panelChopper・panelEbike）と #ebike で E-BIKE を開く動きは前のまま
+ *   ・主役は質問そのもの（大きい太字・カードに入れず細い線で区切る・答えは店の声＝明朝）。1つずつ開く行は <details>（JS が無くても読める）
+ *   ・探す欄と種類のチップは小さく脇へ（チップは線の縁・数は出さない。件数は目に見えない読み上げの行）。PC は左の列 300px に付いてくる
+ *   ・要点の行4つ（見出しは白い太字＋答え。押すとその質問が開く）と案内のカード（CHOPPER＝部品 RideGuideCard／E-BIKE＝RIDE RIGHT.）は質問の下
+ *   ・LICENSE CHECK（部品 LicenseCard）は CHOPPER のときだけ。ほかに聞きたいこと（DM）。スマホの下のバー＝2つの乗り物と ACCESS
+ *   変えていないもの: 質問と答えの文（i18n）・構造化データ（FAQPage）・要点の行の字・RIDE RIGHT. の一言とボタンの字・DM の行き先
+ *   答えの文のダッシュは、出すときだけ共通の部品 noDash で替える（i18n は変えない）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import RideGuideCard from '../../components/chopper/RideGuideCard.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
+import AppBtn from '../app/AppBtn.astro';
+import AppIbtn from '../app/AppIbtn.astro';
+import AppIc from '../app/AppIc.astro';
+import AppBar from '../app/AppBar.astro';
+import { rulesCopy, splitRule } from '../ebike/rulesCopy';
+import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 import { noDash as noDashFor } from '../text/noDash';
@@ -25,33 +30,70 @@ const chopperKeys = ['license', 'alcohol', 'weather', 'checkin', 'equipment', 'c
 const ebikeKeys = ['license', 'helmet', 'tandem', 'alcohol', 'weather', 'checkin', 'insurance', 'luggage', 'extension', 'cancel'] as const;
 
 const chopperFaq = chopperKeys.map(k => ({
+  key: k as string,
   title: t(lang, `chopper.faq.${k}.title` as any) as string,
   content: t(lang, `chopper.faq.${k}.content` as any) as string,
 }));
 const ebikeFaq = ebikeKeys.map(k => ({
+  key: k as string,
   title: t(lang, `ebike.faq.${k}.title` as any) as string,
   content: t(lang, `ebike.faq.${k}.content` as any) as string,
 }));
-// 出すときだけダッシュを外す（共通の部品 ../text/noDash: 数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「: 」か「, 」・日本語は「：」）
+// 出すときだけダッシュを外す（共通の部品 ../text/noDash）
 const noDash = (s: string) => noDashFor(s, lang);
 
-const chopperFacts = en
-  ? [['LICENSE', 'Large motorcycle license + IDP (Category A)'], ['CANCEL', 'Free until 5 days before'], ['INSURANCE', 'Liability insurance included'], ['FUEL', 'Refill to about 90% before return: premium fuel, the YELLOW nozzle']]
-  : [['免許', '大型二輪免許＋IDP（Category A）必須'], ['キャンセル', '5日前まで無料'], ['保険', '対人・対物保険込み'], ['ガソリン', '9割まで入れて返す・ハイオク指定（黄色のノズル）']];
-const ebikeFacts = en
-  ? [['LICENSE', 'No license required'], ['HELMET', 'Optional: free rental, recommended'], ['AGE', '16 or older only'], ['TANDEM', 'One rider per bike. No passengers.']]
-  : [['免許', '不要'], ['ヘルメット', '任意（無料貸出・着用推奨）'], ['年齢', '16歳以上'], ['二人乗り', '不可（1台1名）']];
+// 質問の種類（TEXT7.md 6-6 の表のとおり。CHOPPER のタンデムは「装備」＝LEAD.md 05:00）
+const CAT: Record<'chopper' | 'ebike', Record<string, string>> = {
+  chopper: { license: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money' },
+  ebike: { license: 'rule', tandem: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', helmet: 'gear', insurance: 'money', extension: 'money', cancel: 'money' },
+};
+const CATS: [string, string][] = en
+  ? [['all', 'ALL'], ['rule', 'LICENSE & RULES'], ['day', 'ON THE DAY'], ['gear', 'GEAR'], ['road', 'ON THE ROAD'], ['money', 'MONEY']]
+  : [['all', 'すべて'], ['rule', '免許とルール'], ['day', '当日のこと'], ['gear', '装備'], ['road', '走る'], ['money', 'お金']];
 
-// 乗る前に読むページへの入口（言葉はそのページの題・前からある一言）。2026-12-02 まとめ直しから、CHOPPER のタブは部品 chopper/RideGuideCard（下の chopper の行は使っていない・E-BIKE だけ）
-const go = {
-  chopper: { href: localePath('/chopper/ride-guide', lang), title: 'CHOPPER RIDE GUIDE', sub: en ? 'Please read before you ride.' : '乗る前に必ずお読みください。', btn: en ? 'RIDE GUIDE' : 'ライドガイド', cls: '' },
-  ebike: { href: localePath('/ebike-rules', lang), title: 'RIDE RIGHT.', sub: en ? 'E-Bike riding rules: the 3-minute read.' : 'E-BIKEの交通ルールまとめ（3分で読めます）', btn: en ? 'RIDE RULES' : '交通ルール', cls: 'br-btn--ebike' },
+// 折ってよい所で区切った字（日本語は文節の途中で折らない＝LEAD.md E）。字そのものは今のまま（span でつなぐだけ）
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const ph = (parts: string[]) => parts.map((p) => `<span class="hm-nw">${esc(p)}</span>`).join('');
+
+// 要点の行（字は前の .fq-facts のまま）。jump＝押すと開く質問
+const chopperFacts = en
+  ? [['LICENSE', esc('Large motorcycle license + IDP ') + ph(['(Category A)']), 'license'], ['CANCEL', 'Free until 5 days before', 'cancel'], ['INSURANCE', 'Liability insurance included', 'insurance'], ['FUEL', 'Refill to about 90% before return: premium fuel, the YELLOW nozzle', 'fuel']]
+  : [['免許', ph(['大型二輪免許＋', 'IDP（Category A）', '必須']), 'license'], ['キャンセル', ph(['5日前まで', '無料']), 'cancel'], ['保険', ph(['対人・', '対物保険込み']), 'insurance'], ['ガソリン', ph(['9割まで', '入れて返す・', 'ハイオク指定', '（黄色のノズル）']), 'fuel']];
+const ebikeFacts = en
+  ? [['LICENSE', 'No license required', 'license'], ['HELMET', 'Optional: free rental, recommended', 'helmet'], ['AGE', '16 or older only', 'license'], ['TANDEM', 'One rider per bike. No passengers.', 'tandem']]
+  : [['免許', '不要', 'license'], ['ヘルメット', ph(['任意', '（無料貸出・', '着用推奨）']), 'helmet'], ['年齢', '16歳以上', 'license'], ['二人乗り', ph(['不可', '（1台1名）']), 'tandem']];
+
+// E-BIKE の側の案内のカード（RIDE RIGHT.）: 題・一言・ボタンの字は前のまま（TEXT7.md 6-9）。中の4行は E-BIKE のページの今の字（ebike/rulesCopy・訳し直さない）
+const R = rulesCopy(lang);
+const rr = {
+  href: localePath('/ebike-rules', lang),
+  title: 'RIDE RIGHT.',
+  sub: en ? 'E-Bike riding rules: the 3-minute read.' : 'E-BIKEの交通ルールまとめ（3分で読めます）',
+  btn: en ? 'RIDE RULES' : '交通ルール',
+  hook: R.bigIdeaTitle,
+  rules: [splitRule(R.r1t), splitRule(R.r2t), splitRule(R.r4t)],
 };
 
 const panels = [
-  { name: 'chopper', id: 'panelChopper', facts: chopperFacts, faq: chopperFaq, go: go.chopper },
-  { name: 'ebike', id: 'panelEbike', facts: ebikeFacts, faq: ebikeFaq, go: go.ebike },
-] as const;
+  { name: 'chopper' as const, id: 'panelChopper', facts: chopperFacts, faq: chopperFaq, eg: en ? 'Search questions (e.g. fuel)' : '質問を探す（例: ガソリン）' },
+  { name: 'ebike' as const, id: 'panelEbike', facts: ebikeFacts, faq: ebikeFaq, eg: en ? 'Search questions (e.g. helmet)' : '質問を探す（例: ヘルメット）' },
+];
+const rowId = (name: string, key: string) => {
+  const list = name === 'chopper' ? chopperKeys : ebikeKeys;
+  return `fqa-${name}-${(list as readonly string[]).indexOf(key)}`;
+};
+
+// スマホの下のバー: 値段は今の予約の帯と同じ出どころ（E-BIKE＝i18n の値段・CHOPPER＝公開中の車両の1日の値段のいちばん安い物）
+const ebikePrice = t(lang, 'ebike.plans.quick.price' as any) as string;
+const { contents: vehiclesRaw } = await getVehicles();
+const dayPrices = vehiclesRaw
+  .filter((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden' && v.dayRidePrice)
+  .map((v) => v.dayRidePrice as number);
+const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
+
+const UI = en
+  ? { seg: 'Ride', search: 'Search questions', cats: 'Question type', hitsOne: 'QUESTION', hitsMany: 'QUESTIONS', none: 'No questions match that word. Ask us through “DM us on Instagram” below.', dmText: 'Still have a question?', dmBtn: 'DM us on Instagram', bar: 'Rides and access', access: 'Access: how to get here', facts: 'Key facts' }
+  : { seg: '乗り物', search: '質問を探す', cats: '質問の種類', hitsOne: '', hitsMany: '', none: 'その言葉に合う質問は見つかりませんでした。下の「InstagramでDM」から聞いてください。', dmText: 'ほかに聞きたいことがあれば', dmBtn: 'InstagramでDM', bar: '乗り物のページと行き方', access: 'ACCESS 行き方', facts: '要点' };
 
 const metaTitle = en ? 'FAQ — Chopper & E-Bike Rental｜BEETLE RIDER Kamakura' : 'よくある質問（FAQ）｜BEETLE RIDER 鎌倉';
 const metaDesc = en
@@ -70,179 +112,238 @@ const faqSchema = {
 ---
 
 <BaseLayout title={metaTitle} description={metaDesc} activePage="faq" headerLogo="chopper" schema={[faqSchema]}>
-  <section class="br-sec fq-sec">
-    <div class="br-wrap fq">
-      <SectionTitle as="h1" size="page" heading="FAQ" jp={en ? undefined : 'よくある質問'} reveal={false} />
-
-      {/* タブ＝土台の切り替え（.br-seg を手で書く・role=tab は付けない）。id・data-tab・.faq-tab・aria-pressed はスクリプトが使う */}
-      <div class="fq-tabs br-seg" data-seg style="--n:2">
-        <button type="button" id="tabChopper" data-tab="chopper" class="faq-tab br-seg__b" aria-pressed="true">CHOPPER</button>
-        <button type="button" id="tabEbike" data-tab="ebike" class="faq-tab br-seg__b" aria-pressed="false">E-BIKE</button>
-        <i class="br-seg__thumb" aria-hidden="true"></i>
+  {/* 1 題と、乗り物の切り替え・質問の一覧（ページのいちばん上の区切り＝data-room="head"。題はヘッダーのすぐ下に付く） */}
+  <section class="app-sec fq" data-room="head" aria-labelledby="fq-t">
+    <div class="app-wrap">
+      <div class="fq-top">
+        <div class="fq-ttl">
+          <h1 class="app-h1" id="fq-t">FAQ</h1>
+          {!en && <p class="app-sub">よくある質問</p>}
+        </div>
+        {/* 切り替え＝土台の .app-seg（AppRuntime が aria-pressed とつまみと [data-pane-of="faq"] を動かす）。id・data-tab は前のまま */}
+        <div class="app-seg fq-seg" data-seg="faq" role="group" aria-label={UI.seg}>
+          <span class="app-seg__knob" aria-hidden="true"></span>
+          <button type="button" class="app-seg__b faq-tab" id="tabChopper" data-tab="chopper" data-v="chopper" aria-pressed="true">Chopper</button>
+          <button type="button" class="app-seg__b faq-tab" id="tabEbike" data-tab="ebike" data-v="ebike" aria-pressed="false">E-Bike</button>
+        </div>
       </div>
 
       {panels.map((p) => (
-        <div id={p.id} data-panel={p.name} class:list={[p.name === 'ebike' && 'hidden']}>
-          {/* よくある4つ（2つずつ並べたマス） */}
-          <div class="fq-memo">
-            <dl class="fq-facts" data-stagger="0.08">
-              {p.facts.map(([k, v]) => (
-                <div class="fq-fact">
-                  <dt class:list={[en ? 'br-label' : 'fq-fact__k']}>{k}</dt>
-                  <dd>{v}</dd>
+        <div id={p.id} data-panel={p.name} data-pane-of="faq" data-pane={p.name} hidden={p.name === 'ebike'}>
+          <div class="app-faq fq-faq">
+            {/* 質問の一覧（探す欄と種類のチップは小さく脇へ・数は出さない） */}
+            <div class="app-faq__main">
+              <div class="app-qa fq-qa">
+                <div class="app-qa__tools fq-tools">
+                  <label class="app-input fq-input">
+                    <AppIc name="search" />
+                    <span class="app-vh">{UI.search}</span>
+                    <input type="search" placeholder={p.eg} autocomplete="off" />
+                  </label>
+                  <div class="app-chips app-chips--rail fq-cats" role="group" aria-label={UI.cats}>
+                    {CATS.filter(([k]) => k === 'all' || p.faq.some((f) => CAT[p.name][f.key] === k)).map(([k, label], i) => (
+                      <button type="button" class:list={['app-chip fq-cat', en && 'fq-cat--en']} data-cat={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* 乗る前に読むページへの入口（CHOPPER＝ライドガイド・E-BIKE＝交通ルール）。全体が1つのリンク。
-               2026-12-02（3回目の点検の直しのまとめ直し・R2-R2-17）: CHOPPER のタブは、CHOPPER の一覧と車両のページと同じ白い板（部品 chopper/RideGuideCard）。
-               前はこのページだけの形で、ライドガイドへの入口の形がページごとに3つあった。
-               E-BIKE のタブは前の形のまま: E-BIKE のページの墨の板（ebike/RulesCta）は、このページの 760px の列では図が幅の6割を取り、字が「信／号」と折れた（実測 1440px） */}
-          {p.name === 'chopper' ? (
-            <div class="fq-entry"><RideGuideCard /></div>
-          ) : (
-            <a href={p.go.href} class="fq-go reveal">
-              <span class="fq-go__body">
-                <span class="br-d fq-go__t">{p.go.title}</span>
-                <span class:list={['fq-go__s', !en && 'br-mt']}>{p.go.sub}</span>
-              </span>
-              <span class:list={['br-btn br-btn--lg fq-go__btn', p.go.cls]}>{p.go.btn}</span>
-            </a>
-          )}
-
-          {p.name === 'chopper' && (
-            <div class="fq-idp">
-              {/* 題はページの h1（FAQ）のすぐ下の見出し＝h2（2026-12-01） */}
-              <LicenseCard
-                lang={lang}
-                heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
-                sub={en
-                  ? 'Select the country that issued your license. We’ll tell you what documents you need to ride a chopper in Japan.'
-                  : '免許を発行した国を選ぶと、日本でチョッパーに乗るために必要な書類がわかります。'}
-              />
-            </div>
-          )}
-
-          {/* 質問の一覧（点線の行＋右の「＋」）。パネルの中で1つだけ開く。段 2 以上は行が順に出る */}
-          <div class:list={['br-rows fq-list', `fq-list--${p.name}`]} data-faq-group data-stagger="0.05">
-            {p.faq.map((item, i) => (
-              <div class="fq-item" data-faq-item>
-                <button type="button" class="fq-q" data-faq-trigger aria-expanded="false" aria-controls={`fqa-${p.name}-${i}`}>
-                  <span class="fq-q__t">{item.title}</span>
-                  <i class="br-plus" aria-hidden="true"></i>
-                </button>
-                <div class="fq-a" id={`fqa-${p.name}-${i}`} data-faq-body set:html={noDash(item.content)}></div>
+                <p class="app-qa__hits app-vh" aria-live="polite">
+                  {en
+                    ? <Fragment><b data-r="hits">{p.faq.length}</b> <span data-r="hits-w">{p.faq.length === 1 ? UI.hitsOne : UI.hitsMany}</span></Fragment>
+                    : <Fragment><b data-r="hits">{p.faq.length}</b>件の質問</Fragment>}
+                </p>
+                <div class="app-list fq-list">
+                  {p.faq.map((item, i) => (
+                    <details class="app-acc fq-acc" id={`fqa-${p.name}-${i}`} data-c={CAT[p.name][item.key]}>
+                      <summary class="app-row fq-q">
+                        <span class="app-acc__q">{item.title}</span>
+                        <span class="app-acc__x" aria-hidden="true"></span>
+                      </summary>
+                      <div class:list={['app-acc__a fq-a', en && 'fq-a--en']} set:html={noDash(item.content)}></div>
+                    </details>
+                  ))}
+                </div>
+                <p class="app-qa__none fq-none" hidden>{UI.none}</p>
               </div>
-            ))}
+            </div>
+
+            {/* 要点の行（押すとその質問が開く）と案内のカード */}
+            <div class="app-faq__side fq-side">
+              <div class="app-kv fq-kv" role="group" aria-label={UI.facts}>
+                {p.facts.map(([k, v, jump]) => (
+                  <button type="button" class="app-kv__r fq-kv__r" data-jump={rowId(p.name, jump)}>
+                    <span class:list={['app-kv__t fq-kv__t', en && 'fq-kv__t--en']}>
+                      <b class="app-kv__k fq-kv__k">{k}</b>
+                      <span class="fq-kv__v" set:html={v} />
+                    </span>
+                    <span class="app-kv__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>
+                  </button>
+                ))}
+              </div>
+              {p.name === 'chopper' ? (
+                <RideGuideCard />
+              ) : (
+                <a class="app-guide fq-guide" href={rr.href}>
+                  <span class="fq-guide__t">
+                    <b class="app-h3 fq-guide__h">{rr.title}</b>
+                    <small class:list={['fq-guide__s', en && 'fq-guide__s--en']}>{rr.sub}</small>
+                  </span>
+                  <ul class="fq-guide__rows">
+                    <li><span>{rr.hook}</span></li>
+                    {rr.rules.map((r) => (
+                      <li>{r.no && <small>{r.no}</small>}<span>{r.title}</span></li>
+                    ))}
+                  </ul>
+                  <AppBtn as="span" block jp={!en} go class="fq-guide__btn">{rr.btn}</AppBtn>
+                </a>
+              )}
+            </div>
           </div>
         </div>
       ))}
-
-      <p class="fq-more reveal">
-        {en ? 'Still have a question? ' : 'ほかに聞きたいことがあれば '}
-        <a href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" class="br-more br-ext">
-          {en ? 'DM us on Instagram' : 'InstagramでDM'}
-        </a>
-      </p>
     </div>
   </section>
 
-  <script>
-    // タブ切替（#ebike で直接E-BIKEタブを開ける）。選んでいる方＝塗り（E-BIKE はピンク）・選んでいない方＝白抜き
-    const tabs = document.querySelectorAll<HTMLButtonElement>('.faq-tab');
-    function activate(name: string) {
-      document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.getAttribute('data-panel') !== name));
-      tabs.forEach((b) => {
-        const on = b.getAttribute('data-tab') === name;
-        const isEbike = b.getAttribute('data-tab') === 'ebike';
-        b.classList.toggle('br-btn--line', !on);
-        b.classList.toggle('br-btn--ebike', on && isEbike);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-    }
-    tabs.forEach((b) => b.addEventListener('click', () => activate(b.getAttribute('data-tab') || 'chopper')));
-    if (location.hash === '#ebike') activate('ebike');
+  {/* LICENSE CHECK（CHOPPER のときだけ。部品 chopper/LicenseCard を置くだけ・形は部品の中） */}
+  <div data-pane-of="faq" data-pane="chopper">
+    <section class="app-sec fq-lic" aria-label="LICENSE CHECK">
+      <div class="app-wrap">
+        <LicenseCard
+          lang={lang}
+          heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
+          sub={en
+            ? 'Select the country that issued your license. We’ll tell you what documents you need to ride a chopper in Japan.'
+            : '免許を発行した国を選ぶと、日本でチョッパーに乗るために必要な書類がわかります。'}
+        />
+      </div>
+    </section>
+  </div>
 
-    // 質問の開け閉め（パネルの中で1つだけ開く）。開いた行に .is-open（「＋」が「−」になる）
-    document.querySelectorAll<HTMLElement>('[data-faq-trigger]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const item = trigger.closest('[data-faq-item]');
-        const group = trigger.closest('[data-faq-group]');
-        if (!item || !group) return;
-        const wasOpen = item.classList.contains('is-open');
-        group.querySelectorAll('[data-faq-item]').forEach((el) => {
-          el.classList.remove('is-open');
-          el.querySelector('[data-faq-trigger]')?.setAttribute('aria-expanded', 'false');
-        });
-        if (!wasOpen) {
-          item.classList.add('is-open');
-          trigger.setAttribute('aria-expanded', 'true');
-        }
-      });
+  {/* ほかに聞きたいこと（DM。行き先は前のまま） */}
+  <section class="app-sec app-sec--flush fq-dmsec" aria-label={UI.dmBtn}>
+    <div class="app-wrap">
+      <div class="app-dm fq-dm">
+        <p class:list={['fq-dm__t', en && 'fq-dm__t--en']}>{UI.dmText}</p>
+        <AppBtn href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" jp={!en} class="fq-dm__btn"><AppIc name="dm" />{UI.dmBtn}</AppBtn>
+      </div>
+    </div>
+  </section>
+
+  {/* スマホの下のバー（1024px から出ない）: 2つの乗り物と ACCESS */}
+  <AppBar label={UI.bar}>
+    <a class="app-bar__go app-bar__go--pink" href={localePath('/ebike', lang)}><small>E-Bike</small><b>{ebikePrice}<i>〜</i></b></a>
+    {minDayPrice > 0 && <a class="app-bar__go app-bar__go--red" href={localePath('/chopper', lang)}><small>Chopper</small><b>¥{minDayPrice.toLocaleString()}<i>〜 / DAY</i></b></a>}
+    <AppIbtn icon="pin" label={UI.access} href={localePath('/access', lang)} />
+  </AppBar>
+
+  <script>
+    // #ebike で E-BIKE を開く（前のまま）。アドレスの #id が隠れている側の質問なら、その側に切り替えてから開く（開くのは AppRuntime）
+    const seg = document.querySelector<HTMLElement>('.fq-seg');
+    const show = (v: string) => {
+      if (!seg) return;
+      const s = seg as HTMLElement & { __pick?: (v: string, silent?: boolean) => void };
+      if (s.__pick) { s.__pick(v); return; }
+      seg.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'));
+      document.querySelectorAll<HTMLElement>('[data-pane-of="faq"]').forEach((p) => { p.hidden = p.dataset.pane !== v; });
+    };
+    const fromHash = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (!h) return;
+      if (h === 'ebike' || h === 'chopper') { show(h); return; }
+      const el = document.getElementById(h);
+      const pane = el?.closest<HTMLElement>('[data-pane-of="faq"]');
+      if (pane && pane.hidden && pane.dataset.pane) show(pane.dataset.pane);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+
+    // 英語の件数: 1 QUESTION／2 QUESTIONS（数は AppRuntime が入れ替える）
+    document.querySelectorAll<HTMLElement>('.fq-qa').forEach((qa) => {
+      const n = qa.querySelector<HTMLElement>('[data-r="hits"]');
+      const w = qa.querySelector<HTMLElement>('[data-r="hits-w"]');
+      if (!n || !w) return;
+      const fix = () => { w.textContent = n.textContent === '1' ? 'QUESTION' : 'QUESTIONS'; };
+      new MutationObserver(fix).observe(n, { childList: true, characterData: true, subtree: true });
+      fix();
     });
   </script>
 </BaseLayout>
 
 <style>
-  /* 読み物のページ: PC では題も中身も真ん中の1列（EC の決まり: 表の多いページは 760px） */
-  /* r6（2026-12-08）: 列を 760 → 840px に・かたまりの間を広く（--fq-gap）・質問と答えの字を本文の大きさに。文と項目は前のまま */
-  .fq { max-width: calc(840px + 2 * var(--br-pad-x)); --fq-gap: clamp(56px, 6.4vw, 96px); }
+  /* 1 題と切り替え。題はヘッダーのすぐ下（上の余白は測らない区切り＝data-room="head"）。下はふつうの区切りの余白（.app-sec） */
+  .fq { padding-top: 26px; }
+  .fq-top { display: grid; gap: 16px; margin-bottom: 26px; }
+  .fq-ttl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .fq-ttl .app-sub { margin: 0; }
+  .fq-seg { width: 100%; max-width: 420px; }
 
-  /* タブ＝土台の切り替え（.br-seg・r4 2026-12-04）。今のスクリプトが付け外しする br-btn--line・br-btn--ebike の色は、ここで切り替えの見た目に戻す
-     （選んでいる面は白・字は墨。選んでいない方は溝の上の白い字。目印がすべる間は面を塗らない） */
-  .fq-tabs { margin: 0 0 clamp(40px, 4.4vw, 60px); }
-  .fq-tabs .br-seg__b:is(.br-btn--line, .br-btn--ebike) { background: transparent; box-shadow: none; }
-  .fq-tabs .br-seg__b.br-btn--line { color: #fff; }
-  .fq-tabs .br-seg__b.br-btn--ebike { color: var(--color-ink); }
-  .fq-tabs:not([data-seg-ready]) .br-seg__b[aria-pressed="true"] { background: #fff; color: var(--color-ink); }
+  /* 質問の一覧: 主役は質問そのもの（カードに入れず細い線で区切る・大きい太字）。答えは店の声（明朝・行間 2） */
+  .fq-qa { gap: 12px; }
+  .fq-tools { gap: 10px; }
+  .fq-input { min-height: 48px; }
+  .fq-input input { height: 48px; }
+  /* 種類のチップ: 小さく・線の縁（数は出さない）。押せる高さは 44px のまま */
+  .fq-cat { padding: 0 13px; font-size: var(--app-fs-13); background: none; box-shadow: inset 0 0 0 1px var(--app-hair); }
+  .fq-cat--en { font-family: var(--app-font-head); font-size: var(--app-fs-15); letter-spacing: .05em; }
+  .fq-cat[aria-pressed="true"] { background: #fff; box-shadow: none; color: var(--color-ink); }
 
-  /* よくある4つ: 2つずつ並べたマス。マスの上に太い線（線で囲わない）・小さい見出し・太い字の答え */
-  .fq-memo { position: relative; }
-  .fq-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 3.6vw, 48px) var(--br-gap-col); margin: 0; }
-  .fq-fact { margin: 0; padding-top: 18px; border-top: var(--br-rule) solid currentColor; }
-  .fq-fact dt { margin: 0 0 12px; }
-  .fq-fact__k { font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: 0.04em; }
-  .fq-fact dd { margin: 0; font-size: clamp(17px, 1.6vw, 20px); font-weight: 700; line-height: 1.55; color: #fff; word-break: auto-phrase; line-break: strict; }
+  .fq-list { background: none; border-radius: 0; border-top: 1px solid var(--app-hair); border-bottom: 1px solid var(--app-hair); }
+  .fq-q { min-height: 72px; padding: 18px 0; gap: 16px; }
+  .fq-q .app-acc__q { font-weight: 800; font-size: var(--app-fs-19); line-height: 1.45; }
+  .fq-acc[open] > .fq-q, .fq-a { background: none; }
+  .fq-q .app-acc__x { width: 36px; height: 36px; background: none; box-shadow: inset 0 0 0 1.5px #fff; }
+  .fq-acc[open] .fq-q .app-acc__x { background: #fff; }
+  .fq-a { padding: 0 0 26px; max-width: 38em; font-family: var(--font-serif-jp); font-weight: 500; font-size: var(--app-fs-16); line-height: 2; color: #fff; }
+  .fq-a--en { font-family: var(--font-body); font-weight: 400; line-height: 1.85; }
+  .fq-a :global(strong), .fq-a :global(b) { font-weight: 900; color: #fff; }
+  .fq-a--en :global(strong), .fq-a--en :global(b) { font-weight: 700; }
+  .fq-none { margin: 0; padding: 22px 0; background: none; }
 
-  /* CHOPPER のタブの入口（2026-12-02 まとめ直しから部品 chopper/RideGuideCard）。上の間だけここで決める（部品の上の間は使わない）。
-     PC（1024px 以上）でも、この 760px の列では板をタブレットの組み（左に題と決まり・下にボタン）にする＝3列だと決まりの行が「コックは／ON。」と折れた */
-  .fq-entry { margin-top: var(--fq-gap); }
-  .fq-entry > :global(.cp-guide) { margin-top: 0; }
-  @media (min-width: 1024px) {
-    .fq-entry > :global(.cp-guide) { grid-template-columns: minmax(0, 1fr) auto; }
-    .fq-entry :global(.cp-guide__btn) { grid-column: 1 / -1; justify-self: start; }
+  /* 要点の行: 見出しは白い太字（小さい灰色にしない）＋答え（KIT.md 3-5 の FAQ の形） */
+  .fq-kv__t { font-family: var(--font-heading-jp); font-weight: 600; font-size: var(--app-fs-16); line-height: 1.5; text-transform: none; letter-spacing: 0; }
+  .fq-kv__k { display: block; font-weight: 800; font-size: var(--app-fs-22); line-height: 1.4; }
+  .fq-kv__t--en { font-family: var(--font-body); font-weight: 500; }
+  .fq-kv__t--en .fq-kv__k { font-family: var(--app-font-head); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+  .fq-kv__v { display: block; margin-top: 2px; }
+  .fq-kv__r { cursor: pointer; }
+
+  /* スマホも質問が先（要点の行と案内のカードは質問の下＝KIT.md 3-6） */
+  .fq-side > .fq-kv { order: 0; }
+
+  /* E-BIKE の側の案内のカード（RIDE RIGHT.）: 黒い面・題と一言・4行・白いボタン。カード全体が1つのリンク（交通ルールのページへ） */
+  .fq-guide { display: grid; gap: 16px; padding: 22px 20px 20px; border-radius: var(--app-r-card); background: var(--app-ink); color: #fff; text-decoration: none; transition: transform var(--app-t1) var(--app-ease); }
+  .fq-guide:active { transform: scale(var(--app-press)); }
+  .fq-guide__t { display: grid; gap: 8px; }
+  .fq-guide__h { display: block; }
+  .fq-guide__s { display: block; font-family: var(--font-serif-jp); font-weight: 700; font-size: var(--app-fs-15); line-height: 1.5; }
+  .fq-guide__s--en { font-family: var(--font-body); font-weight: 500; }
+  .fq-guide__rows { display: grid; margin: 0; padding: 0; list-style: none; }
+  .fq-guide__rows li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--app-hair); font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); line-height: 1.45; }
+  .fq-guide__rows li:last-child { border-bottom: 1px solid var(--app-hair); }
+  .fq-guide__rows li > small { flex: none; min-width: 5.6em; font-weight: 700; font-size: var(--app-fs-13); color: var(--app-mute); }
+  .fq-guide__rows li > span { flex: 1; min-width: 0; }
+  @media (hover: hover) { .fq-guide:hover :global(.app-btn__go) { transform: translateX(4px); } }
+
+  /* ほかに聞きたいこと（DM） */
+  .fq-dm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 20px; border-radius: var(--app-r-card); background: var(--app-rise); }
+  .fq-dm__t { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); }
+  .fq-dm__t--en { font-family: var(--app-font-head); font-weight: 800; font-size: var(--app-fs-22); letter-spacing: .02em; text-transform: uppercase; }
+
+  @media (min-width: 768px) {
+    .fq-dm { padding: 22px 26px; }
   }
 
-  /* 乗る前に読むページへの入口: 上に太い線・大きい斜体の題・一言・右に大きいボタン。乗せるとボタンの色が変わる */
-  .fq-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 32px; margin-top: var(--fq-gap); padding: 28px 0 30px; border-top: var(--br-rule) solid #fff; border-bottom: var(--br-dot); color: #fff; text-decoration: none; }
-  .fq-go__body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
-  .fq-go__t { font-size: calc(clamp(32px, 3.4vw, 44px) * var(--br-k)); }
-  .fq-go__s { font-size: 15px; font-weight: 600; line-height: 1.7; color: #FFFFFFE6; }
-  .fq-go__s.br-mt { font-size: 15.5px; font-weight: 300; color: #fff; }
-  .fq-go:is(:hover, :focus-visible) .fq-go__btn { background: var(--color-brand-hot); color: #fff; }
-  .fq-go:is(:hover, :focus-visible) .fq-go__btn.br-btn--ebike { background: var(--color-ink); color: #fff; }
-
-  /* 免許のチェック（部品は chopper/LicenseCard・r4 から。題の文は前の IdpChecker の題のまま） */
-  .fq-idp { margin-top: var(--fq-gap); }
-
-  /* 質問の一覧 */
-  .fq-list { margin-top: var(--fq-gap); border-top: var(--br-dot); }
-  .fq-q { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 24px 0; border: 0; background: none; color: #fff; font: inherit; font-size: var(--br-fs-body); font-weight: 700; line-height: 1.55; letter-spacing: 0.02em; text-align: left; cursor: pointer; }
-  .fq-q .br-plus { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
-  .fq-q:is(:hover, :focus-visible) .br-plus, .fq-item.is-open .br-plus { background: #fff; border-color: #fff; color: var(--color-ink); }
-  .fq-a { display: none; max-width: var(--br-measure); padding: 0 0 30px; font-size: var(--br-fs-body); font-weight: 500; line-height: var(--br-lh-body); color: #FFFFFFE6; }
-  .fq-item.is-open .fq-a { display: block; }
-  .fq-a :global(strong) { color: #fff; font-weight: 700; }
-  /* 段 2 以上: 開いた答えがその場で薄く出る（高さは動かさない＝すぐ場所が決まる） */
-  :global(html[data-mo2]) .fq-item.is-open .fq-a { animation: br-mo-fade 0.35s ease-out; }
-
-  .fq-more { margin: clamp(48px, 5.4vw, 72px) 0 0; font-size: 15px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
-
-  @media (max-width: 600px) {
-    .fq-facts { gap: 28px 18px; }
-    .fq-fact dd { font-size: 16px; }
-    .fq-go__btn { flex: 1 1 100%; }
-    .fq-q { padding: 20px 0; font-size: 15px; }
+  @media (min-width: 1024px) {
+    .fq { padding-top: 48px; }
+    .fq-top { grid-template-columns: auto 420px; justify-content: space-between; align-items: end; margin-bottom: 44px; }
+    /* PC: 左の列 300px に探す欄と種類のチップ（付いてくる）・右に質問の一覧1列。その下に要点の行と案内のカードを横に2つ */
+    .fq-faq { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .fq-qa { grid-template-columns: 300px minmax(0, 1fr); gap: 0 64px; align-items: start; }
+    .fq-tools { grid-template-columns: 1fr; position: sticky; top: calc(var(--br-head-h) + 24px); }
+    .fq-qa > .fq-list, .fq-qa > .fq-none { grid-column: 2; }
+    .fq-q { min-height: 88px; padding: 22px 0; }
+    .fq-q .app-acc__q { font-size: var(--app-fs-26); }
+    .fq-a { font-size: var(--app-fs-16); padding-bottom: 32px; }
+    .fq-side { position: static; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .fq-dm { padding: 26px 32px; }
   }
 </style>
