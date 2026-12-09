@@ -109,13 +109,19 @@ const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉�
   .app-go__lead { margin: 0; font-size: var(--app-fs-15); }
   /* 店の写真のカード: 写真は替えない（店構え）。字とボタンは写真の下の3分の1（のれんとバイクを隠さない＝LEAD.md 08:20 road の 4）。
      「FIND THE GARAGE.」は1行（LEAD.md トップの 3）: 1段目＝題（カードの幅いっぱい・折らない）／2段目＝説明とボタン */
-  .app-go__shop :global(.app-photo) { aspect-ratio: 3 / 2; }
+  /* 8回目（12/10・別の目の判定）: 題の始まりがカードの高さの 67% より下に来るように、スマホはカードを高く（390 で 350×292・360 でも 292）。写真は替えない */
+  .app-go__shop :global(.app-photo) { aspect-ratio: auto; height: max(292px, calc((100vw - 40px) * .82)); max-height: 340px; }
   .app-go__shop :global(.app-photo > img) { object-position: 50% 80%; }
   .app-go__shop :global(.app-photo__in) { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 12px; }
   .hm-shop__t { display: contents; }
   .hm-shop__t :global(.app-h3) { flex: 0 0 100%; white-space: nowrap; }
   .hm-shop__t p { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--app-fs-13); line-height: 1.6; }
   .app-go__shop :global(.hm-shop__b) { flex: none; min-height: 46px; padding: 0 18px; }
+  /* 8回目（12/10）: 374px 以下は、説明が3行に折れて題がのれんのロゴの上に上がっていた（360px）＝カードの中の余白とボタンの左右を少し詰めて、説明を2行に */
+  @media (max-width: 374px) {
+    .app-go__shop :global(.app-photo__in) { padding: 14px; }
+    .app-go__shop :global(.hm-shop__b) { padding: 0 14px; }
+  }
 
   @media (min-width: 768px) {
     /* 絵の箱の下の辺＝房総の先（絵の箱の上から 595 単位）のすぐ下。伊豆はこの高さでは画面の左の外＝部品は陸に載らない */
@@ -126,8 +132,9 @@ const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉�
        カードは左の列と同じ高さまで伸ばす（写真は 3:2 より縦に伸びる・切り取りは下寄り）＝カードの下の空き（約130px）を作らない（LEAD.md 08:20 road の 4） */
     .app-band__side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
     .app-band__side > * { grid-column: 1; }
-    .app-band__side > .app-go__shop { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; display: flex; }
-    .app-band__side > .app-go__shop :global(.app-photo) { flex: 1 1 auto; aspect-ratio: auto; min-height: 280px; }
+    /* 8回目（12/10・別の目の判定）: 左の列まで伸ばすのをやめ、高さを 316px に（英語の 768 で 336×391 の縦長になり、左ののれんが切れていた）。日本語は左の列と同じくらいの高さ */
+    .app-band__side > .app-go__shop { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+    .app-band__side > .app-go__shop :global(.app-photo) { height: 316px; max-height: none; }
   }
   @media (min-width: 1200px) {
     /* 1 単位＝中身の幅×0.000653（1440px で 0.81px＝東京〜鎌倉の赤い線 約212px）。中身の左の端＝絵の 62 単位。
@@ -142,7 +149,8 @@ const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉�
        字の多い英語で列が地図より高くなっても、grid の段が伸びるだけで切れない */
     .app-band__side { align-self: stretch; display: flex; flex-direction: column; }
     .app-band__side > .app-go__shop { flex: 1 1 auto; display: flex; }
-    .app-band__side > .app-go__shop :global(.app-photo) { flex: 1 1 auto; aspect-ratio: auto; min-height: 250px; }
+    /* 8回目（12/10）: 字とボタンを写真の下の3分の1に収める高さ（310px）を下限に */
+    .app-band__side > .app-go__shop :global(.app-photo) { flex: 1 1 auto; height: auto; max-height: none; min-height: 310px; }
     .app-map--band :global(.m-isl) { display: inline; }
   }
 </style>

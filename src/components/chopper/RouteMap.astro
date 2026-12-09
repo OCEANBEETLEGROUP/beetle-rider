@@ -100,8 +100,6 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       <a class="br-btn br-btn--block r4-card__go" data-r4-link href={localePath('/chopper', lang)} hidden>{viewLabel}</a>
     </div>
   </figure>
-  {/* 767px 以下: 札を地図のすぐ下につなげている間、札の高さぶんの場所をここで空ける（スクリプトが min-height を入れる。768px 以上は使わない） */}
-  <div class="r4-dockspace" aria-hidden="true"></div>
   {/* 6回目（12/09・KIT.md 3-11）: 行き先送り。左右の丸で行き先を順に選べる（地図の印を押すのと同じ動き）。
       真ん中は、選ぶ前は見方の1行（前の「赤い印をタップ／クリック」と「時間は鎌倉から」の字のまま）、選んだあとは名前と鎌倉からの時間（札と同じ字）。
       🔴 1行の中で字の大きさと太さを変えない（LEAD.md 08:20 road 2）＝決まりは class で当てる（span をまとめて当てない） */}
@@ -117,6 +115,9 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     </div>
     <AppIbtn icon="chev" label={en ? 'Next destination' : '次の行き先'} tone="white" data-r4-step="1" />
   </div>
+  {/* 8回目（12/10・別の目の判定）: 1279px まで、札（一言と VIEW DETAILS だけ）は行き先送りの「下」に出す。その高さぶんの場所をここで空ける（スクリプトが min-height を入れる）。
+      行き先送りは地図のすぐ下から動かない＝「›」を同じ場所で続けて押せる。1280px からは使わない（札は印の近く） */}
+  <div class="r4-dockspace" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -205,7 +206,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     const place = () => {
       const id = fig.dataset.pick;
       const svg = shownMap();
-      if (!id || !card || card.hidden || !svg) return;
+      if (!id || !card || !svg) return;
       const d = svg.querySelector<SVGGElement>(`.r4-dest[data-g="${id}"]`);
       const pin = d?.querySelector<SVGGraphicsElement>('.r4-pin--tap');
       if (!d || !pin) return;
@@ -214,10 +215,11 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       const mid = (el: Element): [number, number] => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - F.left, r.top + r.height / 2 - F.top]; };
       const [px, py] = mid(pin);
       // 前の置き方（地図の下につなげた形）を外してから大きさを測る
+      card.hidden = false;
       card.dataset.side = '';
       card.style.width = '';
       fig.classList.remove('is-dock');
-      const lg = dock;   // 767px 以下は地図の下に札をつなげる。その高さぶんの場所（行き先送りの上）
+      const lg = dock;   // 1279px までは行き先送りの下に札をつなげる。その高さぶんの場所（行き先送りの下）
       if (lg) lg.style.minHeight = '';
       svg.querySelectorAll('.is-cov').forEach((n) => n.classList.remove('is-cov'));
       const cw = card.offsetWidth, ch = card.offsetHeight;
@@ -300,18 +302,19 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       //   1つだけ別の場所に出ると分かりにくいので、どの印でも同じ場所に出す
       // 7回目（12/10 夜中）: 768〜1279px も地図の下につなげる。印の近くに置くと、箱根の札が富士の印と字を隠した（768・1024px で roadact.js が見つけた。どの置き方でも、ほかの印か選んだ道に掛かる）。
       //   この幅では札の幅を 440px までにして、選んだ印の真下へ寄せる（画面の中に収める）
+      // 8回目（12/10・別の目の判定）: 1279px までは、札を行き先送り（.app-road__now）のすぐ下に、行き先送りと同じ幅・同じ左右の位置で出す。
+      //   中身は一言と VIEW DETAILS だけ（名前と時間は行き先送りが言う＝同じ字を2か所に出さない）。ページの無い4つ（江ノ島・逗子葉山・横須賀・下田）は札を出さない。
+      //   行き先送りは地図のすぐ下から動かない（前は札が行き先送りの上に入り、行き先送りが 92〜98px 下がって「›」を続けて押せなかった）
       if (window.matchMedia('(max-width: 1279px)').matches) {
-        const vl = Math.max(S.left, 0) - F.left, vr = Math.min(S.right, document.documentElement.clientWidth) - F.left;
-        const dw = small ? S.width - 32 : Math.min(440, vr - vl - 32);
-        const dl = small ? S.left - F.left + 16 : cl(px - dw / 2, vl + 16, vr - 16 - dw);
+        if (!card.classList.contains('has-go') || !now) { card.hidden = true; return; }
+        const N = now.getBoundingClientRect();
         card.dataset.side = 'dock';
-        card.style.left = dl.toFixed(1) + 'px';
-        card.style.top = (S.bottom - F.top + 10).toFixed(1) + 'px';
-        card.style.width = dw.toFixed(1) + 'px';
-        card.style.setProperty('--tx', cl(px - dl, 18, dw - 18).toFixed(1) + 'px');
+        card.style.left = (N.left - F.left).toFixed(1) + 'px';
+        card.style.top = (N.bottom - F.top + 10).toFixed(1) + 'px';
+        card.style.width = N.width.toFixed(1) + 'px';
         fig.classList.add('is-dock');
-        // 札の高さぶんの場所を空ける（英語の長い行で札が高くなっても、行き先送りと次の区切りに掛からない）
-        if (lg) lg.style.minHeight = (card.offsetHeight + 14) + 'px';
+        // 札の高さぶんの場所を、行き先送りの下に空ける（英語の長い行で札が高くなっても、次の区切りに掛からない）
+        if (lg) lg.style.minHeight = (card.offsetHeight + 10) + 'px';
         return;
       }
       card.style.left = b.x.toFixed(1) + 'px';
@@ -380,7 +383,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       if (hint) hint.hidden = !!b;
       now.classList.toggle('is-on', !!b);
     };
-    const pick = (id: string, viaKey = false) => {
+    const pick = (id: string, viaKey = false, viaStep = false) => {
       const off = !id || fig.dataset.pick === id;
       fig.dataset.pick = off ? '' : id;
       setNow(off ? '' : id);
@@ -426,7 +429,8 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       void card.offsetWidth;
       card.classList.add('is-open');
       // 地図の下につなげた札が、画面の下（予約の帯の後ろ）に隠れるときは、札が見える所までだけ送る（印を押したときだけ。動きを減らす設定ではすぐ）
-      if (fig.classList.contains('is-dock')) {
+      // 行き先送りの丸で選んだときは送らない（「›」を同じ場所で続けて押せるように）
+      if (fig.classList.contains('is-dock') && !card.hidden && !viaStep) {
         const bar = document.getElementById('floatingCta') || document.getElementById('floating-cta');
         const bh = bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) : 0;
         const over = card.getBoundingClientRect().bottom + 12 - (window.innerHeight - Math.min(bh, 120));
@@ -435,7 +439,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       const svg = shownMap();
       lastPin = svg ? svg.querySelector<SVGGElement>(`.r4-dest[data-g="${id}"]`) : null;
       // キーボードで開いたときは札の中へ移る（リンクがあればリンク・無ければ ×）
-      if (viaKey) (card.querySelector<HTMLElement>('[data-r4-link]:not([hidden])') || card.querySelector<HTMLElement>('[data-r4-close]'))?.focus({ preventScroll: true });
+      if (viaKey && !card.hidden) (card.querySelector<HTMLElement>('[data-r4-link]:not([hidden])') || card.querySelector<HTMLElement>('[data-r4-close]'))?.focus({ preventScroll: true });
     };
     // 地図の上の行き先（中身のある7つ）をボタンにする。地図の絵は押せる物を含むので role を group にする（img のままだと中のボタンが読まれない）
     maps.forEach((svg) => {
@@ -463,7 +467,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       if (stp) {
         const order = Array.from(info.keys());
         const i = order.indexOf(fig.dataset.pick || ''), n = order.length, st = parseInt(stp.dataset.r4Step || '1', 10);
-        if (n) pick(order[i < 0 ? (st > 0 ? 0 : n - 1) : (i + st + n) % n]);
+        if (n) pick(order[i < 0 ? (st > 0 ? 0 : n - 1) : (i + st + n) % n], false, true);
         return;
       }
       if (tg.closest('[data-r4-now]')) return;
@@ -524,14 +528,14 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
     #routeMap .r4-fig { grid-area: 1 / 1 / 3 / 2; margin-top: 28px; }
     #routeMap .app-road__now { grid-area: 3 / 1 / 4 / 2; }
   }
-  /* 768〜1279px: 札は地図の下につなげる（台本の place）＝その高さぶんの場所（.r4-dockspace）を地図と行き先送りの間に空ける */
+  /* 768〜1279px: 札は行き先送りの下につなげる（台本の place）＝その高さぶんの場所（.r4-dockspace）を行き先送りの下に空ける（8回目・12/10） */
   @media (min-width: 768px) and (max-width: 1279px) {
     .r4-dockspace { display: block; }
   }
   @media (min-width: 1024px) and (max-width: 1279px) {
     #routeMap > .br-wrap { grid-template-rows: auto 1fr auto auto; }
-    #routeMap .r4-dockspace { grid-area: 3 / 1 / 4 / 2; }
-    #routeMap .app-road__now { grid-area: 4 / 1 / 5 / 2; }
+    #routeMap .app-road__now { grid-area: 3 / 1 / 4 / 2; }
+    #routeMap .r4-dockspace { grid-area: 4 / 1 / 5 / 2; }
   }
   /* 1408px から: 絵を左へ寄せて、画面の左の端が海岸のデータの終わり（絵の -90 単位）より外へ出ないようにする（1920px で 256px。題と文は動かさない） */
   @media (min-width: 1408px) {
@@ -683,13 +687,15 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   /* ---- 選んだとき: その道だけ赤・ほかの道の線だけ薄く ----
      6回目（LEAD.md 08:20 road 3）: 地図の字（地名・BAY BRIDGE・道の名前）と印と絵は沈めない（沈めてよいのは道の線だけ）。134号線の赤い道も沈めない（KIT のとおり）。
      自動で開いた札（.is-auto）の間は何も薄くしない */
-  .r4-fig.is-pick:not(.is-auto) .r4-seg:not(.is-on):not(.r4-seg--main) { opacity: 0.35; }
+  /* 8回目（12/10・別の目の判定）: 134号線も、選んだ道に入らない区間はほかの道と同じに薄くする（前は 134号線だけ外していて、横須賀・東京・江ノ島を選んでも小田原〜逗子がずっと濃い赤で、どれが選んだ道か分かりにくかった）。
+     選んでいないときの 134号線の赤はそのまま */
+  .r4-fig.is-pick:not(.is-auto) .r4-seg:not(.is-on) { opacity: 0.35; }
   .r4-map .r4-seg { transition: opacity 0.25s var(--br-ease-out, ease-out); }
   /* 札に掛かる字は、半分だけ残さず字ごと消す（スクリプトが .is-cov を付ける） */
   .r4-map text.is-cov { opacity: 0; }
 
   /* ---- 選んだ行き先の札（印のすぐ近く。場所はスクリプトが left・top に入れる）。墨の面・角 0・影なし。印を指す小さい三角つき ---- */
-  .r4-card { position: absolute; z-index: 6; left: 0; top: 0; box-sizing: border-box; width: min(300px, calc(100% - 16px)); padding: 18px 20px 20px; background: var(--map-ink); color: var(--color-light); border-radius: 0; opacity: 0; translate: 0 6px; outline: none; }
+  .r4-card { position: absolute; z-index: 6; left: 0; top: 0; box-sizing: border-box; width: min(300px, calc(100% - 16px)); padding: 18px 20px 20px; background: var(--map-ink); color: var(--color-light); border-radius: var(--app-r-card); opacity: 0; translate: 0 6px; outline: none; }
   .r4-card[hidden] { display: none; }
   .r4-card.is-open { opacity: 1; translate: 0 0; }
   .r4-card [hidden] { display: none !important; }
@@ -735,12 +741,14 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   /* 2回目（12/08・別の目の判定）: 1023px 以下で、札を印の近くに置くと鳥居・KAMAKURA の字・選んだ場所の名前・道の出だしを隠すとき（箱根・東京など）は、
      地図のすぐ下の海に絵の幅いっぱいでつなげる（data-side="dock"。左・上・幅はスクリプト）。上の辺の三角が選んだ印の真下を指す。
      1段目＝名前と ×、2段目＝左に時間と1行・右に VIEW DETAILS（幅 150px・高さ 54px） */
-  .r4-card[data-side="dock"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 14px; padding: 14px 16px 16px; }
+  /* 8回目（12/10・別の目の判定）: 1279px まで、札は行き先送りのすぐ下・同じ幅・同じ左右の位置（data-side="dock"。左・上・幅はスクリプト）。
+     中身は一言と VIEW DETAILS だけ（名前・時間・×・三角は出さない＝名前と時間は行き先送りが言う）。面と角は行き先送りと同じ土台の変数（--app-rise・--app-r-card）。
+     左＝一言・右＝VIEW DETAILS（幅 150px・高さ 54px）。閉じる＝地図のほかの所・同じ印・Esc・行き先送りで次へ */
+  .r4-card[data-side="dock"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; padding: 10px 10px 10px 18px; background: var(--app-rise); color: #fff; }
   .r4-card[data-side="dock"][hidden] { display: none; }
-  .r4-card[data-side="dock"] .r4-card__name { grid-column: 1 / -1; }
-  .r4-card[data-side="dock"] .r4-card__time, .r4-card[data-side="dock"] .r4-card__sub { grid-column: 1; margin-top: 0; }
-  .r4-card[data-side="dock"] .r4-card__go { grid-column: 2; grid-row: 2 / span 2; align-self: end; width: 150px; min-height: 54px; margin-top: 0; }
-  .r4-card[data-side="dock"] .r4-card__tail { left: calc(var(--tx, 50%) - 7px); top: -6px; }
+  .r4-card[data-side="dock"] :is(.r4-card__name, .r4-card__time, .r4-card__x, .r4-card__tail) { display: none; }
+  .r4-card[data-side="dock"] .r4-card__sub { grid-column: 1; margin: 0; padding: 0; font-size: var(--app-fs-14); line-height: 1.5; color: #fff; }
+  .r4-card[data-side="dock"] .r4-card__go { grid-column: 2; align-self: center; width: 150px; min-height: 54px; margin-top: 0; }
   @media (max-width: 360px) {
     /* 幅 360px 以下: 札の中を少し詰める（英語の「70 MIN FROM KAMAKURA」が1行に入る＝札が低くなり、隠す物が減る） */
     .r4-card { padding: 12px 12px 12px; }
