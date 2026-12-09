@@ -361,7 +361,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
        左は車両の名前と DAY RIDE の値段、まん中は「BOOK THIS MACHINE」（id は今のまま・押すと料金のカードへ）、右は DM（行き先は今のまま）。
        料金のカードが見えている間は引っこむ（上の #plans の data-bar-away）。読み上げの名前は前の帯と同じ字 */}
   <AppBar label={en ? 'Booking' : '予約'}>
-    <p class="app-bar__t">{vehicle.name}<b>¥{dayPriceFormatted} <small>〜 / DAY</small></b></p>
+    <p class="app-bar__t cd-bar__t">{vehicle.name}<b>¥{dayPriceFormatted} <small>〜 / DAY</small></b></p>
     <button type="button" class="app-btn app-btn--red cd-bar__book" id="floatingCta"><span>{t('common.bookMachine')}</span></button>
     <AppIbtn icon="dm" label={en ? 'Message us on Instagram' : 'InstagramでDMする'} href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" />
   </AppBar>
@@ -650,4 +650,14 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   }
   /* 下のバー: 予約のボタンの字が3語＝スマホでは少し小さく */
   .cd-bar__book { padding: 0 14px; font-size: var(--app-fs-16); }
+  /* 374px 以下（360 の機種）: 値段の字を1段下げ、ボタンとの間を 8px 以上あける（12/10 別の目「¥22,000〜 / DAY がボタンに触れる」） */
+  @media (max-width: 374px) {
+    .cd-bar__t { padding-left: 6px; }
+    .cd-bar__t b { font-size: var(--app-fs-19); }
+    .cd-bar__t b small { font-size: var(--app-fs-12); }
+    .cd-bar__book { padding: 0 10px; }
+  }
+  /* ほかの車両の棚: 題と最初のカードの左の端を、ページの溝（.app-wrap の左＝390 で 20px・1440 で 100px）にそろえる。
+     棚の部品（ui/Shelf）の中は触らず、置き場所で棚の物差し（幅と左右の余白）をページの物差しに渡す（12/10 別の目） */
+  .cd-others { --br-pad-x: var(--app-pad-x); --br-maxw: calc(var(--app-maxw) + var(--app-pad-x) * 2); }
 </style>

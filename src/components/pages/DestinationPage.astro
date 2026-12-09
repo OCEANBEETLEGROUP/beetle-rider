@@ -183,6 +183,10 @@ const FACT_LABELS = {
 // 事実の行の文は1文字も変えず、「MULTI-DAY」の途中（ハイフン）で行が折れないように包むだけ（スマホで「MULTI- / DAYプラン」になっていた）
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const keepWords = (s: string) => esc(s).replace(/\b([A-Za-z0-9]+-[A-Za-z0-9]+)\b/g, '<span class="dp-nw">$1</span>')   // MULTI-DAY・cash-only・2-day をハイフンで折らない
+  // 12/10 直しの2回目（別の目・LEAD E）: 日本語の区切りの記号を行末に残さない＝「約45km・90分」「約100km・2時間〜」「現金/カード」「（1泊2日〜）」「1泊2日」を1つの塊に（字は同じ）
+  .replace(/(約\d+km・\d+(?:分|時間〜))/g, '<span class="dp-nw">$1</span>')
+  .replace(/(現金\/カード)/g, '<span class="dp-nw">$1</span>')
+  .replace(/(（1泊2日〜）|1泊2日(?!〜))/g, '<span class="dp-nw">$1</span>')
   .replace(/(\d+)(km)/g, '<span data-count>$1</span>$2');   // 距離の数（段 2 以上で数が増える。HTML は最後の数）
 // FAQ の答え（i18n）のダッシュは、出すときだけ外す（共通の部品 ../text/noDash: 数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「: 」か「, 」・日本語は「：」）
 const noDash = (s: string) => noDashFor(s, lang);
@@ -290,7 +294,7 @@ const noDash = (s: string) => noDashFor(s, lang);
   </section>
 
   {/* FAQ subset: 開く行のまとまり（上がった面・角丸）。開く・閉じるは今までのスクリプト（.active を付け外し） */}
-  <section class="app-sec dp-sec">
+  <section class="app-sec dp-sec dp-faqsec">
     <div class="app-wrap">
       <SectionTitle label="Good to Know" heading={en ? 'Good to Know' : '出発前に'} />
       <div class="app-list dp-faq">
@@ -321,6 +325,8 @@ const noDash = (s: string) => noDashFor(s, lang);
   </AppBar>
 
   <style>
+    /* スマホ: 最後の中身（棚の数の字・「FAQをすべて見る」の行）が押せる高さのぶん下に空きを持つ＝区切りの下を 8px 詰めて、見える上下をそろえる（12/10 別の目・roomcheck の 64〜65px） */
+    @media (max-width: 767px) { #pick, .dp-faqsec { padding-bottom: calc(var(--app-sec-y) - 8px); } }
     /* ===== 行き先のページの形（dp-）。2026-12-09（r7・6回目）: アプリの部品で組み直した。値は app.css の --app-* の変数・部品は src/components/app ===== */
 
     /* ---- Hero: 角丸の面いっぱいの写真（土台の .app-hero の下地）。右上の看板（縦書きの明朝）の所だけ少し濃くする＝字に影を付けずに読ませる ---- */
@@ -392,7 +398,7 @@ const noDash = (s: string) => noDashFor(s, lang);
     [data-dfaq-item].active .dp-faq__a { animation: br-mo-fade 0.35s ease-out; }
 
     @media (min-width: 768px) {
-      .dp-intro { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); grid-template-areas: "text kv" "text route"; gap: 32px clamp(36px, 6vw, 88px); }
+      .dp-intro { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); grid-template-areas: "text kv" "route kv"; grid-template-rows: auto 1fr; gap: 32px clamp(36px, 6vw, 88px); }   /* 道の線は語りの下（左の列）＝左の下に空きを作らない（12/10 別の目） */
       .dp-route svg { --mu: 0.9; }
       .dp-hero__kanji { top: 28px; right: 30px; }
       .dp-hero .app-hero__in { padding: 32px 34px; }

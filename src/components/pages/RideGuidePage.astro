@@ -244,15 +244,17 @@ const IC = [
       <p class:list={['rg-lead', !en && 'br-mt']}>{L.lead}</p>
 
       {/* 4つの決まり: 黒い面（--app-ink）の上に、1行に1つの言い切り。頭に番号（スマホ 34px・PC 38px）と、料金所・ガソリンだけ白い線の印。右の丸い矢印で下の区切りへ。
-           3・4 の印（時計・コック）は 12/07 に外したまま（TAKE 12/07「何を示しているか分かりづらい」）＝同じ幅の空きで字の頭をそろえる */}
+           3・4 の印（時計・コック）は 12/07 に外したまま（TAKE 12/07「何を示しているか分かりづらい」）。
+           12/10 直しの2回目（別の目）: 3・4 の行に空の印の列を置かない＝字は番号のすぐ右から（空きがあると印が抜けたように見える）。
+           日本語は「は」の後ろで区切った hm-nw の塊（「ガソリンは／黄色のハイオク。」の2行まで・字は同じ） */}
       <div class="rg-guide app-in" style="--app-i:1">
         <ol class="app-kv rg-kv">
           {L.four.map((txt, i) => (
             <li>
               <a class="app-kv__r rg-kv__r" href={`#${FOUR_ID[i]}`}>
                 <span class="rg-no rg-kv__no">{i + 1}</span>
-                {IC[i] ? <svg class="rg-ic" viewBox="0 0 48 48" aria-hidden="true" set:html={IC[i]} /> : <span class="rg-ic rg-ic--none" aria-hidden="true" />}
-                <span class:list={['app-kv__t', 'rg-kv__t', !en && 'rg-kv__t--jp']}>{txt}</span>
+                {IC[i] && <svg class="rg-ic" viewBox="0 0 48 48" aria-hidden="true" set:html={IC[i]} />}
+                <span class:list={['app-kv__t', 'rg-kv__t', !en && 'rg-kv__t--jp']}>{en ? txt : txt.split(/(?<=は)/).map((w) => <span class="hm-nw">{w}</span>)}</span>
                 <span class="app-kv__go" aria-hidden="true"><AppIc name="down" size="s" /></span>
               </a>
             </li>
@@ -490,10 +492,17 @@ const IC = [
   .rg-kv__r { gap: 14px; min-height: 76px; padding: 12px 14px 12px 16px; color: #fff; }
   .rg-kv__r:active { background: #FFFFFF14; }
   .rg-kv__t { font-size: var(--app-fs-22); line-height: 1.25; word-break: auto-phrase; }
-  .rg-kv__t--jp { font-family: var(--font-heading-jp); font-weight: 700; font-style: normal; font-size: var(--app-fs-19); text-transform: none; letter-spacing: .01em; line-height: 1.45; }
+  .rg-kv__t--jp { font-family: var(--font-heading-jp); font-weight: 700; font-style: normal; font-size: var(--app-fs-22); text-transform: none; letter-spacing: 0; line-height: 1.4; }   /* スマホ 20px 以上（LEAD C） */
   .rg-kv__r .app-kv__go { transition: transform .25s var(--app-spring); }
   .rg-kv__r:is(:hover, :focus-visible) .app-kv__go { transform: translateY(3px); }
   .rg-ic { flex: none; display: block; width: 40px; height: 40px; overflow: visible; }
+  /* 374px 以下（360 の機種）: 印・間・余白を詰めて、日本語の要点を2行までに */
+  @media (max-width: 374px) {
+    .rg-kv__r { gap: 8px; padding: 12px 10px 12px 12px; }
+    .rg-kv .rg-no { width: 32px; height: 32px; }
+    .rg-ic { width: 32px; height: 32px; }
+    .rg-kv__r .app-kv__go { width: 32px; height: 32px; }
+  }
 
   /* ---- 番号（4つの決まり・区切りの題・手順）: 白い丸に墨の数字。スマホ 34px・PC 38px（LEAD.md D＝スマホ 32px 以上・PC 36px 以上） ---- */
   .rg-no { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; box-sizing: border-box; border-radius: 50%; background: #fff; color: var(--color-ink); font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-19); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -632,4 +641,6 @@ const IC = [
     .rg-legend .rg-mk { width: 28px; height: 28px; }
     .rg-step--ph2 .rg-step__ph { grid-column: 1 / -1; }
   }
+  /* スマホ: 困ったときは の最後の行（押せる高さ 44px）のぶん下が広く見える＝8px 詰める（12/10 別の目） */
+  @media (max-width: 767px) { .rg-help { padding-bottom: calc(var(--app-sec-y) - 8px); } }
 </style>
