@@ -1,14 +1,13 @@
 ---
 /**
- * chopper/FleetTile：車両を選ぶ棚（ui/Shelf の kind="fleet"）の1枚（2026-12-07・5回目）。
- *   使う所: CHOPPER の一覧の CHOOSE YOUR MACHINE.（ChopperPage）と、車両のページの下の「ほかの車両」（ChopperDetailPage）。
- *   TAKE 12/07「車両選択画面ですが、車両の中に文字があったときの方が良かった気がします」
- *   ＝12/02 の版の形に戻す: 写真の下の暗い膜（.br-shade・12/02 と同じ膜）の上に、名前 → 型式 → 値段と VIEW DETAILS。
- *   4回目の棚の動き（横にすべる・のぞく・つかんで引く・前へ次へ・数・進みの線・止まっていない車両の写真の幕）は部品 ui/Shelf と R4Runtime のまま。
- *   止まっていない車両の幕（.br-tile__ph::after・r4.css）は写真の箱の中だけ＝字はその上の別の層なので暗くならない（12/04 の点検で直した所を守る）。
- *   COMING SOON（リンクなし・写真をぼかす）と MAINTENANCE の札は今のまま（左上・墨の面）。名前だけ写真の中に。
- *   字の大きさはカードの幅で決める（カードを幅の入れ物にして cqi）＝スマホ・タブレット・PC のどの幅でも 12/02 と同じ割合。
- *   E-BIKE の BUILT FOR THE COAST も kind="fleet" の棚だが、このカードは使わない（形は r4.css の .br-tile のまま）。
+ * chopper/FleetTile：車両の1枚（2026-12-09・7回目・KIT.md 3-10 の写真のカード .app-photo）。
+ *   使う所: CHOPPER の一覧の Choose Your Machine.（ChopperPage・棚 .app-shelf＝shelf="app"）と、車両のページの下の「ほかの車両」（ChopperDetailPage・ui/Shelf＝既定）。
+ *   TAKE 12/07「車両選択画面ですが、車両の中に文字があったときの方が良かった気がします」＝名前・型式・値段・VIEW DETAILS は写真の中（下の暗がりの上）。
+ *   ・カード全体が1つのリンク（読み上げは「車両の名前 VIEW DETAILS」・TEXT7.md 6-3 chopper.fleet.card）。中のボタンは形だけ（白いピル・押せる物を重ねない）
+ *   ・COMING SOON（リンクなし・写真をぼかす）と MAINTENANCE の札は今のまま（左上・墨の札）
+ *   ・字の大きさはカードの幅で決める（カードを幅の入れ物にして cqi）＝どの幅でも同じ割合。型式は2行ぶんの高さを取る（名前の高さが並んだカードでそろう）
+ *   ・写真（CmsImage の幅 800）は前と同じ
+ *   props: v（車両）／lang／shelf（"br"＝ui/Shelf の li.br-shelf__item・既定／"app"＝.app-shelf の子）
  */
 import CmsImage from '../CmsImage.astro';
 import { localePath } from '../../i18n/config';
@@ -27,40 +26,35 @@ interface Props {
     status: string;
   };
   lang: 'ja' | 'en';
+  shelf?: 'br' | 'app';
 }
-const { v, lang } = Astro.props;
+const { v, lang, shelf = 'br' } = Astro.props;
 const more = t(lang, 'chopper.fleet.viewDetails') as string;
+const soon = v.status === 'hidden';
+const li = shelf === 'br' ? 'br-shelf__item fl-i' : 'fl-i fl-i--app';
 ---
 
-{v.status === 'hidden' ? (
-  <li class="br-shelf__item">
-    <div class="br-tile fl-card fl-card--soon">
-      <span class="br-tile__ph">
-        <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
-        <span class="br-chip br-chip--ink br-tile__chip fl-chip">COMING SOON</span>
-      </span>
-      <div class="fl-in br-shade">
-        <h3 class="br-d4 fl-t">{v.name}</h3>
+{soon ? (
+  <li class={li}>
+    <div class="app-photo fl-card fl-card--soon">
+      <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="blur-[6px] brightness-50" />
+      <span class="app-tag app-tag--ink fl-badge">COMING SOON</span>
+      <div class="app-photo__in fl-in">
+        <h3 class="fl-n">{v.name}</h3>
       </div>
     </div>
   </li>
 ) : (
-  <li class="br-shelf__item">
-    <a href={localePath('/chopper/' + v.slug, lang)} class="br-tile fl-card">
-      <span class="br-tile__ph">
-        <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
-        {v.status === 'maintenance' && (
-          <span class="br-chip br-chip--ink br-tile__chip fl-chip">MAINTENANCE</span>
-        )}
-      </span>
-      <div class="fl-in br-shade">
-        <h3 class="br-d4 fl-t">{v.name}</h3>
-        <p class="fl-sp">{v.base}{' '}/ {v.kind}</p>
-        <p class="fl-foot">
-          {v.price && (
-            <span class="fl-price"><span class="br-num">¥{v.price.toLocaleString()}</span><span class="br-l">/ DAY</span></span>
-          )}
-          <span class="br-more fl-more">{more}</span>
+  <li class={li}>
+    <a href={localePath('/chopper/' + v.slug, lang)} class="app-photo fl-card" aria-label={`${v.name} ${more}`}>
+      <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />
+      {v.status === 'maintenance' && <span class="app-tag app-tag--ink fl-badge">MAINTENANCE</span>}
+      <div class="app-photo__in fl-in">
+        <h3 class="fl-n">{v.name}</h3>
+        <p class="fl-s">{v.base}{' '}/ {v.kind}</p>
+        <p class="fl-f">
+          {v.price && <span class="fl-p">¥{v.price.toLocaleString()}<small>/ DAY</small></span>}
+          <span class="app-btn fl-btn">{more}<span class="app-btn__go"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span></span>
         </p>
       </div>
     </a>
@@ -68,40 +62,34 @@ const more = t(lang, 'chopper.fleet.viewDetails') as string;
 )}
 
 <style>
-  /* カード＝写真の箱だけの高さ（字は写真の上に重ねる）。カードを幅の入れ物にして、中の字と余白はカードの幅の割合（cqi）で決める */
-  .fl-card { position: relative; container-type: inline-size; color: #fff; }
-  /* 字の層: 写真の箱いっぱい・下にそろえる。暗い膜は .br-shade（::after・12/02 と同じ値）。字は膜の上 */
-  .fl-in { --fl-pad: clamp(16px, 6.4cqi, 24px); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--fl-pad); color: #fff; }
-  .fl-in > * { position: relative; z-index: 1; }
-  /* 札（COMING SOON・MAINTENANCE）の左の端を字の左の端にそろえる */
-  .fl-chip { top: clamp(16px, 6.4cqi, 24px); left: clamp(16px, 6.4cqi, 24px); }
-  /* 名前: 12/02 の版と同じ割合（カードの幅の約 10%・PC で約 38px・スマホで約 29px） */
-  .fl-t { margin: 0; font-size: clamp(26px, 10.4cqi, 42px); line-height: 0.92; overflow-wrap: anywhere; }
-  /* 型式: 12/02 と同じ 13px の太字。長い物は2行（行の長さをそろえる）。「/」の前は折れない空き（2行目が「/」で始まらない） */
-  .fl-sp { margin: 10px 0 0; font-size: 13px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
-  /* 値段（左）と VIEW DETAILS（右）。幅が足りないときは VIEW DETAILS が次の行の右へ */
-  .fl-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin: 12px 0 0; }
-  .fl-price { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
-  .fl-price .br-num { font-size: clamp(19px, 6cqi, 22px); line-height: 1; }
-  .fl-price .br-l { font-size: 13px; }
-  .fl-more { margin-left: auto; font-size: 13px; line-height: 1.2; text-underline-offset: 4px; white-space: nowrap; }
-  a.fl-card:is(:hover, :focus-visible) .fl-more { text-decoration-color: var(--color-brand-hot); }
-  /* キーボードで選んだ枠は写真の内側に（棚は上下を切るので、外に出すと見えない） */
-  a.fl-card:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .fl-i { list-style: none; }
+  /* カード＝写真の箱（縦長 4:5）。カード自身を幅の入れ物にして、中の字と余白はカードの幅の割合（cqi） */
+  .fl-card { container-type: inline-size; aspect-ratio: 4 / 5; }
+  /* 写真の置き方（いっぱいに広げる・乗せると 1.04 倍）は土台の .app-photo > img。ぼかし・暗さは前と同じ Tailwind の字（CmsImage に scoped の字が届かないため） */
+  .fl-badge { position: absolute; top: clamp(14px, 6cqi, 20px); left: clamp(14px, 6cqi, 20px); z-index: 1; }
+  .fl-in { --fl-pad: clamp(16px, 6.4cqi, 22px); display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: var(--fl-pad); }
+  /* 名前: カードの幅の約 16%（字の段の h2s〜num の間・スマホ 約 47px・PC 約 46〜48px） */
+  .fl-n { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: clamp(var(--app-fs-h2s), 16cqi, var(--app-fs-num)); line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
+  /* 型式: 2行ぶんの高さ（長い型式が2行に折れても名前の高さがそろう） */
+  .fl-s { margin: 6px 0 0; min-height: 2.9em; font-size: var(--app-fs-14); font-weight: 500; line-height: 1.45; text-wrap: balance; }
+  /* 値段（左）と VIEW DETAILS（右） */
+  .fl-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
+  .fl-p { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: clamp(var(--app-fs-22), 9cqi, var(--app-fs-30)); line-height: 1; white-space: nowrap; }
+  .fl-p small { margin-left: 4px; font-style: normal; font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .05em; }
+  .fl-btn { flex: none; min-height: 44px; padding: 0 16px; font-size: var(--app-fs-16); white-space: nowrap; }
+  .fl-btn .app-btn__go { width: 26px; height: 26px; margin-right: -8px; }
+  @media (hover: hover) { a.fl-card:hover .fl-btn .app-btn__go { transform: translateX(4px); } }
   .fl-card--soon { cursor: not-allowed; user-select: none; }
-  /* タブレット（768〜1023px）: 部品の 3.4 枚だとカードが約 200px になり、写真の中の字が写真の半分を埋める（型式が2行・VIEW DETAILS が次の行）。
-     この棚だけ 2.4 枚（768px で約 290px＝スマホのカードと同じ幅・右に 0.4 枚のぞく）。12/02 の版もこの幅は1枚 340px だった。
-     1024px からは部品のまま（3.4 枚・1024px で約 280px） */
+  a.fl-card:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  /* 細いカード（320px より細い＝スマホの棚・PC の4列）: ボタンの丸い矢印を出さない（値段とボタンが1行に入る） */
+  @container (max-width: 319px) {
+    .fl-f { gap: 6px; }
+    .fl-p small { margin-left: 2px; font-size: var(--app-fs-13); }
+    .fl-btn { padding: 0 13px; font-size: var(--app-fs-15); }
+    .fl-btn .app-btn__go { display: none; }
+  }
+  /* CHOPPER の一覧の棚の 768〜1023px（2枚ずつ）: 横長 4:3（KIT.md 3-10） */
   @media (min-width: 768px) and (max-width: 1023px) {
-    .br-shelf__item { width: calc((100cqw - var(--br-shelf-pad) - var(--br-shelf-gap) * 2) / 2.4); }
-  }
-  /* 念のため: カードが 240px より細いときは VIEW DETAILS を出さない（カード全体が押せる）。今の幅の決まりでは出ない */
-  /* 12/07 final（崩れ探し）: 1024px で COKE だけ型式が2行に折れ、名前の高さが隣の車両より1行ぶん上がった。
-     型式が2行に折れうるカードの幅（360px 以下）では、型式の行を2行ぶん取る＝並んだカードの名前の高さがそろう */
-  @container (max-width: 360px) {
-    .fl-sp { min-height: 2.9em; }
-  }
-  @container (max-width: 239px) {
-    .fl-more { display: none; }
+    .fl-i--app .fl-card { aspect-ratio: 4 / 3; }
   }
 </style>
