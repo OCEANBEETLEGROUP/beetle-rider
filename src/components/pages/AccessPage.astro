@@ -11,6 +11,7 @@
  *     駅の字は札の data- 属性（src/data/travelTimes.ts の stationAttrs）。JS は属性を読んで替えるだけ。札を押したときだけ 'br:station'（detail.key）を送る（地図の係が受ける）
  *   ・LUGGAGE 荷物預かり（行3つ）→ Pick Your Ride.（写真のカード2枚）→ スマホの下のバー（地図と電話。上のボタンが見えている間は引っこむ）
  *   言葉と数: 今のサイトの字と TEXT7.md の字だけ。車の行き方（行・印・時間）は書かない
+ *   8回目（2026-12-10・TAKE「5分にしよう」「60分で揃えよう」）: 鎌倉駅から徒歩 4分 → 5分・東京駅から 55分 → 60分（metaDesc）。道案内の2つの文は BRIEF8 3-5 の 4 の字（若宮大路を海の方向へ・湘南新宿ラインの逗子行き）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccessMap from '../../components/info/AccessMap.astro';
@@ -39,15 +40,17 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const ph = (parts: string[]) => parts.map((p) => `<span class="hm-nw">${esc(p)}</span>`).join('');
 // 英語は「2-minute」などをハイフンで折らない
 const nwEn = (s: string) => esc(s).replace(/(\d+-minute)/g, '<span class="hm-nw">$1</span>');
+// 英語の道案内の中の、ハイフンでつながった地名と路線の名前を折らない（字は変えない・8回目 12/10）
+const nwName = (s: string) => esc(s).replace(/(Wakamiya-oji|Shonan-Shinjuku)/g, '<span class="hm-nw">$1</span>');
 
 const tokyo = stationOf('tokyo');
 const L = en ? {
-  metaTitle: 'Access — 4 Min from Kamakura Station｜BEETLE RIDER',
-  metaDesc: 'BEETLE RIDER is a 4-minute walk from Kamakura Station (55 min direct from Tokyo Station). Address, dark-mode map, walking directions, luggage storage and parking.',
+  metaTitle: 'Access — 5 Min from Kamakura Station｜BEETLE RIDER',
+  metaDesc: 'BEETLE RIDER is a 5-minute walk from Kamakura Station (60 min direct from Tokyo Station). Address, dark-mode map, walking directions, luggage storage and parking.',
   heroAlt: 'BEETLE RIDER Kamakura storefront with bikes lined up out front',
   landmarkCap: 'Look for this storefront. Bikes out front.',
   factsLabel: 'Shop at a glance',
-  walkFact: '4 MIN FROM KAMAKURA STA.',
+  walkFact: '5 MIN FROM KAMAKURA STA.',
   mapBtn: 'Open in Google Maps',
   telLabel: `Call ${phoneShown}`,
   rowAddr: 'Location', rowHours: 'Hours', rowTel: 'Tel', rowPark: 'PARKING',
@@ -55,24 +58,24 @@ const L = en ? {
   parkHtml: nwEn('No private lot: coin parking within a 2-minute walk.'),
   wayTitle: 'ACCESS', waySub: '',
   oriQ: 'WHERE ARE YOU COMING FROM?', oriGroup: 'Departure station', unit: 'MIN',
-  kamakura: 'Kamakura Station (East Exit)', walkB: '4 MIN WALK',
-  walkHtml: esc('East Exit, then toward Komachi-dori: 4 minutes on foot. You’ll see the bikes lined up out front. That’s us.'),
-  trainNote: esc('JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line. No transfers.'),
+  kamakura: 'Kamakura Station (East Exit)', walkB: '5 MIN WALK',
+  walkHtml: nwName('East Exit, then down Wakamiya-oji toward the sea: 5 minutes on foot. You’ll see the bikes lined up out front. That’s us.'),
+  trainNote: nwName('JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line bound for Zushi. No transfers.'),
   lugTitle: 'LUGGAGE', lugSub: '',
   lugRide: ['While you ride:', 'we store your luggage at the shop for free.'],
   lugBounce: ['Before / after your ride:', 'we are an official Bounce luggage-storage partner. Book hourly storage in advance via the Bounce app or website.'],
   lugBtn: 'BOOK LUGGAGE STORAGE (BOUNCE)',
-  pickSub: 'YOU’RE 4 MINUTES AWAY.',
+  pickSub: 'YOU’RE 5 MINUTES AWAY.',
   chopperCta: 'BOOK CHOPPER', chopperSub: 'License + IDP required',
   ebikeCta: 'BOOK E-BIKE', ebikeSub: 'No license needed',
   barLabel: 'Get to the shop',
 } : {
-  metaTitle: 'アクセス — 鎌倉駅から徒歩4分｜BEETLE RIDER',
-  metaDesc: 'BEETLE RIDERは鎌倉駅から徒歩4分（東京駅から直通55分）。住所・地図・駅からの道順・荷物預かり・駐車場情報。',
+  metaTitle: 'アクセス — 鎌倉駅から徒歩5分｜BEETLE RIDER',
+  metaDesc: 'BEETLE RIDERは鎌倉駅から徒歩5分（東京駅から直通60分）。住所・地図・駅からの道順・荷物預かり・駐車場情報。',
   heroAlt: 'BEETLE RIDER 鎌倉の店構え。店頭にバイクが並んでいる',
   landmarkCap: ph(['この店構えが', '目印。', '店頭に', 'バイクが', '並んでいます。']),
   factsLabel: '店の要点',
-  walkFact: '鎌倉駅から徒歩4分',
+  walkFact: '鎌倉駅から徒歩5分',
   mapBtn: 'Google マップで開く',
   telLabel: `電話 ${phoneShown}`,
   rowAddr: '所在地', rowHours: '営業時間', rowTel: '電話', rowPark: '駐車場',
@@ -80,15 +83,15 @@ const L = en ? {
   parkHtml: ph(['専用駐車場は', 'ありません。', '徒歩2分圏内の', 'コインパーキングへ。']),
   wayTitle: 'ACCESS', waySub: 'アクセス',
   oriQ: 'どこから来る？', oriGroup: '出発の駅', unit: '分',
-  kamakura: '鎌倉駅 東口', walkB: '徒歩4分',
-  walkHtml: ph(['東口を出て', '小町通り方面へ、', '歩いて4分。', '店頭に並んだ', 'バイクが', '見えたら、', 'そこが', 'ガレージです。']),
-  trainNote: ph(['JR横須賀線で', '東京駅・品川駅から', '鎌倉駅まで直通。', '新宿・渋谷からは', '湘南新宿ラインで。', '乗り換えなしで', '着きます。']),
+  kamakura: '鎌倉駅 東口', walkB: '徒歩5分',
+  walkHtml: ph(['東口を出て、', '若宮大路を', '海の方向へ。', '歩いて5分。', '店頭に並んだ', 'バイクが', '見えたら、', 'そこが', 'ガレージです。']),
+  trainNote: ph(['JR横須賀線で', '東京駅・品川駅から', '鎌倉駅まで直通。', '新宿・渋谷からは', '湘南新宿ラインの', '逗子行きで。', '乗り換えなしで', '着きます。']),
   lugTitle: 'LUGGAGE', lugSub: '荷物預かり',
   // 行の見出しとして組むので「：」は出さない（TEXT7.md 6-9。言葉は今のまま）
   lugRide: ['ライド中', '店舗で無料でお預かりします。'],
   lugBounce: ['ライド前後', '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'],
   lugBtn: 'Bounceで荷物預かりを予約',
-  pickSub: 'どっちで走る？　ここから4分。',
+  pickSub: 'どっちで走る？　ここから5分。',
   chopperCta: 'CHOPPERを予約', chopperSub: '要免許・IDP',
   ebikeCta: 'E-BIKEを予約', ebikeSub: '免許不要',
   barLabel: '店へ行く',

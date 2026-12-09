@@ -119,8 +119,8 @@ const plansHref = localePath('/ebike', lang) + '#plans';
           <p class="rl-note">{brk(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</>)}</p>
         </section>
 
-        {/* ルール2・3: 左側通行＋左端。絵は地のピンク・白・墨の3つ（走ってよい所だけ墨の帯・だめな所は白い細い線）。
-             行の × も絵と同じ白い輪（.rl-mark--ghost） */}
+        {/* ルール2・3: 左側通行＋左端。絵は 道路＝墨・歩道＝グレー・正しい走り方＝緑の矢印とチェック（8回目・TAKE 12/10「正解の車道黒は分かりずらい」）。
+             だめな所は前のまま白い細い線。行の ✓ は絵と同じ緑（.rl-mark--go）・× は絵と同じ白い輪（.rl-mark--ghost） */}
         <section class="rl-sec" id="rule-2">
           <h2 class="rl-h">{r2.no && <AppTag tone="white" jp={!en}>{r2.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r2.title}</span></h2>
           {/* レーンの名前（前の図に字で書いてあった3つ。言葉は前の図のまま）: 絵の上に HTML で置き、短い線でレーンを指す。読み上げは絵の alt の文があるので重ねない */}
@@ -131,7 +131,7 @@ const plansHref = localePath('/ebike', lang) + '#plans';
             <RulePosition label={altPosition} class="rl-art" />
           </div>
           <ul class="app-list rl-list">
-            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--go" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
             {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--ghost" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
         </section>
@@ -229,12 +229,14 @@ const plansHref = localePath('/ebike', lang) + '#plans';
   .rl-list { margin-top: 20px; }
   .rl-li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 18px; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.8; color: #fff; }
   .rl-li > span:last-child { padding-top: 2px; }
-  .rl-mark { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-19); line-height: 1; }
+  .rl-mark { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border-radius: 0; font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-19); line-height: 1; }
   .rl-mark svg { width: 20px; height: 20px; stroke-width: 3; }
-  /* 正しい＝白い丸に墨のチェック（絵と同じ）。だめ（ルール1・4）＝赤い丸に白い ×・墨の縁（絵と同じ）。番号＝白い角丸の四角 */
+  /* 正しい＝白に墨のチェック。だめ（ルール1・4）＝赤に白い ×・墨の縁（絵と同じ）。番号＝白の四角。8回目（12/10・TAKE「角丸多すぎます」）から印は丸をやめて角 0 の四角 */
   .rl-mark--do { background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); }
   .rl-mark--dont { background: var(--color-brand); color: #fff; box-shadow: inset 0 0 0 2px var(--color-ink); }
   .rl-mark--n { border-radius: var(--app-r-ctl); background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); padding-bottom: 1px; }
+  /* 正しい（ルール2・3）＝緑に白いチェック・白い縁（走る位置の絵のチェックと同じ。8回目 12/10） */
+  .rl-mark--go { background: #2FB67C; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
   /* だめ（ルール2・3）＝白い細い輪に白い ×（走る位置の絵の × と同じ。12/09） */
   .rl-mark--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
   .rl-mark--ghost svg { stroke-width: 2.6; }
