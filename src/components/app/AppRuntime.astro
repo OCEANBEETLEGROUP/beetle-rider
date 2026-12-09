@@ -69,6 +69,15 @@
   const segs = $$('.app-seg');
   segs.forEach((box) => {
     $$('[aria-pressed]', box).forEach((b) => b.addEventListener('click', () => pick(box, b)));
+    // 矢印キーで隣へ（今のサイトの .br-seg と同じ。12/10 操作の点検「FAQ の切り替えが → ← で動かない」）
+    box.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const bs = $$('[aria-pressed]', box) as HTMLElement[];
+      const i = bs.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const nb = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
+      e.preventDefault(); nb.focus(); pick(box, nb);
+    });
     (box as any).__pick = (v: string, silent?: boolean) => { const b = $('[data-v="' + esc(v) + '"]', box); if (b) pick(box, b, silent); };
     const on = $('[aria-pressed="true"]', box);
     if (on) pick(box, on, true); else knobTo(box);

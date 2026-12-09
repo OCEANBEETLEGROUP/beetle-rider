@@ -66,7 +66,7 @@ const metaDesc = en
               <span class="app-photo__in ji-card__in">
                 <span class="ji-card__meta">
                   <span class:list={['app-tag', tagCls(p.data.product)]}>{tagOf(p.data.product)}</span>
-                  <span class="ji-card__cat">{p.data.category}<span aria-hidden="true"> ・ </span>{fmt(p.data.date)}</span>
+                  <span class="ji-card__cat">{p.data.category}<span aria-hidden="true">{en ? ' · ' : ' ・ '}</span>{fmt(p.data.date)}</span>
                 </span>
                 <span class="ji-card__title" lang={lang}>{C.length > 1 ? C.map((c) => <span class="ji-t">{c}</span>) : T.main}</span>
                 {T.sub && <span class="ji-card__sub">{T.sub}</span>}
@@ -121,6 +121,9 @@ const metaDesc = en
 
     @media (min-width: 768px) {
       .ji-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; }
+      /* 12/10 評価「札と日付の行の高さがカードごとにずれる」＝字のまとまりに 題2行＋題の下の1行 の高さをいつも取り、上ぞろえにする（札の行の y が横に並ぶカードで同じ） */
+      .ji-card__in { min-height: 178px; align-content: start; }
+      .ji-card__in:lang(en), :global(html[lang="en"]) .ji-card__in { min-height: 206px; }
     }
     @media (min-width: 1024px) {
       .ji { padding-top: 48px; }
@@ -129,6 +132,7 @@ const metaDesc = en
       .ji-tools { margin-bottom: 36px; }
       .ji-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 20px; }
       .ji-card__in { padding: 22px; }
+      .ji-card__desc { padding: 0 22px; }   /* 12/10 評価（1440）「抜粋の左の端がカードの中の字とそろわない」＝3列の PC だけ、カードの中の字と同じ左右の余白 */
     }
     /* 題の 22px は 1280 から（1024 では3列のカードの中が約 250px＝「モーターサイクルレンタル」12字が入らず「…レンタ／ル」と折れた・brbreaks） */
     @media (min-width: 1280px) {

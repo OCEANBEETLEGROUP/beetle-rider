@@ -293,6 +293,8 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
       // 道のりの赤い線を引き直す・数字を軽く弾ませる（動きを減らす設定では CSS が止める）
       [oLeg, read].forEach((el) => { if (!el) return; el.classList.remove('is-go'); void el.offsetWidth; el.classList.add('is-go'); });
       document.dispatchEvent(new CustomEvent('br:station', { detail: { key: d.ori } }));
+      // 選んだ答え（大きい分数）が下に固定のバーの裏に入るときだけ、見える所まで少し送る（12/10 崩れ探し・スマホ 390×740）
+      if (read) read.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
     };
     chips.forEach((b) => b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') !== 'true') choose(b); }));
   }
@@ -353,6 +355,7 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   .ac-band__side > * { min-width: 0; }
 
   .ac-ori { display: grid; gap: 12px; }
+  .ac-read { scroll-margin-bottom: calc(var(--app-bar-h) + 16px); scroll-margin-top: calc(var(--br-head-h) + 16px); }
   .ac-ori__q { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-19); line-height: 1.3; }
   :global(html[lang="en"]) .ac-ori__q { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-22); letter-spacing: .01em; }
   /* 駅の札: 横に送らない。スマホは 3＋3 の同じ幅（英語は 2 列×3 段）＝6つとも最初から見える（LEAD.md 08:20 の 2-1） */
@@ -401,14 +404,14 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   @media (min-width: 768px) and (max-width: 1199px) {
     /* 部品は地図の下に2列: 上＝問いと札（ja は 6 つ 1 行・en は 3＋3）／左＝大きい数字と説明／右＝道のりのカード */
     .ac-band__head { padding-bottom: 0; }
-    .ac-band__side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 32px; align-items: start; margin-top: 8px; }   /* 帯の上から札まで 700px を目安に（LEAD.md ACCESS の 8）＝地図の下の空きを詰める */
+    .ac-band__side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto; column-gap: 32px; align-items: start; margin-top: 28px; }   /* 帯の上から札まで 700px を目安に（LEAD.md ACCESS の 8）。12/10: 伊豆の陸が「どこから来る？」に 15px まで寄っていた＝28px あける */
     .ac-ori { display: contents; }
     .ac-ori__q, .ac-oris { grid-column: 1 / -1; }
     .ac-oris { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .ac-oris--en { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .ac-read { grid-column: 1; grid-row: 3; }
-    .ac-band__note { grid-column: 1; grid-row: 4; }
-    .ac-tripcard { grid-column: 2; grid-row: 3 / span 2; }
+    .ac-read { grid-column: 1; grid-row: 3; align-self: center; }   /* 12/10: 左の列だけ 約170px 早く終わっていた＝大きい数字を道のりのカードの高さの真ん中に・注記は下に全幅 */
+    .ac-band__note { grid-column: 1 / -1; grid-row: 4; margin-top: 8px; }
+    .ac-tripcard { grid-column: 2; grid-row: 3; }
   }
   @media (min-width: 1200px) {
     /* 題（左・中身の 55% まで）→ 地図（2 段目・中身の幅いっぱい）／部品は右の列（1〜2 段目をまたぐ・上ぞろえ・地の上）。
