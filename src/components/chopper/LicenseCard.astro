@@ -12,6 +12,10 @@
  *     狭いときは上から1列
  *   ・チップ: 押すと、国を選ぶ欄の option の字が同じ物を選び、change を送る（判定は IdpChecker のスクリプトのまま）。選んでいる国は aria-pressed="true"
  *   ・props は前のまま（lang・heading・sub）
+ *   ・9回目（12/10・TAKE「ライセンスチェックは、今のサイトのように、もうちょっと浮き出して目立つようにしてください」）: 本番（main 1113e56 の
+ *     ChopperPage #licenseCheck）の目立たせ方を入れた。本番＝区切りの地の上に、白 3% の面＋白 10% の 1px の枠＋大きい余白（28〜36px）の1枚・
+ *     題「あなたの免許で乗れる？」を 42px（1440px）・影なし。ここも同じ: 面 #FFFFFF08・枠 #FFFFFF1A・角 --app-r-card・余白 PC 40px／スマホ 22px・
+ *     題の下の一言（heading）を PC 30px／スマホ 22px に。影は付けない（本番も無い）。中の字・質問・答え・id は前のまま
  */
 import IdpChecker from '../IdpChecker.astro';
 import type { Lang } from '../../i18n/config';
@@ -85,10 +89,14 @@ const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶ�
 </script>
 
 <style>
-  /* 自分の幅で並べ方を決める入れ物。地は付けない（ページの地の上に直接） */
-  .lic { container: lic / inline-size; color: #fff; }
+  /* 自分の幅で並べ方を決める入れ物。9回目: 本番のように地から浮かせる1枚（白 3% の面・白 10% の枠・影なし） */
+  .lic { container: lic / inline-size; color: #fff; box-sizing: border-box; border: 1px solid #FFFFFF1A; border-radius: var(--app-r-card); background: #FFFFFF08; padding: 26px 22px; }
   .lic__in { display: grid; gap: 16px; }
   .lic__head { margin-bottom: 6px; }
+  /* 面の上のチップは、面より1段明るい地（上がった面 --app-rise は面とほぼ同じ明るさになり、チップが見えなくなるため）。選んだチップは白のまま */
+  .lic .lic__chip:not([aria-pressed="true"]) { background: #FFFFFF14; }
+  /* 題の下の一言（あなたの免許で乗れる？）を大きく（本番の題の大きさに寄せる） */
+  .lic__head .app-sub { margin-top: 10px; font-size: var(--app-fs-22); line-height: 1.4; }
   .lic__lead { margin: 0; }
   .lic__ask { display: grid; gap: 14px; min-width: 0; }
   .lic__ask > * { min-width: 0; }
@@ -133,10 +141,16 @@ const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶ�
 
   /* 広い（880px より広い）: 2列＝左に題と1行／右にチップ・欄・答え。左右の比は BEFORE YOU RIDE と同じ（.8fr / 1.2fr・間 56px） */
   /* スマホの幅: 答えの札が2行に割れない大きさ（「✕ チョッパーは不可」「✕ CHOPPER NOT AVAILABLE」が1行に入る） */
+  @media (min-width: 1024px) { .lic { padding: 40px; } }
+  /* 狭いとき: 横にすべるチップの列は、面の枠の内側いっぱいまで（ページの端までは出さない） */
+  @container lic (max-width: 879px) {
+    .lic .lic__quick { margin-inline: -22px; padding-inline: 22px; scroll-padding-inline: 22px; }
+  }
   @container lic (max-width: 479px) {
     .lic .lic__ask :global(.idp__chip) { font-size: var(--app-fs-26); padding: 8px 18px; }
   }
   @container lic (min-width: 880px) {
+    .lic__head .app-sub { margin-top: 14px; font-size: var(--app-fs-30); line-height: 1.35; }
     .lic__in { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; gap: 14px 56px; align-items: start; }
     .lic__head { grid-column: 1; grid-row: 1; }
     .lic__lead { grid-column: 1; grid-row: 2; }
