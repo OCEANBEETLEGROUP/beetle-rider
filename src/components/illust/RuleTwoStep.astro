@@ -9,7 +9,7 @@
  *   字は絵に入れない（番号 1・2 は HTML で重ねる）。読み上げの文は使う側が label で渡す（今の画像の alt の文）
  */
 import type { Lang } from '../../i18n/config';
-import Seg from '../ui/Seg.astro';
+
 interface Props { label?: string; segLabel?: string; lang?: Lang; class?: string; }
 const { label, segLabel, lang = 'ja', class: klass } = Astro.props;
 const en = lang === 'en';
@@ -23,11 +23,12 @@ const en = lang === 'en';
     <span class="il-two__n il-two__n--2" aria-hidden="true">2</span>
   </div>
   <div class="il-two__ctl">
-    <Seg mode="toggle" class="br-seg--mini il-two__seg" label={segLabel || label || ''} items={[
-      { label: '1', pressed: false, attrs: { 'data-il-step': '1' } },
-      { label: '2', pressed: false, attrs: { 'data-il-step': '2' } },
-    ]} />
-    <button type="button" class="br-btn br-btn--line il-two__replay" data-il-replay>{en ? 'REPLAY' : 'もう一度'}</button>
+    <div class="app-seg il-two__seg" role="group" aria-label={segLabel || label || ''}>
+      <span class="app-seg__knob" aria-hidden="true"></span>
+      <button type="button" class="app-seg__b" aria-pressed="false" data-il-step="1">1</button>
+      <button type="button" class="app-seg__b" aria-pressed="false" data-il-step="2">2</button>
+    </div>
+    <button type="button" class:list={['app-btn app-btn--line il-two__replay', !en && 'app-btn--jp']} data-il-replay>{en ? 'REPLAY' : 'もう一度'}</button>
   </div>
 </div>
 
@@ -52,6 +53,10 @@ const en = lang === 'en';
   html.r4-js .il-two__ctl { display: flex; }
   html:not([data-mo2]) .il-two__replay { display: none; }
   .il-two__replay { min-height: 44px; margin-left: auto; }
+  /* 1｜2 の切り替え（12/10 別の目）: 押せると分かる大きさ。土台のふつうの切り替え（高さ 46px・字 19px）に、ボタン1つの幅 56px 以上。
+     選んでいないときも数字は白 100%（土台の 70% だと押せない物に見える）。選んだ側は土台のまま（白いつまみに墨の字） */
+  .il-two__seg .app-seg__b { min-width: 56px; }
+  .il-two__seg .app-seg__b:not([aria-pressed="true"]) { color: #fff; }
   @media (prefers-reduced-motion: reduce) {
     .il-two__replay { display: none; }
     .il-two .il-s1, .il-two .il-s2, .il-two__n { transition: none; }
@@ -82,10 +87,24 @@ const en = lang === 'en';
     const go = (el: Element, frames: Keyframe[], T: number) => { anims.push(el.animate(frames, { duration: T, easing: 'linear', fill: 'none' })); };
     let timers: number[] = [];
     // 切り替えの印（n＝'1'・'2'・''）。dim＝もう一方の段を薄くする（自分で押したときだけ。通しで走る間は印だけ動く）
+    // r7: 切り替えはアプリの形（.app-seg）。白いつまみ（.app-seg__knob）を選んだ段へすべらせ、どれも選んでいないときは消す。
+    //   土台の切り替えの仕掛け（AppRuntime の 1）も同じ押しで aria-pressed を書く＝押したあと（setTimeout 0）にここの状態で書き直す
+    const seg = fig.querySelector<HTMLElement>('.app-seg'), knob = seg?.querySelector<HTMLElement>('.app-seg__knob');
+    let cur = '';
+    const paint = () => {
+      segs.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-il-step') === cur ? 'true' : 'false'));
+      if (!seg || !knob) return;
+      seg.classList.add('is-js');
+      const on = segs.find((b) => b.getAttribute('data-il-step') === cur);
+      if (on) { knob.style.width = on.offsetWidth + 'px'; knob.style.setProperty('--app-kx', on.offsetLeft + 'px'); }
+      else knob.style.width = '0px';
+    };
     const setStep = (n: string, dim = true) => {
       if (n && dim) fig.setAttribute('data-step', n); else fig.removeAttribute('data-step');
-      segs.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-il-step') === n ? 'true' : 'false'));
+      cur = n;
+      paint();
     };
+    window.addEventListener('resize', paint);
 
     const play = (which: 'all' | '1' | '2') => {
       stop();
@@ -143,11 +162,12 @@ const en = lang === 'en';
     // 切り替え 1｜2: 押した段だけ走る（もう一度押すと、2つとも濃い形に戻る）
     segs.forEach((b) => b.addEventListener('click', () => {
       const n = b.getAttribute('data-il-step') || '';
-      if (fig.getAttribute('data-step') === n) { stop(); setStep(''); return; }
+      if (fig.getAttribute('data-step') === n) { stop(); setStep(''); window.setTimeout(paint, 0); return; }
       stop();
       setStep(n);
       play(n === '1' ? '1' : '2');
     }));
+    segs.forEach((b) => b.addEventListener('click', () => window.setTimeout(paint, 0)));
     // もう一度: 1 → 2 を通しで
     fig.querySelector('[data-il-replay]')?.addEventListener('click', () => { stop(); setStep(''); play('all'); });
 
