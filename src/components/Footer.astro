@@ -5,7 +5,7 @@
  *   ・FOLLOW THE RIDE: 2つのアカウントをどの幅でも左右に同時に（縦長のカード・頭に名前と @・右上に Instagram の白い丸）。E-BIKE のページは E-BIKE が先。
  *     写真は今の3枚（CMS の先頭3枚・幅 400）。スマホも3枚（1枚目を大きく・下に2枚）
  *   ・フッター（沈む面）: 12/10（TAKE「Chopper Destinations とか OCEANBEETLE GROUP いらないから もっとアクセスページよりにして。店舗にいきやすい仕様にして」）で組み直した。
- *     主役の段＝店に行くための面（店の名前・所在地・営業時間・電話・駅から徒歩・東京駅から電車＋大きいボタン3つ: Google マップで開く／電話／アクセスを見る）。
+ *     主役の段＝店に行くための面（店の外観の写真（8回目）・店の名前・所在地・営業時間・電話・駅から徒歩・東京駅から電車＋大きいボタン2つ: Google マップで開く／アクセスを見る。電話のボタンは 8回目に外した）。
  *     下の段＝楕円のロゴ・BEETLE RIDER・一言・ページのリンク（1〜2行）・Instagram のボタン2つ／最後の行（JP／EN・お問い合わせ（Instagram DM）・規約3つ・©）。
  *     外した物: 列「Chopper Destinations」（箱根・富士山・東京の夜のリンク）と列「OCEANBEETLE GROUP」（groupSites）。地図の絵・iframe は入れない。字は ACCESS のページの言い方
  *   ・お問い合わせの DM: E-BIKE のページ（/ebike/・/ebike-rules/）は E-BIKE のアカウント・ほかは CHOPPER のアカウント（今のまま）
@@ -18,6 +18,7 @@ import CmsImage from './CmsImage.astro';
 import AppHead from './app/AppHead.astro';
 import AppIc from './app/AppIc.astro';
 import { travelTimes } from '../data/travelTimes';
+import { photo } from './home/photos';
 
 interface Props {
   activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal' | 'legal';
@@ -79,7 +80,6 @@ if (activePage === 'ebike') igAccounts.reverse();
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
 const phone = siteConfig?.phone || '0467379926';
 const phoneShown = phone.replace(/^(0467)(\d{2})(\d{4})$/, '$1-$2-$3');   // 0467379926 → 0467-37-9926（ACCESS のページ・EC の店の表と同じ書き方）
-const tel = `tel:${phone.replace(/-/g, '')}`;
 const address = en ? (t('footer.addressEn') as string) : (siteConfig?.address || '神奈川県鎌倉市小町1-15-2');
 const walkMin = travelTimes.walk.min;
 const trainMin = travelTimes.train.min;
@@ -87,8 +87,12 @@ const station = en ? `${walkMin} min walk from Kamakura Station (East Exit)` : `
 const train = en ? `${trainMin} min by train from Tokyo Station` : `東京駅から電車で${trainMin}分`;
 const storeName = en ? 'BEETLE RIDER KAMAKURA' : 'BEETLE RIDER 鎌倉';
 const V = en
-  ? { k: 'Visit the shop', addr: 'Location', hours: 'Hours', tel: 'Tel', map: 'Open in Google Maps', call: `Call ${phoneShown}`, access: 'How to get here' }
-  : { k: '店舗', addr: '所在地', hours: '営業時間', tel: '電話', map: 'Google マップで開く', call: `電話 ${phoneShown}`, access: 'アクセスを見る' };
+  ? { k: 'Visit the shop', addr: 'Location', hours: 'Hours', tel: 'Tel', map: 'Open in Google Maps', access: 'How to get here' }
+  : { k: '店舗', addr: '所在地', hours: '営業時間', tel: '電話', map: 'Google マップで開く', access: 'アクセスを見る' };
+// 8回目（12/10・TAKE「フッターの電話のCTAは強調しすぎなのでいらないです。基本はサイトやgoogle mapで自力で解決させたい。外観の写真を入れた方がいいですね」）:
+// 電話のボタンは外した（事実の行の TEL は小さいまま残す）。店の外観の写真は ACCESS とトップの「FIND THE GARAGE.」と同じ今の写真（新しい写真は足さない）
+const shopPh = photo('/assets/shop/BR_SHOP_FRONT.webp');
+const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉の店構え';
 const igLabel = (acc: { name: string; nameJa: string; handle: string }) => (en ? `${acc.name} ${acc.handle} (Instagram)` : `${acc.nameJa}のインスタグラム（${acc.handle}）`);
 
 const altUrl = alternateUrl(Astro.url);
@@ -142,8 +146,9 @@ const legal: Link[] = [
 
   <div class="br-foot">
     <div class="app-wrap">
-      {/* 主役の段: 店に行くための面（12/10）。左＝店の名前と事実の行・右＝大きいボタン3つ（地図・電話・ACCESS のページ） */}
+      {/* 主役の段: 店に行くための面（12/10）。左＝店の外観の写真（8回目）・中＝店の名前と事実の行・右＝大きいボタン2つ（地図・ACCESS のページ。電話のボタンは 8回目に外した） */}
       <section class="br-visit" aria-labelledby="br-visit-t">
+        <div class="br-visit__ph"><img src={shopPh.src} srcset={shopPh.srcset} sizes="(min-width: 1024px) 340px, calc(100vw - 40px)" width={shopPh.width ?? 2000} height={shopPh.height ?? 1333} alt={shopAlt} loading="lazy" decoding="async" /></div>
         <div class="br-visit__info">
           <p class="br-visit__k">{V.k}</p>
           <h2 class="br-visit__t" id="br-visit-t">{storeName}</h2>
@@ -157,7 +162,6 @@ const legal: Link[] = [
         </div>
         <div class="br-visit__acts">
           <a class="app-btn app-btn--red app-btn--lg app-btn--jp br-visit__b" href={mapUrl} target="_blank" rel="noopener"><AppIc name="pin" />{V.map}</a>
-          <a class="app-btn app-btn--line app-btn--lg app-btn--jp br-visit__b" href={tel}><AppIc name="tel" />{V.call}</a>
           <a class="app-btn app-btn--line app-btn--lg app-btn--jp br-visit__b" href={localePath('/access', lang)}>{V.access}<span class="app-btn__go"><AppIc name="arrow" size="s" /></span></a>
         </div>
       </section>

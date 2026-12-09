@@ -5,9 +5,12 @@
    早見表（名前・いつ使う・例・ピンクの地での使い方）は ~/brdesign_work/r7/ROOM7.md と docs/20261129_skin_guide.md の「6回目」。
 
    決まり（6回目）
-   ・🔴 7回目（TAKE 12/10「角丸多すぎます」）: 角丸はやめて 0（--app-r-* は 0 のまま変数だけ残す）。丸のまま残すのは
-     Instagram のアカウントの丸い写真・進みの点・地図の駅の点とピン・切り替えの中の元から丸い小さいつまみ・楕円のロゴ（画像）だけ。
-     点検は ~/brdesign_tools/radiuscheck.py。🔴 global.css の @theme の --radius-* も 0 のまま。BEETLE RUN のページは前のまま
+   ・🔴 8回目（TAKE 12/10「角丸が完全にないと素人が作った感が出ちゃうので、若干角丸にしてほしい」）: 角は少しだけ丸く＝
+     --app-r-card 6px（カード・写真・面）／--app-r-ctl 4px（小さい面・入力・小さい写真）／--app-r-pill 4px（ボタン・札・チップ・切り替え・四角い矢印・アイコンの台）。
+     ピル（999px）・丸（50%）には戻さない（7回目 TAKE「角丸多すぎます」）。直書きの数は書かず、この3つの変数で書く。
+     0 のまま: 画面の端から端までの帯の面（地図の帯・フッター・区切りの地）と、写真の中に重ねた札（.app-photo・.app-door の中の .app-tag）。
+     丸のまま残すのは Instagram のアカウントの丸い写真・進みの点・地図の駅の点とピン・切り替えの中の元から丸い小さいつまみ・楕円のロゴ（画像）だけ。
+     点検は ~/brdesign_tools/radiuscheck.py（0・4px・6px と残す物だけ通す）。🔴 global.css の @theme の --radius-* は 0 のまま（Tailwind の rounded-* は使わない）。BEETLE RUN のページは前のまま
    ・ここに置くのは、2つ以上の係のページに出る部品だけ。地図・帯の組み・トップの 60 MIN・ACCESS の駅を選ぶ部品・BEFORE YOU RIDE・
      免許のチェックは、持ち主の係が自分の部品の中に書く（一覧は ROOM7.md の「土台に入れていない物」）
    ・字の大きさは下の段（--app-fs-*）だけ。係は新しい px を書かない（段に無い大きさが要るときは、足さずに報告に書く）
@@ -20,9 +23,9 @@
 
 :root {
   /* 角 */
-  --app-r-card: 0;              /* カード・写真・行のまとまり・板 */
-  --app-r-ctl: 0;              /* 小さな面（入力の中の物・小さい写真） */
-  --app-r-pill: 0;             /* ボタン・チップ・札・切り替え */
+  --app-r-card: 6px;              /* カード・写真・行のまとまり・板（8回目 12/10: 0 → 6px＝少しだけ丸く） */
+  --app-r-ctl: 4px;               /* 小さな面（入力の中の物・小さい写真）（8回目: 4px） */
+  --app-r-pill: 4px;              /* ボタン・チップ・札・切り替え（8回目: 4px。ピル 999px には戻さない） */
   /* 面と字の色（深い赤のページ。ピンクの地は下の .app-pink・.bg-ebike で入れ替わる） */
   --app-bg: var(--color-deep-red);
   --app-fg: #fff;
@@ -171,15 +174,15 @@
   .app-btn--lg { min-height: 60px; font-size: var(--app-fs-22); padding: 0 28px; }
   .app-btn--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-15); letter-spacing: .02em; text-transform: none; }
   .app-btn[disabled], .app-btn.is-off { background: var(--app-sunk); color: #FFFFFF66; box-shadow: none; cursor: not-allowed; }
-  .app-btn .app-btn__go { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -10px; border-radius: 0; background: var(--color-ink); color: #fff; transition: transform .25s var(--app-spring); }
+  .app-btn .app-btn__go { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -10px; border-radius: var(--app-r-pill); background: var(--color-ink); color: #fff; transition: transform .25s var(--app-spring); }
   :is(.app-btn--red, .app-btn--pink, .app-btn--ink, .app-btn--line) .app-btn__go { background: #fff; color: var(--color-ink); }
-  .app-ibtn { display: grid; place-items: center; width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: 0; background: var(--app-rise); color: #fff; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s; }
+  .app-ibtn { display: grid; place-items: center; width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: var(--app-r-pill); background: var(--app-rise); color: #fff; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s; }
   .app-ibtn--white { background: #fff; color: var(--color-ink); }
   .app-ibtn--sunk { background: var(--app-sunk); }
   .app-ibtn--s { width: 44px; height: 44px; }
   .app-ibtn[disabled] { color: #FFFFFF4D; cursor: default; }
   .app-more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-19); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; line-height: 1; color: inherit; }
-  .app-more > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 0; border: 1.5px solid currentColor; transition: transform .25s var(--app-spring); }
+  .app-more > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--app-r-pill); border: 1.5px solid currentColor; transition: transform .25s var(--app-spring); }
 
   /* -------------------------------------------------------------------------
      5. チップ（押して絞る・選ぶ）・札（押せない）
@@ -198,6 +201,7 @@
   .app-tag--white { background: #fff; color: var(--color-ink); }
   .app-tag--ink { background: var(--app-ink); color: #fff; }
   .app-tag--line { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+  :is(.app-photo, .app-door) .app-tag { border-radius: 0; }   /* 8回目: 写真の中に重ねた札は角 0 のまま（BRIEF9 2-0） */
   .app-tag--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-12); letter-spacing: .02em; text-transform: none; }
   .app-tag__star { width: 13px; height: 13px; margin-right: 5px; fill: var(--color-brand); stroke: none; flex: none; }
 
@@ -241,7 +245,7 @@
   .app-list { margin: 0; padding: 0; list-style: none; border-radius: var(--app-r-card); background: var(--app-rise); overflow: hidden; }
   .app-row { display: flex; align-items: center; gap: 14px; box-sizing: border-box; min-height: 60px; padding: 12px 18px; width: 100%; text-align: left; text-decoration: none; color: inherit; position: relative; transition: background-color .15s; }
   .app-row + .app-row, .app-list > * + * { border-top: 1px solid var(--app-hair); }
-  .app-row__ic { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 0; background: var(--app-sunk); }
+  .app-row__ic { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--app-r-pill); background: var(--app-sunk); }
   .app-sheet .app-row__ic { background: var(--app-rise); }
   .app-row__k { flex: none; width: 74px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .05em; text-transform: uppercase; color: var(--app-mute); line-height: 1.2; }
   .app-row__k--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-13); letter-spacing: 0; text-transform: none; }
@@ -255,7 +259,7 @@
   .app-acc > summary::-webkit-details-marker { display: none; }
   .app-acc__q { flex: 1; min-width: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); line-height: 1.5; text-wrap: pretty; }
   .app-acc__q small { display: block; margin-bottom: 2px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-12); color: var(--app-mute); }
-  .app-acc__x { position: relative; display: block; width: 32px; height: 32px; flex: none; border-radius: 0; background: var(--app-sunk); transition: background-color .2s, transform .3s var(--app-spring); }
+  .app-acc__x { position: relative; display: block; width: 32px; height: 32px; flex: none; border-radius: var(--app-r-pill); background: var(--app-sunk); transition: background-color .2s, transform .3s var(--app-spring); }
   .app-acc__x::before, .app-acc__x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: #fff; border-radius: var(--app-r-pill); transition: transform .3s var(--app-spring), background-color .2s; }
   .app-acc__x::after { transform: rotate(90deg); }
   .app-acc[open] .app-acc__x { background: #fff; transform: rotate(180deg); }
@@ -364,7 +368,7 @@
   .app-kv__t { flex: 1; min-width: 0; font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-22); line-height: 1.25; letter-spacing: .01em; text-transform: uppercase; }
   .app-kv__star { display: inline-block; width: .84em; height: .84em; margin-right: .26em; vertical-align: -.05em; color: var(--color-brand-hot); fill: currentColor; stroke: none; }
   :is(.app-pink, .bg-ebike) .app-kv__star { color: #fff; }
-  .app-kv__go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 0; background: #fff; color: var(--color-ink); transition: transform .25s var(--app-spring); }
+  .app-kv__go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--app-r-pill); background: #fff; color: var(--color-ink); transition: transform .25s var(--app-spring); }
 
   /* -------------------------------------------------------------------------
      15. 数字の行（.app-facts＋.app-fact）: 印＋大きい数字＋ひとこと。🔴 押せない（見せるだけ）
@@ -380,6 +384,7 @@
   :where(html[lang="en"]) .app-fact__n .app-fact__pre { margin: 0 3px 0 0; font-family: var(--app-font-head); letter-spacing: .06em; }
   .app-fact__k { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-15); line-height: 1.45; }
   .app-fact__d { margin: 2px 0 0; font-size: var(--app-fs-14); line-height: 1.7; color: var(--app-soft); }
+  .app-fact__more { margin-top: 6px; font-size: var(--app-fs-13); line-height: 1.6; }   /* 8回目: ひとことの下の小さい字の行（トップの渋谷駅・羽田空港） */
   .app-fact__a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 
   /* -------------------------------------------------------------------------

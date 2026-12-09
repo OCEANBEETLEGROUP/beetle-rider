@@ -2,7 +2,7 @@
    BEETLE RIDER の部品の形（2026-11-29・EC の新しい見た目とそろえた回 → 6回目・2026-12-08 夜に決まりを替えた）
    ・色・字体・線の値は src/styles/global.css の変数。ここは変数を使うだけ（数字を増やさない）
    ・🔴 6回目（TAKE 12/08 夜「よりアプリっぽく」）で変わった決まり。くわしくは docs/20261129_skin_guide.md の「6回目（12/08 夜）で変わった決まり」:
-       角丸は 7回目（12/10）でやめた＝角は 0（値は src/styles/app.css の --app-r-*＝0。Tailwind の rounded-* は global.css の @theme で 0 のまま）／
+       角は 8回目（12/10）から少しだけ丸く（値は src/styles/app.css の --app-r-*＝6px・4px。Tailwind の rounded-* は global.css の @theme で 0 のまま）／
        題の上の太い線は必須ではない（SectionTitle は線なしが既定。rule を渡した所だけ引く）／ボタンはピル（.br-btn は class をそのままに形だけ替えた）／
        区切りの上下は PC 80・768〜1023 64・スマホ 56px（上下同じ）。字体・色・言葉は今までのまま
    ・新しいアプリの部品（ボタン・チップ・カード・行・切り替え・棚・板・タブ・下のバー・要点の行）は src/styles/app.css（.app-*）と src/components/app/。
@@ -48,7 +48,7 @@
 [class~="border-t"][class*="border-white/[0.0"] { border-top: var(--br-dot); }
 [class~="border-y"][class*="border-white/[0.0"] { border-top: var(--br-dot); border-bottom: var(--br-dot); }
 /* 6回目（2026-12-08 夜）: Tailwind の rounded-full と rounded-[10〜32px] を 0 に戻す打ち消しは外した。
-   7回目（12/10）: 角は 0 に戻した。rounded-* は各係が自分のファイルで外す（点検は radiuscheck.py） */
+   8回目（12/10）: 角は --app-r-*（6px・4px）だけ。rounded-* は各係が自分のファイルで外す（点検は radiuscheck.py） */
 
 /* E-BIKE のピンクの地の上: 白を薄くした字は読みにくい（白でも 6.3:1）＝白のまま使う */
 .bg-ebike :is([class~="text-white/40"], [class~="text-white/45"], [class~="text-white/50"], [class~="text-white/55"], [class~="text-white/60"], [class~="text-white/65"], [class~="text-white/70"], [class~="text-white/75"]) { color: #fff; }
@@ -205,12 +205,12 @@
         スマホ・タブレット＝ロゴ｜EN の丸｜DM の丸｜メニューの丸（3つとも沈む面・44px）
         🔴 app.css は skin.css の後ろ＝同じ強さの .app-* の決まりは app.css が勝つ。ここで .app-* を直すときは .br-header などを前に付けて強くする
      ------------------------------------------------------------------------- */
-  /* 上の帯: 白い地に墨の字（2026-12-02 TAKE G2）。行の高さは px で決める: 上下 8px＋14px＝30px（--br-bar-h） */
-  .br-topbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; min-height: var(--br-bar-h); box-sizing: border-box; padding: 8px 16px; background: #fff; color: var(--color-ink); font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; line-height: 14px; text-align: center; }
-  /* iPhone の Safari（iOS 26〜）の上の色のための白い帯（Header.astro）。ページのいちばん上にいる間だけ .is-on で出る。上の帯の真後ろで、見た目は変わらない */
-  .br-topbar-tint { display: none; position: fixed; top: 0; left: 0; right: 0; height: var(--br-bar-h); background: #fff; z-index: 1; pointer-events: none; }
+  /* 上の帯: 黒い地に白い字（8回目 12/10 TAKE「ヘッダー上のバーナーは黒で」。前は白い地に墨の字＝12/02 TAKE G2）。行の高さは px で決める: 上下 8px＋14px＝30px（--br-bar-h） */
+  .br-topbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; min-height: var(--br-bar-h); box-sizing: border-box; padding: 8px 16px; background: var(--color-ink); color: #fff; font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; line-height: 14px; text-align: center; }
+  /* iPhone の Safari（iOS 26〜）の上の色のための帯（Header.astro・8回目から黒）。ページのいちばん上にいる間だけ .is-on で出る。上の帯の真後ろで、見た目は変わらない */
+  .br-topbar-tint { display: none; position: fixed; top: 0; left: 0; right: 0; height: var(--br-bar-h); background: var(--color-ink); z-index: 1; pointer-events: none; }
   .br-topbar-tint.is-on { display: block; }
-  .br-topbar__sep { margin: 0 0.45em; color: var(--br-mute-ink); }
+  .br-topbar__sep { margin: 0 0.45em; color: var(--br-mute); }   /* 黒い地の上の灰色（前は白い地の上の --br-mute-ink） */
   @media (max-width: 560px) { .br-topbar { font-size: 12px; line-height: 16px; padding: 7px 14px; } .br-topbar__opt { display: none; } }
 
   /* ヘッダー: 地は透けない深い赤（final 12/08）。左右は中身の幅（.app-wrap と同じ x） */
@@ -223,22 +223,30 @@
   .br-nav { display: none; }
   .br-nav > a, .br-gm__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--app-r-pill); background: none; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-16); letter-spacing: .03em; line-height: 1; text-transform: uppercase; color: #fff; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
   .br-nav > a[aria-current="page"] { background: var(--app-rise); }
-  @media (hover: hover) { .br-nav > a:hover, .br-gm__btn:hover { background: var(--app-rise); } }
+  /* 8回目（12/10・TAKE「ヘッダー、フッターのホバー時のアニメーションも今のECとあわせて」）: 乗せたときは EC のヘッダーの項目と同じ＝
+     下に 2px の赤い線が出て、字が赤くなる。動きの時間は 0（EC の .header a は 0s＝すぐ変わる）。前は上がった面（地の色）が 0.2 秒で出ていた。
+     地が深い赤なので、赤は EC の濃い地の上の赤（--color-brand-hot＝EC の --ob-brand-dark）。今いるページの上がった面は今のまま */
+  .br-nav > a, .br-gm__btn { position: relative; transition: none; }
+  .br-nav > a::after, .br-gm__btn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: transparent; pointer-events: none; }
+  @media (hover: hover) { .br-nav > a:hover, .br-gm__btn:hover { color: var(--color-brand-hot); } .br-nav > a:hover::after, .br-gm__btn:hover::after { background: var(--color-brand-hot); } }
   .br-nav > a:focus-visible, .br-gm__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* グループのほかのサイト（OCEANBEETLE GROUP）: 乗せる・Tab で入る・押す（タブレット）と、下に行のまとまり（3つ）が出る。開け閉めは Header のスクリプト（.is-open）・マウスは :hover でも開く */
   .br-gm { position: relative; display: flex; align-items: center; height: var(--br-head-h); }
   .br-gm__chev { transition: transform .25s var(--app-ease); }
-  .br-gm.is-open .br-gm__btn { background: var(--app-rise); }
+  .br-gm.is-open .br-gm__btn { color: var(--color-brand-hot); }
+  .br-gm.is-open .br-gm__btn::after { background: var(--color-brand-hot); }
   .br-gm.is-open .br-gm__chev { transform: rotate(180deg); }
   .br-gm__panel { position: absolute; z-index: 2; top: calc(100% - 6px); right: 0; width: 340px; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s, transform .25s var(--app-ease), visibility 0s linear .25s; }
   .br-gm.is-open .br-gm__panel { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .25s var(--app-ease), visibility 0s; }
   @media (hover: hover) {
-    .br-gm:hover .br-gm__btn { background: var(--app-rise); }
+    .br-gm:hover .br-gm__btn { color: var(--color-brand-hot); }
+    .br-gm:hover .br-gm__btn::after { background: var(--color-brand-hot); }
     .br-gm:hover .br-gm__chev { transform: rotate(180deg); }
     .br-gm:hover .br-gm__panel { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .25s var(--app-ease), visibility 0s; }
   }
   .br-header .br-gm__list { background: var(--app-sel); }
   .br-header .br-gm__list > li + li { border-top: 1px solid var(--app-hair); }
+  .br-header .br-gm__link { transition: background-color .2s ease; }   /* EC の下に開くメニューの行と同じ 0.2 秒・ease */
   .br-header .br-gm__link:hover { background: var(--app-rise); }
   /* 右の道具: JP／EN の切り替え（1280px〜）・言語の丸（〜1279px）・E-BIKE と CHOPPER のピル（1024px〜）・DM の丸（全部の幅）・メニューの丸（〜1023px） */
   .br-header .br-hd__lang { display: none; }
@@ -292,7 +300,7 @@
   .br-mride--ebike { background: var(--color-ebike); }
   .br-mride .app-h3 { font-size: var(--app-fs-h3); }
   .br-mride small { display: block; min-height: 2.8em; font-size: var(--app-fs-12); font-weight: 600; line-height: 1.4; }   /* 一言は2行ぶんの高さ＝2つの題の高さがそろう（日本語は E-BIKE・英語は CHOPPER が2行になる） */
-  .br-mride__go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 0; background: #fff; color: var(--color-ink); }
+  .br-mride__go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--app-r-pill); background: #fff; color: var(--color-ink); }
   .br-mride.is-cur { box-shadow: inset 0 0 0 2px #fff; }
   .br-mride:active { transform: scale(var(--app-press)); }
   .br-mride:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
@@ -361,6 +369,9 @@
   .br-visit__dl dd { grid-column: 2; margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); line-height: 1.5; color: #fff; }
   .br-visit__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .br-visit__acts { display: grid; gap: 10px; align-content: start; }
+  /* 8回目（12/10）: 店の外観の写真（ACCESS・トップと同じ写真）。角はカードの角・写真の上に字や札を重ねない。スマホは店の名前の上に横長で、1024px〜は左の列 */
+  .br-visit__ph { overflow: hidden; border-radius: var(--app-r-card); background: var(--app-rise); aspect-ratio: 3 / 2; }
+  .br-visit__ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
   .br-footer .br-visit__b { width: 100%; justify-content: center; gap: 10px; }
   .br-footer .br-visit__b > .app-ic { flex: none; }
 
@@ -372,13 +383,13 @@
   .br-foot__tag { margin: 0; font-size: var(--app-fs-13); line-height: 1.5; color: var(--app-soft); }
   .br-foot__links { display: flex; flex-wrap: wrap; gap: 0 20px; }   /* スマホは流す・1024px〜は 4つずつ2行 */
   .br-foot__links a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .04em; line-height: 1; text-transform: uppercase; color: var(--app-soft); text-decoration: none; }
-  @media (hover: hover) { .br-foot__links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; } }
+  @media (hover: hover) { .br-foot__links a:hover { color: var(--color-brand-hot); } }   /* 8回目: EC のフッターのリンクと同じ＝字が赤くなるだけ（下線なし・すぐ）。前は白＋下線 */
   .br-foot__sns { display: flex; flex-wrap: wrap; gap: 8px; }
   .br-footer .br-foot__sns .app-btn { min-height: 46px; padding: 0 16px 0 14px; gap: 8px; font-size: var(--app-fs-17); }
   /* 最後の行 */
   .br-foot__end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 18px; font-size: var(--app-fs-13); color: var(--app-mute); }
   .br-foot__end > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--app-soft); text-decoration: none; }
-  @media (hover: hover) { .br-foot__end > a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; } }
+  @media (hover: hover) { .br-foot__end > a:hover { color: var(--color-brand-hot); } }   /* 同じ（EC の .ob-foot__legal a:hover） */
   .br-footer .br-foot__end .app-seg { margin-right: 8px; padding: 3px; background: var(--app-rise); }
   .br-footer .br-foot__end .app-seg__b { min-height: 44px; }
   .br-foot__copy { flex-basis: 100%; padding-top: 10px; font-size: var(--app-fs-12); }
@@ -388,12 +399,31 @@
   }
   @media (min-width: 1024px) {
     .br-foot { padding-top: 64px; }
-    .br-visit { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 56px; align-items: end; padding-bottom: 40px; }
+    .br-visit { grid-template-columns: 340px minmax(0, 1fr) 300px; column-gap: 48px; align-items: end; padding-bottom: 40px; }
+    .br-visit__ph { align-self: stretch; aspect-ratio: auto; min-height: 220px; }   /* 写真の高さ＝店の名前と事実の行の高さ */
     .br-visit__t { font-size: var(--app-fs-h2); }
     .br-visit__acts { gap: 12px; }
     .br-foot__low { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 40px; }
     .br-foot__links { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 0 28px; }
     .br-foot__copy { flex-basis: auto; margin-left: auto; padding-top: 0; }
+  }
+
+  /* 7-b. ヘッダーとフッターのボタン・丸いボタンの乗せた時の動き（8回目・12/10・EC の今の版に合わせた）
+     EC: ボタン（.ob-btn）は 0.15 秒で地の色が変わる（赤 → 明るい赤 #E11B2E・墨 → 赤・白い縁 → 白い地に墨の字）。
+         SNS の丸（.ob-foot__social a）は墨 → 赤（0.15 秒）。ヘッダーで1つに乗せると、ほかの項目と道具は少し薄く（0.8・0.125 秒 ease-in-out）。
+     ここでは乗せた時だけ（押した手応えの縮み .14s は app.css のまま） */
+  .br-header :is(.app-btn, .app-ibtn), .br-footer .br-foot :is(.app-btn, .app-ibtn) { transition: transform .14s var(--app-ease), background-color .15s ease, color .15s ease, box-shadow .15s ease, opacity .125s ease-in-out; }
+  .br-header__tools > *, .br-nav { transition: opacity .125s ease-in-out; }
+  @media (hover: hover) {
+    .br-header .app-btn--red:hover, .br-footer .br-foot .app-btn--red:hover { background: var(--color-brand-hot); }
+    .br-header .app-btn--pink:hover, .br-footer .br-foot .app-btn--pink:hover { background: #C43A63; }   /* ピンクは EC に無い＝赤と同じく少し明るく（E-BIKE のページの上がった面の色） */
+    .br-footer .br-foot .app-btn--line:hover { background: #fff; color: var(--color-ink); box-shadow: none; }   /* EC の白い縁のボタン（.ob-btn--ghost） */
+    .br-footer .br-foot .app-btn--line:hover .app-btn__go { background: var(--color-ink); color: #fff; }
+    .br-header .app-ibtn:hover { background: var(--color-brand); color: #fff; }   /* EC の SNS の丸と同じ（墨・沈む面 → 赤） */
+    /* EC と同じ: 項目か道具の1つに乗せると、ほかは少し薄く */
+    .br-header:has(.br-nav a:hover, .br-gm:hover) .br-header__tools > *,
+    .br-header__tools:has(> :hover, .br-hd__cta > :hover) > :not(:hover):not(:has(:hover)),
+    .br-header__tools .br-hd__cta:has(> :hover) > :not(:hover) { opacity: .8; }
   }
 
   /* -------------------------------------------------------------------------
@@ -403,7 +433,7 @@
      ------------------------------------------------------------------------- */
 
   /* 開く・閉じるの「＋」（EC のメニューと同じ丸。メニュー・FAQ などで同じ形）。親に .is-open が付くと「−」になる */
-  .br-plus { position: relative; display: block; flex: none; width: 30px; height: 30px; border: 1.5px solid currentColor; border-radius: 0; transition: background-color 0.2s ease, color 0.2s ease; }
+  .br-plus { position: relative; display: block; flex: none; width: 30px; height: 30px; border: 1.5px solid currentColor; border-radius: var(--app-r-pill); transition: background-color 0.2s ease, color 0.2s ease; }
   .br-plus::before, .br-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); transition: transform 0.25s ease; }
   .br-plus::after { transform: translate(-50%, -50%) rotate(90deg); }
   .is-open > .br-plus::after, .is-open .br-plus::after, [open] > summary .br-plus::after, [aria-expanded="true"] .br-plus::after { transform: translate(-50%, -50%) rotate(0deg); }
