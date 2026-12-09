@@ -1,0 +1,20 @@
+---
+/**
+ * ページの中のタブ（CHOPPER・E-BIKE など長いページ）。ヘッダーのすぐ下に張り付き、今いる区切りが白くなる（AppRuntime の 7）。
+ *   <AppTabs label="このページの中" items={[{ label: 'Machines', href: '#fleet' }, { label: 'The Road', href: '#road' }, { label: 'FAQ', href: '#faq' }]}>
+ *     <span class="app-tabs__price">¥22,000 <small>〜 / DAY</small></span><AppBtn tone="red" …>BOOK EXPERIENCE</AppBtn>   ← PC（1024px〜）だけ右に出る（スマホは下のバーが同じ役）
+ *   </AppTabs>
+ * props: items（label・href="#区切りの id"）／label（読み上げる名前）／class／id
+ * 🔴 張り付く位置（top: --br-head-h）・スマホでヘッダーを引っこめる動き・飛んだ先の止まる位置（scroll-padding-top）は土台が決める＝係は上書きしない。
+ *    区切りの側は id を付けるだけでよい（scroll-margin-top を書かない）。1ページに1つ。
+ */
+interface Props { items: { label: string; href: string }[]; label: string; class?: string; id?: string; }
+const { items, label, class: klass, id } = Astro.props;
+const hasCta = Astro.slots.has('default');
+---
+<nav class:list={['app-tabs', klass]} id={id} aria-label={label}>
+  <div class="app-wrap app-tabs__in">
+    <div class="app-tabs__rail">{items.map((it, i) => <a class="app-tabs__t" href={it.href} aria-current={i === 0 ? 'true' : undefined}>{it.label}</a>)}</div>
+    {hasCta && <div class="app-tabs__cta"><slot /></div>}
+  </div>
+</nav>

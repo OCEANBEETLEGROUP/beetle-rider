@@ -16,8 +16,10 @@
     hidden = true;
     // 幕を上げ始めた合図（2026-12-01）。トップの大きい題が床の下から上がる動き（skin.css の 10b）は、ここから始まる。
     // 2026-12-02: 同じ時に document へ 'br:ready' を送る（SkinRuntime の動きの部品＝読み込んだときに見えている区画の題・数が増える、がここから動く）
+    // 6回目（2026-12-08 夜）: サイトの中から来たときは、BaseLayout の head が先に .br-ready と 'br:ready' を済ませている＝合図を2回送らない
+    const was = document.documentElement.classList.contains('br-ready');
     document.documentElement.classList.add('br-ready');
-    document.dispatchEvent(new CustomEvent('br:ready'));
+    if (!was) document.dispatchEvent(new CustomEvent('br:ready'));
     const loader = document.getElementById('page-loader');
     if (loader) {
       loader.style.opacity = '0';
@@ -26,8 +28,13 @@
       }, 500);
     }
   };
-  const schedule = () => setTimeout(hide, 350);
-  if (document.readyState !== 'loading') schedule();
+  // 6回目（2026-12-08 夜）: ページの移り変わり（src/styles/app.css の @view-transition）でサイトの中から来たときは、幕を出さない。
+  //   BaseLayout の head が、最初に描く直前（pagereveal）に <html data-insite> と .br-ready を付け、'br:ready' を送る。幕は app.css が消す
+  //   （html[data-insite] #page-loader）。ここでは待たずに片づけるだけ（外から来た・読み込み直したときは、今までどおり 350ms 後に幕を上げる）
+  const insite = () => document.documentElement.hasAttribute('data-insite');
+  const schedule = () => setTimeout(hide, insite() ? 0 : 350);
+  if (insite()) hide();
+  else if (document.readyState !== 'loading') schedule();
   else document.addEventListener('DOMContentLoaded', schedule);
   window.addEventListener('load', hide);
   setTimeout(hide, 2500); // セーフティ

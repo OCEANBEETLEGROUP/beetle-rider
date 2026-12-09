@@ -1,0 +1,20 @@
+---
+/**
+ * 切り替え（2〜3個から1つ。白いつまみがすべる）。動かす側は AppRuntime の 1。
+ *   その場で替える: <AppSeg name="faq" label="乗り物" items={[{ label: 'E-Bike', value: 'ebike' }, { label: 'Chopper', value: 'chopper', pressed: true }]} size="lg" />
+ *     → 中身の側に data-pane-of="faq" data-pane="ebike|chopper" を付けると、選んだ側だけ見える（選んでいない側は HTML に hidden を書いておく）。
+ *       選ぶたびに 'app:seg'（detail: { name, v }）が飛ぶ。
+ *   ページを移る: <AppSeg label="言語" size="s" items={[{ label: 'JP', href: '?lang=ja', current: true }, { label: 'EN', href: '?lang=en' }]} />
+ * props: items（label・value・pressed／href・current・attrs）／name（data-seg）／label（読み上げる名前）／size="s|lg"／jp（日本語の字）／tone="pink|red"（つまみの色）／class／id
+ * 🔴 数字の事実（55分・4分）を切り替えにしない（押しても何も替わらない物を押せる見た目にしない＝AppFacts を使う）。
+ */
+interface Item { label: string; value?: string; pressed?: boolean; href?: string; current?: boolean; attrs?: Record<string, any>; }
+interface Props { items: Item[]; name?: string; label?: string; size?: 's' | 'lg'; jp?: boolean; tone?: 'pink' | 'red'; class?: string; id?: string; }
+const { items, name, label, size, jp, tone, class: klass, id } = Astro.props;
+---
+<div class:list={['app-seg', size && `app-seg--${size}`, jp && 'app-seg--jp', klass]} id={id} data-seg={name} data-tone={tone} role="group" aria-label={label}>
+  <span class="app-seg__knob" aria-hidden="true"></span>
+  {items.map((it) => it.href
+    ? <a class="app-seg__b" href={it.href} aria-current={it.current ? 'page' : undefined} {...(it.attrs || {})} set:html={it.label} />
+    : <button type="button" class="app-seg__b" aria-pressed={it.pressed ? 'true' : 'false'} data-v={it.value} {...(it.attrs || {})} set:html={it.label} />)}
+</div>

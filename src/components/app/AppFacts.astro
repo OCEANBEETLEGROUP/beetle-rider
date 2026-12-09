@@ -1,0 +1,30 @@
+---
+/**
+ * 数字の行（印＋大きい数字＋ひとこと）。🔴 押せない（事実を見せるだけ。button・aria-pressed・押した手応えを付けない）。
+ * 押せるタイルが要るときは別の部品（AppKv の行・AppCard の a）を使う。
+ *   <AppFacts items={[
+ *     { icon: 'train', n: travel.train.min, unit: '分', k: '東京駅から電車で', d: '新宿・渋谷からは<span class="hm-nw">湘南新宿ライン</span>で。' },
+ *     { icon: 'walk', n: travel.walk.min, unit: '分', k: '鎌倉駅から', d: '東口を出て小町通り方面へ。', link: { href: mapUrl, label: 'Google マップで開く', external: true } },
+ *   ]} />
+ * props: items（icon＝AppIcons の名前／n＝数／unit＝単位／k＝どこから（🔴 出発の場所の無い数字を置かない）／d＝ひとこと（HTML 可）／
+ *        link＝下線の字のリンク（ピルにしない）／count＝数え上がる（data-count。HTML には最後の数）／attrs）／class
+ * 印の大きさは --app-ic-fact（スマホ 34px・PC 38px。数字に付ける印はスマホ 32px 以上・PC 36px 以上の決まり）。数は src/data/travelTimes.ts から。
+ */
+import AppIc from './AppIc.astro';
+interface Item { icon: string; n: number | string; unit?: string; k: string; d?: string; link?: { href: string; label: string; external?: boolean; icon?: string }; count?: boolean; attrs?: Record<string, any>; }
+interface Props { items: Item[]; class?: string; [key: string]: any; }
+const { items, class: klass, ...rest } = Astro.props;
+---
+<div class:list={['app-facts', klass]} {...rest}>
+  {items.map((it) => (
+    <div class="app-fact" {...(it.attrs || {})}>
+      <AppIc name={it.icon} />
+      <p class="app-fact__n">{it.count ? <span data-count>{it.n}</span> : it.n}{it.unit && <i>{it.unit}</i>}</p>
+      <div class="app-fact__b">
+        <p class="app-fact__k" set:html={it.k} />
+        {it.d && <p class="app-fact__d" set:html={it.d} />}
+        {it.link && <a class="app-fact__a" href={it.link.href} target={it.link.external ? '_blank' : undefined} rel={it.link.external ? 'noopener' : undefined}><AppIc name={it.link.icon || 'pin'} size="s" />{it.link.label}</a>}
+      </div>
+    </div>
+  ))}
+</div>

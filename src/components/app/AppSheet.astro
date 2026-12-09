@@ -1,0 +1,17 @@
+---
+/**
+ * 下から出る板（スマホは下から・1024px からは真ん中の板）。動かす側は AppRuntime の 5（後ろの暗がりは JS が1つ置く）。
+ *   開くボタン: <AppIbtn icon="menu" label="メニュー" data-sheet-open="appMenu" aria-haspopup="dialog" />
+ *   板:         <AppSheet id="appMenu" title="Menu" closeLabel="メニューを閉じる"><AppList>…</AppList></AppSheet>
+ * props: id（必ず）／title（板の題）／closeLabel（閉じるボタンの読み上げ）／stack（中身を縦に間をあけて並べる）／class／ほかの属性
+ * 板の中はピンクの地のページでも深い赤の面（色の組は自動で戻る）。JS が無いときは開かない＝板の中にしか無い情報を置かない（同じ行き先をページにも置く）。
+ */
+import AppIbtn from './AppIbtn.astro';
+interface Props { id: string; title: string; closeLabel: string; stack?: boolean; class?: string; [key: string]: any; }
+const { id, title, closeLabel, stack = true, class: klass, ...rest } = Astro.props;
+---
+<div class:list={['app-sheet', klass]} id={id} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`} {...rest}>
+  <span class="app-sheet__grip" aria-hidden="true"></span>
+  <div class="app-sheet__head"><b class="app-en app-sheet__title" id={`${id}-t`}>{title}</b><AppIbtn icon="x" label={closeLabel} tone="sunk" small data-sheet-close /></div>
+  <div class:list={['app-sheet__body', stack && 'app-stack']}><slot /></div>
+</div>

@@ -62,6 +62,7 @@ TAKE の続きの依頼（2026-11-30 夜）:
 ```
 
 - 上に太い線 → 英字の大きい斜体 → 横に明朝の日本語。左ぞろえ（真ん中ぞろえにしない）
+  - 🔴 6回目（12/08 夜）から: 上の太い線は既定で出ない（要る所だけ `rule`）・明朝の日本語は英字の下。下の「6回目（12/08 夜）で変わった決まり」
 - `heading` が英字なら、それが大きい題（`label` は出ない。題の上の小さい英字ラベルという型をやめたため）
 - `heading` が日本語なら、`label` が大きい英字の題、`heading` が横の明朝
 - `sub` が日本語で、横の明朝がまだ無ければ、`sub` が横の明朝になる。英語の `sub` は題の下の1行
@@ -406,12 +407,83 @@ TAKE 12/08「全ページ情報量が密集しすぎていて余裕がない」�
 数と使い方の正は `~/brdesign_work/r6/ROOM.md`（変数は `src/styles/global.css`・クラスは `src/styles/skin.css` の 1）。
 
 - 区切りの上と下は同じ広さ `--br-sec-y`（スマホ 64px・1440px で 104px・最大 112px）。前の `--br-sec-top`・`--br-sec-bottom` は同じ値を指す。詰めるときは上下とも `--br-sec-y-tight`
+  - 🔴 6回目（12/08 夜）で詰めた: スマホ 56px・768〜1023px 64px・1024px から 80px（下の「6回目」の章）
 - 中身の幅 `--br-maxw` は 1320px（中身 1224px）・左右 `--br-pad-x` は 22〜48px。EC（1200px）より広い＝BEETLE RIDER だけの決まり
 - 題と中身 `--br-gap-title`・列の間 `--br-gap-col`・かたまりの間 `--br-gap-block`・カードの内側 `--br-card-pad`・本文 `--br-fs-body`（15/16px・行間 1.9）・注記 13px 以上・1行 `--br-measure`（36 字）。12px 未満の字は作らない
 - 色の付いた四角い板に中身を載せて区切らない。地の上に直接組み、分けるのは余白と細い線（`.br-hair`）。面を付けるのは押せる物（ボタン・カード・入力）だけ
 - 地図の色は `--map-sea`・`--map-land`・`--map-ink`・`--map-sub`・`--map-red`・`--map-on-sea` だけで決める（EC の地図と同じ値）。地名の字体は `--font-map`（League Gothic）。
-  `?map=dark` で海が透過（DEV で見比べるため。`?map=ec` で戻る）。海の色の値を書くのは `--map-sea` の定義の1か所だけ
+  海の色の値を書くのは `--map-sea` の定義の1か所だけ。🔴 6回目（12/08 夜）から、海はいつも透過（`--map-sea: transparent`）・海の上の字と線は白。見比べ用の `?map=dark`・`?map=ec` は外した
 - 出す前に測る: `node ~/brdesign_tools/roomcheck.js <元のURL> <幅> <path,…>`（区切りの上下の片寄り・12px 未満の字・色の板・20px 未満の印）
+
+## 6回目（12/08 夜）で変わった決まり
+
+TAKE 12/08 夜: よりアプリっぽいレイアウト・デザイン・動きに（EC の決まり「角丸なし・題の上の線」は必須でなくなった。字体・色・言葉は今のまま）。余白は今より少し詰める。地図の海は塗らず、ページの地と同化させる。
+係が使う早見表（変数・部品・重なりの順・持ち主の係が書く物）は `~/brdesign_work/r7/ROOM7.md`。部品の props は `src/components/app/*.astro` の頭のコメント。
+
+### 変わった決まり（前 → 今）
+
+| 物 | 前（5回目まで） | 今（6回目） |
+|---|---|---|
+| 角 | どこも 0 | カード・写真・板 20px（`--app-r-card`）／入力の中の物 12px（`--app-r-ctl`）／ボタン・チップ・札・切り替え ピル（`--app-r-pill`）。この3つだけ。`@theme` の `--radius-*` は 0 のまま（戻すと Tailwind の `rounded-*` が一斉に丸くなる） |
+| 区切りの題 | 上に太い線・明朝は英字の横 | 線なし（`<SectionTitle rule>` で出せる）・明朝は英字の下。大きさは `--app-fs-h2` の段。新しく組む所は `<AppHead>` でもよい（同じ大きさ） |
+| ボタン | 四角（`.br-btn`） | ピル（`.br-btn` はクラスの名前のまま丸くなった）。新しく組む所は `<AppBtn>`。型は4つまで: 色の面のピル＋丸い矢印／線のピル／字＋丸い矢印（`<AppMore>`）／白い面のピル |
+| 札 `.br-chip` | 四角 | ピル。カードの角にぴったり付けない（角から内側へ） |
+| 区切りの上下 `--br-sec-y` | スマホ 64px・1440px 104px・最大 112px | スマホ 56px・768〜1023px 64px・1024px から 80px（上下同じ）。`--br-sec-y-tight` は 40〜56px |
+| 区切りの中の2つ目の題の上 | 決まりなし | `--app-sec-y2`（スマホ 48px・1024px から 64px。`class="app-sec2"`） |
+| 字の大きさ | 部品ごと | 段 `--app-fs-12`〜`--app-fs-30`（12・13・14・15・16・17・19・22・26・30）と題 `--app-fs-h1`・`h2`・`h2s`・`h3`・数字 `--app-fs-num`。段に無い px を書かない |
+| 数字に付ける印 | 52px（スマホ 40px）ほか | `--app-ic-fact`（スマホ 34px・1024px から 38px。決まりはスマホ 32px 以上・PC 36px 以上） |
+| 黒い面 | 部品ごとの色 | `--app-ink` の1つ |
+| 地図の海 | `--map-sea` は明るい地（`?map=dark` で透過） | いつも透過（ページの地が海）。海の上の字と線は白（`--map-on-sea`・`--map-on-sea-sub`）。`?map=` の切り替えと `html[data-map]` は外した |
+| 店までの時間 | ページに直書き | `src/data/travelTimes.ts`（東京駅から電車で 55分・鎌倉駅から徒歩 4分・出発の駅 6つ）。出発の場所の無い数字を置かない。車のデータは無い |
+| 板の角 `--br-r-sheet` | 16px | 20px |
+| ページの移り変わり | 毎回、読み込みの幕 | サイトの中の移動は、幕なしで入れ替わる（下の「動き」） |
+
+変わらない物: 字体・色（深い赤・ピンク・赤）・言葉・ヘッダーの高さ（`--br-head-h` 68px）・中身の幅（`--br-maxw` 1320px）・影なし・透けるぼかしなし・飾りのグラデーションなし（写真の上の字を読むための暗がりだけ）・ベージュは地図の陸だけ・絵文字を印に使わない・ダッシュを書かない・BEETLE RUN のページ（前のまま）。
+
+### ファイル
+
+| 物 | 場所 |
+|---|---|
+| アプリの部品の CSS（変数 `--app-*`・クラス `.app-*`） | `src/styles/app.css`（読み込む順: global → skin → r4 → app） |
+| 部品（24）と動かす側 | `src/components/app/`（`AppHead`・`AppBtn`・`AppMore`・`AppIbtn`・`AppIc`・`AppIcons`・`AppChips`・`AppChip`・`AppTag`・`AppSeg`・`AppFacts`・`AppKv`・`AppList`・`AppRow`・`AppAcc`・`AppQa`・`AppInput`・`AppSelect`・`AppCard`・`AppPhoto`・`AppShelf`・`AppSheet`・`AppTabs`・`AppBar`）と `AppRuntime.astro` |
+| 店までの時間 | `src/data/travelTimes.ts` |
+| 今ある部品（props・data 属性・id は前のまま） | `SectionTitle`・`ui/Seg`・`ui/Sheet`・`ui/Dock`・`ui/Shelf`・`ContactFloat`・`PageLoader` |
+
+- 部品は `@layer components` の中＝ページの部品の中の `<style>` がいつも勝つ。状態と動きは layer の外
+- `app.css` に置くのは、2つ以上の係のページに出る部品だけ。地図・帯の組み・トップの 60 MIN・ACCESS の駅を選ぶ部品・BEFORE YOU RIDE・免許のチェックは、持ち主の部品の中に書く
+
+### ピンクの地（E-BIKE・交通ルール）
+
+区切りに `class="app-pink"` を付けるか、今の `.bg-ebike` の区切りの中に置くだけで、中の `.app-*` の面と字の色が入れ替わる（上がった面 `#C43A63`・選んだ面 `#D2577B`・溝 `#971D42`・小さい字 `#F6D6DF`）。書き方は深い赤のページと同じ。板・ヘッダー・フッターは、ピンクのページでも深い赤の組に戻る。
+
+### ヘッダー・ページの中のタブ・下のバー
+
+- ヘッダーの高さは `--br-head-h` だけで決める。タブ（`<AppTabs>`）は `top: var(--br-head-h)` に張り付く。スマホ（1023px まで）は、下へ送っている間ヘッダーが上に引っこみ（`html.app-hd-away`）、タブがいちばん上に来る
+- 飛んだ先の止まる位置は `html:has(.app-tabs)` の `scroll-padding-top` だけ（区切りに `scroll-margin-top` を書かない）
+- スマホの下のバー（`<AppBar>`）のあるページは、下にバーの高さの空きが入り、DM の浮きボタンは出ない。予約の帯（`ui/Dock`）とは1ページにどちらか1つ
+- 重なりの順: 幕 200 ＞ 板 131 ＞ 板の後ろの暗がり 130 ＞ スマホのメニュー 121・その幕 120 ＞ ヘッダー 100 ＞ 予約の帯 90 ＞ DM の浮きボタン 85 ＞ 下のバー 60 ＞ ページの中のタブ 40
+
+### 動き
+
+- 押した物の返事（少し縮む）と、結果が替わる所（つまみがすべる・答えが出る・棚が送られる・板が出る）だけ。数字のタイル（`.app-fact`）は押せない物なので手応えを付けない
+- ページの移り変わりは CSS だけ（`@view-transition { navigation: auto }`。Astro の ClientRouter は使わない＝計測・Bokun・各ページの script は今のまま）。ページ全体は 0.22 秒、名前を付けた物（`data-vt="chopper|ebike|shop"`・1ページに同じ名前は1つ）は 0.42 秒でつながる
+- サイトの中から来たページは読み込みの幕を出さない（`<html data-insite>`）。直に開いた・読み込み直したときは今までどおり幕が出る。ブラウザが移り変わりを飛ばしたときも、今までどおり幕が出る
+- 動きの段 0（`?motion=0`）と「視差効果を減らす」では、移り変わり・隠して待つ・数える・扉の動き・押した縮みをしない
+- 撮るとき（`brshot.js` の `@full`）は `html.app-shot` が付き、張り付く物（タブ・バー）が流れの中に戻る
+
+### 日本語の折れ
+
+題（h1〜h4）と部品の字にも `word-break: auto-phrase; line-break: strict` を掛けた（Chrome だけ）。それでも折れる所は、折ってよい所で区切って `<span class="hm-nw">` に入れる（言葉は変えない）。
+
+### 点検
+
+```bash
+python3 ~/brdesign_work/r7/tools/r7lint.py dist dist --ref ~/brdesign_work/r4/ref/dist_h0   # 🔴 0・Bokun のボタン 38 → 38
+python3 ~/brdesign_tools/beigecheck.py . --dist                                              # 0
+python3 ~/brdesign_tools/textcheck.py dist --owner <係の名前>                                # 🔴 0
+node ~/brdesign_tools/appcheck.js <元のURL> <幅> <path,…>                                    # 角丸の種類・押した手応え・移り変わりの下地
+node ~/brdesign_tools/roomcheck.js <元のURL> <幅> <path,…>                                   # 区切りの上下（56／64／80）
+```
 
 ## 会社情報
 
@@ -421,7 +493,7 @@ TAKE 12/08「全ページ情報量が密集しすぎていて余裕がない」�
 ## 🔴 入れないもの（TAKE が EC でやめさせた）
 
 - ボタン（CTA）とフッターを斜めにする・斜めの箱（札）を足す（`clip-path`・`skew` を押すものに付けない）
-- 格子状の線（マスを線で囲う）・薄い 1px の灰色の線・丸い角（`rounded-*` を新しく書かない。小さい丸い点は可）
+- 格子状の線（マスを線で囲う）・薄い 1px の灰色の線・丸い角（`rounded-*` を新しく書かない。小さい丸い点は可。🔴 6回目から、角丸は `--app-r-card`・`--app-r-ctl`・`--app-r-pill` を使った所だけ可＝数を直に書かない・`rounded-*` は今も書かない）
 - 字間の広い小さな英字ラベル（`tracking-[0.2em]` の 11px など）・題の上の赤い小さな英字・「01 ——」の番号
 - 灰色の小さい字（`text-white/40` など。小さい字は白か `var(--br-mute)`）
 - 色の面を足す（頼まれていない帯・箱の地の色）

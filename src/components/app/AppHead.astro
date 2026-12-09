@@ -1,0 +1,17 @@
+---
+/**
+ * 区切りの題（英字の大きい斜体＋下に明朝の一言）と、右の端に置く物。上の太い線は無い（6回目）。
+ *   <AppHead title="Find the <em>Garage.</em>" sub="鎌倉駅から徒歩4分。" id="access-t" />
+ *   <AppHead title="Go Further" size="h2s" as="h3"><AppMore href="/journal/">ALL ROUTES</AppMore></AppHead>   右の端に字＋丸い矢印
+ * props: title（HTML 可。<em> は赤・ピンクの地では白）／sub（下の明朝。HTML 可）／as（既定 h2）／size="h1|h2|h2s|h3"（既定 h2）／small（下の空きを詰める）／id（題の id）／class
+ * 今の SectionTitle（props は前のまま）も同じ大きさの段で出る。新しく組む区切りはどちらを使ってもよい（同じページの中で混ぜても大きさはそろう）。
+ * 🔴 同じ id を2つの区切りの aria-labelledby に使わない。区切りの中の2つ目の題のかたまりには class="app-sec2"（上の空き スマホ 48・PC 64）。
+ */
+interface Props { title: string; sub?: string; as?: string; size?: 'h1' | 'h2' | 'h2s' | 'h3'; small?: boolean; id?: string; class?: string; }
+const { title, sub, as: Tag = 'h2', size = 'h2', small, id, class: klass } = Astro.props;
+const sizeClass = size === 'h2s' ? 'app-h2 app-h2--s' : `app-${size}`;
+---
+<div class:list={['app-head', small && 'app-head--s', klass]}>
+  <div class="app-head__t"><Tag class={sizeClass} id={id} set:html={title} />{sub && <p class="app-sub" set:html={sub} />}</div>
+  <slot />
+</div>

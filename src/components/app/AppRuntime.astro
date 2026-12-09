@@ -1,0 +1,361 @@
+---
+/**
+ * アプリの部品（src/styles/app.css の .app-*）を動かす（6回目・2026-12-08 夜）。BaseLayout がページの最後で1回だけ読む。
+ * 元は見本 ~/brdesign_work/r7/proto/final/kit.js の「どのページでも使うかたまり」だけ。HTML の印（クラスと data 属性）は見本と同じ名前。
+ * JS が無くても中身は全部見える（隠すのは JS が動いてから・画面の下にある物だけ）。
+ *
+ *  1. 切り替え .app-seg ……… ボタンの aria-pressed を入れ替え、白いつまみ（.app-seg__knob）を選んだ側へすべらせる。
+ *       data-seg="名前"＋ボタンの data-v="値" があれば、[data-pane-of="名前"][data-pane="値"] だけを見せ、'app:seg'（detail: name・v）を送る。
+ *       リンクの切り替え（aria-current="page"）は、つまみの位置を合わせるだけ。外から選ぶ: el.__pick('値')
+ *  2. 2枚の扉 .app-doors ＞ a.app-door ……… 押す → 手応え（0.12 秒）→ 押した扉が広がる（.is-go）→ 0.46 秒後にページへ（移り変わりが写真をつなぐ）。
+ *       段 0・「視差効果を減らす」・別のタブで開く操作（⌘ や中ボタン）のときは、何もしないでふつうのリンク
+ *  3. 出てくる .app-in ……… 画面の下にある物だけ .is-wait で隠し、入ったら出す（--app-i で順をずらせる）。
+ *     数える [data-count-to="41"] ……… 見えたら 0 から数える（HTML には最後の数を書く）。🔴 今の data-count（SkinRuntime の 3）もそのまま使える
+ *  4. 棚 .app-shelf[data-shelf="id"] ……… 位置の点 [data-dots="id"]・「1 / 8」[data-shelf-count="id"]・矢印 [data-prev="id"] [data-next="id"]・
+ *       選ぶ列 [data-roster="id"] button・目盛り [data-meter="id"] i。送るたびに 'app:shelf'（detail: id・i）。外から送る: el.__go(番号)
+ *       🔴 見本の「1 / 8」は data-count="id" だった。今のサイトでは data-count は数え上がりの印（SkinRuntime）＝名前を data-shelf-count に替えた
+ *  5. 板 .app-sheet（id つき）……… 開く [data-sheet-open="id"]・閉じる [data-sheet-close]・後ろの暗がり・Esc。開いている間は後ろを動かさない（html.app-lock）
+ *  6. 質問の一覧 .app-qa ……… 種類のチップ [data-cat]（"all" が全部）・探す欄 input[type=search]・行 .app-acc[data-c="種類"]・
+ *       見つからないときの字 .app-qa__none・件数 [data-r="hits"]・チップの中の数 [data-n="種類"]。
+ *       要点から飛ぶ [data-jump="行の id"]（絞り込みを戻して、その行を開いて見せる）。アドレスの #id が行なら開く
+ *  7. ページの中のタブ .app-tabs ……… 今いる区切りのタブを白く（aria-current="true"）。スマホは列をその位置へ送る
+ *  8. スマホ（1023px まで）でタブのあるページ: 下へ送っている間はヘッダーを上に引っこめる（html.app-hd-away）。上へ戻す・メニューや板が開く・ヘッダーにフォーカスが入ると出る
+ *  9. 下のバー .app-bar ……… [data-bar-away] の付いた物（同じ行き先のボタン・予約の区画）が見えている間は下へ引っこむ（.is-away）
+ *
+ * 動きの段（<html data-motion>）が 0・「視差効果を減らす」のときは、隠して待つ・数える・扉の動き・なめらかな送りをしない（状態の入れ替えだけ）。
+ * 撮るとき（brshot.js の @full → __brScrubDone → 'br:finish'）は、待っている物を出し、html に .app-shot を付ける（張り付く物を流れに戻す・app.css）。
+ * 見本から写していないかたまり（持ち主の係が自分の部品に書く）は ~/brdesign_work/r7/ROOM7.md の「土台に入れていない物」。
+ */
+---
+
+<script>
+  const d = document;
+  const root = d.documentElement;
+  const $ = <T extends Element = HTMLElement>(s: string, c: ParentNode = d) => c.querySelector<T>(s);
+  const $$ = <T extends Element = HTMLElement>(s: string, c: ParentNode = d) => Array.from(c.querySelectorAll<T>(s));
+  const LV = (() => { const n = parseInt(root.getAttribute('data-motion') || '2', 10); return n >= 0 && n <= 3 ? n : 2; })();
+  const reduce = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = reduce || LV === 0;
+  const hasIO = 'IntersectionObserver' in window;
+  const esc = (s: string) => (window.CSS && CSS.escape ? CSS.escape(s) : s.replace(/"/g, '\\"'));
+  root.classList.add('app-js');
+
+  // 撮るとき（br:finish）に終わりの形にする手順
+  let finished = false;
+  const finishers: (() => void)[] = [];
+  d.addEventListener('br:finish', () => {
+    finished = true;
+    root.classList.add('app-shot');
+    root.classList.remove('app-hd-away');
+    finishers.forEach((f) => { try { f(); } catch (e) {} });
+  });
+
+  // ---------- 1. 切り替え ----------
+  const ON = '[aria-pressed="true"], [aria-current="page"]';
+  const knobTo = (box: HTMLElement) => {
+    const knob = $('.app-seg__knob', box), on = $(ON, box);
+    if (!knob || !on) return;
+    knob.style.width = on.offsetWidth + 'px';
+    knob.style.setProperty('--app-kx', on.offsetLeft + 'px');
+  };
+  const pick = (box: HTMLElement, btn: HTMLElement, silent?: boolean) => {
+    $$('[aria-pressed]', box).forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    knobTo(box);
+    const name = box.getAttribute('data-seg'), v = btn.getAttribute('data-v');
+    if (!name) return;
+    $$('[data-pane-of="' + esc(name) + '"]').forEach((p) => { p.hidden = p.getAttribute('data-pane') !== v; });
+    if (!silent) box.dispatchEvent(new CustomEvent('app:seg', { bubbles: true, detail: { name, v } }));
+  };
+  const segs = $$('.app-seg');
+  segs.forEach((box) => {
+    $$('[aria-pressed]', box).forEach((b) => b.addEventListener('click', () => pick(box, b)));
+    (box as any).__pick = (v: string, silent?: boolean) => { const b = $('[data-v="' + esc(v) + '"]', box); if (b) pick(box, b, silent); };
+    const on = $('[aria-pressed="true"]', box);
+    if (on) pick(box, on, true); else knobTo(box);
+    if ($('.app-seg__knob', box) && $(ON, box)) box.classList.add('is-js');   // つまみが置けたときだけ、選んだ側の白い面をつまみに任せる
+  });
+  if (segs.length) {
+    const allKnobs = () => segs.forEach(knobTo);
+    window.addEventListener('resize', allKnobs);
+    window.addEventListener('load', allKnobs);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(allKnobs).catch(() => {});
+  }
+
+  // ---------- 2. 2枚の扉 ----------
+  $$('.app-doors').forEach((doors) => {
+    let leaving = false;
+    const list = $$<HTMLAnchorElement>('a.app-door', doors);
+    list.forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (still || finished || leaving || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || a.target === '_blank' || !a.href) return;
+        e.preventDefault();
+        leaving = true;
+        a.classList.add('is-press');
+        setTimeout(() => { a.classList.remove('is-press'); doors.classList.add('is-go'); a.classList.add('is-go'); }, 120);
+        setTimeout(() => { location.href = a.href; }, 460);
+      });
+    });
+    // 戻るで帰ってきたとき（ページがそのまま残っていたとき）は、扉を元の形に戻す
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      leaving = false;
+      doors.classList.remove('is-go');
+      list.forEach((a) => a.classList.remove('is-go', 'is-press'));
+    });
+  });
+
+  // ---------- 3. 出てくる・数える ----------
+  (() => {
+    const waits = $$('.app-in');
+    const counts = $$('[data-count-to]');
+    const finals = new Map<HTMLElement, string>();
+    counts.forEach((el) => finals.set(el, el.textContent || ''));
+    finishers.push(() => {
+      waits.forEach((el) => el.classList.remove('is-wait'));
+      finals.forEach((t, el) => { el.textContent = t; });
+    });
+    if (still || !hasIO) return;
+    const vh = root.clientHeight || window.innerHeight;
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('is-wait'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    waits.forEach((el) => { if (el.getBoundingClientRect().top > vh * 0.92) { el.classList.add('is-wait'); io.observe(el); } });
+    // どこかで JS が止まっても、隠したままにしない（10 秒の保険は付けない＝下にある物は見えたときに出る。印刷のときは出す）
+    window.addEventListener('beforeprint', () => waits.forEach((el) => el.classList.remove('is-wait')));
+    const io2 = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io2.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        const to = parseFloat((el.getAttribute('data-count-to') || '').replace(/,/g, ''));
+        const fin = finals.get(el) || '';
+        if (!isFinite(to) || finished) return;
+        const t0 = performance.now(), ms = 900;
+        const step = (t: number) => {
+          if (finished) { el.textContent = fin; return; }
+          const p = Math.min(1, (t - t0) / ms), q = 1 - Math.pow(1 - p, 3);
+          el.textContent = p < 1 ? String(Math.round(to * q)) : fin;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        el.textContent = '0';
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.6 });
+    counts.forEach((el) => io2.observe(el));
+  })();
+
+  // ---------- 4. 棚 ----------
+  $$('.app-shelf[data-shelf]').forEach((sh) => {
+    const id = sh.getAttribute('data-shelf') || '';
+    const q = esc(id);
+    const items = Array.from(sh.children) as HTMLElement[];
+    if (!items.length) return;
+    const dots = $('[data-dots="' + q + '"]'), cnt = $('[data-shelf-count="' + q + '"]');
+    const ros = $$('[data-roster="' + q + '"] button'), meter = $$('[data-meter="' + q + '"] i');
+    const prevs = $$<HTMLButtonElement>('[data-prev="' + q + '"]'), nexts = $$<HTMLButtonElement>('[data-next="' + q + '"]');
+    if (dots) dots.innerHTML = items.map(() => '<i></i>').join('');
+    const pad = () => parseFloat(getComputedStyle(sh).scrollPaddingLeft) || 0;
+    let cur = -1;
+    const at = () => {
+      const x = sh.scrollLeft + pad();
+      let best = 0, bd = 1e9;
+      items.forEach((it, i) => { const dd = Math.abs(it.offsetLeft - x); if (dd < bd) { bd = dd; best = i; } });
+      if (sh.scrollLeft + sh.clientWidth >= sh.scrollWidth - 4 && sh.scrollWidth > sh.clientWidth + 8) {
+        const vis = Math.max(1, Math.round(sh.clientWidth / (items[0].offsetWidth + 12)));
+        if (vis === 1) best = items.length - 1;
+      }
+      return best;
+    };
+    const paint = () => {
+      const i = at();
+      const end = sh.scrollLeft + sh.clientWidth >= sh.scrollWidth - 4;
+      prevs.forEach((b) => { b.disabled = sh.scrollLeft <= 4; });
+      nexts.forEach((b) => { b.disabled = end; });
+      if (i === cur) return;
+      cur = i;
+      if (dots) $$('i', dots).forEach((o, k) => o.classList.toggle('is-on', k === i));
+      if (cnt) cnt.innerHTML = '<b>' + (i + 1) + '</b> <span>/ ' + items.length + '</span>';
+      ros.forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+      meter.forEach((m, k) => m.classList.toggle('is-on', k <= i));
+      sh.dispatchEvent(new CustomEvent('app:shelf', { bubbles: true, detail: { id, i } }));
+    };
+    const go = (i: number) => {
+      i = Math.max(0, Math.min(items.length - 1, i));
+      sh.scrollTo({ left: items[i].offsetLeft - pad(), behavior: still || finished ? 'auto' : 'smooth' });
+    };
+    (sh as any).__go = go;
+    sh.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+    prevs.forEach((b) => b.addEventListener('click', () => go(at() - 1)));
+    nexts.forEach((b) => b.addEventListener('click', () => go(at() + 1)));
+    ros.forEach((b, k) => b.addEventListener('click', () => go(k)));
+    // 全部が1画面に入っている幅では、位置の点と矢印を出さない（動かない物を置かない）
+    const fit = () => {
+      const f = sh.scrollWidth <= sh.clientWidth + 8;
+      if (dots) dots.hidden = f;
+      prevs.concat(nexts).forEach((b) => { b.hidden = f; });
+      cur = -1; paint();
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('load', fit);
+  });
+
+  // ---------- 5. 下から出る板 ----------
+  (() => {
+    const sheets = $$('.app-sheet[id]');
+    if (!sheets.length) return;
+    let scrim = $('.app-scrim');
+    if (!scrim) { scrim = d.createElement('div'); scrim.className = 'app-scrim'; d.body.appendChild(scrim); }
+    const openers = new WeakMap<HTMLElement, HTMLElement>();
+    const focusables = (s: HTMLElement) => $$('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])', s).filter((el) => el.getClientRects().length);
+    const set = (s: HTMLElement, open: boolean, from?: HTMLElement | null) => {
+      s.classList.toggle('is-open', open);
+      s.setAttribute('aria-hidden', open ? 'false' : 'true');
+      const any = sheets.some((x) => x.classList.contains('is-open'));
+      scrim!.classList.toggle('is-open', any);
+      root.classList.toggle('app-lock', any);
+      if (open) {
+        if (from) openers.set(s, from);
+        root.classList.remove('app-hd-away');
+        const f = $('[data-sheet-close]', s) || focusables(s)[0];
+        if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
+      } else {
+        const back = openers.get(s);
+        if (back && s.contains(d.activeElement)) back.focus({ preventScroll: true });
+      }
+    };
+    const closeAll = () => sheets.forEach((s) => { if (s.classList.contains('is-open')) set(s, false); });
+    sheets.forEach((s) => { if (!s.classList.contains('is-open')) s.setAttribute('aria-hidden', 'true'); });
+    d.addEventListener('click', (e) => {
+      const t = e.target as Element | null;
+      if (!t || !t.closest) return;
+      const op = t.closest<HTMLElement>('[data-sheet-open]');
+      if (op) {
+        const s = d.getElementById(op.getAttribute('data-sheet-open') || '');
+        if (s && s.classList.contains('app-sheet')) { e.preventDefault(); set(s, true, op); }
+        return;
+      }
+      if (t.closest('.app-sheet [data-sheet-close]') || t === scrim) closeAll();
+    });
+    d.addEventListener('keydown', (e) => {
+      const s = sheets.find((x) => x.classList.contains('is-open'));
+      if (!s) return;
+      if (e.key === 'Escape') { closeAll(); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables(s); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && d.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && d.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // 板の中のリンクでページを移るとき・戻るで帰ってきたときは閉じておく
+    window.addEventListener('pageshow', (e) => { if (e.persisted) closeAll(); });
+  })();
+
+  // ---------- 6. 質問の一覧 ----------
+  $$('.app-qa').forEach((qa) => {
+    const rows = $$<HTMLDetailsElement>('.app-acc', qa), chips = $$('[data-cat]', qa);
+    const input = $<HTMLInputElement>('input[type="search"]', qa), none = $('.app-qa__none', qa);
+    let cat = (chips.find((c) => c.getAttribute('aria-pressed') === 'true') || chips[0])?.getAttribute('data-cat') || 'all';
+    const hit = (r: Element, k: string, q: string) => (k === 'all' || r.getAttribute('data-c') === k) && (!q || (r.textContent || '').toLowerCase().indexOf(q) > -1);
+    const filt = () => {
+      const q = input ? input.value.trim().toLowerCase() : '';
+      let n = 0;
+      rows.forEach((r) => { const ok = hit(r, cat, q); r.classList.toggle('is-hide', !ok); if (ok) n++; });
+      if (none) none.hidden = n > 0;
+      $$('.app-list', qa).forEach((l) => l.classList.toggle('is-empty', !$('.app-acc:not(.is-hide)', l)));
+      qa.classList.toggle('is-filter', cat !== 'all' || !!q);
+      const c = $('[data-r="hits"]', qa); if (c) c.textContent = String(n);
+      $$('[data-n]', qa).forEach((el) => { const k = el.getAttribute('data-n') || 'all'; el.textContent = String(rows.filter((r) => hit(r, k, q)).length); });
+    };
+    const setCat = (k: string) => { cat = k; chips.forEach((x) => x.setAttribute('aria-pressed', x.getAttribute('data-cat') === k ? 'true' : 'false')); };
+    chips.forEach((c) => c.addEventListener('click', () => { setCat(c.getAttribute('data-cat') || 'all'); filt(); }));
+    if (input) input.addEventListener('input', filt);
+    (qa as any).__open = (id: string, quiet?: boolean) => {
+      const r = d.getElementById(id) as HTMLDetailsElement | null;
+      if (!r || !qa.contains(r)) return;
+      setCat('all');
+      if (input) input.value = '';
+      filt();
+      r.open = true;
+      if (!quiet) r.scrollIntoView({ block: 'center', behavior: still || finished ? 'auto' : 'smooth' });
+    };
+    filt();
+  });
+  const openQa = (id: string, quiet?: boolean) => {
+    const r = id ? d.getElementById(id) : null;
+    const qa = r && r.classList.contains('app-acc') ? r.closest<HTMLElement>('.app-qa') : null;
+    if (qa && (qa as any).__open) { (qa as any).__open(id, quiet); return true; }
+    if (r && r.classList.contains('app-acc')) { (r as HTMLDetailsElement).open = true; return true; }
+    return false;
+  };
+  d.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest?.<HTMLElement>('[data-jump]');
+    if (b && openQa(b.getAttribute('data-jump') || '')) e.preventDefault();
+  });
+  const hashOpen = () => { try { openQa(decodeURIComponent(location.hash.slice(1)), true); } catch (e) {} };
+  if (location.hash.length > 1) hashOpen();
+  window.addEventListener('hashchange', hashOpen);
+
+  // ---------- 7. ページの中のタブ ----------
+  $$('.app-tabs').forEach((tabs) => {
+    const links = $$<HTMLAnchorElement>('.app-tabs__t', tabs), rail = $('.app-tabs__rail', tabs);
+    if (!links.length) return;
+    const secs = links.map((a) => { const h = a.getAttribute('href') || ''; const i = h.indexOf('#'); return i > -1 ? d.getElementById(h.slice(i + 1)) : null; });
+    let cur = -1;
+    const setTab = (i: number) => {
+      if (i === cur || i < 0) return;
+      cur = i;
+      links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      if (!rail) return;
+      if (finished) { rail.scrollLeft = 0; return; }
+      if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: Math.max(0, links[i].offsetLeft - rail.offsetLeft - 20), behavior: still ? 'auto' : 'smooth' });
+    };
+    const onScroll = () => {
+      const y = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 130) + 24;
+      let best = 0;
+      if (!finished) secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= y) best = i; });
+      setTab(best);
+    };
+    window.addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
+    finishers.push(onScroll);
+    onScroll();
+  });
+
+  // ---------- 8. スマホ: タブのあるページは、下へ送っている間ヘッダーを上に引っこめる ----------
+  if ($('.app-tabs')) {
+    let lastY = window.scrollY, away = false, hold = 0;
+    const set = (want: boolean) => { if (want !== away) { away = want; root.classList.toggle('app-hd-away', want); } };
+    // ページの中へ飛ぶ間（タブ・#のリンク・質問へ飛ぶボタン）は、ヘッダーを出し入れしない。
+    // 飛ぶ先の止まる位置（scroll-padding-top）は押したときの形で決まる＝途中で形を替えると、題がタブに隠れるか、間が空きすぎる
+    const freeze = () => { hold = performance.now() + 1100; };
+    d.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('a[href*="#"], [data-jump]')) freeze(); }, true);
+    window.addEventListener('hashchange', freeze);
+    const onScroll = () => {
+      const y = window.scrollY, dy = y - lastY;
+      if (performance.now() < hold) { lastY = y; return; }
+      if (Math.abs(dy) < 6) return;
+      lastY = y;
+      set(dy > 0 && y > 240 && window.innerWidth < 1024 && !finished && !root.classList.contains('br-menu-open') && !root.classList.contains('app-lock'));
+    };
+    window.addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 1024) set(false); });
+    $('.br-header')?.addEventListener('focusin', () => set(false));   // キーボードでヘッダーに入ったら出す
+    finishers.push(() => set(false));
+  }
+
+  // ---------- 9. 下のバー ----------
+  (() => {
+    const bar = $('.app-bar'), aways = $$('[data-bar-away]');
+    if (!bar || !aways.length || !hasIO) return;
+    let seen: Element[] = [];
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        const on = seen.indexOf(e.target) >= 0;
+        if (e.isIntersecting && !on) seen.push(e.target);
+        if (!e.isIntersecting && on) seen = seen.filter((x) => x !== e.target);
+      });
+      bar.classList.toggle('is-away', seen.length > 0);
+    }, { threshold: 0.25 });
+    aways.forEach((a) => io.observe(a));
+  })();
+</script>

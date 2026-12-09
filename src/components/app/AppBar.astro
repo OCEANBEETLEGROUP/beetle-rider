@@ -1,0 +1,15 @@
+---
+/**
+ * スマホの下のバー（1023px まで。1024px からは出ない）。中身は置く係が入れる（予約・値段・DM・地図など 2〜3個）。
+ *   値段と予約:   <AppBar label="予約"><p class="app-bar__t">Chopper<b>¥22,000 <small>〜 / DAY</small></b></p><AppBtn tone="red" …>BOOK EXPERIENCE</AppBtn></AppBar>
+ *   2つの乗り物:  <AppBar label="乗り物を選ぶ"><a class="app-bar__go app-bar__go--pink" href="/ebike/"><small>E-Bike</small><b>¥3,500<i>〜</i></b></a>
+ *                  <a class="app-bar__go app-bar__go--red" href="/chopper/"><small>Chopper</small><b>¥22,000<i>〜 / DAY</i></b></a><AppIbtn icon="pin" label="ACCESS 行き方" href="/access/" /></AppBar>
+ * props: label（読み上げる名前）／class／id／ほかの属性
+ * ・同じ行き先のボタンや予約の区画が画面にある間は引っこめる: その区画に data-bar-away を付ける（AppRuntime の 9）
+ * ・バーがあるページは、下にバーの高さの空きが自動で入り、DM の浮きボタン（#contactFloat）は出ない（バーの中に DM を置く。行き先は今のまま＝E-BIKE のページは beetlerider_ebike）
+ * ・🔴 今の予約の帯（ui/Dock.astro・id や data-dock）を置いているページでは、帯かバーのどちらか1つにする（2つ重ねない）
+ */
+interface Props { label: string; class?: string; id?: string; [key: string]: any; }
+const { label, class: klass, id, ...rest } = Astro.props;
+---
+<aside class:list={['app-bar', klass]} id={id} aria-label={label} {...rest}><slot /></aside>

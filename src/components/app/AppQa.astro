@@ -1,0 +1,28 @@
+---
+/**
+ * 質問の一覧（探す欄・種類のチップ・開く行）。動かす側は AppRuntime の 6。
+ *   <AppQa search={{ label: '質問を探す', placeholder: '質問を探す（例: ガソリン）' }}
+ *          cats={[{ key: 'all', label: 'すべて' }, { key: 'gear', label: '装備' }]} catsLabel="種類で絞る" none="見つかりませんでした。" two>
+ *     <AppList><AppAcc q="…" id="q-1" cat="gear">…</AppAcc>…</AppList>
+ *     <AppList>…</AppList>          two のとき PC（1024px〜）は 2列。スマホは1枚につながる
+ *   </AppQa>
+ * props: search（label・placeholder。無ければ探す欄なし）／cats（key・label。最初の1つが "all"）／catsLabel／none（見つからないときの字）／two／class／id
+ * 要点の行から質問へ飛ぶ: <button data-jump="q-1">（AppKv の jump）。アドレスの #q-1 でも開く。
+ * 🔴 大きな検索の欄＋数の付いた灰色のチップの列を主役に見せない（チップは小さく・数は出さない）。字は TEXT7.md 6 章の表から。
+ */
+import AppInput from './AppInput.astro';
+import AppChips from './AppChips.astro';
+import AppChip from './AppChip.astro';
+interface Props { search?: { label: string; placeholder?: string }; cats?: { key: string; label: string }[]; catsLabel?: string; none?: string; two?: boolean; class?: string; id?: string; }
+const { search, cats = [], catsLabel, none, two, class: klass, id } = Astro.props;
+---
+<div class:list={['app-qa', two && 'app-qa--2', klass]} id={id}>
+  {(search || cats.length > 0) && (
+    <div class="app-qa__tools">
+      {search && <AppInput label={search.label} placeholder={search.placeholder} />}
+      {cats.length > 0 && <AppChips label={catsLabel} rail>{cats.map((c, i) => <AppChip pressed={i === 0} data-cat={c.key}>{c.label}</AppChip>)}</AppChips>}
+    </div>
+  )}
+  <div class="app-qa__cols"><slot /></div>
+  {none && <p class="app-qa__none" hidden>{none}</p>}
+</div>

@@ -2,11 +2,14 @@
 import '../styles/global.css';
 import '../styles/skin.css';
 import '../styles/r4.css';
+import '../styles/app.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageLoader from '../components/PageLoader.astro';
 import SkinRuntime from '../components/SkinRuntime.astro';
 import R4Runtime from '../components/R4Runtime.astro';
+import AppRuntime from '../components/app/AppRuntime.astro';
+import AppIcons from '../components/app/AppIcons.astro';
 import { getSiteConfig, getInstagramPosts } from '../lib/microcms';
 import ContactFloat from '../components/ContactFloat.astro';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS_ARE_REAL } from '../data/reviews';
@@ -161,7 +164,7 @@ const websiteLd = {
          本番のドメインでは読まない
        ・端末の「視差効果を減らす」がオンなら、どこでも動き 0
        ・遊び心の強さ（<html data-play>）は 4回目（2026-12-04）からいつも 1（そろえるだけ）。URL の切り替えと、おぼえた値は読まない
-       見た目は src/styles/skin.css と src/styles/r4.css、動きは src/components/SkinRuntime.astro と R4Runtime.astro */}
+       見た目は src/styles/skin.css・r4.css・app.css、動きは src/components/SkinRuntime.astro・R4Runtime.astro・app/AppRuntime.astro */}
   <script is:inline>
     (function () {
       var d = document.documentElement, m = null;
@@ -174,18 +177,23 @@ const websiteLd = {
       d.setAttribute('data-motion', m);
       if (m === '2' || m === '3') d.setAttribute('data-mo2', '');
       if (m === '3') d.setAttribute('data-mo3', '');
-      // 地図の色の切り替え（5回目・2026-12-08・TAKE 07:00「地図の色味もECと同じにしてね」の2つの読み方を見比べるため。色は global.css の --map-*）:
-      //   既定＝EC の地（明るい海・--map-sea）。?map=dark＝海は透過（ページの深い赤）・海の上の字は白。?map=ec で戻る。
-      //   同じタブの中ではおぼえる（sessionStorage の br_map）。画面に切り替えの部品は出さない。本番のドメインでは読まない
-      if (!/(^|\.)beetlerider\.com$/.test(location.hostname)) {
-        var mp = null;
-        try { mp = new URLSearchParams(location.search).get('map'); } catch (e) {}
-        try {
-          if (mp === 'dark' || mp === 'ec') sessionStorage.setItem('br_map', mp);
-          else mp = sessionStorage.getItem('br_map');
-        } catch (e) {}
-        if (mp === 'dark') d.setAttribute('data-map', 'dark');
-      }
+      // ページの移り変わり（6回目・2026-12-08 夜・src/styles/app.css の @view-transition）でサイトの中から来たときは、読み込みの幕を出さない:
+      //   新しいページが最初に描かれる直前（pagereveal）に、移り変わりの途中かどうかが分かる。途中なら <html data-insite> と .br-ready を付け、
+      //   'br:ready' を送る（幕は app.css が消す。題が上がる動き・数え上がり・棚・帯が幕の分だけ待たないように）。
+      //   外から来た・読み込み直した・移り変わりの無いブラウザ（Firefox など）は、今までどおり幕が出る
+      try {
+        window.addEventListener('pagereveal', function (e) {
+          if (!e || !e.viewTransition) return;
+          d.setAttribute('data-insite', '');
+          d.classList.add('br-ready');
+          try { document.dispatchEvent(new CustomEvent('br:ready')); } catch (err) {}
+          quiet(e.viewTransition);
+        }, { once: true });
+        // 移り変わりが途中で飛ばされたとき（続けて2回押した・前のページが隠れていた など）、ブラウザが「Transition was skipped」を
+        // 受け手のいないエラーとして出すことがある＝受け手を付けておく（飛ばされたら、今までどおりの読み込みになるだけ）
+        var quiet = function (vt) { try { vt.ready.catch(function () {}); vt.finished.catch(function () {}); } catch (err) {} };
+        window.addEventListener('pageswap', function (e) { if (e && e.viewTransition) quiet(e.viewTransition); });
+      } catch (e) {}
     })();
   </script>
   <title>{title}</title>
@@ -272,6 +280,7 @@ const websiteLd = {
   <slot name="head" />
 </head>
 <body class={bodyClass}>
+  <AppIcons />
   <PageLoader />
   <Header activePage={activePage} logo={headerLogo} lang={lang} siteConfig={siteConfig} />
 
@@ -305,6 +314,8 @@ const websiteLd = {
   <SkinRuntime />
   {/* 4回目（2026-12-04）: アプリの部品（棚・切り替え・板・帯・灯る行）の動き。見た目は src/styles/r4.css */}
   <R4Runtime />
+  {/* 6回目（2026-12-08 夜）: アプリの部品（.app-*）の動き。見た目は src/styles/app.css・部品は src/components/app/ */}
+  <AppRuntime />
 
   {/* Google Ads Conversion: Site_BookNow_Click を全ページ・全予約ボタン(.bokunButton=E-BIKE/Chopper共通)で発火 */}
   {/* P-MAXの最適化信号の本体。イベント委譲で遅延描画ボタンも捕捉。重複発火防止のためここに一元化 */}

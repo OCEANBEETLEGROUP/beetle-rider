@@ -1,0 +1,20 @@
+---
+/**
+ * 行1つ（AppList の中）。左に小さい見出し（k）か丸い印（icon）、真ん中に値（中身）、右に行き先の印。
+ *   <AppRow k="Hours">10:00〜18:00</AppRow>
+ *   <AppRow k="住所" kJp>鎌倉市小町1-15-2</AppRow>
+ *   <AppRow icon="bag" href="#luggage" go>ライド中<small>荷物は店で預かります</small></AppRow>
+ *   <AppRow icon="dm" href={igUrl} go="out" dm target="_blank" rel="noopener">DMで質問</AppRow>
+ * props: k（左の小さい見出し）／kJp（日本語の見出し）／icon（丸い印）／href（あれば a＝押せる）／go（右の印。true＝›・"out"＝↗）／dm（値を太く）／on（選んでいる行）／class／ほかの属性
+ */
+import AppIc from './AppIc.astro';
+interface Props { k?: string; kJp?: boolean; icon?: string; href?: string; go?: boolean | 'out'; dm?: boolean; on?: boolean; class?: string; [key: string]: any; }
+const { k, kJp, icon, href, go, dm, on, class: klass, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+<Tag class:list={['app-row', dm && 'app-row--dm', on && 'is-on', klass]} href={href} {...rest}>
+  {icon && <span class="app-row__ic"><AppIc name={icon} /></span>}
+  {k && <span class:list={['app-row__k', kJp && 'app-row__k--jp']} set:html={k} />}
+  <span class="app-row__v"><slot /></span>
+  {go && <span class="app-row__go"><AppIc name={go === 'out' ? 'out' : 'chev'} /></span>}
+</Tag>
