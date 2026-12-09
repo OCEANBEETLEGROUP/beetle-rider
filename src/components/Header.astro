@@ -1,27 +1,23 @@
 ---
 /**
- * Header — 上の帯・ヘッダー・スマホのメニュー（2026-11-29・EC とそろえた型／2026-12-02 3回目の直し）
- *   ・PC（1081px 以上）: 左にロゴ、メニュー（E-BIKE・CHOPPER・JOURNAL・ACCESS・FAQ）、グループのほかのサイトは「OCEANBEETLE GROUP」1つにまとめ、
- *     乗せる・キーボードで入る・押す（タブレット）と、下に3つが出る。右に言語のボタン
- *   ・スマホ・タブレット（1080px 以下）: 三本線 → 右から出る白い板（幅 352px まで・後ろに幕）。行は平らな1つの並び（開け閉めなし）
- *   ・見た目は src/styles/skin.css（5・6）。色・字体は src/styles/global.css の変数
- *   12/02 TAKE の直し（3回目）:
- *     G2 上の帯は白い地に墨の字／G3 ONLINE STORE・MOTORCYCLE・CUSTOM PARTS を1つにまとめた・CHOPPER に乗せたときのメガメニュー（行き先・車両の写真）をやめた／
- *     G4・A1 ABOUT をヘッダーとスマホのメニューから外した（ページは残す・フッターの INFO に残す）。JOURNAL・ACCESS を乗り物のすぐ後ろに／
- *     M1 スマホのメニューは白い地に墨の字（紙の色をやめた）／M2 E-BIKE・CHOPPER の開け閉め（＋）をやめた／M3 いちばん下の車両の写真をやめた
- *   動き（段 2 以上・skin.css の 5・6）: グループのメニューを開くと上の赤い線が左から引かれ、行が順に出る／スマホのメニューを開くと行が右から順に出る
- *   2026-12-02（3回目の点検の直しのまとめ直し・R3-R3-09）: 日本語のページの読み上げの名前を日本語に（三本線とメニュー＝「メニュー」・ナビ＝「主なページ」・言語のボタン＝「言語」）
- *   2026-12-04（4回目・DEV だけ）:
- *     ・ヘッダーの下を走るチョッパーの線を外した（遊び心の段をやめた）
- *     ・PC（1081px 以上）: ロゴは左のまま、メニューを右へ寄せて JP｜EN の左に並べる（TAKE 12/03 夜「ヘッダーも左寄りなので、ちょっとバランス悪いよね。右とかに寄せた方がいいんじゃない？」）。
- *       OCEANBEETLE GROUP の開く箱は右の端にそろえる（左そろえのままだと 1180px で画面の外へ出る）。スマホ（三本線）は今のまま。値は下の <style is:global>
- *     ・Online Store の行に WORLDWIDE SHIPPING の小さい札（TAKE 12/03 夜・言葉は groupBadges.ts の1か所。箱とスマホのメニュー）
+ * Header — 上の帯・ヘッダー・スマホのメニュー
+ *   2026-12-09（7回目・アプリの組み。KIT.md 3-18・LEAD.md M・O-6）:
+ *   ・ヘッダー（PC 1024px〜）: ロゴ｜E-BIKE・CHOPPER・JOURNAL・ACCESS・FAQ・OCEANBEETLE GROUP（乗せる・押す・Tab で開く箱）｜JP／EN の切り替え（1280px〜）｜
+ *     E-BIKE・CHOPPER のピル｜DM の丸。項目は丸いピルの形（乗せる・今いるページは上がった面）
+ *   ・スマホ・タブレット（1023px まで）: ロゴ｜EN（英語のページでは JP）の丸｜DM の丸｜メニューの丸。丸い3つは同じ地（沈む面）
+ *   ・メニュー（#mobile-menu）: 下から出る板（角丸の上・後ろに幕）。題 MENU・閉じる丸。乗り物2つの大きいボタン → 行のまとまり（Journal・Access・FAQ・「DMで質問」）
+ *     → OCEANBEETLE GROUP の3つ → 言語の切り替えと Instagram の2つ。今のメニューにある行き先は全部ある。写真は足していない
+ *   ・DM の行き先は今のまま: E-BIKE のページ（/ebike/・/ebike-rules/ と英語）は beetlerider_ebike、ほかは beetlerider_japan（LEAD.md 08:20 の 3）
+ *   ・残したもの: #site-header・#hamburger・#mobile-menu・[data-gm]・#br-gm-list・ブラウザの上の色の script・上の帯の字・外の箱 .br-header（張り付く・高さは --br-head-h だけ）
+ *   ・メニューの中のリンクを押すと、メニューを閉じてから次のページへ（移り変わりの絵に開いたメニューが写らない）
+ *   見た目は src/styles/skin.css（5・6）
  */
 import { localePath, alternateUrl } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import type { Lang } from '../i18n/config';
 import { groupSites } from './groupSites';
 import { groupBadges } from './groupBadges';
+import AppIc from './app/AppIc.astro';
 
 interface Props {
   /** 'legal'＝規約の3ページ（どれも赤くしない） */
@@ -41,7 +37,7 @@ const logoSrc = {
   corporate: '/assets/logo/OB_CORPORATE.svg',
 }[logo];
 
-// メニューの並び（PC とスマホで同じ）。ABOUT は外した（12/02 G4・A1）。行の下の一言はスマホのメニューだけ（どれもサイトにある言葉）
+// メニューの並び（PC とスマホで同じ）。行の下の一言はスマホのメニューだけ（どれもサイトにある言葉）
 const rides = [
   { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license needed' : 'E-BIKE レンタル・免許不要' },
   { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Rigid-frame Sportsters' : 'チョッパーレンタル' },
@@ -63,18 +59,16 @@ const enUrl = (lang === 'en' ? Astro.url.pathname : altUrl) + '?lang=en';
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
 const igEbike = siteConfig?.instagramEbike || 'https://instagram.com/beetlerider_ebike';
 const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetlerider_japan';
-
-// スマホのメニューの行が順に出る動き（段 2 以上）の順番
-let mi = 0;
-const nx = () => `--i:${mi++}`;
+// DM（Instagram）の行き先: E-BIKE のページ（/ebike/・/ebike-rules/ と英語）は E-BIKE のアカウント・ほかは CHOPPER のアカウント（今のまま）
+const dmUrl = activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'https://ig.me/m/beetlerider_japan';
+const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 ---
 
 {/* iPhone の Safari（iOS 26 から theme-color を読まない）で、時計の所（画面のいちばん上）も白くするための帯。
-     Safari は「画面の上に触れている固定の部品の色」、無ければ body の地の色（深い赤）で上を塗る（12/02 にシミュレーターで確かめた）。
      上の帯の真後ろに同じ高さで置き、ページのいちばん上にいる間だけ出す（下の「ブラウザの上の色」のスクリプト）。見た目は上の帯と重なるので変わらない */}
 <div class="br-topbar-tint" aria-hidden="true"></div>
 
-{/* 上の帯（1行・白い地に墨の字＝12/02 G2。スクロールすると流れて消える） */}
+{/* 上の帯（1行・白い地に墨の字。スクロールすると流れて消える） */}
 <div class="br-topbar">
   <span>Kamakura, Japan</span><span class="br-topbar__sep" aria-hidden="true">／</span>
   <span>Chopper &amp; E-Bike Rental</span><span class="br-topbar__sep br-topbar__opt" aria-hidden="true">／</span>
@@ -90,20 +84,19 @@ const nx = () => `--i:${mi++}`;
     {[...rides, ...infos].map((item) => (
       <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined}>{item.label}</a>
     ))}
-    {/* グループのほかのサイト（12/02 G3）。乗せる（マウス）・Tab で入る（キーボード）・押す（タブレット）と下に3つが出る。開け閉めは下のスクリプト */}
+    {/* グループのほかのサイト。乗せる（マウス）・Tab で入る（キーボード）・押す（タブレット）と下に3つが出る。開け閉めは下のスクリプト */}
     <div class="br-gm" data-gm>
       <button type="button" class="br-gm__btn" aria-expanded="false" aria-controls="br-gm-list">
         {groupName}
-        <svg class="br-ico br-gm__chev" aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
+        <AppIc name="down" size="s" class="br-gm__chev" />
       </button>
       <div class="br-gm__panel" id="br-gm-list">
-        <ul class="br-gm__list">
+        <ul class="app-list br-gm__list">
           {groupSites.map((g, i) => (
             <li style={`--i:${i}`}>
-              <a href={g.href} target="_blank" rel="noopener" class="br-gm__link">
-                <span class="br-gm__name">{g.label}{groupBadges[g.label] && <span class="br-gbadge">{groupBadges[g.label]}</span>}</span>
-                <span class="br-gm__sub">{en ? g.en : g.jp}</span>
-                <i class="br-gm__arr" aria-hidden="true">↗</i>
+              <a href={g.href} target="_blank" rel="noopener" class="app-row br-gm__link">
+                <span class="app-row__v">{g.label}{groupBadges[g.label] && <span class="app-tag">{groupBadges[g.label]}</span>}<small>{en ? g.en : g.jp}</small></span>
+                <span class="app-row__go"><AppIc name="out" /></span>
               </a>
             </li>
           ))}
@@ -113,54 +106,80 @@ const nx = () => `--i:${mi++}`;
   </nav>
 
   <div class="br-header__tools">
-    <div class="br-lang" role="group" aria-label={en ? 'Language' : '言語'}>
-      <a href={jpUrl} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja">JP</a>
-      <a href={enUrl} aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
+    {/* JP／EN の切り替え（1280px〜）。行き先は今のまま（?lang= でクッキーを書く） */}
+    <div class="app-seg app-seg--s br-hd__lang" role="group" aria-label={en ? 'Language' : '言語'}>
+      <a class="app-seg__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a>
+      <a class="app-seg__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
     </div>
-    <button id="hamburger" class="br-burger" type="button" aria-label={en ? 'Menu' : 'メニュー'} aria-controls="mobile-menu" aria-expanded="false">
-      <span></span><span></span>
+    {/* 言語の丸（1279px まで）: 押すともう一方の言語のページへ */}
+    {en
+      ? <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={jpUrl} lang="ja" aria-label="日本語 (Japanese page)">JP</a>
+      : <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={enUrl} lang="en" aria-label="English（英語のページへ）">EN</a>}
+    <div class="br-hd__cta">
+      <a class="app-btn app-btn--pink" href={rides[0].href}>{rides[0].label}</a>
+      <a class="app-btn app-btn--red" href={rides[1].href}>{rides[1].label}</a>
+    </div>
+    <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__dm" href={dmUrl} target="_blank" rel="noopener" aria-label={dmLabel}><AppIc name="dm" /></a>
+    <button id="hamburger" class="app-ibtn app-ibtn--sunk app-ibtn--s br-burger" type="button" aria-label={en ? 'Menu' : 'メニュー'} aria-controls="mobile-menu" aria-expanded="false">
+      <AppIc name="menu" />
     </button>
   </div>
-
 </header>
 
-{/* スマホのメニュー（EC と同じ型: 右から出る白い板・後ろに幕・上に言語のボタンと閉じる×・小さい見出し・行の下に短い一言）。
-     12/02: 地を白に（M1）・開け閉めの「＋」と一覧をやめて平らな並びに（M2）・いちばん下の車両の写真をやめた（M3）。
-     乗り物の2行（E-BIKE・CHOPPER）は大きい斜体、JOURNAL・ACCESS はそのすぐ下（ABOUT は外した・A1） */}
+{/* スマホのメニュー（下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト */}
 <div id="mobile-menu" class="br-drawer" role="dialog" aria-modal="true" aria-label={en ? 'Menu' : 'メニュー'} aria-hidden="true">
-  <div class="br-lang br-lang--ink br-drawer__lang" role="group" aria-label={en ? 'Language' : '言語'}>
-    <a href={jpUrl} aria-current={lang === 'ja' ? 'true' : undefined} lang="ja">JP</a>
-    <a href={enUrl} aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
+  <span class="br-drawer__grip" aria-hidden="true"></span>
+  <div class="br-drawer__head">
+    <b class="app-en br-drawer__title">MENU</b>
+    <button class="app-ibtn app-ibtn--sunk app-ibtn--s br-drawer__close" type="button" aria-label={en ? 'Close menu' : 'メニューを閉じる'} data-menu-close><AppIc name="x" /></button>
   </div>
-  <button class="br-drawer__close" type="button" aria-label={en ? 'Close menu' : 'メニューを閉じる'} data-menu-close>
-    <svg class="br-ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
 
   <nav class="br-drawer__inner" aria-label={en ? 'Menu' : 'メニュー'}>
-    <span class="br-mh" style={nx()}>Ride</span>
-    {rides.map((item) => (
-      <a href={item.href} class:list={['br-mlink', 'br-mlink--big', navActive(item.key) && 'is-cur']} aria-current={navActive(item.key) ? 'page' : undefined} style={nx()}>{item.label}<em>{item.sub}</em></a>
-    ))}
+    {/* 乗り物の2つ（大きいボタン。今いるページは白い縁） */}
+    <div class="br-mrides">
+      {rides.map((item) => (
+        <a href={item.href} class:list={['br-mride', `br-mride--${item.key}`, navActive(item.key) && 'is-cur']} aria-current={navActive(item.key) ? 'page' : undefined}>
+          <b class="app-h3">{item.label}</b>
+          <small>{item.sub}</small>
+          <span class="br-mride__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>
+        </a>
+      ))}
+    </div>
 
-    <span class="br-mh" style={nx()}>Info</span>
-    {infos.map((item) => (
-      <a href={item.href} class:list={['br-mlink', navActive(item.key) && 'is-cur']} aria-current={navActive(item.key) ? 'page' : undefined} style={nx()}>{item.label}<em>{item.sub}</em></a>
-    ))}
-
-    <span class="br-mh" style={nx()}>{groupName}</span>
-    {groupSites.map((g) => (
-      <a href={g.href} class="br-mlink is-ext" target="_blank" rel="noopener" style={nx()}>{groupBadges[g.label] ? <span class="br-mlink__nm">{g.label}<span class="br-gbadge">{groupBadges[g.label]}</span></span> : g.label}<em>{en ? g.en : g.jp}</em></a>
-    ))}
-
-    <div class="br-drawer__ig" style={nx()}>
-      <a href={igEbike} target="_blank" rel="noopener" class="br-sns br-sns--ink">
-        <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
-        E-Bike
+    <div class="app-list">
+      {infos.map((item) => (
+        <a href={item.href} class:list={['app-row', navActive(item.key) && 'is-on']} aria-current={navActive(item.key) ? 'page' : undefined}>
+          <span class="app-row__v">{item.label}<small>{item.sub}</small></span>
+          <span class="app-row__go"><AppIc name="chev" /></span>
+        </a>
+      ))}
+      {/* DMで質問（LEAD.md M: 字のある行。字は今の左下のボタンと同じ） */}
+      <a href={dmUrl} target="_blank" rel="noopener" class="app-row app-row--dm">
+        <span class="app-row__ic"><AppIc name="dm" /></span>
+        <span class="app-row__v">{en ? 'DM us' : 'DMで質問'}</span>
+        <span class="app-row__go"><AppIc name="out" /></span>
       </a>
-      <a href={igChopper} target="_blank" rel="noopener" class="br-sns br-sns--ink">
-        <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
-        Chopper
-      </a>
+    </div>
+
+    <p class="app-en br-mh">{groupName}</p>
+    <div class="app-list">
+      {groupSites.map((g) => (
+        <a href={g.href} target="_blank" rel="noopener" class="app-row">
+          <span class="app-row__v">{g.label}{groupBadges[g.label] && <span class="app-tag">{groupBadges[g.label]}</span>}<small>{en ? g.en : g.jp}</small></span>
+          <span class="app-row__go"><AppIc name="out" /></span>
+        </a>
+      ))}
+    </div>
+
+    <div class="br-drawer__foot">
+      <div class="app-seg app-seg--s" role="group" aria-label={en ? 'Language' : '言語'}>
+        <a class="app-seg__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a>
+        <a class="app-seg__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
+      </div>
+      <div class="br-drawer__ig">
+        <a href={igEbike} target="_blank" rel="noopener" class="app-btn app-btn--pink"><AppIc name="ig" size="s" />E-Bike</a>
+        <a href={igChopper} target="_blank" rel="noopener" class="app-btn app-btn--red"><AppIc name="ig" size="s" />Chopper</a>
+      </div>
     </div>
   </nav>
 </div>
@@ -191,14 +210,18 @@ const nx = () => `--i:${mi++}`;
   const burger = document.getElementById('hamburger');
   const drawer = document.getElementById('mobile-menu');
   const focusables = () => Array.from(drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') || []).filter((el) => el.getClientRects().length);
-  const setOpen = (open: boolean) => {
+  const setOpen = (open: boolean, snap = false) => {
     if (!burger || !drawer) return;
+    // snap＝動かさずにすぐ閉じる（ページを移る前・戻るで帰ってきたとき）
+    drawer.classList.toggle('is-snap', snap);
     drawer.classList.toggle('is-open', open);
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.documentElement.classList.toggle('br-menu-open', open);
-    if (open) drawer.querySelector<HTMLElement>('.br-drawer__close')?.focus({ preventScroll: true });
-    else if (drawer.contains(document.activeElement)) burger.focus({ preventScroll: true });
+    if (open) {
+      document.documentElement.classList.remove('app-hd-away');
+      drawer.querySelector<HTMLElement>('.br-drawer__close')?.focus({ preventScroll: true });
+    } else if (drawer.contains(document.activeElement)) burger.focus({ preventScroll: true });
   };
   burger?.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-menu-close]')) setOpen(false); });
@@ -211,12 +234,29 @@ const nx = () => `--i:${mi++}`;
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  // 同じページの中の場所（#plans など）へ飛ぶときは閉じる
-  drawer?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+  // メニューの中のリンク: 閉じてから次のページへ（同じタブで移るときは、すぐ閉じて次の描画のあとに移る＝移り変わりの絵に開いたメニューが写らない）。
+  // 別のタブ（Instagram・グループのサイト）・⌘クリック・同じページの中の場所（#…）は、閉じるだけでブラウザにまかせる
+  drawer?.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (!a) return;
+    const me = e as MouseEvent;
+    const sameTab = !a.target && !me.metaKey && !me.ctrlKey && !me.shiftKey && !me.altKey && me.button === 0;
+    const url = new URL(a.href, location.href);
+    const samePage = url.origin === location.origin && url.pathname === location.pathname && url.search === location.search && url.hash !== '';
+    if (sameTab && !samePage && url.origin === location.origin) {
+      e.preventDefault();
+      setOpen(false, true);
+      requestAnimationFrame(() => requestAnimationFrame(() => { location.href = a.href; }));
+      return;
+    }
+    setOpen(false, !sameTab ? false : true);
+  });
+  // 戻るで帰ってきたとき（bfcache）は閉じておく
+  window.addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) setOpen(false, true); });
   // 幅を広げて PC のメニューに変わったら閉じる
-  window.matchMedia('(min-width: 1081px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setOpen(false, true); });
 
-  // ---------- PC: グループのメニュー（OCEANBEETLE GROUP・12/02 G3） ----------
+  // ---------- PC: グループのメニュー（OCEANBEETLE GROUP） ----------
   //   ・マウス: 乗せている間だけ開く（skin.css の :hover）。乗せたまま押しても閉じない
   //   ・キーボード: Tab でボタンに入ると開き、3つのリンクへそのまま進める。外へ出ると閉じる。Enter・Space で開け閉め・Esc で閉じる
   //   ・タブレット（乗せられない）: 押すと開け閉め。外を押すと閉じる
@@ -243,25 +283,3 @@ const nx = () => `--i:${mi++}`;
     });
   });
 </script>
-
-<style is:global>
-  /* PC（1081px 以上）: メニューを右へ寄せて JP｜EN の左に並べる（2026-12-04・TAKE 12/03 夜）。ロゴは左のまま。
-     skin.css はメニューの右を空けて（margin-right: auto）左に寄せていた＝ここで左を空ける形に替える。スマホ・タブレットは三本線なので今のまま */
-  @media (min-width: 1081px) {
-    .br-header .br-nav { margin-right: 0; margin-left: auto; }
-    .br-header .br-header__tools { margin-left: 0; }
-    /* OCEANBEETLE GROUP の開く箱は右の端にそろえる（ボタンの右の端＝箱の右の端。左そろえのままだと 1180px で画面の外へ出る） */
-    .br-header .br-gm__panel { left: auto; right: 0; }
-  }
-
-  /* OCEANBEETLE GROUP のサイトの名前の横の小さい札（WORLDWIDE SHIPPING・言葉は groupBadges.ts）。
-     線だけの札・角 0（線の色は置いた所の字の色＝白い箱とスマホのメニューでは墨、フッターでは白）。字はチップと同じ字体と字間。
-     上下の余白は、大文字が箱の上下の真ん中に来る値（4倍で撮って画素で測った: 線と字の間が上 3.75px・下 4px） */
-  .br-gbadge { display: inline-block; vertical-align: middle; box-sizing: border-box; padding: 2.5px 6px 4.5px; box-shadow: inset 0 0 0 1.5px currentColor; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 12px; letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
-  .br-gm__name .br-gbadge { margin: -3px 0 0 10px; }
-  /* スマホのメニュー: 名前と札を1行に。入らない幅（360px など）では札が次の行へ落ち、左が名前とそろう */
-  .br-mlink__nm { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
-  .br-mlink .br-gbadge { margin: -2px 0 0; }
-  /* フッターの札も、箱とスマホのメニューの札と同じ 12px・同じ余白（2026-12-04・11px だったのをそろえた）。ここは置く場所と色だけ */
-  .br-foot__cols .br-gbadge { margin: -1px 0 0 9px; color: #fff; }
-</style>

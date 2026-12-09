@@ -24,7 +24,6 @@ export default {
 
   // === HOME: Section 2 Statement ===
   'home.statement.location': 'Kamakura, Japan',
-  'home.statement.body': 'Sixty minutes from Tokyo.\nWhere ancient temples meet the Pacific—\nand your everyday self stays behind.',
 
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',

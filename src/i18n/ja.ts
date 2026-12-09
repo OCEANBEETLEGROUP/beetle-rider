@@ -24,7 +24,6 @@ export default {
 
   // === HOME: Section 2 Statement ===
   'home.statement.location': 'Kamakura, Japan',
-  'home.statement.body': '東京からわずか60分。鎌倉の海と山が交差する地で、\nあなたの日常を書き換える体験が待っている。',
 
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',

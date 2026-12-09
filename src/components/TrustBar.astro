@@ -1,10 +1,17 @@
 ---
 /**
- * TrustBar — BR固有の信頼証明チップ帯（OB本体の実績は使わない: TAKE裁定 2026-07-06）
- * theme: 'dark'=deep-red系ページ用 / 'pink'=E-BIKEページ用（茶色禁止・bg-ebikeで帯を出す）
+ * TrustBar — BR固有の信頼の要点（OB本体の実績は使わない: TAKE裁定 2026-07-06）
+ * 2026-12-09（7回目・アプリの組み。LEAD.md C）: 点線の帯に小さい英字を「／」で並べる形をやめ、要点の行（AppKv）に。
+ *   1行＝1つの言い切りを大きい字で（スマホでも 22px）。行き先のある行だけ右に白い丸の矢印。小さい灰色の見出しは付けない・横に4つの数字のタイルにしない。字は今のまま。
+ *   ・variant="home": 行だけを返す（置く所はトップの宣言の区切りの中＝HomePage の .app-mani）。4行とも押すと該当の所へ
+ *   ・variant="chopper"・"ebike": 自分の入れ物ごと置く。PC（1024px〜）は 2×2 を1枚のカードに（AppKv の row）。
+ *     行き先は自分の持ち場の中で確かな物だけ（レビュー＝#reviews・駅から徒歩＝ACCESS のページ）。ほかの2行は押せない行（矢印なし）
+ *   theme: 'dark'＝深い赤のページ ／ 'pink'＝E-BIKE のページ（入れ物にピンクの地 bg-ebike・行の色は自動で入れ替わる）。props は前のまま
  */
 import type { Lang } from '../i18n/config';
+import { localePath } from '../i18n/config';
 import { GOOGLE_RATING, GOOGLE_REVIEW_LABEL, REVIEWS_ARE_REAL } from '../data/reviews';
+import AppKv from './app/AppKv.astro';
 
 interface Props {
   lang: Lang;
@@ -14,79 +21,38 @@ interface Props {
 
 const { lang, variant = 'home', theme = 'dark' } = Astro.props;
 const en = lang === 'en';
+const home = variant === 'home';
 
-const google = REVIEWS_ARE_REAL
-  ? `★ ${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`
-  : null;
-
-const chips: string[] = [];
-if (google) chips.push(google);
+type Item = { text: string; href?: string; star?: boolean };
+const items: Item[] = [];
+// ★ は印（読み上げは「★」＝今の字と同じ）。字は「5.0 GOOGLE (200+)」
+if (REVIEWS_ARE_REAL) items.push({ text: `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`, star: true, href: '#reviews' });
+// 日本語は語の途中で折らない塊（.hm-nw）に分ける。字は今のまま
+const only = en ? "JAPAN'S ONLY CHOPPER RENTAL" : '日本唯一の<span class="hm-nw">チョッパー</span><span class="hm-nw">レンタル</span>';
 if (variant === 'chopper') {
-  chips.push(en ? "JAPAN'S ONLY CHOPPER RENTAL" : '日本唯一のチョッパーレンタル');
-  chips.push(en ? 'LIABILITY INSURANCE INCLUDED' : '対人・対物保険込み');
+  items.push({ text: only });
+  items.push({ text: en ? 'LIABILITY INSURANCE INCLUDED' : '対人・対物<span class="hm-nw">保険込み</span>' });
 } else if (variant === 'ebike') {
-  chips.push(en ? 'NO LICENSE REQUIRED' : '免許不要');
-  chips.push(en ? 'INSURANCE PLANS AVAILABLE' : '保険プランあり');
+  items.push({ text: en ? 'NO LICENSE REQUIRED' : '免許不要' });
+  items.push({ text: en ? 'INSURANCE PLANS AVAILABLE' : '保険プランあり' });
 } else {
-  chips.push(en ? "JAPAN'S ONLY CHOPPER RENTAL" : '日本唯一のチョッパーレンタル');
-  chips.push(en ? 'E-BIKE: NO LICENSE' : 'E-BIKEは免許不要');   // ダッシュは使わない決まり（前は NO LICENSE — E-BIKE）
+  items.push({ text: only, href: localePath('/chopper', lang) });
+  items.push({ text: en ? 'E-BIKE: NO LICENSE' : 'E-BIKEは<span class="hm-nw">免許不要</span>', href: localePath('/ebike', lang) });   // ダッシュは使わない決まり
 }
-chips.push(en ? '4 MIN FROM KAMAKURA STA.' : '鎌倉駅から徒歩4分');
-
+items.push({ text: en ? '4 MIN FROM KAMAKURA STA.' : '鎌倉駅から<span class="hm-nw">徒歩4分</span>', href: localePath('/access', lang) });
 ---
 
-{/* 見た目は EC とそろえた決まり（2026-11-29）: 上下は点線・字は小さい英字（Barlow Condensed 700）・区切りは「／」。
-     動きの段 2 以上（2026-12-02）: 画面に入ったとき1回、左から順に出る（data-stagger・SkinRuntime の 1）。読み込んだときに見えている帯は動かない。
-     2026-12-02: スマホで2行に折れたとき、行の終わり・行の頭に「／」がぶら下がっていた（「…レンタル ／」「／ E-BIKE: NO LICENSE」）。
-     区切りは次の言葉と1つの塊（.tb-cell・中では折らない）にし、行の頭に来た塊の「／」だけ下のスクリプトが隠す（言葉は変えない） */}
-<div class:list={['tb', theme === 'pink' && 'bg-ebike']}>
-  <div class="br-wrap tb-in" data-stagger="0.06">
-    {chips.map((c, i) => (
-      <span class="tb-cell">{i > 0 && <span class="tb-sep" aria-hidden="true">／</span>}<span class="tb-item">{c}</span></span>
-    ))}
+{home ? (
+  <AppKv items={items} class="app-in" style="--app-i:1" />
+) : (
+  <div class:list={['tb', theme === 'pink' && 'bg-ebike']}>
+    <div class="app-wrap">
+      <AppKv row items={items} class="app-in" />
+    </div>
   </div>
-</div>
-
-<script>
-  // 行の頭に来た塊（前の塊より下の行にある）の「／」を隠す。幅が変わったとき・字が読み込まれたときだけ測る（スクロールのたびには測らない）。
-  // ・まず「／」を全部出した形で行の折れ目を測り、その折れ目に改行の印（.tb-br）を置いてから「／」を隠す
-  //  （隠すと行が短くなり、次の行の塊が上がってきて「／」の要る場所が変わる＝行き来し続けるのを、折れ目を留めて防ぐ）
-  const fit = (bar: HTMLElement) => {
-    bar.querySelectorAll('.tb-br').forEach((b) => b.remove());
-    const cells = Array.from(bar.querySelectorAll<HTMLElement>('.tb-cell'));
-    cells.forEach((c) => c.classList.remove('is-lead'));
-    const leads = cells.filter((c, i) => i > 0 && c.offsetTop > cells[i - 1].offsetTop + 2);
-    leads.forEach((c) => {
-      const br = document.createElement('span');
-      br.className = 'tb-br';
-      br.setAttribute('aria-hidden', 'true');
-      c.before(br);
-      c.classList.add('is-lead');
-    });
-  };
-  const bars = Array.from(document.querySelectorAll<HTMLElement>('.tb-in'));
-  bars.forEach(fit);
-  if ('ResizeObserver' in window) {
-    const w = new WeakMap<Element, number>();
-    const ro = new ResizeObserver((es) => es.forEach((e) => {
-      const width = Math.round(e.contentRect.width);
-      if (w.get(e.target) === width) return;   // 高さだけ変わったとき（自分で直した後）は測り直さない
-      w.set(e.target, width);
-      fit(e.target as HTMLElement);
-    }));
-    bars.forEach((b) => ro.observe(b));
-  }
-  document.fonts?.ready.then(() => bars.forEach(fit)).catch(() => {});
-</script>
+)}
 
 <style>
-  .tb { border-top: var(--br-dot); border-bottom: var(--br-dot); }
-  /* 行の間は塊の上下の余白（3px＋3px）。gap にしない＝改行の印（高さ 0 の行）に行の間が足されない */
-  .tb-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0; padding-block: 12px 10px; }
-  .tb-cell { display: inline-flex; align-items: center; margin-block: 3px; white-space: nowrap; }
-  .tb-in :global(.tb-br) { flex: 0 0 100%; height: 0; }   /* 測った折れ目（上のスクリプトが置く。スクリプトが作る＝scoped の印が無いので :global） */
-  .tb-item { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(16.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; color: #fff; white-space: nowrap; }
-  .tb-sep { margin: 0 0.9em; font-size: 12px; opacity: 0.55; }
-  .tb-cell.is-lead .tb-sep { display: none; }   /* 行の頭の「／」（上のスクリプトが付ける） */
-  @media (max-width: 640px) { .tb-sep { margin: 0 0.6em; } .tb-item { font-size: calc(15px * var(--br-kl)); } }
+  /* CHOPPER・E-BIKE のページ: 前後の区切りの上下の余白でページの中に置く（この入れ物は余白を持たない）。ピンクの地は前後の区切りと続く */
+  .tb { padding-block: 0; }
 </style>

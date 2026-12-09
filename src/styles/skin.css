@@ -199,10 +199,13 @@
   .br-shade::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.12) 46%, transparent 70%); pointer-events: none; }
 
   /* -------------------------------------------------------------------------
-     5. 上の帯・ヘッダー・言語のボタン
+     5. 上の帯・ヘッダー（2026-12-09・7回目・アプリの組み。KIT.md 3-18・LEAD.md O-6）
+        上の帯（白い地に墨の字・30px）は今のまま。ヘッダーは外の箱 .br-header（張り付く・高さは --br-head-h だけ・深い赤）のまま、中を丸い部品に:
+        PC（1024px〜）＝ロゴ｜項目のピル（乗せる・今いるページは上がった面）・OCEANBEETLE GROUP の開く箱｜JP／EN（1280px〜）｜E-BIKE・CHOPPER のピル｜DM の丸
+        スマホ・タブレット＝ロゴ｜EN の丸｜DM の丸｜メニューの丸（3つとも沈む面・44px）
+        🔴 app.css は skin.css の後ろ＝同じ強さの .app-* の決まりは app.css が勝つ。ここで .app-* を直すときは .br-header などを前に付けて強くする
      ------------------------------------------------------------------------- */
-  /* 上の帯: 白い地に墨の字（2026-12-02 TAKE G2「一番上のバナーは白にしてください」）。下の深い赤のヘッダーとは色の差だけで分ける（線を足さない）。
-     行の高さは px で決める（2026-12-01）: 全角の「／」と日本語の字で行が高くならないように。上下 8px＋14px＝30px（--br-bar-h） */
+  /* 上の帯: 白い地に墨の字（2026-12-02 TAKE G2）。行の高さは px で決める: 上下 8px＋14px＝30px（--br-bar-h） */
   .br-topbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; min-height: var(--br-bar-h); box-sizing: border-box; padding: 8px 16px; background: #fff; color: var(--color-ink); font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; line-height: 14px; text-align: center; }
   /* iPhone の Safari（iOS 26〜）の上の色のための白い帯（Header.astro）。ページのいちばん上にいる間だけ .is-on で出る。上の帯の真後ろで、見た目は変わらない */
   .br-topbar-tint { display: none; position: fixed; top: 0; left: 0; right: 0; height: var(--br-bar-h); background: #fff; z-index: 1; pointer-events: none; }
@@ -210,179 +213,180 @@
   .br-topbar__sep { margin: 0 0.45em; color: var(--br-mute-ink); }
   @media (max-width: 560px) { .br-topbar { font-size: 12px; line-height: 16px; padding: 7px 14px; } .br-topbar__opt { display: none; } }
 
-  .br-header { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 24px; height: var(--br-head-h); box-sizing: border-box; padding: 0 max(var(--br-pad-x), calc((100% - var(--br-maxw)) / 2 + var(--br-pad-x))); background: var(--color-deep-red);   /* final 12/08: 96% の濃さをやめた（下を通る白い題や帯の字がロゴとメニューの後ろに透けて重なっていた） */ color: #fff; }   /* EC と同じ地の色の 96%。地の色だけ BEETLE RIDER の深い赤。12/07 final: 10px のぼかしは外した（96% なので見た目はほぼ同じ） */
-  .br-header__logo { display: flex; align-items: center; flex: none; height: 44px; }   /* 押せる高さ 44px（見た目は同じ） */
-  .br-header__logo img { height: 19px; width: auto; display: block; }
-  .br-nav { display: flex; align-items: center; margin-right: auto; }
-  /* メニューの1段目（「>」＝グループの板の中のリンクには効かせない）とグループのボタンは同じ字・同じ下線 */
-  .br-nav > a, .br-gm__btn { position: relative; display: inline-flex; align-items: center; height: var(--br-head-h); padding: 1px 11px 0; font-family: var(--font-heading); font-weight: 600; font-style: normal; font-size: 16px; letter-spacing: 0.075em; line-height: 1; text-transform: uppercase; color: #fff; text-decoration: none; white-space: nowrap; }
-  .br-nav > a::after, .br-gm__btn::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: calc(50% - 16px); height: 3px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 0.2s ease; }
-  .br-nav > a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
-  .br-nav > a[aria-current="page"]::after { transform: scaleX(1); background: var(--color-brand); }
-  .br-header__tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-
-  /* グループのほかのサイト（OCEANBEETLE GROUP・2026-12-02 TAKE G3「オンラインストア・モーターサイクル・カスタムパーツは一つにまとめて、ホバーしたら出てくるように」）。
-     ボタンは外へ出る項目の色（EC の外へのリンクと同じ考え方＝少し沈めた灰色）。乗せる・キーボードで入る・押す（タブレット）と、ボタンの下に白い板（幅 340px・四角・影なし）。
-     板: 上に赤い太い線・行は点線・名前（小さい英字の字体）＋何のサイトかの一言・右に ↗。乗せた行は名前と ↗ が赤、↗ が右上へ少し動く。
-     開け閉めは Header のスクリプト（.is-open）。マウスは :hover でも開く（スクリプトが動かないときも使える） */
-  .br-gm { position: relative; display: flex; align-items: center; height: var(--br-head-h); margin-left: 4px; }
-  .br-gm__btn { gap: 7px; border: 0; background: none; color: var(--br-mute); cursor: pointer; transition: color 0.2s ease; }
-  .br-gm__chev { flex: none; width: 11px; height: 11px; transition: transform 0.25s ease; }
-  .br-gm.is-open .br-gm__btn, .br-gm__btn:focus-visible { color: #fff; }
-  .br-gm.is-open .br-gm__btn::after, .br-gm__btn:focus-visible::after { transform: scaleX(1); }
+  /* ヘッダー: 地は透けない深い赤（final 12/08）。左右は中身の幅（.app-wrap と同じ x） */
+  .br-header { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 8px; height: var(--br-head-h); box-sizing: border-box; padding: 0 max(var(--app-pad-x), calc((100% - var(--app-maxw)) / 2)); background: var(--color-deep-red); color: #fff; }
+  .br-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--app-hair); pointer-events: none; }   /* 下に細い線（張り付いたとき、下を通るページとの境い目） */
+  .br-header__logo { display: flex; align-items: center; flex: none; min-height: 44px; margin-right: auto; }
+  .br-header__logo img { height: 20px; width: auto; display: block; }
+  .br-header__tools { display: flex; align-items: center; gap: 8px; }
+  /* 項目（PC だけ）: 丸いピル。乗せる・今いるページは上がった面 */
+  .br-nav { display: none; }
+  .br-nav > a, .br-gm__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--app-r-pill); background: none; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-16); letter-spacing: .03em; line-height: 1; text-transform: uppercase; color: #fff; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
+  .br-nav > a[aria-current="page"] { background: var(--app-rise); }
+  @media (hover: hover) { .br-nav > a:hover, .br-gm__btn:hover { background: var(--app-rise); } }
+  .br-nav > a:focus-visible, .br-gm__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* グループのほかのサイト（OCEANBEETLE GROUP）: 乗せる・Tab で入る・押す（タブレット）と、下に行のまとまり（3つ）が出る。開け閉めは Header のスクリプト（.is-open）・マウスは :hover でも開く */
+  .br-gm { position: relative; display: flex; align-items: center; height: var(--br-head-h); }
+  .br-gm__chev { transition: transform .25s var(--app-ease); }
+  .br-gm.is-open .br-gm__btn { background: var(--app-rise); }
   .br-gm.is-open .br-gm__chev { transform: rotate(180deg); }
-  .br-gm__panel { position: absolute; left: 0; top: 100%; z-index: 2; width: 340px; box-sizing: border-box; padding: 3px 22px 4px; background: #fff; color: var(--color-ink); opacity: 0; visibility: hidden; transition: opacity 0.15s ease, visibility 0s linear 0.15s; }
-  .br-gm__panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--br-rule); background: var(--color-brand); }
-  .br-gm.is-open .br-gm__panel { opacity: 1; visibility: visible; transition: opacity 0.15s ease, visibility 0s linear 0s; }
+  .br-gm__panel { position: absolute; z-index: 2; top: calc(100% - 6px); right: 0; width: 340px; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s, transform .25s var(--app-ease), visibility 0s linear .25s; }
+  .br-gm.is-open .br-gm__panel { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .25s var(--app-ease), visibility 0s; }
   @media (hover: hover) {
-    .br-gm:hover .br-gm__btn { color: #fff; }
-    .br-gm:hover .br-gm__btn::after { transform: scaleX(1); }
+    .br-gm:hover .br-gm__btn { background: var(--app-rise); }
     .br-gm:hover .br-gm__chev { transform: rotate(180deg); }
-    .br-gm:hover .br-gm__panel { opacity: 1; visibility: visible; transition: opacity 0.15s ease, visibility 0s linear 0s; }
+    .br-gm:hover .br-gm__panel { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .25s var(--app-ease), visibility 0s; }
   }
-  .br-gm__list { list-style: none; margin: 0; padding: 0; }
-  .br-gm__list > li + li { border-top: var(--br-dot-ink); }
-  .br-gm__link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 17px 0 16px; color: var(--color-ink); text-decoration: none; }
-  .br-gm__name { font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(21px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; transition: color 0.2s ease; }
-  .br-gm__sub { grid-column: 1; margin-top: 7px; font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.4; color: var(--br-mute-ink); }
-  .br-gm__arr { grid-column: 2; grid-row: 1 / span 2; font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: 15px; line-height: 1; color: var(--br-mute-ink); transition: color 0.2s ease, transform 0.3s var(--br-ease-io); }
-  .br-gm__link:is(:hover, :focus-visible) :is(.br-gm__name, .br-gm__arr) { color: var(--color-brand); }
-  .br-gm__link:is(:hover, :focus-visible) .br-gm__arr { transform: translate(2px, -2px); }
-
-  /* 言語のボタン: 白抜きの四角。ヘッダー・メニューの中・フッターで同じ見た目（EC と同じ決まり） */
-  .br-lang { display: inline-flex; }
-  .br-lang a { position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 40px; height: 32px; padding: 1px 11px 0; border: 1.5px solid currentColor; border-radius: 0; background: transparent; color: #fff; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 13.5px; letter-spacing: 0.07em; line-height: 1; text-transform: uppercase; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; }
-  .br-lang a::before { content: ""; position: absolute; inset: -7.5px -1.5px; }   /* 指で押せる高さ 44px（見た目は同じ・上下だけ広げる＝隣の JP と EN は重ならない） */
-  .br-lang a + a { margin-left: -1.5px; }
-  .br-lang a[aria-current="true"] { background: #fff; color: var(--color-ink); border-color: #fff; }
-  .br-lang--ink a { color: var(--color-ink); }
-  .br-lang--ink a[aria-current="true"] { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
-  /* 選んでいない方に乗せたときは赤い地（選んでいる隣のボタンのふだんの色と同じにしない＝EC v4.7 の決まり） */
-  .br-lang a:not([aria-current="true"]):is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; border-color: #fff; }
-  .br-lang--ink a:not([aria-current="true"]):is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; border-color: var(--color-ink); }
-
-  /* 三本線（スマホ・タブレット） */
-  .br-burger { display: none; position: relative; flex: none; width: 44px; height: 44px; margin-right: -11px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
-  .br-burger span { position: absolute; left: 11.5px; width: 21px; height: 2px; border-radius: 1px; background: currentColor; }
-  .br-burger span:nth-child(1) { top: 17px; }
-  .br-burger span:nth-child(2) { top: 25px; }
-  @media (max-width: 1080px) {
-    .br-nav { display: none; }
-    .br-burger { display: block; }
+  .br-header .br-gm__list { background: var(--app-sel); }
+  .br-header .br-gm__list > li + li { border-top: 1px solid var(--app-hair); }
+  .br-header .br-gm__link:hover { background: var(--app-rise); }
+  /* 右の道具: JP／EN の切り替え（1280px〜）・言語の丸（〜1279px）・E-BIKE と CHOPPER のピル（1024px〜）・DM の丸（全部の幅）・メニューの丸（〜1023px） */
+  .br-header .br-hd__lang { display: none; }
+  .br-header .br-hd__lang .app-seg__b { min-height: 38px; padding: 0 12px; }
+  .br-header .br-hd__lang1 { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .05em; line-height: 1; color: #fff; text-decoration: none; }
+  .br-header .br-hd__cta { display: none; gap: 6px; }
+  .br-header .br-hd__cta .app-btn { min-height: 44px; padding: 0 16px; font-size: var(--app-fs-16); }
+  .br-header .br-burger { display: grid; }
+  @media (max-width: 374px) { .br-header__logo img { height: 17.5px; } }   /* E-BIKE のロゴは横に長い＝いちばん狭い画面で丸い3つに触れないように */
+  @media (min-width: 1024px) {
+    .br-header { gap: 10px; }
+    .br-header__logo { margin-right: 6px; }
+    .br-nav { display: flex; align-items: center; gap: 0; margin-right: auto; }
+    .br-header .br-hd__cta { display: flex; }
+    .br-header .br-burger { display: none; }
   }
-  /* ヘッダーの下に細い線 */
-  .br-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #FFFFFF24; pointer-events: none; }
+  @media (min-width: 1280px) {
+    .br-header { gap: 14px; }
+    .br-header__logo img { height: 23px; }
+    .br-nav { gap: 2px; }
+    .br-nav > a, .br-gm__btn { padding: 0 11px; font-size: var(--app-fs-17); letter-spacing: .05em; }
+    .br-header .br-hd__lang { display: grid; }
+    .br-header .br-hd__lang1 { display: none; }
+    .br-header .br-hd__cta .app-btn { padding: 0 20px; font-size: var(--app-fs-17); }
+  }
 
   /* -------------------------------------------------------------------------
-     6. スマホのメニュー（EC と同じ型と値）
-        右から出る板（幅 min(86vw,352px)・高さ 100dvh・0.3 秒）＋後ろに幕（#0A0A0A5C）。上に言語のボタンと閉じる×。
-        小さい見出し → 行（下に短い一言）→ いちばん下に Instagram の2つのボタン。今いる所は赤。
-        2026-12-02 TAKE: 地は白（M1「変なベージュにしないでください」＝EC のメニューと同じ白い地・墨の字）／
-        E-BIKE・CHOPPER の開け閉め（＋）と2列の一覧をやめ、平らな1つの並びに（M2）／いちばん下の車両の写真をやめた（M3）／
-        ABOUT は外し、JOURNAL・ACCESS を乗り物のすぐ下に（A1）。乗り物の2行は大きい斜体（トップの扉の題と同じ声）
-        板の左の薄い影（-18px 0 44px #00000017）は EC のメニューと同じ値（EC の ob-overrides の .menu-drawer・モックの「影」）。後ろの幕の上ではほとんど見えない。
-        EC とそろえるため残す（12/02 の点検で「影で浮かせる」に当たると挙がったが、EC と違う形にしない）
+     6. スマホのメニュー（#mobile-menu・2026-12-09・7回目: 下から出る板。KIT.md 3-9・LEAD.md M）
+        板は上がった面・上の角だけ丸い・高さは画面の 92% まで（中は縦に送れる）。後ろに暗い幕。開く・閉じるは 0.42 秒（app の板と同じ）
+        中身: 乗り物2つの大きいボタン（E-BIKE＝ピンク・CHOPPER＝赤）→ 行のまとまり（Journal・Access・FAQ・DMで質問）→ OCEANBEETLE GROUP → 言語と Instagram
+        重なり: 板 121・幕 120（ヘッダー 100 より上・app の板 131 より下）。開け閉め・閉じてからページへ、は Header のスクリプト
      ------------------------------------------------------------------------- */
-  .br-drawer { position: fixed; top: 0; right: 0; left: auto; z-index: 121; width: min(86vw, 352px); height: 100vh; height: 100dvh; box-sizing: border-box; background-color: #fff; color: var(--color-ink); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; transform: translateX(100%); visibility: hidden; box-shadow: -18px 0 44px #00000017; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1), visibility 0s linear 0.3s; }
-  .br-drawer.is-open { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1), visibility 0s linear 0s; }
-  .br-backdrop { position: fixed; inset: 0; z-index: 120; background: #0A0A0A5C; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
-  .br-drawer.is-open + .br-backdrop { opacity: 1; visibility: visible; transition: opacity 0.2s ease, visibility 0s linear 0s; }
+  .br-drawer { position: fixed; z-index: 121; left: 0; right: 0; bottom: 0; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; box-sizing: border-box; border-radius: var(--app-r-card) var(--app-r-card) 0 0; background: var(--app-rise); color: #fff; transform: translateY(102%); visibility: hidden; transition: transform .42s var(--app-ease), visibility 0s linear .42s; }
+  .br-drawer.is-open { transform: none; visibility: visible; transition: transform .42s var(--app-ease), visibility 0s linear 0s; }
+  .br-drawer.is-snap, .br-drawer.is-snap + .br-backdrop { transition: none !important; }   /* ページを移る前に閉じるときは動かさない */
+  .br-backdrop { position: fixed; inset: 0; z-index: 120; background: #0A0A0AB8; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s linear .25s; }
+  .br-drawer.is-open + .br-backdrop { opacity: 1; visibility: visible; transition: opacity .25s, visibility 0s linear 0s; }
   html.br-menu-open, html.br-menu-open body { overflow: hidden; }
-  .br-drawer__lang { position: absolute; z-index: 2; top: 19px; left: var(--br-pad-x); }
-  .br-drawer__close { position: absolute; z-index: 2; top: 16px; right: calc(var(--br-pad-x) - 8px); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--color-ink); cursor: pointer; }   /* 押せる広さ 44px（×の位置は前と同じ） */
-  .br-drawer__inner { padding: 82px var(--br-pad-x) calc(36px + env(safe-area-inset-bottom)); }
-  .br-mh { display: block; margin: 30px 0 4px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(14.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; color: var(--br-mute-ink); }
-  .br-drawer__inner > .br-mh:first-child { margin-top: 0; }
-  .br-mlink { position: relative; display: block; padding: 14px 28px 14px 0; border-bottom: var(--br-dot-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(22px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; color: var(--color-ink); text-decoration: none; transition: color 0.2s ease; }
-  .br-mlink em { display: block; margin-top: 6px; font-family: var(--font-body); font-style: normal; font-weight: 500; font-size: 12px; letter-spacing: 0.02em; line-height: 1.3; text-transform: none; color: var(--br-mute-ink); }
-  /* 乗り物の2行（E-BIKE・CHOPPER）: 大きい斜体（Barlow Condensed 800）。下の一言は立った字のまま */
-  .br-mlink--big { padding-block: 18px 16px; font-weight: 800; font-style: italic; font-size: calc(40px * var(--br-k)); letter-spacing: 0.004em; line-height: 0.86; }
-  .br-mlink--big em { margin-top: 10px; font-size: 12px; }
-  .br-mlink.is-cur, .br-mlink:active { color: var(--color-brand); }
-  @media (hover: hover) { .br-mlink:hover { color: var(--color-brand); } }
-  .br-mlink.is-ext::after { content: "\2197"; position: absolute; right: 2px; top: 15px; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--br-mute-ink); }
-  .br-drawer__ig { display: flex; flex-wrap: wrap; gap: 8px; padding: 28px 0 0; }
-
-  /* 四角い SNS のボタン（メニューの中） */
-  .br-sns { position: relative; display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; height: 40px; padding: 1px 14px 0; border-radius: 0; background: #fff; color: var(--color-ink); font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(16px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
-  .br-sns::before { content: ""; position: absolute; inset: -2px 0; }   /* 押せる高さ 44px（見た目は 40px のまま） */
-  .br-sns svg { width: 17px; height: 17px; flex: none; }
-  .br-sns:is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; }
-  .br-sns--ink { background: var(--color-ink); color: #fff; }
+  .br-drawer__grip { flex: none; width: 44px; height: 5px; margin: 10px auto 2px; border-radius: var(--app-r-pill); background: #FFFFFF59; }
+  .br-drawer__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 14px 12px 20px; }
+  .br-drawer__title { font-size: var(--app-fs-26); }
+  .br-drawer__inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: var(--app-gap); padding: 0 14px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .br-drawer__inner > * { flex: none; }
+  .br-drawer .app-list { background: var(--app-sunk); }
+  .br-drawer .app-row__ic { background: var(--app-rise); }
+  /* 乗り物の2つ: 色の面の大きいボタン（題は大きい斜体・下に一言・右下に白い丸の矢印）。今いるページは白い縁 */
+  .br-mrides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .br-mride { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 128px; padding: 16px 16px 18px; border-radius: var(--app-r-card); background: var(--color-brand); color: #fff; text-decoration: none; transition: transform .16s var(--app-ease); }
+  .br-mride--ebike { background: var(--color-ebike); }
+  .br-mride .app-h3 { font-size: var(--app-fs-h3); }
+  .br-mride small { display: block; min-height: 2.8em; font-size: var(--app-fs-12); font-weight: 600; line-height: 1.4; }   /* 一言は2行ぶんの高さ＝2つの題の高さがそろう（日本語は E-BIKE・英語は CHOPPER が2行になる） */
+  .br-mride__go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--color-ink); }
+  .br-mride.is-cur { box-shadow: inset 0 0 0 2px #fff; }
+  .br-mride:active { transform: scale(var(--app-press)); }
+  .br-mride:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .br-mh { margin: 6px 0 -4px; padding: 0 6px; font-size: var(--app-fs-16); letter-spacing: .06em; color: var(--app-mute); }
+  .br-drawer__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+  .br-drawer__foot .app-seg { background: var(--app-sunk); }
+  .br-drawer__ig { display: flex; flex-wrap: wrap; gap: 8px; }
+  .br-drawer__ig .app-btn { min-height: 44px; padding: 0 16px 0 14px; gap: 8px; font-size: var(--app-fs-17); }
+  @media (min-width: 768px) { .br-drawer { left: 50%; right: auto; width: 560px; margin-left: -280px; } }
 
   /* -------------------------------------------------------------------------
-     7. フッター（EC と同じ組み。2026-12-02 TAKE の直しで組み直した）
-        FOLLOW THE RIDE.（インスタの2つのアカウント）→ 上に太い線 → 店（左に名前と Google マップのボタン・右に住所・駅から・営業時間・電話の点線の行）→
-        リンクの列（4列）→ 最後の行（言語のボタン・お問い合わせ・規約・会社名）。斜めの形は使わない（押すもの・フッターを斜めにしない決まり）
+     7. フッター（2026-12-09・7回目・EC の組みに合わせた。KIT.md 3-17・3-18・LEAD.md J）
+        FOLLOW THE RIDE（ページの地の上・2つのアカウントの縦長のカード）→ 沈む面のフッター:
+        ブランド欄（楕円のロゴ・BEETLE RIDER・一言・Instagram のピル2つ）＋列4つ／店舗の行／最後の行（JP／EN・お問い合わせ・規約・©）
+        E-BIKE のページでもフッターは深い赤の組（app.css の .br-footer の決まり）
      ------------------------------------------------------------------------- */
   .br-footer { background: var(--color-deep-red); color: #fff; }
 
-  /* FOLLOW THE RIDE.（H6・EC の FOLLOW の「段々」にならう）: アカウントごとに「札（CHOPPER＝赤・E-BIKE＝ピンク）＋写真3枚」を1つのリンクに。
-     2つ目は PC で1段下げ、スマホでは右へずらす（段々）。札は四角のまま・影なし（押すものを斜めにしない決まり）。
-     乗せると札が白くなって字がその色に、↗ が右上へ少し動き、写真が 1.04 倍（ほかの写真と同じ） */
-  .br-follow { padding-block: clamp(48px, 6vw, 80px) clamp(44px, 5.4vw, 72px); }
-  .br-follow__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px clamp(24px, 3vw, 40px); align-items: start; }
-  .br-follow__card { --c: var(--color-brand); display: block; color: #fff; text-decoration: none; }
-  .br-follow__card--ebike { --c: var(--color-ebike); }
-  .br-follow__card:nth-child(2) { margin-top: clamp(28px, 4.2vw, 60px); }
-  .br-follow__bar { display: flex; align-items: center; gap: 14px; padding: 16px 20px 15px 18px; background: var(--c); color: #fff; transition: background-color 0.2s ease, color 0.2s ease; }
-  .br-follow__ic { flex: none; width: 26px; height: 26px; }
-  .br-follow__txt { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-  .br-follow__name { font-family: var(--font-heading); font-weight: 800; font-style: italic; font-size: calc(clamp(30px, 3vw, 40px) * var(--br-k)); letter-spacing: 0.004em; line-height: 0.86; text-transform: uppercase; padding-right: 0.06em; }
-  .br-follow__handle { font-family: var(--font-body); font-weight: 700; font-size: 13px; letter-spacing: 0.02em; line-height: 1.2; overflow-wrap: anywhere; }
-  .br-follow__arr { margin-left: auto; align-self: flex-start; font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: 22px; line-height: 1; transition: transform 0.3s var(--br-ease-io); }
-  .br-follow__ph { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
-  .br-follow__ph > .br-photo { aspect-ratio: 4 / 5; }
-  .br-follow__card:is(:hover, :focus-visible) .br-follow__bar { background: #fff; color: var(--c); }
-  .br-follow__card:is(:hover, :focus-visible) .br-follow__arr { transform: translate(3px, -3px); }
-  .br-follow__card:hover .br-photo > :is(img, picture) { scale: 1.04; }
-
-  /* 上の太い線・店（アクセスを兼ねる）。H8: 運営会社の行をやめ、店の名前・住所・駅から・営業時間・電話・Google マップのボタン */
-  .br-foot__rule { height: var(--br-rule); background: currentColor; }
-  .br-foot__store { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 28px clamp(32px, 6vw, 88px); padding: 40px 0 22px; }   /* 下は 22px＋行の下 13px＝リンクの列の上の点線をはさんで上下が同じくらい（列の上は 34px） */
-  .br-foot__logo { height: 44px; width: auto; display: block; }
-  .br-foot__name { margin: 18px 0 8px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(21px * var(--br-kl)); letter-spacing: 0.05em; line-height: 1.05; text-transform: uppercase; }
-  .br-foot__tag { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.7; color: #FFFFFFD9; }
-  .br-foot__map { margin-top: 22px; }
-  .br-foot__map svg { width: 17px; height: 17px; flex: none; }
-  .br-foot__info { margin: 0; border-top: var(--br-dot); align-self: start; }
-  .br-foot__info .br-row { grid-template-columns: 104px minmax(0, 1fr); padding: 14px 0 13px; }
-  .br-foot__info dd { font-size: 14px; }
-  .br-foot__info > .br-row:last-child { border-bottom: 0; }   /* 下はリンクの列の上の点線（全幅）で区切る＝点線が2本並ばない */
-  .br-foot__info a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-  .br-foot__info a:is(:hover, :focus-visible) { text-decoration-thickness: 2.5px; }
-  .br-foot__nw { white-space: nowrap; }
-
-  /* リンクの列（4列）。PC（901px 以上）は字の幅で1行・左右の端に広げる（列の頭がそろう）。900px 以下は2列 */
-  .br-foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; padding: 34px 0 36px; border-top: var(--br-dot); }
-  .br-foot h3 { margin: 0 0 13px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(17.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.1; text-transform: uppercase; color: #fff; }
-  .br-foot__cols ul { list-style: none; margin: 0; padding: 0; }
-  /* text-wrap: balance＝2行に折れるとき、外へ出る印「↗」だけが次の行に落ちない。--br-ul-y＝乗せたときの下線の位置（上下の padding 5px の分だけ上げる） */
-  .br-foot__cols a { --br-ul-y: 3px; display: inline-block; padding: 5px 0; font-size: 13.5px; font-weight: 500; line-height: 1.5; color: #FFFFFFE6; text-decoration: none; text-wrap: balance; }
-  .br-foot__cols a:hover { color: #fff; }
-
-  /* 最後の行: 言語のボタン・お問い合わせ・規約の3つ（サイトの中のページ・H9）・会社名（© 2026 OCEANBEETLE Inc.） */
-  .br-foot__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; padding: 24px 0 calc(96px + env(safe-area-inset-bottom)); border-top: var(--br-dot); font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--br-mute); }
-  /* 「>」で、この行のリンクだけにする（中の言語のボタン .br-lang a には効かせない） */
-  .br-foot__legal > a { color: #FFFFFFE6; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-  .br-foot__legal > a:hover { color: #fff; }
-  .br-foot__copy { margin-left: auto; }
-  @media (min-width: 901px) {
-    .br-foot__cols { grid-template-columns: repeat(4, max-content); justify-content: space-between; }
-    .br-foot h3, .br-foot__cols a { white-space: nowrap; }
+  /* FOLLOW THE RIDE: 2枚をどの幅でも左右に。頭に名前と @・右上に Instagram の白い丸。写真はスマホ＝1枚目を大きく下に2枚・768px〜＝3枚を横に（縦長 4:5） */
+  .app-follow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .app-ig { display: flex; flex-direction: column; min-width: 0; border-radius: var(--app-r-card); overflow: hidden; background: var(--color-brand); color: #fff; text-decoration: none; transition: transform .16s var(--app-ease); }
+  .app-ig--ebike { background: var(--color-ebike); }
+  .app-ig:active { transform: scale(.985); }
+  .app-ig:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .app-ig__h { position: relative; display: block; padding: 14px 14px 12px; }
+  .app-ig__h b { display: block; padding-right: 50px; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-26); line-height: 1.1; text-transform: uppercase; }
+  .app-ig__h small { display: block; margin-top: 16px; font-size: var(--app-fs-12); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+  .app-ig__h .app-ibtn { position: absolute; top: 10px; right: 10px; }
+  .app-ig__ph { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .app-ig__ph img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; transition: transform .7s var(--app-ease); }
+  .app-ig__ph img:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
+  @media (hover: hover) { .app-ig:hover .app-ig__ph img { transform: scale(1.04); } }
+  @media (min-width: 768px) {
+    .app-follow { gap: 16px; }
+    .app-ig__h { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 20px 22px 16px; }
+    .app-ig__h b { padding-right: 0; font-size: var(--app-fs-h2s); line-height: 1; }
+    .app-ig__h small { margin-top: 5px; font-size: var(--app-fs-14); }
+    .app-ig__h .app-ibtn { position: static; }
+    .app-ig__ph { grid-template-columns: repeat(3, 1fr); }
+    .app-ig__ph img, .app-ig__ph img:first-child { grid-column: auto; aspect-ratio: 4 / 5; }
   }
-  @media (max-width: 900px) {
-    .br-foot__store { grid-template-columns: minmax(0, 1fr); padding-top: 34px; }
-    .br-foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .br-foot__copy { margin-left: 0; flex: 0 0 100%; }
+
+  /* フッターの面（沈む）。下は左下の DM の浮きボタンの分をあける（下のバーがあるスマホのページはバーの分を body があける） */
+  .br-foot { padding: 44px 0 calc(96px + env(safe-area-inset-bottom, 0px)); background: var(--app-sunk); }
+  @media (max-width: 1023px) { html:has(.app-bar) .br-foot { padding-bottom: 28px; } }
+  .br-foot__top { display: grid; gap: 30px; }
+  .br-foot__logo { display: block; height: 44px; width: auto; }
+  .br-foot__name { margin: 16px 0 4px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-19); letter-spacing: .05em; line-height: 1.1; text-transform: uppercase; }
+  .br-foot__tag { margin: 0; font-size: var(--app-fs-14); line-height: 1.7; color: var(--app-soft); }
+  .br-foot__sns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .br-footer .br-foot__sns .app-btn { min-height: 46px; padding: 0 16px 0 14px; gap: 8px; font-size: var(--app-fs-17); }
+  /* 列: スマホ 2列ずつ・768px〜 4列。題は1行（折れるとその列だけ1行目が下がる＝LEAD.md J）。リンクは上寄せ（札が付く行も1行目は同じ高さ） */
+  .br-foot__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 20px; }
+  .br-foot__col { min-width: 0; }
+  .br-foot__col h3 { margin: 0 0 6px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .03em; line-height: 1; text-transform: uppercase; white-space: nowrap; color: #fff; }
+  .br-foot__col a { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 4px 6px; min-height: 44px; box-sizing: border-box; padding-block: 12px; font-size: var(--app-fs-14); line-height: 1.4; color: var(--app-soft); text-decoration: none; }
+  .br-foot__col a .app-ic { margin-top: 2px; }
+  .br-foot__col a .app-tag { min-height: 20px; padding: 0 8px; font-size: var(--app-fs-12); }
+  @media (hover: hover) { .br-foot__col a:hover { color: #fff; } .br-foot__col a:hover .br-foot__lk { text-decoration: underline; text-underline-offset: 4px; } }
+  /* 店舗の行 */
+  .br-foot__store { margin-top: 30px; }
+  .br-foot__store h3 { margin: 0 0 8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-13); color: #fff; }
+  .br-foot__srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--app-hair); border-bottom: 1px solid var(--app-hair); font-size: var(--app-fs-14); color: var(--app-soft); }
+  .br-foot__srow b { grid-column: 1 / -1; font-family: var(--font-heading-jp); font-size: var(--app-fs-15); color: #fff; }
+  .br-foot__srow > span { grid-column: 1; }
+  .br-foot__srow > span a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .br-footer .br-foot__map { grid-column: 2; grid-row: 2 / span 4; display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-radius: var(--app-r-pill); background: var(--app-rise); color: #fff; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .06em; line-height: 1; text-decoration: none; transition: transform .14s var(--app-ease), background-color .2s; }
+  .br-footer .br-foot__map:active { transform: scale(var(--app-press)); }
+  @media (hover: hover) { .br-footer .br-foot__map:hover { background: var(--app-sel); } }
+  /* 最後の行 */
+  .br-foot__end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 18px; font-size: var(--app-fs-13); color: var(--app-mute); }
+  .br-foot__end > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--app-soft); text-decoration: none; }
+  @media (hover: hover) { .br-foot__end > a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; } }
+  .br-footer .br-foot__end .app-seg { margin-right: 8px; padding: 3px; background: var(--app-rise); }
+  .br-footer .br-foot__end .app-seg__b { min-height: 44px; }
+  .br-foot__copy { flex-basis: 100%; padding-top: 10px; font-size: var(--app-fs-12); }
+  @media (min-width: 768px) {
+    .br-foot__cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  @media (max-width: 640px) {
-    .br-follow__cards { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .br-follow__card:nth-child(1) { margin-right: 9%; }
-    .br-follow__card:nth-child(2) { margin-top: 0; margin-left: 9%; }
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .br-foot__col h3 { font-size: var(--app-fs-14); }
   }
-  @media (max-width: 560px) {
-    .br-foot__info .br-row { grid-template-columns: 84px minmax(0, 1fr); }
+  @media (min-width: 1024px) {
+    .br-foot { padding-top: 60px; }
+    .br-foot__top { grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
+    .br-foot__cols { gap: 22px 16px; }
+    .br-foot__srow { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; gap: 14px; }
+    .br-foot__srow b, .br-foot__srow > span, .br-footer .br-foot__map { grid-column: auto; grid-row: auto; }
+    .br-foot__srow > span { word-break: keep-all; }
+    .br-foot__srow > span:nth-of-type(n+2) { white-space: nowrap; }
+    .br-foot__copy { flex-basis: auto; margin-left: auto; padding-top: 0; }
+  }
+  @media (min-width: 1280px) {
+    .br-foot__top { grid-template-columns: 300px minmax(0, 1fr); gap: 64px; }
+    .br-foot__col h3 { font-size: var(--app-fs-17); letter-spacing: .06em; }
+    .br-foot__srow { grid-template-columns: 190px minmax(0, 1.5fr) minmax(0, 1.1fr) auto minmax(0, 1fr) auto; gap: 16px; }
   }
 
   /* -------------------------------------------------------------------------
@@ -445,33 +449,29 @@
 }
 
 /* ---------------------------------------------------------------------------
-   5〜7 の動き（2026-12-02・ヘッダー・スマホのメニュー・フッター。TAKE G5「全体的なアニメーションを増やしてください」）
-   ・どれも動きの段 2 以上（<html data-mo2>）。段 1 以下は 12/01 の DEV と同じ（グループの板は薄く出るだけ・メニューの行とフッターは動かない）
-   ・「乗せた・押したときに1回」か「画面に入ったときに1回」か「指（スクロール）に連動」。動かすのは transform・opacity・clip-path だけ
-   ・レイヤーの外に置く: 土台の「順に出る」（data-stagger）の動きはレイヤーの外にあり、レイヤーの中に書くと負ける
+   5〜7 の動き（2026-12-09・7回目で直した: 線の動きをやめ、丸い部品の動きに）
+   ・グループの箱（OCEANBEETLE GROUP）: 開くと3つの行が 0.05 秒ずつ下から出る（段 2 以上）
+   ・スマホのメニュー: 板が下から出るのに続いて、中のかたまりが 0.04 秒ずつ下から出る（段 2 以上）
+   ・FOLLOW THE RIDE のカードは .app-in（AppRuntime の 3＝画面に入ると順に出る）
+   ・段 0（止める・端末の「視差効果を減らす」）: 板・幕・箱はすぐ出る・すぐ消える
    --------------------------------------------------------------------------- */
-/* ヘッダーのリンクの下線: EC の x2 と同じカーブで 0.3 秒（段 1 は 0.2 秒・ease） */
-html[data-mo2] :is(.br-nav > a, .br-gm__btn)::after { transition: transform 0.3s var(--br-ease-io); }
-/* グループの板（OCEANBEETLE GROUP）: 開くと上の赤い線が左から引かれ（0.5 秒）、3つの行が 0.05 秒ずつ下から出る */
 @keyframes br-gm-in { from { opacity: 0; transform: translateY(8px); } }
-html[data-mo2] .br-gm.is-open .br-gm__panel::before { transform-origin: 0 50%; animation: br-mo-line 0.5s var(--br-ease-io) backwards; }
-html[data-mo2] .br-gm.is-open .br-gm__list > li { animation: br-gm-in 0.42s var(--br-ease-out) calc(0.08s + var(--i, 0) * 0.05s) backwards; }
+html[data-mo2] .br-gm.is-open .br-gm__list > li { animation: br-gm-in 0.42s var(--br-ease-out) calc(0.06s + var(--i, 0) * 0.05s) backwards; }
 @media (hover: hover) {
-  html[data-mo2] .br-gm:hover .br-gm__panel::before { transform-origin: 0 50%; animation: br-mo-line 0.5s var(--br-ease-io) backwards; }
-  html[data-mo2] .br-gm:hover .br-gm__list > li { animation: br-gm-in 0.42s var(--br-ease-out) calc(0.08s + var(--i, 0) * 0.05s) backwards; }
+  html[data-mo2] .br-gm:hover .br-gm__list > li { animation: br-gm-in 0.42s var(--br-ease-out) calc(0.06s + var(--i, 0) * 0.05s) backwards; }
 }
-/* スマホのメニュー: 開くと、板が右から出るのに続いて、行が右から 0.03 秒ずつ入る（いちばん下の行まで約 1 秒） */
-@keyframes br-mm-in { from { opacity: 0; transform: translateX(26px); } }
-html[data-mo2] .br-drawer.is-open .br-drawer__inner > * { animation: br-mm-in 0.45s var(--br-ease-out) calc(0.1s + var(--i, 0) * 0.03s) backwards; }
-/* フッターの FOLLOW THE RIDE.: 札が左から1枚ずつ入り（段々ができていく）、写真が左から順に開く。
-   土台の「順に出る」（data-stagger＝下から 18px）の子の動きを、この並びだけ横からに替える */
-@keyframes br-fl-in { from { opacity: 0; transform: translateX(-36px); } }
-html[data-mo2] .br-follow__cards.br-st.is-in > .br-follow__card { animation: br-fl-in 0.8s var(--br-ease-out) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s)) backwards; }
-html[data-mo2] .br-follow__cards.br-st.is-in .br-follow__ph > .br-photo { animation: br-mo-wipe 0.7s var(--br-ease-io) calc(var(--br-rv-d, 0s) + var(--br-st-d, 0s) + 0.3s + var(--j, 0) * 0.08s) backwards; }
-/* フッターの上の太い線は data-clip（スクロールに合わせて左から）、店の行とリンクの列は data-stagger（どちらも土台の部品）。文字のリンクの下線は .br-ul */
-/* 段 0（止める・端末の「視差効果を減らす」）: メニューの板と幕・グループの板はすぐ出る・すぐ消える。印の回る・動く動きもなし */
-html[data-motion="0"] :is(.br-drawer, .br-drawer.is-open, .br-backdrop, .br-drawer.is-open + .br-backdrop, .br-gm__panel, .br-gm.is-open .br-gm__panel, .br-gm__chev, .br-gm__arr, .br-follow__arr) { transition: none; }
+@keyframes br-mm-in { from { opacity: 0; transform: translateY(14px); } }
+html[data-mo2] .br-drawer.is-open:not(.is-snap) .br-drawer__inner > * { animation: br-mm-in 0.45s var(--br-ease-out) backwards; }
+html[data-mo2] .br-drawer.is-open:not(.is-snap) .br-drawer__inner > :nth-child(2) { animation-delay: .04s; }
+html[data-mo2] .br-drawer.is-open:not(.is-snap) .br-drawer__inner > :nth-child(3) { animation-delay: .08s; }
+html[data-mo2] .br-drawer.is-open:not(.is-snap) .br-drawer__inner > :nth-child(4) { animation-delay: .12s; }
+html[data-mo2] .br-drawer.is-open:not(.is-snap) .br-drawer__inner > :nth-child(n+5) { animation-delay: .16s; }
+html[data-motion="0"] :is(.br-drawer, .br-drawer.is-open, .br-backdrop, .br-drawer.is-open + .br-backdrop, .br-gm__panel, .br-gm.is-open .br-gm__panel, .br-gm__chev, .app-ig, .app-ig__ph img) { transition: none; }
 @media (hover: hover) { html[data-motion="0"] .br-gm:hover .br-gm__panel { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.br-drawer, .br-drawer.is-open, .br-backdrop, .br-drawer.is-open + .br-backdrop, .br-gm__panel, .br-gm.is-open .br-gm__panel, .br-gm__chev, .app-ig, .app-ig__ph img) { transition: none; }
+  .br-drawer .br-drawer__inner > * { animation: none !important; }
+}
 
 /* ---------------------------------------------------------------------------
    9b. 遊び心の段（2・3）は 4回目（2026-12-04）に外した（戻すときは git から）。下の1行は「外し忘れの保険」:
