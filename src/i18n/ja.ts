@@ -5,7 +5,7 @@ export default {
   'meta.chopper.title': '鎌倉 チョッパー・ハーレーレンタル｜BEETLE RIDER',
   'meta.chopper.desc': '鎌倉でヴィンテージ・チョッパー（ハーレー）をレンタル。134号線を独占するライド体験。要二輪免許、鎌倉駅徒歩圏。BEETLE RIDER。',
   'meta.ebike.title': '鎌倉 レンタサイクル・eバイク（電動自転車）レンタル｜BEETLE RIDER',
-  'meta.ebike.desc': '鎌倉のレンタサイクルならeバイク（電動アシスト自転車）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出・保険プランあり。坂道もラクラク、鎌倉駅徒歩4分から江ノ島・大仏へ。',
+  'meta.ebike.desc': '鎌倉のレンタサイクルならeバイク（電動アシスト自転車）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出・保険プランあり。坂道もラクラク、鎌倉駅徒歩5分から江ノ島・大仏へ。',
   'meta.about.title': 'BEETLE RIDERについて｜鎌倉のバイク・eバイクレンタル',
   'meta.about.desc': 'BEETLE RIDERは鎌倉のチョッパー・eバイクレンタル。OCEANBEETLEが手がける「ただのレンタルではない」ライド体験。',
 
@@ -28,7 +28,7 @@ export default {
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',
   'home.access.subtitle': '首都圏からわずか60分の聖域。',
-  'home.access.body': '鎌倉駅から徒歩圏内。東京駅からJR横須賀線で55分。湘南の海と古都の風情が交差するこの地に、あなたのマシンが待っている。',
+  'home.access.body': '鎌倉駅から徒歩圏内。東京駅からJR横須賀線で60分。湘南の海と古都の風情が交差するこの地に、あなたのマシンが待っている。',
   'home.access.minFromTokyo': 'Min from Tokyo',
   'home.access.minWalk': 'Min walk from station',
 

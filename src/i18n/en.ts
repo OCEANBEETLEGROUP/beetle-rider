@@ -5,7 +5,7 @@ export default {
   'meta.chopper.title': 'Chopper Rental in Kamakura, Japan｜BEETLE RIDER',
   'meta.chopper.desc': 'Rent a vintage chopper (Harley-based) in Kamakura, Japan. Ride the legendary Route 134 coastline. Motorcycle license + IDP required. BEETLE RIDER.',
   'meta.ebike.title': 'Kamakura Bike Rental — E-Bike & Bicycle Rental｜BEETLE RIDER',
-  'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, insurance plans available, same-day booking. 4 min from Kamakura Station.',
+  'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, insurance plans available, same-day booking. 5 min from Kamakura Station.',
   'meta.about.title': 'About｜BEETLE RIDER — Kamakura Bike Rental',
   'meta.about.desc': 'BEETLE RIDER — chopper & e-bike rental in Kamakura, Japan. A rental experience by OCEANBEETLE. Not just a rental.',
 
@@ -28,7 +28,7 @@ export default {
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',
   'home.access.subtitle': 'A sacred sixty minutes from the capital.',
-  'home.access.body': "Walking distance from Kamakura Station. 55 minutes from Tokyo Station via JR Yokosuka Line. Where the Shonan coastline meets a thousand years of history—your machine is waiting.",
+  'home.access.body': "Walking distance from Kamakura Station. 60 minutes from Tokyo Station via JR Yokosuka Line. Where the Shonan coastline meets a thousand years of history—your machine is waiting.",
   'home.access.minFromTokyo': 'Min from Tokyo',
   'home.access.minWalk': 'Min walk from station',
 

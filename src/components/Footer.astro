@@ -4,9 +4,10 @@
  *   2026-12-09（7回目・アプリの組み。KIT.md 3-17・3-18。EC のフッターの組みに合わせた）:
  *   ・FOLLOW THE RIDE: 2つのアカウントをどの幅でも左右に同時に（縦長のカード・頭に名前と @・右上に Instagram の白い丸）。E-BIKE のページは E-BIKE が先。
  *     写真は今の3枚（CMS の先頭3枚・幅 400）。スマホも3枚（1枚目を大きく・下に2枚）
- *   ・フッター（沈む面）: ブランド欄（OCEANBEETLE の楕円のロゴ・BEETLE RIDER・一言・Instagram のピル2つ）＋列4つ（RIDE・CHOPPER DESTINATIONS・INFO・OCEANBEETLE GROUP）／
- *     店舗の行（店の名前・住所・駅から・営業時間・TEL・MAP のピル）／最後の行（JP／EN・お問い合わせ（Instagram DM）・規約3つ・©）。
- *     4列の1行目の高さはそろえる（LEAD.md J）。メール登録・LINE は入れない。今あるリンクと行は全部ある
+ *   ・フッター（沈む面）: 12/10（TAKE「Chopper Destinations とか OCEANBEETLE GROUP いらないから もっとアクセスページよりにして。店舗にいきやすい仕様にして」）で組み直した。
+ *     主役の段＝店に行くための面（店の名前・所在地・営業時間・電話・駅から徒歩・東京駅から電車＋大きいボタン3つ: Google マップで開く／電話／アクセスを見る）。
+ *     下の段＝楕円のロゴ・BEETLE RIDER・一言・ページのリンク（1〜2行）・Instagram のボタン2つ／最後の行（JP／EN・お問い合わせ（Instagram DM）・規約3つ・©）。
+ *     外した物: 列「Chopper Destinations」（箱根・富士山・東京の夜のリンク）と列「OCEANBEETLE GROUP」（groupSites）。地図の絵・iframe は入れない。字は ACCESS のページの言い方
  *   ・お問い合わせの DM: E-BIKE のページ（/ebike/・/ebike-rules/）は E-BIKE のアカウント・ほかは CHOPPER のアカウント（今のまま）
  *   見た目は src/styles/skin.css（7）
  */
@@ -16,8 +17,7 @@ import { useTranslations } from '../i18n/index';
 import CmsImage from './CmsImage.astro';
 import AppHead from './app/AppHead.astro';
 import AppIc from './app/AppIc.astro';
-import { groupSites } from './groupSites';
-import { groupBadges } from './groupBadges';
+import { travelTimes } from '../data/travelTimes';
 
 interface Props {
   activePage: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal' | 'legal';
@@ -46,7 +46,8 @@ const en = lang === 'en';
 
 const igEbike = siteConfig?.instagramEbike || 'https://instagram.com/beetlerider_ebike';
 const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetlerider_japan';
-const mapUrl = siteConfig?.mapUrl || 'https://maps.app.goo.gl/Y2bhYqAcBkLyzdydA';
+// ACCESS のページと同じ URL（AccessPage.astro の mapUrl と同じ出どころと既定）
+const mapUrl = siteConfig?.mapUrl || 'https://maps.app.goo.gl/BiByu9Q6iXXFKN9E9';
 // お問い合わせDM: E-BIKE系ページ（/ebike, /ebike-rules）はE-BIKEアカウントへ
 const contactDm = activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'https://ig.me/m/beetlerider_japan';
 
@@ -73,41 +74,38 @@ const igAccounts = [
 ];
 if (activePage === 'ebike') igAccounts.reverse();
 
-// 店の行（サイトにある事実だけ: 住所と郵便番号＝ACCESS のページ・構造化データ／駅から＝ACCESS のページの「東口を出て小町通り方面へ、歩いて4分」）。
-// 営業時間の書き方は上の帯（Header.astro）と同じ「10:00〜18:00」「10:00 to 18:00」
+// 店に行くための面（サイトにある事実だけ: 住所と郵便番号＝ACCESS のページ・構造化データ／駅から・東京駅から＝src/data/travelTimes.ts）。
+// 営業時間の書き方は上の帯（Header.astro）・ACCESS と同じ「10:00〜18:00」「10:00 to 18:00」。見出しの言葉（所在地・営業時間・電話・Google マップで開く）は ACCESS のページの言い方
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
 const phone = siteConfig?.phone || '0467379926';
 const phoneShown = phone.replace(/^(0467)(\d{2})(\d{4})$/, '$1-$2-$3');   // 0467379926 → 0467-37-9926（ACCESS のページ・EC の店の表と同じ書き方）
+const tel = `tel:${phone.replace(/-/g, '')}`;
 const address = en ? (t('footer.addressEn') as string) : (siteConfig?.address || '神奈川県鎌倉市小町1-15-2');
-const station = en ? '4 min walk from Kamakura Station (East Exit)' : '鎌倉駅 東口から徒歩4分';
+const walkMin = travelTimes.walk.min;
+const trainMin = travelTimes.train.min;
+const station = en ? `${walkMin} min walk from Kamakura Station (East Exit)` : `鎌倉駅 東口から徒歩${walkMin}分`;
+const train = en ? `${trainMin} min by train from Tokyo Station` : `東京駅から電車で${trainMin}分`;
 const storeName = en ? 'BEETLE RIDER KAMAKURA' : 'BEETLE RIDER 鎌倉';
+const V = en
+  ? { k: 'Visit the shop', addr: 'Location', hours: 'Hours', tel: 'Tel', map: 'Open in Google Maps', call: `Call ${phoneShown}`, access: 'How to get here' }
+  : { k: '店舗', addr: '所在地', hours: '営業時間', tel: '電話', map: 'Google マップで開く', call: `電話 ${phoneShown}`, access: 'アクセスを見る' };
 const igLabel = (acc: { name: string; nameJa: string; handle: string }) => (en ? `${acc.name} ${acc.handle} (Instagram)` : `${acc.nameJa}のインスタグラム（${acc.handle}）`);
 
 const altUrl = alternateUrl(Astro.url);
 const jpUrl = (lang === 'ja' ? Astro.url.pathname : altUrl) + '?lang=ja';
 const enUrl = (lang === 'en' ? Astro.url.pathname : altUrl) + '?lang=en';
 
-type Link = { href: string; label: string; ext?: boolean; badge?: string };
-const cols: { h: string; links: Link[] }[] = [
-  { h: 'Ride', links: [
-    { href: localePath('/chopper', lang), label: 'Chopper' },
-    { href: localePath('/ebike', lang), label: 'E-Bike' },
-    { href: localePath('/ebike-rules', lang), label: 'E-Bike Rules' },
-    { href: localePath('/chopper/ride-guide', lang), label: 'Chopper Ride Guide' },
-  ] },
-  { h: 'Chopper Destinations', links: [
-    { href: localePath('/hakone', lang), label: 'Hakone' },
-    { href: localePath('/fuji', lang), label: 'Mt. Fuji' },
-    { href: localePath('/night-run', lang), label: 'Tokyo Night Run' },
-  ] },
-  // JOURNAL と ACCESS を先に（12/02 G4・A1）。ABOUT は小さいリンクとして最後に残す
-  { h: 'Info', links: [
-    { href: localePath('/journal', lang), label: 'Ride Journal' },
-    { href: localePath('/access', lang), label: 'Access' },
-    { href: localePath('/faq', lang), label: 'FAQ' },
-    { href: localePath('/about', lang), label: 'About' },
-  ] },
-  { h: t('footer.group') as string, links: groupSites.map((g) => ({ href: g.href, label: g.label, ext: true, badge: groupBadges[g.label] })) },
+type Link = { href: string; label: string };
+// ページのリンク（前の列「Ride」「Info」の中身をそのまま1つの並びに。列「Chopper Destinations」と「OCEANBEETLE GROUP」は 12/10 に外した）
+const links: Link[] = [
+  { href: localePath('/chopper', lang), label: 'Chopper' },
+  { href: localePath('/ebike', lang), label: 'E-Bike' },
+  { href: localePath('/ebike-rules', lang), label: 'E-Bike Rules' },
+  { href: localePath('/chopper/ride-guide', lang), label: 'Chopper Ride Guide' },
+  { href: localePath('/journal', lang), label: 'Ride Journal' },
+  { href: localePath('/access', lang), label: 'Access' },
+  { href: localePath('/faq', lang), label: 'FAQ' },
+  { href: localePath('/about', lang), label: 'About' },
 ];
 
 // 規約の3つはサイトの中のページ（12/02 H9・ページは別の係が作る）
@@ -144,43 +142,41 @@ const legal: Link[] = [
 
   <div class="br-foot">
     <div class="app-wrap">
-      <div class="br-foot__top">
-        {/* ブランド欄: OCEANBEETLE の楕円のロゴ（LEAD.md 08:20 の 1-2）・名前・一言・Instagram のピル2つ */}
+      {/* 主役の段: 店に行くための面（12/10）。左＝店の名前と事実の行・右＝大きいボタン3つ（地図・電話・ACCESS のページ） */}
+      <section class="br-visit" aria-labelledby="br-visit-t">
+        <div class="br-visit__info">
+          <p class="br-visit__k">{V.k}</p>
+          <h2 class="br-visit__t" id="br-visit-t">{storeName}</h2>
+          <dl class="br-visit__dl">
+            <div><dt><AppIc name="pin" /><span class="br-visit__sr">{V.addr}</span></dt><dd>{en ? `${address} 248-0006` : <><span class="hm-nw">〒248-0006</span>{' '}<span class="hm-nw">{address}</span></>}</dd></div>
+            <div><dt><AppIc name="clock" /><span class="br-visit__sr">{V.hours}</span></dt><dd>{hours}</dd></div>
+            <div><dt><AppIc name="tel" /><span class="br-visit__sr">{V.tel}</span></dt><dd><span class="br-visit__tl">TEL</span> {phoneShown}</dd></div>
+            <div><dt><AppIc name="walk" /><span class="br-visit__sr">{en ? 'From Kamakura Station' : '鎌倉駅から'}</span></dt><dd>{station}</dd></div>
+            <div><dt><AppIc name="train" /><span class="br-visit__sr">{en ? 'From Tokyo Station' : '東京駅から'}</span></dt><dd>{train}</dd></div>
+          </dl>
+        </div>
+        <div class="br-visit__acts">
+          <a class="app-btn app-btn--red app-btn--lg app-btn--jp br-visit__b" href={mapUrl} target="_blank" rel="noopener"><AppIc name="pin" />{V.map}</a>
+          <a class="app-btn app-btn--line app-btn--lg app-btn--jp br-visit__b" href={tel}><AppIc name="tel" />{V.call}</a>
+          <a class="app-btn app-btn--line app-btn--lg app-btn--jp br-visit__b" href={localePath('/access', lang)}>{V.access}<span class="app-btn__go"><AppIc name="arrow" size="s" /></span></a>
+        </div>
+      </section>
+
+      {/* 下の段: ロゴと名前・ページのリンク・Instagram のボタン2つ */}
+      <div class="br-foot__low">
         <div class="br-foot__brand">
           <img src="/assets/logo/OB_CORPORATE.svg" alt="OCEANBEETLE" class="br-foot__logo" />
-          <p class="br-foot__name">BEETLE RIDER</p>
-          <p class="br-foot__tag">A rental experience by OCEANBEETLE.</p>
-          <div class="br-foot__sns">
-            <a class="app-btn app-btn--red" href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}><AppIc name="ig" size="s" />Chopper</a>
-            <a class="app-btn app-btn--pink" href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}><AppIc name="ig" size="s" />E-Bike</a>
+          <div>
+            <p class="br-foot__name">BEETLE RIDER</p>
+            <p class="br-foot__tag">A rental experience by OCEANBEETLE.</p>
           </div>
         </div>
-        {/* リンクの列（4列。スマホは2列ずつ）。1行目の高さは4列でそろう（リンクは上寄せ・題は1行） */}
-        <nav class="br-foot__cols" aria-label={en ? 'Site links' : 'サイトの案内'}>
-          {cols.map((c) => (
-            <div class="br-foot__col">
-              <h3>{c.h}</h3>
-              {c.links.map((l) => (
-                <a href={l.href} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>
-                  <span class="br-foot__lk">{l.label}</span>{l.ext && <AppIc name="out" size="s" />}{l.badge && <span class="app-tag">{l.badge}</span>}
-                </a>
-              ))}
-            </div>
-          ))}
+        <nav class="br-foot__links" aria-label={en ? 'Site links' : 'サイトの案内'}>
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
         </nav>
-      </div>
-
-      {/* 店舗の行（EC のフッターの直営店の段に当たる）。住所は Google マップへ・駅からは ACCESS のページへ・電話はかける */}
-      <div class="br-foot__store">
-        <h3>{en ? 'SHOP' : '店舗'}</h3>
-        <div class="br-foot__srow">
-          <div class="br-foot__sinfo">
-            <b>{storeName}</b>
-            <span><a href={mapUrl} target="_blank" rel="noopener">{en ? `${address} 248-0006` : <><span class="hm-nw">〒248-0006</span>{' '}<span class="hm-nw">{address}</span></>}</a></span>
-            <span><a href={localePath('/access', lang)}>{station}</a></span>
-            <span class="br-foot__ht"><span>{hours}</span><span>TEL <a href={`tel:${phone}`}>{phoneShown}</a></span></span>
-          </div>
-          <a class="br-foot__map" href={mapUrl} target="_blank" rel="noopener" aria-label={en ? 'Open in Google Maps' : 'Google マップで開く'}><AppIc name="pin" size="s" />MAP</a>
+        <div class="br-foot__sns">
+          <a class="app-btn app-btn--red" href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}><AppIc name="ig" size="s" />Chopper</a>
+          <a class="app-btn app-btn--pink" href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}><AppIc name="ig" size="s" />E-Bike</a>
         </div>
       </div>
 

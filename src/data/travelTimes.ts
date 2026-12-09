@@ -1,14 +1,15 @@
 /**
  * 店までの時間（6回目・2026-12-08 夜）。数と字の正はここ。ページと部品は数を直に書かず、ここから読む。
  *
- * 出どころ: ~/brdesign_work/r7/facts/TIMES.md（2 章＝電車の時刻を数えた記録。東京駅 → 鎌倉駅は日中 12 本の平均 56.9分・幅 54〜61 → 55）
+ * 出どころ: ~/brdesign_work/r7/facts/TIMES.md（2 章＝電車の時刻を数えた記録。東京駅 → 鎌倉駅は日中 12 本の平均 56.9分・幅 54〜61）。
+ *           東京駅は 60分: TAKE 12/10 が 60 で統一と決めた（実測の平均は 56.9 分）。徒歩は 5分（TAKE 12/10）
  * 字の正:   ~/brdesign_work/r7/TEXT7.md の 3-1（train・walk）と 3-5（出発の駅を選ぶ部品 stations）。表に無い字を足さない
  *
  * 決まり（TAKE 12/03・12/08）
  * ・行き方は電車と徒歩だけ。車と朝比奈 IC のデータは作らない（駐車場の一文と、ACCESS の地図の車の道の絵は別の話＝そのまま残す）
- * ・時間は出発の場所と一緒に書く（「55分」だけを置かない）。徒歩は 4分のまま
- * ・題「60 MIN FROM TOKYO.」と副題の 60 は、このデータではない（i18n のまま。55 にするかは TAKE に聞く）
- * ・使う側: トップの行き方（road）・ACCESS の駅を選ぶ部品（info＝札）と地図（road）・フッターなどの「徒歩4分」
+ * ・時間は出発の場所と一緒に書く（「60分」だけを置かない）。徒歩は 5分（12/10 に 4分から替えた）
+ * ・題「60 MIN FROM TOKYO.」と副題の 60 は i18n のまま（12/10 に東京駅も 60 にそろえた）
+ * ・使う側: トップの行き方（road）・ACCESS の駅を選ぶ部品（info＝札）と地図（road）・フッターなどの「徒歩5分」
  */
 
 export type TravelLang = 'ja' | 'en';
@@ -17,9 +18,9 @@ type Text = { readonly ja: string; readonly en: string };
 /** 3-1. 東京駅から電車・鎌倉駅から徒歩（数と、数を入れた1行） */
 export const travelTimes = {
   /** 東京駅 → 鎌倉駅（JR横須賀線・乗り換えなし） */
-  train: { min: 55, ja: '東京駅から電車で 55分', en: '55 MIN BY TRAIN FROM TOKYO STATION' },
+  train: { min: 60, ja: '東京駅から電車で 60分', en: '60 MIN BY TRAIN FROM TOKYO STATION' },
   /** 鎌倉駅 東口 → 店 */
-  walk: { min: 4, ja: '鎌倉駅から徒歩 4分', en: '4 MIN FROM KAMAKURA STA.' },
+  walk: { min: 5, ja: '鎌倉駅から徒歩 5分', en: '5 MIN FROM KAMAKURA STA.' },
 } as const;
 
 export type StationKey = 'tokyo' | 'shinagawa' | 'shinjuku' | 'shibuya' | 'yokohama' | 'haneda';
@@ -50,13 +51,13 @@ export interface Station {
 /** 3-5. ACCESS の出発の駅（この順に札を並べる。最初に選ばれているのは東京駅） */
 export const stations: readonly Station[] = [
   {
-    key: 'tokyo', min: 55, approx: null,
+    key: 'tokyo', min: 60, approx: null,
     name: { ja: '東京駅', en: 'TOKYO STA.' },
     cap: { ja: '東京駅から直通', en: 'DIRECT FROM TOKYO STATION' },
     stop: { ja: '東京駅', en: 'Tokyo Station' },
     line: { ja: 'JR横須賀線', en: 'JR Yokosuka Line' },
     sub: { ja: '鎌倉駅まで直通。', en: 'Straight to Kamakura Station.' },
-    say: { ja: '東京駅から鎌倉駅まで、JR横須賀線で直通55分。', en: 'Tokyo Station to Kamakura Station: 55 minutes direct on the JR Yokosuka Line.' },
+    say: { ja: '東京駅から鎌倉駅まで、JR横須賀線で直通60分。', en: 'Tokyo Station to Kamakura Station: 60 minutes direct on the JR Yokosuka Line.' },
     map: { cap: 'JR YOKOSUKA LINE', from: 'tokyo' },
   },
   {

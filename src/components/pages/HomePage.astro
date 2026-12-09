@@ -3,16 +3,15 @@
  * トップ（2026-12-09・7回目・アプリの組み。TAKE 12/08 夜「もっとアプリライクなレイアウトというかデザイン、アニメーションにしてください」）
  *   並び（見本 ~/brdesign_work/r7/proto/final/home.html・KIT.md 3-19 と 278 行）:
  *     扉2つ（E-BIKE が先・CHOPPER が後。同じ大きさ・今の動画2本・題・一言・ボタン。押す → 手応え → 扉が広がる → ページ）
- *     → 国の帯（画面の幅いっぱい）→ 宣言の題3行＋要点の行4つ（TrustBar）→ 60 MIN FROM TOKYO.（road の係の HomeAccess）
+ *     → 国の帯（画面の幅いっぱい）→ 60 MIN FROM TOKYO.（HomeAccess）
  *     → レビュー → TWO ROADS. ONE OBSESSION.（写真のカード2枚）→ RIDE JOURNAL → FOLLOW THE RIDE（Footer の中）
  *     スマホ（1023px まで）は下のバー（2つの乗り物と ACCESS）。扉が見えている間は下へ引っこむ（data-bar-away）
- *   外したもの: 宣言の下の語りの一文（home.statement.body・TAKE 12/08 夜「これなくてもいんじゃない？」）だけ。題は残した
- *   ページの見出し（h1）は今のまま画面に出さない（R3-R3-13・meta.home.title の字）。宣言の題は h2
+ *   外したもの: 宣言の下の語りの一文（home.statement.body・TAKE 12/08 夜）／宣言の区切りごと（題3行＋要点の行4つ・TAKE 12/10）
+ *   ページの見出し（h1）は今のまま画面に出さない（R3-R3-13・meta.home.title の字）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
-import TrustBar from '../../components/TrustBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
@@ -106,13 +105,7 @@ const priceE = t('ebike.plans.quick.price') as string;
   {/* 2 国の帯（ホームは E-BIKE＋チョッパーの合計 41・画面の幅いっぱい） */}
   <CountriesBar lang={lang} theme="brand" count={41} />
 
-  {/* 3 宣言（題3行・赤は最後の行だけ）＋要点の行4つ（TrustBar の home＝押すと該当の所へ）。語りの一文は外した（TAKE 12/08 夜） */}
-  <section class="app-sec hm-mani" aria-labelledby="hm-mani-t">
-    <div class="app-wrap app-mani">
-      <h2 class="app-h1 app-mani__t app-in" id="hm-mani-t"><span class="app-l">Not Just a Rental.</span> <span class="app-l">We Deliver</span> <span class="app-l"><em>Chopper Orgasm.</em></span></h2>
-      <TrustBar lang={lang} variant="home" />
-    </div>
-  </section>
+  {/* 3 宣言（Not Just a Rental.／We Deliver／Chopper Orgasm.）と要点の行4つは外した（TAKE 12/10「このセクションいらないかも？」）。i18n の字は残す */}
 
   {/* 4 60 MIN FROM TOKYO.（地図・行き方・店の入口）＝ road の係の src/components/home/HomeAccess.astro */}
   <HomeAccess lang={lang} />
@@ -186,19 +179,6 @@ const priceE = t('ebike.plans.quick.price') as string;
     .app-door__s { min-height: 3.2em; }
   }
   @media (min-width: 1280px) { .app-door__in { padding: 38px 40px 40px; } }
-
-  /* ---- 3 宣言＋要点の行 ---- */
-  .app-mani { display: grid; gap: 22px; }
-  .app-mani__t { font-size: var(--app-fs-h2); white-space: nowrap; }
-  .app-mani__t :global(em) { white-space: nowrap; }
-  @media (min-width: 768px) { .app-mani__t { font-size: var(--app-fs-h1); } }
-  /* 1023px まで（題が区切りのいちばん上に来る幅）: 大きい題は行の高さ .92 で字の枠が上にはみ出す（768px で 約11px）＝その分だけ下げて、
-     区切りの上の空きを決まりの数（スマホ 56・768〜1023 64。LEAD.md 09:37 の 2）にそろえる */
-  @media (max-width: 1023px) { .app-mani__t { margin-top: .14em; } }
-  @media (min-width: 1024px) {
-    .app-mani { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 48px; }
-  }
-  @media (min-width: 1024px) and (max-width: 1279px) { .app-mani__t { font-size: var(--app-fs-h2); } }
 
   /* ---- 6 TWO ROADS ---- */
   .hm-two :global(.app-photo__in .app-h3) { margin: 6px 0 4px; }

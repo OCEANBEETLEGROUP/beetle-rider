@@ -8,10 +8,13 @@
  *     section.app-bandsec（overflow: clip・padding-top 0）> .app-bandw >
  *       ① .app-band__head（題と副題。陸の上＝墨の字。区切りの上の余白はここの padding-top）
  *       ② .app-map.app-map--band（絵。陸は区切りの上の辺と画面の左の端まで続く。海は塗らない＝ページの地。枠・角丸・影なし・押す物なし）
- *       ③ .app-band__side（部品。地の上）＝数字の行 55分・4分（押せない）→ 語りの文 → 店の写真のカード（ACCESS へ・data-vt="shop"）
+ *       ③ .app-band__side（部品。地の上）＝数字の行 60分・55分・約65分・5分（押せない）→ 語りの文 → 店の写真のカード（ACCESS へ・data-vt="shop"）
  *     1199px まで＝絵は画面の左右いっぱい・部品は絵の下（768〜1199 は 2 列）。1200px から＝grid（題＝左の列の1段目／絵＝2段目で左右をまたぐ／部品＝右の列）
  *   絵は ~/brdesign_tools/maps/home7/gen_home7.py が書く（home-map.svg・手で直さない）。絵の中の線と字の決まりは ../map/mapband.css
- *   時間の数は src/data/travelTimes.ts（電車 55 分・徒歩 4 分）。車の行き方は書かない（TAKE 12/08 21:55）。題と副題の 60 は今のまま（TAKE に聞いている）
+ *   時間の数は src/data/travelTimes.ts（東京駅 60 分・渋谷駅 55 分・羽田空港 約65 分・徒歩 5 分）。車の行き方は書かない（TAKE 12/08 21:55）。
+ *   12/10（TAKE「地図はもう少し拡大して、肝心な東京近辺みやすくして。千葉はぼかすか、右カラムの背景に侵食していい。TOKYOからは６０分で統一しよう。渋谷からと羽田からもいれよう」）:
+ *     1200px から絵を約1.4倍に（1 単位＝中身の幅×0.00092）。房総は右の列の下まで流し、右の列の字にかかる所は陸を薄く（ぼかさない・切らない）。
+ *     絵の上の駅は TOKYO・SHIBUYA・HANEDA（点と字）・YOKOHAMA。数字の行は 東京駅 60分／渋谷駅 55分／羽田空港 約65分／鎌倉駅から徒歩 5分
  *   動き: 地図が画面に入ったら1回、東京から鎌倉へ赤い線が引かれ、着くと鳥居が「ぽん」（../map/mapdraw.ts）。動きを減らす設定・段 0・撮るとき（br:finish）は描き終えた形
  */
 import AppHead from '../app/AppHead.astro';
@@ -20,7 +23,7 @@ import AppPhoto from '../app/AppPhoto.astro';
 import AppBtn from '../app/AppBtn.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
-import { travelTimes } from '../../data/travelTimes';
+import { travelTimes, stationOf } from '../../data/travelTimes';
 import mapRaw from './home-map.svg?raw';
 import { noDash } from '../text/noDash';
 import { photo } from './photos';
@@ -42,8 +45,13 @@ const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').trim()
 const NW = en ? /([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/ : /(JR横須賀線|湘南新宿ライン|小町通り|方面へ。|[0-9]+分。?|風情|バイク|並んでいます。|乗り換えなしで|着きます。)/;
 const nw = (s: string) => s.split(NW).map((x, i) => (i % 2 ? `<span class="hm-nw">${x}</span>` : x)).join('');
 // 行き方は 電車と徒歩の2つ（TEXT7.md 3-2。車の行は外した）。数字の行は押せない（LEAD.md O-1）・印は スマホ 34px／PC 38px（土台の --app-ic-fact）
+// 12/10: 渋谷駅・羽田空港の行を足した（数と字は travelTimes.ts の stations の cap・approx。羽田だけ「約」＝英語は ABOUT を単位の前に）
+const shibuya = stationOf('shibuya');
+const haneda = stationOf('haneda');
 const facts = [
   { icon: 'train', n: train, unit: en ? ' MIN' : '分', k: en ? 'From Tokyo Sta. by train' : '東京駅から電車で', d: nw(en ? 'From Shinjuku or Shibuya, take the Shonan-Shinjuku Line. No transfers.' : '新宿・渋谷からは湘南新宿ラインで。乗り換えなしで着きます。'), count: true },
+  { icon: 'train', n: shibuya.min, unit: en ? ' MIN' : '分', k: shibuya.cap[lang], count: true },
+  { icon: 'train', n: haneda.min, pre: haneda.approx?.[lang], unit: en ? ' MIN' : '分', k: haneda.cap[lang], count: true },
   { icon: 'walk', n: walk, unit: en ? ' MIN' : '分', k: en ? 'From Kamakura Sta.' : '鎌倉駅から', d: nw(en ? 'East Exit, then toward Komachi-dori.' : '東口を出て小町通り方面へ。'), count: true },
 ];
 // i18n の文にあるダッシュ（—）は出さない（共通の部品 noDash）
@@ -137,14 +145,21 @@ const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉�
     .app-band__side > .app-go__shop :global(.app-photo) { height: 316px; max-height: none; }
   }
   @media (min-width: 1200px) {
-    /* 1 単位＝中身の幅×0.000653（1440px で 0.81px＝東京〜鎌倉の赤い線 約212px）。中身の左の端＝絵の 62 単位。
-       とても広い画面（約1950px〜）は、画面の左の端が絵の -335 単位（御前崎の東）より西へ出ない所で止める＝遠州灘のまっすぐな海岸を見せない（LEAD.md トップの 5）
-       grid: 題＝左の列の1段目／絵＝2段目で左右をまたぐ／部品＝右の列（最大 440px）で1〜2段目をまたぐ・上ぞろえ＝右の列が絵より高くなっても切れない */
-    .app-bandsec { --pu: calc(min(100vw - var(--app-pad-x) * 2, var(--app-maxw)) * .000653); --bx: 62; --by: 170; --bxl: max(calc(var(--pu) * var(--bx)), calc(50vw - var(--app-maxw) / 2 - var(--pu) * 365)); }
-    .app-bandw { display: grid; grid-template-columns: calc(var(--pu) * 1087 - var(--bxl) + 28px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 0; align-items: start; }
+    /* 12/10（TAKE「地図はもう少し拡大して、肝心な東京近辺みやすくして。千葉はぼかすか、右カラムの背景に侵食していい」）:
+       1 単位＝中身の幅×0.00092（前の 0.000653 の約1.4倍。1440px で 1.19px＝東京〜鎌倉の赤い線 約310px）。中身の左の端＝絵の 128 単位（小田原の少し西）。
+       とても広い画面は、画面の左の端が絵の -335 単位（御前崎の東）より西へ出ない所で止める（前のまま）
+       grid: 題＝左の列の1段目／絵＝2段目で左右をまたぐ／部品＝右の列（440px）で1〜2段目をまたぐ。房総は右の列の下まで流れる（切らない）。
+       右の列の字にかかる所（列の左の辺から 28px 手前より右）は、絵ごと薄く（mask の 30%）＝陸が地に溶けて白い字が読める。ぼかさない・飾りのグラデーションにしない（色の境はまっすぐ1本） */
+    .app-bandsec { --pu: calc(min(100vw - var(--app-pad-x) * 2, var(--app-maxw)) * .00092); --bx: 128; --by: 196; --side: 440px; --bxl: max(calc(var(--pu) * var(--bx)), calc(50vw - var(--app-maxw) / 2 - var(--pu) * 365)); }
+    .app-bandw { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto 1fr; column-gap: 0; align-items: start; }
     .app-band__head { grid-column: 1; grid-row: 1; padding-bottom: 0; }
-    .app-map--band { grid-column: 1 / -1; grid-row: 2; margin-inline: 0; height: max(calc(var(--pu) * 805 - var(--app-sec-y) + 8px), calc(var(--pu) * 560)); }
-    .app-band__side { grid-column: 2; grid-row: 1 / span 2; align-self: start; justify-self: end; width: 100%; max-width: 440px; padding-top: var(--app-sec-y); margin-top: 0; gap: 18px; }
+    .app-map--band { grid-column: 1 / -1; grid-row: 2; margin-inline: 0; height: calc(var(--pu) * 470); }
+    .app-map--band :global(.app-mapsvg--band) {
+      --mx: calc(var(--bxl) + min(100vw - var(--app-pad-x) * 2, var(--app-maxw)) - var(--side) - 28px);
+      -webkit-mask-image: linear-gradient(to right, #000 var(--mx), #0000004D var(--mx));
+      mask-image: linear-gradient(to right, #000 var(--mx), #0000004D var(--mx));
+    }
+    .app-band__side { grid-column: 2; grid-row: 1 / span 2; align-self: start; justify-self: end; width: 100%; max-width: var(--side); padding-top: var(--app-sec-y); margin-top: 0; gap: 18px; }
     /* 右の列は区切りの下の辺まで伸ばし、店の写真のカードを縦に伸ばして下の空きを埋める（区切りの下＝80px のまま。TAKE「余白は少し広すぎかもね」・LEAD.md 09:37 の 3）。
        字の多い英語で列が地図より高くなっても、grid の段が伸びるだけで切れない */
     .app-band__side { align-self: stretch; display: flex; flex-direction: column; }
