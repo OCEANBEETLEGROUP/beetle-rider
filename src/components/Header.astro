@@ -127,7 +127,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 </header>
 
 {/* スマホのメニュー（下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト */}
-<div id="mobile-menu" class="br-drawer" role="dialog" aria-modal="true" aria-label={en ? 'Menu' : 'メニュー'} aria-hidden="true">
+<div id="mobile-menu" class="br-drawer" role="dialog" aria-modal="true" aria-label={en ? 'Menu' : 'メニュー'} aria-hidden="true" tabindex="-1">
   <span class="br-drawer__grip" aria-hidden="true"></span>
   <div class="br-drawer__head">
     <b class="app-en br-drawer__title">MENU</b>
@@ -210,7 +210,8 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   const burger = document.getElementById('hamburger');
   const drawer = document.getElementById('mobile-menu');
   const focusables = () => Array.from(drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') || []).filter((el) => el.getClientRects().length);
-  const setOpen = (open: boolean, snap = false) => {
+  // byKey＝キーボードで開いた（閉じるボタンにフォーカスの枠を出す）。指やマウスで開いたときは板そのものにフォーカス（閉じるボタンに白い枠を出さない）
+  const setOpen = (open: boolean, snap = false, byKey = true) => {
     if (!burger || !drawer) return;
     // snap＝動かさずにすぐ閉じる（ページを移る前・戻るで帰ってきたとき）
     drawer.classList.toggle('is-snap', snap);
@@ -220,10 +221,10 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     document.documentElement.classList.toggle('br-menu-open', open);
     if (open) {
       document.documentElement.classList.remove('app-hd-away');
-      drawer.querySelector<HTMLElement>('.br-drawer__close')?.focus({ preventScroll: true });
+      (byKey ? drawer.querySelector<HTMLElement>('.br-drawer__close') : drawer)?.focus({ preventScroll: true });
     } else if (drawer.contains(document.activeElement)) burger.focus({ preventScroll: true });
   };
-  burger?.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
+  burger?.addEventListener('click', (e) => setOpen(burger.getAttribute('aria-expanded') !== 'true', false, e.detail === 0));
   document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-menu-close]')) setOpen(false); });
   document.addEventListener('keydown', (e) => {
     if (!drawer?.classList.contains('is-open')) return;
@@ -231,7 +232,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     if (e.key !== 'Tab') return;
     const f = focusables(); if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === drawer)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   // メニューの中のリンク: 閉じてから次のページへ（同じタブで移るときは、すぐ閉じて次の描画のあとに移る＝移り変わりの絵に開いたメニューが写らない）。

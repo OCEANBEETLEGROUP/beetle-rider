@@ -272,6 +272,7 @@
         重なり: 板 121・幕 120（ヘッダー 100 より上・app の板 131 より下）。開け閉め・閉じてからページへ、は Header のスクリプト
      ------------------------------------------------------------------------- */
   .br-drawer { position: fixed; z-index: 121; left: 0; right: 0; bottom: 0; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; box-sizing: border-box; border-radius: var(--app-r-card) var(--app-r-card) 0 0; background: var(--app-rise); color: #fff; transform: translateY(102%); visibility: hidden; transition: transform .42s var(--app-ease), visibility 0s linear .42s; }
+  .br-drawer:focus { outline: none; }   /* 指やマウスで開いたときは板にフォーカス（枠は出さない。キーボードで開いたときは閉じるボタンに枠） */
   .br-drawer.is-open { transform: none; visibility: visible; transition: transform .42s var(--app-ease), visibility 0s linear 0s; }
   .br-drawer.is-snap, .br-drawer.is-snap + .br-backdrop { transition: none !important; }   /* ページを移る前に閉じるときは動かさない */
   .br-backdrop { position: fixed; inset: 0; z-index: 120; background: #0A0A0AB8; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s linear .25s; }
@@ -319,6 +320,8 @@
   .app-ig__h b { display: block; padding-right: 50px; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-26); line-height: 1.1; text-transform: uppercase; }
   .app-ig__h small { display: block; margin-top: 16px; font-size: var(--app-fs-12); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
   .app-ig__h .app-ibtn { position: absolute; top: 10px; right: 10px; }
+  /* 374px まで（カードの幅 約150px）: 「CHOPPER」が Instagram の丸に重ならないよう、題を段の 22 に（字はそのまま） */
+  @media (max-width: 374px) { .app-ig__h b { font-size: var(--app-fs-22); } }
   .app-ig__ph { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
   .app-ig__ph img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; transition: transform .7s var(--app-ease); }
   .app-ig__ph img:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
@@ -354,9 +357,10 @@
   .br-foot__store { margin-top: 30px; }
   .br-foot__store h3 { margin: 0 0 8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-13); color: #fff; }
   .br-foot__srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--app-hair); border-bottom: 1px solid var(--app-hair); font-size: var(--app-fs-14); color: var(--app-soft); }
+  .br-foot__sinfo { display: contents; }   /* スマホ〜1023px は中身が行の格子にそのまま並ぶ（名前は上の段いっぱい・MAP は右） */
   .br-foot__srow b { grid-column: 1 / -1; font-family: var(--font-heading-jp); font-size: var(--app-fs-15); color: #fff; }
-  .br-foot__srow > span { grid-column: 1; }
-  .br-foot__srow > span a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .br-foot__sinfo > span { grid-column: 1; }
+  .br-foot__sinfo > span a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .br-footer .br-foot__map { grid-column: 2; grid-row: 2 / span 4; display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-radius: var(--app-r-pill); background: var(--app-rise); color: #fff; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .06em; line-height: 1; text-decoration: none; transition: transform .14s var(--app-ease), background-color .2s; }
   .br-footer .br-foot__map:active { transform: scale(var(--app-press)); }
   @media (hover: hover) { .br-footer .br-foot__map:hover { background: var(--app-sel); } }
@@ -377,16 +381,16 @@
     .br-foot { padding-top: 60px; }
     .br-foot__top { grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
     .br-foot__cols { gap: 22px 16px; }
-    .br-foot__srow { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; gap: 14px; }
-    .br-foot__srow b, .br-foot__srow > span, .br-footer .br-foot__map { grid-column: auto; grid-row: auto; }
-    .br-foot__srow > span { word-break: keep-all; }
-    .br-foot__srow > span:nth-of-type(n+2) { white-space: nowrap; }
+    /* 店舗の行: 1行に並べ、入らない幅（英語の 1024〜1279px など）は項目ごと次の行へ送る（項目の中では折らない・重ならない）。MAP は右の列で上下の真ん中 */
+    .br-foot__srow { column-gap: 28px; }
+    .br-foot__sinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 28px; }
+    .br-foot__sinfo > * { white-space: nowrap; }
+    .br-footer .br-foot__map { grid-row: auto; }
     .br-foot__copy { flex-basis: auto; margin-left: auto; padding-top: 0; }
   }
   @media (min-width: 1280px) {
     .br-foot__top { grid-template-columns: 300px minmax(0, 1fr); gap: 64px; }
     .br-foot__col h3 { font-size: var(--app-fs-17); letter-spacing: .06em; }
-    .br-foot__srow { grid-template-columns: 190px minmax(0, 1.5fr) minmax(0, 1.1fr) auto minmax(0, 1fr) auto; gap: 16px; }
   }
 
   /* -------------------------------------------------------------------------
