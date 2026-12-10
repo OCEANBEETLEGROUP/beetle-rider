@@ -33,9 +33,18 @@ const en = lang === 'en';
 
 <script>
   // 最初の画面では写真の上の題やボタンに重なるので出さない。画面の半分ほどスクロールしたら出す
+  // 12/10 本番のあとの検証（係 F）: トップの地図の帯（1024〜1280px）で、ボタンが地図の字と駅の点（ODAWARA・← HAKONE / MT. FUJI）に重なっていた＝地図の字と点に重なる間だけ出さない
   const cf = document.getElementById('contactFloat');
-  const sync = () => cf?.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.5);
+  const btn = cf?.querySelector('.cf-btn');
+  const labels = [...document.querySelectorAll('.app-map text, .app-map .m-pin')];
+  const onLabel = () => {
+    if (!btn || !labels.length) return false;
+    const b = btn.getBoundingClientRect();
+    return labels.some((t) => { const r = t.getBoundingClientRect(); return r.width > 0 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; });
+  };
+  const sync = () => cf?.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.5 && !onLabel());
   window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync, { passive: true });
   sync();
 </script>
 
