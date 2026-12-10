@@ -75,7 +75,7 @@ const priceE = t('ebike.plans.quick.price') as string;
 
   {/* 1 最初の画面: 同じ大きさの扉2つ（E-BIKE が先）。押す → 手応え（0.12 秒）→ 押した扉が広がる → 0.46 秒後にページへ（AppRuntime の 2）。
        PC は乗せた側が 58:42。動画・ポスターは今の物。ボタンは形だけの span（扉の全体が1つのリンク） */}
-  <section class="app-doors app-wrap hm-doors" aria-label={en ? 'Choose your ride' : '乗り物を選ぶ'} data-bar-away>
+  <section class="app-doors hm-doors" aria-label={en ? 'Choose your ride' : '乗り物を選ぶ'} data-bar-away>
     <a class="app-door hm-door hm-door--e" href={localePath('/ebike', lang)} data-k="ebike" data-vt="ebike">
       <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp" aria-label={en ? 'Riding an e-bike through Kamakura' : 'E-BIKEで鎌倉を走る'}>
         <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
@@ -162,14 +162,18 @@ const priceE = t('ebike.plans.quick.price') as string;
   .hm-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* ---- 1 扉の中の字（下地は app.css の 16 と状態の章）。字の大きさは段だけ（題＝h1・一言＝16／17・ボタン＝19） ---- */
-  .app-door__in { width: 100%; padding: 18px 18px 18px 20px; }
+  /* 10回目（BRIEF11 1-1）: 扉は画面の端から端まで＝字とボタンの左右は --app-edge（ページの中身の端。app.css 16）。スマホは2枚とも左右 --app-edge */
+  .app-door__in { width: 100%; padding: 18px var(--app-edge); }
   .app-door__t { font-size: var(--app-fs-h1); }
   .app-door__s { margin: 6px 0 14px; font-size: var(--app-fs-16); word-break: auto-phrase; }
   .app-door__b { min-height: var(--app-tap); font-size: var(--app-fs-btn); }
   /* E-BIKE の扉: 白い一言の後ろが明るい（緑のライトと空）＝字の下の暗がりを少し濃く（LEAD.md 08:20 の 3。飾りではない） */
   .hm-door--e::after { background: linear-gradient(to top, #0A0A0AEB 0%, #0A0A0AB3 46%, #0A0A0A33 82%); }
   @media (min-width: 768px) {
+    /* 横に並ぶ幅: 左の扉は左の端を、右の扉は右の端を中身の端にそろえる（内側は今の余白） */
     .app-door__in { padding: 30px 32px 32px; }
+    .hm-door--e .app-door__in { padding-left: var(--app-edge); }
+    .hm-door:not(.hm-door--e) .app-door__in { padding-right: var(--app-edge); }
     .app-door__s { margin: 10px 0 20px; font-size: var(--app-fs-17); }
     .app-door__b { min-height: 56px; padding: 0 26px; }
   }
@@ -178,7 +182,11 @@ const priceE = t('ebike.plans.quick.price') as string;
     .app-door__s .app-l--sp { display: block; }
     .app-door__s { min-height: 3.2em; }
   }
-  @media (min-width: 1280px) { .app-door__in { padding: 38px 40px 40px; } }
+  @media (min-width: 1280px) {
+    .app-door__in { padding: 38px 40px 40px; }
+    .hm-door--e .app-door__in { padding-left: var(--app-edge); }
+    .hm-door:not(.hm-door--e) .app-door__in { padding-right: var(--app-edge); }
+  }
   /* 8回目（12/10・TAKE「トップページは画面いっぱいでいいんじゃないかな」）: PC（1024px〜）は、上の帯とヘッダーを引いた残りの高さを全部使う
      （扉の下の端＝最初の画面の下の端。前は 100svh − 帯 − ヘッダー − 120px で 700px まで）。中の動画・字・並びは今のまま（動画は cover で切る）。スマホとタブレットは今のまま */
   @media (min-width: 1024px) {
