@@ -131,7 +131,7 @@ export default {
   'chopper.protocol.body1': 'This is not a rental bike.',
   'chopper.protocol.body2': "Custom choppers built on 1990s Harley-Davidson Sportster frames. Rigid rear end. Every bump in the road hits you directly. When—not if—something unexpected happens and you pull over, that's part of the experience. If comfort is what you're after, there's a different shop for that.",
   'chopper.protocol.cta': 'THINK YOU CAN HANDLE THIS?',
-  'chopper.byr.lead': '',
+  'chopper.byr.lead': 'This is not a rental bike.',
   'chopper.byr.c1.t': 'RIGID FRAME.',
   'chopper.byr.c1.d': 'No rear suspension. Every bump goes straight into you.',
   'chopper.byr.c2.t': 'A 1990s SPORTSTER.',
