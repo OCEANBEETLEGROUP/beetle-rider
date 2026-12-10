@@ -23,14 +23,14 @@ export const travelTimes = {
   walk: { min: 5, ja: '鎌倉駅から徒歩 5分', en: '5 MIN FROM KAMAKURA STA.' },
 } as const;
 
-export type StationKey = 'tokyo' | 'shinagawa' | 'shinjuku' | 'shibuya' | 'yokohama' | 'haneda';
+export type StationKey = 'tokyo' | 'shinagawa' | 'shinjuku' | 'yokohama' | 'haneda' | 'narita';
 
 export interface Station {
   /** キー（札の data-ori・地図の丸の data-o と同じ） */
   readonly key: StationKey;
   /** 鎌倉駅までの分（数だけ。「60 MIN」のような出来上がった字はここにも HTML の属性にも置かない＝地図の下の字は JS が「数＋ MIN」で作る） */
   readonly min: number;
-  /** 羽田空港だけ「約／ABOUT」を付ける。ほかの5つは付けない（null） */
+  /** 「約／ABOUT」を付ける駅（新宿・渋谷・羽田空港・成田空港）。東京・品川・横浜は付けない（null） */
   readonly approx: Text | null;
   /** 札の字（3-5-2） */
   readonly name: Text;
@@ -44,7 +44,7 @@ export interface Station {
   readonly sub: Text;
   /** 読み上げの1文（3-5-5。東京駅の文は JS が無くても読めるように HTML に入れておく） */
   readonly say: Text;
-  /** 地図の絵の中（3-5-4。日本語のページも英語のページも同じ英字）: cap＝上の字（data-mt="cap"）／from＝赤い線が始まる丸（data-o） */
+  /** 地図の絵の中（3-5-4。日本語のページも英語のページも同じ英字）: cap＝上の字（data-mt="cap"）／from＝赤い線が始まる丸（data-o）。地図に丸が無い駅（成田空港）は from の丸から引く */
   readonly map: { readonly cap: string; readonly from: StationKey };
 }
 
@@ -71,24 +71,16 @@ export const stations: readonly Station[] = [
     map: { cap: 'JR YOKOSUKA LINE', from: 'shinagawa' },
   },
   {
-    key: 'shinjuku', min: 60, approx: null,
-    name: { ja: '新宿駅', en: 'SHINJUKU STA.' },
-    cap: { ja: '新宿駅から電車で', en: 'BY TRAIN FROM SHINJUKU STATION' },
-    stop: { ja: '新宿駅', en: 'Shinjuku Station' },
+    // 10回目（12/10・BRIEF11 1-8・TAKE「新宿、渋谷はセットかどっちかがなくてもいいです」）: 新宿と渋谷の2つの札を1つにまとめた（キーは地図の丸と同じ shinjuku のまま）。
+    // 時間は湘南新宿ラインの逗子行き（乗り換えなし）で新宿 60分・渋谷 55分＝まとめて「約60分」
+    key: 'shinjuku', min: 60, approx: { ja: '約', en: 'ABOUT' },
+    name: { ja: '新宿・渋谷', en: 'SHINJUKU / SHIBUYA' },
+    cap: { ja: '新宿・渋谷から電車で', en: 'BY TRAIN FROM SHINJUKU OR SHIBUYA' },
+    stop: { ja: '新宿駅・渋谷駅', en: 'Shinjuku or Shibuya Station' },
     line: { ja: '湘南新宿ラインの逗子行き', en: 'Shonan-Shinjuku Line, bound for Zushi' },
     sub: { ja: '乗り換えなしで着きます。', en: 'No transfers.' },
-    say: { ja: '新宿駅から鎌倉駅まで、湘南新宿ラインの逗子行きで60分。乗り換えなし。', en: 'Shinjuku Station to Kamakura Station: 60 minutes on the Shonan-Shinjuku Line bound for Zushi. No transfers.' },
+    say: { ja: '新宿駅・渋谷駅から鎌倉駅まで、湘南新宿ラインの逗子行きで約60分。乗り換えなし。', en: 'Shinjuku or Shibuya Station to Kamakura Station: about 60 minutes on the Shonan-Shinjuku Line bound for Zushi. No transfers.' },
     map: { cap: 'SHONAN-SHINJUKU LINE', from: 'shinjuku' },
-  },
-  {
-    key: 'shibuya', min: 55, approx: null,
-    name: { ja: '渋谷駅', en: 'SHIBUYA STA.' },
-    cap: { ja: '渋谷駅から電車で', en: 'BY TRAIN FROM SHIBUYA STATION' },
-    stop: { ja: '渋谷駅', en: 'Shibuya Station' },
-    line: { ja: '湘南新宿ラインの逗子行き', en: 'Shonan-Shinjuku Line, bound for Zushi' },
-    sub: { ja: '乗り換えなしで着きます。', en: 'No transfers.' },
-    say: { ja: '渋谷駅から鎌倉駅まで、湘南新宿ラインの逗子行きで55分。乗り換えなし。', en: 'Shibuya Station to Kamakura Station: 55 minutes on the Shonan-Shinjuku Line bound for Zushi. No transfers.' },
-    map: { cap: 'SHONAN-SHINJUKU LINE', from: 'shibuya' },
   },
   {
     key: 'yokohama', min: 25, approx: null,
@@ -110,6 +102,19 @@ export const stations: readonly Station[] = [
     say: { ja: '羽田空港から鎌倉駅まで、約65分。横浜駅で乗り換え1回。', en: 'Haneda Airport to Kamakura Station: about 65 minutes. One transfer at Yokohama Station.' },
     map: { cap: 'VIA YOKOHAMA', from: 'haneda' },
   },
+  {
+    // 10回目（12/10・BRIEF11 1-8・TAKE「アクセスのところに成田空港も入れましょう」）。地図に成田の丸は無い（千葉は切ってある）＝地図の赤い線は東京駅から引く（成田エクスプレスは東京駅を通る）
+    // 時間: Yahoo!路線情報（2026-12-14 月曜・成田空港駅 9:00〜16:59 発）の成田エクスプレス＋乗り換え1回の 16本＝平均 122.6分（116〜130分）→ 5分きざみで約125分。
+    //   新宿行きは品川で横須賀線に、大船行きは大船（または戸塚）で乗り換え。控えは ~/brdesign_work/r11/X/narita/
+    key: 'narita', min: 125, approx: { ja: '約', en: 'ABOUT' },
+    name: { ja: '成田空港', en: 'NARITA AIRPORT' },
+    cap: { ja: '成田空港から電車で', en: 'BY TRAIN FROM NARITA AIRPORT' },
+    stop: { ja: '成田空港', en: 'Narita Airport' },
+    line: { ja: 'JR特急 成田エクスプレス', en: 'JR Narita Express' },
+    sub: { ja: '成田エクスプレスで品川または大船へ。横須賀線に乗り換え。', en: 'Narita Express to Shinagawa or Ofuna. Change to the JR Yokosuka Line.' },
+    say: { ja: '成田空港から鎌倉駅まで、約125分。成田エクスプレスで品川または大船へ行き、横須賀線に乗り換え。', en: 'Narita Airport to Kamakura Station: about 125 minutes. Narita Express to Shinagawa or Ofuna, then change to the JR Yokosuka Line.' },
+    map: { cap: 'NARITA EXPRESS', from: 'tokyo' },
+  },
 ];
 
 /** キーから駅を引く */
@@ -118,7 +123,7 @@ export const stationOf = (key: StationKey): Station => stations.find((s) => s.ke
 /**
  * 駅の札に付ける data 属性（TEXT7.md 3-5-8 の名前）。字は HTML の中に置き、JS は属性を読んで替えるだけにする。
  *   <button type="button" aria-pressed={s.key === 'tokyo' ? 'true' : 'false'} {...stationAttrs(s, lang)}>{s.name[lang]}</button>
- * data-approx は羽田空港だけ付く（「約」／「ABOUT」）。地図の下の字は「数＋ MIN」を JS が作る（日本語の「約」を地図の字に使わない）
+ * data-approx は「約」の付く駅だけ（「約」／「ABOUT」）。地図の下の字は「数＋ MIN」を JS が作る（日本語の「約」を地図の字に使わない）
  */
 export const stationAttrs = (s: Station, lang: TravelLang): Record<string, string | undefined> => ({
   'data-ori': s.key,

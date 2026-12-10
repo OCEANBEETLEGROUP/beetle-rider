@@ -7,7 +7,7 @@
  *     ・road の持ち場＝絵と絵の箱の全部（figure.ac-map と svg の決まり: --pu・高さ・svg の幅・切り出しの負の margin・スマホで画面の左右いっぱいにする負の margin-inline・
  *       overflow: visible・pointer-events: none・z-index: 1）。info の入れ物の名前（.ac-way など）には頼らない
  *     ・info の持ち場＝区切り（section の overflow: clip・padding-top 0）・題と副題（陸の上に墨・z-index 2）・部品の入れ物（z-index 3）と列の分け方
- *     ・2人の間の合図は document の br:station（detail.key＝tokyo・shinagawa・shinjuku・shibuya・yokohama・haneda）だけ
+ *     ・2人の間の合図は document の br:station（detail.key＝tokyo・shinagawa・shinjuku・yokohama・haneda・narita。12/10 に渋谷の札を新宿にまとめ、成田空港を足した）だけ
  *   絵は ~/brdesign_tools/maps/access7/gen_access7.py が書く（access-map.svg・手で直さない）。絵の中の線と字の決まりは ../map/mapband.css
  *   駅を選ぶ: 絵の中の赤い線・始まりの丸の赤い輪・2行の字（上＝路線の名前 data-mt="cap"／下＝分 data-mt="min"）をその駅の形に替える。
  *     駅ごとの上の字と分の数は src/data/travelTimes.ts の stations から、ここ（frontmatter）で駅の丸（.app-o[data-o]）の data- 属性に入れる（英字と数だけ）。
@@ -33,13 +33,17 @@ let mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
     : `地図: 東京駅から鎌倉駅まで JR横須賀線で直通${tokyo.min}分。新宿・渋谷からは湘南新宿ライン。車は横浜横須賀道路の朝比奈ICから約15分。鎌倉の BEETLE RIDER`}"`)
   .replace(/(data-mt="min" data-unit="MIN">)\d+( MIN<)/, `$1${tokyo.min}$2`);
 // 駅の丸に、その駅の上の字（英字）と分の数を入れる（羽田空港だけ ABOUT の印）。日本語と、stations の中身の丸ごとは入れない
+// 10回目（12/10・BRIEF11 1-8）: 地図に丸が無い駅（成田空港）は、絵の箱に data-x-<キー> で同じ字と数を置き、赤い線と輪は from の丸（東京駅）を使う
+const noDot: Record<string, string> = {};
 for (const s of stations) {
   const attrs = ` data-cap="${esc(s.map.cap)}" data-min="${s.min}"${s.approx ? ` data-approx="${esc(s.approx.en)}"` : ''}${s.map.from !== s.key ? ` data-from="${s.map.from}"` : ''}`;
-  mapSvg = mapSvg.replace(`<circle class="app-o" data-o="${s.key}"`, `<circle class="app-o" data-o="${s.key}"${attrs}`);
+  const tag = `<circle class="app-o" data-o="${s.key}"`;
+  if (mapSvg.includes(tag)) mapSvg = mapSvg.replace(tag, tag + attrs);
+  else noDot[`data-x-${s.key}`] = JSON.stringify({ cap: s.map.cap, min: String(s.min), approx: s.approx ? s.approx.en : '', from: s.map.from });
 }
 ---
 
-<figure class="ac-map app-map" data-ac-map>
+<figure class="ac-map app-map" data-ac-map {...noDot}>
   <Fragment set:html={mapSvg} />
 </figure>
 
@@ -56,6 +60,13 @@ for (const s of stations) {
     const ring = (k: string) => svg.querySelector<SVGCircleElement>(`.app-o[data-o="${k}"]`);
     // 赤い線を引き始める所（東京 0 〜 鎌倉 1）。形の数だけ（字は丸の data- 属性）
     const ORI: Record<string, { f: number; ss?: boolean; hn?: boolean }> = { tokyo: { f: 0 }, shinagawa: { f: 0.14 }, shinjuku: { f: 0.57, ss: true }, shibuya: { f: 0.57, ss: true }, yokohama: { f: 0.57 }, haneda: { f: 0.57, hn: true } };
+    // 地図に丸が無い駅（data-x-<キー>・今は成田空港）: 字と数は箱の属性から・赤い線と輪は from の丸
+    const XD: Record<string, { cap: string; min: string; approx: string; from: string }> = {};
+    Array.from(fig.attributes).forEach((a) => {
+      if (!a.name.startsWith('data-x-')) return;
+      try { const k = a.name.slice(7); XD[k] = JSON.parse(a.value); if (XD[k].from in ORI) ORI[k] = { ...ORI[XD[k].from] }; } catch { /* 読めないときは足さない */ }
+    });
+    const dot = (k: string) => (XD[k] ? XD[k].from : k);
     let ssL = 0, ssShibuya = 0;
     const measure = () => {
       if (!main) return;
@@ -75,9 +86,9 @@ for (const s of stations) {
     measure();
     let cur = 'tokyo';
     const setText = (k: string) => {
-      const r = ring(k);
+      const r = ring(dot(k));
       if (!r) return;
-      const d = r.dataset;
+      const d: { cap?: string; min?: string; approx?: string } = XD[k] || r.dataset;
       if (capT && d.cap) {
         const [t1, t2] = Array.from(capT.querySelectorAll('tspan'));
         const a = d.cap, i = a.lastIndexOf(' ');
@@ -91,14 +102,14 @@ for (const s of stations) {
     };
     const setStation = (k: string, ms: number) => {
       const o = ORI[k];
-      if (!o || !ring(k)) return;
+      if (!o || !ring(dot(k))) return;
       cur = k;
       svg.querySelectorAll<SVGGeometryElement>('.ac-ss').forEach((p) => { p.classList.toggle('is-on', !!o.ss); p.style.strokeDasharray = (k === 'shibuya' && ssL) ? `0 ${ssShibuya} ${ssL}` : ''; });
       svg.querySelectorAll('.ac-ssname').forEach((t) => t.classList.toggle('is-off', !!o.ss));
       svg.querySelectorAll('.ac-opt').forEach((x) => x.classList.toggle('is-on', x.getAttribute('data-for') === k));
       svg.querySelectorAll('.ac-hn').forEach((x) => x.classList.toggle('is-on', !!o.hn));
       setText(k);
-      ringAt(svg, k);
+      ringAt(svg, dot(k));
       // 羽田空港: 先に京急の線（.3 秒）を羽田の丸から横浜へ、その後に横浜 → 鎌倉
       drawRoute(svg, o.f, still() ? 0 : ms, o.hn ? 300 : 0);
     };

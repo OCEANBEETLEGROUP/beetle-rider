@@ -49,15 +49,19 @@ const nw = (s: string) => s.split(NW).map((x, i) => (i % 2 ? `<span class="hm-nw
 // 行き方は 電車と徒歩の2つ（TEXT7.md 3-2。車の行は外した）。数字の行は押せない（LEAD.md O-1）・印は スマホ 34px／PC 38px（土台の --app-ic-fact）
 // 12/10: 渋谷駅・羽田空港の行を足した（数と字は travelTimes.ts の stations の cap・approx。羽田だけ「約」＝英語は ABOUT を単位の前に）
 // 12/10 小直し: 徒歩の道順は ACCESS と同じ「若宮大路を海の方向へ」・東京駅の一言は「湘南新宿ラインの逗子行き」。英語の渋谷・羽田の行は東京駅の行と同じ文の形（From … by train）
-const shibuya = stationOf('shibuya');
+// 10回目（12/10・BRIEF11 1-8）: 新宿と渋谷を1つの札（shinjuku＝「新宿・渋谷」約60分）にまとめ、成田空港（約125分）を足した
+const shinjuku = stationOf('shinjuku');
+const narita = stationOf('narita');
 // 英語の数の列を広げた分、右の字は2行に折れる＝「by train」の途中で折らない（3行とも「From …」／「by train」の2行にそろう）
 const BT = '<span class="hm-nw">by train</span>';
 const haneda = stationOf('haneda');
 // 8回目（12/10・TAKE「右カラムの渋谷駅と羽田空港からの時間はちっこく書いて、『東京から60分』がメインで」）:
 // 渋谷駅・羽田空港は大きい数字の行をやめ、東京駅の行のひとことの下の小さい字の行に（数は travelTimes.ts のまま。羽田だけ「約／ABOUT」）
+// 10回目: 「新宿・渋谷から 約60分／羽田空港から 約65分／成田空港から 約125分」（英語も同じ組み）
 const more = en
-  ? `<span class="hm-nw">From Shibuya Sta. ${shibuya.min} min</span> / <span class="hm-nw">From Haneda Airport ${haneda.approx?.en.toLowerCase() ?? ''} ${haneda.min} min</span>`.replace(/  +/g, ' ')
-  : `<span class="hm-nw">渋谷駅から ${shibuya.min}分</span>／<span class="hm-nw">羽田空港から ${haneda.approx?.ja ?? ''}${haneda.min}分</span>`;
+  // 英語: 「/」は前の塊の後ろに付ける（行の頭に「/」だけが落ちない）。どの行もスマホの幅に入らないことがある＝場所と時間の間で折れてよい
+  ? `<span class="hm-nw">From Shinjuku or Shibuya</span> <span class="hm-nw">${shinjuku.approx?.en.toLowerCase() ?? ''} ${shinjuku.min} min /</span> <span class="hm-nw">From Haneda Airport</span> <span class="hm-nw">${haneda.approx?.en.toLowerCase() ?? ''} ${haneda.min} min /</span> <span class="hm-nw">From Narita Airport</span> <span class="hm-nw">${narita.approx?.en.toLowerCase() ?? ''} ${narita.min} min</span>`.replace(/  +/g, ' ')
+  : `<span class="hm-nw">新宿・渋谷から ${shinjuku.approx?.ja ?? ''}${shinjuku.min}分</span>／<span class="hm-nw">羽田空港から ${haneda.approx?.ja ?? ''}${haneda.min}分</span>／<span class="hm-nw">成田空港から ${narita.approx?.ja ?? ''}${narita.min}分</span>`;
 const facts = [
   { icon: 'train', n: train, unit: en ? ' MIN' : '分', k: en ? `From Tokyo Sta. ${BT}` : '東京駅から電車で', d: nw(en ? 'From Shinjuku or Shibuya, take the Shonan-Shinjuku Line bound for Zushi. No transfers.' : '新宿・渋谷からは湘南新宿ラインの逗子行きで。乗り換えなしで着きます。'), more, count: true },
   { icon: 'walk', n: walk, unit: en ? ' MIN' : '分', k: en ? 'From Kamakura Sta.' : '鎌倉駅から', d: nw(en ? 'East Exit, then down Wakamiya-oji toward the sea.' : '東口を出て、若宮大路を海の方向へ。'), count: true },
