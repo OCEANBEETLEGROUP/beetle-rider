@@ -78,7 +78,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     // Non-Japan first visit → redirect to /en/ and set cookie
     const response = new Response(null, {
       status: 302,
-      headers: { Location: '/en' + path },
+      // ?utm_… や gclid などの目印を落とさない（2026-12-10: 海外の初回の人のインスタの UTM が消えていた）
+      headers: { Location: '/en' + path + url.search },
     });
     response.headers.set(
       'Set-Cookie',
