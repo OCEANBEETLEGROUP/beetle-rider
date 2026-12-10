@@ -51,7 +51,7 @@ const tx = (k: string) => noDash(t(lang, k as any) as string, lang);
 // ① 2行の題（言葉は同じ・2つの箱に分けるだけ）
 const dareCut = dare.indexOf(' HANDLE');
 const dareLines = dareCut > 0 ? [dare.slice(0, dareCut), dare.slice(dareCut + 1)] : [dare];
-// 題の下の一言（10回目 12/10・BRIEF10 2-1）: 日「これは普通のレンタルバイクではない。まず本当に乗れんのか？」／英「This is not a rental bike.」（前置きの1文目のまま）。
+// 題の下の一言（10回目 12/10・BRIEF10 2-1）: 日「これは普通のレンタルバイクではない。あなたは本当に乗れるのか？」（12/10 BRIEF11 1-6。前は「まず本当に乗れんのか？」）／英「This is not a rental bike.」（前置きの1文目のまま）。
 // 右の前置き（body1＋body2 の最初の1文）は外した＝上の段は 題 → 一言 の縦1列。sub は前の呼び方のため受けるだけ（使わない）
 const lead = tx('chopper.byr.lead');
 
@@ -86,7 +86,8 @@ const UI = en
     <div class="byr__top">
       <h2 class="byr__k">{heading}</h2>
       <p class="app-h1 byr__t">{dareLines.map((ln, i) => i === 0 ? <span class="byr__l">{ln}</span> : <Fragment>{' '}<em class="byr__l">{ln}</em></Fragment>)}</p>
-      {lead && <p class="byr__jp" set:html={nwText(lead, ja)} />}
+      {/* 12/10（BRIEF11 1-6）: スマホで「では／ない。」と折れないよう、日本語は「普通の」の後にも折れる所を置く（1行に入る幅では効かない・字は変えない） */}
+      {lead && <p class="byr__jp" set:html={nwText(lead, ja).replace(/の(?=<span class="hm-nw">レンタルバイク<\/span>)/, 'の<wbr>')} />}
     </div>
 
     {/* ② 言い切りのカード */}
@@ -182,15 +183,17 @@ const UI = en
   :global(html[lang="en"]) .byr-q__t { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-sub); letter-spacing: .01em; text-transform: uppercase; line-height: 1.05; }
   .byr-q__d { grid-column: 2; margin: 0; max-width: 36em; font-size: var(--app-fs-15); line-height: 1.8; color: var(--app-soft); }
 
-  /* 決まり2つ（赤い線の枠・開いたまま） */
+  /* 決まり2つ（赤い面・開いたまま） */
   .byr-rules { display: grid; gap: 12px; margin-top: var(--app-sec-y2); }
-  .byr-rule { border-radius: var(--app-r-card); padding: 20px; box-shadow: inset 0 0 0 var(--app-line-w2) var(--color-brand-hot); }
+  /* 12/10（BRIEF11 1-7・TAKE「「大型二輪が必要」と「飲酒後の乗車」の警告は、縁だけでなく、カード自体を赤くしていいです」）: 赤い枠だけ → 面を赤（--color-brand #C30E23）・字は白。
+     中の「外国人の方」の行の線は白 55%・＋の四角は白の線（前の白 14%・白 30% の線は赤の上で見えない） */
+  .byr-rule { border-radius: var(--app-r-card); padding: 20px; background: var(--color-brand); color: #fff; }
   .byr-rule h3 { margin: 0 0 8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-kv); line-height: 1.4; word-break: auto-phrase; }
   :global(html[lang="en"]) .byr-rule h3 { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-sub); line-height: 1.05; text-transform: uppercase; }
   .byr-rule p { margin: 0; max-width: 36em; font-size: var(--app-fs-15); line-height: 1.85; }
   .byr-rule p + p { margin-top: .7em; }
-  .byr-rule__more { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-top: 12px; padding: 0; border: 0; border-top: 1px solid var(--app-hair); background: none; color: #fff; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); text-align: left; cursor: pointer; }
-  .byr-rule__more > i { position: relative; flex: none; width: 32px; height: 32px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); transition: background-color .2s, box-shadow .2s, transform .3s var(--app-spring); }
+  .byr-rule__more { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-top: 12px; padding: 0; border: 0; border-top: 1px solid #FFFFFF8C; background: none; color: #fff; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); text-align: left; cursor: pointer; }
+  .byr-rule__more > i { position: relative; flex: none; width: 32px; height: 32px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) #fff; transition: background-color .2s, box-shadow .2s, transform .3s var(--app-spring); }
   .byr-rule__more > i::before, .byr-rule__more > i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 0; background: #fff; transition: transform .3s var(--app-spring), background-color .2s; }
   .byr-rule__more > i::after { transform: rotate(90deg); }
   .byr-rule__more[aria-expanded="true"] > i { background: #fff; box-shadow: none; transform: rotate(180deg); }

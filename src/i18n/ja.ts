@@ -131,7 +131,7 @@ export default {
   'chopper.protocol.body1': 'これは普通のレンタルバイクではない。',
   'chopper.protocol.body2': '1990年代のハーレーダビッドソン・スポーツスターをベースにしたカスタムチョッパー。リジッドフレーム。路面の振動がダイレクトに伝わる。いつトラブルが起きて止まっても、それ自体が体験。快適さを求めるなら、ここではなく別の店へ。',
   'chopper.protocol.cta': 'THINK YOU CAN HANDLE THIS?',
-  'chopper.byr.lead': 'これは普通のレンタルバイクではない。まず本当に乗れんのか？',
+  'chopper.byr.lead': 'これは普通のレンタルバイクではない。あなたは本当に乗れるのか？',
   'chopper.byr.c1.t': 'リジッドフレーム。',
   'chopper.byr.c1.d': 'リアサスは無い。路面の振動がそのまま体に来る。',
   'chopper.byr.c2.t': '90年代のスポーツスター。',
