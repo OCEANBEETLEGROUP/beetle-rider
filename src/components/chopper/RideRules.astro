@@ -1,0 +1,246 @@
+---
+/**
+ * RideRules：BEFORE YOU RIDE（2026-12-09・7回目・TEXT7.md 4 章・KIT.md 3-13・LEAD.md F）
+ *   TAKE 12/08 夜「before you ride think you can this 内容変えて再構築してもいいよ。…『お前まず本当に乗れんのか？』っていう
+ *   上から目線のスタンスのお店にしたい、ということだけ押さえてれば」
+ *   CHOPPER の一覧（/chopper/）と車両のページ（/chopper/<車両>/）で同じ部品。上から:
+ *   ① 題 Before You Ride. → 2行の大きい題 THINK YOU CAN ／ HANDLE THIS?（2行目は明るい赤・今の DEV 並みの大きさ）→ 題の下の一言
+ *      （10回目 12/10: 日「これは普通のレンタルバイクではない。まず本当に乗れんのか？」・英「This is not a rental bike.」。右の前置きは外した）
+ *   ② 2026-12-10（8回目・TAKE 12/10「質問回答形式やめて。…以前みたいな書き方で大丈夫」・BRIEF8 4 章）: 問いをやめて言い切りのカード4つ（li.app-q・data-q="1"〜"4"）
+ *      題 → 文。押す字・返事・数える板・メーター・もう一度答える・答えの JS・「車両保険は無い。」・決まりの前の一言は外した
+ *      リジッドでない車両（rigid={false}）はカード 1 を出さない（data-q は 2〜4 のまま）
+ *   ③ 黒い板（締めの一言 chopper.byr.end とボタン）は 9回目（12/10・TAKE「左カラムを消して、1、2、3、4を2×2の配置にして」）に外した。
+ *      i18n の chopper.byr.end・chopper.byr.choose は残る（使う所は無い）。予約のボタンはページのほかの所（タブの右・下のバー・車両の棚）にある
+ *   ④ 2つの決まり（免許・飲酒）を開いたまま。免許の「外国人の方」の続きは押して開く（今のまま）
+ *   ⑤ 残りの 11 の約束ごと（質問の一覧 .app-qa・種類のチップ・開く行）と RIDE GUIDE（部品 RideGuideCard）。PC は右に RIDE GUIDE が付いてくる
+ *   ・PC（9回目 12/10）: 題が横いっぱい → カードを 2×2（リジッドでない車両の3枚は横に3つ）→ 決まり2つを横に2つ（1行2列・高さをそろえる）
+ *     → 質問の一覧（左）と RIDE GUIDE（右 340px）。RIDE GUIDE の上の端は質問の最初の行の上の端にそろえる（/ebike/ の RULES の組みに合わせた）
+ *   ・写真は入れない。新しい約束（返金・代車・迎え 等）は書かない。文は i18n のまま（chopper.byr.*・chopper.faq.*・chopper.protocol.*）。ダッシュは noDash で外す
+ *   置き方: ページの区切り（section.app-sec#beforeYouRide > .app-wrap）の中に置く
+ *   props: dare・heading・sub（前のまま）／label・detail（使わない・前の呼び方のため残す）／rigid（既定 true）／faqId（質問の一覧の id。CHOPPER の一覧のタブの行き先 #faq）
+ */
+import { t } from '../../i18n/index';
+import { getLangFromUrl } from '../../i18n/config';
+import { noDash } from '../text/noDash';
+import RideGuideCard from './RideGuideCard.astro';
+import { nwText, nwHtml } from './nw';
+// カードの題: 「予定どおりに行かない日も／ある。」と2字だけ落ちない（別の目 12/10）＝文の終わりの「日もある。」を1つの塊に。字は変えない
+const nwTitle = (s: string) => nwText(s, ja).replace(/日もある。$/, '<span class="hm-nw">日もある。</span>');
+
+interface Props {
+  /** 大きい2行の題の文（一覧は chopper.protocol.cta・車両のページは detail.protocol.thinkYouCan。どちらも THINK YOU CAN HANDLE THIS?） */
+  dare: string;
+  label?: string;
+  /** 題（Before You Ride.） */
+  heading: string;
+  /** 前置きの1文目（chopper.protocol.body1） */
+  sub?: string;
+  /** 車両のページ（ボタンが BOOK THIS MACHINE・#planCards） */
+  detail?: boolean;
+  /** リジッドフレームの車両か（false＝カード 1 を出さない） */
+  rigid?: boolean;
+  /** 質問の一覧の id（CHOPPER の一覧のタブの行き先） */
+  faqId?: string;
+}
+const { dare, heading, sub, rigid = true, faqId } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+const ja = !en;
+const tx = (k: string) => noDash(t(lang, k as any) as string, lang);
+
+// ① 2行の題（言葉は同じ・2つの箱に分けるだけ）
+const dareCut = dare.indexOf(' HANDLE');
+const dareLines = dareCut > 0 ? [dare.slice(0, dareCut), dare.slice(dareCut + 1)] : [dare];
+// 題の下の一言（10回目 12/10・BRIEF10 2-1）: 日「これは普通のレンタルバイクではない。あなたは本当に乗れるのか？」（12/10 BRIEF11 1-6。前は「まず本当に乗れんのか？」）／英「This is not a rental bike.」（前置きの1文目のまま）。
+// 右の前置き（body1＋body2 の最初の1文）は外した＝上の段は 題 → 一言 の縦1列。sub は前の呼び方のため受けるだけ（使わない）
+const lead = tx('chopper.byr.lead');
+
+// ② 言い切りのカード（rigid でない車両は 1 を出さない）
+const CARDS = (rigid ? [1, 2, 3, 4] : [2, 3, 4]).map((n) => ({ n, t: tx(`chopper.byr.c${n}.t`), d: tx(`chopper.byr.c${n}.d`) }));
+
+// ④ 決まり（免許・飲酒）。最初の段落を見せ、免許の続きは頭の太字（外国人の方）を押す所の言葉にする（言葉は答えの中のまま）
+const BR2 = /<br\s*\/?>\s*<br\s*\/?>/i;
+const trimBr = (s: string) => s.replace(/^(?:\s|<br\s*\/?>)+/i, '').replace(/(?:\s|<br\s*\/?>)+$/i, '');
+const paras = (html: string) => html.split(BR2).map(trimBr).filter(Boolean);
+const MUST = ['license', 'alcohol'].map((k) => {
+  const ps = paras(tx(`chopper.faq.${k}.content`));
+  let moreLabel = '';
+  let more = ps.slice(1);
+  const m = more[0]?.match(/^<strong[^>]*>([^<]*)<\/strong>\s*/i);
+  if (m) { moreLabel = m[1].replace(/[：:]\s*$/, '').trim(); more = [more[0].slice(m[0].length), ...more.slice(1)]; }
+  return { k, title: tx(`chopper.faq.${k}.title`), lead: ps[0] || '', moreLabel, more };
+});
+
+// ⑤ 残りの 11（種類は TEXT7.md 6-6 の割り当て）
+const CAT: Record<string, string> = { weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money' };
+const KEYS = ['weather', 'checkin', 'equipment', 'clothing', 'fuel', 'toll', 'insurance', 'tandem', 'luggage', 'extension', 'cancel'];
+const rows = KEYS.map((k) => ({ k, c: CAT[k], q: tx(`chopper.faq.${k}.title`), a: paras(tx(`chopper.faq.${k}.content`)) }));
+const UI = en
+  ? { faqSub: '', cats: [['all', 'ALL'], ['day', 'ON THE DAY'], ['gear', 'GEAR'], ['road', 'ON THE ROAD'], ['money', 'MONEY']], catsLabel: 'Question type', hitsW: 'QUESTIONS' }
+  : { faqSub: 'よくある質問', cats: [['all', 'すべて'], ['day', '当日のこと'], ['gear', '装備'], ['road', '走る'], ['money', 'お金']], catsLabel: '質問の種類', hitsW: '件の質問' };
+---
+
+<div class="byr-all">
+  <div class="byr">
+    {/* ① 題・2行の大きい題・一言・前置き */}
+    <div class="byr__top">
+      <h2 class="byr__k">{heading}</h2>
+      <p class="app-h1 byr__t">{dareLines.map((ln, i) => i === 0 ? <span class="byr__l">{ln}</span> : <Fragment>{' '}<em class="byr__l">{ln}</em></Fragment>)}</p>
+      {/* 12/10（BRIEF11 1-6）: スマホで「では／ない。」と折れないよう、日本語は「普通の」の後にも折れる所を置く（1行に入る幅では効かない・字は変えない） */}
+      {lead && <p class="byr__jp" set:html={nwText(lead, ja).replace(/の(?=<span class="hm-nw">レンタルバイク<\/span>)/, 'の<wbr>')} />}
+    </div>
+
+    {/* ② 言い切りのカード */}
+    <ol class:list={['byr__qs', CARDS.length === 3 && 'byr__qs--3']}>
+      {CARDS.map((q) => (
+        <li class="app-q byr-q" data-q={String(q.n)}>
+          <h3 class="byr-q__t" set:html={nwTitle(q.t)} />
+          <p class="byr-q__d" set:html={nwText(q.d, ja)} />
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  {/* ④ 2つの決まり（開いたまま・前の一言は 12/10 に外した） */}
+  <div class="byr-rules">
+    {MUST.map((it, i) => (
+      <div class="app-rule byr-rule">
+        <h3 set:html={nwText(it.title, ja)} />
+        <p set:html={nwHtml(it.lead, ja)} />
+        {it.more.length > 0 && (it.moreLabel ? (
+          <>
+            <button type="button" class="byr-rule__more" aria-expanded="false" aria-controls={`byrMust${i}`} data-cp-rule>
+              <span>{it.moreLabel}</span><i aria-hidden="true"></i>
+            </button>
+            <div class="byr-rule__body" id={`byrMust${i}`} hidden>{it.more.map((p) => <p set:html={nwHtml(p, ja)} />)}</div>
+          </>
+        ) : it.more.map((p) => <p set:html={nwHtml(p, ja)} />))}
+      </div>
+    ))}
+  </div>
+
+  {/* ⑤ 質問の一覧（残りの 11）と RIDE GUIDE。スマホは RIDE GUIDE が先 */}
+  <div class="app-faq byr-faq">
+    <div class="app-faq__main byr-faq__main" id={faqId}>
+      <div class="app-head app-head--s">
+        <div class="app-head__t"><h3 class="app-h2 app-h2--s">FAQ</h3>{UI.faqSub && <p class="app-sub">{UI.faqSub}</p>}</div>
+      </div>
+      <div class="app-qa">
+        <div class="app-qa__tools">
+          <div class="app-chips app-chips--rail" role="group" aria-label={UI.catsLabel}>
+            {UI.cats.map(([k, l], i) => <button type="button" class:list={['app-chip', en && 'app-chip--en']} data-cat={k} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
+          </div>
+        </div>
+        <p class="app-qa__hits app-vh" aria-live="polite">{en ? <Fragment><b data-r="hits">{rows.length}</b> {UI.hitsW}</Fragment> : <Fragment><b data-r="hits">{rows.length}</b>{UI.hitsW}</Fragment>}</p>
+        <div class="app-qa__cols">
+          <div class="app-list">
+            {rows.map((r) => (
+              <details class="app-acc" id={`byr-${r.k}`} data-c={r.c}>
+                <summary class="app-row"><span class="app-acc__q" set:html={nwText(r.q, ja)} /><span class="app-acc__x" aria-hidden="true"></span></summary>
+                <div class="app-acc__a">{r.a.map((p) => <p set:html={nwHtml(p, ja)} />)}</div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="app-faq__side byr-faq__side">
+      <RideGuideCard />
+    </aside>
+  </div>
+</div>
+
+<script>
+  // ---- 決まりの続き（外国人の方）を開く・閉じる ----
+  document.querySelectorAll<HTMLButtonElement>('[data-cp-rule]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = document.getElementById(btn.getAttribute('aria-controls') || '');
+      if (!box) return;
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      box.hidden = !open;
+    });
+  });
+</script>
+
+<style>
+  /* ===== BEFORE YOU RIDE（形は KIT.md 3-13・見本 kit.css の .app-byr・.app-q・.app-verdict・.app-rules・.app-faq--g を、この部品の名前で写した） ===== */
+  .byr-all { display: grid; }
+  .byr { display: grid; gap: 18px; }
+  .byr__top { display: grid; gap: 12px; }
+  .byr__k { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-26); line-height: 1; letter-spacing: .08em; text-transform: uppercase; color: var(--app-mute); }
+  .byr__t { font-size: clamp(54px, 16vw, 68px); line-height: .9; }
+  .byr__l { display: block; }
+  .byr__jp { margin: 0; font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-22); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+  /* 英語の一言（前置きの1文目 This is not a rental bike.）は前の前置きの太字と同じ英字の組み（斜体・大文字） */
+  :global(html[lang="en"]) .byr__jp { font-family: var(--app-font-head); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .01em; line-height: 1.1; }
+
+  /* 言い切りのカード（10回目: 塗らずに 1px の線＋角 8px）。頭の番号は数えた順（リジッドでない車両は 1〜3） */
+  .byr__qs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: q; }
+  .byr-q { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); padding: 18px 18px 16px; }
+  .byr-q::before { counter-increment: q; content: counter(q); grid-row: 1 / span 2; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-h3); line-height: .86; color: var(--app-mute); min-width: .62em; }
+  .byr-q__t { grid-column: 2; grid-row: 1; margin: 0; font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-sub); line-height: 1.35; }
+  :global(html[lang="en"]) .byr-q__t { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-sub); letter-spacing: .01em; text-transform: uppercase; line-height: 1.05; }
+  .byr-q__d { grid-column: 2; margin: 0; max-width: 36em; font-size: var(--app-fs-15); line-height: 1.8; color: var(--app-soft); }
+
+  /* 決まり2つ（赤い面・開いたまま） */
+  .byr-rules { display: grid; gap: 12px; margin-top: var(--app-sec-y2); }
+  /* 12/10（BRIEF11 1-7・TAKE「「大型二輪が必要」と「飲酒後の乗車」の警告は、縁だけでなく、カード自体を赤くしていいです」）: 赤い枠だけ → 面を赤（--color-brand #C30E23）・字は白。
+     中の「外国人の方」の行の線は白 55%・＋の四角は白の線（前の白 14%・白 30% の線は赤の上で見えない） */
+  .byr-rule { border-radius: var(--app-r-card); padding: 20px; background: var(--color-brand); color: #fff; }
+  .byr-rule h3 { margin: 0 0 8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-kv); line-height: 1.4; word-break: auto-phrase; }
+  :global(html[lang="en"]) .byr-rule h3 { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-sub); line-height: 1.05; text-transform: uppercase; }
+  .byr-rule p { margin: 0; max-width: 36em; font-size: var(--app-fs-15); line-height: 1.85; }
+  .byr-rule p + p { margin-top: .7em; }
+  .byr-rule__more { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-top: 12px; padding: 0; border: 0; border-top: 1px solid #FFFFFF8C; background: none; color: #fff; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); text-align: left; cursor: pointer; }
+  .byr-rule__more > i { position: relative; flex: none; width: 32px; height: 32px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) #fff; transition: background-color .2s, box-shadow .2s, transform .3s var(--app-spring); }
+  .byr-rule__more > i::before, .byr-rule__more > i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 0; background: #fff; transition: transform .3s var(--app-spring), background-color .2s; }
+  .byr-rule__more > i::after { transform: rotate(90deg); }
+  .byr-rule__more[aria-expanded="true"] > i { background: #fff; box-shadow: none; transform: rotate(180deg); }
+  .byr-rule__more[aria-expanded="true"] > i::before, .byr-rule__more[aria-expanded="true"] > i::after { background: var(--color-ink); }
+  .byr-rule__more[aria-expanded="true"] > i::after { transform: rotate(0); }
+  .byr-rule__more:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .byr-rule__body { padding-top: 6px; }
+
+  /* 質問の一覧と RIDE GUIDE（スマホは RIDE GUIDE が先） */
+  .byr-faq { margin-top: 36px; }
+  .byr-faq__side > :global(*) { order: -1; }
+  :global(html[lang="ja"]) .byr-all :is(.byr-q__d, .byr-rule p) { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
+
+  @media (max-width: 1023px) {
+    .byr-faq__main { margin-top: 26px; }
+  }
+
+  @media (min-width: 768px) {
+    .byr__t { font-size: 96px; }
+  }
+
+  /* PC（9回目 12/10・TAKE「左カラムを消して、1、2、3、4を2×2の配置にして。大型免許と飲酒運転のやつも同様に1行2列で」）:
+     題は横いっぱい（10回目: 一言は題の下に縦1列・前置きは外した）→ カード 2×2（3枚のときは横に3つ）→ 決まり2つを横に2つ。間は 16px でそろえ、横の段の高さもそろえる */
+  @media (min-width: 1024px) {
+    .byr { gap: 40px; }
+    .byr__top { gap: 14px; }
+    .byr__t { font-size: clamp(100px, 9.6vw, 140px); margin-bottom: 10px; }
+    .byr__jp { font-size: var(--app-fs-h3); }
+    .byr__qs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .byr__qs--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .byr-q { align-content: start; padding: 22px 24px 20px; }
+    .byr-q__t { font-size: var(--app-fs-sub); }
+    .byr-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: stretch; }
+    .byr-rule { padding: 22px 24px; }
+    /* 質問の一覧と RIDE GUIDE（/ebike/ の RULES と同じ組み: 横の列 340px・間 56px）。RIDE GUIDE は質問の最初の行の高さから始める＝
+       題（FAQ）・種類のチップ・行の一覧を同じ行の線に乗せる（subgrid）。#faq（タブの行き先）は左の列のまま */
+    .byr-faq { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto 1fr; gap: 0 56px; margin-top: 64px; }
+    .byr-faq__main { grid-column: 1; grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; }
+    .byr-faq__main > .app-head { grid-row: 1; }
+    .byr-faq__main > .app-qa { grid-row: 2 / span 2; grid-template-rows: subgrid; gap: 0; }
+    .byr-faq__main > .app-qa > .app-qa__tools { grid-row: 1; margin-bottom: 14px; }
+    .byr-faq__main > .app-qa > .app-qa__cols { grid-row: 2; }
+    .byr-faq__side { grid-column: 2; grid-row: 3; }
+    .byr-faq__side > :global(*) { order: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .byr-rule__more > i, .byr-rule__more > i::before, .byr-rule__more > i::after { transition: none; }
+  }
+</style>

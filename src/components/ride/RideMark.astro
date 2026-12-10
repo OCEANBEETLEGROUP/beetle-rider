@@ -1,0 +1,28 @@
+---
+/**
+ * ride/RideMark：行の頭の印（ライドガイドの ○× の行・手順・注意）。2026-12-09（r7・ride の係）。
+ *   ok＝白い丸に墨の ✓ ／ ng＝赤い丸の線に白い ✕（KIT.md 4-2「○は白い丸・×は赤い丸の線」）／ warn＝赤い丸に白い「!」／ info＝白い小さい点
+ *   <RideMark k="ok" />   <RideMark k="ng" s />（s＝小さい: 写真の下の名前の頭）
+ * 読み上げない（行の文が同じことを言っている）。色は変数（墨＝--color-ink・赤＝--color-brand-hot）
+ */
+interface Props { k: string; s?: boolean; }
+const { k, s } = Astro.props;
+---
+<span class:list={['rm', `rm--${k}`, s && 'rm--s']} aria-hidden="true">
+  {k === 'ok' && <svg viewBox="0 0 32 32"><circle class="rm__c" cx="16" cy="16" r="15" /><polyline class="rm__p" points="9.5 16.5 14 21 22.5 11.5" /></svg>}
+  {k === 'ng' && <svg viewBox="0 0 32 32"><circle class="rm__c" cx="16" cy="16" r="14" /><path class="rm__p" d="M11 11 21 21M21 11 11 21" /></svg>}
+  {k === 'warn' && <svg viewBox="0 0 32 32"><circle class="rm__c" cx="16" cy="16" r="15" /><path class="rm__p" d="M16 8.5v9.5M16 23v.5" /></svg>}
+</span>
+<style>
+  .rm { display: grid; place-items: center; flex: none; width: 32px; height: 32px; }
+  .rm svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .rm__p { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .rm--ok .rm__c { fill: #fff; }
+  .rm--ok .rm__p { stroke: var(--color-ink); }
+  .rm--ng .rm__c { fill: none; stroke: var(--color-brand-hot); stroke-width: 2.6; }
+  .rm--ng .rm__p { stroke: #fff; stroke-width: 2.6; }
+  .rm--warn .rm__c { fill: var(--color-brand); }
+  .rm--warn .rm__p { stroke: #fff; stroke-width: 3.2; }
+  .rm--info::before { content: ""; width: 8px; height: 8px; border-radius: 0; background: #fff; }
+  .rm--s { width: 26px; height: 26px; }
+</style>

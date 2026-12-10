@@ -2,10 +2,23 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getImage } from 'astro:assets';
 import CmsImage from '../../components/CmsImage.astro';
-import IdpChecker from '../../components/IdpChecker.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import AppTabs from '../../components/app/AppTabs.astro';
+import AppBar from '../../components/app/AppBar.astro';
+import AppBtn from '../../components/app/AppBtn.astro';
+import AppIbtn from '../../components/app/AppIbtn.astro';
+import AppIc from '../../components/app/AppIc.astro';
+import AppList from '../../components/app/AppList.astro';
+import AppRow from '../../components/app/AppRow.astro';
+import Shelf from '../../components/ui/Shelf.astro';
+import FleetTile from '../../components/chopper/FleetTile.astro';
+import { getVehicles } from '../../lib/microcms';
+import LicenseCard from '../../components/chopper/LicenseCard.astro';
+import RideRules from '../../components/chopper/RideRules.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import type { Vehicle } from '../../lib/microcms';
+import { noDash } from '../text/noDash';
 
 interface Props {
   vehicle: Vehicle;
@@ -29,8 +42,8 @@ const metaTitle = en
   ? `${vehicle.name} — Custom Chopper Rental in Kamakura｜BEETLE RIDER`
   : `${vehicle.name} — 鎌倉チョッパーレンタル｜BEETLE RIDER`;
 const metaDesc = en
-  ? `Rent ${vehicle.name}, a one-of-one custom chopper built on a ${vehicle.base}, in Kamakura, Japan. From ¥${dayPriceFormatted}/day. License + IDP required, free cancellation until 5 days before.`
-  : `${vehicle.base}ベースの世界に1台のカスタムチョッパー「${vehicle.name}」を鎌倉でレンタル。1日¥${dayPriceFormatted}〜、5日前まで無料キャンセル。要二輪免許。`;
+  ? `Rent ${vehicle.name}, a one-of-one custom chopper built on a ${vehicle.base}, in Kamakura, Japan. From ¥${dayPriceFormatted}/day. License + IDP required, free cancellation more than 5 days before.`
+  : `${vehicle.base}ベースの世界に1台のカスタムチョッパー「${vehicle.name}」を鎌倉でレンタル。1日¥${dayPriceFormatted}〜、5日以上前は無料キャンセル。要二輪免許。`;
 
 // Instagram link helper
 function igLink(handle?: string) {
@@ -40,27 +53,43 @@ function igLink(handle?: string) {
 }
 const builderIg = igLink(vehicle.builder);
 const painterIg = igLink(vehicle.painter);
+// インスタの名前は「_」の後ろでだけ折る（@oceanbeetle_ ／ motorcycle。字は変えない・<wbr> は見えない）。入らない幅で「motorcy／cle」と語の途中で割れないように
+// 日本語の料金の説明は、文と句（「。」「、」まで）ごとの塊で折る（「朝／10時出発」のように句の途中で割れないように。字は変えない）
+const jaChunks = (x: string) => (en ? [x] : (x.match(/[^。、]+[。、]?/g) ?? [x]));
+const igParts = (h: string) => h.split('_').map((part, i, a) => (i < a.length - 1 ? part + '_' : part));
 
+// 車両の番号（NO. 03）。名前の下の小さい英字の行に出す（2026-12-04・4回目: 名前の横の手書きは外した）
+const vehicleNo = String(index).padStart(2, '0');
+
+// 仕様の行の値は1つの字体のまま（2026-12-04 まとめ1回目 I-2: 「4-Speed」「F19in/R16in」の数字だけ .br-num にすると、1つの値の中で字体が2つ混ざって見えた。
+// 立った数字 .br-num は値段・写真の数・棚の数だけ）
+
+// 値が無いときの印（長いダッシュは使わない決まり＝ハイフンにした・2026-11-29）
+const NONE = '-';
 const specs = [
   { label: t('detail.specs.model') as string, value: vehicle.base },
   { label: t('detail.specs.engine') as string, value: vehicle.engine || 'Evolution Sportster' },
-  { label: t('detail.specs.transmission') as string, value: vehicle.transmission || '—' },
-  { label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || '—' },
-  { label: t('detail.specs.tires') as string, value: vehicle.tires || '—' },
-  { label: t('detail.specs.weight') as string, value: vehicle.weight || '—' },
-  { label: t('detail.specs.style') as string, value: vehicle.style || '—' },
+  { label: t('detail.specs.transmission') as string, value: vehicle.transmission || NONE },
+  { label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || NONE },
+  { label: t('detail.specs.tires') as string, value: vehicle.tires || NONE },
+  { label: t('detail.specs.weight') as string, value: vehicle.weight || NONE },
+  { label: t('detail.specs.style') as string, value: vehicle.style || NONE },
 ];
 
 // Gallery: hero (thumbnail) + gallery images
+// 写真の説明（alt）は日本語のページなら日本語（2026-12-02 点検の直し R3-R3-09）
 const allImages = [
-  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height, alt: `${vehicle.name} — Main` },
+  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height, alt: en ? `${vehicle.name}: main photo` : `${vehicle.name}：写真 1` },
   ...(vehicle.gallery || []).map((img, i) => ({
     url: img.url,
     w: img.width,
     h: img.height,
-    alt: `${vehicle.name} — ${i + 2}`,
+    alt: en ? `${vehicle.name}: photo ${i + 2}` : `${vehicle.name}：写真 ${i + 2}`,
   })),
 ];
+// 写真送りのボタン・点の読み上げの名前（日本語のページは日本語）。点の名前はスクリプトが「写真 1」…と付ける
+// group＝スライダーの箱の名前（2026-12-04: 矢印キーを、フォーカスがこの箱の中にあるときだけ動かすために、箱をフォーカスできるようにした）
+const slideLabel = en ? { prev: 'Previous', next: 'Next', dot: 'Photo', group: `${vehicle.name}: photos` } : { prev: '前の写真', next: '次の写真', dot: '写真', group: `${vehicle.name}の写真` };
 
 // 車両別OGP画像（1200×630・SNS/DMシェア時にこの車両の写真が出る）
 const ogGen = await getImage({
@@ -72,12 +101,25 @@ const ogGen = await getImage({
   format: 'jpeg',
 });
 
-// FAQ items using chopper.faq.* keys
-const faqKeys = ['license', 'alcohol', 'weather', 'checkin', 'equipment', 'clothing', 'fuel', 'toll', 'insurance', 'tandem', 'luggage', 'extension', 'cancel'] as const;
-const faqItems = faqKeys.map(key => ({
-  title: t(`chopper.faq.${key}.title` as any) as string,
-  content: t(`chopper.faq.${key}.content` as any) as string,
+// ページの下の「ほかの車両」の棚（2026-12-04）。CHOPPER の一覧と同じ出し方: 公開が終わった物（closedAt）は除く・hidden は COMING SOON・
+// 写真は一覧と同じ URL と幅 800（＝写真を取り直さない）。今見ている車両は除く。
+// microCMS へは車両のページ 16 枚で1回だけ聞く（ビルドの間 globalThis に持つ。読むだけ）
+const g = globalThis as any;
+g.__r4VehiclesAll ??= getVehicles();
+const { contents: vehiclesAll } = await g.__r4VehiclesAll;
+const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !== vehicle.slug).map((v) => ({
+  slug: v.slug,
+  name: v.name,
+  base: v.base,
+  kind: v.style === 'Stock' ? 'Stock' : `Hard Tail ${v.style || 'Chopper'}`,
+  img: v.thumbnail.url + '?w=800&q=80',
+  imgW: v.thumbnail.width,
+  imgH: v.thumbnail.height,
+  price: v.dayRidePrice,
+  status: v.status?.[0] || 'active',
 }));
+
+// 約束ごと（chopper.faq.*）・語り・THINK YOU CAN HANDLE THIS? は共通の部品 chopper/RideRules（CHOPPER の一覧と同じ・2026-12-02 点検の直し）
 ---
 
 {isHidden ? (
@@ -91,313 +133,246 @@ const faqItems = faqKeys.map(key => ({
 ) : (
 <BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src}>
 
-  <!-- Back Link -->
-  <div class="pt-[calc(80px+24px)] px-6 md:px-10 max-w-[1200px] mx-auto">
-    <a href={localePath('/chopper', lang)} class="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.15em] uppercase text-white/40 hover:text-white transition-colors">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-      <span>{t('detail.backToFleet')}</span>
-    </a>
-  </div>
+  {/* 2026-12-09（r7・6回目・TAKE 12/08 夜「もっとアプリライクなレイアウトというかデザイン、アニメーションに」）: アプリの部品で組み直した（KIT.md 4-2）。
+       上: 戻る・名前・状態の点・写真のスライダー（id は今のまま。数は .app-count・点は .app-dots の形・小さい写真の列は .app-roster の形）
+       → ページの中のタブ（PLANS・LICENSE・SPECIFICATIONS・BEFORE YOU RIDE。PC は右に値段と予約への入口）
+       → 料金のカード2枚（.app-price の形・白い面）→ LICENSE CHECK → SPECIFICATIONS（.app-list の行・BUILD と PAINT は押せる行）→ BEFORE YOU RIDE → ほかの車両の棚（PC は4枚）
+       → スマホの下のバー（車両の名前・値段・#floatingCta・DM）。料金のカードが見えている間は引っこむ（data-bar-away）。
+       🔴 予約（Bokun）のボタン2つの class・data-src・data-testid・disabled・言葉は1文字も変えていない（置く場所だけ）。字も今のまま（題・値段・説明・含まれる物・注記） */}
 
-  <!-- Section 1: Vehicle Hero -->
-  <section class="px-4 md:px-6 lg:px-10 pb-16 max-w-[1200px] mx-auto pt-6">
-    <!-- Top Info -->
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 reveal">
-      <div>
-        <p class="font-[family-name:var(--font-heading)] text-xs text-brand tracking-[0.2em] mb-2">
-          NO. {String(index).padStart(2, '0')}
-        </p>
-        <h1 class="font-[family-name:var(--font-heading)] text-[clamp(36px,6vw,72px)] text-white tracking-tight leading-[0.95]">
-          {vehicle.name}
-        </h1>
-        <p class="text-sm font-medium text-white/40 tracking-wide mt-4">
-          {vehicle.base} — {vehicle.style || 'Chopper'}
-        </p>
-      </div>
-      <div class:list={["flex items-center gap-2 px-4 py-2 rounded-full border shrink-0", isMaintenance ? "bg-yellow-500/10 border-yellow-500/30" : "bg-white/[0.06] border-white/[0.08]"]}>
-        <div class:list={["w-2 h-2 rounded-full", isMaintenance ? "bg-yellow-500" : "bg-green-500 animate-pulse"]}></div>
-        <span class:list={["text-[11px] font-semibold tracking-[0.15em] uppercase", isMaintenance ? "text-yellow-500" : "text-white/60"]}>{isMaintenance ? 'MAINTENANCE' : t('detail.available')}</span>
-      </div>
-    </div>
+  {/* Section 1: 車両の名前・写真 */}
+  <section class="cd-hero" data-room="head">
+    <div class="app-wrap">
+      <a href={localePath('/chopper', lang)} class="app-more cd-back"><i aria-hidden="true"><AppIc name="left" size="s" /></i><span>{t('detail.backToFleet')}</span></a>
 
-    <!-- Photo Slider -->
-    <div class="relative rounded-2xl lg:rounded-[32px] overflow-hidden aspect-[4/3] md:aspect-video bg-white/[0.03] reveal reveal-delay-1" id="slider">
-      <div class="absolute inset-0">
-        <div class="flex h-full transition-transform duration-[600ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" id="sliderTrack" style={`width: ${allImages.length * 100}%`}>
-          {allImages.map((img, i) => (
-            <div class="h-full relative" style={`width: ${100 / allImages.length}%`}>
-              <CmsImage
-                src={img.url}
-                width={1600}
-                naturalWidth={img.w}
-                naturalHeight={img.h}
-                alt={img.alt}
-                class="w-full h-full object-cover"
-                loading={i === 0 ? "eager" : "lazy"}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <!-- Slider Nav -->
-      <button
-        class="hidden slider-nav absolute top-1/2 -translate-y-1/2 left-3 lg:left-4 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-black/40 border border-white/10 backdrop-blur-xl flex items-center justify-center cursor-pointer z-[5] hover:bg-black/60 hover:border-white/20 transition-all"
-        id="sliderPrev"
-        aria-label="Previous"
-      >
-        <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </button>
-      <button
-        class="hidden slider-nav absolute top-1/2 -translate-y-1/2 right-3 lg:right-4 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-black/40 border border-white/10 backdrop-blur-xl flex items-center justify-center cursor-pointer z-[5] hover:bg-black/60 hover:border-white/20 transition-all"
-        id="sliderNext"
-        aria-label="Next"
-      >
-        <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
-
-      <!-- Counter -->
-      <div class="absolute bottom-5 right-6 z-[5] flex items-baseline gap-1 bg-black/55 backdrop-blur-lg px-4 py-2 rounded-full">
-        <span class="font-[family-name:var(--font-heading)] text-[28px] text-white font-bold" id="sliderCurrent">1</span>
-        <span class="text-xl font-bold text-white/50 mx-[2px]">/</span>
-        <span class="text-xl font-bold text-white/50" id="sliderTotal">{allImages.length}</span>
-      </div>
-
-    </div>
-
-    <!-- Thumbnail Strip -->
-    {allImages.length > 1 && (
-      <div class="flex justify-center gap-2 mt-4 overflow-x-auto pb-2 scrollbar-hide" id="thumbStrip">
-        {allImages.map((img, i) => (
-          <button
-            class:list={[
-              'shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all duration-300 cursor-pointer',
-              i === 0 ? 'border-brand opacity-100' : 'border-transparent opacity-40 hover:opacity-70',
-            ]}
-            data-thumb-index={i}
-          >
-            <CmsImage src={img.url} width={200} naturalWidth={img.w} naturalHeight={img.h} quality={60} alt={img.alt} class="w-full h-full object-cover" loading="lazy" />
-          </button>
-        ))}
-      </div>
-    )}
-
-    <!-- Slider Indicator Dots -->
-    <div class="hidden justify-center items-center gap-2.5 mt-3 pb-2" id="sliderDots">
-    </div>
-  </section>
-
-  <!-- Section 2: Plans & Booking -->
-  <section class="pt-16 pb-24 px-4 md:px-10 bg-deep-red" id="plans">
-    <div class="max-w-[900px] mx-auto">
-      <div class="text-center mb-8 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('detail.plans.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,40px)] text-white tracking-tight">{t('detail.plans.heading')}</h2>
-        <p class="mt-3 text-[11px] font-semibold tracking-[0.08em] text-white/40">✓ {t('common.freeCancelChopper')}</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="planCards">
-        <!-- DAY RIDE -->
-        <div class="relative bg-white/[0.04] border border-brand/100 rounded-[16px] p-10 flex flex-col hover:translate-y-[-4px] transition-all duration-400 bg-[rgba(195,13,35,0.06)] reveal reveal-delay-1">
-          <span class="absolute -top-3 left-10 bg-brand text-white text-[10px] font-bold tracking-[0.15em] uppercase px-3 py-1 rounded-full">{t('detail.dayride.badge')}</span>
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(18px,2vw,24px)] text-white tracking-tight mb-2">{t('detail.dayride.name')}</h3>
-          <p class="text-sm text-white/45 leading-relaxed mb-6">
-            {t('detail.dayride.desc')}
+      {/* 名前（ページの題）・番号・ベース車両・状態（点は丸・緑＝走れる／黄＝メンテナンス） */}
+      <div class="cd-head app-in" style="--app-i:0">
+        <h1 class="br-d cd-title">{vehicle.name}</h1>
+        <div class="cd-info">
+          <p class="br-l cd-meta">
+            NO. {vehicleNo} <span class="cd-sep" aria-hidden="true">/</span> {vehicle.base} <span class="cd-sep" aria-hidden="true">/</span> {vehicle.style || 'Chopper'}
           </p>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(28px,3vw,40px)] text-white tracking-tight mb-1">
-            &yen;{dayPriceFormatted}〜<span class="text-sm font-medium text-white/40 tracking-normal ml-1">{t('common.perDay')}</span>
+          <p class:list={['cd-status', isMaintenance && 'cd-status--mt']}>
+            <i class="cd-status__dot" aria-hidden="true"></i>
+            <span>{isMaintenance ? 'MAINTENANCE' : t('detail.available')}</span>
           </p>
-          <p class="text-xs text-white/30 mb-6">{t('detail.dayride.note')}</p>
-          <ul class="flex flex-col gap-[10px] mb-10 flex-1">
-            {(t('detail.dayride.items') as string[]).map((item) => (
-              <li class="flex items-center gap-[10px] text-[13px] text-white/55">
-                <svg class="w-4 h-4 text-brand shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          {isMaintenance ? (
-            <button class="flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-white/10 text-white/40 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed border-none" disabled>MAINTENANCE</button>
-          ) : vehicle.bokunDayRideId ? (
-            <button class="bokunButton flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-brand text-white text-xs font-bold tracking-[0.15em] uppercase hover:bg-[#a80b1e] hover:translate-y-[-2px] transition-all cursor-pointer border-none" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunDayRideId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
-          ) : (
-            <button class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-brand/50 text-white/60 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed border-none" disabled>
-              <span>{t('common.comingSoon')}</span>
-            </button>
-          )}
-        </div>
-
-        <!-- MULTI-DAY -->
-        <div class="group/multi relative bg-white/[0.04] border border-white/[0.08] rounded-[16px] p-10 flex flex-col hover:border-brand hover:translate-y-[-4px] transition-all duration-400 reveal reveal-delay-2">
-          <h3 class="font-[family-name:var(--font-heading)] text-[clamp(18px,2vw,24px)] text-white tracking-tight mb-2">{t('detail.multiday.name')}</h3>
-          <p class="text-sm text-white/45 leading-relaxed mb-6">
-            {t('detail.multiday.desc')}
-          </p>
-          <p class="font-[family-name:var(--font-heading)] text-[clamp(28px,3vw,40px)] text-white tracking-tight mb-1">
-            &yen;{multiPriceFormatted}〜<span class="text-sm font-medium text-white/40 tracking-normal ml-1">{t('common.per2days')}</span>
-          </p>
-          <p class="text-xs text-white/30 mb-6">{t('detail.multiday.note')}</p>
-          <ul class="flex flex-col gap-[10px] mb-10 flex-1">
-            {(t('detail.multiday.items') as string[]).map((item) => (
-              <li class="flex items-center gap-[10px] text-[13px] text-white/55">
-                <svg class="w-4 h-4 text-brand shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          {isMaintenance ? (
-            <button class="flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-white/10 text-white/40 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed border-none" disabled>MAINTENANCE</button>
-          ) : vehicle.bokunMultiDayId ? (
-            <button class="bokunButton flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-lg bg-transparent border border-white/15 text-white text-xs font-bold tracking-[0.15em] uppercase group-hover/multi:bg-brand group-hover/multi:border-brand hover:translate-y-[-2px] transition-all cursor-pointer" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunMultiDayId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
-          ) : (
-            <button class="flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-transparent border border-white/10 text-white/40 text-xs font-bold tracking-[0.15em] uppercase cursor-not-allowed" disabled>
-              <span>{t('common.comingSoon')}</span>
-            </button>
-          )}
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Section 2.5: License Check（BOOK NOW直後＝予約判断の瞬間に資格確認できる配置） -->
-  <section class="py-20 max-md:py-14 px-4 md:px-10 bg-deep-red border-t border-white/[0.06]" id="licenseCheck">
-    <div class="max-w-[800px] mx-auto">
-      <div class="text-center mb-8 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-brand mb-4">LICENSE CHECK</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,36px)] text-white tracking-[-0.02em] mb-3">{t('detail.license.heading')}</h2>
-        <p class="text-[13.5px] text-white/50 leading-[1.9]">{t('detail.license.sub')}</p>
-      </div>
-      <div class="reveal reveal-delay-1">
-        <IdpChecker lang={lang} showHeader={false} />
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 3: Specs -->
-  <section class="py-24 px-4 md:px-10 bg-deep-red border-t border-white/[0.06]">
-    <div class="max-w-[900px] mx-auto">
-      <div class="mb-10 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35">{t('detail.specs.label')}</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/[0.06] rounded-[16px] overflow-hidden reveal reveal-delay-1">
-        {specs.map((spec) => (
-          <div class="bg-deep-red p-6">
-            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/30 mb-2">{spec.label}</p>
-            <p class="font-[family-name:var(--font-heading)] text-[clamp(14px,1.5vw,18px)] text-white tracking-tight">{spec.value}</p>
-          </div>
-        ))}
-
-        <div class="bg-deep-red p-6">
-          <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/30 mb-2">{t('detail.specs.build')}</p>
-          {builderIg ? (
-            <a
-              href={builderIg.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 px-3 py-1 pl-2 rounded-full bg-white/[0.06] border border-white/[0.08] text-[clamp(12px,1.3vw,15px)] font-semibold text-white/70 hover:bg-white/[0.12] hover:text-white hover:translate-y-[-1px] transition-all no-underline"
-            >
-              <svg class="w-3.5 h-3.5 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                <circle cx="12" cy="12" r="5"/>
-                <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
-              </svg>
-              {builderIg.handle}
-            </a>
-          ) : (
-            <p class="font-[family-name:var(--font-heading)] text-[clamp(14px,1.5vw,18px)] text-white tracking-tight">{vehicle.builder || '—'}</p>
-          )}
-        </div>
-
-        <div class="bg-deep-red p-6">
-          <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/30 mb-2">{t('detail.specs.painter')}</p>
-          {painterIg ? (
-            <a
-              href={painterIg.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 px-3 py-1 pl-2 rounded-full bg-white/[0.06] border border-white/[0.08] text-[clamp(12px,1.3vw,15px)] font-semibold text-white/70 hover:bg-white/[0.12] hover:text-white hover:translate-y-[-1px] transition-all no-underline"
-            >
-              <svg class="w-3.5 h-3.5 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                <circle cx="12" cy="12" r="5"/>
-                <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
-              </svg>
-              {painterIg.handle}
-            </a>
-          ) : (
-            <p class="font-[family-name:var(--font-heading)] text-[clamp(14px,1.5vw,18px)] text-white tracking-tight">{vehicle.painter || '—'}</p>
-          )}
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 4: Protocol -->
-  <section class="py-24 px-4 md:px-10 bg-deep-red border-t border-white/[0.06]">
-    <div class="max-w-[800px] mx-auto">
-      <div class="text-center mb-16">
-        <div class="reveal">
-          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('detail.protocol.label')}</p>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,4vw,48px)] text-white tracking-[-0.02em] mb-6">{t('detail.protocol.heading')}</h2>
-        </div>
-        <div class="reveal reveal-delay-2">
-          <p class="font-[family-name:var(--font-heading-jp)] text-[15px] font-medium text-white/50 leading-[1.8] tracking-[0.03em]">{t('chopper.protocol.body1')}</p>
-          <p class="font-[family-name:var(--font-heading-jp)] text-[15px] font-medium text-white/50 leading-[1.8] tracking-[0.03em] mt-4">{t('chopper.protocol.body2')}</p>
-          <p class="font-[family-name:var(--font-accent)] text-[clamp(32px,6vw,56px)] font-bold text-brand leading-[1.3] tracking-[0.02em] mt-10 drop-shadow-[0_0_40px_rgba(195,13,35,0.3)]">{t('detail.protocol.thinkYouCan')}</p>
-        </div>
-      </div>
-      <!-- Accordion -->
-      <div class="reveal reveal-delay-1 mb-16">
-        {faqItems.map((item, i) => (
-          <div class:list={['accordion-item overflow-hidden', 'border-t border-white/15']}>
-            <button class="accordion-trigger w-full py-5 flex items-center justify-between gap-4 bg-transparent border-none cursor-pointer text-left font-[family-name:var(--font-heading-jp)] text-[15px] font-bold text-white/85 tracking-wide transition-colors duration-300 hover:text-brand">
-              <span>{item.title}</span>
-              <div class="accordion-icon shrink-0 w-6 h-6 flex items-center justify-center transition-transform duration-300">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white/40"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      {/* 写真のスライダー（角丸の面。前へ・次へは丸いボタン。スワイプ・矢印キーは今のスクリプト） */}
+      <div class="cd-slider app-in" style="--app-i:1" id="slider" tabindex="0" role="group" aria-label={slideLabel.group}>
+        <div class="cd-slider__view">
+          <div class="cd-slider__track" id="sliderTrack" style={`width: ${allImages.length * 100}%`}>
+            {allImages.map((img, i) => (
+              <div class="cd-slider__slide" style={`width: ${100 / allImages.length}%`}>
+                <CmsImage
+                  src={img.url}
+                  width={1600}
+                  naturalWidth={img.w}
+                  naturalHeight={img.h}
+                  alt={img.alt}
+                  class="w-full h-full object-cover"
+                  loading={i === 0 ? "eager" : "lazy"}
+                />
               </div>
-            </button>
-            <div class="accordion-body max-h-0 overflow-hidden transition-[max-height] duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]">
-              <div class="pb-5 font-[family-name:var(--font-heading-jp)] text-sm font-normal text-white/70 leading-[1.9] tracking-wide" set:html={item.content}></div>
-            </div>
+            ))}
           </div>
-        ))}
-        <div class="border-b border-white/15"></div>
+        </div>
+
+        {/* Slider Nav（スクリプトが hidden を外す） */}
+        <button type="button" class="hidden slider-nav cd-nav cd-nav--prev" id="sliderPrev" aria-label={slideLabel.prev}>
+          <AppIc name="left" />
+        </button>
+        <button type="button" class="hidden slider-nav cd-nav cd-nav--next" id="sliderNext" aria-label={slideLabel.next}>
+          <AppIc name="chev" />
+        </button>
       </div>
 
-
-
+      {/* 写真の下: 数（1 / 5）と点（今の1つが横に伸びる）・小さい写真の列（押すとその写真へ。今の1枚は少し縮んで明るい） */}
+      <div class="cd-under">
+        <div class="cd-under__row">
+          <p class="app-count cd-count">
+            <b id="sliderCurrent">1</b><span aria-hidden="true"> / </span><span id="sliderTotal">{allImages.length}</span>
+          </p>
+          {/* 点はスクリプトが作る（読み上げの名前の頭は data-label） */}
+          <div class="hidden app-dots cd-dots" id="sliderDots" data-label={slideLabel.dot}>
+          </div>
+        </div>
+        {allImages.length > 1 && (
+          <div class="app-roster cd-thumbs" id="thumbStrip">
+            {allImages.map((img, i) => (
+              <button
+                type="button"
+                class:list={['cd-thumb', i === 0 && 'is-on']}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                aria-label={img.alt}
+                data-thumb-index={i}
+              >
+                <CmsImage src={img.url} width={200} naturalWidth={img.w} naturalHeight={img.h} quality={60} alt="" class="w-full h-full object-cover" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   </section>
 
-  <!-- Floating CTA -->
-  <button
-    class="fixed bottom-5 right-5 md:bottom-8 md:right-8 z-[90] inline-flex items-center gap-[10px] px-5 py-3 md:px-7 md:py-3.5 rounded-full bg-brand text-white text-[11px] md:text-xs font-bold tracking-[0.15em] uppercase shadow-[0_4px_16px_rgba(195,13,35,0.35),0_2px_8px_rgba(0,0,0,0.2)] cursor-pointer border-none hover:bg-[#a80b1e] hover:translate-y-[-2px] hover:shadow-[0_6px_24px_rgba(195,13,35,0.45),0_4px_12px_rgba(0,0,0,0.25)] transition-all"
-    id="floatingCta"
-  >
-    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="18 15 12 9 6 15"></polyline>
-    </svg>
-    <span>{t('common.bookMachine')}</span>
-  </button>
+  {/* ページの中のタブ（ヘッダーの下に張り付く・今いる区切りが白くなる）。字は TEXT7.md 6-3・6-4 の英字と、今の区切りの題（SPECIFICATIONS）。
+       PC（1024px〜）は右に値段と「BOOK THIS MACHINE」（料金のカードへ）。スマホは下のバーが同じ役 */}
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={[
+    { label: 'PLANS', href: '#plans' },
+    { label: 'LICENSE', href: '#licenseCheck' },
+    { label: t('detail.specs.label') as string, href: '#specs' },
+    { label: 'BEFORE YOU RIDE', href: '#beforeYouRide' },
+  ]}>
+    <span class="app-tabs__price">¥{dayPriceFormatted} <small>/ DAY</small></span>
+    <AppBtn tone="red" go href="#planCards">{t('common.bookMachine')}</AppBtn>
+  </AppTabs>
 
-  <!-- Slider & Accordion Scripts -->
+  {/* Section 2: Plans & Booking。料金のカード2枚（.app-price の形・白い面＝予約のボタンの赤と墨がそのまま見える）。
+       並び: 名前（と Most Popular の札）→ 値段 → 説明 → 含まれる物（✓の行）→ 予約のボタン → 注記。無料キャンセルの1行はカードの下に1回。
+       ・Most Popular の札は今のまま（墨の線の札・名前の横。足さない・外さない＝LEAD.md O-3）。札はカードの角から 22px 以上内側（カードの中の余白の内）
+       ・予約のボタン（.bokunButton）の data-src・data-testid・disabled・言葉・クラスは1文字も変えていない
+       ・data-bar-away: この区切りが見えている間、スマホの下のバーは引っこむ */}
+  <section class="app-sec cd-sec cd-book" id="plans" data-bar-away>
+    {/* id="planCards" は下のバーの「BOOK THIS MACHINE」と、BEFORE YOU RIDE の BOOK THIS MACHINE が連れてくる場所。止まる位置はヘッダーとタブの下（土台の scroll-padding-top） */}
+    <div class="app-wrap" id="planCards">
+      <SectionTitle
+        label={t('detail.plans.label') as string}
+        heading={t('detail.plans.heading') as string}
+      />
+
+      <ul class="app-prices cd-plans">
+        {/* DAY RIDE */}
+        <li class="app-price cd-plan app-in" style="--app-i:0">
+          <div class="app-price__h cd-plan__head">
+            <h3 class="app-price__n cd-plan__name">{t('detail.dayride.name')}</h3>
+            <span class="br-chip br-chip--line cd-plan__chip">{t('detail.dayride.badge')}</span>
+          </div>
+          <p class="cd-plan__yen">
+            <span class="cd-plan__n">&yen;{dayPriceFormatted}</span><span class="cd-plan__from">〜</span><span class="cd-plan__per">{t('common.perDay')}</span>
+          </p>
+          <p class="cd-plan__desc">
+            {jaChunks(t('detail.dayride.desc') as string).map((x) => <span class="cd-s">{x}</span>)}
+          </p>
+          <ul class="cd-plan__items">
+            {(t('detail.dayride.items') as string[]).map((item) => (
+              <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span>{item}</span></li>
+            ))}
+          </ul>
+          <div class="cd-plan__cta">
+            {isMaintenance ? (
+              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
+            ) : vehicle.bokunDayRideId ? (
+              <button class="bokunButton br-btn br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunDayRideId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            ) : (
+              <button class="br-btn br-btn--lg br-btn--block" disabled>
+                <span>{t('common.comingSoon')}</span>
+              </button>
+            )}
+          </div>
+          <p class="cd-plan__note">{t('detail.dayride.note')}</p>
+        </li>
+
+        {/* MULTI-DAY */}
+        <li class="app-price cd-plan app-in" style="--app-i:1">
+          <div class="app-price__h cd-plan__head">
+            <h3 class="app-price__n cd-plan__name">{t('detail.multiday.name')}</h3>
+          </div>
+          <p class="cd-plan__yen">
+            <span class="cd-plan__n">&yen;{multiPriceFormatted}</span><span class="cd-plan__from">〜</span><span class="cd-plan__per">{t('common.per2days')}</span>
+          </p>
+          <p class="cd-plan__desc">
+            {jaChunks(noDash(t('detail.multiday.desc') as string, lang)).map((x) => <span class="cd-s">{x}</span>)}
+          </p>
+          <ul class="cd-plan__items">
+            {(t('detail.multiday.items') as string[]).map((item) => (
+              <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span>{item}</span></li>
+            ))}
+          </ul>
+          <div class="cd-plan__cta">
+            {isMaintenance ? (
+              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
+            ) : vehicle.bokunMultiDayId ? (
+              <button class="bokunButton br-btn br-btn--ink br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunMultiDayId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            ) : (
+              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>
+                <span>{t('common.comingSoon')}</span>
+              </button>
+            )}
+          </div>
+          <p class="cd-plan__note">{noDash(t('detail.multiday.note') as string, lang)}</p>
+        </li>
+      </ul>
+
+      {/* 無料キャンセルの1行（カードの下に1回） */}
+      <p class="cd-book__foot"><AppIc name="check" size="s" /><span>{t('common.freeCancelChopper')}</span></p>
+    </div>
+  </section>
+
+  {/* Section 2.5: License Check（予約のすぐ後）。カードは CHOPPER の一覧と同じ部品 chopper/LicenseCard（形は chopper の係）。題の言葉は今までどおり detail.license.* */}
+  <section class="app-sec cd-sec" id="licenseCheck">
+    <div class="app-wrap">
+      <LicenseCard lang={lang} heading={t('detail.license.heading') as string} sub={noDash(t('detail.license.sub') as string, lang)} />
+    </div>
+  </section>
+
+  {/* Section 3: Specs（.app-list の行。左に小さい見出し・右に値。BUILD と PAINT はインスタへ押せる行。PC は2列の1枚） */}
+  <section class="app-sec cd-sec" id="specs">
+    <div class="app-wrap">
+      <SectionTitle heading={t('detail.specs.label') as string} />
+      <AppList class="cd-specs">
+        {specs.map((spec) => (
+          <AppRow k={spec.label}>{spec.value}</AppRow>
+        ))}
+        {builderIg ? (
+          <AppRow k={t('detail.specs.build') as string} href={builderIg.url} go="out" target="_blank" rel="noopener noreferrer">{igParts(builderIg.handle).map((part) => <>{part}<wbr /></>)}</AppRow>
+        ) : (
+          <AppRow k={t('detail.specs.build') as string}>{vehicle.builder || NONE}</AppRow>
+        )}
+        {painterIg ? (
+          <AppRow k={t('detail.specs.painter') as string} href={painterIg.url} go="out" target="_blank" rel="noopener noreferrer">{igParts(painterIg.handle).map((part) => <>{part}<wbr /></>)}</AppRow>
+        ) : (
+          <AppRow k={t('detail.specs.painter') as string}>{vehicle.painter || NONE}</AppRow>
+        )}
+      </AppList>
+    </div>
+  </section>
+
+  {/* Section 4: Before You Ride（問い・数える板・2つの決まり・ライドガイド・約束ごと）。部品 chopper/RideRules（形と字は chopper の係・TEXT7.md 4 章）。
+       detail＝車両のページの形（数える板の答えのボタンは料金のカード #planCards へ）／rigid＝リジッドフレームの車両だけ問い 1 を出す（RILEY は STYLE が Stock＝出さない） */}
+  <section class="app-sec cd-sec" id="beforeYouRide">
+    <div class="app-wrap">
+      <RideRules label={t('detail.protocol.label') as string} heading={t('detail.protocol.heading') as string} sub={t('chopper.protocol.body1') as string} dare={t('detail.protocol.thinkYouCan') as string} detail rigid={vehicle.style !== 'Stock'} />
+    </div>
+  </section>
+
+  {/* Section 5: ほかの車両の棚（部品 ui/Shelf・kind fleet・カードは chopper/FleetTile）。今見ている車両は除く。PC は4枚見える（下の style） */}
+  {others.length > 0 && (
+    <section class="app-sec cd-sec cd-others" id="otherMachines">
+      <Shelf kind="fleet" title={t('chopper.fleet.heading') as string} total={others.length}
+             label={en ? 'Fleet' : '車両の一覧'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'}>
+        {others.map((v) => <FleetTile v={v} lang={lang} />)}
+      </Shelf>
+    </section>
+  )}
+
+  {/* スマホの下のバー（1023px まで・部品 app/AppBar。前の予約の帯 ui/Dock の代わり＝1ページに1つ）。
+       左は車両の名前と DAY RIDE の値段、まん中は「BOOK THIS MACHINE」（id は今のまま・押すと料金のカードへ）、右は DM（行き先は今のまま）。
+       料金のカードが見えている間は引っこむ（上の #plans の data-bar-away）。読み上げの名前は前の帯と同じ字 */}
+  <AppBar label={en ? 'Booking' : '予約'}>
+    <p class="app-bar__t cd-bar__t">{vehicle.name}<b>¥{dayPriceFormatted} <small>/ DAY</small></b></p>
+    <button type="button" class="app-btn app-btn--red cd-bar__book" id="floatingCta"><span>{t('common.bookMachine')}</span></button>
+    <AppIbtn icon="dm" label={en ? 'Message us on Instagram' : 'InstagramでDMする'} href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" />
+  </AppBar>
+
+  {/* Slider Scripts */}
   <script>
-    // Floating CTA scroll to plans
+    // 下のバーの予約のボタン（id は今のまま）: 押すと料金のカードへ。
+    // 2026-12-09: 止まる位置はページの中のタブと同じ（土台の scroll-padding-top＝ヘッダー＋タブの下）。前は「上の端の 100px 上」で、タブに題が隠れた
     document.getElementById('floatingCta')?.addEventListener('click', () => {
       const el = document.getElementById('planCards');
-      if (el) {
-        const top = el.getBoundingClientRect().top + window.scrollY - 100;
-        window.scrollTo({ top, behavior: 'smooth' });
-      }
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     // Photo Slider
@@ -426,12 +401,16 @@ const faqItems = faqKeys.map(key => ({
         dotsContainer?.classList.remove('hidden');
         dotsContainer?.classList.add('flex');
 
-        // Generate dots
+        // Generate dots（読み上げの名前「写真 1」…と、今の1枚の aria-current を付ける＝2026-12-02 点検の直し R3-R3-12。見た目のクラスは今までどおり）
         if (dotsContainer) {
+          const lab = dotsContainer.dataset.label || 'Photo';
           for (let i = 0; i < total; i++) {
             const dot = document.createElement('button');
-            dot.className = `w-[6px] h-[6px] rounded-full border-none cursor-pointer transition-all p-0 ${i === 0 ? 'bg-white scale-125' : 'bg-white/30 hover:bg-white/50'}`;
+            dot.type = 'button';
+            dot.className = i === 0 ? 'cd-dot is-on' : 'cd-dot';   // 形は下の style（.app-dots の形: 今の1つが横に伸びる）
             dot.setAttribute('data-index', String(i));
+            dot.setAttribute('aria-label', `${lab} ${i + 1}`);
+            if (i === 0) dot.setAttribute('aria-current', 'true');
             dot.addEventListener('click', () => goTo(i));
             dotsContainer.appendChild(dot);
           }
@@ -451,9 +430,11 @@ const faqItems = faqKeys.map(key => ({
           Array.from(dotsContainer.children).forEach((dot, i) => {
             const el = dot as HTMLElement;
             if (i === current) {
-              el.className = 'w-[6px] h-[6px] rounded-full bg-white scale-125 border-none cursor-pointer transition-all p-0';
+              el.className = 'cd-dot is-on';
+              el.setAttribute('aria-current', 'true');
             } else {
-              el.className = 'w-[6px] h-[6px] rounded-full bg-white/30 hover:bg-white/50 border-none cursor-pointer transition-all p-0';
+              el.className = 'cd-dot';
+              el.removeAttribute('aria-current');
             }
           });
         }
@@ -462,13 +443,13 @@ const faqItems = faqKeys.map(key => ({
         const thumbs = document.querySelectorAll('[data-thumb-index]');
         thumbs.forEach((thumb, i) => {
           const el = thumb as HTMLElement;
+          // 2026-12-09: 今の1枚は .is-on と aria-pressed（前は Tailwind の border-brand・opacity の字）。
+          // 列だけを横に送る（前の scrollIntoView はページも縦に動かした）
+          el.classList.toggle('is-on', i === current);
+          el.setAttribute('aria-pressed', i === current ? 'true' : 'false');
           if (i === current) {
-            el.classList.add('border-brand', 'opacity-100');
-            el.classList.remove('border-transparent', 'opacity-40');
-            el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-          } else {
-            el.classList.remove('border-brand', 'opacity-100');
-            el.classList.add('border-transparent', 'opacity-40');
+            const strip = el.parentElement;
+            if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
           }
         });
       }
@@ -496,30 +477,16 @@ const faqItems = faqKeys.map(key => ({
         }
       }, { passive: true });
 
-      // Keyboard
-      document.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (e.key === 'ArrowLeft') goTo(current - 1);
-        if (e.key === 'ArrowRight') goTo(current + 1);
+      // Keyboard（2026-12-04: 前は document 全体で聞いていた＝下の棚の矢印キーと同時に動いた。フォーカスがスライダーの中にあるときだけ動かす）
+      slider.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
       });
     })();
 
-    // Accordion toggle
-    document.querySelectorAll('.accordion-trigger').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const body = btn.nextElementSibling as HTMLElement;
-        const icon = btn.querySelector('.accordion-icon') as HTMLElement;
-        const isOpen = body.style.maxHeight && body.style.maxHeight !== '0px';
-        if (isOpen) {
-          body.style.maxHeight = '0px';
-          if (icon) icon.style.transform = 'rotate(0deg)';
-        } else {
-          body.style.maxHeight = body.scrollHeight + 'px';
-          if (icon) icon.style.transform = 'rotate(45deg)';
-        }
-      });
-    });
+    // 約束ごとの開く・閉じるは部品 chopper/RideRules のスクリプト（2026-12-02 点検の直し）
   </script>
-  <!-- Bokun Widget Loader: lazy-loaded on first BOOK NOW interaction (click/hover/scroll-into-view) -->
+  {/* Bokun Widget Loader: lazy-loaded on first BOOK NOW interaction (click/hover/scroll-into-view) */}
   <script>
     (function() {
       let loaded = false;
@@ -564,3 +531,134 @@ const faqItems = faqKeys.map(key => ({
 
 </BaseLayout>
 )}
+
+<style is:global>
+  /* ===== 車両のページの形（2026-12-09・r7＝6回目・アプリの部品で組み直した。KIT.md 4-2）。値は app.css の --app-* の変数・部品は src/components/app =====
+     is:global（2026-12-01 から）: ページの中だけの style（scoped）にすると、予約のボタン（.bokunButton）にも data-astro-cid-… が足される＝予約のボタンの
+     属性を変えない決まりに外れる。クラスはどれも「.cd-」で始まり、ほかのページとぶつからない。
+     スクリプトが付け外しする印: 小さい写真の「今の1枚」＝ .is-on と aria-pressed ／ 点の「今の1つ」＝ .is-on と aria-current（2026-12-09 に Tailwind の字から替えた） */
+
+  /* 日本語の行の頭に「ッ」「ー」などが来ないように */
+  .cd-hero, .cd-sec { line-break: strict; }
+
+  /* ---- 上: 戻る・名前（ページの題）・番号・ベース車両・状態 ---- */
+  .cd-hero { padding: 14px 0 40px; }
+  .cd-back { margin-left: -2px; }
+  .cd-back > i { transition: transform .25s var(--app-spring); }
+  .cd-back:is(:hover, :focus-visible) > i { transform: translateX(-4px); }
+  .cd-back:active { transform: scale(var(--app-press)); }
+  .cd-head { margin: 10px 0 20px; }
+  .cd-title { margin: 0; padding-right: .06em; font-size: var(--app-fs-h1); line-height: .9; }
+  .cd-info { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+  .cd-meta { margin: 0; font-size: var(--app-fs-17); line-height: 1.25; color: #fff; }
+  .cd-sep { margin: 0 .25em; }
+  .cd-status { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 32px; margin: 0; padding: 0 14px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
+  .cd-status__dot { width: 8px; height: 8px; flex: none; border-radius: var(--app-r-pill); background: #22C55E; }
+  .cd-status--mt .cd-status__dot { background: #EAB308; }
+
+  /* ---- 写真（スライダー）: 角丸の面。前へ・次へは白い丸 ---- */
+  .cd-slider { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 4 / 3; border-radius: var(--app-r-card); background: var(--app-ink); }
+  .cd-slider:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }   /* 矢印キーで写真を送れる箱 */
+  .cd-slider__view { position: absolute; inset: 0; }
+  .cd-slider__track { display: flex; height: 100%; transition: transform .55s var(--app-ease); }
+  .cd-slider__slide { position: relative; height: 100%; }
+  .cd-nav { position: absolute; top: 50%; z-index: 5; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: var(--app-r-pill); background: #fff; color: var(--color-ink); cursor: pointer; transition: transform var(--app-t1) var(--app-ease), background-color .18s, color .18s; }
+  .cd-nav:not(.hidden) { display: grid; place-items: center; }
+  .cd-nav:is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; }
+  .cd-nav:active { transform: scale(var(--app-press)); }
+  .cd-nav--prev { left: 12px; }
+  .cd-nav--next { right: 12px; }
+
+  /* ---- 写真の下: 数と点・小さい写真の列 ---- */
+  .cd-under { margin-top: 14px; }
+  .cd-under__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .cd-count { margin: 0; }
+  .cd-dots { align-items: center; gap: 6px; }
+  .cd-dots .cd-dot { position: relative; flex: none; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #FFFFFF4D; cursor: pointer; transition: width .3s var(--app-spring), background-color .2s; }
+  /* 進みの点は丸のまま（BRIEF8 3-1 の残す物。土台の --app-r-pill は 0 になる＝ここは数で書く） */
+  .cd-dots .cd-dot::before { content: ""; position: absolute; inset: -18px -3px; }   /* 押せる高さ 44px（見た目は 8px の点） */
+  .cd-dots .cd-dot:hover { background: #FFFFFFB3; }
+  .cd-dots .cd-dot.is-on { width: 26px; background: #fff; }
+  .cd-thumbs { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px calc(var(--app-pad-x) * -1) 0; padding: 4px var(--app-pad-x); scroll-padding-inline: var(--app-pad-x); }
+  .cd-thumbs::-webkit-scrollbar { display: none; }
+  .cd-thumb { position: relative; flex: none; width: 68px; height: 68px; padding: 0; border: 0; border-radius: var(--app-r-ctl); overflow: hidden; background: var(--app-ink); cursor: pointer; transition: transform .2s var(--app-spring), outline-color .2s; outline: 2px solid transparent; outline-offset: 2px; }
+  .cd-thumb img { opacity: .5; transition: opacity .2s; }
+  .cd-thumb:hover img, .cd-thumb.is-on img { opacity: 1; }
+  .cd-thumb.is-on { transform: scale(.94); outline-color: #fff; }
+  .cd-thumb:active { transform: scale(.9); }
+
+  /* ---- 料金: 2枚のカード（.app-price の形・白い面・角丸）。中の並び: 名前（と札）→ 値段 → 説明 → 含まれる物 → 予約のボタン → 注記 ---- */
+  .cd-plans { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--app-gap); margin: 0; padding: 0; }
+  .cd-plan { position: relative; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; padding: 22px 20px 18px; border-radius: var(--app-r-card); background: #fff; color: var(--color-ink); }
+  .cd-plan__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 34px; }
+  .cd-plan__name { margin: 0; padding-right: .06em; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-30); line-height: 1; text-transform: uppercase; }
+  .cd-plan__chip { flex: none; color: var(--color-ink); }
+  .cd-plan__yen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 18px 0 0; white-space: nowrap; }
+  .cd-plan__n { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-num); line-height: .86; letter-spacing: -.005em; }
+  /* 値段の「〜」: 題の字体に無い字なので、日本語の太い字で小さく・数字の高さの真ん中に */
+  .cd-plan__from { display: inline-block; margin: 0 0 0 -.02em; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-22); line-height: 1; transform: translateY(-.34em); -webkit-text-stroke: .06em currentColor; }
+  .cd-plan__per { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .06em; text-transform: uppercase; }
+  .cd-plan__desc { margin: 16px 0 0; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.75; color: var(--color-ink); word-break: auto-phrase; }
+  .cd-plan__desc .cd-s { display: inline-block; }
+  /* 含まれる物: 墨の丸に白い ✓ の行。伸びて、2枚のボタンを同じ高さに */
+  .cd-plan__items { flex: 1; display: grid; align-content: start; gap: 10px; list-style: none; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid #0A0A0A1F; }
+  .cd-plan__items li { word-break: auto-phrase; display: flex; align-items: flex-start; gap: 10px; font-size: var(--app-fs-15); font-weight: 600; line-height: 1.5; }
+  .cd-plan__items li > i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: var(--app-r-tag); background: var(--app-ink); color: #fff; }
+  .cd-plan__cta { margin-top: 22px; }
+  .cd-plan__cta .br-btn { min-width: 0; min-height: 54px; }
+  .cd-plan__cta .br-btn[disabled] { pointer-events: none; }   /* 予約できない車両: 乗せても色を変えない */
+  .cd-plan .br-btn--line { color: var(--color-ink); }          /* 白いカードの上の線のボタン（MAINTENANCE・COMING SOON）は墨の線 */
+  .cd-plan__note { margin: 10px 0 0; text-align: center; font-size: var(--app-fs-13); font-weight: 600; line-height: 1.6; color: var(--br-mute-ink); }
+  /* 料金のカードへ跳ぶとき（下のバー・タブの横・BEFORE YOU RIDE の BOOK THIS MACHINE）: 題「BOOK YOUR RIDE.」がヘッダーとタブに隠れないように。
+     スマホでヘッダーが引っこんでいる間は、土台の scroll-padding-top がタブの分（68px）だけになる。下（BEFORE YOU RIDE など）から上へ跳ぶと、
+     途中でヘッダーが戻って題がヘッダーとタブの下に隠れていた（12/09 23:50 に 390px で測った: 題の上 68px＝ヘッダーの下の端）。引っこんでいる間だけ、ヘッダーの高さを足す */
+  @media (max-width: 1023px) {
+    html.app-hd-away #planCards { scroll-margin-top: var(--br-head-h); }
+  }
+  /* 無料キャンセルの1行（カードの下・地の上） */
+  .cd-book__foot { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: var(--app-fs-15); font-weight: 700; line-height: 1.6; color: #fff; }
+
+  /* ---- 仕様: .app-list の行（左の見出しは長い英字＝TRANSMISSION が1行に入る幅） ---- */
+  .cd-specs .app-row__k { width: 122px; }
+  .cd-specs .app-row__v { overflow-wrap: anywhere; }
+  @media (max-width: 767px) {
+    .cd-specs .app-row__k { width: 96px; font-size: var(--app-fs-14); }
+    .cd-specs a.app-row .app-row__v { font-size: var(--app-fs-14); }   /* インスタの名前（@oceanbeetle_motorcycle）を1行に */
+  }
+
+  /* ---- ほかの車両の棚: PC は4枚見える ---- */
+  @media (min-width: 768px) {
+    .cd-hero { padding-bottom: 56px; }
+    .cd-slider { aspect-ratio: 16 / 9; }
+    .cd-nav { width: 52px; height: 52px; margin-top: -26px; }
+    .cd-nav--prev { left: 18px; }
+    .cd-nav--next { right: 18px; }
+    .cd-thumb { width: 92px; height: 76px; }
+    .cd-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .cd-hero { padding-top: 22px; }
+    .cd-thumbs { margin-inline: 0; padding-inline: 4px; }
+    .cd-plan { padding: 30px 28px 24px; }
+    /* 仕様: 2列の1枚（間は細い線） */
+    .cd-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cd-specs > * + * { border-top: 0; }
+    .cd-specs > :nth-child(n+3) { border-top: 1px solid var(--app-hair); }
+    .cd-specs > :nth-child(even) { border-left: 1px solid var(--app-hair); }
+    .cd-specs > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* 行が奇数のとき、最後の行は2列ぶん（右に空いた升を残さない） */
+    .cd-specs .app-row { padding-inline: 22px; }
+    .cd-others .br-shelf--fleet .br-shelf__item { width: calc((100cqw - var(--br-shelf-pad) - var(--br-shelf-gap) * 4) / 4.3); }
+  }
+  /* 下のバー: 予約のボタンの字が3語＝スマホでは少し小さく */
+  .cd-bar__book { padding: 0 14px; font-size: var(--app-fs-16); }
+  /* 374px 以下（360 の機種）: 値段の字を1段下げ、ボタンとの間を 8px 以上あける（12/10 別の目「¥22,000〜 / DAY がボタンに触れる」） */
+  @media (max-width: 374px) {
+    .cd-bar__t { padding-left: 6px; }
+    .cd-bar__t b { font-size: var(--app-fs-19); }
+    .cd-bar__t b small { font-size: var(--app-fs-12); }
+    .cd-bar__book { padding: 0 10px; }
+  }
+  /* ほかの車両の棚: 題と最初のカードの左の端を、ページの溝（.app-wrap の左＝390 で 20px・1440 で 100px）にそろえる。
+     棚の部品（ui/Shelf）の中は触らず、置き場所で棚の物差し（幅と左右の余白）をページの物差しに渡す（12/10 別の目） */
+  .cd-others { --br-pad-x: var(--app-pad-x); --br-maxw: calc(var(--app-maxw) + var(--app-pad-x) * 2); }
+</style>

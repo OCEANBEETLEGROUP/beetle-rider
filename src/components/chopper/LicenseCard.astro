@@ -1,0 +1,163 @@
+---
+/**
+ * LicenseCard：免許のチェック（2026-12-09・7回目・KIT.md 3-15 の .app-lic・LEAD.md G）
+ *   TAKE 12/02 C4「ライセンスチェックのところは、以前のように同じセクションの1個というよりは、ちょっと浮き出て目立つようなデザインにしてほしいです」
+ *   TAKE 12/08「『ライセンスチェック』：全然馴染んでいません」「もっとアプリライクにわかりやすく」
+ *   LEAD.md G: 国を選ぶ前に中身の無い枠を出さない（1行の案内だけ）。答えは押したチップのすぐ近くに大きく
+ *   ・題（License Check＋明朝の一言＝heading）→ 1行（sub）→ よく来る国のチップ6つ → 国を選ぶ欄 → 1行の案内（選ぶと消える）→ 答えの黒い板 → 注記
+ *   ・答えの黒い板（--app-ink の1つ・LEAD.md O2）: 大きい札（スマホ 30px・PC 40px）→ 本文 → 注記。3つの答えは形でも分ける（色だけに頼らない）:
+ *       乗れる（ok・both）＝白い面に墨の字 ✓／翻訳文が要る（tr）＝白い線の枠 △／乗れない（ng）＝赤い面 ✕／確かめます（other）＝灰の線の枠 ?
+ *     札の言葉と ✓ △ ✕ ? は IdpChecker のまま（HTML は BEETLE RUN と共有＝変えない。形はここの CSS だけで付ける）
+ *   ・並べ方は自分の幅で決める（container query）: 880px より広い（CHOPPER の一覧・車両・行き先・FAQ の PC）は 2列＝左に題と1行／右に道具と答え。
+ *     狭いときは上から1列
+ *   ・チップ: 押すと、国を選ぶ欄の option の字が同じ物を選び、change を送る（判定は IdpChecker のスクリプトのまま）。選んでいる国は aria-pressed="true"
+ *   ・props は前のまま（lang・heading・sub）
+ *   ・9回目（12/10・TAKE「ライセンスチェックは、今のサイトのように、もうちょっと浮き出して目立つようにしてください」）: 本番（main 1113e56 の
+ *     ChopperPage #licenseCheck）の目立たせ方を入れた。本番＝区切りの地の上に、白 3% の面＋白 10% の 1px の枠＋大きい余白（28〜36px）の1枚・
+ *     題「あなたの免許で乗れる？」を 42px（1440px）・影なし。ここも同じ: 面 #FFFFFF08・枠 #FFFFFF1A（9回目に塗らない線にしたのを 10回目に戻した）・角 --app-r-card・余白 PC 40px／スマホ 22px・
+ *     題の下の一言（heading）を PC 30px／スマホ 22px に。影は付けない（本番も無い）。中の字・質問・答え・id は前のまま
+ */
+import IdpChecker from '../IdpChecker.astro';
+import type { Lang } from '../../i18n/config';
+import { nwText } from './nw';
+
+interface Props {
+  lang: Lang;
+  heading: string;
+  sub: string;
+}
+const { lang, heading, sub } = Astro.props;
+const en = lang === 'en';
+// よく来る国（旗の絵は public/assets/flags の今の絵・国名は IdpChecker の option と同じ英字）。貸渡簿で多い国の順
+const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'], ['de', 'Germany'], ['gb', 'United Kingdom'], ['ca', 'Canada'], ['fr', 'France']];
+// 国を選ぶ前の1行（TEXT7.md 6-7 license.wait）
+const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶと、ここに答えが出ます。';
+---
+
+<div class="app-lic lic" data-gate>
+  <div class="lic__in">
+    <div class="app-head lic__head">
+      <div class="app-head__t"><h2 class="app-h2">License Check</h2><p class="app-sub" set:html={nwText(heading, !en)} /></div>
+    </div>
+    <p class="app-lead lic__lead" set:html={nwText(sub, !en)} />
+    <div class="lic__ask">
+      <div class="app-chips app-chips--rail lic__quick" role="group" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
+        {QUICK.map(([code, name]) => (
+          <button type="button" class="app-chip lic__chip" aria-pressed="false" data-gate-pick={name}>
+            <img src={`/assets/flags/${code}.svg`} width="24" height="16" alt="" loading="lazy" decoding="async" />{name}
+          </button>
+        ))}
+      </div>
+      <IdpChecker lang={lang} showHeader={false} variant="paper" />
+      <p class="lic__wait">{wait}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // よく来る国のチップ → 国を選ぶ欄（#idpSelect）。判定は IdpChecker のスクリプトが change で動く。答えが替わるたびに板が少し弾む（段 0・動きを減らす設定では弾まない）
+  document.querySelectorAll<HTMLElement>('[data-gate]').forEach((gate) => {
+    const sel = gate.querySelector<HTMLSelectElement>('select.idp__select');
+    const picks = Array.from(gate.querySelectorAll<HTMLButtonElement>('[data-gate-pick]'));
+    const res = gate.querySelector<HTMLElement>('.idp__result');
+    if (!sel) return;
+    const row = gate.querySelector<HTMLElement>('.lic__quick');
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sync = () => {
+      const now = sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '';
+      picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gatePick === now)));
+      // スマホの横にすべる列: 選んだ国のチップが列の外に隠れていたら、列だけを横に送って見せる（ページは動かさない）
+      const on = picks.find((b) => b.dataset.gatePick === now);
+      if (!on || !row || row.scrollWidth <= row.clientWidth + 1) return;
+      const r = row.getBoundingClientRect(), c = on.getBoundingClientRect(), pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+      if (c.left >= r.left + pad - 1 && c.right <= r.right - pad + 1) return;
+      row.scrollTo({ left: row.scrollLeft + c.left - r.left - pad, behavior: still() ? 'auto' : 'smooth' });
+    };
+    picks.forEach((b) => b.addEventListener('click', () => {
+      const i = Array.from(sel.options).findIndex((o) => o.text === b.dataset.gatePick);
+      if (i < 0) return;
+      sel.selectedIndex = i;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }));
+    sel.addEventListener('change', () => {
+      sync();
+      if (!res || still()) return;
+      res.classList.remove('lic-pop'); void res.offsetWidth; res.classList.add('lic-pop');
+    });
+    sync();
+  });
+</script>
+
+<style>
+  /* 自分の幅で並べ方を決める入れ物。10回目（12/10・BRIEF11 1-5・TAKE「ライセンスチェックの背景の色は、前のままでいい気がします」）:
+     8回目（e6a600c）の面に戻した＝本番のように地から浮かせる1枚（白 3% の面・白 10% の 1px の枠・影なし）。角は今の土台の --app-r-card（8px） */
+  .lic { container: lic / inline-size; color: #fff; box-sizing: border-box; border: var(--app-line-w) solid #FFFFFF1A; border-radius: var(--app-r-card); background: #FFFFFF08; padding: 26px 22px; }
+  .lic__in { display: grid; gap: 16px; }
+  .lic__head { margin-bottom: 6px; }
+  /* 面の上のチップは、面より1段明るい地（白 8%・8回目の形に戻した）。選んだチップは白のまま */
+  .lic .lic__chip:not([aria-pressed="true"]) { background: #FFFFFF14; }
+  /* 題の下の一言（あなたの免許で乗れる？）を大きく（本番の題の大きさに寄せる） */
+  .lic__head .app-sub { margin-top: 10px; font-size: var(--app-fs-22); line-height: 1.4; }
+  .lic__lead { margin: 0; }
+  .lic__ask { display: grid; gap: 14px; min-width: 0; }
+  .lic__ask > * { min-width: 0; }
+
+  /* チップ（旗＋国名）。並びの順: チップ → 欄 → 案内 → 答え → 注記（IdpChecker の外側の箱は display: contents） */
+  .lic__quick { order: 1; }
+  .lic__ask :global(.idp__field) { order: 2; }
+  .lic__wait { order: 3; }
+  .lic__ask :global(.idp__result) { order: 4; }
+  .lic__ask :global(.idp--paper > .idp__note) { order: 5; }
+
+  /* 国を選ぶ欄: 選ぶ欄（.app-select）と同じ形（角 6px・沈んだ面＋1px の線・高さ 56px）。HTML は IdpChecker のまま */
+  .lic .lic__ask :global(.idp__field) { max-width: none; border-radius: var(--app-r-ctl); background: var(--app-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
+  .lic .lic__ask :global(.idp__field::after) { right: 24px; }
+  .lic .lic__ask :global(.idp__select) { min-height: 56px; padding: 0 56px 0 22px; border: 0; border-radius: var(--app-r-ctl); background: none; font-family: var(--font-heading-jp); font-size: var(--app-fs-16); font-weight: 700; }
+  .lic .lic__ask :global(.idp__select:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* 選ぶ前の1行（枠は出さない）。答えが出たら消える */
+  .lic__wait { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); line-height: 1.6; color: var(--app-mute); }
+  /* 答えが出たら案内の1行を消す。:has() の中の :global() は Astro が直さない（そのまま出て効かない）＝自分の class だけの全体の決まりにする */
+  :global(.lic:has(.idp__result:not(.hidden)) .lic__wait) { display: none; }
+
+  /* 答えの黒い板（--app-ink） */
+  .lic .lic__ask :global(.idp__result) { margin: 0; padding: 20px; border: 0; border-radius: var(--app-r-card); background: var(--app-ink); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line-on-ink); }
+  .lic .lic__ask :global(.idp__result.hidden) { display: none; }
+  .lic .lic__ask :global(.idp__status) { margin: 0 0 14px; }
+  /* 大きい札: 答えの言葉そのもの（✓ △ ✕ ? と言葉は IdpChecker のまま） */
+  .lic .lic__ask :global(.idp__chip) { display: inline-flex; align-items: center; min-height: 52px; height: auto; padding: 8px 20px; border-radius: var(--app-r-ctl); font-family: var(--font-heading-jp); font-weight: 700; font-style: normal; font-size: var(--app-fs-30); line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: normal; }
+  :global(html[lang="en"]) .lic .lic__ask :global(.idp__chip) { font-family: var(--app-font-head); font-weight: 800; font-style: italic; letter-spacing: .01em; text-transform: uppercase; }
+  .lic .lic__ask :global([data-verdict="ok"] .idp__chip), .lic .lic__ask :global([data-verdict="both"] .idp__chip) { background: #fff; color: var(--color-ink); box-shadow: none; }
+  .lic .lic__ask :global([data-verdict="tr"] .idp__chip) { background: transparent; color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) #fff; }
+  .lic .lic__ask :global([data-verdict="ng"] .idp__chip) { background: var(--color-brand); color: #fff; box-shadow: none; }
+  .lic .lic__ask :global([data-verdict="other"] .idp__chip) { background: transparent; color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
+  .lic .lic__ask :global(.idp__text) { max-width: 36em; font-size: var(--app-fs-15); line-height: 1.85; color: #fff; }
+  .lic .lic__ask :global(.idp__cta) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--app-tap); margin-top: 18px; padding: 0 24px; border: 0; border-radius: var(--app-r-ctl); background: var(--color-ebike); color: #fff; font-family: var(--font-heading-jp); font-size: var(--app-fs-15); font-weight: 700; transition: transform var(--app-t1) var(--app-ease); }
+  .lic .lic__ask :global(.idp__cta:active) { transform: scale(var(--app-press)); }
+  .lic .lic__ask :global(.idp__note) { margin: 0; max-width: 40em; font-size: var(--app-fs-15); line-height: 1.75; color: var(--app-soft); }
+  .lic .lic__ask :global(.idp__note--last) { margin-top: 14px; }
+  .lic .lic__ask :global(.idp__result.lic-pop) { animation: lic-pop .4s var(--app-spring); }
+  @keyframes lic-pop { from { transform: scale(.97); opacity: .4; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .lic .lic__ask :global(.idp__result.lic-pop) { animation: none; } }
+
+  /* 広い（880px より広い）: 2列＝左に題と1行／右にチップ・欄・答え。左右の比は BEFORE YOU RIDE と同じ（.8fr / 1.2fr・間 56px） */
+  /* スマホの幅: 答えの札が2行に割れない大きさ（「✕ チョッパーは不可」「✕ CHOPPER NOT AVAILABLE」が1行に入る） */
+  @media (min-width: 1024px) { .lic { padding: 40px; } }
+  /* 狭いとき: 横にすべるチップの列は、面の枠の内側いっぱいまで（ページの端までは出さない） */
+  @container lic (max-width: 879px) {
+    .lic .lic__quick { margin-inline: -22px; padding-inline: 22px; scroll-padding-inline: 22px; }
+  }
+  @container lic (max-width: 479px) {
+    .lic .lic__ask :global(.idp__chip) { font-size: var(--app-fs-26); padding: 8px 18px; }
+  }
+  @container lic (min-width: 880px) {
+    .lic__head .app-sub { margin-top: 14px; font-size: var(--app-fs-30); line-height: 1.35; }
+    .lic__in { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; gap: 14px 56px; align-items: start; }
+    .lic__head { grid-column: 1; grid-row: 1; }
+    .lic__lead { grid-column: 1; grid-row: 2; }
+    .lic__ask { grid-column: 2; grid-row: 1 / span 2; }
+    .lic__quick { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+    .lic .lic__ask :global(.idp__result) { padding: 28px; }
+    .lic .lic__ask :global(.idp__chip) { min-height: 60px; font-size: var(--app-fs-h2s); padding: 8px 24px; }
+  }
+</style>

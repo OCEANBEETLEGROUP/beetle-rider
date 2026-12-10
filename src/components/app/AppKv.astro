@@ -1,0 +1,30 @@
+---
+/**
+ * 要点の行（そのページでいちばん聞かれること 3〜4つ）。1行＝1つの言い切りを大きい字で左から。
+ * 行き先のある行だけ a（か button）になり、右に白い丸の矢印が付く。行き先の無い行は div（矢印なし）。
+ *   <AppKv items={[
+ *     { text: '5.0 Google (200+)', star: true, href: '#reviews' },
+ *     { text: '日本唯一の<span class="hm-nw">チョッパー</span><span class="hm-nw">レンタル</span>', href: '#fleet' },
+ *     { text: '鎌倉駅から徒歩5分', href: '/access/' },
+ *   ]} />
+ *   <AppKv row items={…} />   PC（1024px〜）は 2×2 を1枚のカードに（CHOPPER・E-BIKE のページの信頼の帯）
+ *   質問へ飛ぶ: { text: '…', jump: 'q-cancel' }（button になり、AppRuntime がその質問の行を開いて見せる）
+ * props: items（text＝HTML 可／href／jump／star＝頭に★／attrs）／row／class／ほかの属性
+ * 🔴 しない: 小さい灰色の見出し＋値＋「›」（設定画面の形）・5行以上・横に4つ・印を付けて3列のカード・行き先の無い行に矢印。ピンクの地でも同じ書き方（色は自動）。
+ */
+import AppIc from './AppIc.astro';
+interface Item { text: string; href?: string; jump?: string; star?: boolean; attrs?: Record<string, any>; }
+interface Props { items: Item[]; row?: boolean; class?: string; [key: string]: any; }
+const { items, row, class: klass, ...rest } = Astro.props;
+---
+<div class:list={['app-kv', row && 'app-kv--row', klass]} {...rest}>
+  {items.map((it) => {
+    const Tag = it.href ? 'a' : it.jump ? 'button' : 'div';
+    return (
+      <Tag class="app-kv__r" href={it.href} type={it.jump && !it.href ? 'button' : undefined} data-jump={it.jump} {...(it.attrs || {})}>
+        <span class="app-kv__t">{it.star && <svg class="app-kv__star" viewBox="0 0 24 24" role="img" aria-label="★"><use href="#i-star" /></svg>}<Fragment set:html={it.text} /></span>
+        {(it.href || it.jump) && <span class="app-kv__go"><AppIc name="arrow" size="s" /></span>}
+      </Tag>
+    );
+  })}
+</div>

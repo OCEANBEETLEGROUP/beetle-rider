@@ -1,203 +1,154 @@
 ---
+/**
+ * トップ（2026-12-09・7回目・アプリの組み。TAKE 12/08 夜「もっとアプリライクなレイアウトというかデザイン、アニメーションにしてください」）
+ *   並び（見本 ~/brdesign_work/r7/proto/final/home.html・KIT.md 3-19 と 278 行）:
+ *     扉2つ（E-BIKE が先・CHOPPER が後。同じ大きさ・今の動画2本・題・一言・ボタン。押す → 手応え → 扉が広がる → ページ）
+ *     → 国の帯（画面の幅いっぱい）→ 60 MIN FROM TOKYO.（HomeAccess）
+ *     → レビュー → TWO ROADS. ONE OBSESSION.（写真のカード2枚）→ RIDE JOURNAL → FOLLOW THE RIDE（Footer の中）
+ *     スマホ（1023px まで）は下のバー（2つの乗り物と ACCESS）。扉が見えている間は下へ引っこむ（data-bar-away）
+ *   外したもの: 宣言の下の語りの一文（home.statement.body・TAKE 12/08 夜）／宣言の区切りごと（題3行＋要点の行4つ・TAKE 12/10）
+ *   ページの見出し（h1）は今のまま画面に出さない（R3-R3-13・meta.home.title の字）
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
-import TrustBar from '../../components/TrustBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
+import HomeAccess from '../home/HomeAccess.astro';
+import HomeJournal from '../home/HomeJournal.astro';
+import AppHead from '../app/AppHead.astro';
+import AppBtn from '../app/AppBtn.astro';
+import AppPhoto from '../app/AppPhoto.astro';
+import AppTag from '../app/AppTag.astro';
+import AppBar from '../app/AppBar.astro';
+import AppIbtn from '../app/AppIbtn.astro';
+import { getVehicles } from '../../lib/microcms';
+import { photo } from '../home/photos';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const en = lang === 'en';
+const h1 = (t('meta.home.title') as string).replace(/\s*｜\s*/, ' ');
+
+// 英語の「Rigid-frame」「One-of-one」などは「-」の所で折らない（言葉はそのまま）
+// 分けた片の奇数番目（「-」でつながる語）を下の組みで <span class="hm-nw"> に入れる
+const hy = (s: string) => (en ? s.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/) : [s]);
+// 英語の一言: 終わりの短い文（合わせて 36 字まで）を折らない塊に（「…ride／today.」「…One／machine.」のように語が1つだけ次の行に落ちない）。言葉はそのまま
+const tail = (s: string): [string, string] => {
+  if (!en) return [s, ''];
+  const ss = (s.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [s]).map((x) => x.trim());
+  let b = '';
+  while (ss.length > 1 && (ss[ss.length - 1] + (b ? ' ' + b : '')).length <= 36) b = ss.pop() + (b ? ' ' + b : '');
+  return [ss.join(' '), b];
+};
+// 片の並び（nw＝折らない塊）。下の組みで {pieces.map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))} にする
+type Piece = { t: string; nw: boolean };
+const nwHy = (s: string): Piece[] => hy(s).map((x, i) => ({ t: x, nw: i % 2 === 1 }));
+const enSub = (s: string): Piece[] => { const [a, b] = tail(s); return b ? [...nwHy(a), { t: ' ', nw: false }, { t: b, nw: true }] : nwHy(a); };
+
+// 扉の一言（今の字のまま）。CHOPPER の日本語は「…の」の後ろで2行に分ける（768〜1279px は2行・スマホと PC は1行に流す＝.app-l--sp）
+const subE = t('home.hero.ebike.sub') as string;
+const subC = t('home.hero.chopper.sub') as string;
+const subCParts = !en ? (subC.match(/^(.+?の)(.+)$/)?.slice(1) ?? [subC]) : [subC];
+
+// TWO ROADS の写真（今の写真・幅の違う写し ../home/photos.ts）
+const roadE = photo('/assets/ebike/ebike0035.webp');
+const roadC = photo('/assets/chopper/promo/R0006459.webp');
+const roadSizes = '(min-width: 1280px) 612px, (min-width: 768px) 46vw, calc(100vw - 40px)';
+// 題は文ごと（「Two Roads.」「One Obsession.」）。スマホは2行・768px からは1行に流す
+const lines = (s: string) => s.split(/(?<=\.)\s+/);
+const twoTitle = lines(t('home.choose.heading') as string).map((l, i, a) => `<span class="app-l app-l--sp">${l}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
+
+// 下のバーの値段（今の予約の帯と同じ出どころ: E-BIKE＝ebike.plans.quick.price・CHOPPER＝公開中の車両の1日の値段のいちばん安い物）
+const { contents: vehiclesRaw } = await getVehicles();
+const dayPrices = vehiclesRaw
+  .filter((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden' && v.dayRidePrice)
+  .map((v) => v.dayRidePrice as number);
+const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
+const priceE = t('ebike.plans.quick.price') as string;
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
 
-  <!-- Section 1: Split Hero -->
-  <section class="flex h-screen max-lg:h-auto max-lg:min-h-0 p-1.5 gap-1.5 pt-[66px] pb-1.5 bg-deep-red max-lg:flex-col lg:p-2 lg:gap-2 lg:pt-[72px]" style="--mobile-card-h: calc((100svh - 66px - 6px) / 2);">
-    <a href={localePath('/ebike', lang)} class="group relative flex-1 max-lg:h-[var(--mobile-card-h)] max-lg:flex-none rounded-[32px] overflow-hidden cursor-pointer transition-[flex] duration-600 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:flex-[1.15]">
-      <div class="absolute inset-0 bg-[#111] transition-transform duration-800 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105">
-        <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp" class="w-full h-full object-cover">
-          <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
-        </video>
-      </div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/10 to-black/50 group-hover:from-black/5 group-hover:to-black/40 transition-all duration-500"></div>
-      <div class="absolute bottom-0 left-0 right-0 p-12 max-md:p-6 z-[2]">
-        <div class="flex items-center gap-2 mb-2 max-md:mb-1">
-          <div class="w-2 h-2 rounded-full bg-ebike shadow-[0_0_12px_var(--color-ebike)] animate-pulse"></div>
-          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/60">{t('home.hero.ebike.label')}</span>
-        </div>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(36px,5vw,64px)] text-white tracking-tight leading-none mb-3">E-BIKE</h2>
-        <p class="text-sm max-md:text-xs font-medium text-white/70 tracking-wide max-w-[300px] ">{t('home.hero.ebike.sub')}</p>
-      </div>
-      <div class="absolute bottom-12 right-10 w-14 h-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center z-[2] group-hover:bg-white/20 group-hover:translate-x-1 transition-all duration-400">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  <h1 class="hm-h1">{h1}</h1>
+
+  {/* 1 最初の画面: 同じ大きさの扉2つ（E-BIKE が先）。押す → 手応え（0.12 秒）→ 押した扉が広がる → 0.46 秒後にページへ（AppRuntime の 2）。
+       PC は乗せた側が 58:42。動画・ポスターは今の物。ボタンは形だけの span（扉の全体が1つのリンク） */}
+  <section class="app-doors hm-doors" aria-label={en ? 'Choose your ride' : '乗り物を選ぶ'} data-bar-away>
+    <a class="app-door hm-door hm-door--e" href={localePath('/ebike', lang)} data-k="ebike" data-vt="ebike">
+      <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp" aria-label={en ? 'Riding an e-bike through Kamakura' : 'E-BIKEで鎌倉を走る'}>
+        <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
+      </video>
+      <div class="app-door__in">
+        <h2 class="app-h1 app-door__t">E-Bike</h2>
+        <p class="app-sub app-door__s">{enSub(subE).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
+        <AppBtn as="span" tone="pink" go class="app-door__b">{t('home.hero.ebike.label')}</AppBtn>
       </div>
     </a>
-
-    <a href={localePath('/chopper', lang)} class="group relative flex-1 max-lg:h-[var(--mobile-card-h)] max-lg:flex-none rounded-[32px] overflow-hidden cursor-pointer transition-[flex] duration-600 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:flex-[1.15]">
-      <div class="absolute inset-0 bg-[#111] transition-transform duration-800 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105">
-        <video autoplay muted loop playsinline preload="metadata" poster="/assets/chopper/promo/R0006459.webp" class="w-full h-full object-cover">
-          <source src="/assets/video/CHOPPER.mp4" type="video/quicktime">
-          <source src="/assets/video/CHOPPER.mp4" type="video/mp4">
-        </video>
-      </div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/10 to-black/50 group-hover:from-black/5 group-hover:to-black/40 transition-all duration-500"></div>
-      <div class="absolute bottom-0 left-0 right-0 p-12 max-md:p-6 z-[2]">
-        <div class="flex items-center gap-2 mb-2 max-md:mb-1">
-          <div class="w-2 h-2 rounded-full bg-brand shadow-[0_0_12px_var(--color-brand)] animate-pulse"></div>
-          <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-white/60">{t('home.hero.chopper.label')}</span>
-        </div>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(36px,5vw,64px)] text-white tracking-tight leading-none mb-3">CHOPPER</h2>
-        <p class="text-sm max-md:text-xs font-medium text-white/70 tracking-wide max-w-[300px] ">{t('home.hero.chopper.sub')}</p>
-      </div>
-      <div class="absolute bottom-12 right-10 w-14 h-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center z-[2] group-hover:bg-white/20 group-hover:translate-x-1 transition-all duration-400">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    <a class="app-door hm-door" href={localePath('/chopper', lang)} data-k="chopper" data-vt="chopper">
+      <video autoplay muted loop playsinline preload="metadata" poster="/assets/chopper/promo/R0006459.webp" aria-label={en ? 'A rider on a chopper' : 'チョッパーに乗るライダー'}>
+        <source src="/assets/video/CHOPPER.mp4" type="video/quicktime">
+        <source src="/assets/video/CHOPPER.mp4" type="video/mp4">
+      </video>
+      <div class="app-door__in">
+        <h2 class="app-h1 app-door__t">Chopper</h2>
+        <p class="app-sub app-door__s">{en ? enSub(subC).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t)) : subCParts.map((p) => <span class="app-l app-l--sp">{p}</span>)}</p>
+        <AppBtn as="span" tone="red" go class="app-door__b">{t('home.hero.chopper.label')}</AppBtn>
       </div>
     </a>
   </section>
 
-  <!-- アフターラン（12/8）の入口。12/8 18:00 を過ぎたら自動で消える（TAKE指示 2026-11-24） -->
+  {/* アフターラン（12/8）の入口。12/8 18:00 を過ぎたら自動で消える（TAKE指示 2026-11-24） */}
   <AfterRunBanner lang={lang} />
 
-  <!-- 51の国と地域バナー（ヒーロー直下 — 着地直後にグローバル実績を提示 TAKE指示 2026-07-10。
-       ホームはE-BIKE＋チョッパーの合計 TAKE指示 2026-11-03） -->
+  {/* 2 国の帯（ホームは E-BIKE＋チョッパーの合計 41・画面の幅いっぱい） */}
   <CountriesBar lang={lang} theme="brand" count={41} />
 
-  <!-- Section 2: Statement -->
-  <section class="py-32 px-10 bg-deep-red text-center flex flex-col items-center justify-center min-h-[60vh]">
-    <div class="reveal">
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-6">{t('home.statement.location')}</p>
-    </div>
-    <div class="reveal reveal-delay-1">
-      <h2 class="font-[family-name:var(--font-accent)] text-[clamp(22px,4vw,48px)] text-white tracking-tight leading-[1.2] max-w-[900px] mb-10">
-        Not Just a Rental. We Deliver<br class="md:hidden"> <em class="not-italic text-brand">Chopper Orgasm.</em>
-      </h2>
-    </div>
-    <div class="reveal reveal-delay-2">
-      <div class="w-12 h-px bg-white/15 mx-auto mb-10"></div>
-    </div>
-    <div class="reveal reveal-delay-3">
-      <p class="text-sm text-white/60 leading-relaxed max-w-[600px]" set:html={
-        (t('home.statement.body') as string).replace(/\n/g, '<br class="hidden md:block">')
-      } />
-    </div>
-  </section>
+  {/* 3 宣言（Not Just a Rental.／We Deliver／Chopper Orgasm.）と要点の行4つは外した（TAKE 12/10「このセクションいらないかも？」）。i18n の字は残す */}
 
-  <TrustBar lang={lang} variant="home" />
+  {/* 4 60 MIN FROM TOKYO.（地図・行き方・店の入口）＝ road の係の src/components/home/HomeAccess.astro */}
+  <HomeAccess lang={lang} />
 
-  <!-- Section 3: Access Map -->
-  <section class="py-16 px-10 bg-deep-red">
-    <div class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-      <div>
-        <div class="reveal">
-          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('home.access.label')}</p>
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,3.5vw,48px)] text-white leading-tight mb-2">
-            60 Min From Tokyo.
-          </h2>
-          <span class="block font-[family-name:var(--font-heading-jp)] text-sm text-white/40 font-bold mb-6">{t('home.access.subtitle')}</span>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <p class="text-sm text-white/50 leading-relaxed mb-8">
-            {t('home.access.body')}
-          </p>
-        </div>
-        <div class="reveal reveal-delay-2 flex gap-12">
-          <div>
-            <span class="block font-[family-name:var(--font-heading)] text-[48px] text-white leading-none">60</span>
-            <span class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/35">{t('home.access.minFromTokyo')}</span>
-          </div>
-          <div>
-            <span class="block font-[family-name:var(--font-heading)] text-[48px] text-white leading-none">5</span>
-            <span class="text-[11px] font-semibold tracking-[0.15em] uppercase text-white/35">{t('home.access.minWalk')}</span>
-          </div>
-        </div>
-      </div>
-      <div class="reveal reveal-delay-2">
-        <!-- Access Map — 本番版に復帰（TAKE指示 2026-07-10）＋小田原を134号線上に点で追加＋左矢印は HAKONE / MT. FUJI -->
-        <svg viewBox="0 0 560 520" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto" aria-label="Kamakura access map">
-          <path d="M0,370 Q60,360 120,365 Q180,372 230,360 Q270,350 300,354 Q340,360 380,350 Q430,340 480,346 Q520,352 560,342" fill="none" stroke="white" stroke-width="1" opacity="0.15"/>
-          <path d="M0,338 Q60,330 115,334 Q170,339 220,328 Q255,320 298,324 Q335,330 370,321 Q420,311 470,318 Q520,324 560,314" fill="none" stroke="white" stroke-width="3.5" opacity="0.28" stroke-linecap="round"/>
-          <text x="160" y="382" font-family="'Archivo Black', sans-serif" font-size="12" fill="white" opacity="0.16" letter-spacing="0.18em">ROUTE 134</text>
-          <path d="M450,55 Q435,90 420,130 Q405,165 390,195 Q370,235 350,270 Q325,300 305,325 L298,324" fill="none" stroke="white" stroke-width="1.8" opacity="0.4" stroke-dasharray="8,5"/>
-          <path d="M390,195 Q370,170 350,150 Q330,130 310,115" fill="none" stroke="white" stroke-width="1.8" opacity="0.4" stroke-dasharray="8,5"/>
-          <circle cx="450" cy="55" r="5.5" fill="white" opacity="0.5"/>
-          <text x="466" y="60" font-family="Inter" font-size="13" fill="white" opacity="0.4" font-weight="700" letter-spacing="0.08em">TOKYO</text>
-          <circle cx="310" cy="115" r="4" fill="white" opacity="0.35"/>
-          <text x="250" y="108" font-family="Inter" font-size="12" fill="white" opacity="0.3" font-weight="700" letter-spacing="0.06em">SHIBUYA</text>
-          <circle cx="390" cy="195" r="4" fill="white" opacity="0.35"/>
-          <text x="405" y="191" font-family="Inter" font-size="12" fill="white" opacity="0.3" font-weight="700" letter-spacing="0.06em">YOKOHAMA</text>
-          <circle cx="370" cy="321" r="3" fill="white" opacity="0.25"/>
-          <text x="358" y="308" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">ZUSHI</text>
-          <circle cx="430" cy="310" r="3" fill="white" opacity="0.25"/>
-          <text x="418" y="297" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">HAYAMA</text>
-          <circle cx="220" cy="328" r="3" fill="white" opacity="0.25"/>
-          <text x="195" y="315" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">ENOSHIMA</text>
-          <!-- 小田原: 134号線の左端に点で追加 -->
-          <circle cx="60" cy="333" r="3" fill="white" opacity="0.25"/>
-          <text x="42" y="320" font-family="Inter" font-size="11" fill="white" opacity="0.25" font-weight="600" letter-spacing="0.06em">ODAWARA</text>
-          <!-- 箱根/富士の山シルエット（富士=雪冠付き・箱根=小峰） -->
-          <path d="M 24,276 L 40,256 L 56,276 Z" fill="white" opacity="0.07"/>
-          <path d="M 24,276 L 40,256 L 56,276" fill="none" stroke="white" stroke-width="1.3" opacity="0.32" stroke-linejoin="round"/>
-          <path d="M 34.5,263 Q 40,259.5 45.5,263 L 40,256 Z" fill="white" opacity="0.5"/>
-          <path d="M 52,276 L 63,263 L 74,276 Z" fill="white" opacity="0.05"/>
-          <path d="M 52,276 L 63,263 L 74,276" fill="none" stroke="white" stroke-width="1.1" opacity="0.22" stroke-linejoin="round"/>
-          <text x="20" y="294" font-family="Inter" font-size="11" fill="white" opacity="0.22" font-weight="600" letter-spacing="0.06em">← HAKONE / MT. FUJI</text>
-          <g>
-            <circle cx="298" cy="324" r="9" fill="#C30D23"/>
-            <circle cx="298" cy="324" r="18" fill="none" stroke="#C30D23" stroke-width="1.5" opacity="0.3">
-              <animate attributeName="r" from="14" to="30" dur="2.5s" repeatCount="indefinite"/>
-              <animate attributeName="opacity" from="0.35" to="0" dur="2.5s" repeatCount="indefinite"/>
-            </circle>
-          </g>
-          <text x="298" y="360" text-anchor="middle" font-family="'Archivo Black', sans-serif" font-size="15" fill="white" opacity="0.85" letter-spacing="0.1em">KAMAKURA</text>
-          <g transform="translate(520, 465)" opacity="0.15">
-            <line x1="0" y1="-14" x2="0" y2="14" stroke="white" stroke-width="1"/>
-            <line x1="-14" y1="0" x2="14" y2="0" stroke="white" stroke-width="1"/>
-            <text font-family="Inter" font-size="8" fill="white" text-anchor="middle" y="-20" font-weight="700">N</text>
-          </g>
-          <line x1="30" y1="480" x2="100" y2="480" stroke="white" stroke-width="0.8" opacity="0.12"/>
-          <text x="30" y="493" font-family="Inter" font-size="8" fill="white" opacity="0.12">10km</text>
-        </svg>
-      </div>
-    </div>
-  </section>
-
+  {/* 5 レビュー */}
   <Reviews lang={lang} product="all" />
 
-  <!-- Section 4: Highlights -->
-  <section class="py-16 px-10 bg-deep-red">
-    <div class="max-w-[1200px] mx-auto">
-      <div class="text-center mb-12 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t('home.choose.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,3.5vw,48px)] text-white leading-tight">{t('home.choose.heading')}</h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <a href={localePath('/ebike', lang)} class="group relative aspect-[4/3] md:aspect-[3/2] rounded-2xl overflow-hidden cursor-pointer reveal reveal-delay-1">
-          <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-            <img src="/assets/ebike/ebike0035.webp" alt="E-BIKE" class="w-full h-full object-cover" loading="lazy" />
-          </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-          <div class="absolute bottom-0 left-0 right-0 p-8 z-[2]">
-            <span class="inline-block px-3 py-1 rounded-full bg-ebike text-[10px] font-bold tracking-[0.15em] uppercase text-white mb-3">{t('home.choose.ebike.heading')}</span>
-            <h3 class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,32px)] text-white leading-tight mb-2">No License.<br>Just Ride.</h3>
-            <p class="text-sm text-white/60 max-w-[320px]">{t('home.choose.ebike.sub')}</p>
-          </div>
-        </a>
-        <a href={localePath('/chopper', lang)} class="group relative aspect-[4/3] md:aspect-[3/2] rounded-2xl overflow-hidden cursor-pointer reveal reveal-delay-2">
-          <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-            <img src="/assets/chopper/promo/R0006459.webp" alt="CHOPPER" class="w-full h-full object-cover" loading="lazy" />
-          </div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-          <div class="absolute bottom-0 left-0 right-0 p-8 z-[2]">
-            <span class="inline-block px-3 py-1 rounded-full bg-brand text-[10px] font-bold tracking-[0.15em] uppercase text-white mb-3">{t('home.choose.chopper.heading')}</span>
-            <h3 class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,32px)] text-white leading-tight mb-2">{t('home.choose.chopper.oneOfOne')}</h3>
-            <p class="text-sm text-white/60 max-w-[320px]">{t('home.choose.chopper.sub')}</p>
-          </div>
-        </a>
+  {/* 6 TWO ROADS. ONE OBSESSION.（写真のカード2枚。札・題・一言・ボタンは写真の中） */}
+  <section class="app-sec hm-two" aria-labelledby="hm-two-t">
+    <div class="app-wrap">
+      <AppHead title={twoTitle} id="hm-two-t" />
+      <div class="app-two">
+        <AppPhoto href={localePath('/ebike', lang)} class="app-in hm-two__e">
+          <img src={roadE.src} srcset={roadE.srcset} sizes={roadSizes} width={roadE.width} height={roadE.height} alt="E-BIKE" loading="lazy" decoding="async" />
+          <Fragment slot="in">
+            <AppTag tone="pink">{t('home.choose.ebike.heading')}</AppTag>
+            <b class="app-h3">{lines('No License. Just Ride.').map((l, i) => [i ? ' ' : '', <span class="app-l">{l}</span>])}</b>
+            <p>{enSub(t('home.choose.ebike.sub') as string).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
+            <AppBtn as="span" tone="pink" block go>{t('home.hero.ebike.label')}</AppBtn>
+          </Fragment>
+        </AppPhoto>
+        <AppPhoto href={localePath('/chopper', lang)} class="app-in hm-two__c" style="--app-i:1">
+          <img src={roadC.src} srcset={roadC.srcset} sizes={roadSizes} width={roadC.width} height={roadC.height} alt="CHOPPER" loading="lazy" decoding="async" />
+          <Fragment slot="in">
+            <AppTag>{t('home.choose.chopper.heading')}</AppTag>
+            <b class="app-h3">{lines(t('home.choose.chopper.oneOfOne') as string).map((l, i) => [i ? ' ' : '', <span class="app-l">{l}</span>])}</b>
+            <p>{enSub(t('home.choose.chopper.sub') as string).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
+            <AppBtn as="span" tone="red" block go>{t('home.hero.chopper.label')}</AppBtn>
+          </Fragment>
+        </AppPhoto>
       </div>
     </div>
   </section>
+
+  {/* 7 RIDE JOURNAL（新しい記事を3つ・写真の中に字） */}
+  <HomeJournal lang={lang} />
+
+  {/* スマホの下のバー（1023px まで）: 値段つきで乗り物のページへ・ACCESS へ1タップ。DM はヘッダーの丸いボタン */}
+  <AppBar label={en ? 'Rides and access' : '乗り物のページと行き方'}>
+    <a class="app-bar__go app-bar__go--pink" href={localePath('/ebike', lang)}><small>E-Bike</small><b>{priceE}<i>〜</i></b></a>
+    {minDayPrice > 0 && <a class="app-bar__go app-bar__go--red" href={localePath('/chopper', lang)}><small>Chopper</small><b>{`¥${minDayPrice.toLocaleString()}`}<i>〜 / DAY</i></b></a>}
+    <AppIbtn icon="pin" label={en ? 'Access: how to get here' : 'ACCESS 行き方'} href={localePath('/access', lang)} />
+  </AppBar>
 
   <script>
     document.querySelectorAll('video[autoplay]').forEach(v => {
@@ -205,3 +156,52 @@ const t = useTranslations(lang);
     });
   </script>
 </BaseLayout>
+
+<style>
+  /* ---- ページの見出し（h1）: 画面には出さない（読み上げと検索のため。R3-R3-13） ---- */
+  .hm-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---- 1 扉の中の字（下地は app.css の 16 と状態の章）。字の大きさは段だけ（題＝h1・一言＝16／17・ボタン＝19） ---- */
+  /* 10回目（BRIEF11 1-1）: 扉は画面の端から端まで＝字とボタンの左右は --app-edge（ページの中身の端。app.css 16）。スマホは2枚とも左右 --app-edge */
+  .app-door__in { width: 100%; padding: 18px var(--app-edge); }
+  .app-door__t { font-size: var(--app-fs-h1); }
+  .app-door__s { margin: 6px 0 14px; font-size: var(--app-fs-16); word-break: auto-phrase; }
+  .app-door__b { min-height: var(--app-tap); font-size: var(--app-fs-btn); }
+  /* E-BIKE の扉: 白い一言の後ろが明るい（緑のライトと空）＝字の下の暗がりを少し濃く（LEAD.md 08:20 の 3。飾りではない） */
+  .hm-door--e::after { background: linear-gradient(to top, #0A0A0AEB 0%, #0A0A0AB3 46%, #0A0A0A33 82%); }
+  @media (min-width: 768px) {
+    /* 横に並ぶ幅: 左の扉は左の端を、右の扉は右の端を中身の端にそろえる（内側は今の余白） */
+    .app-door__in { padding: 30px 32px 32px; }
+    .hm-door--e .app-door__in { padding-left: var(--app-edge); }
+    .hm-door:not(.hm-door--e) .app-door__in { padding-right: var(--app-edge); }
+    .app-door__s { margin: 10px 0 20px; font-size: var(--app-fs-17); }
+    .app-door__b { min-height: 56px; padding: 0 26px; }
+  }
+  /* 768〜1279px: CHOPPER の一言は2行（E-BIKE は1行）＝2行ぶんの高さを取って、2枚の題とボタンの高さをそろえる */
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .app-door__s .app-l--sp { display: block; }
+    .app-door__s { min-height: 3.2em; }
+  }
+  @media (min-width: 1280px) {
+    .app-door__in { padding: 38px 40px 40px; }
+    .hm-door--e .app-door__in { padding-left: var(--app-edge); }
+    .hm-door:not(.hm-door--e) .app-door__in { padding-right: var(--app-edge); }
+  }
+  /* 8回目（12/10・TAKE「トップページは画面いっぱいでいいんじゃないかな」）: PC（1024px〜）は、上の帯とヘッダーを引いた残りの高さを全部使う
+     （扉の下の端＝最初の画面の下の端。前は 100svh − 帯 − ヘッダー − 120px で 700px まで）。中の動画・字・並びは今のまま（動画は cover で切る）。スマホとタブレットは今のまま */
+  @media (min-width: 1024px) {
+    .hm-doors { --app-doors-h: max(520px, calc(var(--br-svh, 100svh) - var(--br-bar-h) - var(--br-head-h))); }
+  }
+
+  /* ---- 6 TWO ROADS ---- */
+  .hm-two :global(.app-photo__in .app-h3) { margin: 6px 0 4px; }
+  .hm-two :global(.app-photo__in > p) { word-break: auto-phrase; }
+  /* 題は文ごとに1行（No License.／Just Ride.・1 of 1.／Your Machine Awaits.＝12/07 の形）。
+     768〜1279px（2枚が横に並ぶ幅）: 説明を2行ぶんの高さにして、札・題・説明・ボタンの高さを2枚でそろえる */
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .hm-two :global(.app-photo__in > p) { min-height: 3.4em; }
+  }
+  /* CHOPPER の写真（縦長）は切り取りを下へ: 顔をカードの上の方に、字を黒い革の上着の上に（前の版と同じ考え） */
+  .hm-two__c img { object-position: 50% 78%; }
+  .hm-two__e img { object-position: 60% 50%; }
+</style>

@@ -1,0 +1,31 @@
+---
+/**
+ * ui/Sheet：下から出る板（4回目・2026-12-04）。約束は ~/brdesign_work/r4/build/CONTRACT.md の d-4
+ *   開くボタンはページが書く: <button type="button" data-sheet-open="<id>" aria-haspopup="dialog">
+ *   R4Runtime が showModal() する。閉じる: ×・幕を押す・Esc・つまみを下へ引く（スマホ）。
+ *   🔴 JS なしでは開かない＝ページは今の「＋」で開く形を残し、板を使うのは html.r4-js のときだけ。
+ *   今夜使うのは E-BIKE の EXPLORE KAMAKURA の1か所だけ
+ *   🔴 6回目（2026-12-08 夜）: props・id・data 属性は前のまま（<dialog>）。角は --br-r-sheet＝20px。新しく組む板は app/AppSheet.astro（.app-sheet。開くボタンは同じ data-sheet-open。動かす側は相手が dialog か .app-sheet かで分かれる）
+ */
+interface Props {
+  id: string;
+  title: string;
+  closeLabel: string;   // 閉じる／Close
+  class?: string;
+}
+const { id, title, closeLabel, class: klass } = Astro.props;
+const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
+---
+
+<dialog class:list={['br-sheet', klass]} id={id} aria-labelledby={`${id}-t`} data-sheet>
+  <i class="br-sheet__grip" aria-hidden="true"></i>
+  <header class="br-sheet__head">
+    <h3 class:list={['br-d3', isJa(title) && 'br-d3--ja', 'br-sheet__t']} id={`${id}-t`} set:html={title} />
+    <button type="button" class="br-sheet__x" data-sheet-close aria-label={closeLabel}>
+      <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+  </header>
+  <div class="br-sheet__body">
+    <slot />
+  </div>
+</dialog>

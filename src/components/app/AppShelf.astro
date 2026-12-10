@@ -1,0 +1,27 @@
+---
+/**
+ * 横にスワイプする棚（スマホは1枚＋次の端が見える・768px から2枚・1024px から3枚）と、その下の行（位置の点・「1 / 8」・矢印）。
+ * 動かす側は AppRuntime の 4。全部が1画面に入る幅では、点と矢印は自動で出ない。
+ *   <AppShelf id="spots" label="行き先" dots arrows prevLabel="前へ" nextLabel="次へ">
+ *     <li><AppPhoto …>…</AppPhoto></li> …                  ← 子がそのまま1枚（li でも a でもよい）
+ *     <AppBtn slot="foot" tone="line" jp href="/journal/">すべて見る</AppBtn>   ← 下の行の右に置く物（無くてもよい）
+ *   </AppShelf>
+ * props: id（必ず。ページの中で1つ）／label（読み上げる名前）／as（既定 ul）／wide（1枚を広く＝PC 2枚）／dots（位置の点）／count（「1 / 8」）／
+ *        arrows（PC の矢印）＋prevLabel・nextLabel／class／ほかの属性
+ * 外から送る: document.querySelector('[data-shelf="spots"]').__go(2)。送るたびに 'app:shelf'（detail: { id, i }）。
+ * 🔴 今の棚（ui/Shelf.astro・.br-shelf）はそのまま使える（props・data 属性は前と同じ。見た目だけ丸くなった）。新しく組む所だけこの部品を使う。
+ */
+import AppIbtn from './AppIbtn.astro';
+interface Props { id: string; label?: string; as?: string; wide?: boolean; dots?: boolean; count?: boolean; arrows?: boolean; prevLabel?: string; nextLabel?: string; class?: string; [key: string]: any; }
+const { id, label, as: Tag = 'ul', wide, dots, count, arrows, prevLabel = 'Previous', nextLabel = 'Next', class: klass, ...rest } = Astro.props;
+const hasFoot = dots || count || arrows || Astro.slots.has('foot');
+---
+<Tag class:list={['app-shelf', wide && 'app-shelf--wide', klass]} data-shelf={id} aria-label={label} tabindex="0" {...rest}><slot /></Tag>
+{hasFoot && (
+  <div class="app-shelf-foot">
+    {dots && <span class="app-dots" data-dots={id} aria-hidden="true"></span>}
+    {count && <span class="app-count" data-shelf-count={id} aria-hidden="true"></span>}
+    {arrows && <span class="app-arrows"><AppIbtn icon="left" label={prevLabel} small data-prev={id} /><AppIbtn icon="chev" label={nextLabel} small data-next={id} /></span>}
+    <slot name="foot" />
+  </div>
+)}

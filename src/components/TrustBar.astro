@@ -1,10 +1,17 @@
 ---
 /**
- * TrustBar — BR固有の信頼証明チップ帯（OB本体の実績は使わない: TAKE裁定 2026-07-06）
- * theme: 'dark'=deep-red系ページ用 / 'pink'=E-BIKEページ用（茶色禁止・bg-ebikeで帯を出す）
+ * TrustBar — BR固有の信頼の要点（OB本体の実績は使わない: TAKE裁定 2026-07-06）
+ * 2026-12-09（7回目・アプリの組み。LEAD.md C）: 点線の帯に小さい英字を「／」で並べる形をやめ、要点の行（AppKv）に。
+ *   1行＝1つの言い切りを大きい字で（スマホでも 22px）。行き先のある行だけ右に白い丸の矢印。小さい灰色の見出しは付けない・横に4つの数字のタイルにしない。字は今のまま。
+ *   ・variant="home": 行だけを返す。4行とも押すと該当の所へ（12/10 にトップの宣言の区切りごと外した＝今は使う所なし。部品は残す）
+ *   ・variant="chopper"・"ebike": 自分の入れ物ごと置く。PC（1024px〜）は 2×2 を1枚のカードに（AppKv の row）。
+ *     行き先は自分の持ち場の中で確かな物だけ（レビュー＝#reviews・駅から徒歩＝ACCESS のページ）。ほかの2行は押せない行（矢印なし）
+ *   theme: 'dark'＝深い赤のページ ／ 'pink'＝E-BIKE のページ（入れ物にピンクの地 bg-ebike・行の色は自動で入れ替わる）。props は前のまま
  */
 import type { Lang } from '../i18n/config';
-import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS_ARE_REAL } from '../data/reviews';
+import { localePath } from '../i18n/config';
+import { GOOGLE_RATING, GOOGLE_REVIEW_LABEL, REVIEWS_ARE_REAL } from '../data/reviews';
+import AppKv from './app/AppKv.astro';
 
 interface Props {
   lang: Lang;
@@ -14,36 +21,41 @@ interface Props {
 
 const { lang, variant = 'home', theme = 'dark' } = Astro.props;
 const en = lang === 'en';
+const home = variant === 'home';
 
-const google = REVIEWS_ARE_REAL
-  ? `★ ${GOOGLE_RATING.toFixed(1)} GOOGLE (100+)`
-  : null;
-
-const chips: string[] = [];
-if (google) chips.push(google);
+type Item = { text: string; href?: string; star?: boolean };
+const items: Item[] = [];
+// ★ は印（読み上げは「★」＝今の字と同じ）。字は「5.0 GOOGLE (200+)」
+if (REVIEWS_ARE_REAL) items.push({ text: `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`, star: true, href: '#reviews' });
+// 日本語は語の途中で折らない塊（.hm-nw）に分ける。字は今のまま
+const only = en ? "JAPAN'S ONLY CHOPPER RENTAL" : '日本唯一の<span class="hm-nw">チョッパー</span><span class="hm-nw">レンタル</span>';
 if (variant === 'chopper') {
-  chips.push(en ? "JAPAN'S ONLY CHOPPER RENTAL" : '日本唯一のチョッパーレンタル');
-  chips.push(en ? 'LIABILITY INSURANCE INCLUDED' : '対人・対物保険込み');
+  items.push({ text: only });
+  items.push({ text: en ? 'LIABILITY INSURANCE INCLUDED' : '対人・対物<span class="hm-nw">保険込み</span>' });
 } else if (variant === 'ebike') {
-  chips.push(en ? 'NO LICENSE REQUIRED' : '免許不要');
-  chips.push(en ? 'INSURANCE PLANS AVAILABLE' : '保険プランあり');
+  items.push({ text: en ? 'NO LICENSE REQUIRED' : '免許不要' });
+  items.push({ text: en ? 'INSURANCE PLANS AVAILABLE' : '保険プランあり' });
 } else {
-  chips.push(en ? "JAPAN'S ONLY CHOPPER RENTAL" : '日本唯一のチョッパーレンタル');
-  chips.push(en ? 'NO LICENSE — E-BIKE' : 'E-BIKEは免許不要');
+  items.push({ text: only, href: localePath('/chopper', lang) });
+  items.push({ text: en ? 'E-BIKE: NO LICENSE' : 'E-BIKEは<span class="hm-nw">免許不要</span>', href: localePath('/ebike', lang) });   // ダッシュは使わない決まり
 }
-chips.push(en ? '4 MIN FROM KAMAKURA STA.' : '鎌倉駅から徒歩4分');
-
-const wrap = theme === 'pink' ? 'bg-ebike border-y border-black/[0.08]' : 'border-y border-white/[0.07] bg-white/[0.015]';
-const chipText = theme === 'pink' ? 'text-white/75' : 'text-white/45';
-const starText = theme === 'pink' ? 'text-white' : 'text-brand';
+items.push({ text: en ? '5 MIN FROM KAMAKURA STA.' : '鎌倉駅から<span class="hm-nw">徒歩5分</span>', href: localePath('/access', lang) });
 ---
 
-<div class={wrap}>
-  <div class="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-    {chips.map((c, i) => (
-      <span class={`flex items-center gap-2 text-[10.5px] md:text-[11px] font-bold tracking-[0.18em] uppercase ${chipText} whitespace-nowrap`}>
-        {i === 0 && google ? <span class={starText}>{c}</span> : c}
-      </span>
-    ))}
+{home ? (
+  <AppKv items={items} class="app-in" style="--app-i:1" />
+) : (
+  <div class:list={['tb', `tb--${variant}`, theme === 'pink' && 'bg-ebike']}>
+    <div class="app-wrap">
+      <AppKv row items={items} class="app-in" />
+    </div>
   </div>
-</div>
+)}
+
+<style>
+  /* CHOPPER・E-BIKE のページ: 前後の区切りの上下の余白でページの中に置く（この入れ物は余白を持たない）。ピンクの地は前後の区切りと続く */
+  .tb { padding-block: 0; }
+  /* 12/10（別の目）: /chopper/ は次の区切り（THE ROAD＝地図の帯が上の端から始まる）との間に余白が無く、カードがベージュの陸にくっついていた。
+     下だけ区切りの余白（390 56・768 64・1024〜 80）を取る。ebike は次の区切りが自分の上の余白を持つので今のまま */
+  .tb--chopper { padding-bottom: var(--br-sec-y); }
+</style>

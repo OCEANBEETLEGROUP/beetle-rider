@@ -4,9 +4,17 @@
  * product: 'ebike'|'chopper'=専用 / 'all'=ホーム用ミックス（E-bike2件+チョッパー1件）
  * theme: 'dark'=deep-red系ページ / 'pink'=E-BIKEページ（茶帯禁止→bg-ebike）
  * 該当productのレビューが0件の間は、総合評価ヘッダー＋Google誘導CTAのみ表示。
+ * 2026-12-09（7回目・アプリの組み。KIT.md 3-17）: 題「5.0 ★ on Google.」＋上がった面のカードの棚（スマホ1枚ずつ・768px 2枚・PC 3枚）＋
+ *   位置の点（全部が見える幅では出ない）＋矢印（PC で入らないときだけ）＋「Googleでレビューをすべて見る」（線のピル）。
+ *   星・文・名前・出典・Google への入口・読み上げ「星5つ」は今のまま。props は今のまま（呼んでいるページは触らない）。
+ *   「E-bike」は「E-／bike」と割れないように塊にする（LEAD.md 08:20 の 3）
  */
 import type { Lang } from '../i18n/config';
-import { REVIEWS, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, GOOGLE_MAPS_URL, REVIEWS_ARE_REAL } from '../data/reviews';
+import { REVIEWS, GOOGLE_RATING, GOOGLE_MAPS_URL, REVIEWS_ARE_REAL } from '../data/reviews';
+import AppHead from './app/AppHead.astro';
+import AppShelf from './app/AppShelf.astro';
+import AppBtn from './app/AppBtn.astro';
+import { noDash } from './text/noDash';
 
 interface Props {
   lang: Lang;
@@ -25,51 +33,62 @@ if (mixed.length < 3) mixed.push(...[...ebike.slice(2), ...chopper.slice(1)].sli
 const shown = product === 'all' ? mixed : product === 'ebike' ? ebike.slice(0, 3) : chopper.slice(0, 3);
 
 const pink = theme === 'pink';
-const sectionBg = pink ? 'bg-ebike' : '';
-const starColor = pink ? 'text-white' : 'text-brand';
-const hoverBtn = pink ? 'hover:bg-white/25 hover:border-white/40' : 'hover:bg-brand hover:border-brand';
-const cardBorder = pink ? 'border-white/[0.14] bg-white/[0.06]' : 'border-white/[0.08] bg-white/[0.03]';
+// レビューの文（原文と翻訳）のダッシュは出さない（TAKE の決まり・共通の部品 ./text/noDash）。話し言葉なので「, 」「、」でつなぐ。言葉は変えない
+const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa || r.text), en ? 'en' : (r.textJa ? 'ja' : 'en'), { en: ', ', ja: '、' });
+// 「E-bike」「8-hour」のように「-」でつながる英語は折らない塊に（言葉はそのまま）
+const parts = (s: string) => s.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/);   // 奇数番目＝「-」でつながる語（下の組みで <span class="hm-nw"> に入れる）
+const title = `<span class="rv-score"><span data-count>${GOOGLE_RATING.toFixed(1)}</span> <span class="rv-star">★</span> on Google.</span>`;
+const sub = en ? '200+ reviews from riders around the world' : '世界中のライダーから200件以上のレビュー';
 ---
 
-<section class={`py-24 px-6 md:px-10 ${sectionBg}`} id="reviews">
-  <div class="max-w-[1100px] mx-auto">
-    <div class="text-center mb-12 reveal">
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/40 mb-4">RIDER REVIEWS</p>
-      <h2 class="font-[family-name:var(--font-heading)] text-[clamp(26px,3.5vw,44px)] text-white tracking-[-0.01em]">
-        {GOOGLE_RATING.toFixed(1)} <span class={starColor}>★</span> on Google.
-      </h2>
-      <p class="text-[13px] text-white/50 mt-2 font-medium">
-        {en ? '100+ reviews from riders around the world' : '世界中のライダーから100件以上のレビュー'}
-      </p>
-    </div>
+<section class:list={['app-sec rv', pink && 'bg-ebike rv--pink']} id="reviews" aria-labelledby="rv-title">
+  <div class="app-wrap">
+    <AppHead title={title} sub={sub} id="rv-title" />
 
     {shown.length > 0 && (
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal reveal-delay-1">
+      <AppShelf id="rev" label={en ? 'Rider Reviews' : 'レビュー'} dots count arrows prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'} class="app-in rv-shelf">
         {shown.map((r) => (
-          <figure class={`flex flex-col rounded-2xl border ${cardBorder} p-7`}>
-            <div class={`${starColor} text-[13px] tracking-[0.2em] mb-4`} aria-label={`${r.rating} stars`}>
-              {'★'.repeat(r.rating)}
-            </div>
-            <blockquote class="text-[13.5px] leading-[1.85] text-white/75 font-medium flex-1">
-              “{en ? r.text : (r.textJa || r.text)}”
-            </blockquote>
-            <figcaption class="mt-5 flex items-center justify-between">
-              <span class="text-[12px] font-bold text-white/85 tracking-wide">{r.author}</span>
-              <span class="text-[9.5px] font-semibold tracking-[0.15em] uppercase text-white/35">{en ? `${r.source} Review` : `${r.source}レビュー・翻訳`}</span>
-            </figcaption>
-          </figure>
+          <li class="rv-li">
+            <figure class="app-card rv-card">
+              <div class="rv-stars" role="img" aria-label={en ? `${r.rating} stars` : `星${r.rating}つ`}>{Array.from({ length: r.rating }).map(() => <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" /></svg>)}</div>
+              <blockquote class="rv-text">“{parts(quote(r)).map((x, i) => (i % 2 ? <span class="hm-nw">{x}</span> : x))}”</blockquote>
+              <figcaption class="rv-by">
+                <span class="rv-name">{r.author}</span>
+                <small class="rv-src">{en ? `${r.source} Review` : `${r.source}レビュー・翻訳`}</small>
+              </figcaption>
+            </figure>
+          </li>
         ))}
-      </div>
+        <AppBtn slot="foot" tone="line" jp={!en} go="out" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener" class="rv-more">
+          {en ? 'Read all reviews on Google' : 'Googleでレビューをすべて見る'}
+        </AppBtn>
+      </AppShelf>
     )}
-
-    <div class="text-center mt-10 reveal reveal-delay-2">
-      <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener" class={`inline-flex items-center gap-2 px-7 py-3 rounded-full border border-white/20 bg-white/[0.05] text-[11px] font-bold tracking-[0.18em] uppercase text-white/85 ${hoverBtn} hover:text-white transition-all`}>
+    {shown.length === 0 && (
+      <AppBtn tone="line" jp={!en} go="out" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener" class="rv-more">
         {en ? 'Read all reviews on Google' : 'Googleでレビューをすべて見る'}
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
-      {!REVIEWS_ARE_REAL && (
-        <p class="mt-3 text-[10px] tracking-widest uppercase text-yellow-500/70">SAMPLE DATA — 公開前に実レビューへ差し替え</p>
-      )}
-    </div>
+      </AppBtn>
+    )}
+    {!REVIEWS_ARE_REAL && (
+      <p class="rv-sample">SAMPLE DATA：公開前に実レビューへ差し替え</p>
+    )}
   </div>
 </section>
+
+<style>
+  /* 題の「★」はブランドの明るい赤（ピンクの地では白）。字は今のまま */
+  .rv :global(.rv-star) { color: var(--color-brand-hot); font-style: normal; }
+  .rv--pink :global(.rv-star) { color: #fff; }
+  .rv :global(.rv-score) { white-space: nowrap; }
+  /* 棚の中の1枚＝上がった面のカード。棚の中で高さがそろう（名前と出典が下にそろう） */
+  .rv-li { display: flex; }
+  .rv-card { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 250px; margin: 0; color: #fff; }
+  .rv-stars { display: flex; gap: 3px; color: var(--color-brand-hot); }
+  .rv-stars svg { width: 18px; height: 18px; fill: currentColor; }
+  .rv--pink .rv-stars { color: #fff; }
+  .rv-text { flex: 1; margin: 0; font-size: var(--app-fs-15); font-weight: 500; line-height: var(--app-lh); word-break: auto-phrase; }
+  .rv-by { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-tab); letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; }
+  .rv-src { font-family: var(--font-body); font-weight: 400; font-size: var(--app-fs-12); letter-spacing: 0; text-transform: none; color: var(--app-mute); white-space: nowrap; }
+  .rv--pink .rv-src { color: #fff; }
+  .rv-sample { margin: 12px 0 0; font-size: var(--app-fs-12); color: var(--app-mute); }
+</style>

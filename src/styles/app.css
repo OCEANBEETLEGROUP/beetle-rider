@@ -1,0 +1,646 @@
+/* ===========================================================================
+   BEETLE RIDER のアプリの部品（6回目・2026-12-08 夜の頼み「よりアプリっぽく」）
+   元は見本 ~/brdesign_work/r7/proto/final/kit.css。変数は --app-*・クラスは .app-*（名前は見本のまま）。
+   読み込む順: global.css → skin.css → r4.css → app.css（BaseLayout）。動かす側は src/components/app/AppRuntime.astro。
+   早見表（名前・いつ使う・例・ピンクの地での使い方）は ~/brdesign_work/r7/ROOM7.md と docs/20261129_skin_guide.md の「6回目」。
+
+   決まり（6回目）
+   ・🔴 9回目（2026-12-10・BRIEF10 1 章。TAKE「AIっぽくなりすぎず、かつノーコードの素人感も出ない、角丸とかのバランスを探して」「角丸、色の使い方、線の太さのイズム」）:
+     面は「地と似た色のベタの箱」をやめて、線で形を作る。
+     線＝太さ 1px の1種類（--app-line-w）。形を作る線 --app-line（白 30%）・行の間の線 --app-hair（白 14%）。白い面の上は --app-line-ink（墨）・--app-hair-ink（墨 12%）。
+       黒い面（--app-ink）の外側は --app-line-on-ink（白 14%）。ピンクの地は --app-line が白 45%。2px（--app-line-w2）は「選んでいる印」と赤い決まりのカードの枠だけ。
+     角＝3つだけ: --app-r-card 8px（カード・写真・面）／--app-r-ctl 6px（ボタン・入力・チップ・タブ・切り替えの溝・四角い印の台）／--app-r-tag 4px（小さい札・ボタンの中の矢印の四角・切り替えのつまみ・22px より小さい物）。
+       --app-r-pill は --app-r-ctl の別名（前の名前。新しく書かない）。入れ子は内側を小さく（外の角 − 余白。0 より小さくしない）。
+     面＝カード・行のまとまり・要点の行は塗らない（地のまま＋線）。--app-rise・--app-sel は「乗せた・押した・選んだ・開いた」ときだけ。
+       --app-sunk は切り替えの溝と入力の欄だけ。白い面は中立のボタンと選んでいるタブ・チップだけ。赤は予約・行動のボタン・選んだ印・警告の枠だけ。
+     ピル（999px）・丸（50%）には戻さない（6回目 TAKE「角丸多すぎます」）。0（7回目）にも戻さない（8回目 TAKE「素人が作った感」）。
+     0 のまま: 画面の端から端までの帯の面（地図の帯・フッター・区切りの地）と、写真の中に重ねた札（.app-photo・.app-door の中の .app-tag）。
+     丸のまま残すのは Instagram のアカウントの丸い写真・進みの点・地図の駅の点とピン・楕円のロゴ（画像）だけ。
+     点検は ~/brdesign_tools/radiuscheck.py（0・4・6・8px と残す物だけ通す）。🔴 global.css の @theme の --radius-* は 0 のまま（Tailwind の rounded-* は使わない）。BEETLE RUN のページは前のまま
+   ・ここに置くのは、2つ以上の係のページに出る部品だけ。地図・帯の組み・トップの 60 MIN・ACCESS の駅を選ぶ部品・BEFORE YOU RIDE・
+     免許のチェックは、持ち主の係が自分の部品の中に書く（一覧は ROOM7.md の「土台に入れていない物」）
+   ・字の大きさは下の段（--app-fs-*）だけ。係は新しい px を書かない（段に無い大きさが要るときは、足さずに報告に書く）
+   ・ボタンの型は4つまで: 色の面＋四角い矢印（.app-btn--red・--pink）／線（.app-btn--line・1px の白）／字＋四角い矢印（.app-more）／白い面（.app-btn）。角は --app-r-ctl・中の矢印の四角は --app-r-tag
+   ・影は付けない（面の内側の線＝inset の box-shadow はよい）・透けるぼかしを使わない・飾りのグラデーションを使わない（写真の上の暗がりだけ）
+   ・ベージュは地図の陸だけ・絵文字を印に使わない・目に見える字にダッシュを入れない
+   ・数字のタイル（.app-fact）は押せない（button・aria-pressed・押した手応えを付けない）。押せる行は .app-kv__r・.app-row・.app-card（a か button）
+   ・部品は @layer components の中（係の部品の中の style が勝つ）。状態と動きは layer の外（r4.css の 10 と同じ考え方）
+   =========================================================================== */
+
+:root {
+  /* 角（9回目 12/10・BRIEF10 1-2: 数は3つだけ） */
+  --app-r-card: 8px;              /* カード・写真・行のまとまり・板・地図の説明の箱（8回目 6px → 8px） */
+  --app-r-ctl: 6px;               /* ボタン・入力・チップ・タブ・切り替えの溝・四角い印の台（8回目 4px → 6px） */
+  --app-r-tag: 4px;               /* 小さい札・ボタンの中の矢印の四角・切り替えのつまみ・22px より小さい物 */
+  --app-r-pill: var(--app-r-ctl); /* 前の名前（＝--app-r-ctl）。新しく書かない */
+  /* 線（9回目 12/10・BRIEF10 1-1: 太さは 1px の1種類。線で形を作る） */
+  --app-line-w: 1px;              /* 線の太さ（1.5px・3px の線は使わない） */
+  --app-line-w2: 2px;             /* 「選んでいる印」（タブの下の線・進みの棒・ヘッダーのホバーの線）と赤い決まりのカードの枠だけ */
+  --app-line: #FFFFFF4D;          /* 形を作る線（白 30%）: カード・写真・入力・チップ・切り替えの溝・四角い印の台の外側 */
+  --app-line-ink: #0A0A0A;        /* 白い面の上の形を作る線（墨） */
+  --app-hair-ink: #0A0A0A1F;      /* 白い面の上の行の間の線（墨 12%） */
+  --app-line-on-ink: #FFFFFF24;   /* 黒い面（--app-ink）の外側の線（白 14%）＝地との境 */
+  /* 面と字の色（深い赤のページ。ピンクの地は下の .app-pink・.bg-ebike で入れ替わる） */
+  --app-bg: var(--color-deep-red);
+  --app-fg: #fff;
+  --app-sunk: var(--br-s-sunk);    /* 沈んだ面: 切り替えの溝・入力の欄だけ（9回目） */
+  --app-rise: var(--br-s-rise);    /* 上がった面: 乗せた・押している・開いた板（9回目: カード・行のまとまりの地には使わない＝線で形を作る） */
+  --app-sel: var(--br-s-rise2);    /* 選んでいる・押している・開いている行 */
+  --app-mute: var(--br-mute);      /* 小さい字の灰色 */
+  --app-soft: #E7D9D7;             /* 上がった面の上の説明の字（灰色より明るい） */
+  --app-hair: #FFFFFF24;           /* 行の間の細い線（白 14%） */
+  --app-accent: var(--color-brand);
+  --app-ink: var(--color-ink);     /* 黒い面（RIDE GUIDE・BEFORE YOU RIDE の数える板・免許の答え・下のバー）。黒い面の色はこの変数1つ */
+  /* 幅と余白 */
+  --app-maxw: 1240px;
+  --app-pad-x: 20px;
+  --app-gap: 14px;
+  --app-sec-y: 56px;               /* 区切りの上下（同じ広さ）: スマホ 56・768〜1023 64・1024〜 80 */
+  --app-sec-y2: 48px;              /* 区切りの中の2つ目の題の上: スマホ 48・1024〜 64 */
+  --app-tap: 52px;                 /* 指で押す物の高さ */
+  --app-bar-h: 68px;               /* スマホの下のバー */
+  --app-tabs-h: 56px;              /* ページの中のタブ（1024〜 64） */
+  --app-ic-fact: 34px;             /* 数字に付ける印（スマホ 32px 以上・PC 36px 以上の決まり。1024〜 38） */
+  /* 字の大きさの段（本文まわり。これ以外の px を書かない） */
+  --app-fs-12: 12px;               /* 札の中の日本語・質問の上の小さい種類 */
+  --app-fs-13: 13px;               /* 注記・行の2行目 */
+  --app-fs-14: 14px;               /* チップ・札・説明 */
+  --app-fs-15: 15px;               /* 本文・行の値 */
+  --app-fs-16: 16px;               /* 質問・入力・題の下の明朝 */
+  --app-fs-17: 17px;               /* タブ・英字のチップ */
+  --app-fs-19: 19px;               /* ボタン・切り替え */
+  --app-fs-22: 22px;               /* 要点の行・大きいボタン・日本語の小さい題 */
+  --app-fs-26: 26px;               /* 値段・要点の行（PC） */
+  --app-fs-30: 30px;               /* 棚の「いま何枚目」 */
+  /* 役目の名前の段（8回目の追加・2026-12-10 TAKE「字が全部でかすぎて…無駄にでかいところだけ普通に戻してください。別にタイトルとかのサイズ感はちゃんとちょうどいいので」）。
+     題でない字はこの名前で書く。数の名前の段（--app-fs-17 など）は値を変えない＝使う側をここへ付け替えた。点検は ~/brdesign_tools/fontcheck.js（題でないのに 18px 以上・英字の Condensed は 20px 以上を 🔴）。
+     英字の Barlow Condensed は同じ px で日本語より小さく見えるので、日本語 15px の横に並ぶ英字は 16〜17px まで */
+  --app-fs-nav: 14px;              /* ヘッダーのリンク・ヘッダーの2つのボタン・フッターのページのリンク（EC は 12.5px の Libre Franklin＝英字の Condensed では 14px で同じ幅の見え方） */
+  --app-fs-tab: 15px;              /* タブ・チップ（英字）・切り替え・棚の「1 / 8」の地 */
+  --app-fs-btn: 16px;              /* ボタン・字のリンク（英字） */
+  --app-fs-btn-lg: 17px;           /* いちばん大きい予約のボタン・大きい切り替え */
+  --app-fs-q: 16px;                /* 質問の行（FAQ・ルール） */
+  --app-fs-sub: 19px;              /* カードの中の小さい題（h3）・英字（Barlow Condensed）の小さい題 */
+  --app-fs-kv: 17px;               /* 要点の行・行やカードの中の日本語の小さい題（h3 でない物） */
+  --app-fs-price: 22px;            /* 値段（タブの右・車両のカード） */
+  --app-fs-count: 18px;            /* 棚の「1 / 8」の今の数 */
+  --app-lh: 1.8;                   /* 本文の行間 */
+  /* 題の大きさ（幅で変わる） */
+  --app-fs-h1: clamp(46px, 13vw, 60px);
+  --app-fs-h2: clamp(36px, 10.4vw, 44px);
+  --app-fs-h2s: 36px;
+  --app-fs-h3: 28px;
+  --app-fs-num: 58px;              /* 大きい数字（55分・4分） */
+  /* 題の字体（細長い英字）。日本語は端末の太いゴシックをそのままの大きさで（--font-heading は日本語を 80% にする＝要点の行の日本語が 20px を割る） */
+  --app-font-head: 'Barlow Condensed', 'Libre Franklin', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  /* 動き */
+  --app-ease: cubic-bezier(.2, .7, .2, 1);
+  --app-ease-io: cubic-bezier(.65, 0, .35, 1);
+  --app-spring: cubic-bezier(.3, 1.35, .5, 1);
+  --app-press: .965;
+  --app-t1: .16s;
+  --app-t2: .32s;
+  --app-t3: .5s;
+  /* 重なりの順（上ほど手前）: 幕 200 ＞ 板 131 ＞ 板の後ろの暗がり 130 ＞ スマホのメニュー 121・その幕 120 ＞ ヘッダー 100 ＞ 予約の帯 90 ＞ DM の浮きボタン 85 ＞ 下のバー 60 ＞ ページの中のタブ 40 */
+  --app-z-tabs: 40;
+  --app-z-bar: 60;
+  --app-z-scrim: 130;
+  --app-z-sheet: 131;
+}
+@media (min-width: 768px) {
+  :root { --app-pad-x: 32px; --app-gap: 18px; --app-sec-y: 64px; --app-fs-h1: 76px; --app-fs-h2: 54px; --app-fs-h3: 32px; }
+}
+@media (min-width: 1024px) {
+  :root { --app-pad-x: 48px; --app-gap: 20px; --app-sec-y: 80px; --app-sec-y2: 64px; --app-tabs-h: 64px; --app-ic-fact: 38px; --app-fs-h1: 92px; --app-fs-h2: 62px; --app-fs-h2s: 44px; --app-fs-num: 72px; }
+}
+/* ピンクの地（E-BIKE・交通ルール）。今の区切りの .bg-ebike にも同じ色の組が入る＝中に置いた .app-* はそのままピンクの面になる。
+   下のバーはピンクの区切りの外に置かれる＝E-BIKE のページのバーは <AppBar pink>（.app-bar--pink）で同じ組にする（地は黒のまま・小さい字と丸い印の地がピンクの組） */
+.app-pink, .bg-ebike, .app-bar--pink {
+  --app-bg: var(--color-ebike);
+  --app-sunk: var(--br-s-sunk-ebike);
+  --app-rise: #C43A63;
+  --app-sel: #D2577B;
+  --app-mute: #F6D6DF;
+  --app-soft: #fff;
+  --app-hair: #FFFFFF38;
+  --app-line: #FFFFFF73;          /* ピンクの地の形を作る線（白 45%） */
+  --app-accent: var(--color-ink);
+}
+/* ピンクの地のページでも、板・ヘッダー・フッターは深い赤の組に戻す */
+:is(.app-pink, .bg-ebike) :is(.app-sheet, .br-header, .br-footer), .app-sheet {
+  --app-bg: var(--color-deep-red);
+  --app-sunk: var(--br-s-sunk);
+  --app-rise: var(--br-s-rise);
+  --app-sel: var(--br-s-rise2);
+  --app-mute: var(--br-mute);
+  --app-soft: #E7D9D7;
+  --app-hair: #FFFFFF24;
+  --app-line: #FFFFFF4D;
+  --app-accent: var(--color-brand);
+}
+
+@layer components {
+  /* -------------------------------------------------------------------------
+     1. 下地: 読み上げだけの字・幅・区切り・縦に並べる・題の行
+     ------------------------------------------------------------------------- */
+  .app-pink { background-color: var(--app-bg); color: var(--app-fg); }
+  .app-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .app-wrap { width: 100%; max-width: calc(var(--app-maxw) + var(--app-pad-x) * 2); margin-inline: auto; padding-inline: var(--app-pad-x); }
+  .app-sec { padding-block: var(--app-sec-y); }
+  .app-sec--flush { padding-top: 0; }                    /* 上の区切りと同じ話の続き（上を詰める）。帯のすぐ後の区切りには使わない */
+  .app-sec + .app-sec--tight { padding-top: 0; }
+  .app-sec--faq { padding-top: 18px; }                   /* ページの中のタブのすぐ下 */
+  .app-sec2 { margin-top: var(--app-sec-y2); }           /* 区切りの中の2つ目の題のかたまり（上の空き スマホ 48・PC 64） */
+  /* 部品の中の字の下地（本文 15px・行間 1.8）。強さ 0＝部品ごとの大きさが勝つ。.app-wrap の中も同じ（区切りに .app-sec を使わない帯やヒーローの中の文が 16px・行間 1.5 に戻らない） */
+  :where(.app-wrap, .app-sec, .app-hero, .app-card, .app-list, .app-kv, .app-qa, .app-facts, .app-sheet, .app-photo__in) { font-size: var(--app-fs-15); line-height: var(--app-lh); }
+  .app-stack { display: grid; gap: var(--app-gap); align-content: start; }
+  .app-stack > * { min-width: 0; }   /* 中に棚（.app-shelf）や横に送る列（.app-chips--rail）を入れても、ページが横にはみ出さない */
+  .app-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .app-head--s { margin-bottom: 16px; }
+  .app-head__t { min-width: 0; }
+
+  /* -------------------------------------------------------------------------
+     2. 字: 題（.app-h1〜h3）・題の下の明朝（.app-sub）・語り（.app-lead）・小さい英字（.app-en）・注記（.app-note）・数字（.app-num）
+     ------------------------------------------------------------------------- */
+  .app-h1, .app-h2, .app-h3 { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: .92; letter-spacing: 0; }
+  .app-h1 { font-size: var(--app-fs-h1); }
+  .app-h2 { font-size: var(--app-fs-h2); }
+  .app-h2--s { font-size: var(--app-fs-h2s); }
+  .app-h3 { font-size: var(--app-fs-h3); }
+  .app-h3--jp { font-family: var(--font-heading-jp); font-weight: 700; font-style: normal; font-size: var(--app-fs-22); line-height: 1.3; text-transform: none; }
+  :is(.app-h1, .app-h2, .app-h3) em { font-style: inherit; color: var(--color-brand-hot); }
+  :is(.app-pink, .bg-ebike) :is(.app-h1, .app-h2, .app-h3) em { color: #fff; }
+  .app-sub { margin: 8px 0 0; font-family: var(--font-serif-jp); font-weight: 700; font-size: var(--app-fs-16); line-height: 1.6; }
+  .app-lead { font-family: var(--font-serif-jp); font-weight: 500; font-size: var(--app-fs-15); line-height: 2; color: #fff; max-width: 34em; }
+  .app-en { font-family: var(--app-font-head); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1; }
+  .app-note { font-size: var(--app-fs-13); line-height: 1.75; color: var(--app-mute); }
+  .app-num { font-family: var(--app-font-head); font-weight: 800; font-style: italic; line-height: .9; font-variant-numeric: tabular-nums; }
+  /* 幅で出し分ける・行を分ける */
+  .app-pc { display: none; }
+  .app-sp { display: inline; }
+  .app-l { display: block; }
+  /* 文の途中で折らない所（折ってよい所で区切って <span class="hm-nw"> に入れる。使い方は ROOM7.md） */
+  .hm-nw { white-space: nowrap; }
+
+  /* -------------------------------------------------------------------------
+     3. 線の印（24 の絵・線 1.8）。絵は src/components/app/AppIcons.astro の <symbol>（<svg class="app-ic"><use href="#i-arrow"/></svg>）
+     ------------------------------------------------------------------------- */
+  .app-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }   /* 印の絵の置き場（AppIcons.astro。画面には出ない） */
+  .app-ic { display: block; width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .app-ic--s { width: 16px; height: 16px; stroke-width: 2; }
+  .app-ic--l { width: 28px; height: 28px; }
+
+  /* -------------------------------------------------------------------------
+     4. ボタン（ピル）・丸いボタン・字＋丸い矢印
+     ------------------------------------------------------------------------- */
+  .app-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; min-height: var(--app-tap); padding: 0 22px; border: 0; border-radius: var(--app-r-ctl); background: #fff; color: var(--color-ink); font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-btn); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; line-height: 1; white-space: nowrap; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s, color .18s; }
+  .app-btn--red { background: var(--color-brand); color: #fff; }
+  .app-btn--pink { background: var(--color-ebike); color: #fff; }
+  .app-btn--ink { background: var(--app-ink); color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line-on-ink); }
+  .app-btn--line { background: transparent; color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) #fff; }   /* 9回目: 1px の白（乗せると白い面に墨の字＝下の「状態と動き」） */
+  .app-btn--block { display: flex; width: 100%; }
+  .app-btn--lg { min-height: 54px; font-size: var(--app-fs-btn-lg); padding: 0 24px; }
+  .app-btn--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-15); letter-spacing: .02em; text-transform: none; }
+  .app-btn[disabled], .app-btn.is-off { background: transparent; color: #FFFFFF66; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-hair); cursor: not-allowed; }
+  .app-btn .app-btn__go { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -10px; border-radius: var(--app-r-tag); background: var(--color-ink); color: #fff; transition: transform .25s var(--app-spring); }
+  :is(.app-btn--red, .app-btn--pink, .app-btn--ink, .app-btn--line) .app-btn__go { background: #fff; color: var(--color-ink); }
+  .app-ibtn { display: grid; place-items: center; width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s, color .18s, box-shadow .18s; }   /* 9回目: 塗らずに 1px の線 */
+  .app-ibtn--white { background: #fff; color: var(--color-ink); box-shadow: none; }
+  .app-ibtn--sunk { background: transparent; }   /* 前の名前（9回目から地は塗らない＝.app-ibtn と同じ） */
+  .app-ibtn--s { width: 44px; height: 44px; }
+  .app-ibtn[disabled] { color: #FFFFFF4D; cursor: default; }
+  .app-more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-btn); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; line-height: 1; color: inherit; }
+  .app-more > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--app-r-tag); border: var(--app-line-w) solid currentColor; transition: transform .25s var(--app-spring); }
+
+  /* -------------------------------------------------------------------------
+     5. チップ（押して絞る・選ぶ）・札（押せない）
+     ------------------------------------------------------------------------- */
+  .app-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+  .app-chips--rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--app-pad-x) * -1); padding-inline: var(--app-pad-x); scroll-snap-type: x proximity; scroll-padding-inline: var(--app-pad-x); }
+  .app-chips--rail::-webkit-scrollbar { display: none; }
+  .app-chip { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); line-height: 1; white-space: nowrap; flex: none; scroll-snap-align: start; cursor: pointer; transition: transform .14s var(--app-ease), background-color .2s, color .2s, box-shadow .2s; }
+  .app-chip[aria-pressed="true"], .app-chip.is-on { background: #fff; color: var(--color-ink); box-shadow: none; }
+  .app-chip--en { font-family: var(--app-font-head); font-size: var(--app-fs-tab); letter-spacing: .04em; text-transform: uppercase; }
+  .app-chip img { width: 24px; height: 16px; object-fit: cover; }
+  .app-chip[disabled] { color: #FFFFFF59; background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-hair); cursor: default; }
+  .app-chip__n { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-15); opacity: .6; }
+  .app-tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: var(--app-r-tag); background: var(--color-brand); color: #fff; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-14); letter-spacing: .08em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+  .app-tag--pink { background: var(--color-ebike); }
+  .app-tag--white { background: #fff; color: var(--color-ink); }
+  .app-tag--ink { background: var(--app-ink); color: #fff; }
+  .app-tag--line { background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) currentColor; }
+  :is(.app-photo, .app-door) .app-tag { border-radius: 0; }   /* 8回目: 写真の中に重ねた札は角 0 のまま（BRIEF9 2-0） */
+  .app-tag--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-12); letter-spacing: .02em; text-transform: none; }
+  .app-tag__star { width: 13px; height: 13px; margin-right: 5px; fill: var(--color-brand); stroke: none; flex: none; }
+
+  /* -------------------------------------------------------------------------
+     6. 切り替え（.app-seg）: 2〜3個から1つを選ぶ。白いつまみが動く
+     ------------------------------------------------------------------------- */
+  .app-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 5px; border-radius: var(--app-r-ctl); background: var(--app-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); isolation: isolate; }   /* 溝＝沈んだ面＋1px の線（9回目） */
+  .app-seg__knob { position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: var(--app-r-tag); background: #fff; transform: translateX(var(--app-kx, 0)); transition: transform .34s var(--app-spring), width .34s var(--app-spring), background-color .2s; }
+  .app-seg__b { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--app-r-tag); background: none; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-tab); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; line-height: 1; color: #FFFFFFB3; white-space: nowrap; cursor: pointer; transition: color .2s; }
+  .app-seg__b[aria-pressed="true"], .app-seg__b[aria-current="page"] { color: var(--color-ink); }
+  .app-seg:not(.is-js) .app-seg__b:is([aria-pressed="true"], [aria-current="page"]) { background: #fff; }   /* JS が動く前・無いときも、選んだ側が白い面で見える */
+  .app-seg--lg .app-seg__b { min-height: 48px; font-size: var(--app-fs-btn-lg); font-weight: 800; font-style: italic; letter-spacing: .01em; }
+  .app-seg--s { padding: 3px; }
+  .app-seg--s .app-seg__knob { top: 3px; bottom: 3px; }
+  .app-seg--s .app-seg__b { min-height: 44px; padding: 0 14px; font-size: var(--app-fs-16); }
+  .app-seg--jp .app-seg__b { font-family: var(--font-heading-jp); font-size: var(--app-fs-14); letter-spacing: .02em; text-transform: none; }
+  .app-seg[data-tone="pink"] .app-seg__knob { background: var(--color-ebike); }
+  .app-seg[data-tone="red"] .app-seg__knob { background: var(--color-brand); }
+  .app-seg:is([data-tone="pink"], [data-tone="red"]) .app-seg__b:is([aria-pressed="true"], [aria-current="page"]) { color: #fff; }
+  .app-seg:not(.is-js)[data-tone="pink"] .app-seg__b:is([aria-pressed="true"], [aria-current="page"]) { background: var(--color-ebike); }
+  .app-seg:not(.is-js)[data-tone="red"] .app-seg__b:is([aria-pressed="true"], [aria-current="page"]) { background: var(--color-brand); }
+
+  /* -------------------------------------------------------------------------
+     7. カード・写真のカード
+     ------------------------------------------------------------------------- */
+  .app-card { display: block; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); padding: 20px; color: #fff; text-decoration: none; }   /* 9回目: 塗らずに 1px の線（--app-rise は乗せた・押したときだけ） */
+  .app-card.app-stack { display: grid; }                  /* <AppCard stack>＝中身を縦に間をあけて並べる */
+  .app-card--ink { background: var(--app-ink); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line-on-ink); }          /* 黒い面（店が答える・案内する所だけ。ピンクの地でも黒）。外側に白 14% の線＝地との境 */
+  a.app-card, button.app-card { transition: transform .16s var(--app-ease), background-color .2s; }
+  .app-photo { position: relative; display: block; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); color: #fff; text-decoration: none; isolation: isolate; outline: var(--app-line-w) solid var(--app-line); outline-offset: calc(var(--app-line-w) * -1); }   /* 9回目: 写真の外側に 1px の線（写真の上に描く＝outline） */
+  .app-photo > :is(img, video), .app-photo > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .7s var(--app-ease); }
+  .app-photo::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #0A0A0AD9 0%, #0A0A0A8C 34%, #0A0A0A00 68%); pointer-events: none; }   /* 写真の上の字を読むための暗がり（飾りではない） */
+  .app-photo--flat::after { background: #0A0A0A66; }
+  .app-photo__in { position: absolute; inset: auto 0 0 0; padding: 18px; }
+  .app-photo__in--stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }   /* 中身を縦に並べる（左ぞろえ）。横いっぱいの行には align-self: stretch */
+  a.app-photo { transition: transform .16s var(--app-ease); }
+
+  /* -------------------------------------------------------------------------
+     8. 行のまとまり（.app-list＋.app-row）・開く行（.app-acc）・入力
+     ------------------------------------------------------------------------- */
+  .app-list { margin: 0; padding: 0; list-style: none; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); overflow: hidden; }   /* 9回目: 塗らずに 1px の線 */
+  .app-row { display: flex; align-items: center; gap: 14px; box-sizing: border-box; min-height: 60px; padding: 12px 18px; width: 100%; text-align: left; text-decoration: none; color: inherit; position: relative; transition: background-color .15s; }
+  .app-row + .app-row, .app-list > * + * { border-top: 1px solid var(--app-hair); }
+  .app-row__ic { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
+  .app-row__k { flex: none; width: 74px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .05em; text-transform: uppercase; color: var(--app-mute); line-height: 1.2; }
+  .app-row__k--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-13); letter-spacing: 0; text-transform: none; }
+  .app-row__v { flex: 1; min-width: 0; font-weight: 600; font-size: var(--app-fs-15); line-height: 1.5; }
+  .app-row__v small { display: block; font-weight: 400; font-size: var(--app-fs-13); color: var(--app-mute); line-height: 1.6; }
+  .app-row__v .app-tag { margin-left: 6px; vertical-align: 2px; font-size: var(--app-fs-12); min-height: 22px; }
+  .app-row--dm .app-row__v { font-weight: 700; }
+  .app-row__go { flex: none; color: var(--app-mute); }
+  .app-row.is-on { background: var(--app-sel); }
+  .app-acc > summary { list-style: none; cursor: pointer; }
+  .app-acc > summary::-webkit-details-marker { display: none; }
+  .app-acc__q { flex: 1; min-width: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-q); line-height: 1.5; text-wrap: pretty; }
+  .app-acc__q small { display: block; margin-bottom: 2px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-12); color: var(--app-mute); }
+  .app-acc__x { position: relative; display: block; width: 32px; height: 32px; flex: none; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); transition: background-color .2s, box-shadow .2s, transform .3s var(--app-spring); }
+  .app-acc__x::before, .app-acc__x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: #fff; border-radius: 0; transition: transform .3s var(--app-spring), background-color .2s; }
+  .app-acc__x::after { transform: rotate(90deg); }
+  .app-acc[open] .app-acc__x { background: #fff; box-shadow: none; transform: rotate(180deg); }
+  .app-acc[open] .app-acc__x::before, .app-acc[open] .app-acc__x::after { background: var(--color-ink); }
+  .app-acc[open] .app-acc__x::after { transform: rotate(0); }
+  .app-acc[open] > summary { background: var(--app-sel); }
+  .app-acc__a { padding: 4px 18px 20px; background: var(--app-sel); font-size: var(--app-fs-15); line-height: 1.85; }
+  .app-acc__a p { margin: 0; }
+  .app-acc__a p + p { margin-top: .7em; }
+  .app-acc__a .app-note { color: var(--app-soft); }
+  .app-acc.is-hide { display: none; }
+  .app-input { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: var(--app-r-ctl); background: var(--app-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: var(--app-mute); }
+  .app-input input { flex: 1; min-width: 0; height: 52px; border: 0; background: none; color: #fff; font: inherit; font-size: var(--app-fs-16); outline: none; }   /* 16px より小さくしない（iPhone が画面を寄せる） */
+  .app-input input::placeholder { color: var(--app-mute); }
+  .app-input:focus-within { box-shadow: inset 0 0 0 2px #fff; color: #fff; }
+  .app-select { position: relative; display: flex; align-items: center; min-height: 56px; border-radius: var(--app-r-ctl); background: var(--app-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
+  .app-select select { appearance: none; -webkit-appearance: none; width: 100%; height: 56px; padding: 0 52px 0 22px; border: 0; border-radius: inherit; background: none; color: #fff; font: inherit; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); outline: none; }
+  .app-select .app-ic { position: absolute; right: 20px; pointer-events: none; }
+  .app-select:focus-within { box-shadow: inset 0 0 0 2px #fff; }
+
+  /* -------------------------------------------------------------------------
+     9. 質問の一覧（.app-qa）: 探す欄・種類のチップ・開く行。動かす側は AppRuntime の 6
+     ------------------------------------------------------------------------- */
+  .app-qa { display: grid; gap: 14px; }
+  .app-qa__tools { display: grid; gap: 12px; }
+  .app-qa__tools:not(:has(.app-input)) { grid-template-columns: 1fr; }
+  .app-qa__cols { display: grid; gap: 14px; }
+  .app-qa__none { margin: 0; padding: 22px 18px; font-size: var(--app-fs-14); color: var(--app-mute); }
+  .app-qa__hits { font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-13); color: var(--app-mute); }
+  .app-qa__hits b { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-btn-lg); color: #fff; margin-right: 2px; }
+  .app-qa .app-list.is-empty { display: none; }
+
+  /* -------------------------------------------------------------------------
+     10. 目盛り（.app-meter）・棚（.app-shelf）と、その下の行（点・何枚目・矢印）
+     ------------------------------------------------------------------------- */
+  .app-meter { display: flex; gap: 5px; }
+  .app-meter i { flex: 1; height: 8px; border-radius: 0; background: var(--app-sunk); position: relative; overflow: hidden; }   /* 進みの棒（線の仲間＝角なし） */
+  .app-meter i::after { content: ""; position: absolute; inset: 0; border-radius: 0; background: #fff; transform: translateX(-101%); transition: transform .4s var(--app-ease); }
+  .app-meter i.is-on::after { transform: none; }
+  .app-meter i.is-no::after { transform: none; background: var(--color-brand-hot); }
+  .app-meter--thin i { height: 4px; }
+  .app-shelf { display: flex; gap: 12px; margin-block: 0; padding-block: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--app-pad-x) * -1); padding-inline: var(--app-pad-x); scroll-padding-inline: var(--app-pad-x); -webkit-overflow-scrolling: touch; }
+  .app-shelf::-webkit-scrollbar { display: none; }
+  .app-shelf > * { flex: none; width: 84%; scroll-snap-align: start; }
+  .app-shelf--wide > * { width: 88%; }
+  .app-shelf-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .app-shelf-foot .app-btn { min-height: 46px; padding: 0 18px; font-size: var(--app-fs-14); }
+  .app-dots { display: flex; align-items: center; gap: 6px; }
+  .app-dots i { width: 8px; height: 8px; border-radius: 999px; /* 進みの点＝丸のまま（12/10） */ background: #FFFFFF4D; transition: width .3s var(--app-spring), background-color .2s; }
+  .app-dots i.is-on { width: 26px; background: #fff; }
+  .app-count { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-tab); letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .app-count b { font-weight: 800; font-style: italic; font-size: var(--app-fs-count); }
+  .app-count span { color: var(--app-mute); }
+  .app-arrows { display: none; gap: 8px; }
+
+  /* -------------------------------------------------------------------------
+     11. 下から出る板（.app-sheet）と後ろの暗がり（.app-scrim）。1024px から真ん中の板
+     ------------------------------------------------------------------------- */
+  .app-scrim { position: fixed; inset: 0; z-index: var(--app-z-scrim); background: #0A0A0AB8; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .app-scrim.is-open { opacity: 1; pointer-events: auto; }
+  .app-sheet { position: fixed; z-index: var(--app-z-sheet); left: 0; right: 0; bottom: 0; max-height: 92vh; display: flex; flex-direction: column; border-radius: var(--app-r-card) var(--app-r-card) 0 0; background: var(--app-rise); color: #fff; transform: translateY(102%); transition: transform .42s var(--app-ease), visibility 0s .42s; visibility: hidden; }
+  .app-sheet.is-open { transform: none; visibility: visible; transition: transform .42s var(--app-ease), visibility 0s; }
+  .app-sheet__grip { flex: none; width: 44px; height: 5px; margin: 10px auto 2px; border-radius: var(--app-r-tag); background: #FFFFFF59; }
+  .app-sheet__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 12px 20px; }
+  .app-sheet__title { font-size: var(--app-fs-26); }
+  .app-sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 14px calc(20px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+  .app-sheet__body > * { flex: none; }
+  .app-sheet__body.app-stack { display: flex; flex-direction: column; gap: var(--app-gap); }
+
+  /* -------------------------------------------------------------------------
+     12. スマホの下のバー（.app-bar・1023px まで）
+     ------------------------------------------------------------------------- */
+  .app-bar { position: fixed; z-index: var(--app-z-bar); left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: var(--app-bar-h); padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--app-ink); box-shadow: inset 0 var(--app-line-w) 0 var(--app-line-on-ink); color: #fff; transition: transform var(--app-t2) var(--app-ease); }   /* 黒い面の上の端に白 14% の線 */
+  .app-bar .app-btn { flex: 1; padding: 0 12px; min-height: 52px; }
+  .app-bar .app-ibtn { width: 52px; height: 52px; }
+  .app-bar__t { flex: 1; min-width: 0; margin: 0; padding-left: 10px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-15); letter-spacing: .05em; text-transform: uppercase; line-height: 1.1; color: var(--app-mute); }
+  .app-bar__t b { display: block; font-weight: 800; font-style: italic; font-size: var(--app-fs-26); letter-spacing: 0; color: #fff; white-space: nowrap; }
+  .app-bar__t b small { font-size: var(--app-fs-15); font-style: normal; font-weight: 700; }
+  .app-bar__go { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; box-sizing: border-box; min-height: 52px; padding: 0 6px 0 18px; border: 0; border-radius: var(--app-r-ctl); color: #fff; font-family: var(--app-font-head); text-align: left; text-decoration: none; line-height: 1; cursor: pointer; transition: transform var(--app-t1) var(--app-ease); }
+  .app-bar__go small { font-weight: 700; font-size: var(--app-fs-13); letter-spacing: .08em; text-transform: uppercase; }
+  .app-bar__go b { font-weight: 800; font-style: italic; font-size: var(--app-fs-22); white-space: nowrap; }
+  .app-bar__go b i { font-style: normal; font-weight: 700; font-size: var(--app-fs-13); margin-left: 3px; }
+  .app-bar__go--pink { background: var(--color-ebike); }
+  .app-bar__go--red { background: var(--color-brand); }
+
+  /* -------------------------------------------------------------------------
+     13. ページの中のタブ（.app-tabs）: ヘッダーのすぐ下に張り付く。位置は --br-head-h と --app-tabs-h だけで決まる（係は上書きしない）
+     ------------------------------------------------------------------------- */
+  .app-tabs { position: sticky; top: var(--br-head-h); z-index: var(--app-z-tabs); background: var(--app-bg); transition: top .26s var(--app-ease); }
+  .app-tabs__in { display: flex; align-items: center; gap: 16px; min-height: var(--app-tabs-h); }
+  .app-tabs__rail { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--app-pad-x) * -1); padding-inline: var(--app-pad-x); scroll-padding-inline: var(--app-pad-x); }
+  .app-tabs__rail::-webkit-scrollbar { display: none; }
+  .app-tabs__t { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px; border-radius: var(--app-r-ctl); font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-tab); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: #fff; transition: background-color .2s, color .2s; }
+  .app-tabs__t[aria-current="true"] { background: #fff; color: var(--color-ink); }
+  .app-tabs__cta { display: none; }
+  .app-tabs__price { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-price); line-height: 1; white-space: nowrap; }
+  .app-tabs__price small { font-style: normal; font-weight: 700; font-size: var(--app-fs-15); letter-spacing: .05em; }
+
+  /* -------------------------------------------------------------------------
+     14. 要点の行（.app-kv）: 1行＝1つの言い切り。行き先のある行だけ a か button にして、右に白い丸の矢印
+     ------------------------------------------------------------------------- */
+  .app-kv { display: grid; margin: 0; padding: 0; list-style: none; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); overflow: hidden; }   /* 9回目: 塗らずに 1px の線 */
+  .app-kv > * + * { border-top: 1px solid var(--app-hair); }
+  .app-kv__r { display: flex; align-items: center; gap: 14px; box-sizing: border-box; min-height: 68px; padding: 12px 14px 12px 20px; text-align: left; text-decoration: none; color: inherit; width: 100%; transition: background-color var(--app-t1); }
+  .app-kv__t { flex: 1; min-width: 0; font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-kv); line-height: 1.25; letter-spacing: .01em; text-transform: uppercase; }
+  .app-kv__star { display: inline-block; width: .84em; height: .84em; margin-right: .26em; vertical-align: -.05em; color: var(--color-brand-hot); fill: currentColor; stroke: none; }
+  :is(.app-pink, .bg-ebike) .app-kv__star { color: #fff; }
+  .app-kv__go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; transition: transform .25s var(--app-spring), background-color .18s, color .18s, box-shadow .18s; }   /* 9回目: 地は透明＋1px の線（乗せると白い面に墨の矢印） */
+
+  /* -------------------------------------------------------------------------
+     15. 数字の行（.app-facts＋.app-fact）: 印＋大きい数字＋ひとこと。🔴 押せない（見せるだけ）
+     ------------------------------------------------------------------------- */
+  .app-facts { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--app-hair); }
+  .app-fact { display: grid; grid-template-columns: var(--app-ic-fact) 92px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--app-hair); }
+  .app-fact > .app-ic { width: var(--app-ic-fact); height: var(--app-ic-fact); stroke-width: 1.6; }
+  .app-fact__n { display: flex; align-items: baseline; gap: 2px; margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-num); line-height: .82; font-variant-numeric: tabular-nums; }
+  .app-fact__n i { font-family: var(--font-heading-jp); font-style: normal; font-weight: 700; font-size: var(--app-fs-16); }
+  /* 12/10 小直し: 数の左の小さい字（約・ABOUT）。数とベースラインをそろえる。
+     日本語の「約」（1字＝1em）は数の左の余白（印との間）に出す＝数の左の端はほかの行とそろう。英語の ABOUT は余白に入らないので数の列の中で「ABOUT 65」と続ける */
+  .app-fact__n .app-fact__pre { flex: none; margin: 0 0 0 calc(-1em - 2px); font-family: var(--font-heading-jp); font-style: normal; font-weight: 700; font-size: var(--app-fs-13); line-height: 1; white-space: nowrap; }
+  :where(html[lang="en"]) .app-fact__n .app-fact__pre { margin: 0 3px 0 0; font-family: var(--app-font-head); letter-spacing: .06em; }
+  .app-fact__k { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-15); line-height: 1.45; }
+  .app-fact__d { margin: 2px 0 0; font-size: var(--app-fs-14); line-height: 1.7; color: var(--app-soft); }
+  .app-fact__more { margin-top: 6px; font-size: var(--app-fs-13); line-height: 1.6; }   /* 8回目: ひとことの下の小さい字の行（トップの渋谷駅・羽田空港） */
+  .app-fact__a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -8px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* -------------------------------------------------------------------------
+     16. 2枚の扉（.app-doors＋.app-door）の下地: 同じ広さ・押す → 広がる → ページ。中の字（__in・__t・__s・__b）は shell の係が自分の部品に書く
+         高さは --app-doors-h（shell の係が扉の部品で替えてよい）。見本と同じ下の端: スマホ＝最初の画面の下から 10px 上・768px から＝120px 上
+         （見本は 100svh - 104px／- 214px＝上の帯 30＋見本のヘッダー 64。本物はヘッダーが 68px なので変数で引く）
+     ------------------------------------------------------------------------- */
+  /* 10回目（12/10・BRIEF11 1-1。TAKE「横に余白を残さず、画面いっぱいに」）: 画面の左の端から右の端まで・ヘッダーのすぐ下から（上の間 0）。
+     端から端までの面＝角 0・外側の線なし。扉2つの間は 2px。中の字とボタンは --app-edge（ページの中身の左右の端＝.app-wrap の中身と同じ x）にそろえる。
+     --app-edge は扉の箱の幅（100cqw）から出す＝スクロールバーの幅でずれない */
+  .app-doors { --app-doors-h: calc(100svh - var(--br-bar-h) - var(--br-head-h) - 10px); display: flex; flex-direction: column; height: var(--app-doors-h); min-height: 520px; max-height: 680px; container-type: inline-size; }
+  .app-door { --app-edge: max(var(--app-pad-x), calc((100cqw - var(--app-maxw)) / 2)); position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: flex-end; overflow: hidden; border-radius: 0; background: var(--app-ink); color: #fff; text-decoration: none; isolation: isolate; transition: transform .14s var(--app-ease); }
+  .app-door + .app-door { margin: 2px 0 0; }
+  .app-door > :is(img, video), .app-door > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .app-door::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #0A0A0AD9 0%, #0A0A0A80 44%, #0A0A0A1F 80%); pointer-events: none; }
+
+  /* -------------------------------------------------------------------------
+     17. 2つの係が使う組み（12/09 別の目の指摘で土台に入れた）: 最初の画面 .app-hero（/chopper/＝chopper・/ebike/＝ebike）・
+         2枚の写真 .app-two（トップ＝shell・ACCESS＝info）・質問と横の列 .app-faq（/chopper/＝chopper・/faq/＝info）
+         ここは下地だけ。係ごとの形（.app-hero--ebike・.app-hero__kanji・.app-faq--g・.app-faq--page・.app-guide）は持ち主が自分の部品に書く
+     ------------------------------------------------------------------------- */
+  /* 最初の画面: 角丸の面いっぱいの動画（今の <video> をそのまま中に置く）＋下に題。高さは --app-hero-h（持ち主が替えてよい）。
+     幅は .app-wrap の中身と同じ（見本の「画面の幅から引く」式は使わない＝スクロールバーの幅だけ中身の左右からずれる）。main の直下に置く */
+  .app-hero { --app-hero-h: min(560px, calc(100svh - var(--br-bar-h) - var(--br-head-h) - 106px)); position: relative; display: flex; align-items: flex-end; box-sizing: border-box; width: min(calc(100% - var(--app-pad-x) * 2), var(--app-maxw)); min-height: var(--app-hero-h); margin: 10px auto 0; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); color: #fff; isolation: isolate; }
+  /* 10回目（BRIEF11 1-1）: 画面の端から端までの最初の画面（/chopper/・/ebike/）。上の間 0・角 0・外側の線なし。中の字は --app-edge（ページの中身の左右の端）にそろえる */
+  .app-hero.app-hero--bleed { width: 100%; margin: 0; border-radius: 0; container-type: inline-size; }
+  .app-hero--bleed > .app-hero__in { --app-edge: max(var(--app-pad-x), calc((100cqw - var(--app-maxw)) / 2)); padding-inline: var(--app-edge); }
+  .app-hero > :is(img, video), .app-hero > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .app-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #0A0A0AE0 0%, #0A0A0A73 44%, #0A0A0A1A 80%); pointer-events: none; }   /* 動画の上の字を読むための暗がり（飾りではない） */
+  .app-hero__in { width: 100%; padding: 24px 22px; }
+  .app-hero__in .app-h3 { margin-top: 8px; }
+  .app-hero__in .app-sub { margin-top: 12px; font-size: var(--app-fs-17); }
+  .app-hero__in .app-btn { margin-top: 18px; }
+  .app-hero__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  /* 2枚の写真のカード（中は <AppPhoto stack={false}>。字は 札 → 題 .app-h3 → 1〜2行の文 → 横いっぱいのボタン）。--s は題と文の無い小さい版（ACCESS） */
+  .app-two { display: grid; gap: 12px; }
+  .app-two > * { min-width: 0; }
+  .app-two .app-photo { aspect-ratio: 4 / 5; }
+  .app-two .app-photo::after { background: linear-gradient(to top, #0A0A0AEB 0%, #0A0A0AC7 38%, #0A0A0A00 72%); }   /* 字が4段のる＝暗がりを少し濃く（写真の上の字を読むためだけ） */
+  .app-two .app-h3 { display: block; margin: 10px 0 8px; font-size: var(--app-fs-h2s); }
+  .app-two .app-photo__in > p { margin: 0 0 14px; font-size: var(--app-fs-14); line-height: 1.7; }
+  .app-two.app-two--s .app-photo { aspect-ratio: 16 / 10; }
+  .app-two--s .app-photo__in > .app-tag { margin-bottom: 12px; }
+  /* 質問の一覧と横の列。スマホ: 横の列の中身（要点の行・案内のカード）は一覧と同じ1列に並ぶ（要点の行が先）／PC: 左に一覧・右の列が付いてくる */
+  .app-faq { display: grid; gap: 18px; }
+  .app-faq > *, .app-faq__side > * { min-width: 0; }
+  .app-faq__side { display: contents; }
+  .app-faq__side > .app-kv { order: -1; }
+
+  /* -------------------------------------------------------------------------
+     幅ごと
+     ------------------------------------------------------------------------- */
+  @media (min-width: 768px) {
+    .app-l--sp { display: inline; }
+    .app-two { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .app-two .app-photo { aspect-ratio: 4 / 3; }
+    .app-two .app-photo__in { padding: 28px; }
+    .app-doors { --app-doors-h: clamp(460px, calc(100svh - var(--br-bar-h) - var(--br-head-h) - 120px), 700px); flex-direction: row; min-height: 0; max-height: none; }
+    .app-door + .app-door { margin: 0 0 0 2px; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .app-shelf > * { width: 46%; }
+    .app-two .app-photo { aspect-ratio: 4 / 5; }
+    .app-two .app-photo__in { padding: 22px; }
+    .app-two.app-two--s .app-photo { aspect-ratio: 4 / 3.4; }
+  }
+  @media (max-width: 1023px) {
+    /* スマホの質問の一覧: 2つのまとまりを1枚につなぐ */
+    .app-qa__cols { gap: 0; }
+    /* 9回目: 外側の線は2枚で1つの枠に（つなぎ目は行の間の線 1本だけ） */
+    .app-qa__cols .app-list:first-child { border-radius: var(--app-r-card) var(--app-r-card) 0 0; box-shadow: inset var(--app-line-w) 0 0 var(--app-line), inset calc(var(--app-line-w) * -1) 0 0 var(--app-line), inset 0 var(--app-line-w) 0 var(--app-line); }
+    .app-qa__cols .app-list:last-child { border-radius: 0 0 var(--app-r-card) var(--app-r-card); border-top: 1px solid var(--app-hair); box-shadow: inset var(--app-line-w) 0 0 var(--app-line), inset calc(var(--app-line-w) * -1) 0 0 var(--app-line), inset 0 calc(var(--app-line-w) * -1) 0 var(--app-line); }
+    .app-qa__cols .app-list:only-child { border-radius: var(--app-r-card); border-top: 0; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
+    .app-qa.is-filter .app-qa__cols { gap: 12px; }
+    .app-qa.is-filter .app-qa__cols .app-list { border-radius: var(--app-r-card); border-top: 0; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
+  }
+  @media (min-width: 1024px) {
+    .app-pc { display: inline; }
+    .app-sp { display: none; }
+    .app-head { margin-bottom: 30px; }
+    .app-head--s { margin-bottom: 16px; }
+    .app-sec--faq { padding-top: 28px; }
+    .app-card { padding: 26px; }
+    .app-chips--rail { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+    .app-arrows { display: flex; }
+    .app-shelf > * { width: calc((100% - 24px) / 3); }
+    .app-shelf--wide > * { width: calc((100% - 12px) / 2); }
+    .app-qa--2 .app-qa__cols { grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .app-qa__tools:has(.app-input) { grid-template-columns: 360px 1fr; align-items: center; }
+    .app-sheet { left: 50%; right: auto; bottom: 50%; width: 560px; max-height: 76vh; border-radius: var(--app-r-card); transform: translate(-50%, 56%) scale(.96); opacity: 0; transition: transform .3s var(--app-ease), opacity .2s, visibility 0s .3s; }
+    .app-sheet.is-open { transform: translate(-50%, 50%); opacity: 1; transition: transform .3s var(--app-ease), opacity .2s, visibility 0s; }
+    .app-sheet__grip { display: none; }
+    .app-sheet__head { padding-top: 18px; }
+    .app-bar { display: none; }
+    .app-tabs__rail { margin: 0; padding: 0; overflow: visible; }
+    .app-tabs__cta { display: flex; align-items: center; gap: 16px; flex: none; }
+    .app-tabs__cta .app-btn { min-height: 44px; font-size: var(--app-fs-btn); padding: 0 20px; }
+    .app-kv__r { min-height: 64px; padding: 12px 18px 12px 24px; }
+    .app-kv__t { font-size: var(--app-fs-kv); }
+    /* 2×2 を1枚のカードに（CHOPPER・E-BIKE のページの要点。間は細い線） */
+    .app-kv--row { grid-template-columns: 1fr 1fr; }
+    .app-kv--row > * { border-top: 0; }
+    .app-kv--row > :nth-child(n+3) { border-top: 1px solid var(--app-hair); }
+    .app-kv--row > :nth-child(even) { border-left: 1px solid var(--app-hair); }
+    .app-fact { grid-template-columns: var(--app-ic-fact) 112px minmax(0, 1fr); column-gap: 16px; padding: 20px 0; }
+    .app-fact__n i { font-size: var(--app-fs-19); }
+    .app-fact__k { font-size: var(--app-fs-16); }
+    .app-hero { --app-hero-h: 600px; }
+    .app-hero__in { padding: 44px; }
+    .app-hero--bleed > .app-hero__in { padding-inline: var(--app-edge); }
+    .app-faq { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .app-faq__side { display: grid; gap: 16px; position: sticky; top: calc(var(--br-head-h) + 24px); }
+    html:has(.app-tabs) .app-faq__side { top: calc(var(--br-head-h) + var(--app-tabs-h) + 12px); }   /* ページの中のタブがあるページ（/chopper/） */
+    .app-faq__side > .app-kv { order: 0; }
+    .app-faq .app-qa__tools { grid-template-columns: 1fr; }
+  }
+
+  /* 9回目（BRIEF10 1-4）: 乗せたとき。線のボタンは白い面に墨の字・線で形を作った押せる物は上がった面（layer の中＝ページの部品の乗せた形が勝つ。ヘッダーは skin.css の 7-b） */
+  @media (hover: hover) {
+    .app-btn--line:hover { background: #fff; color: var(--color-ink); box-shadow: none; }
+    .app-btn--line:hover .app-btn__go { background: var(--color-ink); color: #fff; }
+    :is(a, button).app-card:not(.app-card--ink):hover { background: var(--app-rise); }
+    .app-chip:not([aria-pressed="true"]):not(.is-on):not([disabled]):hover { background: var(--app-rise); }
+    :is(a, button).app-ibtn:not(.app-ibtn--white):not([disabled]):not(.br-header *):hover { background: var(--app-rise); }
+  }
+
+  /* キーボードで選んだときの枠: 白い線 2px（白い面の上でも見えるように外に 3px。行は中に） */
+  :is(.app-btn, .app-ibtn, .app-chip, .app-seg__b, .app-tabs__t, .app-more, .app-card, .app-photo, .app-door, .app-bar__go, .app-fact__a):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  :is(.app-row, .app-kv__r, .app-acc > summary):focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+}
+
+/* ===========================================================================
+   状態と動き（layer の外）
+   =========================================================================== */
+/* 押した手応え（指を置いている間だけ少し縮む）。数字の行（.app-fact）には付けない */
+:is(.app-btn, .app-chip, .app-bar__go):active, .app-btn.is-press { transform: scale(var(--app-press)); }
+.app-ibtn:active { transform: scale(.9); }
+:is(a, button).app-card:active { transform: scale(.985); background: var(--app-sel); }
+a.app-photo:active { transform: scale(.985); }
+:is(a, button, summary).app-row:active, :is(a, button).app-kv__r:active { background: var(--app-sel); }
+.app-btn[disabled]:active, .app-btn.is-off:active, .app-ibtn[disabled]:active, .app-chip[disabled]:active { transform: none; }
+@media (hover: hover) {
+  .app-btn:hover .app-btn__go { transform: translateX(4px); }
+  .app-btn--red:hover { background: var(--color-brand-hot); }
+  a.app-photo:hover > :is(img, video), a.app-photo:hover > picture > img { transform: scale(1.04); }
+  :is(a, button).app-kv__r:hover { background: var(--app-sel); }
+  .app-kv__r:hover .app-kv__go { transform: translateX(4px); background: #fff; color: var(--color-ink); box-shadow: none; }
+  a:hover .app-more > i, a.app-more:hover > i { transform: translateX(4px); }
+  .app-tabs__t:not([aria-current="true"]):hover { background: var(--app-rise); }
+}
+
+/* 開く行: 答えが少し上から出る */
+.app-acc[open] .app-acc__a { animation: app-open .32s var(--app-ease) both; }
+@keyframes app-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ふわっと出る（.app-in）: JS が動いていて、画面の下にあるときだけ隠して待つ（.is-wait）。JS が無い・撮るとき・段 0 は最初から見えている */
+.app-js .app-in { transition: opacity .5s var(--app-ease), transform .6s var(--app-ease); transition-delay: calc(var(--app-i, 0) * 70ms); }
+.app-js .app-in.is-wait { opacity: 0; transform: translateY(18px); }
+/* 棚（横に送る）の中は動かさず薄くなるだけ: translateY が棚に縦のはみ出しを作り、スマホで棚の上を縦になぞってもページが送れなかった（12/10 操作の点検）。棚は縦に送らない */
+.app-js .app-shelf > .app-in.is-wait, .app-js .app-shelf > li > .app-in.is-wait { transform: none; }
+.app-shelf { overflow-y: hidden; }
+
+/* 下のバー: 予約の区画が見えている間は下へ引っこむ（[data-bar-away] が見えている間・AppRuntime の 9） */
+.app-bar.is-away { transform: translateY(105%); }
+/* 下のバーがあるページ: バーの高さだけ下をあける（1023px まで）・DM の浮きボタンは出さない（バーの中に DM がある） */
+@media (max-width: 1023px) {
+  html:has(.app-bar) body, body.app-has-bar { padding-bottom: calc(var(--app-bar-h) + env(safe-area-inset-bottom, 0px)); }
+  html:has(.app-bar) #contactFloat { display: none; }
+}
+/* 板が開いている間は後ろを動かさない */
+html.app-lock, html.app-lock body { overflow: hidden; }
+
+/* ページの中のタブがあるページだけ、飛んだ先がヘッダーとタブの下に止まる */
+html:has(.app-tabs) { scroll-padding-top: calc(var(--br-head-h) + var(--app-tabs-h) + 12px); }
+/* スマホ（1023px まで）: 下へ送っている間はヘッダーを上に引っこめ、タブがいちばん上に来る（html.app-hd-away は AppRuntime の 8 が付ける） */
+.br-header { transition: transform .26s var(--app-ease); }
+@media (max-width: 1023px) {
+  html.app-hd-away .br-header { transform: translateY(-101%); }
+  html.app-hd-away .app-tabs { top: 0; }
+  html.app-hd-away:has(.app-tabs) { scroll-padding-top: calc(var(--app-tabs-h) + 12px); }
+}
+
+/* 2枚の扉: PC は乗せた側が 58:42 に広がる。押すと押した側が全部に広がり、もう片方は畳まれる（.is-go・AppRuntime の 2） */
+.app-door:active, .app-door.is-press { transform: scale(.975); }
+.app-door.is-hover { flex-grow: 1.38; }
+.app-doors.is-go .app-door:not(.is-go) { flex-grow: 0; margin: 0; opacity: 0; }
+.app-doors.is-go .app-door:not(.is-go) > * { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .app-door { transition: transform .14s var(--app-ease), flex-grow .45s var(--app-ease), margin .34s var(--app-ease), opacity .26s; }
+  .app-doors.is-go .app-door { transition-duration: .14s, .34s, .34s, .26s; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1024px) {
+  .app-doors:not(.is-go) .app-door:hover { flex-grow: 1.38; }
+}
+
+/* ページの移り変わり（CSS だけ。Astro の ClientRouter は使わない＝計測・Bokun・各ページの script は今のまま動く）
+   ・名前は data-vt 属性で付ける（chopper・ebike・shop の3組だけ。🔴 1ページに同じ名前は1つ。重なるとその移り変わり全体が飛ぶ）
+     付ける所: トップの扉＝shell／/chopper/ と /ebike/ の最初の画面＝chopper・ebike／トップの店の写真＝road／ACCESS の上の写真＝info
+   ・「視差効果を減らす」では入れない（at-rule ごと）。段 0（data-motion="0"）は下で止める
+   ・読み込みの幕はサイトの中から来たときは出さない（PageLoader・BaseLayout の head） */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  [data-vt="chopper"] { view-transition-name: vt-chopper; }
+  [data-vt="ebike"] { view-transition-name: vt-ebike; }
+  [data-vt="shop"] { view-transition-name: vt-shop; }
+  ::view-transition-group(vt-chopper), ::view-transition-group(vt-ebike), ::view-transition-group(vt-shop) { animation-duration: .42s; animation-timing-function: var(--app-ease); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+}
+/* 移り変わりで来たページは読み込みの幕を出さない（<html data-insite> は BaseLayout の head が最初に描く直前に付ける） */
+html[data-insite] #page-loader { display: none; }
+html[data-motion="0"]::view-transition-group(*), html[data-motion="0"]::view-transition-old(*), html[data-motion="0"]::view-transition-new(*) { animation: none !important; }
+html[data-motion="0"] [data-vt] { view-transition-name: none; }
+
+/* 段 0・「視差効果を減らす」: 部品の動きを止める（色の変わり目もすぐ）。押した縮みも止める */
+html[data-motion="0"] :is([class^="app-"], [class*=" app-"]), html[data-motion="0"] :is([class^="app-"], [class*=" app-"])::before, html[data-motion="0"] :is([class^="app-"], [class*=" app-"])::after { transition-duration: .001s !important; transition-delay: 0s !important; animation-duration: .001s !important; }
+html[data-motion="0"] .br-header { transition: none; }
+html[data-motion="0"] :is(.app-btn, .app-chip, .app-ibtn, .app-card, .app-photo, .app-door, .app-bar__go):active, html[data-motion="0"] :is(.app-btn, .app-door).is-press { transform: none; }
+html[data-motion="0"] .app-door.is-hover, html[data-motion="0"] .app-doors .app-door:hover { flex-grow: 1; }
+@media (prefers-reduced-motion: reduce) {
+  :is([class^="app-"], [class*=" app-"]), :is([class^="app-"], [class*=" app-"])::before, :is([class^="app-"], [class*=" app-"])::after { transition-duration: .001s !important; transition-delay: 0s !important; animation-duration: .001s !important; }
+  .br-header { transition: none; }
+  .app-js .app-in.is-wait { opacity: 1; transform: none; }
+  :is(.app-btn, .app-chip, .app-ibtn, .app-card, .app-photo, .app-door, .app-bar__go):active, :is(.app-btn, .app-door).is-press { transform: none; }
+}
+
+/* 撮るとき（brshot.js の @full → __brScrubDone → br:finish で AppRuntime が html に .app-shot を付ける）: 張り付く物・固定の物を流れの中に戻し、待っている物を出す */
+.app-shot .app-in.is-wait { opacity: 1; transform: none; }
+.app-shot .app-tabs { position: relative; top: 0; }
+.app-shot .app-bar { position: relative; }
+.app-shot .app-faq__side { position: static; }
+.app-shot .app-bar.is-away { transform: none; }
+.app-shot.app-hd-away .br-header { transform: none; }
+html.app-shot:has(.app-bar) body, .app-shot body.app-has-bar { padding-bottom: 0; }

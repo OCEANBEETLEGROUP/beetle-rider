@@ -1,0 +1,14 @@
+---
+/**
+ * 開く行（質問と答え）。AppList の中に置く。JS が無くても開く（details）。
+ *   <AppAcc q="服装について" id="q-wear" cat="gear"><p>長袖・長ズボン・ブーツを推奨します。</p></AppAcc>
+ * props: q（質問。HTML 可）／kicker（質問の上の小さい種類の字）／id（[data-jump] と #id で開く先）／cat（AppQa の種類 data-c）／open／class／ほかの属性
+ * 🔴 質問の文と答えの文は今のまま使う（言葉を変えない）。答えは店の声で、最初の画面の主役は質問そのもの。
+ */
+interface Props { q: string; kicker?: string; id?: string; cat?: string; open?: boolean; class?: string; [key: string]: any; }
+const { q, kicker, id, cat, open, class: klass, ...rest } = Astro.props;
+---
+<details class:list={['app-acc', klass]} id={id} data-c={cat} open={open} {...rest}>
+  <summary class="app-row"><span class="app-acc__q">{kicker && <small>{kicker}</small>}<Fragment set:html={q} /></span><span class="app-acc__x" aria-hidden="true"></span></summary>
+  <div class="app-acc__a"><slot /></div>
+</details>

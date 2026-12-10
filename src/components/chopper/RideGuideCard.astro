@@ -1,0 +1,89 @@
+---
+/**
+ * RideGuideCard：チョッパーのライドガイド（/chopper/ride-guide/）への入口。カード全体が1つのリンク（2026-12-09・7回目・KIT.md 3-14 の .app-guide）
+ *   TAKE 12/02 A2「以前作ったチョッパーの注意事項（エンジンのかけ方、ガソリンはハイオクで黄色／黄色じゃないものもある件、ETC の件など）を、
+ *   もっとわかりやすい独立したページとして作りたいです」の入口。CHOPPER の一覧・車両のページ（どちらも RideRules の中）・FAQ の3か所で同じ形。
+ *   ・黒い面（--app-ink の1つ・LEAD.md O2）の1枚: 題 RIDE GUIDE → 今の一言 → 3つの決まりの行 → 横いっぱいのボタン（形だけの span＝押せる物を重ねない）
+ *   ・決まりの文は今のまま（料金所は緑のレーン。ガソリンは黄色のハイオク。セルは1秒まで。コックはON。）
+ *   ・印は料金所とガソリンの2つだけ（3つ目の時計は TAKE 12/07 に外した＝足さない）。印は文のすぐ右に置く＝印の列を作らない
+ *     （3行目に印が無くても右の端が抜けて見えない・LEAD.md 08:20 chopper の 2）
+ *   ・印は黒い面の上の白い線の版（LEAD.md O5）: 前の絵の #0A0A0A と #FFFFFF を同時に入れ替え、新しい黒は --app-ink。緑と黄（意味の色）・
+ *     四角と線の数・線の太さは前のまま
+ *   ・並べ方は自分の幅で決める（入れ物の幅 container query）＝FAQ の狭い列（約 450px）でも、広い所（車両のページの 1240px）でも釣り合う。
+ *     640px より広いときは 題｜決まり｜ボタン の3列。置く側の上書き（FaqPage の .fq-entry など）に頼らない
+ *   ・写真は入れない。props なし（言語はアドレスから）
+ */
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { nwText } from './nw';
+
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+const L = en
+  ? { lede: 'Read this before you ride.', btn: 'READ THE GUIDE', rules: ['GREEN lane at tolls.', 'YELLOW nozzle for fuel.', 'Starter: 1 second max. Fuel cock: ON.'] }
+  : { lede: '乗る前に読んでおくページ', btn: 'ガイドを読む', rules: ['料金所は緑のレーン。', 'ガソリンは黄色のハイオク。', 'セルは1秒まで。コックはON。'] };
+// 印（料金所のブースと上がった棒・給油機）。前の絵（~/brdesign_work/r4/concept/art5/out/ic_*.svg）の黒と白を入れ替えた版。黒は --app-ink（style で渡す）
+const INK = 'style="fill:var(--app-ink)"';
+const INKS = 'style="stroke:var(--app-ink)"';
+const ICONS = [
+  `<g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="18" width="16" height="27" rx="4" ${INK}/><rect x="7" y="23" width="8" height="8" rx="2" fill="#FFFFFF"/><path d="M19 36 L44 12" stroke-width="9"/><path d="M19 36 L44 12" ${INKS} stroke-width="3"/><rect x="2" y="4" width="24" height="11" rx="4" fill="#2FB67C"/></g>`,
+  `<g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="24" height="38" rx="6" ${INK}/><rect x="10" y="11" width="14" height="9" rx="3" fill="#FFFFFF"/><path d="M29 32 C 41 32 42 22 39 14"/><rect x="33" y="5" width="11" height="17" rx="4" fill="#F2C230"/></g>`,
+];
+---
+
+<a href={localePath('/chopper/ride-guide/', lang)} class="app-guide rg">
+  <span class="rg__in">
+    <span class="rg__t">
+      <b class="app-h3 rg__h">RIDE GUIDE</b>
+      <small class:list={['rg__lede', en && 'rg__lede--en']}>{L.lede}</small>
+    </span>
+    <ul class="rg__rows">
+      {L.rules.map((r, i) => (
+        <li class="rg__row">
+          <span class="rg__txt" set:html={en ? nwText(r, false).replace('Fuel cock: ON.', '<span class="rg__nb">Fuel cock: ON.</span>') : nwText(r, true)} />
+          {ICONS[i] && <svg class="rg__ic" viewBox="0 0 48 48" aria-hidden="true" set:html={ICONS[i]} />}
+        </li>
+      ))}
+    </ul>
+    <span class:list={['app-btn app-btn--block rg__btn', !en && 'app-btn--jp']}>{L.btn}<span class="app-btn__go"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span></span>
+  </span>
+</a>
+
+<style>
+  /* 黒い面の1枚（角 --app-r-card）。カード自身が幅の入れ物＝中の並べ方はカードの幅で決まる */
+  .rg { display: block; container: rg / inline-size; border-radius: var(--app-r-card); background: var(--app-ink); color: #fff; text-decoration: none; transition: transform var(--app-t1) var(--app-ease); }
+  .rg:active { transform: scale(var(--app-press)); }
+  .rg:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .rg__in { display: grid; gap: 18px; padding: 22px 20px 20px; }
+  .rg__t { display: grid; gap: 8px; min-width: 0; }
+  .rg__h { display: block; }
+  .rg__lede { font-family: var(--font-serif-jp); font-weight: 700; font-size: var(--app-fs-15); line-height: 1.5; }
+  .rg__lede--en { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .03em; text-transform: uppercase; }
+
+  /* 3つの決まり: 細い線で区切った行。印は文のすぐ右（列にしない＝印の無い3行目も行の形が同じ） */
+  .rg__rows { display: grid; margin: 0; padding: 0; list-style: none; }
+  .rg__row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--app-hair); font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); line-height: 1.45; }
+  .rg__row:last-child { border-bottom: 1px solid var(--app-hair); }
+  .rg__txt { min-width: 0; }
+  :global(html[lang="ja"]) .rg__txt { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
+  .rg__txt :global(.rg__nb) { white-space: nowrap; }   /* 英語の3行目で「ON.」だけ次の行に落ちない（別の目 12/10） */
+  .rg__ic { flex: none; display: block; width: 40px; height: 40px; overflow: visible; }
+  .rg__btn { pointer-events: none; }
+  @media (hover: hover) { .rg:hover .app-btn__go { transform: translateX(4px); } }
+
+  /* 広い所（880px より広い）: 題｜決まり｜ボタン の3列（車両のページの広い列）。640〜879 で3列にすると決まりの列が 280px ほどになり、1行が2行に割れた（768px の CHOPPER の一覧） */
+  @container rg (min-width: 880px) {
+    .rg__in { grid-template-columns: minmax(180px, .8fr) minmax(0, 1.4fr) auto; align-items: center; gap: 34px; padding: 30px 34px; }
+    .rg__row { min-height: 56px; font-size: var(--app-fs-16); }
+    .rg__btn { white-space: nowrap; }
+  }
+  /* 中くらい（460〜879px）: 題とボタンを上の段・決まりを下に＝ボタンが細長くならない */
+  @container rg (min-width: 460px) and (max-width: 879px) {
+    .rg__in { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding: 26px 26px 24px; }
+    .rg__rows { grid-column: 1 / -1; grid-row: 2; }
+    .rg__btn { grid-column: 2; grid-row: 1; white-space: nowrap; }
+    /* 最後の行の下の線を外し、下の空きを上とそろえる（線で終わって見えない・別の目 12/10） */
+    .rg__in { padding-bottom: 10px; }
+    .rg__row:last-child { border-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rg { transition: none; } .rg:active { transform: none; } }
+</style>

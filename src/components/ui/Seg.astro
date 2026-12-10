@@ -1,0 +1,50 @@
+---
+/**
+ * ui/Seg：切り替え（4回目・2026-12-04）。約束は ~/brdesign_work/r4/build/CONTRACT.md の d-3
+ *   mode: toggle＝その場で替える（<button aria-pressed>・選び方はページのスクリプト）
+ *         nav＝別のページへ（<nav> の中の <a>・今のページに aria-current="page"）
+ *         jump＝棚の中のその1枚へすべるだけ（<a href="#…">・最初の1つが .is-on）
+ *   溝の中を白い四角の目印がすべる（R4Runtime）。JS なしは、選んでいるボタンが白い面。
+ *   🔴 タブの役（role）は付けない。選んでいる印は aria-pressed・aria-current・.is-on のどれか
+ *   🔴 6回目（2026-12-08 夜）: props・data 属性・class は前のまま。見た目だけ丸くなった（溝と目印がピル＝r4.css）。新しく組む切り替えは app/AppSeg.astro（つまみがすべる・aria-pressed）
+ */
+interface Item {
+  label: string;
+  id?: string;
+  href?: string;
+  pressed?: boolean;
+  current?: boolean;
+  attrs?: Record<string, any>;
+}
+interface Props {
+  mode: 'toggle' | 'nav' | 'jump';
+  label: string;
+  items: Item[];
+  id?: string;
+  class?: string;   // br-seg--mini・br-seg--wide・br-seg--ebike を足せる
+}
+const { mode, label, items, id, class: klass } = Astro.props;
+const n = items.length;
+const Root = mode === 'nav' ? 'nav' : 'div';
+// 日本語の名前は、細長い英字の字体（80% に縮む）だと 12px を切る＝本文の太いゴシックで出す（r4.css の .br-seg__b--ja）
+const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
+const cls = (it: Item, extra?: string | false) => ['br-seg__b', isJa(it.label) && 'br-seg__b--ja', extra];
+---
+
+<Root
+  class:list={['br-seg', `br-seg--${mode}`, klass]}
+  id={id}
+  role={mode === 'nav' ? undefined : 'group'}
+  aria-label={label}
+  data-seg={mode}
+  style={`--n:${n}`}
+>
+  {items.map((it, i) => (
+    mode === 'toggle'
+      ? <button type="button" class:list={cls(it)} id={it.id} aria-pressed={it.pressed ? 'true' : 'false'} {...(it.attrs || {})} set:html={it.label} />
+      : mode === 'nav'
+        ? <a class:list={cls(it)} id={it.id} href={it.href} aria-current={it.current ? 'page' : undefined} {...(it.attrs || {})} set:html={it.label} />
+        : <a class:list={cls(it, i === 0 && 'is-on')} id={it.id} href={it.href} {...(it.attrs || {})} set:html={it.label} />
+  ))}
+  <i class="br-seg__thumb" aria-hidden="true"></i>
+</Root>

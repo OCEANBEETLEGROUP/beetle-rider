@@ -1,0 +1,14 @@
+---
+/**
+ * 丸い印のボタン（48px。small で 44px）。字が無いので label（読み上げる字）は必ず付ける。
+ *   <AppIbtn icon="dm" label="InstagramでDMする" href={igUrl} target="_blank" rel="noopener" />
+ *   <AppIbtn icon="x" label="閉じる" tone="sunk" small data-sheet-close />
+ *   <AppIbtn icon="left" label="前へ" data-prev="fleet" />
+ * props: icon（AppIcons の名前）／label／href（あれば a）／tone="rise|white|sunk"（既定 rise＝上がった面。ヘッダーの丸いボタンは同じ地の色にそろえる）／small／class／ほかの属性
+ */
+import AppIc from './AppIc.astro';
+interface Props { icon: string; label: string; href?: string; tone?: 'rise' | 'white' | 'sunk'; small?: boolean; class?: string; [key: string]: any; }
+const { icon, label, href, tone = 'rise', small, class: klass, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag class:list={['app-ibtn', tone !== 'rise' && `app-ibtn--${tone}`, small && 'app-ibtn--s', klass]} href={href} type={href ? undefined : 'button'} aria-label={label} {...rest}><AppIc name={icon} /></Tag>

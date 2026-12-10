@@ -1,0 +1,185 @@
+---
+/**
+ * 規約3ページの組み（2026-12-02・DEV）: /privacy/・/tokushoho/・/important/（英語は /en/ の下）
+ *   TAKE 12/02 H9「プライバシーポリシー、特商法、重要事項説明の3つは、Notion に飛ばさずサイト内に簡略化して揃えてもいいかもしれません」
+ *   ・中身は src/components/legal/docs.ts（元の Notion の3ページの文。元と短くした文の対応は 資料/20261202_規約3ページ_元と短くした文.md）
+ *   ・3つを同じ組みにそろえた: ページの上の題（英字の大きい斜体＋日本語は明朝）→ 3つの規約の切り替え → 最終更新日と運営会社 → 目次 → 区画（太い線＋題）
+ *   ・読み物のページ＝PC でも真ん中の1列（760px・FAQ と同じ EC の決まり）。予約（Bokun）の画面からも読まれる＝スマホで読める大きさと行間
+ *   ・目次のリンクは乗せると下線が左から伸びる（.br-ul）。区画の題は床から上がる（SectionTitle・段 2 以上）。
+ *     ページの上の切り替え・最終更新日・目次は、読み込みの幕が上がるとき題のあとに順にふわっと出る（段 2 以上・1回だけ）
+ *   ・遊び心 2 以上だけの部品は置いていない（規約は遊ばない）。遊び心 1・2・3 で同じ見た目
+ *   ・検索には出す（noindex にしない）。サイトマップにも載る
+ *   ・ページの上の題は3つで同じ高さ（2026-12-02 の点検 R2-R2-13）: 日本語の明朝はいつも英字の下の行。スマホは英字をいちばん長い題が1行に入る大きさに。
+ *     切り替えのボタンが3つのページで同じ高さに来る＝切り替えても上下に跳ばない
+ *   ・最終更新日は規約ごと（docs.ts の LEGAL_UPDATED）
+ * r7（2026-12-09・6回目・info の係）: KIT.md 4-2＝題 → 3つの規約の切り替え（Seg の nav・土台で丸い切り替え）→ 目次 → 条ごと。文（docs.ts）は前のまま
+ *   ・目次はスマホでは閉じた開く行（<details> 1つ・押すと開く）。PC（1024px から）は左の列に開いたまま付いてくる（本文は右の列 760px まで）
+ *   ・目次の行は線で区切った押せる行（角丸の面の中）。区画の上の空きは区切りの段の数（--app-sec-y2）
+ *   ・ページの題は FAQ・JOURNAL と同じ（.app-h1＋下に明朝 .app-sub・区切りは data-room="head"）。英字は3つの規約で同じ大きさ（いちばん長い題が1行に入る大きさ）＝切り替えが上下に跳ばない
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import LegalBlocks from '../legal/LegalBlocks.astro';
+import Seg from '../ui/Seg.astro';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { LEGAL, LEGAL_ORDER, LEGAL_PATH, LEGAL_UPDATED, type LegalKey } from '../legal/docs';
+
+interface Props {
+  doc: LegalKey;
+}
+const { doc } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+const d = LEGAL[doc][lang];
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const upd = LEGAL_UPDATED[doc];
+const [uy, um, ud] = upd.split('-').map(Number);
+const updated = en ? `Last updated ${MONTHS[um - 1]} ${ud}, ${uy}` : `最終更新 ${uy}年${um}月${ud}日`;
+// 目次は PC で2列（左の列から順に下へ）
+const tocRows = Math.ceil(d.sections.length / 2);
+---
+
+<BaseLayout title={d.metaTitle} description={d.metaDesc} activePage="legal" headerLogo="chopper">
+  {/* ページのいちばん上の区切り（題がヘッダーのすぐ下に付く＝FAQ・JOURNAL と同じ data-room="head"） */}
+  <section class="app-sec lg-sec" data-room="head" aria-labelledby="lg-t">
+    <div class="app-wrap lg">
+      {/* 題（r7）: 英字の大きい斜体（.app-h1）＋日本語は下の明朝（.app-sub）。字は前のまま（日本語のページ＝英字 d.label と日本語 d.title・英語のページ＝d.title） */}
+      <h1 class="lg-h1" id="lg-t">
+        <span class="app-h1 lg-h1__en">{en ? d.title : d.label}</span>
+        {!en && <span class="app-sub lg-h1__jp">{d.title}</span>}
+      </h1>
+
+      <div class="lg-intro">
+        {/* 3つの規約の切り替え＝土台の切り替え（Seg の nav・今のページに aria-current="page"）。r4 2026-12-04 から。
+             名前が2行になっても3つのボタンは同じ高さ（grid の行で伸びる）。短い呼び名は作らない（新しい言葉になる） */}
+        <div class="lg-docs" style="--i:0">
+          <Seg
+            mode="nav"
+            label={en ? 'Policies' : '規約'}
+            class="br-seg--wide"
+            items={LEGAL_ORDER.map((k) => ({ label: LEGAL[k][lang].nav, href: localePath(LEGAL_PATH[k], lang), current: k === doc }))}
+          />
+        </div>
+
+        {/* 最終更新日（元のページの日付）と運営会社 */}
+        <p class="lg-meta" style="--i:1">
+          <time datetime={upd}>{updated}</time>
+          <span>{en ? 'Operated by OCEANBEETLE Inc.' : '運営 オーシャンビートル有限会社（OCEANBEETLE Inc.）'}</span>
+        </p>
+
+        {d.lead && <p class="lg-lead" style="--i:2" set:html={d.lead} />}
+
+      </div>
+
+      <div class="lg-body">
+        {/* 目次（ページの中へ飛ぶ）: スマホは閉じた開く行・PC は左の列に開いたまま付いてくる（下の script が開く） */}
+        <details class="app-acc lg-toc" data-lg-toc>
+          <summary class="app-row lg-toc__s">
+            <span class:list={['app-acc__q lg-toc__h', !en && 'lg-toc__h--ja']} id="lg-toc-h">{en ? 'Contents' : '目次'}</span>
+            <span class="app-acc__x" aria-hidden="true"></span>
+          </summary>
+          <nav aria-labelledby="lg-toc-h">
+            <ol class="lg-toc__list">
+              {d.sections.map((s) => (
+                <li><a href={`#${s.id}`} class="lg-toc__a"><span set:html={s.title} /></a></li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+
+        <div class="lg-parts" data-prose>
+          {d.sections.map((s) => (
+            <section class="lg-part" id={s.id}>
+              <SectionTitle size="sub" heading={s.title} />
+              <LegalBlocks blocks={s.blocks} ja={!en} />
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    // PC（1024px から）は目次を開いたまま（閉じる印も出さない）。スマホは閉じた開く行
+    const toc = document.querySelector<HTMLDetailsElement>('[data-lg-toc]');
+    if (toc) {
+      const mq = matchMedia('(min-width: 1024px)');
+      const sync = () => { if (mq.matches) toc.open = true; };
+      sync();
+      mq.addEventListener('change', sync);
+      toc.addEventListener('toggle', () => { if (mq.matches && !toc.open) toc.open = true; });
+      // スマホで目次の行を押したら閉じる（飛んだ先が目次の下に隠れないように）
+      toc.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { if (!mq.matches) toc.open = false; }));
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  /* ===========================================================================
+     規約のページの並べ方（色・字体・線は global.css の変数、部品は skin.css の .br-*。ここは並べ方と大きさだけ）
+     =========================================================================== */
+  /* r6（2026-12-08）: 列 760 → 840px（FAQ と同じ）・章の間を広く・1行の長さは 40em まで（英語が 90 字を超えない） */
+  .lg { max-width: calc(840px + 2 * var(--app-pad-x)); }   /* 読み物は真ん中の1列（PC は下で目次の列と本文の列に広げる） */
+
+  /* ---- ページの上の題: 3つの規約で高さをそろえる（2026-12-02 の点検 R2-R2-13） ----
+     題の長さが3つで違う（「IMPORTANT INFORMATION」だけ長い）。前は長い題のページだけ明朝が次の行に落ち、
+     切り替えのボタンが PC で 35px 下にずれた（切り替えるたびにボタンが上下に跳ぶ）。スマホでは英字の題が2行に折れて 36px ずれた
+     ・日本語のページの明朝は、いつも英字の下の行に置く（3つとも同じ2段の組み）
+     ・スマホは英字の大きさを、いちばん長い題が1行に入る大きさまで下げる（「IMPORTANT INFORMATION」の幅は字の大きさの約 9.1 倍。
+       9.4 で割って少し余らせる）。3つとも同じ大きさ＝同じ高さ。PC とタブレットは今までと同じ大きさ（min の左が勝つ） */
+  .lg-sec { padding-top: 26px; }
+  .lg-h1 { display: grid; gap: 12px; margin: 0 0 22px; font: inherit; }
+  .lg-h1__en { display: block; }
+  .lg-h1__jp { display: block; margin: 0; }
+  @media (max-width: 767px) {
+    /* スマホ: 英字は「IMPORTANT INFORMATION」が1行に入る大きさまで下げる（字の幅は大きさの約 9.1 倍・9.4 で割って少し余らせる）。3つとも同じ大きさ */
+    .lg-h1__en { font-size: min(var(--app-fs-h1), calc((100vw - 2 * var(--app-pad-x)) / 9.4)); }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .lg-h1__en { font-size: min(var(--app-fs-h1), calc((100vw - 2 * var(--app-pad-x)) / 9.4)); }
+  }
+  @media (min-width: 1024px) {
+    .lg-sec { padding-top: 48px; }
+    .lg-h1 { margin-bottom: 30px; }
+  }
+  /* ---- 3つの規約の切り替え（土台の .br-seg--nav・r4 から）: 今のページのボタンは押しても動かない見た目 ---- */
+  .lg-docs :global(.br-seg__b[aria-current="page"]) { cursor: default; }
+  .lg-docs :global(.br-seg) { max-width: none; }   /* 列（760px）の幅いっぱい＝下の目次と左右の端をそろえる */
+
+  /* ---- 最終更新日・運営会社 ---- */
+  .lg-meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 24px 0 0; font-size: 13px; font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
+
+  /* ---- はじめの1文 ---- */
+  .lg-lead { max-width: 40em; margin: 26px 0 0; font-size: var(--br-fs-body); font-weight: 500; line-height: 1.95; color: #fff; }
+
+  /* ---- 目次（r7）: スマホは閉じた開く行（角丸の面）・PC は左の列に開いたまま付いてくる ---- */
+  .lg-body { margin-top: 40px; }
+  .lg-toc { border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); overflow: hidden; }
+  .lg-toc__s { min-height: 60px; }
+  .lg-toc__h { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .05em; text-transform: uppercase; }
+  .lg-toc__h--ja { font-family: var(--font-heading-jp); font-size: var(--app-fs-16); letter-spacing: .04em; text-transform: none; }
+  .lg-toc__list { list-style: none; margin: 0; padding: 0 0 6px; }
+  .lg-toc__list > li + li .lg-toc__a { border-top: 1px solid var(--app-hair); }
+  .lg-toc__a { display: flex; align-items: center; min-height: 48px; box-sizing: border-box; margin: 0 18px; padding: 10px 0; font-size: var(--app-fs-15); font-weight: 600; line-height: 1.5; color: #fff; text-decoration: none; transition: color .15s; }
+  .lg-toc__a:active { color: var(--app-mute); }
+  .lg-toc__a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (hover: hover) { .lg-toc__a:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+
+  /* ---- 区画 ---- */
+  .lg-part { margin-top: var(--app-sec-y2, 48px); scroll-margin-top: calc(var(--br-head-h) + 14px); }
+  .lg-parts > .lg-part:first-child { margin-top: 48px; }
+
+  @media (min-width: 1024px) {
+    .lg { max-width: calc(1100px + 2 * var(--app-pad-x)); }
+    .lg-intro { max-width: 840px; }
+    .lg-body { display: grid; grid-template-columns: 260px minmax(0, 760px); justify-content: space-between; gap: 56px; align-items: start; margin-top: 56px; }
+    .lg-toc { position: sticky; top: calc(var(--br-head-h) + 24px); }
+    .lg-toc__s, .lg-toc[open] > .lg-toc__s { pointer-events: none; background: none; }   /* PC は開いたままの見出し＝選んでいる色にしない */
+    .lg-toc__s .app-acc__x { display: none; }
+    .lg-parts > .lg-part:first-child { margin-top: 0; }
+  }
+
+  /* ---- 動き（段 2 以上）: 読み込みの幕が上がるとき、題のあとに切り替え → 最終更新日 → はじめの1文 → 目次の順にふわっと出る（1回だけ） ---- */
+  :global(html[data-mo2].br-ready) .lg-intro > * { animation: br-mo-up 0.9s var(--br-ease-out) calc(0.34s + var(--i, 0) * 0.08s) backwards; }
+
+</style>

@@ -1,0 +1,133 @@
+---
+/**
+ * 規約のページの中身を組む部品（2026-12-02・DEV）。中身は ./docs.ts、ページの組みは ../pages/LegalPage.astro
+ *   ・文（p）・※の注記（note）・箇条書き（list＝点線の行）・左に項目と右に中身（rows＝点線の行）・表（tables＝点線の行の表。線で囲ったマスにしない）
+ *   ・rows の中身にまた箇条書きや表を入れる（Astro.self で自分を呼ぶ。中では点線を引かず、動きも付けない＝行ごと動く）
+ *   ・表の名前が車の種類なら小さい札（CHOPPER＝赤・E-BIKE＝ピンク）。サイトのほかのページと同じ色分け
+ *   ・動き: 文と表はふわっと上がる（.reveal・段 1 から）。箇条書きと行は、段 2 以上で1行ずつ順に出る（data-stagger。段 1 は全体がふわっと）
+ *   ・字は読みやすさが先（細い明朝にしない）。白い字だけ（灰色の小さい字を使わない）
+ */
+import type { Block, Item } from './docs';
+
+interface Props {
+  blocks: Block[];
+  /** rows の右の中身として呼ばれた（点線と動きを付けない） */
+  inRow?: boolean;
+  /** 日本語のページ（表の見出しの字を日本語のゴシックに） */
+  ja?: boolean;
+}
+const { blocks, inRow = false, ja = false } = Astro.props;
+const isObj = (it: Item): it is Exclude<Item, string> => typeof it !== 'string';
+---
+
+<div class:list={['lg-flow', inRow && 'lg-flow--in', ja && 'is-ja']}>
+  {blocks.map((b) => {
+    if (b.t === 'p') return <p class:list={['lg-p', !inRow && 'reveal']} set:html={b.html} />;
+    if (b.t === 'note') return <p class:list={['lg-note', !inRow && 'reveal']} set:html={b.html} />;
+    if (b.t === 'list') return (
+      <ul class:list={['lg-list', inRow ? 'lg-list--in' : 'br-rows reveal']} data-stagger={inRow ? undefined : '0.05'}>
+        {b.items.map((it) => isObj(it) ? (
+          <li class="lg-li">
+            <span set:html={it.html} />
+            <ul class:list={['lg-sub', it.num && 'lg-sub--num']}>
+              {it.sub.map((s) => <li set:html={s} />)}
+            </ul>
+          </li>
+        ) : (
+          <li class="lg-li" set:html={it} />
+        ))}
+      </ul>
+    );
+    if (b.t === 'rows') return (
+      <dl class:list={['lg-rows br-rows', !inRow && 'reveal']} data-stagger={inRow ? undefined : '0.06'}>
+        {b.rows.map((r) => (
+          <div class="br-row lg-row" id={r.id}>
+            <dt set:html={r.k} />
+            <dd>{r.blocks ? <Astro.self blocks={r.blocks} inRow ja={ja} /> : <Fragment set:html={r.v} />}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+    if (b.t === 'tables') return (
+      <div
+        class:list={['lg-tbls', b.tables.length > 1 && 'lg-tbls--2', inRow && 'lg-tbls--in', !inRow && 'reveal']}
+        data-stagger={!inRow && b.tables.length > 1 ? '0.1' : undefined}
+      >
+        {b.tables.map((tb) => (
+          <table class:list={['lg-tbl', `lg-tbl--c${tb.head.length}`]}>
+            {tb.cap && <caption><span class:list={['br-chip', tb.kind === 'ebike' && 'br-chip--ebike']} set:html={tb.cap} /></caption>}
+            <thead><tr>{tb.head.map((h) => <th scope="col" set:html={h} />)}</tr></thead>
+            <tbody>
+              {tb.rows.map((row) => (
+                <tr>{row.map((c, i) => i === 0 ? <th scope="row" set:html={c} /> : <td set:html={c} />)}</tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
+    );
+    return null;
+  })}
+</div>
+
+<style>
+  /* ===========================================================================
+     規約の中身の組み（色・字体・線の値は global.css の変数、点線の行は skin.css の .br-rows / .br-row）
+     .br-* は @layer の中＝ここの指定が勝つ
+     =========================================================================== */
+  .lg-flow > * + * { margin-top: 22px; }
+  .lg-flow--in > * + * { margin-top: 12px; }
+  .lg-flow > .lg-note + .lg-note { margin-top: 3px; }
+
+  /* ---- 文・注記 ---- */
+  /* r6（2026-12-08）: 本文は --br-fs-body・1行は 40em まで（行の下の点線は列の幅いっぱいのまま） */
+  .lg-p { margin: 0; max-width: 40em; font-size: var(--br-fs-body); font-weight: 500; line-height: 1.95; color: #fff; }
+  .lg-note { margin: 0; max-width: 44em; font-size: 13.5px; font-weight: 500; line-height: 1.8; color: #FFFFFFE6; }
+  .lg-flow :global(strong) { font-weight: 700; color: #fff; }
+  .lg-flow :global(.nw) { white-space: nowrap; }   /* 1つの語（「全額返金」など）を行の途中で割らない */
+  .lg-flow :global(a) { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 0.2s ease; }
+  .lg-flow :global(a:is(:hover, :focus-visible)) { color: var(--color-brand-hot); }
+
+  /* ---- 箇条書き: 点線の行＋左に小さい四角（入れ子は白抜きの四角・①②③ は印なし） ---- */
+  .lg-list { list-style: none; margin: 0; padding: 0; }
+  .lg-list.br-rows { border-top: var(--br-dot); }
+  .lg-li { position: relative; padding-left: 20px; padding-right: max(0px, calc(100% - 40em - 20px)); font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: #fff; }
+  .lg-li::before { content: ""; position: absolute; left: 2px; top: calc(0.925em - 2.5px); width: 5px; height: 5px; background: currentColor; }
+  .lg-list.br-rows > .lg-li { padding-top: 18px; padding-bottom: 17px; }
+  .lg-list.br-rows > .lg-li::before { top: calc(18px + 0.925em - 2.5px); }
+  .lg-list--in > .lg-li + .lg-li { margin-top: 7px; }
+  .lg-sub { list-style: none; margin: 10px 0 2px; padding: 0; }
+  .lg-sub > li { position: relative; padding-left: 17px; font-size: 15px; line-height: 1.8; }
+  .lg-sub > li + li { margin-top: 6px; }
+  .lg-sub > li::before { content: ""; position: absolute; left: 1px; top: calc(0.9em - 3px); width: 6px; height: 6px; box-shadow: inset 0 0 0 var(--app-line-w) currentColor; }
+  .lg-sub--num > li { padding-left: 0; }
+  .lg-sub--num > li::before { display: none; }
+
+  /* ---- 左に項目・右に中身（点線の行）。スマホは項目の下に中身 ---- */
+  .lg-rows { margin: 0; border-top: var(--br-dot); }
+  /* 項目の列は 220px（いちばん長い「損害・破損・事故時の費用負担」が1行に入る幅。196px だと「費用負／担」と語の途中で折れた） */
+  .lg-row { grid-template-columns: 220px minmax(0, 1fr); gap: 6px clamp(28px, 3.2vw, 44px); padding: 22px 0 21px; scroll-margin-top: calc(var(--br-head-h) + 16px); }
+  .lg-row > dt { font-size: calc(19px * var(--br-kl)); line-height: 1.4; color: #fff; word-break: auto-phrase; }
+  .lg-row > dd { font-size: var(--br-fs-body); font-weight: 500; line-height: 1.85; color: #fff; }
+
+  /* ---- 表: 点線の行（縦の線・囲いなし）。表の名前は小さい札 ---- */
+  .lg-tbls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .lg-tbls--in { gap: 22px; }
+  .lg-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .lg-tbl caption { caption-side: top; padding: 0 0 12px; text-align: left; }
+  .lg-tbl :is(th, td) { padding: 15px 16px 14px 0; border-bottom: var(--br-dot); text-align: left; vertical-align: baseline; color: #fff; }
+  .lg-tbl :is(th, td):last-child { padding-right: 0; }
+  .lg-tbl thead th { padding-top: 0; padding-bottom: 9px; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: calc(15.5px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1.2; text-transform: uppercase; }
+  .is-ja .lg-tbl thead th { font-family: var(--font-heading-jp); font-size: 12.5px; letter-spacing: 0.06em; }
+  .lg-tbl tbody th { font-size: 15px; font-weight: 500; line-height: 1.6; }
+  .lg-tbl td { font-size: 15px; font-weight: 700; line-height: 1.6; }
+  .lg-tbl--c2 tbody th { width: 58%; }
+  .lg-tbl--c3 tbody th { width: 40%; }
+
+  @media (min-width: 700px) {
+    .lg-tbls--2:not(.lg-tbls--in) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 3.4vw, 40px); align-items: start; }
+  }
+  @media (max-width: 640px) {
+    .lg-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 0 15px; }
+  }
+</style>

@@ -1,26 +1,46 @@
 ---
+/**
+ * CHOPPER の一覧（/chopper/・/en/chopper/）
+ * 2026-12-09（7回目・アプリの組み。TAKE 12/08 夜「よりアプリっぽく」・KIT.md・見本 proto/final/chopper.html・LEAD.md）
+ *   上から: 最初の画面（角丸の面いっぱいの動画）→ ページの中のタブ（ヘッダーの下に張り付く・PC は右に値段と予約）→ 国の帯 →
+ *   Choose Your Machine.（車両の棚・スマホは小さい写真の列・PC は1行の横スライド）→ THE ROAD（今のまま・地図の係）→
+ *   GO FURTHER（行き先のカード3枚）→ LICENSE CHECK → BEFORE YOU RIDE（言い切りのカード4つ・黒い板・決まり2つ・FAQ・RIDE GUIDE）→ レビュー → スマホの下のバー
+ *   ・変えていないもの: 動画と写真（#heroVideo・ポスター・車両・行き先）・id（galleryTrack・galleryPrev・galleryNext・galleryProgress・floatingCta・
+ *     licenseCheck・idpSelect・idpResult・idpChecker）・構造化データ（Service＋FAQPage）・i18n の文・THE ROAD の区切り（部品 RouteMap と一言）
+ *   ・前の画面の下の予約の帯（ui/Dock）は、スマホの下のバー（AppBar）と PC のタブの右の予約に替えた。#floatingCta はスマホのバーのボタン
+ *     （地図の部品 RouteMap が、札を出すときにバーの高さをこの id で読む・押すと車両の棚へ のスクリプトは今のまま）。PC のタブの右のボタンは #gallery へのリンク
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CmsImage from '../../components/CmsImage.astro';
-import TrustBar from '../../components/TrustBar.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import Reviews from '../../components/Reviews.astro';
-import IdpChecker from '../../components/IdpChecker.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import CmsImage from '../../components/CmsImage.astro';
+import FleetTile from '../../components/chopper/FleetTile.astro';
+import RouteMap from '../../components/chopper/RouteMap.astro';
+import LicenseCard from '../../components/chopper/LicenseCard.astro';
+import RideRules from '../../components/chopper/RideRules.astro';
+import AppTabs from '../../components/app/AppTabs.astro';
+import AppBar from '../../components/app/AppBar.astro';
+import AppIbtn from '../../components/app/AppIbtn.astro';
+import { nwText } from '../../components/chopper/nw';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 
 const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
 
 const { contents: vehiclesRaw } = await getVehicles();
 // Exclude 公開終了 items (closedAt present = ended publication, even if API key returns them)
 const published = vehiclesRaw.filter(v => !v.closedAt);
 // Display logic: active → normal, maintenance → viewable/no booking, hidden → COMING SOON
-const vehicles = published.map((v, i) => ({
+// 仕様の行は「ベース車 / Hard Tail 種類」（style が Stock の車両＝RILEY は「Stock」だけ・TAKE 12/10）。間はダッシュではなく「/」で区切る（見た目の手引き 2026-11-29）
+const vehicles = published.map((v) => ({
   slug: v.slug,
   name: v.name,
-  specs: `${v.base} — Hard Tail ${v.style || 'Chopper'}`,
-  num: String(i + 1).padStart(2, '0'),
+  base: v.base,
+  kind: v.style === 'Stock' ? 'Stock' : `Hard Tail ${v.style || 'Chopper'}`,
   img: v.thumbnail.url + '?w=800&q=80',
   imgW: v.thumbnail.width,
   imgH: v.thumbnail.height,
@@ -28,11 +48,41 @@ const vehicles = published.map((v, i) => ({
   status: v.status?.[0] || 'active',
 }));
 
+// 下のバーとタブの右に出す値段＝公開中（COMING SOON を除く）の車両の1日の値段のいちばん安い物（データから。数は作らない）
+const dayPrices = vehicles.filter((v) => v.status !== 'hidden' && v.price).map((v) => v.price as number);
+const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
+const priceTxt = `¥${minDayPrice.toLocaleString()}`;
+
 const faqKeys = ['license', 'alcohol', 'weather', 'checkin', 'equipment', 'clothing', 'fuel', 'toll', 'insurance', 'tandem', 'luggage', 'extension', 'cancel'] as const;
 const protocolItems = faqKeys.map(key => ({
   title: t(lang, `chopper.faq.${key}.title` as any) as string,
   content: t(lang, `chopper.faq.${key}.content` as any) as string,
 }));
+
+// 最初の画面の題: 改行ごとに1行（i18n の文のまま）
+const heroLines = (t(lang, 'chopper.hero.heading') as string).split('\n');
+// さらに遠くへ: 地図の番号（1〜3）と、地図に書いてある時間（どれも地図の字のまま）。この配列は地図の部品 RouteMap にもそのまま渡す（n・href・img・name・time・sub）
+const dests = [
+  { n: 1, href: '/hakone', img: '/assets/route/HAKONE.webp', name: 'HAKONE', time: '90 MIN', sub: en ? 'ONSEN · DAY TRIP / OVERNIGHT' : '温泉・日帰り / 1泊2日' },
+  { n: 2, href: '/fuji', img: '/assets/route/MT FUJI VIEW.webp', name: 'MT. FUJI', time: '2 HRS', sub: en ? 'OVERNIGHT · 2 DAYS' : '1泊2日' },
+  { n: 3, href: '/night-run', img: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', name: 'TOKYO NIGHT RUN', time: '70 MIN', sub: en ? 'NIGHT RUN · OVERNIGHT / 2 DAYS' : 'ナイトラン・1泊2日' },
+];
+// カードに出す時間の文（2026-12-04・TAKE 12/03 夜「『時間』、ちょっと分かりづらいんで、別の書き方がいいです。昔の方が分かりやすかったです」）。数は地図の字と同じ
+const fromKamakura: Record<string, string> = en
+  ? { '90 MIN': '90 MIN FROM KAMAKURA', '2 HRS': '2 HRS FROM KAMAKURA', '70 MIN': '70 MIN FROM KAMAKURA' }
+  : { '90 MIN': '鎌倉から90分', '2 HRS': '鎌倉から2時間', '70 MIN': '鎌倉から70分' };
+
+// ページの中のタブ（TEXT7.md 6-3 chopper.tabs・日英とも同じ英字）。行き先は今の区切りの id
+const tabs = [
+  { label: 'MACHINES', href: '#gallery' },
+  { label: 'THE ROAD', href: '#routeMap' },
+  { label: 'LICENSE', href: '#licenseCheck' },
+  { label: 'BEFORE YOU RIDE', href: '#beforeYouRide' },
+  { label: 'FAQ', href: '#faq' },
+  { label: 'REVIEWS', href: '#reviews' },
+];
+const viewDetails = t(lang, 'chopper.fleet.viewDetails') as string;
+const book = t(lang, 'common.bookExperience') as string;
 
 // SEO structured data (Service + FAQPage)
 const chopperPageUrl = `https://beetlerider.com${Astro.url.pathname}`;
@@ -63,642 +113,221 @@ const chopperSchema = [
 
 <BaseLayout title={t(lang, 'meta.chopper.title') as string} description={t(lang, 'meta.chopper.desc') as string} activePage="chopper" headerLogo="chopper" schema={chopperSchema}>
 
-  <!-- ============================
-       Section 1: Hero — Cinematic
-       ============================ -->
-  <section class="relative h-screen max-lg:h-[100svh] min-h-[600px] max-md:min-h-0 flex items-center justify-center overflow-hidden" id="hero">
-    <!-- Video Background -->
-    <div class="absolute inset-0 bg-[#0a0a0a] z-0">
-      <video autoplay muted loop playsinline preload="metadata" poster="/assets/chopper/promo/R0006459.webp" class="w-full h-full object-cover" id="heroVideo">
-        <source src="/assets/video/CHOPPER.mp4" type="video/quicktime">
-        <source src="/assets/video/CHOPPER.mp4" type="video/mp4">
-      </video>
-    </div>
-    <!-- Overlay -->
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,rgba(195,13,35,0.08)_0%,transparent_60%),linear-gradient(to_bottom,rgba(0,0,0,0.3)_0%,rgba(0,0,0,0.6)_100%)] z-[1]"></div>
-    <!-- Film Grain Noise -->
-    <div class="absolute inset-0 z-[1] opacity-40" style="background-image: url(&quot;data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E&quot;)"></div>
-    <!-- Content -->
-    <div class="relative z-[2] text-center px-6">
-      <p class="text-[11px] font-bold tracking-[0.4em] uppercase text-brand mb-6 opacity-0 animate-[heroFadeUp_1s_ease_forwards_0.6s]">{t(lang, 'chopper.hero.label')}</p>
-      <h1 class="font-[family-name:var(--font-heading)] text-[clamp(56px,12vw,140px)] text-white tracking-[-0.03em] leading-[0.9] mb-4 opacity-0 animate-[heroFadeUp_1s_ease_forwards_0.8s]" set:html={(t(lang, 'chopper.hero.heading') as string).replace('\n', '<br>')} />
-      <h2 class="font-[family-name:var(--font-heading)] text-[clamp(24px,5vw,56px)] text-white/85 tracking-[-0.01em] leading-[1.1] mb-6 opacity-0 animate-[heroFadeUp_1s_ease_forwards_1s]">{t(lang, 'chopper.hero.sub')}</h2>
-      <p class="font-[family-name:var(--font-heading-jp)] text-[clamp(13px,1.5vw,17px)] font-medium text-white/40 tracking-[0.08em] opacity-0 animate-[heroFadeUp_1s_ease_forwards_1.2s]">{t(lang, 'chopper.hero.desc')}</p>
-    </div>
-    <!-- Scroll Indicator -->
-    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-[2] flex flex-col items-center gap-2 opacity-0 animate-[heroFadeUp_1s_ease_forwards_1.5s]">
-      <span class="text-[9px] font-semibold tracking-[0.3em] uppercase text-white/30">{t(lang, 'common.scroll')}</span>
-      <svg class="w-5 h-5 text-white/30 animate-[scrollBounce_2s_ease-in-out_infinite]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
+  {/* 1. 最初の画面（KIT.md 3-19 の .app-hero）: 角丸の面いっぱいの動画（今の動画とポスターのまま）・下に題。ページの移り変わりの名前 chopper（トップの扉と同じ名前） */}
+  <section class="app-hero app-hero--bleed cp-hero" id="hero" aria-label="CHOPPER" data-vt="chopper">
+    <video autoplay muted loop playsinline preload="metadata" poster="/assets/chopper/promo/R0006459.webp" id="heroVideo" aria-label={en ? 'A rider on a chopper' : 'チョッパーに乗るライダー'}>
+      <source src="/assets/video/CHOPPER.mp4" type="video/quicktime">
+      <source src="/assets/video/CHOPPER.mp4" type="video/mp4">
+    </video>
+    <div class="app-hero__in">
+      <h1 class="app-h1 cp-hero__t">{heroLines.map((ln, i) => <Fragment>{i > 0 ? ' ' : ''}<span class="app-l">{ln}</span></Fragment>)}</h1>
+      <p class="app-h3">{t(lang, 'chopper.hero.sub')}</p>
+      <p class="app-sub" set:html={nwText(t(lang, 'chopper.hero.desc') as string, !en)} />
     </div>
   </section>
 
-  <!-- アフターラン（12/8）の入口。12/8 18:00 を過ぎたら自動で消える（TAKE指示 2026-11-24） -->
+  {/* アフターラン（12/8）の入口。満員で外した（AfterRunBanner の FULL）。部品はそのまま置いておく */}
   <AfterRunBanner lang={lang} />
 
-  <TrustBar lang={lang} variant="chopper" />
+  {/* 2. ページの中のタブ（KIT.md 3-7）。PC は右に値段と予約（行き先は車両の棚） */}
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs}>
+    <span class="app-tabs__price">{priceTxt} <small>〜 / DAY</small></span>
+    <a class="app-btn app-btn--red" href="#gallery">{book}</a>
+  </AppTabs>
 
-  <!-- ============================
-       Section 2: Vehicle Gallery
-       ============================ -->
-  <section class="pt-20 pb-24 bg-deep-red relative overflow-hidden" id="gallery">
-    <div class="text-center mb-10 px-10">
-      <div class="reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t(lang, 'chopper.fleet.label')}</p>
-      </div>
-      <div class="reveal reveal-delay-1">
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,4vw,52px)] text-white tracking-[-0.02em]">{t(lang, 'chopper.fleet.heading')}</h2>
-      </div>
-    </div>
-    <div class="relative px-16 max-md:px-4">
-      <!-- Prev Button -->
-      <button class="absolute top-1/2 -translate-y-1/2 left-4 z-10 w-12 h-12 rounded-full bg-white/[0.08] border border-white/[0.12] backdrop-blur-[12px] flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-white/[0.16] hover:border-white/25 hover:-translate-y-1/2 hover:scale-105 max-md:hidden" id="galleryPrev" aria-label="Previous">
-        <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </button>
-      <!-- Track -->
-      <div class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth py-4 pb-10 cursor-grab [&:active]:cursor-grabbing [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:px-4" id="galleryTrack">
-        {vehicles.map((v) => (
-          v.status === 'hidden' ? (
-            <div class="flex-none w-[400px] max-lg:w-[340px] max-md:w-[320px] aspect-[3/4] rounded-2xl overflow-hidden relative snap-center cursor-not-allowed select-none">
-              <div class="absolute inset-0 bg-[#111]">
-                <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="w-full h-full object-cover blur-[6px] brightness-50" />
-              </div>
-              <div class="absolute inset-0 bg-black/40 z-[1]"></div>
-              <div class="absolute inset-0 flex flex-col items-center justify-center z-[2]">
-                <p class="font-[family-name:var(--font-heading)] text-[clamp(20px,2.5vw,28px)] text-white/80 tracking-[0.15em] uppercase">COMING SOON</p>
-                <p class="font-[family-name:var(--font-heading)] text-sm text-white/40 tracking-wide mt-2">{v.name}</p>
-              </div>
-            </div>
-          ) : (
-            <a href={localePath('/chopper/' + v.slug, lang)} class="group flex-none w-[400px] max-lg:w-[340px] max-md:w-[320px] aspect-[3/4] rounded-2xl overflow-hidden relative snap-center transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-2 cursor-pointer">
-              <div class="absolute inset-0 bg-[#111] transition-transform duration-600 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.06]">
-                <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={`w-full h-full object-cover${v.status === 'maintenance' ? ' brightness-75 saturate-50' : ''}`} />
-              </div>
-              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20 z-[1]"></div>
-              {v.status === 'maintenance' && (
-                <div class="absolute top-4 left-4 z-[3] px-3 py-1.5 rounded-full bg-amber-500/90 backdrop-blur-[8px] text-[10px] font-bold tracking-[0.12em] uppercase text-white">
-                  MAINTENANCE
-                </div>
-              )}
-              <div class="absolute bottom-0 left-0 right-0 p-8 z-[2]">
-                <p class="font-[family-name:var(--font-heading)] text-xs text-brand tracking-[0.15em] mb-3 opacity-70">{v.num}</p>
-                <h3 class="font-[family-name:var(--font-heading)] text-[clamp(24px,3vw,32px)] text-white tracking-[-0.01em] leading-none mb-2">{v.name}</h3>
-                <p class="text-xs font-medium text-white/45 tracking-[0.03em] leading-relaxed">{v.specs}</p>
-                {v.price && (
-                  <p class="mt-3 font-[family-name:var(--font-heading)] text-[15px] text-white/90 tracking-wide">
-                    ¥{v.price.toLocaleString()}<span class="font-[family-name:var(--font-body)] text-[10px] font-bold tracking-[0.15em] uppercase text-white/40"> / DAY</span>
-                  </p>
-                )}
-                <div class="flex items-center gap-2 mt-5 text-[11px] font-bold tracking-[0.2em] uppercase text-white opacity-0 translate-y-2 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0">
-                  <span>{t(lang, 'chopper.fleet.viewDetails')}</span>
-                  <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </div>
-              </div>
-            </a>
-          )
-        ))}
-      </div>
-      <!-- Next Button -->
-      <button class="absolute top-1/2 -translate-y-1/2 right-4 z-10 w-12 h-12 rounded-full bg-white/[0.08] border border-white/[0.12] backdrop-blur-[12px] flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-white/[0.16] hover:border-white/25 hover:-translate-y-1/2 hover:scale-105 max-md:hidden" id="galleryNext" aria-label="Next">
-        <svg class="w-[18px] h-[18px] text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
-    </div>
-    <!-- Dots -->
-    <div class="flex justify-center gap-2 mt-6" id="galleryProgress">
-      {vehicles.map((_, i) => (
-        <button class:list={['h-2 rounded-full border-none cursor-pointer transition-all duration-300 p-0', i === 0 ? 'bg-brand w-6' : 'bg-white/15 w-2']} data-index={i} aria-label={`Slide ${i + 1}`}></button>
-      ))}
-    </div>
-  </section>
-
-
-
-  <!-- ============================
-       Section 3: Route 134 Map
-       ============================ -->
-  <!-- 3a: 「134号線という聖域」ヘッダー（背景画像なし・センター揃え TAKE指示 2026-07-10） -->
-  <section class="pt-24 pb-10 px-10 max-md:pt-16 max-md:px-6 bg-deep-red overflow-hidden reveal" id="routeMap">
-    <div class="max-w-[1200px] mx-auto text-center relative">
-      <span class="absolute inset-x-0 -top-8 max-md:-top-4 font-[family-name:var(--font-heading)] text-[clamp(96px,14vw,180px)] text-white/[0.045] leading-none select-none pointer-events-none" aria-hidden="true">134</span>
-      <div class="relative z-[1] pt-14 max-md:pt-8">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-brand mb-4">{t(lang, 'chopper.route.label')}</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(30px,4.5vw,56px)] text-white tracking-[-0.02em] mb-4">{t(lang, 'chopper.route.heading')}</h2>
-        <p class="text-[13px] max-md:text-[12.5px] text-white/55 font-medium">{lang === 'en' ? 'An hour from Tokyo — and this coastal road runs straight on to Hakone and Mt. Fuji.' : '東京から60分。この海沿いの一本道は、箱根へ、富士へと、そのまま一直線につながっている。'}</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3b: 行き先マップ（全幅・横長v7） -->
-  <section class="pb-16 px-10 max-md:px-3 bg-deep-red overflow-hidden reveal" id="destMap">
-    <div class="max-w-[1200px] mx-auto text-left">
-      <!-- 行き先マップ v9 — コード製ジオラマ（MAP LAB R4採用・2026-07-08）
-           台形富士・箱根=2面立体 / C1=柱付き高架リング+ビル群 / ベイブリッジ / ターンパイク /
-           走行ライト3系統(134=鎌倉発往復・ターンパイク往復・C1周回、オレンジ・最前面レイヤー) -->
-      <div class="relative">
-      <div id="dioScroll" class="max-md:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <svg viewBox="0 0 1440 640" xmlns="http://www.w3.org/2000/svg" class="dio w-full h-auto max-md:min-w-[920px]" aria-label="Destinations from Kamakura, drawn in code: Route 134, Turnpike to Hakone, Mt. Fuji, Atami-Izu, Shuto C1 loop with Shibuya Shinjuku Ueno Ginza, Bayshore Route, Bay Bridge, Daikoku PA, Yokohama, Yokosuka">
-        <defs>
-          <filter id="dglow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <filter id="dglow2" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <linearGradient id="dsea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffffff" stop-opacity="0.035"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-
-        <!-- ===== 地形(奥の稜線) ===== -->
-        <path d="M 580,478 L 650,432 L 705,460 L 760,428 L 830,458 L 900,435 L 965,464 L 1030,442 L 1080,478 L 1080,512 L 580,512 Z" fill="#000" opacity="0.22"/>
-
-        <!-- ===== 富士山(2面+雪冠) ===== -->
-        <path d="M 150,415 C 192,392 226,342 238,292 L 260,292 L 260,415 Z" fill="#ffffff" fill-opacity="0.045"/>
-        <path d="M 260,292 L 282,292 C 294,342 328,392 370,415 L 260,415 Z" fill="#000" fill-opacity="0.38"/>
-        <path d="M 150,415 C 192,392 226,342 238,292 L 282,292 C 294,342 328,392 370,415" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M 238,292 L 282,292 L 287,308 L 274,300 L 264,313 L 252,302 L 242,311 L 234,303 Z" fill="#ffffff" fill-opacity="0.5"/>
-        <text x="260" y="442" text-anchor="middle" class="dt-town">MT. FUJI</text>
-        <text x="260" y="460" text-anchor="middle" class="dt-dist">2 HRS</text>
-
-        <!-- ===== 箱根(3峰・2面) ===== -->
-        <path d="M 430,505 L 485,432 L 522,505 Z" fill="#ffffff" fill-opacity="0.045"/>
-        <path d="M 485,432 L 522,505 L 485,505 Z" fill="#000" fill-opacity="0.32"/>
-        <path d="M 498,505 L 542,450 L 575,505 Z" fill="#ffffff" fill-opacity="0.04"/>
-        <path d="M 542,450 L 575,505 L 542,505 Z" fill="#000" fill-opacity="0.3"/>
-        <path d="M 430,505 L 485,432 L 522,505 M 498,505 L 542,450 L 575,505" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.3" stroke-linejoin="round"/>
-        <text x="600" y="450" class="dt-town">HAKONE</text>
-        <text x="600" y="466" class="dt-dist">90 MIN · ONSEN</text>
-
-        <!-- ===== 海(相模湾) ===== -->
-        <path d="M 100,632 C 240,590 340,565 440,554 C 560,545 700,540 940,537 C 1060,536 1180,545 1340,585 L 1440,610 L 1440,640 L 0,640 L 0,650 Z" fill="url(#dsea)"/>
-        <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
-          <path d="M 460,600 h 60 M 476,610 h 46"/><path d="M 760,596 h 54 M 774,606 h 40"/><path d="M 1050,600 h 44"/>
-        </g>
-        <text x="520" y="636" text-anchor="middle" class="dt-ghost">SAGAMI BAY</text>
-
-        <!-- ===== 海岸線 ===== -->
-        <path d="M 120,625 C 230,588 330,562 420,552 C 530,541 620,538 700,536 C 790,533.5 870,532 935,532 C 1030,532 1110,535 1170,541 C 1245,549 1300,564 1345,582" fill="none" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
-
-        <!-- ===== ROUTE 134(太い海沿いロード: 下地+グロー+コア) ===== -->
-        <path d="M 168,610 C 260,580 340,558 420,548 C 530,537 620,534 700,532 C 790,529.5 870,528 935,528 C 1030,528 1095,530.5 1150,536" fill="none" stroke="#40080e" stroke-opacity="0.9" stroke-width="8" stroke-linecap="round"/>
-        <g filter="url(#dglow)">
-          <path d="M 168,610 C 260,580 340,558 420,548 C 530,537 620,534 700,532 C 790,529.5 870,528 935,528 C 1030,528 1095,530.5 1150,536" fill="none" stroke="var(--color-brand)" stroke-opacity="0.9" stroke-width="4.2" stroke-linecap="round"/>
-        </g>
-        <text x="700" y="512" text-anchor="middle" class="dt-roadname">ROUTE 134</text>
-        <!-- ライダーの光 -->
-        <circle class="orbit-light" r="3.2" fill="#FFA640" opacity="0.95" filter="url(#dglow2)">
-          <animateMotion dur="18s" repeatCount="indefinite" rotate="none" calcMode="linear"
-            keyPoints="0.78;1;0.78;0;0.78" keyTimes="0;0.13;0.36;0.86;1"
-            path="M 168,610 C 260,580 340,558 420,548 C 530,537 620,534 700,532 C 790,529.5 870,528 935,528 C 1030,528 1095,530.5 1150,536"/>
-        </circle>
-        <!-- ターンパイク往復の光 -->
-        <circle class="orbit-light" r="2.4" fill="#FFA640" opacity="0.9" filter="url(#dglow2)">
-          <animateMotion dur="7s" repeatCount="indefinite" rotate="none" calcMode="linear"
-            keyPoints="0;1;0" keyTimes="0;0.5;1"
-            path="M 412,545 C 400,536 380,533 372,524 C 363,514 386,510 396,502 C 406,494 380,488 371,481 C 362,474 385,468 397,462 C 405,458 407,452 404,446"/>
-        </circle>
-
-        <!-- ===== ターンパイク(小さめのうねうね) ===== -->
-        <g filter="url(#dglow)">
-          <path d="M 412,545 C 400,536 380,533 372,524 C 363,514 386,510 396,502 C 406,494 380,488 371,481 C 362,474 385,468 397,462 C 405,458 407,452 404,446" fill="none" stroke="var(--color-brand)" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/>
-        </g>
-        <text x="262" y="498" class="dt-roadname" text-anchor="middle">TURNPIKE</text>
-
-        <!-- ===== 熱海・伊豆 ===== -->
-        <circle cx="168" cy="610" r="4" fill="#fff" fill-opacity="0.5"/>
-        <text x="186" y="632" class="dt-town">ATAMI · IZU</text>
-
-        <!-- ===== TOKYO都市+C1(高架リング) ===== -->
-        <text x="780" y="56" text-anchor="middle" class="dt-hero">TOKYO</text>
-        <rect x="640" y="138" width="26" height="70" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="649.1" y1="145" x2="649.1" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="658.7" y1="145" x2="658.7" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="672" y="113" width="20" height="95" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="679.0" y1="120" x2="679.0" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="686.4" y1="120" x2="686.4" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="696" y="88" width="30" height="120" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="706.5" y1="95" x2="706.5" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="717.6" y1="95" x2="717.6" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="730" y="123" width="22" height="85" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="737.7" y1="130" x2="737.7" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="745.8" y1="130" x2="745.8" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="756" y="68" width="28" height="140" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="765.8" y1="75" x2="765.8" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="776.2" y1="75" x2="776.2" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="788" y="103" width="24" height="105" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="796.4" y1="110" x2="796.4" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="805.3" y1="110" x2="805.3" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="816" y="83" width="30" height="125" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="826.5" y1="90" x2="826.5" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="837.6" y1="90" x2="837.6" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="850" y="128" width="22" height="80" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="857.7" y1="135" x2="857.7" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="865.8" y1="135" x2="865.8" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="876" y="98" width="26" height="110" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="885.1" y1="105" x2="885.1" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="894.7" y1="105" x2="894.7" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="906" y="142" width="20" height="66" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="913.0" y1="149" x2="913.0" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <line x1="920.4" y1="149" x2="920.4" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="662" y="158" width="14" height="50" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="666.9" y1="165" x2="666.9" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="840" y="148" width="14" height="60" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="844.9" y1="155" x2="844.9" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="930" y="160" width="16" height="48" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="935.6" y1="167" x2="935.6" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-      <rect x="714" y="150" width="16" height="58" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.8"/>
-      <line x1="719.6" y1="157" x2="719.6" y2="201" stroke="#ffca8f" stroke-opacity="0.16" stroke-width="1.4" stroke-dasharray="2 4.5"/>
-        <ellipse cx="780" cy="258" rx="102" ry="11" fill="#000" opacity="0.22"/>
-        <g stroke="#4a0810" stroke-width="2.4" stroke-opacity="0.85">
-          <line x1="664" y1="196" x2="664" y2="252"/><line x1="700" y1="214" x2="700" y2="256"/>
-          <line x1="745" y1="222" x2="745" y2="258"/><line x1="780" y1="224" x2="780" y2="259"/>
-          <line x1="815" y1="222" x2="815" y2="258"/><line x1="860" y1="214" x2="860" y2="256"/>
-          <line x1="896" y1="196" x2="896" y2="252"/>
-        </g>
-        <ellipse cx="780" cy="183" rx="130" ry="44" fill="none" stroke="#5c0a12" stroke-opacity="0.8" stroke-width="5"/>
-        <g filter="url(#dglow)">
-          <ellipse cx="780" cy="180" rx="130" ry="44" fill="none" stroke="var(--color-brand)" stroke-opacity="0.9" stroke-width="4"/>
-        </g>
-        <text x="780" y="174" text-anchor="middle" class="dt-c1">C1</text>
-        <text x="780" y="196" text-anchor="middle" class="dt-sub">SHUTO EXPWY · 70 MIN</text>
-        <circle cx="668" cy="152" r="3.5" fill="#fff" fill-opacity="0.75"/>
-        <text x="656" y="146" text-anchor="end" class="dt-town">SHINJUKU</text>
-        <circle cx="674" cy="210" r="3.5" fill="#fff" fill-opacity="0.75"/>
-        <text x="662" y="228" text-anchor="end" class="dt-town">SHIBUYA</text>
-        <circle cx="892" cy="152" r="3.5" fill="#fff" fill-opacity="0.75"/>
-        <text x="904" y="146" class="dt-town">UENO</text>
-        <circle cx="886" cy="210" r="3.5" fill="#fff" fill-opacity="0.75"/>
-        <text x="874" y="232" text-anchor="end" class="dt-town">GINZA</text>
-
-        <!-- ===== 湾岸線(高架+ベイブリッジ) ===== -->
-        <g stroke="#4a0810" stroke-width="2.2" stroke-opacity="0.8">
-          <line x1="930" y1="242" x2="930" y2="262"/><line x1="1040" y1="322" x2="1040" y2="340"/>
-        </g>
-        <path d="M 903,221 C 950,248 1000,288 1048,322" fill="none" stroke="#40080e" stroke-opacity="0.9" stroke-width="6.5" stroke-linecap="round"/>
-        <g filter="url(#dglow)">
-          <path d="M 903,221 C 950,248 1000,288 1048,322" fill="none" stroke="var(--color-brand)" stroke-opacity="0.8" stroke-width="3.4" stroke-linecap="round"/>
-        </g>
-        <!-- 吊橋: 主塔2本+ケーブル -->
-        <g stroke="var(--color-brand)" stroke-opacity="0.9" stroke-width="2.4" stroke-linecap="round" filter="url(#dglow)">
-          <line x1="962" y1="243" x2="962" y2="285"/><line x1="998" y1="268" x2="998" y2="308"/>
-          <path d="M 962,245 Q 980,254 998,270 M 962,245 Q 950,250 938,261 M 998,270 Q 1010,279 1021,291" fill="none" stroke-width="1.2"/>
-        </g>
-        <text x="1030" y="250" class="dt-roadname">BAY BRIDGE</text>
-        <circle cx="1052" cy="325" r="3.5" fill="#fff" fill-opacity="0.85"/>
-        <text x="1065" y="322" class="dt-town">DAIKOKU PA</text>
-        <text x="1090" y="298" class="dt-sub2">BAYSHORE · 湾岸線</text>
-
-        <!-- ===== 横浜(ランドマーク+ウォーターフロント) ===== -->
-        <path d="M 1002,392 L 1009,326 L 1021,326 L 1028,392 Z" fill="#150609" stroke="rgba(255,255,255,0.09)" stroke-width="0.8"/>
-        <line x1="1015" y1="326" x2="1015" y2="316" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
-        <line x1="1015" y1="336" x2="1015" y2="386" stroke="#ffca8f" stroke-opacity="0.18" stroke-width="1.4" stroke-dasharray="2 4"/>
-        <rect x="984" y="362" width="13" height="30" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.7"/>
-        <rect x="1032" y="356" width="15" height="36" fill="#150609" stroke="rgba(255,255,255,0.06)" stroke-width="0.7"/>
-        <circle cx="1062" cy="374" r="9" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
-        <circle cx="1062" cy="374" r="9" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="2 3"/>
-        <line x1="1062" y1="383" x2="1062" y2="392" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
-        <path d="M 975,395 C 1010,398 1046,398 1078,395" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.2"/>
-        <circle cx="1030" cy="408" r="5" fill="none" stroke="#fff" stroke-opacity="0.65" stroke-width="1.8"/>
-        <text x="1046" y="412" class="dt-town">YOKOHAMA</text>
-        <text x="1046" y="428" class="dt-dist">45 MIN</text>
-        <!-- 大黒→横浜 -->
-        <path d="M 1046,330 C 1042,356 1037,382 1032,402" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="1.3"/>
-
-        <!-- ===== 横横(鎌倉⇄横浜⇄横須賀) ===== -->
-        <path d="M 935,524 C 962,486 995,446 1026,414" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="1.5"/>
-        <path d="M 1036,414 C 1105,438 1180,462 1240,482" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.3"/>
-        <circle cx="1248" cy="485" r="4" fill="#fff" fill-opacity="0.5"/>
-        <text x="1262" y="482" class="dt-town">YOKOSUKA</text>
-        <text x="1262" y="498" class="dt-dist">40 MIN</text>
-
-        <!-- ===== 海沿いノード ===== -->
-        <circle cx="420" cy="550" r="4" fill="#fff" fill-opacity="0.55"/>
-        <text x="420" y="578" text-anchor="middle" class="dt-town">ODAWARA</text>
-        <text x="420" y="594" text-anchor="middle" class="dt-dist">60 MIN</text>
-        <circle cx="700" cy="534" r="4" fill="#fff" fill-opacity="0.55"/>
-        <text x="700" y="562" text-anchor="middle" class="dt-town">ENOSHIMA</text>
-        <text x="700" y="578" text-anchor="middle" class="dt-dist">15 MIN</text>
-        <circle cx="1150" cy="538" r="4" fill="#fff" fill-opacity="0.55"/>
-        <text x="1168" y="566" text-anchor="middle" class="dt-town">ZUSHI · HAYAMA</text>
-        <text x="1168" y="582" text-anchor="middle" class="dt-dist">15–20 MIN</text>
-
-        <!-- ===== KAMAKURA ビーコン ===== -->
-        <g filter="url(#dglow2)"><circle cx="935" cy="528" r="7" fill="var(--color-brand)"/></g>
-        <circle cx="935" cy="528" r="14" fill="none" stroke="var(--color-brand)" stroke-opacity="0.5" stroke-width="1.6"/>
-        <circle cx="935" cy="528" r="21" fill="none" stroke="var(--color-brand)" stroke-width="1.3" opacity="0.3">
-          <animate attributeName="r" from="16" to="40" dur="2.6s" repeatCount="indefinite"/>
-          <animate attributeName="opacity" from="0.35" to="0" dur="2.6s" repeatCount="indefinite"/>
-        </circle>
-        <text x="880" y="592" text-anchor="middle" class="dt-kamakura">KAMAKURA</text>
-        <text x="880" y="612" text-anchor="middle" class="dt-base">BEETLE RIDER BASE</text>
-
-        <!-- コンパス -->
-        <g transform="translate(1385,66)" opacity="0.6">
-          <circle r="12" fill="none" stroke="#fff" stroke-opacity="0.2"/>
-          <path d="M 0,-7 L 2.7,3.5 L 0,1.7 L -2.7,3.5 Z" fill="var(--color-brand)" fill-opacity="0.85"/>
-          <text y="-18" text-anchor="middle" class="dt-dist">N</text>
-        </g>
-        <!-- C1周回の光(最前面) -->
-        <circle class="orbit-light" r="3.6" fill="#FFA640" opacity="0.95" filter="url(#dglow2)">
-          <animateMotion dur="9s" repeatCount="indefinite"
-            path="M 780,136 A 130,44 0 0 1 910,180 A 130,44 0 0 1 780,224 A 130,44 0 0 1 650,180 A 130,44 0 0 1 780,136"/>
-        </circle>
-      </svg>
-      </div>
-      <!-- モバイル: 横スクロールできることを視覚的に伝える（両端フェード＋スワイプヒント） -->
-      <div class="dio-fade dio-fade-l md:hidden" aria-hidden="true"></div>
-      <div class="dio-fade dio-fade-r md:hidden" aria-hidden="true"></div>
-      <div id="dioHint" class="md:hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-[3] flex items-center gap-2.5 px-4 py-2 rounded-full bg-black/60 border border-white/15 backdrop-blur-[8px] text-[10px] font-bold tracking-[0.18em] uppercase text-white/90 pointer-events-none transition-opacity duration-500 whitespace-nowrap">
-        <svg class="w-3 h-3 dio-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span>{lang === 'en' ? 'SWIPE TO EXPLORE' : 'スワイプで地図を動かせます'}</span>
-        <svg class="w-3 h-3 dio-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </div>
-      </div>
-
-      </div>
-  </section>
-
-  <!-- 3c: さらに遠くへ（独立セクション — 地図と明確に分離 TAKE指示 2026-07-10） -->
-  <section class="pt-28 pb-20 max-md:pt-16 px-10 max-md:px-4 bg-deep-red" id="goFurther">
-    <div class="max-w-[1200px] mx-auto reveal">
-      <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-brand mb-6 md:text-center">{lang === 'en' ? 'GO FURTHER' : 'さらに遠くへ'}</p>
-      <div class="grid grid-cols-3 max-md:grid-cols-1 gap-4">
-        {[
-          { href: '/hakone', img: '/assets/route/HAKONE.webp', name: 'HAKONE', sub: lang === 'en' ? 'ONSEN · DAY TRIP / OVERNIGHT' : '温泉・日帰り / 1泊2日' },
-          { href: '/fuji', img: '/assets/route/MT FUJI VIEW.webp', name: 'MT. FUJI', sub: lang === 'en' ? 'OVERNIGHT · 2 DAYS' : '1泊2日' },
-          { href: '/night-run', img: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', name: 'TOKYO NIGHT RUN', sub: lang === 'en' ? 'NIGHT RUN · OVERNIGHT / 2 DAYS' : 'ナイトラン・1泊2日' },
-        ].map((r) => (
-          <a href={localePath(r.href, lang)} class="group relative rounded-2xl overflow-hidden aspect-[3/4] max-md:aspect-[4/5] flex items-end">
-            <img src={r.img} alt={r.name} class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/10"></div>
-            <div class="relative z-[2] p-6 w-full flex items-end justify-between">
-              <div>
-                <p class="font-[family-name:var(--font-heading)] text-[clamp(17px,1.8vw,22px)] text-white tracking-tight">{r.name}</p>
-                <p class="text-[10px] font-bold tracking-[0.15em] text-white/60 mt-1">{r.sub}</p>
-              </div>
-              <span class="text-brand text-lg group-hover:translate-x-1 transition-transform">→</span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-
-
-  <!-- ============================
-       Section 4: License Check（独立セクション）
-       予約検討が始まる直前＝行き先で気分が上がった直後に「自分は乗れるか」を
-       30秒で解消する配置（顧客動線: 車両・価格→行き先→★資格確認→ルール→予約）
-       ============================ -->
-  <section class="py-24 max-md:py-16 px-10 max-md:px-6 bg-deep-red border-y border-white/[0.05]" id="licenseCheck">
-    <div class="max-w-[800px] mx-auto">
-      <div class="text-center mb-10 reveal">
-        <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-brand mb-4">LICENSE CHECK</p>
-        <h2 class="font-[family-name:var(--font-heading)] text-[clamp(26px,3.5vw,42px)] text-white tracking-[-0.02em] mb-4">{lang === 'en' ? 'Can You Ride?' : 'あなたの免許で乗れる？'}</h2>
-        <p class="text-[13.5px] text-white/50 leading-[1.9]">{lang === 'en' ? 'Thirty seconds before you plan the ride — pick the country that issued your license, and we’ll tell you exactly what to bring.' : '予約の前に、30秒だけ。免許を発行した国を選ぶと、必要な書類がその場でわかります。'}</p>
-      </div>
-      <div class="reveal reveal-delay-1">
-        <IdpChecker lang={lang} showHeader={false} />
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================
-       Section 5: Protocol
-       ============================ -->
-  <section class="py-32 px-10 max-md:py-24 max-md:px-6 bg-deep-red">
-    <div class="max-w-[800px] mx-auto">
-      <!-- Header -->
-      <div class="text-center mb-16">
-        <div class="reveal">
-          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-white/35 mb-4">{t(lang, 'chopper.protocol.label')}</p>
-        </div>
-        <div class="reveal reveal-delay-1">
-          <h2 class="font-[family-name:var(--font-heading)] text-[clamp(28px,4vw,48px)] text-white tracking-[-0.02em] mb-6">{t(lang, 'chopper.protocol.heading')}</h2>
-        </div>
-        <div class="reveal reveal-delay-2">
-          <p class="font-[family-name:var(--font-heading-jp)] text-[15px] font-medium text-white/50 leading-[1.8] tracking-[0.03em]">{t(lang, 'chopper.protocol.body1')}</p>
-          <p class="font-[family-name:var(--font-heading-jp)] text-[15px] font-medium text-white/50 leading-[1.8] tracking-[0.03em] mt-4">{t(lang, 'chopper.protocol.body2')}</p>
-          <p class="font-[family-name:var(--font-accent)] text-[clamp(32px,6vw,56px)] font-bold text-brand leading-[1.3] tracking-[0.02em] mt-10 drop-shadow-[0_0_40px_rgba(195,13,35,0.3)]">{t(lang, 'chopper.protocol.cta')}</p>
-        </div>
-      </div>
-
-      <!-- Accordion -->
-      <div class="flex flex-col reveal reveal-delay-3">
-        {protocolItems.map((item, i) => (
-          <div class:list={['border-b border-white/10 overflow-hidden', i === 0 && 'border-t border-white/10']} data-accordion-item>
-            <button class="w-full py-5 max-md:py-[18px] flex items-center justify-between gap-4 bg-transparent border-none cursor-pointer text-left font-[family-name:var(--font-heading-jp)] text-[15px] max-md:text-sm font-bold text-white tracking-[0.02em] transition-colors duration-300 hover:text-brand" data-accordion-trigger>
-              <span>{item.title}</span>
-              <div class="shrink-0 w-6 h-6 flex items-center justify-center transition-transform duration-300" data-accordion-icon>
-                <svg class="w-4 h-4 text-white/40 transition-colors duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19"></line>
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-              </div>
-            </button>
-            <div class="max-h-0 overflow-hidden transition-[max-height] duration-400 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" data-accordion-body>
-              <div class="pb-5 max-md:pb-[18px] font-[family-name:var(--font-heading-jp)] text-sm text-white/45 leading-[1.9] tracking-[0.02em]" set:html={item.content}></div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- チョッパー実績バナー（Reviews直前 — レビューと並ぶ社会的証明クラスタ。
-       国数は貸渡簿統合DB＋インスタの投稿から算出 2026-11-02: 25の国と地域。更新時は両方を再集計） -->
+  {/* 3. 国の帯（今のまま・国数は貸渡簿統合DB＋インスタの投稿から 2026-11-02） */}
   <CountriesBar lang={lang} theme="brand" count={26} codes={[
     'us', 'au', 'ca', 'de', 'gb', 'it', 'sg', 'tw', 'hk', 'fr', 'gr', 'kr', 'ae',
     'ch', 'fi', 'br', 'mt', 'nl', 'tr', 'in', 'my', 'cz', 'ph', 'ru', 'nz', 'jp',
   ]} />
 
+  {/* 4. Choose Your Machine.（KIT.md 3-10・操作＝1台を選ぶ）。
+       スマホ: 棚（次の1台が右に見える）＋小さい写真の列（押すとその1台へ）・題の右に「1 / 8」。768〜1023px: 棚（2枚）＋矢印。
+       1024px から（2026-12-10・TAKE「スライド車両選択にもどして」＝5回目の cp-fleet の形）: 1行の横スライド（3.4 枚見える・右に次の1台がのぞく）・前へ／次へ・
+       下に進みの棒（.cp-fleet__bar）・つかんで送る（マウス。下のスクリプト）。小さい写真の列は出さない。4×2 の格子はやめた。
+       カードは部品 chopper/FleetTile（字は写真の中・TAKE 12/07）。COMING SOON と MAINTENANCE の札は今のまま。
+       この区切りが見えている間は、スマホの下のバーが引っこむ（同じ行き先のボタンが画面にある） */}
+  <section class="app-sec cp-fleet" id="gallery" aria-labelledby="cp-fleet-t" data-bar-away>
+    <div class="app-wrap">
+      <div class="app-head cp-fleet__head">
+        <div class="app-head__t"><h2 class="app-h2" id="cp-fleet-t">{t(lang, 'chopper.fleet.heading')}</h2></div>
+        <div class="cp-fleet__ctl">
+          <span class="app-count" id="galleryProgress" data-shelf-count="fleet" aria-hidden="true"><b>1</b> <span>/ {vehicles.length}</span></span>
+          <span class="app-arrows">
+            <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} small id="galleryPrev" data-prev="fleet" />
+            <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} small id="galleryNext" data-next="fleet" />
+          </span>
+        </div>
+      </div>
+      <ul class="app-shelf cp-fleet__sh" id="galleryTrack" data-shelf="fleet" aria-label={en ? 'Fleet' : '車両の一覧'} tabindex="0">
+        {vehicles.map((v) => <FleetTile v={v} lang={lang} shelf="app" />)}
+      </ul>
+      <div class="cp-fleet__bar" aria-hidden="true"><i></i></div>
+      <div class="app-roster cp-roster" data-roster="fleet" role="group" aria-label={en ? 'Choose a machine' : '車両を選ぶ'}>
+        {vehicles.map((v, i) => (
+          <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={v.name} class:list={[v.status === 'hidden' && 'is-soon']}>
+            <CmsImage src={v.img} width={200} naturalWidth={v.imgW} naturalHeight={v.imgH} alt="" loading="lazy" />
+            <span>{v.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* 5. 要点の行（TrustBar）は 2026-12-10 に外した（TAKE「これいらない」）。部品はほかのページに残る */}
+
+  {/* 6. THE ROAD（134号線と行き先の地図）。今のまま（題 → 一言 → 部品 RouteMap・地図の係） */}
+  <section class="br-sec cp-sec cp-route" id="routeMap">
+    <div class="br-wrap">
+      <SectionTitle label={t(lang, 'chopper.route.label') as string} heading={t(lang, 'chopper.route.heading') as string} kind="map" />
+      <p class:list={['cp-route__lead reveal', !en && 'br-mt']}>{en ? 'An hour from Tokyo, and this coastal road runs straight on to Hakone and Mt. Fuji.' : '東京から60分。この海沿いの一本道は、箱根へ、富士へと、そのまま一直線につながっている。'}</p>
+      <RouteMap dests={dests} />
+    </div>
+  </section>
+
+  {/* 7. GO FURTHER（行き先のカード3枚・KIT.md 3-10 の写真のカード）。題はほかの区切りの題と同じ大きさ・ボタンは軽い形（字＋丸い矢印・LEAD.md J）。
+       スマホは横の棚（位置の点）・768px から3枚を並べる。字と写真は今のまま（名前・中身・鎌倉からの時間の文） */}
+  <section class="app-sec cp-go" id="goFurther" aria-labelledby="goFurtherTitle">
+    <div class="app-wrap">
+      <div class="app-head">
+        <div class="app-head__t"><h2 class="app-h2" id="goFurtherTitle">Go Further</h2>{!en && <p class="app-sub">さらに遠くへ</p>}</div>
+      </div>
+      <ul class="app-shelf app-shelf--wide cp-go__sh" data-shelf="dest" aria-label={en ? 'Destinations' : '行き先'} tabindex="0">
+        {dests.map((r) => (
+          <li class="app-dest cp-dest">
+            <a href={localePath(r.href, lang)} class="app-photo cp-dest__card">
+              <img src={r.img} alt={r.name} loading="lazy" />
+              <span class="app-photo__in cp-dest__in">
+                <b class="cp-dest__n">{r.name}</b>
+                <span class="cp-dest__m">
+                  <span class:list={['app-tag app-tag--white', !en && 'app-tag--jp']}>{fromKamakura[r.time]}</span>
+                  <span class:list={['app-tag app-tag--line', !en && 'app-tag--jp']}>{r.sub}</span>
+                </span>
+                <span class="app-more">{viewDetails}<i><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></i></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="app-shelf-foot cp-go__foot"><span class="app-dots" data-dots="dest" aria-hidden="true"></span></div>
+    </div>
+  </section>
+
+  {/* 8. LICENSE CHECK（部品 chopper/LicenseCard。車両のページ・行き先のページ・FAQ と同じ）。予約の前に「自分は乗れるか」を30秒で */}
+  <section class="app-sec cp-lic" id="licenseCheck">
+    <div class="app-wrap">
+      <LicenseCard
+        lang={lang}
+        heading={lang === 'en' ? 'Can You Ride?' : 'あなたの免許で乗れる？'}
+        sub={lang === 'en' ? 'Thirty seconds before you plan the ride: pick the country that issued your license, and we’ll tell you exactly what to bring.' : '予約の前に、30秒だけ。免許を発行した国を選ぶと、必要な書類がその場でわかります。'}
+      />
+    </div>
+  </section>
+
+  {/* 9. BEFORE YOU RIDE（部品 chopper/RideRules。車両のページと同じ）。質問の一覧の id は #faq（タブの行き先） */}
+  <section class="app-sec cp-ride" id="beforeYouRide">
+    <div class="app-wrap">
+      <RideRules label={t(lang, 'chopper.protocol.label') as string} heading={t(lang, 'chopper.protocol.heading') as string} sub={t(lang, 'chopper.protocol.body1') as string} dare={t(lang, 'chopper.protocol.cta') as string} faqId="faq" />
+    </div>
+  </section>
+
   <Reviews lang={lang} product="chopper" />
 
-  <!-- Floating CTA -->
-  <button class="fixed bottom-8 right-8 max-md:bottom-5 max-md:right-5 z-[90] inline-flex items-center gap-2.5 px-7 py-3.5 max-md:px-[22px] max-md:py-3 rounded-full bg-brand text-white text-xs max-md:text-[11px] font-bold tracking-[0.15em] uppercase shadow-[0_4px_16px_rgba(195,13,35,0.35),0_2px_8px_rgba(0,0,0,0.2)] cursor-pointer border-none transition-all duration-400 hover:bg-[#a80b1e] hover:-translate-y-0.5 hover:shadow-[0_6px_24px_rgba(195,13,35,0.45),0_4px_12px_rgba(0,0,0,0.25)]" id="floatingCta">
-    <svg class="w-3.5 h-3.5 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="18 15 12 9 6 15"></polyline>
-    </svg>
-    <span>{t(lang, 'common.bookExperience')}</span>
-  </button>
+  {/* 10. スマホの下のバー（KIT.md 3-8・1023px まで）。左に CHOPPER と、公開中の車両の1日の値段のいちばん安い物・右に予約（id は今のまま・押すと車両の棚へ） */}
+  <AppBar label={en ? 'Booking' : '予約'}>
+    <span class="app-bar__t">Chopper<b>{priceTxt} <small>〜 / DAY</small></b></span>
+    <button type="button" class="app-btn app-btn--red" id="floatingCta">{book}</button>
+  </AppBar>
 
-  <!-- ============================
-       Page-Scoped Styles (SVG map)
-       ============================ -->
   <style>
-    /* Hero Animations */
-    @keyframes heroFadeUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* ===========================================================================
+       CHOPPER の一覧（7回目・アプリの組み）。部品の形は src/styles/app.css（土台）と chopper/* の部品。ここはこのページの並べ方だけ（cp-*）
+       =========================================================================== */
+
+    /* ---- 最初の画面 ---- */
+    .cp-hero__t .app-l { display: block; }
+    /* スマホ・768〜1023（下のバーがある幅）: 最初の画面の中で、動画の下のページの中のタブが下のバーの裏に入らない高さ（別の目 12/10 must_fix 1）。
+       土台の式（app.css の .app-hero）はタブと下のバーを引いていない＝このページだけ、タブと下のバーと 30px を引く。664px の高さで 動画 412px・タブとバーの間 20px */
+    @media (max-width: 1023px) {
+      .cp-hero { --app-hero-h: max(320px, min(560px, calc(100svh - var(--br-bar-h) - var(--br-head-h) - var(--app-tabs-h) - var(--app-bar-h) - 30px))); }
     }
-    @keyframes scrollBounce {
-      0%, 100% { transform: translateY(0); opacity: 0.3; }
-      50% { transform: translateY(6px); opacity: 0.8; }
+    /* PC（1024px から・9回目 12/10 TAKE「チョッパーページのトップも同じく画面いっぱい分使ってほしい」）: 上の帯とヘッダーと上の間 10px を引いた残りの高さを全部使う
+       （開いたとき、動画の下の端が画面の下の端）。中の動画・字・並びは変えない（動画は cover で切る）。低すぎる画面は 560px で止める */
+    @media (min-width: 1024px) {
+      .cp-hero { --app-hero-h: max(560px, calc(100svh - var(--br-bar-h) - var(--br-head-h))); }   /* 10回目: 上の間 0 になった分、10px を引かない（下の端＝画面の下の端のまま） */
     }
 
-    /* Diorama Map v9 (dt-*) */
-    .dt-hero { font-family: var(--font-heading); font-size: 23px; fill: #fff; fill-opacity: 0.94; letter-spacing: 0.12em; }
-    .dt-kamakura { font-family: var(--font-heading); font-size: 21px; fill: #fff; fill-opacity: 0.95; letter-spacing: 0.12em; }
-    .dt-base { font-family: var(--font-body); font-size: 10.5px; font-weight: 800; fill: var(--color-brand); fill-opacity: 0.85; letter-spacing: 0.18em; }
-    .dt-c1 { font-family: var(--font-heading); font-size: 19px; fill: var(--color-brand); fill-opacity: 0.95; letter-spacing: 0.08em; }
-    .dt-roadname { font-family: var(--font-heading); font-size: 19px; fill: var(--color-brand); fill-opacity: 0.85; letter-spacing: 0.08em; }
-    .dt-sub { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: #fff; fill-opacity: 0.5; letter-spacing: 0.14em; }
-    .dt-sub2 { font-family: var(--font-body); font-size: 11px; font-weight: 600; fill: #fff; fill-opacity: 0.4; letter-spacing: 0.12em; }
-    .dt-town { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: #fff; fill-opacity: 0.66; letter-spacing: 0.08em; }
-    .dt-dist { font-family: var(--font-body); font-size: 11px; font-weight: 600; fill: #fff; fill-opacity: 0.38; letter-spacing: 0.1em; }
-    .dt-ghost { font-family: var(--font-heading); font-size: 30px; fill: #fff; fill-opacity: 0.05; letter-spacing: 0.42em; }
-    /* モバイル(横スクロール min-w-920 前提)の可読性ブースト */
-    @media (max-width: 767px) {
-      .dt-town { font-size: 16.5px; }
-      .dt-dist { font-size: 13px; }
-      .dt-sub { font-size: 13px; }
-      .dt-sub2 { font-size: 13px; }
+    /* ---- 車両の棚 ---- */
+    .cp-fleet__head { align-items: flex-end; }
+    .cp-fleet__ctl { display: flex; align-items: center; gap: 14px; flex: none; }
+    .cp-fleet__sh { margin-block: 0; }
+    /* 進みの棒（1024px から）: 見えている幅の割合の長さで、送った分だけ右へ動く（5回目の棚の進みの線と同じ形） */
+    .cp-fleet__bar { display: none; position: relative; height: 2px; margin-top: 24px; background: var(--app-sunk); overflow: hidden; }
+    .cp-fleet__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--seen, .3) * 100%); background: #fff; transform: translateX(calc(var(--at, 0) * (100% / var(--seen, .3) - 100%))); }
+    /* つかんで送っている間は、吸い付き（scroll-snap）と字の選択を止める */
+    .cp-fleet__sh.is-drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+    .cp-fleet__sh.is-drag :global(a) { pointer-events: none; }
+    /* 小さい写真の列（押すとその1台へ）。写真は車両のカードと同じ絵の小さい版 */
+    .cp-roster { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px calc(var(--app-pad-x) * -1) 0; padding: 3px var(--app-pad-x); }
+    .cp-roster::-webkit-scrollbar { display: none; }
+    .cp-roster button { position: relative; flex: none; width: 68px; height: 68px; padding: 0; border: 0; border-radius: var(--app-r-ctl); overflow: hidden; background: var(--app-ink); color: #fff; cursor: pointer; transition: transform .2s var(--app-spring); }
+    .cp-roster button :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .5; transition: opacity .2s; }
+    .cp-roster button.is-soon :global(img) { filter: blur(3px) brightness(.6); }
+    .cp-roster button span { position: absolute; inset: auto 0 5px 0; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-12); letter-spacing: .04em; line-height: 1; text-align: center; }
+    .cp-roster button[aria-pressed="true"] { transform: scale(.94); }
+    .cp-roster button[aria-pressed="true"] :global(img) { opacity: 1; }
+    .cp-roster button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--app-line-w2) #fff; pointer-events: none; }
+    .cp-roster button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    /* ---- GO FURTHER ---- */
+    .cp-go__sh { margin-block: 0; }
+    .cp-dest__card { aspect-ratio: 4 / 3.4; }
+    .cp-dest__in { display: flex; flex-direction: column; align-items: flex-start; }
+    .cp-dest__n { display: block; font-family: var(--font-map); font-weight: 400; font-size: var(--app-fs-h2); line-height: .95; letter-spacing: .02em; text-transform: uppercase; }
+    .cp-dest__m { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+    .cp-dest__card .app-more { min-height: 40px; }
+
+    /* ---- THE ROAD（今のまま） ---- */
+    .cp-sec :global(.br-title__en) { text-wrap: balance; }
+    .cp-route__lead { margin: 0 0 clamp(20px, 2.4vw, 32px); max-width: 640px; font-size: 14.5px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
+    .cp-route__lead.br-mt { font-size: var(--app-fs-16); font-weight: 300; color: #fff; }
+    .cp-route__lead.br-mt { line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
+
+    @media (min-width: 768px) {
+      .cp-roster button { width: 92px; height: 76px; }
+      /* 行き先は3枚を並べる（棚の点は出さない） */
+      .cp-go__sh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; overflow: visible; margin: 0; padding: 0; }
+      .cp-go__sh > :global(*), .cp-go__sh > .cp-dest { width: auto; }
+      .cp-go__foot { display: none; }
+      .cp-dest__card { aspect-ratio: 4 / 5; }
+      .cp-dest__n { font-size: var(--app-fs-h2s); }
+      .cp-dest__in { padding: 16px; }
     }
-    /* 動きを抑える設定のユーザーには走行ライトを消す */
+    @media (min-width: 1024px) {
+      .cp-roster { margin-inline: 0; padding-inline: 3px; }
+      /* 1024〜1199px: カードを高くする（字と札と VIEW DETAILS が写真を隠さない・LEAD.md 08:20 road の 5） */
+      .cp-dest__card { aspect-ratio: 1 / 1; }
+      .cp-dest__in { padding: 20px; }
+    }
+    @media (min-width: 1200px) {
+      .cp-dest__card { aspect-ratio: 4 / 3.4; }
+      .cp-dest__n { font-size: var(--app-fs-h2s); }
+    }
+    /* 1024px から: 1行の横スライド（3.4 枚見える）・進みの棒・つかんで送る。小さい写真の列は出さない */
+    @media (min-width: 1024px) {
+      .cp-fleet__sh { gap: 14px; cursor: grab; }
+      .cp-fleet__sh > :global(*) { width: calc((100% - 14px * 3) / 3.4); }
+      .cp-roster { display: none; }
+      .cp-fleet__bar { display: block; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .orbit-light { display: none; }
-      .dio-arrow-l, .dio-arrow-r { animation: none; }
-    }
-
-    /* モバイル横スクロールの視覚誘導: 両端フェード＋矢印の往復アニメ */
-    .dio-fade { position: absolute; top: 0; bottom: 0; width: 34px; pointer-events: none; z-index: 2; }
-    .dio-fade-l { left: 0; background: linear-gradient(to right, var(--color-deep-red, #2D0A0A) 8%, rgba(45, 10, 10, 0)); }
-    .dio-fade-r { right: 0; background: linear-gradient(to left, var(--color-deep-red, #2D0A0A) 8%, rgba(45, 10, 10, 0)); }
-    @keyframes dioNudgeL { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
-    @keyframes dioNudgeR { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
-    .dio-arrow-l { animation: dioNudgeL 1.4s ease-in-out infinite; }
-    .dio-arrow-r { animation: dioNudgeR 1.4s ease-in-out infinite; }
-
-    /* Accordion Active State */
-    [data-accordion-item].active [data-accordion-icon] {
-      transform: rotate(45deg);
-    }
-    [data-accordion-item].active [data-accordion-icon] svg {
-      color: var(--color-brand);
-    }
-    [data-accordion-item].active [data-accordion-body] {
-      max-height: 1600px;
+      .cp-roster button, .cp-roster button :global(img) { transition: none; }
+      .cp-roster button[aria-pressed="true"] { transform: none; }
     }
   </style>
 
-  <!-- ============================
-       Scripts
-       ============================ -->
   <script>
-    /* Diorama map: モバイルは横スクロールのため、初期位置を鎌倉(x=58%)中心へ。
-       スワイプヒントはユーザーが実際に動かしたらフェードアウト（初期スクロールでは消さない） */
-    (function() {
-      const wrap = document.getElementById('dioScroll');
-      const svg = wrap ? wrap.querySelector('svg') : null;
-      const hint = document.getElementById('dioHint');
-      if (!wrap || !svg) return;
-      const w = svg.getBoundingClientRect().width;
-      if (wrap.clientWidth < w) {
-        wrap.scrollLeft = Math.max(0, w * 0.58 - wrap.clientWidth / 2);
-        if (hint) {
-          const base = wrap.scrollLeft;
-          const onScroll = () => {
-            if (Math.abs(wrap.scrollLeft - base) < 30) return;
-            wrap.removeEventListener('scroll', onScroll);
-            hint.style.opacity = '0';
-            setTimeout(() => hint.remove(), 600);
-          };
-          wrap.addEventListener('scroll', onScroll, { passive: true });
-        }
-      } else {
-        hint?.remove();
-      }
-    })();
-
-    /* Gallery: Horizontal Scroll with Drag */
-    (function() {
-      const track = document.getElementById('galleryTrack');
-      const prevBtn = document.getElementById('galleryPrev');
-      const nextBtn = document.getElementById('galleryNext');
-      const dots = document.querySelectorAll('#galleryProgress button');
-      const cards = track?.querySelectorAll(':scope > a, :scope > div') ?? [];
-
-      if (!track) return;
-
-      function getCardWidth(): number {
-        if (!cards[0]) return 400;
-        return (cards[0] as HTMLElement).offsetWidth + 24;
-      }
-
-      function getCurrentIndex(): number {
-        return Math.round(track.scrollLeft / getCardWidth());
-      }
-
-      function updateDots(): void {
-        const idx = getCurrentIndex();
-        dots.forEach((dot, i) => {
-          if (i === idx) {
-            dot.classList.add('bg-brand', 'w-6');
-            dot.classList.remove('bg-white/15', 'w-2');
-          } else {
-            dot.classList.remove('bg-brand', 'w-6');
-            dot.classList.add('bg-white/15', 'w-2');
-          }
-        });
-      }
-
-      prevBtn?.addEventListener('click', () => {
-        track.scrollBy({ left: -getCardWidth(), behavior: 'smooth' });
-      });
-      nextBtn?.addEventListener('click', () => {
-        track.scrollBy({ left: getCardWidth(), behavior: 'smooth' });
-      });
-
-      dots.forEach((dot) => {
-        dot.addEventListener('click', () => {
-          const idx = parseInt(dot.getAttribute('data-index') || '0');
-          track.scrollTo({ left: idx * getCardWidth(), behavior: 'smooth' });
-        });
-      });
-
-      track.addEventListener('scroll', updateDots);
-
-      // Drag to scroll (desktop)
-      let isDown = false;
-      let startX: number;
-      let scrollLeft: number;
-
-      track.addEventListener('mousedown', (e: MouseEvent) => {
-        isDown = true;
-        track.style.cursor = 'grabbing';
-        startX = e.pageX - track.offsetLeft;
-        scrollLeft = track.scrollLeft;
-        e.preventDefault();
-      });
-      track.addEventListener('mouseleave', () => { isDown = false; track.style.cursor = 'grab'; });
-      track.addEventListener('mouseup', () => { isDown = false; track.style.cursor = 'grab'; });
-      track.addEventListener('mousemove', (e: MouseEvent) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - track.offsetLeft;
-        const walk = (x - startX) * 1.5;
-        track.scrollLeft = scrollLeft - walk;
-      });
-    })();
-
-    /* Accordion */
-    document.querySelectorAll('[data-accordion-trigger]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const item = trigger.closest('[data-accordion-item]');
-        if (!item) return;
-        const wasActive = item.classList.contains('active');
-        document.querySelectorAll('[data-accordion-item]').forEach((el) => el.classList.remove('active'));
-        if (!wasActive) item.classList.add('active');
-      });
-    });
-
-    /* Floating CTA */
+    /* 予約のバーのボタン（id は今のまま）: 押すと車両の棚へ */
     document.getElementById('floatingCta')?.addEventListener('click', () => {
       const el = document.getElementById('galleryTrack');
       if (el) {
@@ -706,6 +335,56 @@ const chopperSchema = [
         window.scrollTo({ top, behavior: 'smooth' });
       }
     });
+
+    /* 車両の棚（1024px から）: 進みの棒と、マウスでつかんで送る。前へ／次へ・「1 / 8」は土台の AppRuntime（.app-shelf） */
+    (() => {
+      const sh = document.getElementById('galleryTrack');
+      const bar = document.querySelector<HTMLElement>('.cp-fleet__bar');
+      if (!sh) return;
+      const pc = matchMedia('(min-width: 1024px)');
+      const paint = () => {
+        if (!bar) return;
+        const max = sh.scrollWidth - sh.clientWidth;
+        bar.style.setProperty('--seen', (sh.scrollWidth > 0 ? Math.min(1, sh.clientWidth / sh.scrollWidth) : 1).toFixed(4));
+        bar.style.setProperty('--at', (max > 0 ? Math.max(0, Math.min(1, sh.scrollLeft / max)) : 0).toFixed(4));
+      };
+      sh.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+      window.addEventListener('resize', paint);
+      window.addEventListener('load', paint);
+      paint();
+      let down = false, moved = false, sx = 0, sl = 0, pid = -1;
+      sh.addEventListener('pointerdown', (e) => {
+        if (!pc.matches || e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; moved = false; sx = e.clientX; sl = sh.scrollLeft; pid = e.pointerId;
+      });
+      sh.addEventListener('pointermove', (e) => {
+        if (!down || e.pointerId !== pid) return;
+        const dx = e.clientX - sx;
+        if (!moved && Math.abs(dx) > 6) { moved = true; sh.classList.add('is-drag'); sh.setPointerCapture(pid); }
+        if (moved) sh.scrollLeft = sl - dx;
+      });
+      const up = (e: PointerEvent) => {
+        if (!down || e.pointerId !== pid) return;
+        down = false;
+        if (!moved) return;
+        // 離したら、いちばん近い1台の頭にそろえる（吸い付きを戻してから送る）
+        const items = Array.from(sh.children) as HTMLElement[];
+        const pad = parseFloat(getComputedStyle(sh).scrollPaddingLeft) || 0;
+        const x = sh.scrollLeft + pad;
+        let best = 0, bd = 1e9;
+        items.forEach((it, i) => { const d = Math.abs(it.offsetLeft - x); if (d < bd) { bd = d; best = i; } });
+        sh.classList.remove('is-drag');
+        const go = (sh as any).__go;
+        if (typeof go === 'function') go(best);
+        // つかんだ後のクリックでカードのリンクが開かないように（1回だけ止める）
+        const block = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
+        sh.addEventListener('click', block, { capture: true, once: true });
+        setTimeout(() => { sh.removeEventListener('click', block, { capture: true }); moved = false; }, 60);
+      };
+      sh.addEventListener('pointerup', up);
+      sh.addEventListener('pointercancel', up);
+      sh.addEventListener('dragstart', (e) => e.preventDefault());
+    })();
 
     /* Video autoplay fallback */
     document.querySelectorAll('video[autoplay]').forEach((v) => {

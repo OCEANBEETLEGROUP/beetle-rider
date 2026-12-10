@@ -41,8 +41,8 @@ Whatever you chose, time your return so you're back on 134 an hour before sunset
 
 ## 18:00 — Return
 
-Tank full, stories fuller. We're four minutes from Kamakura Station ([access guide](/en/access/)) — grab dinner in town before the train back to Tokyo.
+Tank 90% full, stories fuller. We're four minutes from Kamakura Station ([access guide](/en/access/)). Grab dinner in town before the train back to Tokyo.
 
 ---
 
-**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is on you (return full — high-octane, the YELLOW nozzle; there's a stand two minutes away). Free cancellation until 5 days before. Full rules on the [FAQ page](/en/faq/).
+**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is on you (refill to about 90% before you return — high-octane, the YELLOW nozzle; there's a stand two minutes away). Free cancellation until 5 days before. Full rules on the [FAQ page](/en/faq/).

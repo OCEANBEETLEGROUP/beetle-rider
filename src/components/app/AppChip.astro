@@ -1,0 +1,13 @@
+---
+/**
+ * チップ1つ（押せる。押せない札は AppTag）。選んだ側は白い面に墨の字（aria-pressed="true"）。
+ *   <AppChip pressed data-cat="all">すべて</AppChip>
+ *   <AppChip en data-ori="tokyo">TOKYO STA.</AppChip>
+ *   <AppChip count={13} countKey="all" data-cat="all">すべて</AppChip>   数は出さなくてよい（FAQ は数を主役にしない）
+ * props: pressed／en（英字の字体・大文字）／count（右の数）／countKey（AppQa が数を入れ直す印 data-n）／href（リンクのとき。aria-pressed は付かない）／class／ほかの属性
+ */
+interface Props { pressed?: boolean; en?: boolean; count?: number | string; countKey?: string; href?: string; class?: string; [key: string]: any; }
+const { pressed = false, en, count, countKey, href, class: klass, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag class:list={['app-chip', en && 'app-chip--en', klass]} href={href} type={href ? undefined : 'button'} aria-pressed={href ? undefined : (pressed ? 'true' : 'false')} {...rest}><slot />{count !== undefined && <span class="app-chip__n" data-n={countKey}>{count}</span>}</Tag>

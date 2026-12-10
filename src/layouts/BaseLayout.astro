@@ -1,8 +1,15 @@
 ---
 import '../styles/global.css';
+import '../styles/skin.css';
+import '../styles/r4.css';
+import '../styles/app.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageLoader from '../components/PageLoader.astro';
+import SkinRuntime from '../components/SkinRuntime.astro';
+import R4Runtime from '../components/R4Runtime.astro';
+import AppRuntime from '../components/app/AppRuntime.astro';
+import AppIcons from '../components/app/AppIcons.astro';
 import { getSiteConfig, getInstagramPosts } from '../lib/microcms';
 import ContactFloat from '../components/ContactFloat.astro';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS_ARE_REAL } from '../data/reviews';
@@ -26,7 +33,8 @@ interface Props {
   title: string;
   description?: string;
   bodyClass?: string;
-  activePage?: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal';
+  /** 'legal'＝規約の3ページ（ヘッダーのどれも赤くしない・2026-12-02） */
+  activePage?: 'home' | 'chopper' | 'ebike' | 'about' | 'access' | 'faq' | 'touring' | 'journal' | 'legal';
   headerLogo?: 'chopper' | 'ebike' | 'corporate';
   schema?: any[];
   /** ページ固有OG画像（相対パス可・省略時は共通ogp.png） */
@@ -144,19 +152,59 @@ const websiteLd = {
 ---
 
 <!DOCTYPE html>
-<html lang={lang}>
+<html lang={lang} data-play="1" data-motion-default="2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {/* 動きの段（0＝止める／1＝12/01 の DEV と同じ／2＝増やした／3＝もっと）。描く前に <html data-motion> を決める（最初の描画からずれないように）。
+       ・動きは 2 で決まり（2026-12-07 TAKE「アニメーションの動きも2でいい」。12/02 G5「全体的なアニメーションを増やしてください」で作った段）。
+         段が 2 以上なら data-mo2、3 なら data-mo3 も付ける（CSS で [data-mo2] .x {…} と書ける）
+       ・DEV の画面の下の切り替えの帯は 12/07 に外した。前の帯がこのタブにおぼえさせた段（sessionStorage の br_motion）も読まない＝どのページも動き 2
+       ・?motion=0〜3 は、DEV（プレビュー・手元）でアドレスに付けて開いたそのページだけ（撮る道具・点検の道具が段を変えて確かめるため。おぼえない・画面には出さない）。
+         本番のドメインでは読まない
+       ・端末の「視差効果を減らす」がオンなら、どこでも動き 0
+       ・遊び心の強さ（<html data-play>）は 4回目（2026-12-04）からいつも 1（そろえるだけ）。URL の切り替えと、おぼえた値は読まない
+       見た目は src/styles/skin.css・r4.css・app.css、動きは src/components/SkinRuntime.astro・R4Runtime.astro・app/AppRuntime.astro */}
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, m = null;
+      if (!/(^|\.)beetlerider\.com$/.test(location.hostname)) {
+        try { m = new URLSearchParams(location.search).get('motion'); } catch (e) {}
+      }
+      d.setAttribute('data-play', '1');
+      if (!/^[0-3]$/.test(m || '')) m = d.getAttribute('data-motion-default') || '2';
+      try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) m = '0'; } catch (e) {}
+      d.setAttribute('data-motion', m);
+      if (m === '2' || m === '3') d.setAttribute('data-mo2', '');
+      if (m === '3') d.setAttribute('data-mo3', '');
+      // ページの移り変わり（6回目・2026-12-08 夜・src/styles/app.css の @view-transition）でサイトの中から来たときは、読み込みの幕を出さない:
+      //   新しいページが最初に描かれる直前（pagereveal）に、移り変わりの途中かどうかが分かる。途中なら <html data-insite> と .br-ready を付け、
+      //   'br:ready' を送る（幕は app.css が消す。題が上がる動き・数え上がり・棚・帯が幕の分だけ待たないように）。
+      //   外から来た・読み込み直した・移り変わりの無いブラウザ（Firefox など）は、今までどおり幕が出る
+      try {
+        window.addEventListener('pagereveal', function (e) {
+          if (!e || !e.viewTransition) return;
+          d.setAttribute('data-insite', '');
+          d.classList.add('br-ready');
+          try { document.dispatchEvent(new CustomEvent('br:ready')); } catch (err) {}
+          quiet(e.viewTransition);
+        }, { once: true });
+        // 移り変わりが途中で飛ばされたとき（続けて2回押した・前のページが隠れていた など）、ブラウザが「Transition was skipped」を
+        // 受け手のいないエラーとして出すことがある＝受け手を付けておく（飛ばされたら、今までどおりの読み込みになるだけ）
+        var quiet = function (vt) { try { vt.ready.catch(function () {}); vt.finished.catch(function () {}); } catch (err) {} };
+        window.addEventListener('pageswap', function (e) { if (e && e.viewTransition) quiet(e.viewTransition); });
+      } catch (e) {}
+    })();
+  </script>
   <title>{title}</title>
   <meta name="description" content={description}>
   {noindex && <meta name="robots" content="noindex">}
 
-  <!-- Canonical (always apex domain to prevent www/pages.dev duplicates) -->
+  {/* Canonical (always apex domain to prevent www/pages.dev duplicates) */}
   <link rel="canonical" href={canonicalUrl}>
 
-  <!-- Favicon (Google search results require square, min 48x48)
-       E-BIKE系ページ=E-BIKEロゴのB(ピンク)、他=BEETLE RIDERの赤B。全て透明背景（TAKE指示 2026-07-10） -->
+  {/* Favicon (Google search results require square, min 48x48)
+       E-BIKE系ページ=E-BIKEロゴのB(ピンク)、他=BEETLE RIDERの赤B。全て透明背景（TAKE指示 2026-07-10） */}
   <link rel="icon" type="image/svg+xml" href={`/favicon${activePage === 'ebike' ? '-ebike' : ''}.svg`}>
   <link rel="icon" type="image/png" sizes="48x48" href={`/favicon${activePage === 'ebike' ? '-ebike' : ''}-48.png`}>
   <link rel="icon" type="image/png" sizes="96x96" href={`/favicon${activePage === 'ebike' ? '-ebike' : ''}-96.png`}>
@@ -165,9 +213,13 @@ const websiteLd = {
   <link rel="shortcut icon" href={`/favicon${activePage === 'ebike' ? '-ebike' : ''}.ico`}>
   <link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon${activePage === 'ebike' ? '-ebike' : ''}.png`}>
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#0a0a0a">
+  {/* スマホのブラウザの上の色（iPhone の Safari の上の帯・Android の Chrome のアドレスバー）。2026-12-02: 上の帯を白にした（G2）ので見直した。
+       ・最初は深い赤 #2D0A0A（読み込みの幕・ヘッダー・ページの地と同じ色）
+       ・幕が上がると、上の白い帯が見えている間は白 #ffffff、スクロールで帯が消えてヘッダー（深い赤）だけが上に残ると #2D0A0A に戻す（Header.astro のスクリプト）
+       ＝いつも「すぐ下にある色」とつながる。前の #0a0a0a は黒いヘッダーのころの色 */}
+  <meta name="theme-color" content="#2D0A0A">
 
-  <!-- OGP / Social -->
+  {/* OGP / Social */}
   <meta property="og:type" content="website">
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
@@ -179,11 +231,11 @@ const websiteLd = {
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={ogImageUrl}>
 
-  <!-- Google Analytics (GA4) + Google Tag + Google Ads -->
-  <!-- AW-IDs are publicly visible in HTML anyway; no secrecy benefit from env vars -->
-  <!-- ⚠️ is:inline 必須: Astroは通常の<script>をモジュールとしてバンドル・スコープ化するため、
+  {/* Google Analytics (GA4) + Google Tag + Google Ads */}
+  {/* AW-IDs are publicly visible in HTML anyway; no secrecy benefit from env vars */}
+  {/* ⚠️ is:inline 必須: Astroは通常の<script>をモジュールとしてバンドル・スコープ化するため、
        is:inlineが無いと function gtag(){} がグローバル(window.gtag)にならず、
-       別スクリプトからの gtag('event','conversion',...) が発火しない（Site_BookNow_Click 30日発火0の真因） -->
+       別スクリプトからの gtag('event','conversion',...) が発火しない（Site_BookNow_Click 30日発火0の真因） */}
   <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-7BY8Q8C33D"></script>
   <script is:inline>
     window.dataLayer = window.dataLayer || [];
@@ -195,35 +247,42 @@ const websiteLd = {
     gtag('config', 'AW-17694685527');
   </script>
 
-  <!-- Phase 2 Attribution: gclid/fbclid persistence + Bokun bridge (2026-06-01) -->
+  {/* Phase 2 Attribution: gclid/fbclid persistence + Bokun bridge (2026-06-01) */}
   <script src="/utm-tracker.js" defer></script>
 
-  <!-- i18n (absolute URLs required for hreflang) -->
+  {/* i18n (absolute URLs required for hreflang) */}
   <link rel="alternate" hreflang={altLang} href={`https://beetlerider.com${altUrl}`} />
   <link rel="alternate" hreflang={lang} href={canonicalUrl} />
-  <!-- x-default は英語版を指す（2026-08-10）。指名検索の実測で US/AU/CA の brand クリック33件が
-       日本語トップに着地していたため。日本語話者は hreflang="ja" で従来どおり / に誘導される。 -->
+  {/* x-default は英語版を指す（2026-08-10）。指名検索の実測で US/AU/CA の brand クリック33件が
+       日本語トップに着地していたため。日本語話者は hreflang="ja" で従来どおり / に誘導される。 */}
   <link rel="alternate" hreflang="x-default" href={`https://beetlerider.com${lang === 'en' ? Astro.url.pathname : '/en' + (Astro.url.pathname === '/' ? '/' : Astro.url.pathname)}`} />
 
-  <!-- JSON-LD Structured Data -->
+  {/* JSON-LD Structured Data */}
   <script type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
   <script type="application/ld+json" set:html={JSON.stringify(localBusinessLd)} />
   {ratingLd && <script type="application/ld+json" set:html={JSON.stringify(ratingLd)} />}
   {isHomepage && <script type="application/ld+json" set:html={JSON.stringify(websiteLd)} />}
   {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
-  <!-- Fonts (non-blocking) -->
+  {/* Fonts (non-blocking) */}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik+Dirt&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik+Dirt&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik+Dirt&family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet"></noscript>
-  <!-- ページだけで使う head 要素（特設ページの字体など） -->
+  {/* 字体は EC（oceanbeetle.com）と同じ組み（2026-11-29）。題＝Barlow Condensed（別の字に化けてから変わるのを防ぐため display=block）／
+       本文＝Libre Franklin／明朝の漢字＝Zen Old Mincho／細い明朝＝端末の Hiragino Mincho、無ければ Noto Serif JP 300（本番の語りの文の字・11/30 TAKE）／
+       手書きの字体とかすれた英字の字体は 4回目（2026-12-04）に読み込みを外した（BEETLE RUN の特設ページとその帯は、自分の中で字体を読む）。
+       日本語の本文は端末のゴシック（Hiragino など）＝読み込まない。家族の名前は src/styles/skin.css の変数と合わせる */}
+  {/* 5回目（2026-12-08）: 地図の地名の字体 League Gothic を足した（EC の地図と同じ字。TAKE「フォントも合わせて」。変数は global.css の --font-map） */}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=League+Gothic&display=block">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet"></noscript>
+  {/* ページだけで使う head 要素（特設ページの字体など） */}
   <slot name="head" />
 </head>
 <body class={bodyClass}>
+  <AppIcons />
   <PageLoader />
-  <Header activePage={activePage} logo={headerLogo} lang={lang} />
+  <Header activePage={activePage} logo={headerLogo} lang={lang} siteConfig={siteConfig} />
 
   <main>
     <slot />
@@ -251,23 +310,15 @@ const websiteLd = {
     </div>
   )}
 
-  <!-- Scroll Reveal -->
-  <script>
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-    document.querySelectorAll('.reveal, .reveal-scale').forEach((el) => observer.observe(el));
-  </script>
+  {/* スクロールで出る動き・指に連動する仕掛け・DEV の切り替え（EC とそろえた決まり） */}
+  <SkinRuntime />
+  {/* 4回目（2026-12-04）: アプリの部品（棚・切り替え・板・帯・灯る行）の動き。見た目は src/styles/r4.css */}
+  <R4Runtime />
+  {/* 6回目（2026-12-08 夜）: アプリの部品（.app-*）の動き。見た目は src/styles/app.css・部品は src/components/app/ */}
+  <AppRuntime />
 
-  <!-- Google Ads Conversion: Site_BookNow_Click を全ページ・全予約ボタン(.bokunButton=E-BIKE/Chopper共通)で発火 -->
-  <!-- P-MAXの最適化信号の本体。イベント委譲で遅延描画ボタンも捕捉。重複発火防止のためここに一元化 -->
+  {/* Google Ads Conversion: Site_BookNow_Click を全ページ・全予約ボタン(.bokunButton=E-BIKE/Chopper共通)で発火 */}
+  {/* P-MAXの最適化信号の本体。イベント委譲で遅延描画ボタンも捕捉。重複発火防止のためここに一元化 */}
   <script>
     (function () {
       var SEND_TO = 'AW-17694685527/CUJHCP_b_aMcENfyvfVB';

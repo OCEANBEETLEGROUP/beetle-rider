@@ -1,0 +1,16 @@
+---
+/**
+ * 写真のカード（写真いっぱい＋下に字）。写真は今の <CmsImage> や <img> をそのまま中に置く（写真は替えない・足さない）。
+ *   <AppPhoto href="/chopper/coke/" class="my-ratio">
+ *     <CmsImage … />                                   ← 中身（img・picture・video）
+ *     <Fragment slot="in"><b class="app-h3">Coke</b><AppMore>VIEW DETAILS</AppMore></Fragment>   ← 写真の下に重ねる字
+ *   </AppPhoto>
+ * props: href（あれば a＝押すと少し縮む・乗せると写真が 1.04 倍）／flat（下からの暗がりでなく、全体を同じ濃さで暗く）／
+ *        stack（既定 true＝重ねる字を縦に左ぞろえで並べる・間 6px。横いっぱいの行には align-self: stretch。自分で組むときは stack={false}）／class／ほかの属性（data-vt など）
+ * 🔴 高さ（縦横の比）は置く側が class で決める（この部品は比を持たない）。字とボタンは写真の下の3分の1に収め、主役（バイク・のれん）を隠さない。
+ */
+interface Props { href?: string; flat?: boolean; stack?: boolean; class?: string; [key: string]: any; }
+const { href, flat, stack = true, class: klass, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+<Tag class:list={['app-photo', flat && 'app-photo--flat', klass]} href={href} {...rest}><slot />{Astro.slots.has('in') && <span class:list={['app-photo__in', stack && 'app-photo__in--stack']}><slot name="in" /></span>}</Tag>

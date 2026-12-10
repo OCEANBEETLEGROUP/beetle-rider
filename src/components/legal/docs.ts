@@ -1,0 +1,455 @@
+/**
+ * 規約3ページの中身（2026-12-02・DEV）
+ *   TAKE 12/02 H9「プライバシーポリシー、特商法、重要事項説明の3つは、Notion に飛ばさずサイト内に簡略化して揃えてもいいかもしれません」
+ *
+ *   出典（フッターから飛んでいた Notion の3ページ＝microCMS の site-config の privacyPolicyUrl・tokushohoUrl・importantNoticesUrl。2026-12-02 に読んだ版）
+ *     privacy   https://numerous-property-d81.notion.site/27249996ef50807d91c6fd22db3be5ef（日本語だけ＝英語は元の文を訳した）
+ *     tokushoho https://numerous-property-d81.notion.site/29d49996ef5080fa9b79c255beef3d30（日本語だけ＝英語は元の文を訳した）
+ *     important https://numerous-property-d81.notion.site/Important-Information-27149996ef50800eb490e680091e4abe（日本語と英語の両方）
+ *   最終更新日はどれも元のページに書いてある日付（2026-04-01）。規約ごとに持つ（LEGAL_UPDATED）。
+ *     ⚠️ 重要事項説明の Notion は 2026-10-14 に中身が変わった（5. 故障の行）のに、本文の日付は 2026-04-01 のまま。どの日にするかは TAKE が決める（2026-12-02 の点検 R3-R3-04）
+ *
+ *   簡略化＝読みやすく組み直しただけ（見出し・目次・点線の行・表）。決まり・金額・日数・時間・条件・禁止・責任は1つも落としていない。
+ *   元の文と、このページの文の対応は TAKE が確かめる表に書いた:
+ *     OCEANBEETLE_OS/01_PROJECTS/Websites/BEETLE_RIDER_Site/資料/20261202_規約3ページ_元と短くした文.md
+ *   元から変えた所（全部は上の表の「元から変えた所」）: 会社の英語の名前 Ltd. を Inc. に（会社の決まり・ABOUT と同じ）／特商法の「サイトURL」を beetlerider.com に／
+ *   文からダッシュと矢印を外した（サイトの決まり）／英語の住所に建物の名前（日本語の元にある）／特商法は項目の名前と中身はそのまま、4つのまとまりに分けた／
+ *   英語の特商法の運営責任者は本名のローマ字 Ryuichiro Nozaki（日本語の元が本名の 野崎 龍一郎。通称の Lou Nozaki は ABOUT などの見せる名前。2026-12-02）
+ *
+ *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
+ */
+
+export type LegalKey = 'privacy' | 'tokushoho' | 'important';
+export type Lang = 'ja' | 'en';
+
+/** 箇条書きの1行。sub＝その行の下の小さい箇条書き（元のページの入れ子）。num＝sub が ①②③ の番号付き（印を出さない） */
+export type Item = string | { html: string; sub: string[]; num?: boolean };
+/** 表。cap＝表の名前（車の種類なら札の色: chopper＝赤・ebike＝ピンク） */
+export interface Table { cap?: string; kind?: 'chopper' | 'ebike'; head: string[]; rows: string[][] }
+/** 点線の行（左に項目・右に中身）。v＝1行の中身・blocks＝中に箇条書きや表 */
+export interface Row { id?: string; k: string; v?: string; blocks?: Block[] }
+export type Block =
+  | { t: 'p'; html: string }
+  | { t: 'note'; html: string }
+  | { t: 'list'; items: Item[] }
+  | { t: 'rows'; rows: Row[] }
+  | { t: 'tables'; tables: Table[] };
+
+export interface Section { id: string; title: string; blocks: Block[] }
+export interface LegalDoc {
+  /** ページの上の大きい英字（日本語のページ）。英語のページは title がそのまま大きい題 */
+  label: string;
+  title: string;
+  /** 3つの規約の切り替え（ページの上）に出す名前 */
+  nav: string;
+  metaTitle: string;
+  metaDesc: string;
+  lead?: string;
+  sections: Section[];
+}
+
+export const LEGAL_ORDER: LegalKey[] = ['privacy', 'tokushoho', 'important'];
+export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokushoho: '/tokushoho', important: '/important' };
+/** 最終更新日（規約ごと・YYYY-MM-DD）。今は3つとも元のページに書いてある日付。
+ *  重要事項説明は Notion の中身が 2026-10-14 に変わっている＝日付を替えるかは TAKE が決める（替えるなら important の行だけ） */
+export const LEGAL_UPDATED: Record<LegalKey, string> = {
+  privacy: '2026-04-01',
+  tokushoho: '2026-04-01',
+  important: '2026-04-01',
+};
+
+// ---- どのページにも出る事実（元の3ページで同じ値） -------------------------------------------
+const TEL = '<a href="tel:+81467379926">0467-37-9926</a>';
+const MAIL = '<a href="mailto:info@beetlerider.com">info@beetlerider.com</a>';
+const ADDR_JA = '〒248-0006 神奈川県鎌倉市小町1-15-2 鎌倉朝日ビル1F';
+const ADDR_EN = 'Kamakura Asahi Bldg. 1F, 1-15-2 Komachi, Kamakura, Kanagawa 248-0006, Japan';
+
+const CONTACT_JA: Row[] = [
+  { k: '店舗', v: 'OCEANBEETLE KAMAKURA（BEETLE RIDER）' },
+  { k: '所在地', v: ADDR_JA },
+  { k: '電話', v: TEL },
+  { k: 'メール', v: MAIL },
+];
+const CONTACT_EN: Row[] = [
+  { k: 'Shop', v: 'OCEANBEETLE KAMAKURA (BEETLE RIDER)' },
+  { k: 'Address', v: ADDR_EN },
+  { k: 'Phone', v: TEL },
+  { k: 'Email', v: MAIL },
+];
+
+// キャンセルポリシー（特商法と重要事項説明で同じ。表の名前だけ元のページの書き方のまま: 特商法＝CHOPPER・重要事項説明＝チョッパー）
+const CANCEL_EBIKE_JA: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['タイミング', 'キャンセル料'], rows: [['24時間以上前', '無料'], ['24時間未満', '料金の100%']] };
+const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: ['タイミング', 'キャンセル料'], rows: [['5日以上前', '無料'], ['5日前〜3日前', '料金の50%'], ['3日前〜1日前', '料金の70%'], ['当日', '料金の100%']] });
+const WEATHER_JA = '<strong>雨天中止：</strong>荒天時はこちらの判断により催行を中止する場合があります。催行中止の場合は<span class="nw">全額返金</span>いたします。';
+// 英語は重要事項説明の英語の文（元のページ）。「5 と 3 days」の間のダッシュだけ「5 to 3 days」に
+const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['Timing', 'Cancellation Fee'], rows: [['More than 24 hours before', 'Free'], ['Less than 24 hours before', '100% of fare']] };
+const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['Timing', 'Cancellation Fee'], rows: [['More than 5 days before', 'Free'], ['5 to 3 days before', '50% of fare'], ['3 to 1 days before', '70% of fare'], ['Same day', '100% of fare']] };
+const WEATHER_EN = '<strong>Weather cancellations:</strong> In case of severe weather, we may cancel rides at our discretion. Full refund will be provided.';
+
+// =====================================================================================
+// プライバシーポリシー
+// =====================================================================================
+const privacyJa: LegalDoc = {
+  label: 'Privacy Policy',
+  title: 'プライバシーポリシー',
+  nav: 'プライバシー<wbr>ポリシー',
+  metaTitle: 'プライバシーポリシー｜BEETLE RIDER 鎌倉',
+  metaDesc: 'BEETLE RIDER（beetlerider.com）のプライバシーポリシー。収集する情報、利用目的、第三者提供、Cookieの利用、お問い合わせ窓口について。',
+  lead: '当サイト（beetlerider.com、以下「本サイト」）では、お客様の個人情報を適切に取り扱うため、以下の方針を定めます。',
+  sections: [
+    { id: 'collect', title: '1. 収集する情報', blocks: [
+      { t: 'p', html: '本サイトでは、予約・決済・お問い合わせの際に以下の情報を収集します。' },
+      { t: 'list', items: [
+        '氏名・メールアドレス・電話番号・住所（請求先情報として）',
+        'クレジットカード情報（決済時に外部決済サービスを通じて処理されます。当サイトではカード番号を保持しません）',
+        'Cookie・アクセス解析情報',
+        'IPアドレス・言語設定（言語自動切替のため）',
+      ] },
+    ] },
+    { id: 'purpose', title: '2. 利用目的', blocks: [
+      { t: 'p', html: '収集した情報は、以下の目的で利用いたします。' },
+      { t: 'list', items: [
+        '予約の受付・管理・確認',
+        '決済およびその関連処理',
+        'お問い合わせ対応',
+        'サービス改善や新サービス開発',
+        'アクセス解析やマーケティング施策（Google Analytics等の利用を含む）',
+        '言語設定の保存・最適化',
+      ] },
+    ] },
+    { id: 'third-party', title: '3. 個人情報の第三者提供', blocks: [
+      { t: 'p', html: '本サイトは、次の場合を除き、個人情報を第三者に提供しません。' },
+      { t: 'list', items: [
+        '本人の同意がある場合',
+        '法令に基づく場合',
+        { html: '予約・決済に必要な範囲で外部事業者に提供する場合', sub: [
+          '<strong>JTB Bokun</strong>（予約管理・決済代行）',
+          '<strong>Google Analytics</strong>（アクセス解析）',
+          '<strong>Cloudflare</strong>（ホスティング・CDN・GeoIP判定）',
+          '<strong>microCMS</strong>（コンテンツ管理）',
+        ] },
+      ] },
+    ] },
+    { id: 'security', title: '4. 個人情報の管理', blocks: [
+      { t: 'list', items: [
+        '個人情報は不正アクセス、紛失、改ざん、漏洩を防止するために適切に管理します。',
+        'クレジットカード情報は当サイトで保持せず、Stripeを通じて安全に処理されます。',
+      ] },
+    ] },
+    { id: 'cookie', title: '5. Cookieの利用について', blocks: [
+      { t: 'list', items: [
+        '本サイトでは、サービス向上・利用状況の分析・言語設定の保存のため、Cookieを使用しています。',
+        'Cookieを通じて収集される情報には、個人を特定できるものは含まれません。',
+        'ブラウザの設定でCookieを無効化できます。ただし、その場合は一部のサービスが正常に利用できない可能性があります。',
+      ] },
+    ] },
+    { id: 'rights', title: '6. 利用者の権利', blocks: [
+      { t: 'p', html: 'お客様は、ご自身の個人情報の開示、訂正、削除を求めることができます。希望される場合は、下記の窓口までご連絡ください。' },
+    ] },
+    { id: 'contact', title: '7. お問い合わせ窓口', blocks: [{ t: 'rows', rows: CONTACT_JA }] },
+  ],
+};
+
+// 元は日本語だけ＝英語は元の文を訳した
+const privacyEn: LegalDoc = {
+  label: 'Privacy Policy',
+  title: 'Privacy Policy',
+  nav: 'Privacy Policy',
+  metaTitle: 'Privacy Policy｜BEETLE RIDER Kamakura',
+  metaDesc: 'Privacy policy of BEETLE RIDER (beetlerider.com): what we collect, how we use it, sharing with third parties, cookies and how to contact us.',
+  lead: 'This website (beetlerider.com, the “Site”) follows the policy below to handle your personal information properly.',
+  sections: [
+    { id: 'collect', title: '1. Information We Collect', blocks: [
+      { t: 'p', html: 'When you book, pay or contact us, the Site collects the following information.' },
+      { t: 'list', items: [
+        'Name, email address, phone number and address (as billing information)',
+        'Credit card information (processed through an external payment service at checkout; the Site does not keep card numbers)',
+        'Cookies and analytics data',
+        'IP address and language settings (for automatic language switching)',
+      ] },
+    ] },
+    { id: 'purpose', title: '2. How We Use It', blocks: [
+      { t: 'p', html: 'We use the information we collect for the following purposes.' },
+      { t: 'list', items: [
+        'Receiving, managing and confirming bookings',
+        'Payments and related processing',
+        'Responding to inquiries',
+        'Improving our services and developing new ones',
+        'Site analytics and marketing (including the use of Google Analytics and similar tools)',
+        'Saving and optimizing your language settings',
+      ] },
+    ] },
+    { id: 'third-party', title: '3. Sharing with Third Parties', blocks: [
+      { t: 'p', html: 'The Site does not share personal information with third parties, except in the following cases.' },
+      { t: 'list', items: [
+        'With your consent',
+        'When required by law',
+        { html: 'When we share it with outside providers, to the extent needed for booking and payment', sub: [
+          '<strong>JTB Bokun</strong> (booking management and payment processing)',
+          '<strong>Google Analytics</strong> (site analytics)',
+          '<strong>Cloudflare</strong> (hosting, CDN and GeoIP detection)',
+          '<strong>microCMS</strong> (content management)',
+        ] },
+      ] },
+    ] },
+    { id: 'security', title: '4. How We Protect It', blocks: [
+      { t: 'list', items: [
+        'We manage personal information properly to prevent unauthorized access, loss, alteration and leaks.',
+        'Credit card information is not kept on the Site. It is processed securely through Stripe.',
+      ] },
+    ] },
+    { id: 'cookie', title: '5. Cookies', blocks: [
+      { t: 'list', items: [
+        'The Site uses cookies to improve our services, analyze usage and save your language settings.',
+        'The information collected through cookies does not include anything that identifies you personally.',
+        'You can turn off cookies in your browser settings. If you do, some services may not work properly.',
+      ] },
+    ] },
+    { id: 'rights', title: '6. Your Rights', blocks: [
+      { t: 'p', html: 'You may ask us to disclose, correct or delete your personal information. To do so, please contact us at the address below.' },
+    ] },
+    { id: 'contact', title: '7. Contact', blocks: [{ t: 'rows', rows: CONTACT_EN }] },
+  ],
+};
+
+// =====================================================================================
+// 特定商取引法に基づく表記（元は1つの表＋9つの見出し。項目の名前と順は元のまま、4つのまとまりに分けた）
+// =====================================================================================
+const tokushohoJa: LegalDoc = {
+  label: 'Legal Notice',
+  title: '特定商取引法に基づく表記',
+  nav: '特定商取引法に<wbr>基づく表記',
+  metaTitle: '特定商取引法に基づく表記｜BEETLE RIDER 鎌倉',
+  metaDesc: 'BEETLE RIDERの特定商取引法に基づく表記。事業者、利用料金、延長料金、支払い方法、キャンセルポリシー、返金、損害の費用負担と保険について。',
+  sections: [
+    { id: 'business', title: '事業者', blocks: [{ t: 'rows', rows: [
+      { k: '事業者名', v: 'オーシャンビートル有限会社（OCEANBEETLE&nbsp;Inc.）' },
+      { k: '運営責任者名', v: '野崎 龍一郎' },
+      { k: '所在地', v: ADDR_JA },
+      { k: '電話番号', v: TEL },
+      { k: 'メールアドレス', v: MAIL },
+      { k: 'サービス名称', v: 'BEETLE RIDER（チョッパーレンタル・E-BIKEレンタル）' },
+      { k: 'サイトURL', v: '<a href="https://beetlerider.com/">https://beetlerider.com</a>' },
+    ] }] },
+    { id: 'price-payment', title: '料金とお支払い', blocks: [{ t: 'rows', rows: [
+      { id: 'price', k: '利用料金', blocks: [
+        { t: 'p', html: '各車両ページまたは料金ページに<strong>税込価格</strong>で表示しています。' },
+        { t: 'tables', tables: [
+          { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: [['QUICK RIDE', '¥3,500', '2時間'], ['CRUISE', '¥5,000', '2〜4時間'], ['ALL DAY', '¥7,500', '終日']] },
+          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: [['4時間まで', '¥22,000〜'], ['4.5〜6時間', '¥27,000〜'], ['6.5〜8時間', '¥32,000〜']] },
+        ] },
+        { t: 'note', html: '※ 車両により料金が異なります。' },
+        { t: 'note', html: '※ MULTI-DAY（連泊）プランあり。詳細は各車両ページをご確認ください。' },
+      ] },
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: ['チョッパー：15分あたり ¥1,250', 'E-BIKE：15分あたり ¥500'] }] },
+      { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
+        '<strong>事前オンライン決済</strong>（JTB Bokunで予約し、Stripeでクレジットカード決済）',
+        '店舗でのオプション追加分は現地決済が可能です。',
+      ] }] },
+      { id: 'booking', k: '予約成立時期', v: '事前決済が完了した時点で予約が確定します。' },
+    ] }] },
+    { id: 'rental-cancel', title: '貸し出しとキャンセル', blocks: [{ t: 'rows', rows: [
+      { id: 'place', k: '貸渡・返却場所', blocks: [
+        { t: 'p', html: `下記店舗にて車両の受け渡し・返却を行います。<br><strong>${ADDR_JA.replace(/^〒\d{3}-\d{4}\s*/, '')}</strong>` },
+        { t: 'note', html: '※ 配送貸出は行っておりません。' },
+      ] },
+      { id: 'cancel', k: 'キャンセルポリシー', blocks: [
+        { t: 'tables', tables: [CANCEL_EBIKE_JA, cancelChopperJa('CHOPPER')] },
+        { t: 'p', html: WEATHER_JA },
+      ] },
+      { id: 'refund', k: '返品・返金について', blocks: [
+        { t: 'p', html: 'サービスの性質上、<strong>ご利用後の返金には応じられません。</strong>キャンセルについては上記キャンセルポリシーに準じます。' },
+      ] },
+    ] }] },
+    { id: 'damage-insurance', title: '損害と保険', blocks: [{ t: 'rows', rows: [
+      { id: 'damage', k: '損害・破損・事故時の費用負担', blocks: [{ t: 'list', items: [
+        'レンタル中に発生した<strong>車両の破損・盗難・事故による修理費用は利用者様の負担</strong>となります。',
+        'レッカー・ロードサービス費用は別途ご負担いただく場合があります。',
+      ] }] },
+      { id: 'insurance', k: '保険', blocks: [{ t: 'list', items: [
+        '全車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
+        'E-BIKEについては<strong>+¥1,000で車両保険オプション</strong>を選択可能です（修理費用が免除されます）。',
+        'お客様ご自身のケガ・治療費は保険対象外です。',
+      ] }] },
+    ] }] },
+  ],
+};
+
+// 元は日本語だけ＝英語は元の文を訳した（キャンセル・延長・保険は、重要事項説明の英語の文と同じ言い方）
+const tokushohoEn: LegalDoc = {
+  label: 'Legal Notice',
+  title: 'Legal Notice',
+  nav: 'Legal Notice',
+  metaTitle: 'Legal Notice (Tokushoho)｜BEETLE RIDER Kamakura',
+  metaDesc: 'Legal notice of BEETLE RIDER under Japan\'s Act on Specified Commercial Transactions: business details, prices, extension fees, payment, cancellation, refunds and insurance.',
+  lead: 'Information shown under Japan\'s Act on Specified Commercial Transactions (Tokushoho).',
+  sections: [
+    { id: 'business', title: 'Business', blocks: [{ t: 'rows', rows: [
+      { k: 'Business name', v: 'OCEANBEETLE&nbsp;Inc. <span class="nw">(オーシャンビートル有限会社)</span>' },
+      { k: 'Responsible person', v: 'Ryuichiro Nozaki' },   // 法の表記は本名（日本語の版が 野崎 龍一郎）。通称の Lou Nozaki にしない（2026-12-02 全体の係の決め事）
+      { k: 'Address', v: ADDR_EN },
+      { k: 'Phone', v: TEL },
+      { k: 'Email', v: MAIL },
+      { k: 'Service', v: 'BEETLE RIDER (chopper rental and E-BIKE rental)' },
+      { k: 'Website', v: '<a href="https://beetlerider.com/">https://beetlerider.com</a>' },
+    ] }] },
+    { id: 'price-payment', title: 'Prices & Payment', blocks: [{ t: 'rows', rows: [
+      { id: 'price', k: 'Prices', blocks: [
+        { t: 'p', html: 'Prices are shown <strong>including tax</strong> on each vehicle page or the price page.' },
+        { t: 'tables', tables: [
+          { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: [['QUICK RIDE', '¥3,500', '2 hours'], ['CRUISE', '¥5,000', '2 to 4 hours'], ['ALL DAY', '¥7,500', 'All day']] },
+          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: [['Up to 4 hours', 'From ¥22,000'], ['4.5 to 6 hours', 'From ¥27,000'], ['6.5 to 8 hours', 'From ¥32,000']] },
+        ] },
+        { t: 'note', html: 'Prices vary by vehicle.' },
+        { t: 'note', html: 'MULTI-DAY plans are also available. See each vehicle page for details.' },
+      ] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: ['Chopper: ¥1,250 per 15 minutes', 'E-BIKE: ¥500 per 15 minutes'] }] },
+      { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
+        '<strong>Online prepayment</strong> (book through JTB Bokun and pay by credit card through Stripe)',
+        'Options added at the shop can be paid there.',
+      ] }] },
+      { id: 'booking', k: 'Booking confirmation', v: 'Your booking is confirmed when prepayment is complete.' },
+    ] }] },
+    { id: 'rental-cancel', title: 'Rental & Cancellation', blocks: [{ t: 'rows', rows: [
+      { id: 'place', k: 'Pickup & return', blocks: [
+        { t: 'p', html: 'Vehicles are handed over and returned at our shop:<br><strong>Kamakura Asahi Bldg. 1F, 1-15-2 Komachi, Kamakura, Kanagawa</strong>' },
+        { t: 'note', html: 'We do not deliver vehicles.' },
+      ] },
+      { id: 'cancel', k: 'Cancellation policy', blocks: [
+        { t: 'tables', tables: [CANCEL_EBIKE_EN, { ...CANCEL_CHOPPER_EN, cap: 'CHOPPER' }] },
+        { t: 'p', html: WEATHER_EN },
+      ] },
+      { id: 'refund', k: 'Returns & refunds', blocks: [
+        { t: 'p', html: 'Due to the nature of the service, <strong>we cannot give refunds after use.</strong> Cancellations follow the cancellation policy above.' },
+      ] },
+    ] }] },
+    { id: 'damage-insurance', title: 'Damage & Insurance', blocks: [{ t: 'rows', rows: [
+      { id: 'damage', k: 'Damage, theft & accidents', blocks: [{ t: 'list', items: [
+        '<strong>Repair costs for vehicle damage, theft or accidents during the rental are the renter\'s responsibility.</strong>',
+        'Towing and roadside service may be charged separately.',
+      ] }] },
+      { id: 'insurance', k: 'Insurance', blocks: [{ t: 'list', items: [
+        'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
+        'For E-BIKES, <strong>optional vehicle insurance (+¥1,000)</strong> can be added (repair costs are waived).',
+        'Personal injury or medical expenses for the renter are not covered by insurance.',
+      ] }] },
+    ] }] },
+  ],
+};
+
+// =====================================================================================
+// 重要事項説明（元のページに日本語と英語の両方がある＝どちらも元の文）
+// =====================================================================================
+const importantJa: LegalDoc = {
+  label: 'Important Information',
+  title: '重要事項説明',
+  nav: '重要事項<wbr>説明',
+  metaTitle: '重要事項説明｜BEETLE RIDER 鎌倉',
+  metaDesc: 'BEETLE RIDERの重要事項説明。運転資格・禁止行為、保険、延長料金・返却、キャンセルポリシー、事故・故障時の対応、その他の注意事項。',
+  sections: [
+    { id: 'qualification', title: '1. 運転資格・禁止行為', blocks: [{ t: 'rows', rows: [
+      { k: 'チョッパー（バイク）', blocks: [{ t: 'list', items: [
+        '有効な大型自動二輪免許が必要です。',
+        { html: '外国人の方は、次の3点が必要です。', num: true, sub: ['① 母国の運転免許証（原本）', '② IDP（国際運転免許証・Aタイプ記載必須）', '③ パスポート'] },
+        'IDPにAタイプの記載がない場合、乗車はできません。',
+      ] }] },
+      { k: 'E-BIKE', blocks: [{ t: 'list', items: [
+        '16歳以上であれば免許不要です（特定小型原動機付自転車に該当）。',
+        '最高速度は20km/hに制限されています。',
+      ] }] },
+      { k: '共通の禁止行為', blocks: [{ t: 'list', items: [
+        '飲酒運転・薬物使用下での運転は厳禁です。発覚した場合、理由を問わず乗車をお断りし、キャンセル料が発生します。',
+        '契約者以外の運転は禁止です。',
+        '免許証や身分証の虚偽申告は、契約即時無効・警察への通報・法的措置の対象となります。',
+      ] }] },
+    ] }] },
+    { id: 'insurance', title: '2. 保険について', blocks: [{ t: 'list', items: [
+      'すべての車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
+      { html: '<strong>車両の修理費用はお客様負担</strong>となります。', sub: ['E-BIKEのみ、プラン選択時に<strong>車両保険オプション（+¥1,000）</strong>を追加可能です。'] },
+      'お客様ご自身のケガ・治療費は保険対象外です。自己責任となります。',
+      '飲酒運転・無免許運転・規約違反時は保険が適用されません。',
+    ] }] },
+    { id: 'fees', title: '3. 料金・延長・返却', blocks: [{ t: 'rows', rows: [
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: ['チョッパー：<strong>15分あたり ¥1,250</strong>', 'E-BIKE：<strong>15分あたり ¥500</strong>'] }] },
+      { k: '返却条件', blocks: [{ t: 'list', items: ['チョッパーはガソリンを<strong>9割まで入れて</strong>返却してください（満タンまで入れるとあふれるため）。', 'E-BIKEは充電不要で返却可能です。'] }] },
+      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・Phone Holderは無料貸し出しです。', '貸出装備品の破損・紛失時は実費をご負担いただきます。'] }] },
+      { k: '手荷物', v: 'ライド中の手荷物は店舗でお預かりします。貴重品の管理はご自身でお願いします。' },
+    ] }] },
+    { id: 'cancel', title: '4. キャンセルポリシー', blocks: [
+      { t: 'tables', tables: [CANCEL_EBIKE_JA, cancelChopperJa('チョッパー')] },
+      { t: 'p', html: WEATHER_JA },
+    ] },
+    { id: 'accident', title: '5. 事故・故障時の対応', blocks: [{ t: 'list', items: [
+      '事故が起きた場合は、<strong>必ず警察（110）と当店にご連絡</strong>ください。',
+      '故障・不具合が発生した場合は、車両付属の工具で直し、<strong>当店に連絡</strong>してください。近くのバイク屋に相談することもできます。',
+      '無断の改造・部品交換は禁止です。',
+    ] }] },
+    { id: 'notes', title: '6. その他注意事項', blocks: [{ t: 'list', items: [
+      '交通ルールを遵守し、安全運転を心がけてください。',
+      '危険運転・迷惑行為・騒音走行は禁止です。',
+      '長袖・長ズボン・ブーツを推奨します（チョッパー）。',
+      '契約違反が認められた場合、今後のご利用をお断りする場合があります。',
+    ] }] },
+    { id: 'contact', title: 'お問い合わせ', blocks: [{ t: 'rows', rows: CONTACT_JA }] },
+  ],
+};
+
+const importantEn: LegalDoc = {
+  label: 'Important Information',
+  title: 'Important Information',
+  nav: 'Important Information',
+  metaTitle: 'Important Information｜BEETLE RIDER Kamakura',
+  metaDesc: 'Important information for BEETLE RIDER renters: driving qualifications and prohibited acts, insurance, fees and returns, cancellation policy, accidents and malfunctions.',
+  sections: [
+    { id: 'qualification', title: '1. Driving Qualifications &amp; Prohibited Acts', blocks: [{ t: 'rows', rows: [
+      { k: 'Chopper (Motorcycle)', blocks: [{ t: 'list', items: [
+        'A valid large motorcycle license (unrestricted displacement) is required.',
+        { html: 'International visitors must present:', num: true, sub: ['① Home country driver\'s license (original)', '② IDP (International Driving Permit) with “Category A” endorsement', '③ Passport'] },
+        'Without Category A on your IDP, you cannot ride.',
+      ] }] },
+      { k: 'E-BIKE', blocks: [{ t: 'list', items: [
+        'No license required for riders aged 16 and over.',
+        'Maximum speed is limited to 20 km/h.',
+      ] }] },
+      { k: 'Prohibited for all vehicles', blocks: [{ t: 'list', items: [
+        'Riding under the influence of alcohol or drugs is strictly prohibited. Violation results in immediate ride cancellation with no refund.',
+        'Only the registered renter may operate the vehicle.',
+        'Providing false identification will result in immediate contract termination, police notification, and possible legal action.',
+      ] }] },
+    ] }] },
+    { id: 'insurance', title: '2. Insurance', blocks: [{ t: 'list', items: [
+      'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
+      { html: '<strong>Vehicle repair costs are the renter\'s responsibility.</strong>', sub: ['For E-BIKES only, optional vehicle insurance (+¥1,000) can be added at booking.'] },
+      'Personal injury or medical expenses for the renter are <strong>not covered</strong> by insurance.',
+      'Insurance does not apply in cases of drunk driving, unlicensed operation, or violation of rental terms.',
+    ] }] },
+    { id: 'fees', title: '3. Fees, Extensions &amp; Returns', blocks: [{ t: 'rows', rows: [
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: ['Chopper: <strong>¥1,250 per 15 minutes</strong>', 'E-BIKE: <strong>¥500 per 15 minutes</strong>'] }] },
+      { k: 'Return conditions', blocks: [{ t: 'list', items: ['Choppers must be returned with the tank <strong>refilled to about 90%</strong> (a brim-full tank can overflow).', 'E-BIKES do not need to be recharged upon return.'] }] },
+      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'Damaged or lost rental equipment will be charged at replacement cost.'] }] },
+      { k: 'Luggage', v: 'We can store your luggage at our shop during your ride. Please manage your own valuables.' },
+    ] }] },
+    { id: 'cancel', title: '4. Cancellation Policy', blocks: [
+      { t: 'tables', tables: [CANCEL_EBIKE_EN, CANCEL_CHOPPER_EN] },
+      { t: 'p', html: WEATHER_EN },
+    ] },
+    { id: 'accident', title: '5. Accidents &amp; Malfunctions', blocks: [{ t: 'list', items: [
+      'In case of an accident, <strong>contact both the police (110) and our shop immediately.</strong>',
+      'If any malfunction occurs, fix it with the onboard tools and <strong>contact our shop</strong>. You may also consult a nearby motorcycle shop.',
+      'Unauthorized modifications or part replacements are strictly prohibited.',
+    ] }] },
+    { id: 'notes', title: '6. Other Important Notes', blocks: [{ t: 'list', items: [
+      'Please follow all Japanese traffic laws and drive safely.',
+      'Dangerous driving, nuisance behavior, or excessive noise are prohibited.',
+      'Long sleeves, long pants, and boots are recommended (Chopper).',
+      'Violation of these terms may result in permanent denial of future rentals.',
+    ] }] },
+    { id: 'contact', title: 'Contact', blocks: [{ t: 'rows', rows: CONTACT_EN }] },
+  ],
+};
+
+export const LEGAL: Record<LegalKey, Record<Lang, LegalDoc>> = {
+  privacy: { ja: privacyJa, en: privacyEn },
+  tokushoho: { ja: tokushohoJa, en: tokushohoEn },
+  important: { ja: importantJa, en: importantEn },
+};

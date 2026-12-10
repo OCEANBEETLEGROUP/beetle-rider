@@ -1,0 +1,33 @@
+---
+/**
+ * 数字の行（印＋大きい数字＋ひとこと）。🔴 押せない（事実を見せるだけ。button・aria-pressed・押した手応えを付けない）。
+ * 押せるタイルが要るときは別の部品（AppKv の行・AppCard の a）を使う。
+ *   <AppFacts items={[
+ *     { icon: 'train', n: travel.train.min, unit: '分', k: '東京駅から電車で', d: '新宿・渋谷からは<span class="hm-nw">湘南新宿ライン</span>で。' },
+ *     { icon: 'walk', n: travel.walk.min, unit: '分', k: '鎌倉駅から', d: '東口を出て小町通り方面へ。', link: { href: mapUrl, label: 'Google マップで開く', external: true } },
+ *   ]} />
+ * props: items（icon＝AppIcons の名前／n＝数／unit＝単位／k＝どこから（🔴 出発の場所の無い数字を置かない）／d＝ひとこと（HTML 可）／
+ *        link＝下線の字のリンク（ピルにしない）／count＝数え上がる（data-count。HTML には最後の数）／attrs／
+ *        pre＝数の上に置く小さい字（12/10・羽田空港の「約」「ABOUT」。travelTimes.ts の approx））／
+ *        more＝ひとことの下の小さい字の行（8回目 12/10・トップの「渋谷駅から 55分／羽田空港から 約65分」。HTML 可）／class
+ * 印の大きさは --app-ic-fact（スマホ 34px・PC 38px。数字に付ける印はスマホ 32px 以上・PC 36px 以上の決まり）。数は src/data/travelTimes.ts から。
+ */
+import AppIc from './AppIc.astro';
+interface Item { icon: string; n: number | string; pre?: string; unit?: string; k: string; d?: string; more?: string; link?: { href: string; label: string; external?: boolean; icon?: string }; count?: boolean; attrs?: Record<string, any>; }
+interface Props { items: Item[]; class?: string; [key: string]: any; }
+const { items, class: klass, ...rest } = Astro.props;
+---
+<div class:list={['app-facts', klass]} {...rest}>
+  {items.map((it) => (
+    <div class="app-fact" {...(it.attrs || {})}>
+      <AppIc name={it.icon} />
+      <p class="app-fact__n">{it.pre && <i class="app-fact__pre">{it.pre}</i>}{it.count ? <span data-count>{it.n}</span> : it.n}{it.unit && <i>{it.unit}</i>}</p>
+      <div class="app-fact__b">
+        <p class="app-fact__k" set:html={it.k} />
+        {it.d && <p class="app-fact__d" set:html={it.d} />}
+        {it.more && <p class="app-fact__d app-fact__more" set:html={it.more} />}
+        {it.link && <a class="app-fact__a" href={it.link.href} target={it.link.external ? '_blank' : undefined} rel={it.link.external ? 'noopener' : undefined}><AppIc name={it.link.icon || 'pin'} size="s" />{it.link.label}</a>}
+      </div>
+    </div>
+  ))}
+</div>

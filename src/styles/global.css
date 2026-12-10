@@ -1,21 +1,32 @@
 @import "tailwindcss";
 
-/* ===========================
-   BEETLE RIDER Design Tokens
-   =========================== */
+/* ===========================================================================
+   BEETLE RIDER の見た目の決まり（色・字体・角・線は、このファイルの変数だけで決める）
+   2026-11-29: EC（oceanbeetle.com）の新しい見た目とそろえた。EC の正本は
+     OCEANBEETLE_OS/01_PROJECTS/Websites/OceanBeetle_Site/_work/variants/noai.css
+   EC が変わったら、ここの変数を直せばサイト全体が追う。部品の形は src/styles/skin.css。
+   =========================================================================== */
 @theme {
-  --color-brand: #C30D23;
-  --color-ebike: #B42550;
-  --color-deep-red: #2D0A0A;
+  /* 色 */
+  --color-brand: #C30E23;          /* OCEANBEETLE の赤（EC と同じ。前は #C30D23） */
+  --color-brand-hot: #E11B2E;      /* 赤いボタンに乗せたとき（EC の --ob-brand-dark） */
+  --color-ebike: #B42550;          /* E-BIKE のピンク（BEETLE RIDER だけの色） */
+  --color-deep-red: #2D0A0A;       /* 地（EC の --ob-brown と同じ色） */
+  --color-ink: #0A0A0A;            /* 墨 */
   --color-light: #F9FAFB;
   --color-glass: rgba(45, 10, 10, 0.35);
   --color-glass-solid: rgba(45, 10, 10, 0.85);
 
-  --font-heading: 'Archivo Black', sans-serif;
-  --font-heading-jp: 'Noto Sans JP', sans-serif;
-  --font-serif-jp: 'Noto Serif JP', serif;
-  --font-body: 'Inter', 'Noto Sans JP', sans-serif;
-  --font-accent: 'Rubik Dirt', cursive;
+  /* 字体（EC と同じ組み）。題＝Barlow Condensed 800 の斜体／小さい英字＝Barlow Condensed 700／本文＝Libre Franklin／
+     日本語の本文＝端末の太いゴシック／明朝の漢字＝Zen Old Mincho（BEETLE RIDER らしさ） */
+  --font-heading: 'Barlow Condensed', 'BR CJK S', 'Libre Franklin', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --font-heading-jp: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --font-serif-jp: 'Zen Old Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  --font-body: 'Libre Franklin', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --font-accent: 'Barlow Condensed', 'BR CJK S', 'Libre Franklin', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  /* 細い明朝（TAKE 11/30「明朝体の細いやつを使ったり、元々使ってたものなど」）: 本番の BEETLE RIDER の語りの文は、明朝の細い字（Mac・iPhone は Hiragino Mincho の W3）で出ていた。
+     端末に無いとき（Windows・Android）は Noto Serif JP の 300（本番が読み込んでいた明朝と同じ家族）。太い明朝（--font-serif-jp・Zen Old Mincho）は題の横・看板に */
+  --font-serif-thin: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', serif;
 
   --spacing-xs: 8px;
   --spacing-s: 16px;
@@ -25,9 +36,142 @@
   --spacing-2xl: 96px;
   --spacing-3xl: 128px;
 
-  --radius-s: 8px;
-  --radius-m: 16px;
-  --radius-l: 32px;
+  /* Tailwind の rounded-sm〜3xl は全部 0 のまま（🔴 6回目・12/08 夜に角丸を使うようにしたが、ここは戻さない＝残っている rounded-* が一斉に丸くなる。
+     角丸は部品のクラスと src/styles/app.css の --app-r-* だけで付ける） */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
+}
+
+:root {
+  /* 字の大きさの倍率（細長い字体なので、EC と同じ倍率を掛ける） */
+  --br-k: 0.9;                     /* 大きい題 */
+  --br-kl: 0.92;                   /* 小さい英字 */
+  /* 線 */
+  --br-rule: 1px;                  /* 区画の題の上の線（9回目 12/10: 3px → 1px＝線は 1px の1種類・BRIEF10 1-1） */
+  --br-dot: 1px dotted #FFFFFF73;  /* 行の区切り（暗い地）。EC は白い地なので #0A0A0A73 */
+  --br-dot-ink: 1px dotted #0A0A0A73;   /* 行の区切り（白い地） */
+  --br-hair: 1px solid #FFFFFF33;       /* 区切りを分ける細い線（暗い地。5回目・2026-12-08＝色の板の代わりに余白と細い線で分ける） */
+  --br-hair-ink: 1px solid #0A0A0A2E;   /* 同じ（白い地・地図の明るい帯の上） */
+  /* 地図の色（5回目・2026-12-08・TAKE 07:00「地図の色味もECと同じにしてね」／6回目・12/08 夜「地図の海の部分…背景と同化させましょう」）。
+     3つの地図（THE ROAD・トップ・ACCESS）はこの変数だけで色を決める（絵と部品に色を直書きしない）。
+     値は EC の地図（oceanbeetle.com/pages/about の FROM SAITAMA TO THE WORLD・ob-mock.css の .ob-map2・.ob-pin）と同じ:
+       陸＝EC の地図の陸（遠くの陸は少し明るい）／縁と陸の上の地名＝墨 #0A0A0A／陸の上の小さい字＝EC の世界地図の .ob-pin__label em の #5F584F／
+       点と選んだ道＝EC の赤 #C30E23／点のまわりの薄い輪＝#C30E2329（赤の 16%）
+     🔴 6回目（12/08 夜）: 海は塗らない（--map-sea は transparent＝ページの地がそのまま海。EC の地図と同じ考え方）。海の上の字と線は白。
+        アドレスで海の色を替える仕掛けは外した。明るい海の色はリポジトリのどこにも書かない
+        （beigecheck.py が止める。ベージュは陸の --map-land・--map-land-far だけ） */
+  --map-sea: transparent;          /* 海＝塗らない（ページの地が見える） */
+  --map-land: #E4DED3;             /* 陸（まわりの県も同じ色で塗る・TAKE 12/08「地方にも色をつけて」） */
+  --map-land-far: #E9E4DC;         /* 遠くの陸（要るときだけ。EC の世界地図は1色） */
+  --map-ink: #0A0A0A;              /* 陸の縁の線・陸の上の地名・道 */
+  --map-sub: #5F584F;              /* 陸の上の小さい字（時間・距離）。EC の世界地図の小さい字と同じ。陸の上で 5.2:1 */
+  --map-red: #C30E23;              /* 自分の店の点・選んだ道・つなぐ点線 */
+  --map-red-ring: #C30E2329;       /* 点のまわりの薄い赤の輪 */
+  --map-on-sea: #fff;              /* 海の上の字と線（白） */
+  --map-on-sea-sub: #fff;          /* 海の上の小さい字（白。灰色にしない） */
+  /* 地図の字体: EC の地図と同じ League Gothic（立った大文字・字間 0.04em）。BaseLayout の Google Fonts で読む。無いときは今の地図の字体（Barlow Condensed）
+     日本語は League Gothic に無い＝後ろの 'BR CJK S'（端末の太いゴシックの 80%）で出る */
+  --font-map: 'League Gothic', 'Barlow Condensed', 'BR CJK S', 'Libre Franklin', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --map-ls: 0.04em;                /* 地名の字間（EC の .ob-pin__label b と同じ） */
+  /* 下は線・印・字の大きさ */
+  /* 地図の線・印・字（2026-12-01・トップの地図と CHOPPER の行き先の地図で同じ値。EC の地図の描き方）。どれも「画面の px」で書く。
+     地図の絵は1単位の大きさが違う＝絵の側の --mu（絵の1単位 ÷ 画面の 1px）を掛けて使う（skin.css の 12・SkinRuntime の 4）。
+     海岸の線は EC の関東の地図（mapgen_kanto6.py）と同じ 1.2・まわりは 1（墨の 34%）。印の線は EC の取扱店の地図と同じ 2px */
+  --map-coast: 1.2px;              /* 海岸の線（墨） */
+  --map-coast-far: 1px;            /* まわりの海岸の線（墨の 34%） */
+  --map-road: 2px;                 /* 道（墨。暗い地の上は白） */
+  --map-main: 4px;                 /* 主役の道（赤） */
+  --map-pen: 2px;                  /* 印の線（白い丸のまわりの墨） */
+  --map-pin: 5.5px;                /* 行き先の印（白い丸）の半径（線の真ん中まで） */
+  --map-home: 8.5px;               /* 自分の店（塗りつぶした赤）の半径 */
+  --map-fs: calc(18px * var(--br-kl));      /* 地名（Barlow Condensed 700・立った字） */
+  --map-fs-s: calc(15.5px * var(--br-kl));  /* 数字（時間）・道の名前・小さい地名 */
+  --map-fs-l: calc(24px * var(--br-kl));    /* 自分の店の地名・東京 */
+  /* 線のアイコン（道順・SNS・矢印・チェック・閉じる）の線の太さ（画面の px）。EC の線のアイコン（24 の絵に線 1.5 を 22〜25px で出す＝画面で 1.4〜1.6px）と同じくらい */
+  --br-pen-icon: 1.5px;
+  /* 小さい字の灰色（地との差 5.5:1 以上） */
+  --br-mute: #AFA2A0;              /* 暗い地の上 */
+  --br-mute-ink: #5B5454;          /* 白い地の上（赤みの灰・白との差 7.4:1。4回目に黄みの灰から替えた） */
+  /* 幅と余白（5回目・2026-12-08 に広げ、6回目・12/08 夜に少し詰めた。決まりと数は ~/brdesign_work/r7/ROOM7.md・測る道具は ~/brdesign_tools/roomcheck.js）
+     TAKE 12/08 朝「全ページ情報量が密集しすぎていて余裕がない」→ 5回目で区切りの上下を同じ広さにし、幅を 1320px に。
+     TAKE 12/08 夜「余白は今より少し詰める」→ 6回目: 区切りの上下 PC 80px・768〜1023px 64px・スマホ 56px（上下同じ。5回目は 1440 で 104px・スマホ 64px）。
+     ヘッダー・フッター・棚・予約の帯も同じ変数を使う＝左右の線はそろったまま */
+  --br-maxw: 1320px;
+  --br-pad-x: clamp(22px, 5vw, 48px);
+  /* 区切りの上と下の余白（同じ広さ）: スマホ 56px・768〜1023px 64px・1024px〜 80px（下の @media で替える。アプリの部品の --app-sec-y と同じ数） */
+  --br-sec-y: 56px;
+  --br-sec-top: var(--br-sec-y);       /* 前の名前（同じ値を指す） */
+  --br-sec-bottom: var(--br-sec-y);    /* 前の名前（同じ値を指す） */
+  /* 詰めた区切り（.br-sec--tight・同じ話の続き）: スマホ 40px・1024px〜 56px。これより狭くしない（roomcheck の下限は PC 56px・スマホ 40px） */
+  --br-sec-y-tight: clamp(40px, 5.5vw, 56px);
+  /* 題と中身の間: スマホ 24px・1440px 37px・1540px 以上 40px */
+  --br-gap-title: clamp(24px, 2.6vw, 40px);
+  /* 列と列の間（2列・3列の組み）: スマホ 24px・1024px 33px・1440px 46px・1500px 以上 48px */
+  --br-gap-col: clamp(24px, 3.2vw, 48px);
+  /* 段と段の間（同じ区切りの中で、かたまりを縦に離す）: スマホ 32px・1440px 52px・1556px 以上 56px＝--br-sec-y の半分 */
+  --br-gap-block: clamp(32px, 3.6vw, 56px);
+  /* カード・入力のかたまりの内側の余白: スマホ 20px・1024px 24px・1440px 33px・1566px 以上 36px */
+  --br-card-pad: clamp(20px, 2.3vw, 36px);
+  /* 本文の字（.br-body）: スマホ 15px・1024px 以上 16px、行間 1.9。注記・補足（.br-note）は 13px 以上・行間 1.75。12px 未満の字は作らない */
+  --br-fs-body: 15px;
+  --br-lh-body: 1.9;
+  --br-fs-note: 13px;
+  --br-lh-note: 1.75;
+  /* 1行の長さの上限: 全角 36 字（＝36em）。英語は同じ 36em で 70 字前後になる（Libre Franklin の1字は約 0.5em） */
+  --br-measure: 36em;
+  /* ヘッダーの高さ（上の黒い帯は流れて消える。ヘッダーだけ上に残る） */
+  --br-bar-h: 30px;                /* EC と同じ（11px の字＋上下 8px） */
+  --br-head-h: 68px;               /* EC と同じ（PC もスマホも 68px） */
+  /* 動きのカーブ（2026-12-02・EC と同じ値。ページの側で別のカーブを増やさない。秒数の目安は手引きの「動きの段」） */
+  --br-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);    /* 出る・上がる（EC の ob-motion・床から上がる題） */
+  --br-ease-io: cubic-bezier(0.65, 0, 0.35, 1);     /* 線を引く・覆いが開く・下線が伸びる（EC の x2） */
+  /* 4回目（2026-12-04）: アプリの部品の値（設計書 2-1・部品は src/styles/r4.css） */
+  --br-s-sunk: #220707;            /* 沈んだ面: 切り替えの溝・棚の進みの線の溝・入力の欄（深い赤のページ） */
+  --br-s-rise: #3D1111;            /* 上がった面: 乗せた・押している間・開いた物だけ（9回目: カード・行のまとまり・地図の説明の欄も塗らずに線＝--app-line） */
+  --br-s-rise2: #521818;           /* 選んでいる行 */
+  --br-s-sunk-ebike: #971D42;      /* E-BIKE のページ（ピンクの地）の溝 */
+  --br-r-sheet: 8px;               /* 下から出る板の角（9回目 12/10: 6px → 8px＝カードの角 --app-r-card と同じ） */
+  --br-dock-h: 64px;               /* 予約の帯の高さ（1024px 以上は 56px） */
+  --br-tap: 48px;                  /* 指で押す物の高さの下限 */
+  --br-shelf-gap: 12px;            /* 棚のカードの間 */
+  --br-press: 0.97;                /* 押したときの縮み */
+  --br-sig-go: #2FB67C;            /* 交通ルールの絵の信号の灯の中だけ */
+  --br-sig-wait: #E8B72A;
+  --br-sig-stop: #E11B2E;
+}
+@media (min-width: 768px) {
+  :root { --br-sec-y: 64px; }
+}
+@media (min-width: 1024px) {
+  :root { --br-dock-h: 56px; --br-fs-body: 15px; --br-sec-y: 80px; }   /* 本文は PC でも 15px（8回目の追加 12/10: 16 → 15・アプリの部品の本文 --app-fs-15 とそろえる） */
+}
+/* スマホの地図: 絵が小さく写る（トップの地図は幅 350px ほど）＝印と字を少し小さく。どちらの地図も同じ値（読める大きさの下限 12px） */
+@media (max-width: 767px) {
+  :root {
+    --map-pin: 4.5px;
+    --map-home: 7px;
+    --map-fs: 13.5px;
+    --map-fs-s: 12px;
+    --map-fs-l: 18px;
+  }
+}
+
+/* 細長い英字の横に並ぶ日本語は、同じ px だと 1.3 倍ほど大きく見える＝題と小さい英字の字体と一緒に使うときだけ 80% にした端末の太いゴシック（EC と同じ） */
+@font-face {
+  font-family: 'BR CJK S';
+  font-weight: 400 900;
+  size-adjust: 80%;
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF;
+  src: local('Hiragino Kaku Gothic ProN W6'), local('HiraKakuProN-W6'), local('Hiragino Sans W6'), local('HiraginoSans-W6'), local('Yu Gothic Bold'), local('YuGothic-Bold'), local('Meiryo Bold'), local('Noto Sans JP Bold'), local('Noto Sans CJK JP Bold');
 }
 
 /* ===========================
@@ -35,25 +179,9 @@
    =========================== */
 body {
   font-family: var(--font-body);
+  font-synthesis: none;            /* 斜体の無い字（日本語など）を機械で傾けない・太らせない */
   background-color: var(--color-deep-red);
   color: white;
   margin: 0;
   -webkit-font-smoothing: antialiased;
 }
-
-/* Scroll Reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-              transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
-.reveal-delay-4 { transition-delay: 0.4s; }
-.reveal-delay-5 { transition-delay: 0.5s; }

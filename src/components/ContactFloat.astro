@@ -14,19 +14,41 @@ const { lang, phone = '0467379926', igUrl = 'https://ig.me/m/beetlerider_japan' 
 const en = lang === 'en';
 ---
 
-<div class="fixed bottom-8 left-8 max-md:bottom-5 max-md:left-5 z-[85] flex flex-col gap-2.5">
+{/* 丸いボタン（6回目・2026-12-08 夜: 四角 → ピル。アプリの丸い印のボタンと同じ形）。乗せると「DMで質問」が出て横に伸びる。
+    id・行き先（igUrl）・出し引き（.is-on）は前のまま。下のバー（.app-bar）か予約の帯（.br-dock）があるページでは出ない（app.css・r4.css） */}
+<div class="cf fixed bottom-8 left-8 max-md:bottom-5 max-md:left-5 z-[85]" id="contactFloat">
   <a
     href={igUrl}
     target="_blank"
     rel="noopener"
     aria-label={en ? 'Message us on Instagram' : 'InstagramでDMする'}
-    class="group flex items-center gap-0 w-11 h-11 hover:w-auto hover:px-4 rounded-full bg-white/[0.08] border border-white/[0.14] backdrop-blur-[12px] items-center justify-center overflow-hidden transition-all duration-300 hover:bg-white/[0.16]"
+    class="cf-btn br-float group"
   >
-    <span class="w-11 h-11 shrink-0 -ml-[1px] flex items-center justify-center">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] text-white/85">
-        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
-      </svg>
-    </span>
-    <span class="hidden group-hover:inline whitespace-nowrap pr-2 text-[10.5px] font-bold tracking-[0.15em] uppercase text-white">{en ? 'DM us' : 'DMで質問'}</span>
+    <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>{en ? 'DM us' : 'DMで質問'}</span>
   </a>
 </div>
+
+<script>
+  // 最初の画面では写真の上の題やボタンに重なるので出さない。画面の半分ほどスクロールしたら出す
+  const cf = document.getElementById('contactFloat');
+  const sync = () => cf?.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.5);
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+</script>
+
+<style>
+  /* 見えない間はキーボードでも選べないように visibility も切り替える（2026-12-01。前は opacity だけで、見えないボタンにフォーカスが入った） */
+  .cf { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
+  .cf:global(.is-on) { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.25s ease, visibility 0s linear 0s; }
+  .cf-btn { display: inline-flex; align-items: center; gap: 0; height: 44px; min-width: 44px; padding: 0 13px; box-sizing: border-box; border-radius: var(--app-r-pill); background: var(--color-ink); color: #fff; text-decoration: none; transition: background-color 0.2s ease; }
+  .cf-btn svg { width: 18px; height: 18px; flex: none; }
+  .cf-btn span { max-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--font-heading); font-weight: 700; font-size: calc(16px * var(--br-kl)); letter-spacing: 0.055em; line-height: 1; text-transform: uppercase; transition: max-width 0.25s ease, margin-left 0.25s ease; }
+  /* 暗い所（墨のカード・暗い写真）の上にいる間は白い地に墨の字（2026-12-02 まとめ直し・ebike の係の handoff R2-R2-02-cf）。
+     印 .is-on-dark を付けるのは、今は E-BIKE のページのスクリプトだけ（右下の予約のボタンと同じ仕掛け）。乗せたときは下の赤（乗せた形を先に書かない＝ここより後ろ） */
+  .cf-btn:global(.is-on-dark) { background: #fff; color: var(--color-ink); }
+  .cf-btn:is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; }
+  .cf-btn:is(:hover, :focus-visible) span { max-width: 9em; margin-left: 9px; }
+</style>

@@ -1,0 +1,68 @@
+---
+/**
+ * SectionTitle — 区画の題（EC とそろえた組み方・2026-11-29）
+ *   上に太い線1本 → 英字の大きい斜体（Barlow Condensed 800）＋ 日本語は横に添える（BEETLE RIDER は明朝＝Zen Old Mincho）。
+ *   英語のページは英字だけ。色・字体・線は src/styles/skin.css の変数で決まる（ここに数字を書かない）。
+ *
+ *   使い方（今までの「小さい英字ラベル＋見出し」をそのまま渡す）:
+ *     <SectionTitle label={t('home.access.label')} heading="60 Min From Tokyo." sub={t('home.access.subtitle')} />
+ *   ・heading が英字 → heading を大きい英字に（label は出さない＝小さい英字ラベルを題の上に置く型をやめたため）
+ *   ・heading が日本語 → label を大きい英字に、heading を横の明朝に
+ *   ・sub が日本語で、横の明朝がまだ無いとき → sub を横の明朝に（英字の題＋日本語の副題の型）
+ *   ・jp を渡すと、横の明朝を直接指定できる
+ *   ・題の下の1行（sub）が日本語のときは細い明朝（.br-mt・2026-12-01・11/30 TAKE「明朝体の細いやつ」）
+ *   ・上の太い線は、題が画面に入ったとき1回、左から右へ引く（EC の x2。skin.css の 10）。
+ *     2026-12-01: 指（スクロール）に連動する data-scrub をやめた＝題の中の線（遊び心 3 の赤いマーカー・題の横の手描きの線）も1回だけ引く
+ *   ・動きの段 2 以上（<html data-mo2>・既定）では、題の字が床の下から上がる（2026-12-02・トップの扉の題 br-x1-h と同じ値と作り）:
+ *     英字の題 → 0.14 秒遅れて横の明朝。題の下の1行と中に入れた部品（slot）は、そのあとふわっと出る。
+ *     下にある題は画面に入ったとき1回、読み込んだときに見えている題（ページの上の題）は読み込みの幕が上がるとき1回（SkinRuntime の 1）。
+ *     そのための入れ物 .br-rise-ln（床つきの窓）＞ .br-rise-in（上がる中身）を、英字と明朝の中に置く（段 1 以下では何もしない＝見た目は前と同じ）
+ *   ・kind（2026-12-04・4回目。見た目は src/styles/r4.css の 9・約束は CONTRACT.md の d-9）。渡さない所は今と同じ HTML・同じ見た目:
+ *     speak（既定）＝今のまま（太い線 → 大きい斜体 → 横に明朝・床から上がる）
+ *     shelf＝太い線なし・D3。中に入れた部品（slot）は同じ行の右の端（.br-sec-head__end）。ふわっと出るだけ
+ *     tool＝太い線なし・D3・墨の字（白い板の中に置く）。ふわっと出るだけ
+ *     map＝太い線なし・D2・横に明朝（地図に重ねるかはページが決める）。床から上がる
+ *     rule・rise を渡せば、そちらが勝つ
+ *   ・5回目（2026-12-08）: 余白を広げた。props と出す HTML は同じ。題の下の間は --br-gap-title（スマホ 24px・1440px で 37px。前は 28px／22px）、
+ *     線と題の間は 20px（スマホ 16px）、題の下の1行は本文の大きさ（--br-fs-body＝15/16px）で1行 36 字まで（--br-measure）。
+ *     題の上の線の上は、区切り（.br-sec）の上の余白 --br-sec-y がそのまま空く。数の決まりは ~/brdesign_work/r6/ROOM.md
+ *   ・🔴 6回目（2026-12-08 夜・TAKE「よりアプリっぽく」）: props と出す HTML は同じまま、見た目を替えた（skin.css の 2）:
+ *     上の太い線は必須ではない＝既定は線なし（rule を渡した題だけ .br-sec-head--rule が付いて線が出る。前は区画の題は線ありが既定）。
+ *     英字の題の下に明朝の日本語を置く（前は横）。大きさはアプリの部品の題と同じ段（--app-fs-h1・h2・h3＝src/styles/app.css。section＝h2・page＝h1・sub＝h3）。
+ *     題の id・class・kind・rise・reveal は前のまま使える。新しく組む区切りは app/AppHead.astro でもよい（同じ大きさで出る）
+ */
+interface Props {
+  label?: string;
+  heading: string;
+  sub?: string;
+  jp?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'page' | 'section' | 'sub';
+  rule?: boolean;      // 上の太い線（6回目から既定は false＝線なし。true を渡した題だけ引く）
+  reveal?: boolean;    // スクロールでふわっと出す（既定 true）
+  rise?: boolean;      // 動きの段 2 以上で、字が床の下から上がる（既定 true）。false＝この題だけ 12/01 と同じ動き（ふわっと上がる）
+  kind?: 'speak' | 'shelf' | 'tool' | 'map';   // 区画の題の種類（既定 speak＝今のまま）
+  class?: string;
+  id?: string;
+}
+const { label, heading, sub, jp: jpProp, as: Tag = 'h2', size = 'section', kind = 'speak', reveal = true, class: klass, id } = Astro.props;
+const plain = kind === 'speak';
+const rule = Astro.props.rule ?? false;
+const rise = Astro.props.rise ?? (plain || kind === 'map');
+const endSlot = kind === 'shelf' && Astro.slots.has('default');
+const isJa = (s?: string) => !!s && /[぀-ヿ㐀-鿿]/.test(s);
+const headingJa = isJa(heading);
+const en = headingJa ? (label || '') : heading;
+let jp = jpProp ?? (headingJa ? heading : undefined);
+let subText = sub;
+if (!jp && isJa(sub)) { jp = sub; subText = undefined; }
+---
+
+<div class:list={['br-sec-head', `br-sec-head--${size}`, !plain && `br-sec-head--${kind}`, rule ? 'br-sec-head--rule' : 'br-sec-head--norule', !rise && 'br-sec-head--norise', reveal && 'reveal', klass]} id={id}>
+  <Tag class="br-title">
+    {en && <span class="br-title__en"><span class="br-rise-ln"><span class="br-rise-in" set:html={en} /></span></span>}
+    {jp && <span class="br-title__jp"><span class="br-rise-ln" style={en ? '--l:1' : undefined}><span class="br-rise-in" set:html={jp} /></span></span>}
+  </Tag>
+  {subText && <p class:list={['br-sec-sub', isJa(subText) && 'br-mt']} set:html={subText} />}
+  {endSlot ? <div class="br-sec-head__end"><slot /></div> : <slot />}
+</div>

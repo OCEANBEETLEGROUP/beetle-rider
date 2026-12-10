@@ -1,0 +1,121 @@
+---
+/**
+ * RulesCta — E-BIKE のページから交通ルールのページ（/ebike-rules）への入口（2026-12-02・TAKE E4「交通ルールの CTA が弱いので、もっと飛びやすいように強くしてください」）。
+ *   入口ごと1つのリンク（どこを押しても交通ルールのページへ）。言葉は交通ルールのページ（rulesCopy.ts）と E-BIKE のページの今の言葉だけ（新しく作っていない）。
+ *   variant="panel": 区切り RIDE RIGHT. の中身（.app-rr）／variant="card": RULES & GUIDELINES の左の列（.app-rrc・PC では質問を読む間も付いてくる）
+ * 2026-12-04（4回目）: 図は自作の透過の絵（src/components/illust/）。大きい方＝二段階右折の動かない版（RuleTwoStepSmall）・小さい方＝走る位置（RulePosition）。飾りなので読み上げない
+ * 2026-12-08（5回目・TAKE「黒以外をメインにして飛ぶセクションを作ってください」）: 墨の板をやめ、ページのピンクの地の上に直接組む。面があるのは白いボタンだけ
+ * 2026-12-09（7回目・TAKE 12/08「よりアプリっぽく」・KIT.md 3-14）: アプリの部品の形に組み直した。
+ *   ・大きい方 .app-rr: 左に絵・右に一言と3つの決まり（白い札＝AppTag）と、幅いっぱいの白いボタン（AppBtn・形だけの span）と「交通ルールまとめ 3分で読めます」。1024px から 6:5
+ *   ・小さい方 .app-rrc: 絵・名前・時間・白いボタン。スマホは絵が左で字が右。1024px からは1列で、ページの中のタブの下に付いてくる（sticky の位置はページの側の .app-rg が決める）
+ *   ・走る位置の絵（RulePosition）は 12/09 に色を3つ（地のピンク・白・墨）にした＝前の「自転車の通る所の塗りを外す」上書きは要らなくなったので外した
+ *   ・言葉・絵・3つの決まり・リンクの行き先は前のまま
+ * 2026-12-10（10回目・BRIEF11 1-4・TAKE「ライドライトの1個目の画像は、2段階右折の画像ではなく、ルール1の信号の写真画像に」）:
+ *   大きい方の絵を、二段階右折（RuleTwoStepSmall）→ 交通ルールのページのルール1の絵（RuleSignal・信号）に替えた。小さい方（走る位置）はそのまま
+ */
+import type { Lang } from '../../i18n/config';
+import { localePath } from '../../i18n/config';
+import { rulesCopy, splitRule } from './rulesCopy';
+import RuleSignal from '../illust/RuleSignal.astro';
+import RulePosition from '../illust/RulePosition.astro';
+import AppBtn from '../app/AppBtn.astro';
+import AppTag from '../app/AppTag.astro';
+
+interface Props {
+  lang: Lang;
+  variant?: 'panel' | 'card';
+  class?: string;
+}
+const { lang, variant = 'panel', class: klass } = Astro.props;
+const en = lang === 'en';
+const L = rulesCopy(lang);
+const href = localePath('/ebike-rules', lang);
+// 大きなルールの題（「ルール1 — 題」を番号の札と題に分ける＝ダッシュは出さない）
+const rules = [splitRule(L.r1t), splitRule(L.r2t), splitRule(L.r4t)];
+// E-BIKE のページの今の言葉（前の入口と同じ）
+const name = en ? 'The riding rules' : '交通ルールまとめ';
+const time = en ? 'a 3-minute read' : '3分で読めます';
+---
+
+{variant === 'panel' ? (
+  <a href={href} class:list={['app-rr', en && 'app-rr--en', klass]}>
+    <span class="app-rr__art"><RuleSignal class="app-il" /></span>
+    <span class="app-rr__body">
+      <span class="app-rr__hook">{L.bigIdeaTitle}</span>
+      <span class="app-rr__rows">
+        {rules.map((r) => (
+          <span class="app-rr__row">
+            {r.no && <AppTag tone="white" jp={!en}>{r.no}</AppTag>}
+            {/* 日本語は「、」の後でだけ折る（「走／る」と1字だけ落ちていた・768px・12/09） */}
+            <span class="app-rr__t">{en ? r.title : r.title.split(/(?<=、)/).map((x) => <span class="hm-nw">{x}</span>)}</span>
+          </span>
+        ))}
+      </span>
+      <span class="app-rr__foot">
+        <AppBtn as="span" block go>{L.label}</AppBtn>
+        <span class="app-rr__note"><b>{name}</b><small>{time}</small></span>
+      </span>
+    </span>
+  </a>
+) : (
+  <a href={href} class:list={['app-rrc', en && 'app-rrc--en', klass]}>
+    <span class="app-rrc__art"><RulePosition class="app-il" /></span>
+    <span class="app-rrc__body">
+      <b>{name}</b>
+      <small>{time}</small>
+      <AppBtn as="span" block go>{L.label}</AppBtn>
+    </span>
+  </a>
+)}
+
+<style>
+  /* 入口: 板なし。ピンクの地の上に直接。面があるのは白いボタンだけ（KIT.md 3-14）。字の大きさは土台の段（--app-fs-*）だけ */
+  :is(.app-rr, .app-rrc) { color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .app-rr :global(.app-il), .app-rrc :global(.app-il) { display: block; width: 100%; height: auto; }
+
+  /* ---- 大きい方（区切り RIDE RIGHT. の中身）。スマホは絵が上 ---- */
+  .app-rr { display: grid; gap: 22px; }
+  .app-rr__art { display: grid; place-items: center; min-width: 0; }
+  .app-rr__art :global(.app-il) { max-width: 520px; }
+  .app-rr__body { display: flex; flex-direction: column; min-width: 0; }
+  .app-rr__hook { font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-sub); line-height: 1.5; }
+  .app-rr--en .app-rr__hook { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-sub); line-height: 1.15; text-transform: uppercase; }
+  .app-rr__rows { display: block; margin-top: 16px; border-top: 1px solid var(--app-hair); }
+  .app-rr__row { display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 10px 0; border-bottom: 1px solid var(--app-hair); font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); line-height: 1.45; }
+  .app-rr__row :global(.app-tag) { flex: none; min-width: 6em; justify-content: center; }
+  .app-rr__t { min-width: 0; }
+  .app-rr__foot { display: grid; gap: 12px; margin-top: 20px; }
+  .app-rr__note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+  .app-rr__note b { font-family: var(--font-serif-jp); font-weight: 700; font-size: var(--app-fs-17); line-height: 1.5; }
+  .app-rr--en .app-rr__note b { font-family: inherit; font-size: var(--app-fs-16); }
+  .app-rr__note small { font-size: var(--app-fs-14); font-weight: 500; line-height: 1.5; }
+
+  /* ---- 小さい方（RULES & GUIDELINES の左）。スマホとタブレットは 絵｜字 ---- */
+  .app-rrc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: center; }
+  .app-rrc__art { display: grid; place-items: center; min-width: 0; }
+  .app-rrc__art :global(.app-il) { max-width: 320px; }
+  .app-rrc__body { display: flex; flex-direction: column; min-width: 0; }
+  .app-rrc__body b { font-family: var(--font-serif-jp); font-weight: 900; font-size: var(--app-fs-sub); line-height: 1.35; }
+  .app-rrc--en .app-rrc__body b { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-sub); line-height: 1.1; text-transform: uppercase; }
+  .app-rrc__body small { margin-top: 6px; font-size: var(--app-fs-14); font-weight: 500; line-height: 1.5; }
+  .app-rrc__body :global(.app-btn) { margin-top: 16px; }
+
+  /* 押した手応え: 入口ごと押すとボタンが少し縮む。乗せると丸い矢印が右へ */
+  .app-rr:active :global(.app-btn), .app-rrc:active :global(.app-btn) { transform: scale(var(--app-press)); }
+  :is(.app-rr, .app-rrc):focus-visible { outline: 2px solid #fff; outline-offset: 6px; border-radius: var(--app-r-ctl); }
+  @media (hover: hover) {
+    :is(.app-rr, .app-rrc):hover :global(.app-btn__go) { transform: translateX(4px); }
+  }
+
+  @media (min-width: 768px) {
+    .app-rr { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; }
+    .app-rrc { max-width: 560px; }
+  }
+  @media (min-width: 1024px) {
+    .app-rr { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; }
+    .app-rr__art :global(.app-il) { max-width: 640px; }
+    .app-rr__row { min-height: 60px; font-size: var(--app-fs-16); }
+    .app-rrc { grid-template-columns: 1fr; gap: 20px; max-width: none; }
+    .app-rrc__art { place-items: start; }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+/**
+ * ui/Dock：画面の下の予約の帯（4回目・2026-12-04）。約束は ~/brdesign_work/r4/build/CONTRACT.md の d-5 と g
+ *   出すのは CHOPPER の一覧・車両のページ・E-BIKE の3ページだけ（1ページに1つ）。
+ *   slot＝ページの今の予約のボタン（id・onclick・data-* は今のまま。class は br-btn と色だけ。br-book-float は付けない）。
+ *   左の端の四角いボタン＝インスタの DM（左下の #contactFloat は、帯のあるページでは r4.css が隠す）。
+ *   出し引き（.is-in・.is-away）は R4Runtime。JS なしはいつも出ている。読み上げの知らせは付けない
+ *   🔴 6回目（2026-12-08 夜）: props・id・data-dock は前のまま。DM のボタンは丸・予約のボタンはピルになった（r4.css）。新しく組む下のバーは app/AppBar.astro（1ページに帯かバーのどちらか1つ）
+ */
+interface Props {
+  name: string;          // CHOPPER・E-BIKE・車両の名前
+  price: string;         // 文字のまま（¥22,000）
+  from?: boolean;        // 〜 を出す
+  unit?: string;         // / DAY
+  igUrl: string;
+  lang: string;
+  ebike?: boolean;
+  after?: string;        // この要素（CSS のセレクタ）を過ぎたら出す。既定は main の最初の section
+  class?: string;
+}
+const { name, price, from = false, unit, igUrl, lang, ebike = false, after, class: klass } = Astro.props;
+const en = lang === 'en';
+const tail = [from ? '〜' : '', unit || ''].filter(Boolean).join(' ');
+---
+
+<aside class:list={['br-dock', ebike && 'br-dock--ebike', klass]} aria-label={en ? 'Booking' : '予約'} data-dock data-dock-after={after || ''}>
+  <div class="br-dock__in">
+    <a class="br-dock__dm" href={igUrl} target="_blank" rel="noopener" aria-label={en ? 'Message us on Instagram' : 'InstagramでDMする'}>
+      <svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17"/><circle cx="12" cy="12" r="4"/><rect x="16" y="6.2" width="1.8" height="1.8" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <p class="br-dock__what"><b class="br-d4 br-dock__name">{name}</b><span class="br-num br-dock__price">{price}</span>{tail && <span class="br-l br-dock__unit">{tail}</span>}</p>
+    <slot />
+  </div>
+</aside>

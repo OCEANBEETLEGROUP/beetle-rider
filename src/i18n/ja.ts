@@ -5,7 +5,7 @@ export default {
   'meta.chopper.title': '鎌倉 チョッパー・ハーレーレンタル｜BEETLE RIDER',
   'meta.chopper.desc': '鎌倉でヴィンテージ・チョッパー（ハーレー）をレンタル。134号線を独占するライド体験。要二輪免許、鎌倉駅徒歩圏。BEETLE RIDER。',
   'meta.ebike.title': '鎌倉 レンタサイクル・eバイク（電動自転車）レンタル｜BEETLE RIDER',
-  'meta.ebike.desc': '鎌倉のレンタサイクルならeバイク（電動アシスト自転車）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出・保険プランあり。坂道もラクラク、鎌倉駅徒歩4分から江ノ島・大仏へ。',
+  'meta.ebike.desc': '鎌倉のレンタサイクルならeバイク（電動アシスト自転車）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出・保険プランあり。坂道もラクラク、鎌倉駅徒歩5分から江ノ島・大仏へ。',
   'meta.about.title': 'BEETLE RIDERについて｜鎌倉のバイク・eバイクレンタル',
   'meta.about.desc': 'BEETLE RIDERは鎌倉のチョッパー・eバイクレンタル。OCEANBEETLEが手がける「ただのレンタルではない」ライド体験。',
 
@@ -24,12 +24,11 @@ export default {
 
   // === HOME: Section 2 Statement ===
   'home.statement.location': 'Kamakura, Japan',
-  'home.statement.body': '東京からわずか60分。鎌倉の海と山が交差する地で、\nあなたの日常を書き換える体験が待っている。',
 
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',
   'home.access.subtitle': '首都圏からわずか60分の聖域。',
-  'home.access.body': '鎌倉駅から徒歩圏内。東京駅からJR横須賀線で約60分、車なら首都高から横浜横須賀道路経由で約1時間。湘南の海と古都の風情が交差するこの地に、あなたのマシンが待っている。',
+  'home.access.body': '鎌倉駅から徒歩圏内。東京駅からJR横須賀線で60分。湘南の海と古都の風情が交差するこの地に、あなたのマシンが待っている。',
   'home.access.minFromTokyo': 'Min from Tokyo',
   'home.access.minWalk': 'Min walk from station',
 
@@ -132,6 +131,17 @@ export default {
   'chopper.protocol.body1': 'これは普通のレンタルバイクではない。',
   'chopper.protocol.body2': '1990年代のハーレーダビッドソン・スポーツスターをベースにしたカスタムチョッパー。リジッドフレーム。路面の振動がダイレクトに伝わる。いつトラブルが起きて止まっても、それ自体が体験。快適さを求めるなら、ここではなく別の店へ。',
   'chopper.protocol.cta': 'THINK YOU CAN HANDLE THIS?',
+  'chopper.byr.lead': 'これは普通のレンタルバイクではない。あなたは本当に乗れるのか？',
+  'chopper.byr.c1.t': 'リジッドフレーム。',
+  'chopper.byr.c1.d': 'リアサスは無い。路面の振動がそのまま体に来る。',
+  'chopper.byr.c2.t': '90年代のスポーツスター。',
+  'chopper.byr.c2.d': 'チョーク。燃料コック。セルは1秒まで。エンジンは自分でかける。出発前のレクチャーで教える。その前に、ライドガイドを読んでおけ。',
+  'chopper.byr.c3.t': '止まることがある。',
+  'chopper.byr.c3.d': 'いつトラブルが起きて止まっても、それ自体が体験。工具は車両に付いてる。まず自分で見ろ。直らなければ店に連絡しろ。',
+  'chopper.byr.c4.t': '予定どおりに行かない日もある。',
+  'chopper.byr.c4.d': 'それを楽しむのが、このサービスだ。予定を詰めた日には乗るな。',
+  'chopper.byr.end': '乗るのはお前だ。快適さがほしいなら、ここじゃなく別の店へ行け。それでも乗りたいなら、下を読んでから来い。',
+  'chopper.byr.choose': 'マシンを選ぶ',
   'chopper.dest.tap': 'Tap for details',
   'chopper.fleet.viewDetails': 'VIEW DETAILS',
 
@@ -151,7 +161,7 @@ export default {
   'chopper.faq.checkin.title': '集合・返却について',
   'chopper.faq.checkin.content': 'ご予約時間の15分前にお越しください。返却は予約時間までにお願いします。遅刻の場合、ご利用時間が短くなる場合があります。',
   'chopper.faq.fuel.title': 'ガソリンについて',
-  'chopper.faq.fuel.content': '満タン返しでお願いします。ガソリンは<strong class="text-white/80">ハイオク（スタンドでは黄色のノズル）</strong>です。ガソリン代はご利用料金に含まれておりません。',
+  'chopper.faq.fuel.content': '返却の前に、ガソリンを9割まで入れてください（満タンまで入れるとあふれるため）。ガソリンは<strong class="text-white/80">ハイオク（スタンドでは黄色のノズル）</strong>です。ガソリン代はご利用料金に含まれておりません。',
   'chopper.faq.toll.title': '高速道路の料金・ETCについて',
   'chopper.faq.toll.content': '車両に<strong class="text-white/80">ETC車載器は付いていません</strong>（日本の方もご注意ください）。料金所では<strong class="text-white/80">「一般」＝緑色のゲート</strong>を通り、現金またはカードでお支払いください。<br><br><strong class="text-white/70">海外からのお客様へ：</strong>現金とクレジットカードの両方をご用意ください。箱根方面はカードが使えない料金所・施設もあるため、現金があると安心です。',
   'chopper.faq.insurance.title': '保険について',
@@ -231,6 +241,20 @@ export default {
   'about.crossroads.chopper': 'CHOPPER\nEXPERIENCE',
   'about.crossroads.chopper.sub': 'Your machine awaits.',
 
+  // 運営会社（ABOUT のいちばん下・2026-12-01 追加。会社情報の事実だけ＝EC の特定商取引法に基づく表記・03_COMPANY と同じ）
+  'about.company.label': 'Company',
+  'about.company.heading': '運営会社',
+  'about.company.name.k': '社名',
+  'about.company.name.v': 'オーシャンビートル有限会社（OCEANBEETLE Inc.）',
+  'about.company.rep.k': '代表',
+  'about.company.rep.v': '野崎 龍一郎',
+  'about.company.hq.k': '本社',
+  'about.company.hq.v': '〒339-0034 埼玉県さいたま市岩槻区笹久保1746番地2',
+  'about.company.est.k': '法人設立',
+  'about.company.est.v': '2000年',
+  'about.company.invoice.k': '適格請求書発行事業者登録番号',
+  'about.company.invoice.v': 'T6030002018560',
+
   // === Footer ===
   'footer.store': 'Store',
   'footer.addressEn': '1-15-2 Komachi, Kamakura, Kanagawa',
@@ -254,6 +278,6 @@ export default {
   'common.scroll': 'SCROLL',
   'common.perDay': '/ day',
   'common.per2days': '/ 2days',
-  'common.freeCancelChopper': '5日前まで無料キャンセル',
+  'common.freeCancelChopper': '5日以上前は無料キャンセル',
   'common.freeCancelEbike': '24時間前まで無料キャンセル',
 } as const;

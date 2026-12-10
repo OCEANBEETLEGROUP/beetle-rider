@@ -1,0 +1,480 @@
+---
+/**
+ * SkinRuntime — 見た目の動きをまとめた小さなスクリプト（2026-11-29・EC とそろえる回／2026-12-02 動きの段と共通の動きの部品）
+ *   動きの段は <html data-motion="0|1|2|3">（BaseLayout の head が決める。2 以上で data-mo2、3 で data-mo3 も付く）:
+ *     0＝止める（比べる用・端末の「視差効果を減らす」）／1＝12/01 の DEV と同じ（今ある動きだけ）／2＝増やした（既定・本番）／3＝もっと（おすすめしない案も）
+ *   1. 画面に入ったとき1回: ふわっと上がる（.reveal・段 1 以上・EC の ob-motion と同じ決まり）／区画の題の字が床から上がる・
+ *      [data-stagger] の子が順に出る（段 2 以上）／英字の題が1字ずつ上がる（段 3）
+ *   2. 指（スクロール）に連動する仕掛け: [data-scrub] の --p・地図の上を走る点・ヘッダーの下の「道」（段 1 以上）／
+ *      [data-par] 写真がゆっくり動く・[data-clip] 覆いが開く（段 2 以上）／旗の帯が指の速さで流れる（段 3）。
+ *      部品の位置は測っておき（読み込み・幅や中身の高さが変わったとき）、スクロールのたびには layout を読まない。書くのは transform・clip-path・--p だけ
+ *   3. 数が増える（[data-count]・段 2 以上。国の帯の数は data-mo-lv="1" で段 1 から）
+ *   4. 地図（svg.br-map）の線・印・字を、絵の大きさによらず画面で同じ太さ・大きさにする --mu（2026-12-01）
+ *   5. 右下の予約のボタン（.br-book-float）を、予約の区画が画面に入っている間は隠す（2026-12-01）。
+ *      4回目（2026-12-04）の画面の下の予約の帯（.br-dock）の出し引きは R4Runtime（ここは帯に触らない＝二重に付け外ししない）
+ *   （6. DEV だけの動きの段の切り替えの帯は 2026-12-07 に外した＝TAKE「アニメーションの動きも2でいい」。段はいつも 2・BaseLayout の head）
+ *   window.__brScrubDone(): 撮るとき（brshot.js の @full）に、全部を描き終えた形で止める。最後に document へ 'br:finish' を送る
+ *      （R4Runtime・地図・絵はこれを聞いて、自分の動きを終わりの形にする。__brScrubDone があるかどうかでは決めない＝いつもある）
+ *   使い方（HTML の例）は docs/20261129_skin_guide.md の「動きの段（12/02）」
+ */
+---
+
+<script>
+  const root = document.documentElement;
+  // 動きの段（0〜3）。決めるのは BaseLayout の head（?motion=・視差効果を減らす設定）。ここは読むだけ
+  const LV = (() => { const n = parseInt(root.getAttribute('data-motion') || '2', 10); return n >= 0 && n <= 3 ? n : 2; })();
+  // 部品ごとの「この段から動く」（data-mo-lv。書かなければ 2＝増やした段から。国の帯の数は 1）
+  const lvOk = (el: Element, def = 2) => { const n = parseInt(el.getAttribute('data-mo-lv') || '', 10); return LV >= (isNaN(n) ? def : n); };
+  // 読み込みの幕が上がり始めたとき（PageLoader が <html> に .br-ready を付け、'br:ready' を送る）。幕が無いときのため 3 秒で必ず動く
+  const whenReady = (cb: () => void) => {
+    if (root.classList.contains('br-ready')) { cb(); return; }
+    let done = false;
+    const go = () => { if (!done) { done = true; cb(); } };
+    document.addEventListener('br:ready', go, { once: true });
+    setTimeout(go, 3000);
+  };
+  // 撮るとき（__brScrubDone）に描き終えた形にする手順。部品ごとに足す
+  const finishers: (() => void)[] = [];
+
+  // ---------- 0. 画面の高さを px で持つ ----------
+  // iPhone の Safari は svh もスクロールで変わる（高さで決めた写真が、スクロールすると大きくなる）。
+  // 開いたときの高さを --br-svh（px）に入れ、幅が変わったとき（回転など）だけ入れ直す。
+  // 幅と高さは html の clientWidth・clientHeight で測る（2026-12-02・3回目の点検）。innerWidth・innerHeight は、読み込みの途中で
+  // 横にはみ出す部品があると（字体を読み込む前の代わりの字体で、1行に留めた題が画面より広くなる＝トップの「Chopper Orgasm.」）、
+  // スマホの Chrome がページを縮めて見せる分だけ大きくなる（390px の画面で 453×979）。それを入れると扉が 135px 高くなり、
+  // あとの resize で幅が違うと見て入れ直され、ページの長さが途中で変わっていた（トップのスマホを撮ると、フッターの下が 234px 空いた）
+  (function () {
+    const vw = () => root.clientWidth || window.innerWidth;
+    let w = vw();
+    const set = () => root.style.setProperty('--br-svh', (root.clientHeight || window.innerHeight) + 'px');
+    set();
+    window.addEventListener('resize', () => { const nw = vw(); if (nw !== w) { w = nw; set(); } });
+  })();
+
+  // ---------- 1. 画面に入ったとき1回 ----------
+  //   a. ふわっと上がる（.reveal / .reveal-scale・段 1 以上）。読み込んだ時に見えている部品は動かさない（一度消えてから出るちらつきを防ぐ）。
+  //      同時に入った部品は 0.07 秒ずつずらす（6つ分まで）
+  //   b. 段 2 以上: [data-stagger] の子が順に出る（全体のふわっとの代わり）。値＝1つごとの遅れ（秒・既定 0.07）
+  //   c. 段 2 以上: 区画の題（.br-sec-head）の字が床の下から上がる。下にある題は .br-rv の .is-in で（CSS）、
+  //      読み込んだときに見えている題（ページの上の題）は .br-rise-now（読み込みの幕が上がるとき）
+  //   d. 段 3（おすすめしない）: 区画の題の英字を1字ずつに分け、字ごとに上がる
+  (function () {
+    if (LV < 1 || !('IntersectionObserver' in window)) return;
+    const vh = root.clientHeight || window.innerHeight;   // 0 と同じ（読み込みの途中でページが縮んで見えても、画面の高さのまま）
+    root.classList.add('br-motion');
+    const io = new IntersectionObserver((entries) => {
+      let n = 0;
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target as HTMLElement;
+        el.style.setProperty('--br-rv-d', (Math.min(n++, 6) * 0.07).toFixed(2) + 's');
+        el.classList.add('is-in');
+        if (el.classList.contains('br-rv')) el.classList.add('visible');
+        el.dispatchEvent(new CustomEvent('br:in'));   // 中の「数が増える」はこの時に数え始める（3）
+        io.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+    const shown = (el: Element) => el.getClientRects().length > 0;
+    const inView = (el: Element) => { const r = el.getBoundingClientRect(); return r.top < vh * 0.9 && r.bottom > 0; };
+    const mo2 = LV >= 2;
+    const staggers = mo2 ? Array.from(document.querySelectorAll<HTMLElement>('[data-stagger]')).filter((el) => lvOk(el)) : [];
+    const inStagger = (el: Element) => staggers.some((s) => s !== el && s.contains(el));
+    // a. ふわっと上がる
+    document.querySelectorAll<HTMLElement>('.reveal, .reveal-scale').forEach((el) => {
+      if (staggers.includes(el) || inStagger(el)) return;                   // 段 2 以上で順に出る部品とその中は b（全体のふわっとの代わり）
+      if (el.parentElement?.closest('.br-rv')) return;                       // 親が動くなら子は動かさない（二重に遅れる）
+      if (!shown(el)) return;                                                // 見えていない
+      if (inView(el)) return;                                                // 最初から見えている
+      el.classList.add('br-rv');
+      io.observe(el);
+    });
+    // b. 順に出る（子に 1つごとの遅れ --br-st-d を入れる。12 個目より後は同じ遅れ）
+    staggers.forEach((el) => {
+      if (el.parentElement?.closest('.br-rv, .br-st') || !shown(el) || inView(el)) return;
+      const step = parseFloat(el.getAttribute('data-stagger') || '') || 0.07;
+      Array.from(el.children).forEach((c, i) => (c as HTMLElement).style.setProperty('--br-st-d', (Math.min(i, 12) * step).toFixed(3) + 's'));
+      el.classList.add('br-st');
+      io.observe(el);
+    });
+    // c. 区画の題: 読み込んだときに見えている題は、幕が上がるとき（下にある題は a の .br-rv で、CSS が字を上げる）
+    if (mo2) {
+      document.querySelectorAll<HTMLElement>('.br-sec-head:not(.br-sec-head--norise)').forEach((h) => {
+        if (h.closest('.br-rv, .br-st') || !shown(h)) return;
+        if (inView(h)) h.classList.add('br-rise-now');
+      });
+    }
+    // d. 段 3: 英字の題を1字ずつに（語ごとに折り返す＝語の中では折らない）。数が増える部品（data-count）は1字として扱う
+    if (LV >= 3) {
+      document.querySelectorAll<HTMLElement>('.br-sec-head:not(.br-sec-head--norise) .br-title__en > .br-rise-ln > .br-rise-in').forEach((box) => {
+        let c = 0;
+        const walk = (node: Node) => {
+          Array.from(node.childNodes).forEach((ch) => {
+            if (ch.nodeType === 3) {
+              const t = ch.textContent || '';
+              if (!t.trim()) return;
+              const frag = document.createDocumentFragment();
+              t.split(/(\s+)/).forEach((w) => {
+                if (!w) return;
+                if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+                const ws = document.createElement('span');
+                ws.className = 'br-w';
+                for (const chr of Array.from(w)) {
+                  const s = document.createElement('span');
+                  s.className = 'br-ch';
+                  s.style.setProperty('--c', String(c++));
+                  s.textContent = chr;
+                  ws.appendChild(s);
+                }
+                frag.appendChild(ws);
+              });
+              ch.replaceWith(frag);
+            } else if (ch.nodeType === 1) {
+              const el = ch as HTMLElement;
+              if (el.hasAttribute('data-count')) { el.classList.add('br-ch'); el.style.setProperty('--c', String(c++)); }
+              else walk(el);
+            }
+          });
+        };
+        walk(box);
+        const en = box.closest<HTMLElement>('.br-title__en');
+        if (en && c) { en.classList.add('br-chars'); en.style.setProperty('--n', String(c)); }
+      });
+    }
+    finishers.push(() => {
+      document.querySelectorAll<HTMLElement>('.br-rv, .br-st').forEach((el) => {
+        el.classList.add('is-in');
+        if (el.classList.contains('br-rv')) el.classList.add('visible');
+      });
+    });
+  })();
+
+  // ---------- 2. 指（スクロール）に連動する仕掛け ----------
+  //   ・[data-scrub]（段 1 以上）: 画面を横切る進み具合 --p（0〜1）。data-scrub-start／end＝部品の上の端が画面のどの高さで 0／1 か（既定 0.92／0.3）
+  //   ・[data-scrub-path="#線のid"]: いちばん近い [data-scrub] の進み具合に合わせて、その線の上を動く（地図の上を走る点）
+  //   ・ヘッダーの下の「道」（.br-road）: 4回目（2026-12-04）に見た目を外した。ページに無ければ何もしない（下の読み取りは残してある）
+  //   ・[data-par="0.12"]（段 2 以上）: 写真の枠（overflow: hidden）の中の写真が、スクロールより少しゆっくり動く。値＝強さ（写真を 1＋値 倍に大きくし、
+  //     枠が画面の下から上へ横切る間に、その余り（上下に 値÷2 ずつ）の中を動く＝写真の端は見えない）。動かすのは [data-par-in]、無ければ最初の img・video・svg・picture の中の img
+  //   ・[data-clip="right"]（段 2 以上）: スクロールに連動して、枠の中で覆いが開く（clip-path）。値＝開く向き right（左から右へ・既定）／left／up（下から上へ）／
+  //     down（上から下へ）／x（真ん中から左右へ）／y（真ん中から上下へ）。data-clip-start／end＝上の端が画面のどの高さで開き始め／開き切るか（既定 0.98／0.6）。
+  //     読み込んだときに見えている部品は覆わない。ページのいちばん下でも開き切る（終わりを下げる）
+  //   ・段 3（おすすめしない）: data-clip の写真が 1.12 倍から 1 倍へ縮みながら開く／[data-boost] の流れる帯が指の速さで速くなる
+  //   ・段 0: --p は 1（描き終えた形）・点は線の終わり・道は出さない・写真は動かさない
+  (function () {
+    const still = LV === 0;
+    const num = (v: string | null | undefined, d: number) => { const n = parseFloat(v || ''); return isNaN(n) ? d : n; };
+    const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
+    // 部品の位置（ページの上からの距離）。transform を足さない layout の位置（ふわっと上がる途中の 28px に左右されない）
+    const docTop = (el: Element) => {
+      if (el instanceof HTMLElement) { let y = 0; let e: HTMLElement | null = el; while (e) { y += e.offsetTop; e = e.offsetParent as HTMLElement | null; } return y; }
+      return el.getBoundingClientRect().top + window.scrollY;
+    };
+    const sizeOf = (el: Element) => (el instanceof HTMLElement ? el.offsetHeight : el.getBoundingClientRect().height);
+    // 枠の中で動かす写真
+    const pickMedia = (frame: HTMLElement): HTMLElement | null => {
+      let m = frame.querySelector<HTMLElement>('[data-par-in]') || frame.querySelector<HTMLElement>(':scope > :is(img, video, svg, picture, canvas)') || (frame.firstElementChild as HTMLElement | null);
+      if (m && m.tagName === 'PICTURE') m = m.querySelector('img') || m;
+      return m;
+    };
+
+    // on＝画面の近く（上下 25% の余白込み）にある・dirty＝もう1回計算する（画面から出たときに終わりの形へ寄せる・測り直したとき）
+    type Scrub = { el: HTMLElement; start: number; end: number; top: number; p: number; on: boolean; dirty: boolean };
+    const scrubs: Scrub[] = Array.from(document.querySelectorAll<HTMLElement>('[data-scrub]')).map((el) => ({
+      el, start: num(el.dataset.scrubStart, 0.92), end: num(el.dataset.scrubEnd, 0.3), top: 0, p: -1, on: true, dirty: true,
+    }));
+    const hostOf = new Map(scrubs.map((s) => [s.el as Element, s]));
+    type Rider = { el: SVGGraphicsElement; path: SVGPathElement; len: number; host?: Scrub; at: number };
+    const riders: Rider[] = [];
+    document.querySelectorAll<SVGGraphicsElement>('[data-scrub-path]').forEach((el) => {
+      const path = document.querySelector<SVGPathElement>(el.getAttribute('data-scrub-path') || '');
+      if (!path) return;
+      const h = el.closest('[data-scrub]');
+      riders.push({ el, path, len: path.getTotalLength(), host: h ? hostOf.get(h) : undefined, at: -1 });
+    });
+    const road = document.querySelector<HTMLElement>('.br-road');
+    let roadP = -1;
+
+    type Par = { el: HTMLElement; k: number; media: HTMLElement; top: number; h: number; on: boolean; dirty: boolean };
+    const pars: Par[] = [];
+    type Clip = { el: HTMLElement; dir: string; start: number; end: number; media: HTMLElement | null; top: number; h: number; off: boolean; e: number; on: boolean; dirty: boolean };
+    const clips: Clip[] = [];
+    if (LV >= 2) {
+      document.querySelectorAll<HTMLElement>('[data-par]').forEach((el) => {
+        if (!lvOk(el)) return;
+        const media = pickMedia(el);
+        if (!media) return;
+        media.style.willChange = 'transform';
+        pars.push({ el, k: Math.min(0.4, Math.max(0, num(el.dataset.par, 0.12))), media, top: 0, h: 0, on: true, dirty: true });
+      });
+      document.querySelectorAll<HTMLElement>('[data-clip]').forEach((el) => {
+        if (!lvOk(el)) return;
+        clips.push({
+          el, dir: el.dataset.clip || 'right', start: num(el.dataset.clipStart, 0.98), end: num(el.dataset.clipEnd, 0.6),
+          media: LV >= 3 ? pickMedia(el) : null, top: 0, h: 0, off: false, e: -1, on: true, dirty: true,
+        });
+      });
+    }
+    // 写真ごとの transform（ゆっくり動く分と、段 3 の縮む分を1つにまとめて書く）
+    type Move = { ty: number; s: number; settle: number; out: string; dirty: boolean };
+    const moves = new Map<HTMLElement, Move>();
+    const moveOf = (m: HTMLElement) => { let v = moves.get(m); if (!v) { v = { ty: 0, s: 1, settle: 1, out: '', dirty: true }; moves.set(m, v); } return v; };
+    pars.forEach((p) => { moveOf(p.media).s = 1 + p.k + 0.004; });   // 0.004＝端の 1px のすき間を出さない
+    clips.forEach((c) => { if (c.media) moveOf(c.media); });
+
+    const insetFor = (dir: string, r: number) => {
+      const a = (r * 100).toFixed(2) + '%', b = (r * 50).toFixed(2) + '%';
+      switch (dir) {
+        case 'left': return `inset(0 0 0 ${a})`;
+        case 'up': return `inset(${a} 0 0 0)`;
+        case 'down': return `inset(0 0 ${a} 0)`;
+        case 'x': return `inset(0 ${b} 0 ${b})`;
+        case 'y': return `inset(${b} 0 ${b} 0)`;
+        default: return `inset(0 ${a} 0 0)`;   // right（左から右へ）
+      }
+    };
+
+    let vh = window.innerHeight, maxY = 0, roadOn = false, measured = false;
+    // 位置を測る（読み込み・幅が変わった・中身の高さが変わった・字が読み込まれたとき。スクロールのたびには測らない）
+    const measure = () => {
+      vh = window.innerHeight;
+      maxY = Math.max(0, root.scrollHeight - vh);
+      roadOn = !!road && road.offsetParent !== null;   // 道が出ていない（遊び心 1）ときは何もしない
+      for (const s of scrubs) { s.top = docTop(s.el); s.dirty = true; }
+      for (const p of pars) { p.top = docTop(p.el); p.h = sizeOf(p.el); p.dirty = true; }
+      for (const c of clips) {
+        c.top = docTop(c.el); c.h = sizeOf(c.el); c.dirty = true;
+        if (!measured) {   // 読み込んだときに見えている部品は覆わない（ちらつきを防ぐ。EC の決まりと同じ）
+          const rt = c.top - window.scrollY;
+          if (rt < vh * 0.9 && rt + c.h > 0) c.off = true;
+        }
+      }
+      measured = true;
+    };
+
+    let ticking = false, frozen = false;
+    const tick = () => {
+      ticking = false;
+      if (frozen) return;
+      const y = window.scrollY;
+      for (const s of scrubs) {
+        if (!s.on && !s.dirty) continue;   // 画面の外では計算しない（出たときに1回だけ終わりの形へ寄せる）
+        s.dirty = false;
+        const span = (s.start - s.end) * vh;
+        const p = still || span <= 0 ? 1 : clamp01((s.start * vh - (s.top - y)) / span);
+        if (Math.abs(p - s.p) > 0.0004) { s.p = p; s.el.style.setProperty('--p', p.toFixed(4)); }
+      }
+      for (const rd of riders) {
+        const hp = rd.host ? rd.host.p : 1;
+        if (hp === rd.at) continue;
+        rd.at = hp;
+        const pt = rd.path.getPointAtLength(hp * rd.len);
+        rd.el.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+      }
+      if (roadOn) {
+        const pp = still || maxY <= 0 ? 0 : clamp01(y / maxY);
+        if (Math.abs(pp - roadP) > 0.0004) { roadP = pp; road!.style.setProperty('--page-p', pp.toFixed(4)); }
+      }
+      for (const p of pars) {
+        if (!p.on && !p.dirty) continue;
+        p.dirty = false;
+        const q = clamp01((vh - (p.top - y)) / (vh + p.h));   // 枠の上の端が画面の下の端＝0 → 枠の下の端が画面の上の端＝1
+        const mv = moveOf(p.media), ty = (q - 0.5) * p.k * p.h;
+        if (ty !== mv.ty) { mv.ty = ty; mv.dirty = true; }
+      }
+      for (const c of clips) {
+        if (c.off || (!c.on && !c.dirty)) continue;
+        c.dirty = false;
+        const endPx = Math.max(c.end * vh, c.top - maxY);          // いちばん下までスクロールしても届かないときは、そこで開き切る
+        const startPx = Math.max(c.start * vh, endPx + 1);
+        const p = clamp01((startPx - (c.top - y)) / (startPx - endPx));
+        const e = p * p * (3 - 2 * p);
+        if (e === c.e) continue;
+        c.e = e;
+        c.el.style.clipPath = e >= 1 ? '' : insetFor(c.dir, 1 - e);
+        if (c.media) { const mv = moveOf(c.media); mv.settle = 1 + 0.12 * (1 - e); mv.dirty = true; }
+      }
+      moves.forEach((v, m) => {
+        if (!v.dirty) return;
+        v.dirty = false;
+        const out = `translate3d(0, ${v.ty.toFixed(1)}px, 0) scale(${(v.s * v.settle).toFixed(4)})`;
+        if (out !== v.out) { v.out = out; m.style.transform = out; }
+      });
+    };
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
+    const remeasure = () => { measure(); req(); };
+    // 画面の近くにある部品だけ計算する（IntersectionObserver。上下 25% の余白込み）
+    if (!still && 'IntersectionObserver' in window) {
+      const byEl = new Map<Element, { on: boolean; dirty: boolean }>();
+      [...scrubs, ...pars, ...clips].forEach((it) => byEl.set(it.el, it));
+      const near = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { const it = byEl.get(e.target); if (it) { it.on = e.isIntersecting; it.dirty = true; } });
+        req();
+      }, { rootMargin: '25% 0px 25% 0px', threshold: 0 });
+      byEl.forEach((_, el) => near.observe(el));
+    }
+    measure();
+    tick();
+    if (!still) window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('load', remeasure);
+    if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);   // 中身の高さが変わった（写真・開く欄・字）
+    document.fonts?.ready.then(remeasure).catch(() => {});
+
+    // 段 3（おすすめしない）: [data-boost]（流れる帯）が、指の速さで速く流れ、止めるとゆっくり元の速さへ
+    if (LV >= 3) {
+      const anims = Array.from(document.querySelectorAll<HTMLElement>('[data-boost]')).flatMap((el) => el.getAnimations());
+      if (anims.length) {
+        let lastY = window.scrollY, lastT = performance.now(), rate = 1, run = false;
+        const setRate = (r: number) => anims.forEach((a) => { try { a.updatePlaybackRate ? a.updatePlaybackRate(r) : (a.playbackRate = r); } catch (e) {} });
+        const loop = () => {
+          if (frozen) { setRate(1); run = false; return; }
+          rate += (1 - rate) * 0.06;
+          if (Math.abs(rate - 1) < 0.02) { rate = 1; setRate(1); run = false; return; }
+          setRate(rate);
+          requestAnimationFrame(loop);
+        };
+        window.addEventListener('scroll', () => {
+          const now = performance.now(), y = window.scrollY;
+          const v = Math.abs(y - lastY) / Math.max(16, now - lastT);   // px／ms
+          lastY = y; lastT = now;
+          rate = Math.max(rate, 1 + Math.min(v * 6, 7));
+          if (!run) { run = true; requestAnimationFrame(loop); }
+        }, { passive: true });
+      }
+    }
+
+    finishers.push(() => {
+      frozen = true;
+      for (const s of scrubs) { s.p = 1; s.el.style.setProperty('--p', '1'); }
+      for (const rd of riders) { const pt = rd.path.getPointAtLength(rd.len); rd.el.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); }
+      for (const c of clips) c.el.style.clipPath = '';
+      moves.forEach((v, m) => { m.style.transform = `translate3d(0, 0px, 0) scale(${v.s.toFixed(4)})`; });   // 写真は真ん中（設計した切り取り）
+    });
+  })();
+
+  // ---------- 3. 数が増える（[data-count]・段 2 以上。data-mo-lv="1" なら段 1 から） ----------
+  //   ・HTML には最後の数を書いておく（検索と JS なしで正しい）。画面に入ったとき（4 割見えたとき）1回、0（data-count-from）から最後の数へ。
+  //     読み込んだときに見えている数は、読み込みの幕が上がってから
+  //   ・数の形はそのまま（小数の桁・3桁ごとの「,」・前後の字「¥」「+」など）。時間は 1.2 秒・終わりほどゆっくり（12/01 の国の帯と同じ）
+  //   ・時計は Web Animations（brmotion.js が同じ瞬間で止めて撮れる）。数えている間は箱の幅を最後の数の幅に留める（まわりの字が動かない）
+  (function () {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-count]')).filter((el) => lvOk(el));
+    if (!els.length || !('IntersectionObserver' in window)) return;
+    type C = { el: HTMLElement; final: string; pre: string; post: string; to: number; from: number; dec: number; comma: boolean; dur: number; anim: Animation | null; done: boolean; disp: string };
+    const items = new Map<Element, C>();
+    els.forEach((el) => {
+      const final = el.textContent || '';
+      const m = final.match(/\d[\d,]*(?:\.\d+)?/);
+      if (!m || m.index === undefined) return;
+      const raw = m[0];
+      const c: C = {
+        el, final, pre: final.slice(0, m.index), post: final.slice(m.index + raw.length),
+        to: parseFloat(raw.replace(/,/g, '')), from: parseFloat(el.dataset.countFrom || '0') || 0,
+        dec: raw.includes('.') ? raw.split('.')[1].length : 0, comma: raw.includes(','),
+        dur: parseFloat(el.dataset.countDur || '') || 1200, anim: null, done: false, disp: '',
+      };
+      items.set(el, c);
+    });
+    const fmt = (c: C, v: number) => {
+      let s = v.toFixed(c.dec);
+      if (c.comma) { const [i, d] = s.split('.'); s = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + d : ''); }
+      return c.pre + s + c.post;
+    };
+    const end = (c: C) => {
+      if (c.done) return;
+      c.done = true;
+      c.el.textContent = c.final;
+      c.el.style.minWidth = '';
+      if (c.disp) c.el.style.display = '';
+    };
+    const run = (c: C) => {
+      if (c.done || c.anim) return;
+      const el = c.el;
+      el.textContent = c.final;   // 最後の数の幅を測る（数え始めの1回だけ）
+      if (getComputedStyle(el).display === 'inline') { c.disp = 'inline'; el.style.display = 'inline-block'; }
+      el.style.minWidth = el.getBoundingClientRect().width + 'px';
+      el.textContent = fmt(c, c.from);
+      let anim: Animation | null = null;
+      try { anim = el.animate([{ '--br-cnt': '0' } as Keyframe, { '--br-cnt': '1' } as Keyframe], { duration: c.dur }); } catch (e) {}
+      if (!anim) { end(c); return; }
+      c.anim = anim;
+      anim.finished.then(() => end(c)).catch(() => end(c));
+      const draw = () => {
+        if (c.done) return;
+        const p = Math.min(1, Number(anim!.currentTime || 0) / c.dur);
+        if (p >= 1) { end(c); return; }
+        el.textContent = fmt(c, c.from + (c.to - c.from) * (1 - Math.pow(1 - p, 3)));
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    };
+    // 数え始めるまでは、はじめの数（0）を出しておく（画面に入った瞬間に最後の数から 0 へ跳ばない）
+    items.forEach((c) => { c.el.textContent = fmt(c, c.from); });
+    const start = (c: C) => whenReady(() => { (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => run(c), () => run(c)); });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const c = items.get(e.target);
+        if (c) start(c);
+      });
+    }, { threshold: 0.4 });
+    items.forEach((c) => {
+      // ふわっと上がる・床から上がる・順に出る部品の中の数は、その部品が画面に入ったとき（1 の .is-in）に一緒に数え始める
+      //（床の下に隠れている間は見えていない扱いになり、上がりきる途中から数え始めてしまうため。brmotion.js が同じ瞬間で止められるように）
+      const host = c.el.closest<HTMLElement>('.br-rv:not(.is-in), .br-st:not(.is-in)');
+      if (host) host.addEventListener('br:in', () => start(c), { once: true });
+      else io.observe(c.el);
+    });
+    finishers.push(() => items.forEach((c) => { try { c.anim?.finish(); } catch (e) {} end(c); }));
+  })();
+
+  // ---------- 4. 地図の線・印・字を、絵の大きさによらず画面で同じ太さ・大きさに（skin.css の 12） ----------
+  // <svg class="br-map"> に --mu（絵の1単位 ÷ 画面の 1px）を入れる。ページの側の --mu-max より大きくしない
+  //（地図が設計した幅より小さく写るときは、字も絵と一緒に小さくなる＝字の置き場所が崩れない）。幅が変わったら入れ直す
+  (function () {
+    const maps = Array.from(document.querySelectorAll<SVGSVGElement>('svg.br-map'));
+    if (!maps.length) return;
+    const set = (svg: SVGSVGElement) => {
+      const w = svg.getBoundingClientRect().width;
+      const vb = svg.viewBox.baseVal;
+      if (!w || !vb || !vb.width) return;
+      const max = parseFloat(getComputedStyle(svg).getPropertyValue('--mu-max'));
+      const mu = max > 0 ? Math.min(vb.width / w, max) : vb.width / w;
+      svg.style.setProperty('--mu', mu.toFixed(4));
+    };
+    maps.forEach(set);
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver((entries) => entries.forEach((e) => set(e.target as SVGSVGElement)));
+      maps.forEach((m) => ro.observe(m));
+    } else {
+      window.addEventListener('resize', () => maps.forEach(set));
+    }
+  })();
+
+  // ---------- 5. 右下の予約のボタン: 予約の区画が画面に入っている間は隠す（2026-12-01） ----------
+  // 予約の区画＝車両のページと E-BIKE のページは #plans（プランと予約のボタン）・CHOPPER の一覧は #galleryTrack（車両の並び）。
+  // ボタンはその区画へ連れて行くためのもの＝区画が見えている間は要らず、スマホでは「5日以上前は無料キャンセル」などの行に重なっていた。
+  // 付け外しするのは .is-away だけ（id・クリックの処理・計測は変えない）
+  (function () {
+    const fl = document.querySelector<HTMLElement>('.br-book-float');
+    const zone = document.getElementById('plans') || document.getElementById('galleryTrack');
+    if (!fl || !zone || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver((entries) => {
+      entries.forEach((e) => fl.classList.toggle('is-away', e.isIntersecting));
+    }, { threshold: 0 }).observe(zone);
+  })();
+
+  // ---------- 撮影用: 全部を描き終えた形で止める（brshot.js の @full が呼ぶ） ----------
+  // 指に連動する仕掛け＝描き終えた形・写真は真ん中・覆いは開いた形・数は最後の数・画面に入ったとき1回の動き（CSS の transition と animation）は終わりまで進める。
+  // 回り続ける動き（旗の帯）は止めない
+  finishers.push(() => {
+    document.getAnimations().forEach((a) => {
+      try { const t = a.effect?.getComputedTiming(); if (t && t.endTime !== Infinity) a.finish(); } catch (e) {}
+    });
+  });
+  // 最後に document へ 'br:finish'（R4Runtime・地図・絵が聞いて、自分の動きを終わりの形にする）
+  (window as any).__brScrubDone = () => {
+    finishers.forEach((f) => { try { f(); } catch (e) {} });
+    try { document.dispatchEvent(new Event('br:finish')); } catch (e) {}
+  };
+</script>

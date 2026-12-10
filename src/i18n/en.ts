@@ -5,7 +5,7 @@ export default {
   'meta.chopper.title': 'Chopper Rental in Kamakura, Japan｜BEETLE RIDER',
   'meta.chopper.desc': 'Rent a vintage chopper (Harley-based) in Kamakura, Japan. Ride the legendary Route 134 coastline. Motorcycle license + IDP required. BEETLE RIDER.',
   'meta.ebike.title': 'Kamakura Bike Rental — E-Bike & Bicycle Rental｜BEETLE RIDER',
-  'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, insurance plans available, same-day booking. 4 min from Kamakura Station.',
+  'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, insurance plans available, same-day booking. 5 min from Kamakura Station.',
   'meta.about.title': 'About｜BEETLE RIDER — Kamakura Bike Rental',
   'meta.about.desc': 'BEETLE RIDER — chopper & e-bike rental in Kamakura, Japan. A rental experience by OCEANBEETLE. Not just a rental.',
 
@@ -24,12 +24,11 @@ export default {
 
   // === HOME: Section 2 Statement ===
   'home.statement.location': 'Kamakura, Japan',
-  'home.statement.body': 'Sixty minutes from Tokyo.\nWhere ancient temples meet the Pacific—\nand your everyday self stays behind.',
 
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',
   'home.access.subtitle': 'A sacred sixty minutes from the capital.',
-  'home.access.body': "Walking distance from Kamakura Station. About 60 minutes from Tokyo Station via JR Yokosuka Line, or roughly one hour by car via the Shuto Expressway and Yokohama-Yokosuka Road. Where the Shonan coastline meets a thousand years of history—your machine is waiting.",
+  'home.access.body': "Walking distance from Kamakura Station. 60 minutes from Tokyo Station via JR Yokosuka Line. Where the Shonan coastline meets a thousand years of history—your machine is waiting.",
   'home.access.minFromTokyo': 'Min from Tokyo',
   'home.access.minWalk': 'Min walk from station',
 
@@ -132,6 +131,17 @@ export default {
   'chopper.protocol.body1': 'This is not a rental bike.',
   'chopper.protocol.body2': "Custom choppers built on 1990s Harley-Davidson Sportster frames. Rigid rear end. Every bump in the road hits you directly. When—not if—something unexpected happens and you pull over, that's part of the experience. If comfort is what you're after, there's a different shop for that.",
   'chopper.protocol.cta': 'THINK YOU CAN HANDLE THIS?',
+  'chopper.byr.lead': 'This is not a rental bike.',
+  'chopper.byr.c1.t': 'RIGID FRAME.',
+  'chopper.byr.c1.d': 'No rear suspension. Every bump goes straight into you.',
+  'chopper.byr.c2.t': 'A 1990s SPORTSTER.',
+  'chopper.byr.c2.d': 'Choke. Fuel cock. One second on the starter. You start it yourself. We teach you at the pre-ride briefing. Read the Ride Guide before that.',
+  'chopper.byr.c3.t': 'IT MAY STOP.',
+  'chopper.byr.c3.d': 'When, not if, something unexpected happens and you pull over, that\'s part of the experience. The tools are on the bike. Take a look yourself first. If you can\'t fix it, call the shop.',
+  'chopper.byr.c4.t': 'SOME DAYS DON\'T GO TO PLAN.',
+  'chopper.byr.c4.d': 'Enjoying that is what this service is. Don\'t ride it on a day with a tight schedule.',
+  'chopper.byr.end': 'You are the one riding. If comfort is what you\'re after, there\'s a different shop for that. Still want it? Read what\'s below.',
+  'chopper.byr.choose': 'CHOOSE YOUR MACHINE',
   'chopper.dest.tap': 'Tap for details',
   'chopper.fleet.viewDetails': 'VIEW DETAILS',
 
@@ -151,7 +161,7 @@ export default {
   'chopper.faq.checkin.title': 'Check-in & Return',
   'chopper.faq.checkin.content': 'Please arrive 15 minutes before your reservation time. Return the vehicle by the end of your reserved time. Late arrivals may result in reduced ride time.',
   'chopper.faq.fuel.title': 'Fuel',
-  'chopper.faq.fuel.content': 'Please return the motorcycle with a full tank. Use <strong class="text-white/80">high-octane (premium) fuel — the YELLOW nozzle</strong> at Japanese gas stations. Fuel costs are not included in the rental price.',
+  'chopper.faq.fuel.content': 'Before you return the motorcycle, refill the tank to about 90% (a brim-full tank can overflow). Use <strong class="text-white/80">high-octane (premium) fuel, the YELLOW nozzle,</strong> at Japanese gas stations. Fuel costs are not included in the rental price.',
   'chopper.faq.toll.title': 'Highway Tolls & ETC',
   'chopper.faq.toll.content': 'Our motorcycles have <strong class="text-white/80">no ETC device</strong>. At toll gates, take the <strong class="text-white/80">GREEN「一般 / General」lane</strong> and pay there.<br><br><strong class="text-white/70">For international riders:</strong> please carry both cash and a credit card — around Hakone, some toll booths and shops are cash-only.',
   'chopper.faq.insurance.title': 'Insurance',
@@ -231,6 +241,20 @@ export default {
   'about.crossroads.chopper': 'CHOPPER\nEXPERIENCE',
   'about.crossroads.chopper.sub': 'Your machine awaits.',
 
+  // Company (bottom of ABOUT, added 2026-12-01. Facts only, same as the EC legal notice and 03_COMPANY)
+  'about.company.label': 'Company',
+  'about.company.heading': 'Company',
+  'about.company.name.k': 'Company name',
+  'about.company.name.v': 'OCEANBEETLE Inc. (オーシャンビートル有限会社)',
+  'about.company.rep.k': 'Representative',
+  'about.company.rep.v': 'Lou Nozaki',
+  'about.company.hq.k': 'Head office',
+  'about.company.hq.v': '1746-2 Sasakubo, Iwatsuki-ku, Saitama 339-0034, Japan',
+  'about.company.est.k': 'Incorporated',
+  'about.company.est.v': '2000',
+  'about.company.invoice.k': 'Qualified invoice issuer registration number',
+  'about.company.invoice.v': 'T6030002018560',
+
   // === Footer ===
   'footer.store': 'Store',
   'footer.addressEn': '1-15-2 Komachi, Kamakura, Kanagawa',
@@ -254,6 +278,6 @@ export default {
   'common.scroll': 'SCROLL',
   'common.perDay': '/ day',
   'common.per2days': '/ 2days',
-  'common.freeCancelChopper': 'Free cancellation until 5 days before',
+  'common.freeCancelChopper': 'Free cancellation more than 5 days before',
   'common.freeCancelEbike': 'Free cancellation until 24h before',
 } as const;

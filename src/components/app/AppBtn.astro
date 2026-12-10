@@ -1,0 +1,20 @@
+---
+/**
+ * ボタン（ピル）。型は4つまで（これ以外の形のボタンを作らない）:
+ *   色の面のピル＋丸い矢印（予約など主な操作）  <AppBtn tone="red" go>BOOK EXPERIENCE</AppBtn> ／ E-BIKE は tone="pink"
+ *   線のピル（2番目の操作）                      <AppBtn tone="line" jp href="/journal/">読みものをすべて見る</AppBtn>
+ *   白い面のピル（写真の上の操作・選んだ側の印）  <AppBtn href="/chopper/coke/" go>VIEW DETAILS</AppBtn>
+ *   （字＋丸い矢印は AppMore）
+ * props: href（あれば a・無ければ button）／tone="white|red|pink|ink|line"（既定 white。ink はピンクの地・白いカードの中）／size="lg"（高さ 60）／
+ *        jp（日本語の字。大文字にしない・15px）／block（幅いっぱい）／go（右に丸い矢印。go="out" は外へ出る ↗）／class／ほかの属性はそのまま付く。
+ * 予約（Bokun）のボタンは今の class と data-src をそのまま渡す:
+ *   <AppBtn tone="red" go class="bokunButton br-book" data-src={src} data-cv-item="…">BOOK EXPERIENCE</AppBtn>
+ * カード全体がリンクのとき（<AppPhoto href> や a.app-card の中）: 中のボタンは押せる物を重ねない＝<AppBtn as="span" tone="red" block go>…</AppBtn>（形だけの span）
+ * 使えないとき: <AppBtn disabled>…</AppBtn>（a のときは class="is-off" と aria-disabled="true"）
+ */
+import AppIc from './AppIc.astro';
+interface Props { href?: string; as?: 'span'; tone?: 'white' | 'red' | 'pink' | 'ink' | 'line'; size?: 'lg'; jp?: boolean; block?: boolean; go?: boolean | 'out'; class?: string; [key: string]: any; }
+const { href, as, tone = 'white', size, jp, block, go, class: klass, ...rest } = Astro.props;
+const Tag = as === 'span' ? 'span' : href ? 'a' : 'button';
+---
+<Tag class:list={['app-btn', tone !== 'white' && `app-btn--${tone}`, size && `app-btn--${size}`, jp && 'app-btn--jp', block && 'app-btn--block', klass]} href={Tag === 'a' ? href : undefined} type={Tag === 'button' ? 'button' : undefined} {...rest}><slot />{go && <span class="app-btn__go"><AppIc name={go === 'out' ? 'out' : 'arrow'} size="s" /></span>}</Tag>

@@ -1,0 +1,464 @@
+---
+/**
+ * R4Runtime：4回目（2026-12-04）のアプリの部品の動き（棚・切り替え・板・帯・灯る行）
+ *   見た目は src/styles/r4.css、約束は ~/brdesign_work/r4/build/CONTRACT.md（props・HTML・状態のクラス）。
+ *   置く所: BaseLayout の <SkinRuntime /> の次。
+ *   ここがやること: 状態のクラスと data 属性を付けるだけ（見た目と動きの値は CSS）。
+ *     html.r4-js ………………… このスクリプトが動いた印（ページのスクリプトは「押した時」にこれを見る）
+ *     [data-shelf] ……………… data-shelf-ready・data-shelf-fit（全部が幅に収まる）・li.is-now・track.is-drag・[data-shelf-now] の数・
+ *                              前へ次への disabled・進みの線の --seen（見えている割合）と --at（0〜1 の位置）
+ *     [data-seg] ……………… data-seg-ready・--i（目印の位置）・--n（数）・data-seg-none（選んでいる物が無い）
+ *     dialog[data-sheet] ……… [data-sheet-open="<id>"] で showModal・[data-sheet-close]・幕を押す・Esc・つまみを下へ引く（スマホ）・.is-closing
+ *     [data-dock] ……………… data-dock-ready・data-dock-live・.is-in・.is-away
+ *     [data-lines] …………… data-lines-ready・li.is-lit
+ *   決まり:
+ *     ・動きは段 2 から（<html data-motion> が 2 以上で、端末の「視差効果を減らす」がオフ）。段 0・1 は状態を付けるだけ（CSS がすぐ替える）
+ *     ・スクロールのたびに layout を読まない（読むのは scrollLeft だけ。幅は最初と、棚の大きさが変わったときだけ測る）
+ *     ・requestAnimationFrame はスクロールの読み取りの間引きだけ。勝手に繰り返す時計は使わない
+ *     ・灯る行は、画面の真ん中の線に掛かった1行だけ（ride の頼み 02:36）
+ *     ・撮るとき: SkinRuntime が document に 'br:finish' を送る → 全部を終わりの形（棚の合図を止める・灯る行は全部白）にして
+ *       <html data-r4-done> を付ける。帯は無理に出さない（その時のスクロールの位置の形のまま。いちばん上では引っこんでいる）
+ */
+---
+
+<script>
+  const root = document.documentElement;
+  root.classList.add('r4-js');
+
+  const LV = (() => { const n = parseInt(root.getAttribute('data-motion') || '2', 10); return n >= 0 && n <= 3 ? n : 2; })();
+  const reduce = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mo2 = LV >= 2 && !reduce;
+  const EASE_OUT = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+  const EASE_IO = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const hasIO = 'IntersectionObserver' in window;
+
+  // 撮るとき（br:finish）に終わりの形にする手順
+  let finished = false;
+  const finishers: (() => void)[] = [];
+  document.addEventListener('br:finish', () => {
+    finished = true;
+    root.setAttribute('data-r4-done', '');
+    finishers.forEach((f) => { try { f(); } catch (e) {} });
+  });
+
+  // 読み込みの幕が上がってから（PageLoader が <html> に .br-ready を付け、'br:ready' を送る）。幕が無いときのため 3 秒で必ず動く
+  const whenReady = (cb: () => void) => {
+    if (root.classList.contains('br-ready')) { cb(); return; }
+    let done = false;
+    const go = () => { if (!done) { done = true; cb(); } };
+    document.addEventListener('br:ready', go, { once: true });
+    setTimeout(go, 3000);
+  };
+
+  // ---------- 1. 横の棚 ----------
+  //   ・止まったカード（.is-now）と数: scrollLeft と、最初に測った「1枚分の幅」から決める。
+  //     最後の数枚は左の線まで来られない（右の端で止まる）＝そこから終わりまでの間を、残りの枚数で分ける。終わりに着いたら最後の1枚
+  //   ・進みの線: 幅＝見えている割合（--seen）・位置は transform（--at）
+  //   ・前へ次へ・左右の矢印キー（フォーカスが棚の中のときだけ。カードを選んでいるときは、フォーカスも隣のカードへ移す）・
+  //     マウスでつかんで引く（5px 以上動いたらリンクのクリックを止める）
+  //   ・1ページで最初に画面に入った棚だけ、段 2 で1回のぞかせる（カードが左へ 28px 行って戻る・0.7 秒）
+  type ShelfApi = { shelf: HTMLElement; track: HTMLElement; items: HTMLElement[]; fits: () => boolean };
+  const shelves: ShelfApi[] = [];
+  document.querySelectorAll<HTMLElement>('[data-shelf]').forEach((shelf) => {
+    const track = shelf.querySelector<HTMLElement>('[data-shelf-track]');
+    if (!track) return;
+    const items = Array.from(track.children).filter((c) => c.classList.contains('br-shelf__item')) as HTMLElement[];
+    const n = items.length;
+    if (!n) return;
+    const nowEl = shelf.querySelector<HTMLElement>('[data-shelf-now]');
+    const bar = shelf.querySelector<HTMLElement>('[data-shelf-bar]');
+    const prev = shelf.querySelector<HTMLButtonElement>('[data-shelf-prev]');
+    const next = shelf.querySelector<HTMLButtonElement>('[data-shelf-next]');
+    let step = 0;   // 1枚分の幅（カード＋間）
+    let max = 0;    // 送れる幅の終わり
+    let k = 0;      // 左の線まで来られる最後のカードの番号
+    let cur = -1;
+    let pin = -1;   // キーボードで選んでいるカードの番号（選んでいなければ -1）
+
+    const measure = () => {
+      step = n > 1 ? items[1].offsetLeft - items[0].offsetLeft : items[0].offsetWidth;
+      const sw = track.scrollWidth, cw = track.clientWidth;
+      max = Math.max(0, sw - cw);
+      k = step > 0 ? Math.min(n - 1, Math.floor((max + 1) / step)) : 0;
+      if (bar) bar.style.setProperty('--seen', (sw > 0 ? Math.min(1, cw / sw) : 1).toFixed(4));
+      shelf.toggleAttribute('data-shelf-fit', max <= 1);
+    };
+    const indexAt = (x: number) => {
+      if (max <= 1 || step <= 0) return 0;
+      if (x >= max - 1) return n - 1;
+      const edge = k * step;
+      if (x <= edge || k >= n - 1) return Math.max(0, Math.min(n - 1, Math.round(x / step)));
+      return Math.min(n - 1, k + Math.round(((x - edge) / (max - edge)) * (n - 1 - k)));
+    };
+    const paint = (x: number) => {
+      if (bar) bar.style.setProperty('--at', (max > 0 ? Math.max(0, Math.min(1, x / max)) : 0).toFixed(4));
+      // キーボードで選んだカードが、その止まる所に着いているときは、そのカードが「今の1枚」
+      // （右の端で止まる最後の数枚は、同じ位置に何枚も並ぶ＝選んだ1枚と数をそろえる）
+      const i = pin >= 0 && Math.abs(x - Math.min(max, pin * step)) <= 1 ? pin : indexAt(x);
+      if (i !== cur) {
+        if (cur >= 0 && items[cur]) items[cur].classList.remove('is-now');
+        items[i].classList.add('is-now');
+        cur = i;
+        if (nowEl) nowEl.textContent = String(i + 1);
+      }
+      if (prev) prev.disabled = x <= 1;
+      if (next) next.disabled = x >= max - 1;
+    };
+    // 止まる所（カードの左の辺が左の線に来る所。終わりより先へは行かない）
+    const stopNear = (x: number) => {
+      if (step <= 0) return 0;
+      const a = Math.floor(x / step) * step;
+      const b = Math.min(max, a + step);
+      return Math.max(0, Math.min(max, x - a <= b - x ? a : b));
+    };
+    const slide = (left: number) => track.scrollTo({ left, behavior: mo2 ? 'smooth' : 'auto' });
+    const go = (dir: number) => {
+      if (max <= 1 || step <= 0) return;
+      const x = track.scrollLeft;
+      const to = dir > 0 ? Math.min(max, (Math.floor((x + 2) / step) + 1) * step) : Math.max(0, (Math.ceil((x - 2) / step) - 1) * step);
+      slide(to);
+    };
+
+    measure();
+    paint(track.scrollLeft);
+
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; paint(track.scrollLeft); });
+    }, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); paint(track.scrollLeft); }).observe(track);
+    else window.addEventListener('resize', () => { measure(); paint(track.scrollLeft); });
+
+    prev?.addEventListener('click', () => go(-1));
+    next?.addEventListener('click', () => go(1));
+    shelf.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && t.closest('input, select, textarea, [contenteditable="true"], [data-seg]')) return;
+      if (max <= 1) return;
+      e.preventDefault();
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      // カードを選んでいるとき: 隣のカードへフォーカスも一緒に移す（選んだカードが画面の外に残らない）。
+      // 前へ次へのボタンを選んでいるときは、棚だけ送る
+      const li = t ? t.closest<HTMLElement>('.br-shelf__item') : null;
+      const i = li ? items.indexOf(li) : -1;
+      if (i >= 0) {
+        const j = Math.max(0, Math.min(n - 1, i + dir));
+        if (j === i) return;
+        const to = items[j].querySelector<HTMLElement>('a[href], button:not([disabled])');
+        if (to) {
+          try { to.focus({ preventScroll: true }); } catch (err) { to.focus(); }
+          slide(Math.min(max, j * step));
+          return;
+        }
+      }
+      go(dir);
+    });
+
+    // キーボードで選んだカードを覚える（マウスで押したときは覚えない）。棚の外へ出たら忘れる
+    track.addEventListener('focusin', (e) => {
+      const t = e.target as HTMLElement | null;
+      const li = t && t.closest ? t.closest<HTMLElement>('.br-shelf__item') : null;
+      let kb = false;
+      try { kb = !!t && t.matches(':focus-visible'); } catch (err) {}
+      pin = li && kb ? items.indexOf(li) : -1;
+      paint(track.scrollLeft);
+    });
+    track.addEventListener('focusout', (e) => {
+      const to = e.relatedTarget as Node | null;
+      if (to && track.contains(to)) return;
+      pin = -1;
+      paint(track.scrollLeft);
+    });
+
+    // マウスでつかんで引く（指は端末のスクロールのまま）
+    let down = false, moved = false, sx = 0, sl = 0, pid = -1, endT = 0;
+    const endDrag = () => { track.classList.remove('is-drag'); };
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || max <= 1) return;
+      down = true; moved = false; sx = e.clientX; sl = track.scrollLeft; pid = e.pointerId;
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!down || e.pointerId !== pid) return;
+      const dx = e.clientX - sx;
+      if (!moved) {
+        if (Math.abs(dx) < 5) return;
+        moved = true;
+        clearTimeout(endT);
+        track.classList.add('is-drag');
+        try { track.setPointerCapture(pid); } catch (err) {}
+      }
+      track.scrollLeft = sl - dx;
+    });
+    const up = (e: PointerEvent) => {
+      if (!down || e.pointerId !== pid) return;
+      down = false;
+      if (!moved) return;
+      try { track.releasePointerCapture(pid); } catch (err) {}
+      // 離したら近いカードへ。着いてから、止まる所の決まり（scroll-snap）を戻す
+      track.scrollTo({ left: stopNear(track.scrollLeft), behavior: mo2 ? 'smooth' : 'auto' });
+      clearTimeout(endT);
+      endT = window.setTimeout(endDrag, mo2 ? 480 : 0);
+    };
+    track.addEventListener('pointerup', up);
+    track.addEventListener('pointercancel', up);
+    track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+
+    shelf.setAttribute('data-shelf-ready', '');
+    shelves.push({ shelf, track, items, fits: () => max <= 1 });
+  });
+
+  // 最初の1回の合図（段 2）: 1ページで最初に画面に入った棚だけ。順に出る動き（data-stagger）が終わってから
+  if (mo2 && hasIO && shelves.length) {
+    let peeked = false;
+    const peek = (s: ShelfApi) => {
+      const run = () => {
+        if (finished || s.fits() || s.track.scrollLeft > 2 || s.track.classList.contains('is-drag')) return;
+        s.items.forEach((li) => {
+          li.animate(
+            [{ translate: '0px 0px', easing: EASE_IO }, { translate: '-28px 0px', offset: 0.46, easing: EASE_IO }, { translate: '0px 0px' }],
+            { duration: 700, id: 'r4-peek' },
+          );
+        });
+      };
+      const afterStagger = () => {
+        const anims = s.items.flatMap((li) => li.getAnimations()).filter((a) => { const t = a.effect?.getComputedTiming(); return !!t && t.endTime !== Infinity; });
+        if (!anims.length) { setTimeout(run, 320); return; }
+        Promise.allSettled(anims.map((a) => a.finished)).then(() => setTimeout(run, 160));
+      };
+      const staggerIn = () => !s.track.classList.contains('br-st') || s.track.classList.contains('is-in');
+      if (staggerIn()) { setTimeout(afterStagger, 80); return; }
+      const mo = new MutationObserver(() => { if (staggerIn()) { mo.disconnect(); setTimeout(afterStagger, 80); } });
+      mo.observe(s.track, { attributes: true, attributeFilter: ['class'] });
+    };
+    whenReady(() => {
+      const io = new IntersectionObserver((entries) => {
+        const hit = entries.find((en) => en.isIntersecting);
+        if (!hit || peeked) return;
+        peeked = true;
+        io.disconnect();
+        const s = shelves.find((x) => x.track === hit.target);
+        if (s) peek(s);
+      }, { threshold: 0.5 });
+      shelves.forEach((s) => { if (!s.fits()) io.observe(s.track); });
+      finishers.push(() => { peeked = true; io.disconnect(); });
+    });
+    finishers.push(() => {
+      shelves.forEach((s) => s.items.forEach((li) => li.getAnimations().forEach((a) => { if (a.id === 'r4-peek') a.cancel(); })));
+    });
+  }
+
+  // ---------- 2. 切り替え ----------
+  //   選んでいる印（aria-pressed="true"・aria-current="page"・.is-on）を見て、白い目印の位置 --i を書くだけ。選び方はページのスクリプト。
+  //   左右の矢印キーはフォーカスがこの中にあるときだけ: 隣へ移る。その場で替える切り替え（ボタン）は、移った先を選ぶ
+  document.querySelectorAll<HTMLElement>('[data-seg]').forEach((seg) => {
+    const btns = Array.from(seg.querySelectorAll<HTMLElement>('.br-seg__b'));
+    if (!btns.length) return;
+    const mode = seg.getAttribute('data-seg') || '';
+    const isOn = (b: HTMLElement) => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-current') === 'page' || b.classList.contains('is-on');
+    const sync = () => {
+      const i = btns.findIndex(isOn);
+      seg.style.setProperty('--i', String(Math.max(0, i)));
+      seg.toggleAttribute('data-seg-none', i < 0);
+    };
+    seg.style.setProperty('--n', String(btns.length));
+    sync();
+    new MutationObserver(sync).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'aria-current', 'class'] });
+    seg.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const i = btns.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const j = Math.max(0, Math.min(btns.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
+      e.preventDefault();
+      e.stopPropagation();
+      if (j === i) return;
+      btns[j].focus();
+      if (mode !== 'nav' && (btns[j].tagName === 'BUTTON' || mode === 'jump')) btns[j].click();
+    });
+    // 跳ぶだけの切り替え（data-seg="jump"）: 棚の中のその1枚へすべらせ、.is-on を替える
+    if (mode === 'jump') {
+      seg.addEventListener('click', (e) => {
+        const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a.br-seg__b[href^="#"]');
+        if (!a) return;
+        const to = document.getElementById((a.getAttribute('href') || '').slice(1));
+        const track = to?.closest<HTMLElement>('[data-shelf-track]');
+        if (!to || !track) return;
+        e.preventDefault();
+        const first = track.querySelector<HTMLElement>('.br-shelf__item');
+        const li = to.closest<HTMLElement>('.br-shelf__item') || to;
+        track.scrollTo({ left: li.offsetLeft - (first ? first.offsetLeft : 0), behavior: mo2 ? 'smooth' : 'auto' });
+        btns.forEach((b) => b.classList.toggle('is-on', b === a));
+      });
+    }
+    seg.setAttribute('data-seg-ready', '');
+  });
+
+  // ---------- 3. 下から出る板 ----------
+  //   開く: [data-sheet-open="<id>"]（ページが書く）→ dialog.showModal()。
+  //   閉じる: ×（[data-sheet-close]）・幕を押す・Esc・つまみを下へ引く（スマホ）。下がる動き（.is-closing）のあとで close()。
+  //   閉じると、開いたボタンへフォーカスが戻る
+  const wide = window.matchMedia ? matchMedia('(min-width: 1024px)') : null;
+  const sheetOpener = new WeakMap<HTMLDialogElement, HTMLElement>();
+  const closeSheet = (dlg: HTMLDialogElement) => {
+    if (!dlg.open || dlg.classList.contains('is-closing')) return;
+    const ms = finished || reduce || LV === 0 ? 0 : LV === 1 ? 150 : 240;
+    if (!ms) { dlg.close(); return; }
+    dlg.classList.add('is-closing');
+    setTimeout(() => { dlg.classList.remove('is-closing'); if (dlg.open) dlg.close(); }, ms);
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element | null;
+    if (!t || !t.closest) return;
+    const opener = t.closest<HTMLElement>('[data-sheet-open]');
+    if (opener) {
+      const dlg = document.getElementById(opener.getAttribute('data-sheet-open') || '') as HTMLDialogElement | null;
+      if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
+        e.preventDefault();
+        sheetOpener.set(dlg, opener);
+        dlg.classList.remove('is-closing');
+        dlg.style.transform = '';
+        dlg.showModal();
+        dlg.scrollTop = 0;
+      }
+      return;
+    }
+    const closer = t.closest<HTMLElement>('[data-sheet-close]');
+    if (closer) { const dlg = closer.closest<HTMLDialogElement>('dialog'); if (dlg) closeSheet(dlg); return; }
+    // 幕（dialog の外）を押したら閉じる: dialog 自身が押されて、場所が板の外
+    if (t instanceof HTMLDialogElement && t.hasAttribute('data-sheet')) {
+      const r = t.getBoundingClientRect();
+      const me = e as MouseEvent;
+      if (me.clientX < r.left || me.clientX > r.right || me.clientY < r.top || me.clientY > r.bottom) closeSheet(t);
+    }
+  });
+  document.querySelectorAll<HTMLDialogElement>('dialog[data-sheet]').forEach((dlg) => {
+    // Esc: すぐ消さずに、下がる動きのあとで閉じる
+    dlg.addEventListener('cancel', (e) => { if (mo2 || LV === 1) { e.preventDefault(); closeSheet(dlg); } });
+    dlg.addEventListener('close', () => {
+      dlg.classList.remove('is-closing');
+      dlg.style.transform = '';
+      const op = sheetOpener.get(dlg);
+      if (op && document.contains(op)) { try { op.focus({ preventScroll: true }); } catch (err) {} }
+    });
+    // つまみ（と題の行）を下へ引いて閉じる（スマホの形のときだけ）
+    let drag = false, sy = 0, dy = 0, pid = -1;
+    const start = (e: PointerEvent) => {
+      if ((wide && wide.matches) || !dlg.open || dlg.classList.contains('is-closing')) return;
+      if ((e.target as Element).closest('button, a')) return;
+      drag = true; sy = e.clientY; dy = 0; pid = e.pointerId;
+      try { (e.currentTarget as HTMLElement).setPointerCapture(pid); } catch (err) {}
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== pid) return;
+      dy = Math.max(0, e.clientY - sy);
+      dlg.style.transform = dy ? `translateY(${dy}px)` : '';
+    };
+    const end = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== pid) return;
+      drag = false;
+      const from = `translateY(${dy}px)`;
+      dlg.style.transform = '';
+      if (dy > 72) {
+        if (!mo2) { dlg.close(); return; }
+        dlg.classList.add('is-closing');
+        const a = dlg.animate([{ transform: from }, { transform: 'translateY(100%)' }], { duration: 200, easing: EASE_OUT, fill: 'forwards' });
+        const done = () => { a.cancel(); dlg.classList.remove('is-closing'); if (dlg.open) dlg.close(); };
+        a.finished.then(done, done);
+      } else if (dy > 0 && mo2) {
+        dlg.animate([{ transform: from }, { transform: 'translateY(0px)' }], { duration: 180, easing: EASE_OUT });
+      }
+    };
+    dlg.querySelectorAll<HTMLElement>('.br-sheet__grip, .br-sheet__head').forEach((h) => {
+      h.addEventListener('pointerdown', start);
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', end);
+      h.addEventListener('pointercancel', end);
+    });
+  });
+
+  // ---------- 4. 画面の下の予約の帯 ----------
+  //   出る: after の要素（data-dock-after のセレクタ。無ければ main の最初の section）の下の端が、画面の高さの 6 割より上へ過ぎたら .is-in。
+  //   引っこむ: 予約の区画（#plans・#galleryTrack・#planCards）かフッター（.br-footer）が画面に入っている間は .is-away。
+  //   付け外しするのはクラスだけ（中のボタンの id・クリックの処理・計測は変えない）
+  (function () {
+    const dock = document.querySelector<HTMLElement>('[data-dock]');
+    if (!dock) return;
+    if (!hasIO) return;   // 見張れないときは「JS なしの形」（いつも出ている）のまま
+    let after: Element | null = null;
+    const sel = dock.getAttribute('data-dock-after') || '';
+    if (sel) { try { after = document.querySelector(sel); } catch (err) { after = null; } }
+    if (!after) after = document.querySelector('main section') || document.querySelector('main > *');
+    const zones = ['#plans', '#galleryTrack', '#planCards', '.br-footer']
+      .map((s) => document.querySelector(s))
+      .filter((el): el is Element => !!el && !dock.contains(el));
+    const inZone = new Set<Element>();
+    let past = !after;
+    const apply = () => {
+      dock.classList.toggle('is-in', past);
+      dock.classList.toggle('is-away', inZone.size > 0);
+    };
+    const ios: IntersectionObserver[] = [];
+    if (after) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          const top = en.rootBounds ? en.rootBounds.top : window.innerHeight * 0.6;
+          past = !en.isIntersecting && en.boundingClientRect.bottom <= top + 1;
+        });
+        apply();
+      }, { rootMargin: '-60% 0px 0px 0px', threshold: 0 });
+      io.observe(after);
+      ios.push(io);
+    }
+    if (zones.length) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) inZone.add(en.target); else inZone.delete(en.target); });
+        apply();
+      }, { threshold: 0 });
+      zones.forEach((z) => io.observe(z));
+      ios.push(io);
+    }
+    apply();
+    dock.setAttribute('data-dock-ready', '');
+    setTimeout(() => dock.setAttribute('data-dock-live', ''), 80);
+    // 撮るとき（br:finish）: 無理に出さない。その時のスクロールの位置の形をその場で決め直すだけ（見張りは続ける）。
+    // ページのいちばん上では引っこんだまま＝ページ全体の画像で、扉や料金の板に重ならない（ISSUES I-11）
+    finishers.push(() => {
+      const vh = window.innerHeight;
+      if (after) past = after.getBoundingClientRect().bottom <= vh * 0.6 + 1;
+      inZone.clear();
+      zones.forEach((z) => { const r = z.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) inZone.add(z); });
+      apply();
+    });
+  })();
+
+  // ---------- 5. 灯る行（BEFORE YOU RIDE） ----------
+  //   画面の高さのちょうど真ん中の線に掛かった1行だけに .is-lit（見張る帯の高さは 0＝行は上下に並ぶので、掛かるのは1本。境目だけ2本＝後から入った方）。
+  //   どの行も掛かっていない間（並びが真ん中より下・上へ過ぎた・行の間のすき間）は、最後に灯った行を灯したままにする
+  //   （最初は1行目。全部が薄い時を作らない）。段 2 だけ（段 0・1・視差効果を減らすは CSS が全部白のまま見せる＝印を付けない）
+  if (mo2 && hasIO) {
+    document.querySelectorAll<HTMLElement>('[data-lines]').forEach((ul) => {
+      const lines = Array.from(ul.querySelectorAll<HTMLElement>('.br-line'));
+      if (!lines.length) return;
+      const on = new Set<Element>();
+      let cur: Element = lines[0];
+      const io = new IntersectionObserver((entries) => {
+        if (finished) return;
+        let lastIn: Element | null = null;
+        entries.forEach((en) => {
+          if (en.isIntersecting) { on.add(en.target); lastIn = en.target; } else on.delete(en.target);
+        });
+        if (lastIn) cur = lastIn;
+        else if (on.size && !on.has(cur)) cur = lines.find((l) => on.has(l)) || cur;
+        lines.forEach((l) => l.classList.toggle('is-lit', l === cur));
+      }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+      lines.forEach((l) => io.observe(l));
+      lines[0].classList.add('is-lit');
+      ul.setAttribute('data-lines-ready', '');
+      finishers.push(() => { io.disconnect(); lines.forEach((l) => l.classList.add('is-lit')); });
+    });
+  }
+</script>
