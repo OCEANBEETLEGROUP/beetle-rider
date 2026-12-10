@@ -3,9 +3,9 @@
    読み込みの順: global.css → skin.css → r4.css（BaseLayout が import）→ ページの style
    約束: ~/brdesign_work/r4/build/CONTRACT.md（props・HTML・状態のクラス）。値: 設計書 20261203_app_ui_v4_spec.md の 2・3 章
    動き: src/components/R4Runtime.astro（状態のクラスと data 属性を付けるだけ）
-   決まり（8回目・2026-12-10）: 角は少しだけ丸く（TAKE 12/10「若干角丸に」。値は app.css の --app-r-*＝カード 6px・小さい面とボタン 4px）。ピル・丸には戻さない。
+   決まり（9回目・2026-12-10・BRIEF10 1 章）: 角は app.css の --app-r-*（カード 8px・ボタンとチップと溝 6px・小さい札とつまみ 4px）。線は 1px（--app-line-w）。ピル・丸には戻さない。
            今も同じ: 外へ落とす影なし（inset の線は可）・ぼかしなし・飾りのグラデーションなし（写真の上の暗がりだけ可）・
-           薄い 1px の線を足さない・ベージュを使わない・動かすのは transform・opacity・clip-path（灯る行の色だけ別）
+           線は形を作る 1px（--app-line）と行の間の 1px（--app-hair）だけ・ベージュを使わない・動かすのは transform・opacity・clip-path（灯る行の色だけ別）
            ここの部品（.br-shelf・.br-seg・.br-sheet・.br-dock・.br-chip--pick）は props・HTML・data 属性をそのままに、形だけ丸くした。
            新しく組む所は src/styles/app.css（.app-*）と src/components/app/ の部品を使う
    目次: 1 字／2 棚とカード／3 切り替え／4 板／5 帯／6 行／7 チップ／8 灯る行／9 区画の題の kind／10 状態と帯のあるページ
@@ -38,7 +38,7 @@
   .br-shelf__count b { font-weight: inherit; color: #fff; }
   .br-shelf--ebike .br-shelf__count { color: #fff; }   /* ピンクの地の上では白の 50% が読めない（2.6:1）＝分母も白（ebike の頼み 02:43） */
   .br-shelf__nav { display: none; gap: 8px; }
-  .br-shelf__sq { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--app-r-pill); background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+  .br-shelf__sq { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--app-r-ctl); background: transparent; color: inherit; box-shadow: inset 0 0 0 var(--app-line-w) currentColor; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
   .br-shelf__sq[disabled] { opacity: 0.35; cursor: default; }
   @media (hover: hover) {
     .br-shelf__sq:not([disabled]):hover { background: #fff; color: var(--color-ink); box-shadow: none; }
@@ -93,7 +93,7 @@
 
   /* カード: 地も枠も無い。写真（角 0）と下の2行だけ */
   .br-tile { display: block; color: inherit; text-decoration: none; }
-  .br-tile__ph { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--app-r-card); background: var(--br-s-sunk); }
+  .br-tile__ph { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--app-r-card); background: var(--br-s-sunk); outline: var(--app-line-w) solid var(--app-line); outline-offset: calc(var(--app-line-w) * -1); }   /* 9回目: 写真の外側に 1px の線 */
   .br-shelf--ebike .br-tile__ph { background: var(--br-s-sunk-ebike); }
   .br-tile__ph picture { display: block; width: 100%; height: 100%; }
   .br-tile__ph :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s var(--br-ease-out); }
@@ -121,19 +121,19 @@
      3. 切り替え（ui/Seg.astro・手で書くときは .br-seg[data-seg] ＞ .br-seg__b … ＋ i.br-seg__thumb）
         JS なし: 選んでいるボタンが白い面。R4Runtime が動くと data-seg-ready が付き、白い目印 .br-seg__thumb がすべる
      ------------------------------------------------------------------------- */
-  .br-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; margin: 0; padding: 4px; border-radius: var(--app-r-pill); background: var(--br-s-sunk); }
+  .br-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); box-sizing: border-box; width: 100%; max-width: 420px; min-height: 44px; margin: 0; padding: 4px; border-radius: var(--app-r-ctl); background: var(--br-s-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }   /* 溝＝沈んだ面＋1px の線（9回目） */
   .br-seg--wide { max-width: 720px; }
   .br-seg--mini { max-width: 120px; }
   .br-seg--ebike { background: var(--br-s-sunk-ebike); }
   /* 字の上下: 大文字の高さの真ん中を箱の真ん中に（画素で測って 0.6px 以内）。🔴 字の大きさを 12.5px などの半端にしない＝字体の上がり下がりの丸めで字が 1〜2px 下がる（スマホも 13px のまま） */
-  .br-seg__b { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 36px; margin: 0; padding: 2px 8px 1px; border: 0; border-radius: var(--app-r-pill); background: transparent; color: #fff; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 13px; letter-spacing: 0.055em; line-height: 1.2; text-align: center; text-decoration: none; text-transform: uppercase; cursor: pointer; }
+  .br-seg__b { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 36px; margin: 0; padding: 2px 8px 1px; border: 0; border-radius: var(--app-r-tag); background: transparent; color: #fff; font-family: var(--font-heading); font-weight: 700; font-style: normal; font-size: 13px; letter-spacing: 0.055em; line-height: 1.2; text-align: center; text-decoration: none; text-transform: uppercase; cursor: pointer; }
   .br-seg__b::before { content: ""; position: absolute; inset: -6px 0; }   /* 押せる高さを 48px に広げる */
   .br-seg__b:focus-visible { outline-offset: -4px; }
   .br-seg__b:is([aria-pressed="true"], [aria-current="page"], .is-on) { background: #fff; color: var(--color-ink); }
   .br-seg--mini .br-seg__b { font-size: 18px; letter-spacing: 0; padding: 0 4px; }
   /* 日本語の名前（規約の3つなど・Seg が自分で付ける）: 細長い英字の字体だと字が 80% に縮んで 12px を切る＝本文の太いゴシック・字間 0 */
   .br-seg__b--ja { padding: 0 6px; font-family: var(--font-body); font-weight: 600; font-size: 13px; letter-spacing: 0; line-height: 1.25; text-transform: none; word-break: auto-phrase; text-wrap: balance; }
-  .br-seg__thumb { display: none; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: var(--app-r-pill); background: #fff; transform: translateX(calc(100% * var(--i, 0))); pointer-events: none; }
+  .br-seg__thumb { display: none; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: var(--app-r-tag); background: #fff; transform: translateX(calc(100% * var(--i, 0))); pointer-events: none; }
   .br-seg[data-seg-ready] .br-seg__thumb { display: block; }
   .br-seg[data-seg-none] .br-seg__thumb { display: none; }   /* 選んでいる物が無いとき */
   .br-seg[data-seg-ready] .br-seg__b:is([aria-pressed="true"], [aria-current="page"], .is-on) { background: transparent; }
@@ -151,7 +151,7 @@
   .br-sheet::backdrop { background: #0A0A0A8C; }
   /* つまみ: 見える形は 36×4px。指で引く所は幅いっぱい・高さ 22px */
   .br-sheet__grip { display: block; position: relative; height: 22px; margin-inline: calc(var(--br-pad-x) * -1); touch-action: none; cursor: grab; }
-  .br-sheet__grip::before { content: ""; position: absolute; left: 50%; top: 10px; width: 36px; height: 4px; margin-left: -18px; border-radius: var(--app-r-pill); background: var(--br-mute-ink); }
+  .br-sheet__grip::before { content: ""; position: absolute; left: 50%; top: 10px; width: 36px; height: 4px; margin-left: -18px; border-radius: var(--app-r-tag); background: var(--br-mute-ink); }
   .br-sheet__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0 12px; background: #fff; touch-action: none; }
   .br-sheet__t { min-width: 0; }
   .br-sheet__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -10px 0 0; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -170,9 +170,9 @@
      5. 画面の下の予約の帯（ui/Dock.astro）
         墨の平らな帯（影なし・上の線なし）。PC でも同じ帯。6回目: DM の印は丸・中のボタンはピル（.br-btn）
      ------------------------------------------------------------------------- */
-  .br-dock { position: fixed; inset: auto 0 0 0; z-index: 90; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--color-ink); color: #fff; }
+  .br-dock { position: fixed; inset: auto 0 0 0; z-index: 90; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--color-ink); box-shadow: inset 0 var(--app-line-w) 0 var(--app-line-on-ink); color: #fff; }   /* 黒い面の上の端に白 14% の線（9回目） */
   .br-dock__in { display: flex; align-items: center; gap: 16px; box-sizing: border-box; height: var(--br-dock-h); max-width: var(--br-maxw); margin-inline: auto; padding-inline: var(--br-pad-x); }
-  .br-dock__dm { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--app-r-pill); color: #fff; box-shadow: inset 0 0 0 1.5px #fff; transition: background-color 0.15s ease, color 0.15s ease; }
+  .br-dock__dm { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--app-r-ctl); color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) #fff; transition: background-color 0.15s ease, color 0.15s ease; }
   .br-dock__dm .br-ico { width: 22px; height: 22px; }
   @media (hover: hover) {
     .br-dock__dm:hover { background: #fff; color: var(--color-ink); }
@@ -225,12 +225,12 @@
      7. チップ（今の .br-chip に足す）: 選ぶチップと、スマホで横にすべる列
      ------------------------------------------------------------------------- */
   .br-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .br-chip--pick { position: relative; flex: none; box-sizing: border-box; height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: var(--app-r-pill); background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .br-chip--pick { position: relative; flex: none; box-sizing: border-box; height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: var(--app-r-ctl); background: transparent; color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); font-size: 13px; white-space: nowrap; cursor: pointer; }
   .br-chip--pick::before { content: ""; position: absolute; inset: -6px 0; }   /* 押せる高さを 48px に広げる */
   .br-chip--pick .br-num { font-size: 15px; }
   .br-chip--pick[aria-pressed="true"] { background: #fff; color: var(--color-ink); box-shadow: none; }
   .br-chip--pick:focus-visible { outline-offset: 3px; }
-  .br-chip--pick-ink { color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+  .br-chip--pick-ink { color: var(--color-ink); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line-ink); }
   .br-chip--pick-ink[aria-pressed="true"] { background: var(--color-ink); color: #fff; box-shadow: none; }
   @media (max-width: 767px) {
     .br-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 7px; margin-block: -7px; }

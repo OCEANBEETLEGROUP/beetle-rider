@@ -5,16 +5,22 @@
    早見表（名前・いつ使う・例・ピンクの地での使い方）は ~/brdesign_work/r7/ROOM7.md と docs/20261129_skin_guide.md の「6回目」。
 
    決まり（6回目）
-   ・🔴 8回目（TAKE 12/10「角丸が完全にないと素人が作った感が出ちゃうので、若干角丸にしてほしい」）: 角は少しだけ丸く＝
-     --app-r-card 6px（カード・写真・面）／--app-r-ctl 4px（小さい面・入力・小さい写真）／--app-r-pill 4px（ボタン・札・チップ・切り替え・四角い矢印・アイコンの台）。
-     ピル（999px）・丸（50%）には戻さない（7回目 TAKE「角丸多すぎます」）。直書きの数は書かず、この3つの変数で書く。
+   ・🔴 9回目（2026-12-10・BRIEF10 1 章。TAKE「AIっぽくなりすぎず、かつノーコードの素人感も出ない、角丸とかのバランスを探して」「角丸、色の使い方、線の太さのイズム」）:
+     面は「地と似た色のベタの箱」をやめて、線で形を作る。
+     線＝太さ 1px の1種類（--app-line-w）。形を作る線 --app-line（白 30%）・行の間の線 --app-hair（白 14%）。白い面の上は --app-line-ink（墨）・--app-hair-ink（墨 12%）。
+       黒い面（--app-ink）の外側は --app-line-on-ink（白 14%）。ピンクの地は --app-line が白 45%。2px（--app-line-w2）は「選んでいる印」と赤い決まりのカードの枠だけ。
+     角＝3つだけ: --app-r-card 8px（カード・写真・面）／--app-r-ctl 6px（ボタン・入力・チップ・タブ・切り替えの溝・四角い印の台）／--app-r-tag 4px（小さい札・ボタンの中の矢印の四角・切り替えのつまみ・22px より小さい物）。
+       --app-r-pill は --app-r-ctl の別名（前の名前。新しく書かない）。入れ子は内側を小さく（外の角 − 余白。0 より小さくしない）。
+     面＝カード・行のまとまり・要点の行は塗らない（地のまま＋線）。--app-rise・--app-sel は「乗せた・押した・選んだ・開いた」ときだけ。
+       --app-sunk は切り替えの溝と入力の欄だけ。白い面は中立のボタンと選んでいるタブ・チップだけ。赤は予約・行動のボタン・選んだ印・警告の枠だけ。
+     ピル（999px）・丸（50%）には戻さない（6回目 TAKE「角丸多すぎます」）。0（7回目）にも戻さない（8回目 TAKE「素人が作った感」）。
      0 のまま: 画面の端から端までの帯の面（地図の帯・フッター・区切りの地）と、写真の中に重ねた札（.app-photo・.app-door の中の .app-tag）。
-     丸のまま残すのは Instagram のアカウントの丸い写真・進みの点・地図の駅の点とピン・切り替えの中の元から丸い小さいつまみ・楕円のロゴ（画像）だけ。
-     点検は ~/brdesign_tools/radiuscheck.py（0・4px・6px と残す物だけ通す）。🔴 global.css の @theme の --radius-* は 0 のまま（Tailwind の rounded-* は使わない）。BEETLE RUN のページは前のまま
+     丸のまま残すのは Instagram のアカウントの丸い写真・進みの点・地図の駅の点とピン・楕円のロゴ（画像）だけ。
+     点検は ~/brdesign_tools/radiuscheck.py（0・4・6・8px と残す物だけ通す）。🔴 global.css の @theme の --radius-* は 0 のまま（Tailwind の rounded-* は使わない）。BEETLE RUN のページは前のまま
    ・ここに置くのは、2つ以上の係のページに出る部品だけ。地図・帯の組み・トップの 60 MIN・ACCESS の駅を選ぶ部品・BEFORE YOU RIDE・
      免許のチェックは、持ち主の係が自分の部品の中に書く（一覧は ROOM7.md の「土台に入れていない物」）
    ・字の大きさは下の段（--app-fs-*）だけ。係は新しい px を書かない（段に無い大きさが要るときは、足さずに報告に書く）
-   ・ボタンの型は4つまで: 色の面＋四角い矢印（.app-btn--red・--pink）／線（.app-btn--line）／字＋四角い矢印（.app-more）／白い面（.app-btn）。12/10 から角は全部 0
+   ・ボタンの型は4つまで: 色の面＋四角い矢印（.app-btn--red・--pink）／線（.app-btn--line・1px の白）／字＋四角い矢印（.app-more）／白い面（.app-btn）。角は --app-r-ctl・中の矢印の四角は --app-r-tag
    ・影は付けない（面の内側の線＝inset の box-shadow はよい）・透けるぼかしを使わない・飾りのグラデーションを使わない（写真の上の暗がりだけ）
    ・ベージュは地図の陸だけ・絵文字を印に使わない・目に見える字にダッシュを入れない
    ・数字のタイル（.app-fact）は押せない（button・aria-pressed・押した手応えを付けない）。押せる行は .app-kv__r・.app-row・.app-card（a か button）
@@ -22,19 +28,27 @@
    =========================================================================== */
 
 :root {
-  /* 角 */
-  --app-r-card: 6px;              /* カード・写真・行のまとまり・板（8回目 12/10: 0 → 6px＝少しだけ丸く） */
-  --app-r-ctl: 4px;               /* 小さな面（入力の中の物・小さい写真）（8回目: 4px） */
-  --app-r-pill: 4px;              /* ボタン・チップ・札・切り替え（8回目: 4px。ピル 999px には戻さない） */
+  /* 角（9回目 12/10・BRIEF10 1-2: 数は3つだけ） */
+  --app-r-card: 8px;              /* カード・写真・行のまとまり・板・地図の説明の箱（8回目 6px → 8px） */
+  --app-r-ctl: 6px;               /* ボタン・入力・チップ・タブ・切り替えの溝・四角い印の台（8回目 4px → 6px） */
+  --app-r-tag: 4px;               /* 小さい札・ボタンの中の矢印の四角・切り替えのつまみ・22px より小さい物 */
+  --app-r-pill: var(--app-r-ctl); /* 前の名前（＝--app-r-ctl）。新しく書かない */
+  /* 線（9回目 12/10・BRIEF10 1-1: 太さは 1px の1種類。線で形を作る） */
+  --app-line-w: 1px;              /* 線の太さ（1.5px・3px の線は使わない） */
+  --app-line-w2: 2px;             /* 「選んでいる印」（タブの下の線・進みの棒・ヘッダーのホバーの線）と赤い決まりのカードの枠だけ */
+  --app-line: #FFFFFF4D;          /* 形を作る線（白 30%）: カード・写真・入力・チップ・切り替えの溝・四角い印の台の外側 */
+  --app-line-ink: #0A0A0A;        /* 白い面の上の形を作る線（墨） */
+  --app-hair-ink: #0A0A0A1F;      /* 白い面の上の行の間の線（墨 12%） */
+  --app-line-on-ink: #FFFFFF24;   /* 黒い面（--app-ink）の外側の線（白 14%）＝地との境 */
   /* 面と字の色（深い赤のページ。ピンクの地は下の .app-pink・.bg-ebike で入れ替わる） */
   --app-bg: var(--color-deep-red);
   --app-fg: #fff;
-  --app-sunk: var(--br-s-sunk);    /* 沈んだ面: 切り替えの溝・入力の欄・丸い印の地 */
-  --app-rise: var(--br-s-rise);    /* 上がった面: カード・行のまとまり・板 */
+  --app-sunk: var(--br-s-sunk);    /* 沈んだ面: 切り替えの溝・入力の欄だけ（9回目） */
+  --app-rise: var(--br-s-rise);    /* 上がった面: 乗せた・押している・開いた板（9回目: カード・行のまとまりの地には使わない＝線で形を作る） */
   --app-sel: var(--br-s-rise2);    /* 選んでいる・押している・開いている行 */
   --app-mute: var(--br-mute);      /* 小さい字の灰色 */
   --app-soft: #E7D9D7;             /* 上がった面の上の説明の字（灰色より明るい） */
-  --app-hair: #FFFFFF24;           /* 行の間の細い線 */
+  --app-hair: #FFFFFF24;           /* 行の間の細い線（白 14%） */
   --app-accent: var(--color-brand);
   --app-ink: var(--color-ink);     /* 黒い面（RIDE GUIDE・BEFORE YOU RIDE の数える板・免許の答え・下のバー）。黒い面の色はこの変数1つ */
   /* 幅と余白 */
@@ -109,6 +123,7 @@
   --app-mute: #F6D6DF;
   --app-soft: #fff;
   --app-hair: #FFFFFF38;
+  --app-line: #FFFFFF73;          /* ピンクの地の形を作る線（白 45%） */
   --app-accent: var(--color-ink);
 }
 /* ピンクの地のページでも、板・ヘッダー・フッターは深い赤の組に戻す */
@@ -120,6 +135,7 @@
   --app-mute: var(--br-mute);
   --app-soft: #E7D9D7;
   --app-hair: #FFFFFF24;
+  --app-line: #FFFFFF4D;
   --app-accent: var(--color-brand);
 }
 
@@ -177,24 +193,24 @@
   /* -------------------------------------------------------------------------
      4. ボタン（ピル）・丸いボタン・字＋丸い矢印
      ------------------------------------------------------------------------- */
-  .app-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; min-height: var(--app-tap); padding: 0 22px; border: 0; border-radius: var(--app-r-pill); background: #fff; color: var(--color-ink); font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-btn); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; line-height: 1; white-space: nowrap; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s, color .18s; }
+  .app-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; min-height: var(--app-tap); padding: 0 22px; border: 0; border-radius: var(--app-r-ctl); background: #fff; color: var(--color-ink); font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-btn); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; line-height: 1; white-space: nowrap; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s, color .18s; }
   .app-btn--red { background: var(--color-brand); color: #fff; }
   .app-btn--pink { background: var(--color-ebike); color: #fff; }
-  .app-btn--ink { background: var(--app-ink); color: #fff; }
-  .app-btn--line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+  .app-btn--ink { background: var(--app-ink); color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line-on-ink); }
+  .app-btn--line { background: transparent; color: #fff; box-shadow: inset 0 0 0 var(--app-line-w) #fff; }   /* 9回目: 1px の白（乗せると白い面に墨の字＝下の「状態と動き」） */
   .app-btn--block { display: flex; width: 100%; }
   .app-btn--lg { min-height: 54px; font-size: var(--app-fs-btn-lg); padding: 0 24px; }
   .app-btn--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-15); letter-spacing: .02em; text-transform: none; }
-  .app-btn[disabled], .app-btn.is-off { background: var(--app-sunk); color: #FFFFFF66; box-shadow: none; cursor: not-allowed; }
-  .app-btn .app-btn__go { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -10px; border-radius: var(--app-r-pill); background: var(--color-ink); color: #fff; transition: transform .25s var(--app-spring); }
+  .app-btn[disabled], .app-btn.is-off { background: transparent; color: #FFFFFF66; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-hair); cursor: not-allowed; }
+  .app-btn .app-btn__go { display: grid; place-items: center; width: 28px; height: 28px; margin-right: -10px; border-radius: var(--app-r-tag); background: var(--color-ink); color: #fff; transition: transform .25s var(--app-spring); }
   :is(.app-btn--red, .app-btn--pink, .app-btn--ink, .app-btn--line) .app-btn__go { background: #fff; color: var(--color-ink); }
-  .app-ibtn { display: grid; place-items: center; width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: var(--app-r-pill); background: var(--app-rise); color: #fff; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s; }
-  .app-ibtn--white { background: #fff; color: var(--color-ink); }
-  .app-ibtn--sunk { background: var(--app-sunk); }
+  .app-ibtn { display: grid; place-items: center; width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; cursor: pointer; transition: transform .14s var(--app-ease), background-color .18s, color .18s, box-shadow .18s; }   /* 9回目: 塗らずに 1px の線 */
+  .app-ibtn--white { background: #fff; color: var(--color-ink); box-shadow: none; }
+  .app-ibtn--sunk { background: transparent; }   /* 前の名前（9回目から地は塗らない＝.app-ibtn と同じ） */
   .app-ibtn--s { width: 44px; height: 44px; }
   .app-ibtn[disabled] { color: #FFFFFF4D; cursor: default; }
   .app-more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-btn); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; line-height: 1; color: inherit; }
-  .app-more > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--app-r-pill); border: 1.5px solid currentColor; transition: transform .25s var(--app-spring); }
+  .app-more > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--app-r-tag); border: var(--app-line-w) solid currentColor; transition: transform .25s var(--app-spring); }
 
   /* -------------------------------------------------------------------------
      5. チップ（押して絞る・選ぶ）・札（押せない）
@@ -202,17 +218,17 @@
   .app-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
   .app-chips--rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--app-pad-x) * -1); padding-inline: var(--app-pad-x); scroll-snap-type: x proximity; scroll-padding-inline: var(--app-pad-x); }
   .app-chips--rail::-webkit-scrollbar { display: none; }
-  .app-chip { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--app-r-pill); background: var(--app-rise); color: #fff; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); line-height: 1; white-space: nowrap; flex: none; scroll-snap-align: start; cursor: pointer; transition: transform .14s var(--app-ease), background-color .2s, color .2s; }
-  .app-chip[aria-pressed="true"], .app-chip.is-on { background: #fff; color: var(--color-ink); }
+  .app-chip { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); line-height: 1; white-space: nowrap; flex: none; scroll-snap-align: start; cursor: pointer; transition: transform .14s var(--app-ease), background-color .2s, color .2s, box-shadow .2s; }
+  .app-chip[aria-pressed="true"], .app-chip.is-on { background: #fff; color: var(--color-ink); box-shadow: none; }
   .app-chip--en { font-family: var(--app-font-head); font-size: var(--app-fs-tab); letter-spacing: .04em; text-transform: uppercase; }
   .app-chip img { width: 24px; height: 16px; object-fit: cover; }
-  .app-chip[disabled] { color: #FFFFFF59; background: var(--app-sunk); cursor: default; }
+  .app-chip[disabled] { color: #FFFFFF59; background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-hair); cursor: default; }
   .app-chip__n { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-15); opacity: .6; }
-  .app-tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: var(--app-r-pill); background: var(--color-brand); color: #fff; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-14); letter-spacing: .05em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+  .app-tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: var(--app-r-tag); background: var(--color-brand); color: #fff; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-14); letter-spacing: .08em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
   .app-tag--pink { background: var(--color-ebike); }
   .app-tag--white { background: #fff; color: var(--color-ink); }
   .app-tag--ink { background: var(--app-ink); color: #fff; }
-  .app-tag--line { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .app-tag--line { background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) currentColor; }
   :is(.app-photo, .app-door) .app-tag { border-radius: 0; }   /* 8回目: 写真の中に重ねた札は角 0 のまま（BRIEF9 2-0） */
   .app-tag--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-12); letter-spacing: .02em; text-transform: none; }
   .app-tag__star { width: 13px; height: 13px; margin-right: 5px; fill: var(--color-brand); stroke: none; flex: none; }
@@ -220,9 +236,9 @@
   /* -------------------------------------------------------------------------
      6. 切り替え（.app-seg）: 2〜3個から1つを選ぶ。白いつまみが動く
      ------------------------------------------------------------------------- */
-  .app-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 5px; border-radius: var(--app-r-pill); background: var(--app-sunk); isolation: isolate; }
-  .app-seg__knob { position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: var(--app-r-pill); background: #fff; transform: translateX(var(--app-kx, 0)); transition: transform .34s var(--app-spring), width .34s var(--app-spring), background-color .2s; }
-  .app-seg__b { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--app-r-pill); background: none; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-tab); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; line-height: 1; color: #FFFFFFB3; white-space: nowrap; cursor: pointer; transition: color .2s; }
+  .app-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 5px; border-radius: var(--app-r-ctl); background: var(--app-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); isolation: isolate; }   /* 溝＝沈んだ面＋1px の線（9回目） */
+  .app-seg__knob { position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: var(--app-r-tag); background: #fff; transform: translateX(var(--app-kx, 0)); transition: transform .34s var(--app-spring), width .34s var(--app-spring), background-color .2s; }
+  .app-seg__b { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--app-r-tag); background: none; font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-tab); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; line-height: 1; color: #FFFFFFB3; white-space: nowrap; cursor: pointer; transition: color .2s; }
   .app-seg__b[aria-pressed="true"], .app-seg__b[aria-current="page"] { color: var(--color-ink); }
   .app-seg:not(.is-js) .app-seg__b:is([aria-pressed="true"], [aria-current="page"]) { background: #fff; }   /* JS が動く前・無いときも、選んだ側が白い面で見える */
   .app-seg--lg .app-seg__b { min-height: 48px; font-size: var(--app-fs-btn-lg); font-weight: 800; font-style: italic; letter-spacing: .01em; }
@@ -239,11 +255,11 @@
   /* -------------------------------------------------------------------------
      7. カード・写真のカード
      ------------------------------------------------------------------------- */
-  .app-card { display: block; border-radius: var(--app-r-card); background: var(--app-rise); padding: 20px; color: #fff; text-decoration: none; }
+  .app-card { display: block; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); padding: 20px; color: #fff; text-decoration: none; }   /* 9回目: 塗らずに 1px の線（--app-rise は乗せた・押したときだけ） */
   .app-card.app-stack { display: grid; }                  /* <AppCard stack>＝中身を縦に間をあけて並べる */
-  .app-card--ink { background: var(--app-ink); }          /* 黒い面（店が答える・案内する所だけ。ピンクの地でも黒） */
+  .app-card--ink { background: var(--app-ink); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line-on-ink); }          /* 黒い面（店が答える・案内する所だけ。ピンクの地でも黒）。外側に白 14% の線＝地との境 */
   a.app-card, button.app-card { transition: transform .16s var(--app-ease), background-color .2s; }
-  .app-photo { position: relative; display: block; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); color: #fff; text-decoration: none; isolation: isolate; }
+  .app-photo { position: relative; display: block; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); color: #fff; text-decoration: none; isolation: isolate; outline: var(--app-line-w) solid var(--app-line); outline-offset: calc(var(--app-line-w) * -1); }   /* 9回目: 写真の外側に 1px の線（写真の上に描く＝outline） */
   .app-photo > :is(img, video), .app-photo > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .7s var(--app-ease); }
   .app-photo::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #0A0A0AD9 0%, #0A0A0A8C 34%, #0A0A0A00 68%); pointer-events: none; }   /* 写真の上の字を読むための暗がり（飾りではない） */
   .app-photo--flat::after { background: #0A0A0A66; }
@@ -254,11 +270,10 @@
   /* -------------------------------------------------------------------------
      8. 行のまとまり（.app-list＋.app-row）・開く行（.app-acc）・入力
      ------------------------------------------------------------------------- */
-  .app-list { margin: 0; padding: 0; list-style: none; border-radius: var(--app-r-card); background: var(--app-rise); overflow: hidden; }
+  .app-list { margin: 0; padding: 0; list-style: none; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); overflow: hidden; }   /* 9回目: 塗らずに 1px の線 */
   .app-row { display: flex; align-items: center; gap: 14px; box-sizing: border-box; min-height: 60px; padding: 12px 18px; width: 100%; text-align: left; text-decoration: none; color: inherit; position: relative; transition: background-color .15s; }
   .app-row + .app-row, .app-list > * + * { border-top: 1px solid var(--app-hair); }
-  .app-row__ic { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--app-r-pill); background: var(--app-sunk); }
-  .app-sheet .app-row__ic { background: var(--app-rise); }
+  .app-row__ic { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
   .app-row__k { flex: none; width: 74px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .05em; text-transform: uppercase; color: var(--app-mute); line-height: 1.2; }
   .app-row__k--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-13); letter-spacing: 0; text-transform: none; }
   .app-row__v { flex: 1; min-width: 0; font-weight: 600; font-size: var(--app-fs-15); line-height: 1.5; }
@@ -271,10 +286,10 @@
   .app-acc > summary::-webkit-details-marker { display: none; }
   .app-acc__q { flex: 1; min-width: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-q); line-height: 1.5; text-wrap: pretty; }
   .app-acc__q small { display: block; margin-bottom: 2px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-12); color: var(--app-mute); }
-  .app-acc__x { position: relative; display: block; width: 32px; height: 32px; flex: none; border-radius: var(--app-r-pill); background: var(--app-sunk); transition: background-color .2s, transform .3s var(--app-spring); }
-  .app-acc__x::before, .app-acc__x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: #fff; border-radius: var(--app-r-pill); transition: transform .3s var(--app-spring), background-color .2s; }
+  .app-acc__x { position: relative; display: block; width: 32px; height: 32px; flex: none; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); transition: background-color .2s, box-shadow .2s, transform .3s var(--app-spring); }
+  .app-acc__x::before, .app-acc__x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: #fff; border-radius: 0; transition: transform .3s var(--app-spring), background-color .2s; }
   .app-acc__x::after { transform: rotate(90deg); }
-  .app-acc[open] .app-acc__x { background: #fff; transform: rotate(180deg); }
+  .app-acc[open] .app-acc__x { background: #fff; box-shadow: none; transform: rotate(180deg); }
   .app-acc[open] .app-acc__x::before, .app-acc[open] .app-acc__x::after { background: var(--color-ink); }
   .app-acc[open] .app-acc__x::after { transform: rotate(0); }
   .app-acc[open] > summary { background: var(--app-sel); }
@@ -283,11 +298,11 @@
   .app-acc__a p + p { margin-top: .7em; }
   .app-acc__a .app-note { color: var(--app-soft); }
   .app-acc.is-hide { display: none; }
-  .app-input { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: var(--app-r-pill); background: var(--app-sunk); color: var(--app-mute); }
+  .app-input { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: var(--app-r-ctl); background: var(--app-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: var(--app-mute); }
   .app-input input { flex: 1; min-width: 0; height: 52px; border: 0; background: none; color: #fff; font: inherit; font-size: var(--app-fs-16); outline: none; }   /* 16px より小さくしない（iPhone が画面を寄せる） */
   .app-input input::placeholder { color: var(--app-mute); }
   .app-input:focus-within { box-shadow: inset 0 0 0 2px #fff; color: #fff; }
-  .app-select { position: relative; display: flex; align-items: center; min-height: 56px; border-radius: var(--app-r-pill); background: var(--app-sunk); }
+  .app-select { position: relative; display: flex; align-items: center; min-height: 56px; border-radius: var(--app-r-ctl); background: var(--app-sunk); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
   .app-select select { appearance: none; -webkit-appearance: none; width: 100%; height: 56px; padding: 0 52px 0 22px; border: 0; border-radius: inherit; background: none; color: #fff; font: inherit; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); outline: none; }
   .app-select .app-ic { position: absolute; right: 20px; pointer-events: none; }
   .app-select:focus-within { box-shadow: inset 0 0 0 2px #fff; }
@@ -308,8 +323,8 @@
      10. 目盛り（.app-meter）・棚（.app-shelf）と、その下の行（点・何枚目・矢印）
      ------------------------------------------------------------------------- */
   .app-meter { display: flex; gap: 5px; }
-  .app-meter i { flex: 1; height: 8px; border-radius: var(--app-r-pill); background: var(--app-sunk); position: relative; overflow: hidden; }
-  .app-meter i::after { content: ""; position: absolute; inset: 0; border-radius: var(--app-r-pill); background: #fff; transform: translateX(-101%); transition: transform .4s var(--app-ease); }
+  .app-meter i { flex: 1; height: 8px; border-radius: 0; background: var(--app-sunk); position: relative; overflow: hidden; }   /* 進みの棒（線の仲間＝角なし） */
+  .app-meter i::after { content: ""; position: absolute; inset: 0; border-radius: 0; background: #fff; transform: translateX(-101%); transition: transform .4s var(--app-ease); }
   .app-meter i.is-on::after { transform: none; }
   .app-meter i.is-no::after { transform: none; background: var(--color-brand-hot); }
   .app-meter--thin i { height: 4px; }
@@ -334,24 +349,23 @@
   .app-scrim.is-open { opacity: 1; pointer-events: auto; }
   .app-sheet { position: fixed; z-index: var(--app-z-sheet); left: 0; right: 0; bottom: 0; max-height: 92vh; display: flex; flex-direction: column; border-radius: var(--app-r-card) var(--app-r-card) 0 0; background: var(--app-rise); color: #fff; transform: translateY(102%); transition: transform .42s var(--app-ease), visibility 0s .42s; visibility: hidden; }
   .app-sheet.is-open { transform: none; visibility: visible; transition: transform .42s var(--app-ease), visibility 0s; }
-  .app-sheet__grip { flex: none; width: 44px; height: 5px; margin: 10px auto 2px; border-radius: var(--app-r-pill); background: #FFFFFF59; }
+  .app-sheet__grip { flex: none; width: 44px; height: 5px; margin: 10px auto 2px; border-radius: var(--app-r-tag); background: #FFFFFF59; }
   .app-sheet__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 12px 20px; }
   .app-sheet__title { font-size: var(--app-fs-26); }
   .app-sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 14px calc(20px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
   .app-sheet__body > * { flex: none; }
   .app-sheet__body.app-stack { display: flex; flex-direction: column; gap: var(--app-gap); }
-  .app-sheet .app-list { background: var(--app-sunk); }
 
   /* -------------------------------------------------------------------------
      12. スマホの下のバー（.app-bar・1023px まで）
      ------------------------------------------------------------------------- */
-  .app-bar { position: fixed; z-index: var(--app-z-bar); left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: var(--app-bar-h); padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--app-ink); color: #fff; transition: transform var(--app-t2) var(--app-ease); }
+  .app-bar { position: fixed; z-index: var(--app-z-bar); left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: var(--app-bar-h); padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--app-ink); box-shadow: inset 0 var(--app-line-w) 0 var(--app-line-on-ink); color: #fff; transition: transform var(--app-t2) var(--app-ease); }   /* 黒い面の上の端に白 14% の線 */
   .app-bar .app-btn { flex: 1; padding: 0 12px; min-height: 52px; }
   .app-bar .app-ibtn { width: 52px; height: 52px; }
   .app-bar__t { flex: 1; min-width: 0; margin: 0; padding-left: 10px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-15); letter-spacing: .05em; text-transform: uppercase; line-height: 1.1; color: var(--app-mute); }
   .app-bar__t b { display: block; font-weight: 800; font-style: italic; font-size: var(--app-fs-26); letter-spacing: 0; color: #fff; white-space: nowrap; }
   .app-bar__t b small { font-size: var(--app-fs-15); font-style: normal; font-weight: 700; }
-  .app-bar__go { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; box-sizing: border-box; min-height: 52px; padding: 0 6px 0 18px; border: 0; border-radius: var(--app-r-pill); color: #fff; font-family: var(--app-font-head); text-align: left; text-decoration: none; line-height: 1; cursor: pointer; transition: transform var(--app-t1) var(--app-ease); }
+  .app-bar__go { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; box-sizing: border-box; min-height: 52px; padding: 0 6px 0 18px; border: 0; border-radius: var(--app-r-ctl); color: #fff; font-family: var(--app-font-head); text-align: left; text-decoration: none; line-height: 1; cursor: pointer; transition: transform var(--app-t1) var(--app-ease); }
   .app-bar__go small { font-weight: 700; font-size: var(--app-fs-13); letter-spacing: .08em; text-transform: uppercase; }
   .app-bar__go b { font-weight: 800; font-style: italic; font-size: var(--app-fs-22); white-space: nowrap; }
   .app-bar__go b i { font-style: normal; font-weight: 700; font-size: var(--app-fs-13); margin-left: 3px; }
@@ -365,7 +379,7 @@
   .app-tabs__in { display: flex; align-items: center; gap: 16px; min-height: var(--app-tabs-h); }
   .app-tabs__rail { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--app-pad-x) * -1); padding-inline: var(--app-pad-x); scroll-padding-inline: var(--app-pad-x); }
   .app-tabs__rail::-webkit-scrollbar { display: none; }
-  .app-tabs__t { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px; border-radius: var(--app-r-pill); font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-tab); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: #fff; transition: background-color .2s, color .2s; }
+  .app-tabs__t { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px; border-radius: var(--app-r-ctl); font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-tab); letter-spacing: .05em; text-transform: uppercase; text-decoration: none; white-space: nowrap; color: #fff; transition: background-color .2s, color .2s; }
   .app-tabs__t[aria-current="true"] { background: #fff; color: var(--color-ink); }
   .app-tabs__cta { display: none; }
   .app-tabs__price { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-price); line-height: 1; white-space: nowrap; }
@@ -374,13 +388,13 @@
   /* -------------------------------------------------------------------------
      14. 要点の行（.app-kv）: 1行＝1つの言い切り。行き先のある行だけ a か button にして、右に白い丸の矢印
      ------------------------------------------------------------------------- */
-  .app-kv { display: grid; margin: 0; padding: 0; list-style: none; border-radius: var(--app-r-card); background: var(--app-rise); overflow: hidden; }
+  .app-kv { display: grid; margin: 0; padding: 0; list-style: none; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); overflow: hidden; }   /* 9回目: 塗らずに 1px の線 */
   .app-kv > * + * { border-top: 1px solid var(--app-hair); }
   .app-kv__r { display: flex; align-items: center; gap: 14px; box-sizing: border-box; min-height: 68px; padding: 12px 14px 12px 20px; text-align: left; text-decoration: none; color: inherit; width: 100%; transition: background-color var(--app-t1); }
   .app-kv__t { flex: 1; min-width: 0; font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-kv); line-height: 1.25; letter-spacing: .01em; text-transform: uppercase; }
   .app-kv__star { display: inline-block; width: .84em; height: .84em; margin-right: .26em; vertical-align: -.05em; color: var(--color-brand-hot); fill: currentColor; stroke: none; }
   :is(.app-pink, .bg-ebike) .app-kv__star { color: #fff; }
-  .app-kv__go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--app-r-pill); background: #fff; color: var(--color-ink); transition: transform .25s var(--app-spring); }
+  .app-kv__go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; transition: transform .25s var(--app-spring), background-color .18s, color .18s, box-shadow .18s; }   /* 9回目: 地は透明＋1px の線（乗せると白い面に墨の矢印） */
 
   /* -------------------------------------------------------------------------
      15. 数字の行（.app-facts＋.app-fact）: 印＋大きい数字＋ひとこと。🔴 押せない（見せるだけ）
@@ -460,11 +474,12 @@
   @media (max-width: 1023px) {
     /* スマホの質問の一覧: 2つのまとまりを1枚につなぐ */
     .app-qa__cols { gap: 0; }
-    .app-qa__cols .app-list:first-child { border-radius: var(--app-r-card) var(--app-r-card) 0 0; }
-    .app-qa__cols .app-list:last-child { border-radius: 0 0 var(--app-r-card) var(--app-r-card); border-top: 1px solid var(--app-hair); }
-    .app-qa__cols .app-list:only-child { border-radius: var(--app-r-card); border-top: 0; }
+    /* 9回目: 外側の線は2枚で1つの枠に（つなぎ目は行の間の線 1本だけ） */
+    .app-qa__cols .app-list:first-child { border-radius: var(--app-r-card) var(--app-r-card) 0 0; box-shadow: inset var(--app-line-w) 0 0 var(--app-line), inset calc(var(--app-line-w) * -1) 0 0 var(--app-line), inset 0 var(--app-line-w) 0 var(--app-line); }
+    .app-qa__cols .app-list:last-child { border-radius: 0 0 var(--app-r-card) var(--app-r-card); border-top: 1px solid var(--app-hair); box-shadow: inset var(--app-line-w) 0 0 var(--app-line), inset calc(var(--app-line-w) * -1) 0 0 var(--app-line), inset 0 calc(var(--app-line-w) * -1) 0 var(--app-line); }
+    .app-qa__cols .app-list:only-child { border-radius: var(--app-r-card); border-top: 0; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
     .app-qa.is-filter .app-qa__cols { gap: 12px; }
-    .app-qa.is-filter .app-qa__cols .app-list { border-radius: var(--app-r-card); border-top: 0; }
+    .app-qa.is-filter .app-qa__cols .app-list { border-radius: var(--app-r-card); border-top: 0; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
   }
   @media (min-width: 1024px) {
     .app-pc { display: inline; }
@@ -506,6 +521,15 @@
     .app-faq .app-qa__tools { grid-template-columns: 1fr; }
   }
 
+  /* 9回目（BRIEF10 1-4）: 乗せたとき。線のボタンは白い面に墨の字・線で形を作った押せる物は上がった面（layer の中＝ページの部品の乗せた形が勝つ。ヘッダーは skin.css の 7-b） */
+  @media (hover: hover) {
+    .app-btn--line:hover { background: #fff; color: var(--color-ink); box-shadow: none; }
+    .app-btn--line:hover .app-btn__go { background: var(--color-ink); color: #fff; }
+    :is(a, button).app-card:not(.app-card--ink):hover { background: var(--app-rise); }
+    .app-chip:not([aria-pressed="true"]):not(.is-on):not([disabled]):hover { background: var(--app-rise); }
+    :is(a, button).app-ibtn:not(.app-ibtn--white):not([disabled]):not(.br-header *):hover { background: var(--app-rise); }
+  }
+
   /* キーボードで選んだときの枠: 白い線 2px（白い面の上でも見えるように外に 3px。行は中に） */
   :is(.app-btn, .app-ibtn, .app-chip, .app-seg__b, .app-tabs__t, .app-more, .app-card, .app-photo, .app-door, .app-bar__go, .app-fact__a):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   :is(.app-row, .app-kv__r, .app-acc > summary):focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
@@ -526,7 +550,7 @@ a.app-photo:active { transform: scale(.985); }
   .app-btn--red:hover { background: var(--color-brand-hot); }
   a.app-photo:hover > :is(img, video), a.app-photo:hover > picture > img { transform: scale(1.04); }
   :is(a, button).app-kv__r:hover { background: var(--app-sel); }
-  .app-kv__r:hover .app-kv__go { transform: translateX(4px); }
+  .app-kv__r:hover .app-kv__go { transform: translateX(4px); background: #fff; color: var(--color-ink); box-shadow: none; }
   a:hover .app-more > i, a.app-more:hover > i { transform: translateX(4px); }
   .app-tabs__t:not([aria-current="true"]):hover { background: var(--app-rise); }
 }
