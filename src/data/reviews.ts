@@ -1,6 +1,6 @@
 /**
  * Google レビューデータ（手動キュレーション）
- * 出典: Google Maps「BEETLE RIDER | OCEANBEETLE KAMAKURA」2026-07-06 取得
+ * 出典: Google Maps「BEETLE RIDER | OCEANBEETLE KAMAKURA」2026-07-06 取得（レビューの文）・2026-12-11 に数え直した（評価と件数）
  * 更新手順: Googleマップのレビューから転記 → rating/count を最新化
  * ※実在レビューのみ掲載すること（創作は絶対禁止）
  *
@@ -9,9 +9,10 @@
  */
 
 export const GOOGLE_RATING = 5.0;
-export const GOOGLE_REVIEW_COUNT = 111;
+export const GOOGLE_REVIEW_COUNT = 221;
 /** 画面に出す数（TAKE 2026-12-08「Googleレビュー200件以上です」）。ページの字はこれを使う。
- *  上の GOOGLE_REVIEW_COUNT（2026-07-06 に数えた 111）は構造化データ（JSON-LD の reviewCount）だけが使う＝実際の数を TAKE に確かめてから直す */
+ *  上の GOOGLE_REVIEW_COUNT は構造化データ（JSON-LD の reviewCount）だけが使う。2026-12-11 に Google マップで数えた 221 件
+ *  （5つ星 217・4つ星 2・1つ星 2＝平均 4.95・Google の表示は 5.0）。前は 2026-07-06 の 111 */
 export const GOOGLE_REVIEW_LABEL = '200+';
 export const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/BiByu9Q6iXXFKN9E9';
 /** データが実レビューか（サンプル時は false にして schema 出力を止める） */

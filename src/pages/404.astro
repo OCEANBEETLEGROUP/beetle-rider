@@ -1,0 +1,39 @@
+---
+/**
+ * 404（11回目・2026-12-11・BRIEF12 A9・前の日の変更提案の OK）: 無い URL に出すページ。日英を1枚に（「ページが見つかりません／Page not found」）。
+ *   Cloudflare Pages は dist/404.html があると、無い URL にこのページを 404 で返す（無いときはトップを 200 で返していた）。
+ *   検索に出さない（noindex）・サイトマップは @astrojs/sitemap が 404 を載せない。ヘッダーとフッターは共通（どのリンクも赤くしない＝activePage="legal"）。
+ *   ボタンは4つ: トップ・CHOPPER・E-BIKE・ACCESS（行き先は日本語のページ。英語のページへはヘッダーの EN から）
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AppBtn from '../components/app/AppBtn.astro';
+---
+
+<BaseLayout title="ページが見つかりません｜Page not found｜BEETLE RIDER" description="ページが見つかりません。Page not found." activePage="legal" headerLogo="chopper" noindex>
+  <section class="app-sec nf" data-room="head" aria-labelledby="nf-t">
+    <div class="app-wrap">
+      <h1 class="app-h1" id="nf-t">Page not found.</h1>
+      <p class="app-sub" lang="ja">ページが見つかりません</p>
+      <nav class="nf__go" aria-label="Pages">
+        <AppBtn href="/" size="lg" go>TOP</AppBtn>
+        <AppBtn href="/chopper/" tone="red" size="lg" go>CHOPPER</AppBtn>
+        <AppBtn href="/ebike/" tone="pink" size="lg" go>E-BIKE</AppBtn>
+        <AppBtn href="/access/" tone="line" size="lg" go>ACCESS</AppBtn>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { padding-block: 56px var(--app-sec-y); }
+  .nf .app-sub { margin-top: 10px; }
+  .nf__go { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 32px; max-width: 560px; }
+  .nf__go > :global(.app-btn) { justify-content: space-between; }
+  @media (min-width: 768px) {
+    .nf { padding-top: 80px; }
+    .nf__go { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (min-width: 1024px) {
+    .nf__go { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
+  }
+</style>

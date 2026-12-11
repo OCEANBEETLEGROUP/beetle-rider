@@ -120,7 +120,7 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
       </div>
       <div class="ac-acts" data-bar-away>
         <AppBtn href={mapUrl} target="_blank" rel="noopener" size="lg" jp class="ac-acts__map"><AppIc name="pin" />{L.mapBtn}</AppBtn>
-        <AppIbtn icon="tel" tone="white" label={L.telLabel} href={tel} class="ac-acts__tel" />
+        <AppBtn href={tel} size="lg" jp class="ac-acts__tel"><AppIc name="tel" />{L.telLabel}</AppBtn>
       </div>
       <div class="app-list ac-rows">
         <a class="app-row" href={mapUrl} target="_blank" rel="noopener">
@@ -194,7 +194,7 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
     </div>
   </section>
 
-  {/* 3 LUGGAGE 荷物預かり（帯のすぐ後＝上の余白はふつうに取る。PC の一覧は 640px まで） */}
+  {/* 3 LUGGAGE 荷物預かり（帯のすぐ後＝上の余白はふつうに取る。PC は題が左・一覧が右で中身の幅いっぱい＝12/11） */}
   <section class="app-sec ac-lugsec" aria-labelledby="ac-lug-t">
     <div class="app-wrap ac-lug">
       <div class="ac-lug__head">
@@ -319,9 +319,12 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   .ac-facts li::before { content: "／"; display: inline-block; width: 1.5em; text-align: center; font-family: var(--font-body); font-weight: 400; color: var(--app-mute); }
   .ac-facts__star { margin-right: .2em; color: var(--color-brand-hot); }
 
-  .ac-acts { display: flex; align-items: center; gap: 10px; }
-  .ac-acts > :global(.app-btn) { flex: 1; min-width: 0; }
-  .ac-acts > :global(.app-ibtn) { width: 60px; height: 60px; }
+  /* 11回目（12/11・BRIEF12 A3・TAKE「GMAP開くと電話ボタンサイズ違うのきもい」）: 「Google マップで開く」と電話を同じ大きさのボタン2つに
+     （高さ 54px・字の大きさ・角 6px・左右の余白・地は白で同じ）。電話の字は前の読み上げの字（電話 0467-37-9926）を見せる。
+     スマホ（〜767px）は縦に2つ（幅いっぱい）・768px からは横に半分ずつ。PC（1024〜）は2つの列の幅に合わせる（左＝地図の下・右＝事実の面の下） */
+  .ac-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ac-acts > :global(.app-btn) { width: 100%; min-width: 0; }
+  @media (min-width: 768px) { .ac-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   .ac-rows a.app-row:active { background: var(--app-sel); }
 
@@ -336,16 +339,19 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   }
   @media (min-width: 1024px) {
     .ac-top { padding-top: 44px; }
-    .ac-top__g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 22px 40px; }
+    .ac-top__g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; gap: 22px 40px; }
     .ac-ttl { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
     .ac-ttl .app-sub { margin: 0 0 8px; text-align: right; }
     .ac-hero { grid-column: 1 / -1; aspect-ratio: 1240 / 520; }
     .ac-facts { grid-column: 1; grid-row: 3; }
     .ac-gmap { grid-column: 1; grid-row: 4; min-height: 180px; height: auto; }
     .ac-gmap iframe { position: absolute; inset: 0; height: 100%; }
-    .ac-acts { grid-column: 1; grid-row: 5; }
-    .ac-rows { grid-column: 2; grid-row: 3 / span 3; align-self: start; }
-    .ac-rows .app-row { min-height: 64px; }
+    /* 11回目（BRIEF12 A2・TAKE「住所・営業時間・電話・駐車場の面を、左カラムのGMAPと高さ合わせて」）: 事実の面は地図と同じ段（4段目）に置き、
+       上の端と下の端を地図とそろえる（段の高さ＝高い方。地図は段いっぱいにのびる）。中の4行は面の高さを等分＝下に空きを残さない。
+       ボタン2つは 5段目で2つの列にまたがり、列の間と同じ 40px をあける＝左のボタンは地図の幅・右のボタンは事実の面の幅 */
+    .ac-acts { grid-column: 1 / -1; grid-row: 5; column-gap: 40px; }
+    .ac-rows { grid-column: 2; grid-row: 4; align-self: stretch; display: flex; flex-direction: column; }
+    .ac-rows .app-row { flex: 1 1 0; min-height: 64px; }
   }
 
   /* ---- 2 ACCESS（地図＝帯）。地図の絵と箱（figure.ac-map）は road の係＝ここでは触らない ---- */
@@ -432,12 +438,12 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   /* ---- 3 LUGGAGE ---- */
   .ac-lug { display: grid; gap: 14px; }
   .ac-lug__head .app-sub { margin-top: 8px; }
-  .ac-lug__list { max-width: 640px; }
+  /* 11回目（12/11・BRIEF12 A5・TAKE「LUGGAGEも左よっててバランス悪い」）: 一覧の幅の上限（640px）をやめ、中身の幅いっぱいに＝上の ACCESS の道のりのカードと右の端がそろう */
   .ac-lug__list .app-row__v small { margin-top: 2px; font-size: var(--app-fs-14); }   /* 英語は 110 字を超える＝13px にしない */
   .ac-lug__ic { background: #fff; color: var(--color-ink); }
   .ac-lug__go:active { background: var(--app-sel); }
   @media (min-width: 1024px) {
-    .ac-lug { grid-template-columns: 260px minmax(0, 640px); gap: 24px; align-items: start; }
+    .ac-lug { grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
   }
 
   /* ---- 4 Pick Your Ride. ---- */
