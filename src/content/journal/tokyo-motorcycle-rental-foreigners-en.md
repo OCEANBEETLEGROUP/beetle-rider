@@ -36,7 +36,7 @@ You will not see another one of these on the road. That's not marketing — they
 
 ## Where It Is
 
-Kamakura, on the coast south of Tokyo. **One hour from Tokyo Station on the JR Yokosuka line — one train, no transfer, around ¥950.** From Shinjuku, the Shonan-Shinjuku line, about the same. The garage is a four-minute walk from Kamakura Station.
+Kamakura, on the coast south of Tokyo. **One hour from Tokyo Station on the JR Yokosuka line — one train, no transfer, around ¥950.** From Shinjuku, the Shonan-Shinjuku line, about the same. The garage is a five-minute walk from Kamakura Station.
 
 It's an easy morning out of a Tokyo hotel, and most of our riders treat it exactly that way.
 
@@ -51,14 +51,14 @@ If you take the bike for more than a day, the other direction is worth it too �
 The site, the booking, the paperwork, the briefing — all of it in English. No Japanese needed at any point, and no Japanese phone number or address required.
 
 - **Day rides from ¥22,000.** Multi-day drops sharply per day; the long bookings are where the value is.
-- **Free cancellation until five days before**, so booking early costs you nothing.
+- **More than 5 days before: free cancellation** (5 to 3 days before: 50% of the fare; 3 to 1 days before: 70% of the fare; same day: 100% of the fare), so booking early costs you nothing.
 - **Book before you fly** — partly for availability on weekends, mostly because the IDP has to be issued at home anyway.
 
 ## A Day, Start to Finish
 
 1. Book online from home, IDP in hand.
 2. Train from Tokyo or Shinjuku. About an hour, one seat.
-3. Four-minute walk. Paperwork and briefing, twenty minutes.
+3. Five-minute walk. Paperwork and briefing, twenty minutes.
 4. Coast road, as far as you feel like going. Back whenever the day's done.
 
 - [See the fleet](/en/chopper/) — every machine, every spec, every builder credited

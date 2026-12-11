@@ -58,4 +58,4 @@ Day rides start at ¥22,000. Multi-day is where it gets good — [details on the
 
 ---
 
-You came here asking what a Japanese chopper is. The honest answer: it's what happens when a country that can't leave machines alone spends forty years taking things off one, and it's parked four minutes from Kamakura Station, waiting.
+You came here asking what a Japanese chopper is. The honest answer: it's what happens when a country that can't leave machines alone spends forty years taking things off one, and it's parked five minutes from Kamakura Station, waiting.
