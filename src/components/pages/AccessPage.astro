@@ -441,7 +441,28 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   }
 
   /* ---- 4 Pick Your Ride. ---- */
-  .ac-pick__card:first-child > img { object-position: center 30%; }
+  /* 12/11（r12c・係 D・TAKE「Pick Your Ride.の画像ずれてる」）: 写真の主役（CHOPPER＝ヘルメットの人とバイクの前・E-BIKE＝乗っている2人と E-BIKE）を、
+     札とボタンより上の、写真が見えている所に入れる。札・ボタン・下の暗がり（app.css の .app-two .app-photo::after）は今のまま。
+     ・カードを高く（2枚は同じ高さ）: PC 1024〜 は 6:5・768〜1023 は 11:10・スマホは「下の札とボタンの段 120px＋カードの幅×.53」（.app-two の幅＝cqw）。
+       「.53」＝CHOPPER の写真（縦長 2:3）の上から 33% 〜 72% が札より上に入る高さ（ヘルメットの頭 37%・顔 41〜47%・ハンドルとライト 53〜70%）
+     ・写真は2枚ともボタンの上の端の 2px 下まで（カードの下の端からボタンの上の端まで＝スマホ 70px・768〜1023 74px・1024〜 80px）。その下はボタンの後ろと
+       カードの地の墨（下の暗がりの一番濃い所）。E-BIKE の2人と E-BIKE は写真の下の端（車輪 94%・靴 96%）まで写っている＝写真をカードの下の端まで敷くと
+       車輪がボタンの後ろに入る。2枚とも同じ切り方にした（同じ働きのカードは同じ見た目）
+     ・CHOPPER: 写真はカードの幅で置かれる（縦長）＝上の端をカードの幅の 50%（写真の高さの 33%＝ヘルメットのすぐ上）に合わせる（cqw＝カードの幅）
+     ・E-BIKE: 横は 2人が真ん中より少し右（65%）・縦は下の端（車輪と靴を残す） */
+  .ac-pick .app-two { container-type: inline-size; }
+  .ac-pick .app-two .ac-pick__card { container-type: inline-size; aspect-ratio: auto; height: calc(120px + 53cqw); }
+  .ac-pick .app-two .ac-pick__card > img { height: calc(100% - 68px); }
+  .ac-pick .app-two .ac-pick__card:first-child > img { object-position: 50% -50cqw; }
+  .ac-pick .app-two .ac-pick__card:last-child > img { object-position: 65% 100%; }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .ac-pick .app-two .ac-pick__card { height: auto; aspect-ratio: 11 / 10; }
+    .ac-pick .app-two .ac-pick__card > img { height: calc(100% - 72px); }
+  }
+  @media (min-width: 1024px) {
+    .ac-pick .app-two .ac-pick__card { height: auto; aspect-ratio: 6 / 5; }
+    .ac-pick .app-two .ac-pick__card > img { height: calc(100% - 78px); }
+  }
   /* 13回目（2026-12-11・TAKE「Pick Your Ride.の要免許と免許不要の四角いボックス違和感ある」）: 札の箱をやめて、箱なしの小さい字＋前に 6px の色の点（要免許＝赤・免許不要＝ピンク）。
      写真の上なので字は白・面も線の箱も付けない。字は今のまま */
   .ac-pick__lic { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-13); letter-spacing: .1em; text-transform: uppercase; line-height: 1.2; color: #fff; }

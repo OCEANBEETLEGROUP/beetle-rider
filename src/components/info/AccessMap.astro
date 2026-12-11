@@ -33,7 +33,7 @@ let mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
     : `地図: 東京駅から鎌倉駅まで JR横須賀線で直通${tokyo.min}分。新宿・渋谷からは湘南新宿ライン。車は横浜横須賀道路の朝比奈ICから約15分。鎌倉の BEETLE RIDER`}"`)
   .replace(/(data-mt="min" data-unit="MIN">)\d+( MIN<)/, `$1${tokyo.min}$2`);
 // 駅の丸に、その駅の上の字（英字）と分の数を入れる（羽田空港だけ ABOUT の印）。日本語と、stations の中身の丸ごとは入れない
-// 10回目（12/10・BRIEF11 1-8）: 地図に丸が無い駅（成田空港）は、絵の箱に data-x-<キー> で同じ字と数を置き、赤い線と輪は from の丸（東京駅）を使う
+// 10回目（12/10・BRIEF11 1-8）: 地図に丸が無い駅は、絵の箱に data-x-<キー> で同じ字と数を置き、赤い線と輪は from の丸を使う（12/11 r12c で成田空港に丸と輪と線を入れた＝今は当てはまる駅なし・仕組みは残す）
 const noDot: Record<string, string> = {};
 for (const s of stations) {
   const attrs = ` data-cap="${esc(s.map.cap)}" data-min="${s.min}"${s.approx ? ` data-approx="${esc(s.approx.en)}"` : ''}${s.map.from !== s.key ? ` data-from="${s.map.from}"` : ''}`;
@@ -61,8 +61,9 @@ for (const s of stations) {
     const minT = svg.querySelector<SVGTextElement>('[data-mt="min"]');
     const ring = (k: string) => svg.querySelector<SVGCircleElement>(`.app-o[data-o="${k}"]`);
     // 赤い線を引き始める所（東京 0 〜 鎌倉 1）。形の数だけ（字は丸の data- 属性）
-    const ORI: Record<string, { f: number; ss?: boolean; hn?: boolean }> = { tokyo: { f: 0 }, shinagawa: { f: 0.14 }, shinjuku: { f: 0.57, ss: true }, shibuya: { f: 0.57, ss: true }, yokohama: { f: 0.57 }, haneda: { f: 0.57, hn: true } };
-    // 地図に丸が無い駅（data-x-<キー>・今は成田空港）: 字と数は箱の属性から・赤い線と輪は from の丸
+    // 成田空港（12/11 r12c）: 絵に成田の丸と輪と成田エクスプレスの線（.ac-nx・data-for="narita"）がある＝成田の丸から東京へ引いてから、東京 0 から鎌倉へ
+    const ORI: Record<string, { f: number; ss?: boolean; hn?: boolean; nx?: boolean }> = { tokyo: { f: 0 }, shinagawa: { f: 0.14 }, shinjuku: { f: 0.57, ss: true }, shibuya: { f: 0.57, ss: true }, yokohama: { f: 0.57 }, haneda: { f: 0.57, hn: true }, narita: { f: 0, nx: true } };
+    // 地図に丸が無い駅（data-x-<キー>・12/11 からは当てはまる駅なし）: 字と数は箱の属性から・赤い線と輪は from の丸
     const XD: Record<string, { cap: string; min: string; approx: string; from: string }> = {};
     Array.from(fig.attributes).forEach((a) => {
       if (!a.name.startsWith('data-x-')) return;
@@ -114,8 +115,8 @@ for (const s of stations) {
       fig.querySelectorAll('.ac-sel').forEach((x) => x.classList.toggle('is-sel', x.getAttribute('data-for') === k));
       setText(k);
       ringAt(svg, dot(k));
-      // 羽田空港: 先に京急の線（.3 秒）を羽田の丸から横浜へ、その後に横浜 → 鎌倉
-      drawRoute(svg, o.f, still() ? 0 : ms, o.hn ? 300 : 0);
+      // 羽田空港: 先に京急の線（.3 秒）を羽田の丸から横浜へ、その後に横浜 → 鎌倉。成田空港: 先に成田エクスプレスの線（.6 秒）を成田の丸から東京へ、その後に東京 → 鎌倉
+      drawRoute(svg, o.f, still() ? 0 : ms, o.hn ? 300 : o.nx ? 600 : 0);
     };
     ringAt(svg, 'tokyo');
     drawOnView(svg, () => ORI[cur].f, 1300);
@@ -161,6 +162,20 @@ for (const s of stations) {
     font-family: var(--font-map); font-weight: 400; font-size: calc(var(--pu) * 26); letter-spacing: var(--map-ls); line-height: 1; text-transform: uppercase; color: var(--map-ink); white-space: nowrap; }
   figure.ac-map .ac-edge.is-sel { color: var(--map-red); }
   @media (min-width: 768px) { figure.ac-map .ac-edge { display: none; } }
+  /* 12/11（r12c・係 D・TAKE「NARITAからも道ひいて」）: 成田を選ぶと、成田の丸から東京へ赤い線（.ac-nx）。スマホは線が枠の右の端で切れる＝
+     右の端の印「→ NARITA AIRPORT」を、線が枠を出る所のすぐ上に置く（線に重ねない）。
+     342〜549px は 1 単位＝画面の幅/610 で、枠の右の端はいつも絵の 750 単位（四街道と佐倉の間）＝印の真ん中を 176 単位に（測った: 印の下の端と線の真ん中 9〜13px）。
+     550〜659px（1 単位 .9px）は、枠の中に佐倉から成田へ上がる線が入る＝印は線のいちばん上（成田駅 153 単位）より上（印の下の端と線の真ん中 10px 以上）。
+     〜659px は成田の点と字と輪が枠の右の端に掛かる（切れる）幅＝絵の中の成田の点・字・輪は出さない（印が代わり）。
+     660〜767px は成田の点が枠の中＝印は出さず、絵の中の NARITA の字を点の上に置く（右に置くと枠の外で切れる） */
+  @media (min-width: 342px) and (max-width: 549px) { figure.ac-map .ac-edge { top: calc(var(--pu) * (194 - var(--by))); } }
+  /* 〜341px は 1 単位が .56px で止まり、枠の右の端が西へ寄る＝印が線の上に下りると TOKYO の字に掛かる。前の場所（TOKYO の字より上）のまま */
+  @media (min-width: 550px) and (max-width: 659px) { figure.ac-map .ac-edge { top: calc(var(--pu) * (146 - var(--by))); } }
+  @media (max-width: 659px) { figure.ac-map > svg :is(.m-pin.ac-sel[data-for="narita"], text.ac-sel[data-for="narita"], .app-o[data-o="narita"]) { display: none; } }
+  @media (min-width: 660px) and (max-width: 767px) {
+    figure.ac-map .ac-edge { display: none; }
+    figure.ac-map > svg text.ac-sel[data-for="narita"] { text-anchor: middle; transform: translate(-24px, -40px); }
+  }
 
   /* ---- ここから下は前の回の ACCESS の区切り（.ac-way＝info の係の入れ物）に掛かる行。info の係が新しい名前で組み直すまでの物＝変えない・足さない・外さない（頼みの文 6） ---- */
   .ac-way { overflow: hidden; overflow: clip; }
