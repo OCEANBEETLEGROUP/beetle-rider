@@ -5,18 +5,18 @@
  *   見本: ~/brdesign_work/r7/proto/final/src/access.html・KIT.md 3-11・3-12・4-1／決まり: LEAD.md（A・H・08:20 の info 1〜4・09:37）・TEXT7.md 3-3・3-5・6-5
  *   上から:
  *   ・最初の画面（アプリの画面）: 題 FIND THE GARAGE. と一言（写真の外＝バイクに重ねない）→ 店の写真（大きく・data-vt="shop"）→ 押せない要点の字の行（札にしない）
- *     →「Google マップで開く」＋電話の丸 → 事実の行（印＋目に見えない見出し: 所在地・営業時間・電話・駐車場）→ Google マップの埋め込み（今の iframe のまま）
- *     PC（1024〜）は 左＝要点の字の行・埋め込み・ボタン／右＝事実の行
+ *     → Google マップの埋め込み（今の iframe のまま）→「Google マップで開く」→ 事実の行（印＋目に見えない見出し: 所在地・営業時間・電話・駐車場）
+ *     12回目（12/11・BRIEF12b C1・TAKE「電話CTA消して」）: 電話のボタンと下のバーの電話の丸を外した（事実の面の電話の行とフッターの TEL は残す）
+ *     PC（1024〜）は 左＝要点の字の行・埋め込み・「Google マップで開く」／右＝事実の面（上の端は地図の上の端・下の端はボタンの下の端）
  *   ・ACCESS（地図＝帯）: 題（陸の上・墨）→ <AccessMap />（road の係の絵。箱の決まりも road）→ 部品（地の上）: どこから来る？・駅の札6つ・大きい数字・道のり・小さい説明
  *     駅の字は札の data- 属性（src/data/travelTimes.ts の stationAttrs）。JS は属性を読んで替えるだけ。札を押したときだけ 'br:station'（detail.key）を送る（地図の係が受ける）
- *   ・LUGGAGE 荷物預かり（行3つ）→ Pick Your Ride.（写真のカード2枚）→ スマホの下のバー（地図と電話。上のボタンが見えている間は引っこむ）
+ *   ・LUGGAGE 荷物預かり（行3つ）→ Pick Your Ride.（写真のカード2枚）→ スマホの下のバー（「Google マップで開く」だけ。上のボタンが見えている間は引っこむ）
  *   言葉と数: 今のサイトの字と TEXT7.md の字だけ。車の行き方（行・印・時間）は書かない
  *   8回目（2026-12-10・TAKE「5分にしよう」「60分で揃えよう」）: 鎌倉駅から徒歩 4分 → 5分・東京駅から 55分 → 60分（metaDesc）。道案内の2つの文は BRIEF8 3-5 の 4 の字（若宮大路を海の方向へ・湘南新宿ラインの逗子行き）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccessMap from '../../components/info/AccessMap.astro';
 import AppBtn from '../../components/app/AppBtn.astro';
-import AppIbtn from '../../components/app/AppIbtn.astro';
 import AppIc from '../../components/app/AppIc.astro';
 import AppBar from '../../components/app/AppBar.astro';
 import { getSiteConfig } from '../../lib/microcms';
@@ -52,7 +52,6 @@ const L = en ? {
   factsLabel: 'Shop at a glance',
   walkFact: '5 MIN FROM KAMAKURA STA.',
   mapBtn: 'Open in Google Maps',
-  telLabel: `Call ${phoneShown}`,
   rowAddr: 'Location', rowHours: 'Hours', rowTel: 'Tel', rowPark: 'PARKING',
   addrHtml: '<span class="hm-nw">1-15-2 Komachi,</span> Kamakura, Kanagawa <span class="hm-nw">248-0006</span>',
   parkHtml: nwEn('No private lot: coin parking within a 2-minute walk.'),
@@ -77,7 +76,6 @@ const L = en ? {
   factsLabel: '店の要点',
   walkFact: '鎌倉駅から徒歩5分',
   mapBtn: 'Google マップで開く',
-  telLabel: `電話 ${phoneShown}`,
   rowAddr: '所在地', rowHours: '営業時間', rowTel: '電話', rowPark: '駐車場',
   addrHtml: `${ph(['〒248-0006'])} ${ph(['神奈川県', '鎌倉市', '小町1-15-2'])}`,
   parkHtml: ph(['専用駐車場は', 'ありません。', '徒歩2分圏内の', 'コインパーキングへ。']),
@@ -100,7 +98,7 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="access" headerLogo="chopper">
-  {/* 1 最初の画面: 題は写真の外（バイクに重ねない）・写真は大きく・押せない要点はただの字の行・すぐ使う操作（地図を開く・電話）・事実の行・Google マップ */}
+  {/* 1 最初の画面: 題は写真の外（バイクに重ねない）・写真は大きく・押せない要点はただの字の行・Google マップ・すぐ使う操作（地図を開く）・事実の行 */}
   <section class="ac-top" data-room="head" aria-labelledby="ac-t">
     <div class="app-wrap ac-top__g">
       <div class="ac-ttl">
@@ -118,9 +116,21 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
           <li>{hours}</li>
         </ul>
       </div>
+      {/* Google マップの埋め込み（今の src・lazy・色の落とし方のまま＝LEAD.md 08:20 の 1-1）。読み込めないときは下の地の上に印と「Google マップで開く」が見える＝空の黒い箱にならない */}
+      <div class="ac-gmap">
+        <a class="ac-gmap__fb" href={mapUrl} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><AppIc name="pin" size="l" /><span>{L.mapBtn}</span></a>
+        <iframe
+          src={`https://www.google.com/maps?q=BEETLE%20RIDER%20OCEANBEETLE%20KAMAKURA&output=embed&hl=${lang}`}
+          width="100%"
+          height="420"
+          style="border:0;"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Map to BEETLE RIDER Kamakura"
+        ></iframe>
+      </div>
       <div class="ac-acts" data-bar-away>
         <AppBtn href={mapUrl} target="_blank" rel="noopener" size="lg" jp class="ac-acts__map"><AppIc name="pin" />{L.mapBtn}</AppBtn>
-        <AppBtn href={tel} size="lg" jp class="ac-acts__tel"><AppIc name="tel" />{L.telLabel}</AppBtn>
       </div>
       <div class="app-list ac-rows">
         <a class="app-row" href={mapUrl} target="_blank" rel="noopener">
@@ -141,19 +151,6 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
           <span class="app-row__ic"><AppIc name="park" /></span>
           <span class="app-row__v"><span class="app-vh">{L.rowPark}</span><span set:html={L.parkHtml} /></span>
         </div>
-      </div>
-      {/* Google マップの埋め込み（今の src・lazy・色の落とし方のまま＝LEAD.md 08:20 の 1-1）。読み込めないときは下の地の上に印と「Google マップで開く」が見える＝空の黒い箱にならない */}
-      <div class="ac-gmap">
-        <a class="ac-gmap__fb" href={mapUrl} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><AppIc name="pin" size="l" /><span>{L.mapBtn}</span></a>
-        <iframe
-          src={`https://www.google.com/maps?q=BEETLE%20RIDER%20OCEANBEETLE%20KAMAKURA&output=embed&hl=${lang}`}
-          width="100%"
-          height="420"
-          style="border:0;"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          title="Map to BEETLE RIDER Kamakura"
-        ></iframe>
       </div>
     </div>
   </section>
@@ -244,10 +241,9 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
     </div>
   </section>
 
-  {/* スマホの下のバー（この画面でする事＝店へ行く。上の「Google マップで開く」が見えている間は引っこむ） */}
+  {/* スマホの下のバー（この画面でする事＝店へ行く。12回目: 電話の丸を外し「Google マップで開く」だけを幅いっぱいに。上の「Google マップで開く」が見えている間は引っこむ） */}
   <AppBar label={L.barLabel}>
     <AppBtn href={mapUrl} target="_blank" rel="noopener" jp={!en}><AppIc name="pin" />{L.mapBtn}</AppBtn>
-    <AppIbtn icon="tel" label={L.telLabel} href={tel} />
   </AppBar>
 </BaseLayout>
 
@@ -319,12 +315,10 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   .ac-facts li::before { content: "／"; display: inline-block; width: 1.5em; text-align: center; font-family: var(--font-body); font-weight: 400; color: var(--app-mute); }
   .ac-facts__star { margin-right: .2em; color: var(--color-brand-hot); }
 
-  /* 11回目（12/11・BRIEF12 A3・TAKE「GMAP開くと電話ボタンサイズ違うのきもい」）: 「Google マップで開く」と電話を同じ大きさのボタン2つに
-     （高さ 54px・字の大きさ・角 6px・左右の余白・地は白で同じ）。電話の字は前の読み上げの字（電話 0467-37-9926）を見せる。
-     スマホ（〜767px）は縦に2つ（幅いっぱい）・768px からは横に半分ずつ。PC（1024〜）は2つの列の幅に合わせる（左＝地図の下・右＝事実の面の下） */
-  .ac-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* 12回目（12/11・BRIEF12b C1・TAKE「電話CTA消して」）: 電話のボタンを外し「Google マップで開く」1つに（高さ 54px・角 6px・地は白のまま）。
+     どの幅でも列の幅いっぱい（スマホ・タブレット＝中身の幅・PC＝左の列の幅） */
+  .ac-acts { display: grid; grid-template-columns: minmax(0, 1fr); }
   .ac-acts > :global(.app-btn) { width: 100%; min-width: 0; }
-  @media (min-width: 768px) { .ac-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   .ac-rows a.app-row:active { background: var(--app-sel); }
 
@@ -339,18 +333,18 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   }
   @media (min-width: 1024px) {
     .ac-top { padding-top: 44px; }
-    .ac-top__g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; gap: 22px 40px; }
+    .ac-top__g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 22px 40px; }
     .ac-ttl { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
     .ac-ttl .app-sub { margin: 0 0 8px; text-align: right; }
     .ac-hero { grid-column: 1 / -1; aspect-ratio: 1240 / 520; }
     .ac-facts { grid-column: 1; grid-row: 3; }
-    .ac-gmap { grid-column: 1; grid-row: 4; min-height: 180px; height: auto; }
+    .ac-gmap { grid-column: 1; grid-row: 4; min-height: 256px; height: auto; }   /* 12回目: 電話のボタンを外しても地図は前と同じ高さ（約 256px）＝右の面はその分のびて、4行が等分に広がる */
     .ac-gmap iframe { position: absolute; inset: 0; height: 100%; }
-    /* 11回目（BRIEF12 A2・TAKE「住所・営業時間・電話・駐車場の面を、左カラムのGMAPと高さ合わせて」）: 事実の面は地図と同じ段（4段目）に置き、
-       上の端と下の端を地図とそろえる（段の高さ＝高い方。地図は段いっぱいにのびる）。中の4行は面の高さを等分＝下に空きを残さない。
-       ボタン2つは 5段目で2つの列にまたがり、列の間と同じ 40px をあける＝左のボタンは地図の幅・右のボタンは事実の面の幅 */
-    .ac-acts { grid-column: 1 / -1; grid-row: 5; column-gap: 40px; }
-    .ac-rows { grid-column: 2; grid-row: 4; align-self: stretch; display: flex; flex-direction: column; }
+    /* 12回目（12/11・BRIEF12b C1）: 左の列＝地図（4段目）＋「Google マップで開く」（5段目・左の列の幅いっぱい）。
+       右の列＝事実の面（4〜5段目にまたがる）＝上の端は地図の上の端・下の端は左のボタンの下の端にそろう。中の4行は面の高さを等分＝下に空きを残さない。
+       地図は 4段目いっぱいにのびる（事実の面の方が高いときは地図がのびる） */
+    .ac-acts { grid-column: 1; grid-row: 5; }
+    .ac-rows { grid-column: 2; grid-row: 4 / 6; align-self: stretch; display: flex; flex-direction: column; }
     .ac-rows .app-row { flex: 1 1 0; min-height: 64px; }
   }
 
