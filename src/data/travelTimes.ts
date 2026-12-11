@@ -44,7 +44,7 @@ export interface Station {
   readonly sub: Text;
   /** 読み上げの1文（3-5-5。東京駅の文は JS が無くても読めるように HTML に入れておく） */
   readonly say: Text;
-  /** 地図の絵の中（3-5-4。日本語のページも英語のページも同じ英字）: cap＝上の字（data-mt="cap"）／from＝赤い線が始まる丸（data-o）。地図に丸が無い駅（成田空港）は from の丸から引く */
+  /** 地図の絵の中（3-5-4。日本語のページも英語のページも同じ英字）: cap＝上の字（data-mt="cap"）／from＝赤い線が始まる丸（data-o）。地図に丸が無い駅は from の丸から引く（12/11 からは全部の駅に丸がある） */
   readonly map: { readonly cap: string; readonly from: StationKey };
 }
 
@@ -103,7 +103,7 @@ export const stations: readonly Station[] = [
     map: { cap: 'VIA YOKOHAMA', from: 'haneda' },
   },
   {
-    // 10回目（12/10・BRIEF11 1-8・TAKE「アクセスのところに成田空港も入れましょう」）。地図に成田の丸は無い（千葉は切ってある）＝地図の赤い線は東京駅から引く（成田エクスプレスは東京駅を通る）
+    // 10回目（12/10・BRIEF11 1-8・TAKE「アクセスのところに成田空港も入れましょう」）。12/11（r12c・TAKE「NARITAからも道ひいて」）: 地図に成田空港の丸と輪と成田エクスプレスの線を入れた＝赤い線は成田の丸から東京を通って鎌倉へ
     // 時間: Yahoo!路線情報（2026-12-14 月曜・成田空港駅 9:00〜16:59 発）の成田エクスプレス＋乗り換え1回の 16本＝平均 122.6分（116〜130分）→ 5分きざみで約125分。
     //   新宿行きは品川で横須賀線に、大船行きは大船（または戸塚）で乗り換え。控えは ~/brdesign_work/r11/X/narita/
     key: 'narita', min: 125, approx: { ja: '約', en: 'ABOUT' },
@@ -113,7 +113,7 @@ export const stations: readonly Station[] = [
     line: { ja: 'JR特急 成田エクスプレス', en: 'JR Narita Express' },
     sub: { ja: '成田エクスプレスで品川または大船へ。横須賀線に乗り換え。', en: 'Narita Express to Shinagawa or Ofuna. Change to the JR Yokosuka Line.' },
     say: { ja: '成田空港から鎌倉駅まで、約125分。成田エクスプレスで品川または大船へ行き、横須賀線に乗り換え。', en: 'Narita Airport to Kamakura Station: about 125 minutes. Narita Express to Shinagawa or Ofuna, then change to the JR Yokosuka Line.' },
-    map: { cap: 'NARITA EXPRESS', from: 'tokyo' },
+    map: { cap: 'NARITA EXPRESS', from: 'narita' },
   },
 ];
 
