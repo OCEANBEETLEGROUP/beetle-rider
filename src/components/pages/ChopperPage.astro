@@ -15,7 +15,6 @@ import CountriesBar from '../../components/CountriesBar.astro';
 import Reviews from '../../components/Reviews.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
-import CmsImage from '../../components/CmsImage.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
 import RouteMap from '../../components/chopper/RouteMap.astro';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
@@ -142,7 +141,7 @@ const chopperSchema = [
   ]} />
 
   {/* 4. Choose Your Machine.（KIT.md 3-10・操作＝1台を選ぶ）。
-       スマホ: 棚（次の1台が右に見える）＋小さい写真の列（押すとその1台へ）・題の右に「1 / 8」。768〜1023px: 棚（2枚）＋矢印。
+       スマホ: 棚（次の1台が右に見える）・題の右に「1 / 8」（棚の下の小さい写真の列は 2026-12-11 に外した）。768〜1023px: 棚（2枚）＋矢印。
        1024px から（2026-12-10・TAKE「スライド車両選択にもどして」＝5回目の cp-fleet の形）: 1行の横スライド（3.4 枚見える・右に次の1台がのぞく）・前へ／次へ・
        下に進みの棒（.cp-fleet__bar）・つかんで送る（マウス。下のスクリプト）。小さい写真の列は出さない。4×2 の格子はやめた。
        カードは部品 chopper/FleetTile（字は写真の中・TAKE 12/07）。COMING SOON と MAINTENANCE の札は今のまま。
@@ -163,14 +162,7 @@ const chopperSchema = [
         {vehicles.map((v) => <FleetTile v={v} lang={lang} shelf="app" />)}
       </ul>
       <div class="cp-fleet__bar" aria-hidden="true"><i></i></div>
-      <div class="app-roster cp-roster" data-roster="fleet" role="group" aria-label={en ? 'Choose a machine' : '車両を選ぶ'}>
-        {vehicles.map((v, i) => (
-          <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={v.name} class:list={[v.status === 'hidden' && 'is-soon']}>
-            <CmsImage src={v.img} width={200} naturalWidth={v.imgW} naturalHeight={v.imgH} alt="" loading="lazy" />
-            <span>{v.name}</span>
-          </button>
-        ))}
-      </div>
+      {/* 13回目（2026-12-11・TAKE「バイク選択画面、下に小さい車両選択あっていみわからない。いらない。」）: 棚の下の小さい写真の列（.cp-roster）を外した。大きい棚・前へ／次へ・「1 / 8」は今のまま */}
     </div>
   </section>
 
@@ -267,17 +259,6 @@ const chopperSchema = [
     /* つかんで送っている間は、吸い付き（scroll-snap）と字の選択を止める */
     .cp-fleet__sh.is-drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
     .cp-fleet__sh.is-drag :global(a) { pointer-events: none; }
-    /* 小さい写真の列（押すとその1台へ）。写真は車両のカードと同じ絵の小さい版 */
-    .cp-roster { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px calc(var(--app-pad-x) * -1) 0; padding: 3px var(--app-pad-x); }
-    .cp-roster::-webkit-scrollbar { display: none; }
-    .cp-roster button { position: relative; flex: none; width: 68px; height: 68px; padding: 0; border: 0; border-radius: var(--app-r-ctl); overflow: hidden; background: var(--app-ink); color: #fff; cursor: pointer; transition: transform .2s var(--app-spring); }
-    .cp-roster button :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .5; transition: opacity .2s; }
-    .cp-roster button.is-soon :global(img) { filter: blur(3px) brightness(.6); }
-    .cp-roster button span { position: absolute; inset: auto 0 5px 0; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-12); letter-spacing: .04em; line-height: 1; text-align: center; }
-    .cp-roster button[aria-pressed="true"] { transform: scale(.94); }
-    .cp-roster button[aria-pressed="true"] :global(img) { opacity: 1; }
-    .cp-roster button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--app-line-w2) #fff; pointer-events: none; }
-    .cp-roster button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
     /* ---- GO FURTHER ---- */
     .cp-go__sh { margin-block: 0; }
@@ -296,7 +277,6 @@ const chopperSchema = [
     .cp-route__lead.br-mt { line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
 
     @media (min-width: 768px) {
-      .cp-roster button { width: 92px; height: 76px; }
       /* 行き先は3枚を並べる（棚の点は出さない） */
       .cp-go__sh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; overflow: visible; margin: 0; padding: 0; }
       .cp-go__sh > :global(*), .cp-go__sh > .cp-dest { width: auto; }
@@ -306,7 +286,6 @@ const chopperSchema = [
       .cp-dest__in { padding: 16px; }
     }
     @media (min-width: 1024px) {
-      .cp-roster { margin-inline: 0; padding-inline: 3px; }
       /* 1024〜1199px: カードを高くする（字と札と VIEW DETAILS が写真を隠さない・LEAD.md 08:20 road の 5） */
       .cp-dest__card { aspect-ratio: 1 / 1; }
       .cp-dest__in { padding: 20px; }
@@ -319,12 +298,7 @@ const chopperSchema = [
     @media (min-width: 1024px) {
       .cp-fleet__sh { gap: 14px; cursor: grab; }
       .cp-fleet__sh > :global(*) { width: calc((100% - 14px * 3) / 3.4); }
-      .cp-roster { display: none; }
       .cp-fleet__bar { display: block; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .cp-roster button, .cp-roster button :global(img) { transition: none; }
-      .cp-roster button[aria-pressed="true"] { transform: none; }
     }
   </style>
 

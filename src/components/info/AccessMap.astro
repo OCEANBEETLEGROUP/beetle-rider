@@ -45,6 +45,8 @@ for (const s of stations) {
 
 <figure class="ac-map app-map" data-ac-map {...noDot}>
   <Fragment set:html={mapSvg} />
+  {/* 11回目（12/11・BRIEF12 A4）: 成田空港の点が絵の枠の右の外に出る幅（〜767px）だけ、枠の右の端に同じ小さい字で行き先の印。成田を選んだ間は赤（.is-sel） */}
+  <span class="ac-edge ac-sel" data-for="narita" aria-hidden="true">→ NARITA AIRPORT</span>
 </figure>
 
 <script>
@@ -108,6 +110,8 @@ for (const s of stations) {
       svg.querySelectorAll('.ac-ssname').forEach((t) => t.classList.toggle('is-off', !!o.ss));
       svg.querySelectorAll('.ac-opt').forEach((x) => x.classList.toggle('is-on', x.getAttribute('data-for') === k));
       svg.querySelectorAll('.ac-hn').forEach((x) => x.classList.toggle('is-on', !!o.hn));
+      // 成田空港の点と字（いつも出ている）・枠の右の端の印: 選んでいる間だけ赤（12/11）
+      fig.querySelectorAll('.ac-sel').forEach((x) => x.classList.toggle('is-sel', x.getAttribute('data-for') === k));
       setText(k);
       ringAt(svg, dot(k));
       // 羽田空港: 先に京急の線（.3 秒）を羽田の丸から横浜へ、その後に横浜 → 鎌倉
@@ -148,6 +152,15 @@ for (const s of stations) {
       grid-column: 1 / -1; grid-row: 2; margin-inline: 0; height: max(calc(var(--pu) * 805 - var(--app-sec-y) + 8px), calc(var(--pu) * 560)); }
     figure.ac-map > svg .m-isl { display: inline; }
   }
+
+  /* 11回目（12/11・BRIEF12 A4・TAKE「アクセスのMAPに成田空港もいれて」）: 成田空港＝ほかの出発地と同じ小さい点（.m-pin）と字（地図の字・墨）。
+     選んでいる間は点と字が赤。点が絵の枠の右の外に出る幅（〜767px）は、枠の右の端（中身の右の端）に同じ字の大きさの印「→ NARITA AIRPORT」。トップの地図には足さない */
+  .app-mapsvg--band .m-pin.ac-sel.is-sel { fill: var(--map-red); stroke: var(--map-red); }
+  .app-mapsvg--band text.ac-sel.is-sel { fill: var(--map-red); }
+  figure.ac-map .ac-edge { position: absolute; z-index: 1; right: var(--app-pad-x); top: calc(var(--pu) * (161.8 - var(--by))); transform: translateY(-50%);
+    font-family: var(--font-map); font-weight: 400; font-size: calc(var(--pu) * 26); letter-spacing: var(--map-ls); line-height: 1; text-transform: uppercase; color: var(--map-ink); white-space: nowrap; }
+  figure.ac-map .ac-edge.is-sel { color: var(--map-red); }
+  @media (min-width: 768px) { figure.ac-map .ac-edge { display: none; } }
 
   /* ---- ここから下は前の回の ACCESS の区切り（.ac-way＝info の係の入れ物）に掛かる行。info の係が新しい名前で組み直すまでの物＝変えない・足さない・外さない（頼みの文 6） ---- */
   .ac-way { overflow: hidden; overflow: clip; }

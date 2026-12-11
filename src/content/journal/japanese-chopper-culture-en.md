@@ -42,7 +42,7 @@ The bikes in our Kamakura garage sit in the middle of that story.
 - **Rigid frames (hardtail).** No rear suspension at all. Comfort is deliberately gone; in exchange the whole bike resolves into a single line. **This is the backbone of the Japanese chopper**, and we hand you the keys to it.
 - **One-offs, with names attached.** Every bike credits its builder and its painter. These aren't show pieces — they're working machines with keys.
 
-BEETLE RIDER is also the rental arm of [OCEANBEETLE](/en/about/), a brand that grew up inside this culture. OCEANBEETLE made its name building vintage-style helmets — the kind you see at every custom show in Japan — with its own factory north of Tokyo handling everything from paint to CNC work. Collaboration runs with brands at the front of the scene sell out on release.
+BEETLE RIDER is also the rental arm of OCEANBEETLE, a brand that grew up inside this culture. OCEANBEETLE made its name building vintage-style helmets — the kind you see at every custom show in Japan — with its own factory north of Tokyo handling everything from paint to CNC work. Collaboration runs with brands at the front of the scene sell out on release.
 
 So what's parked here isn't a recreation of Japanese chopper culture. **It's the real thing, and you can ride it.**
 
@@ -58,4 +58,4 @@ Day rides start at ¥22,000. Multi-day is where it gets good — [details on the
 
 ---
 
-You came here asking what a Japanese chopper is. The honest answer: it's what happens when a country that can't leave machines alone spends forty years taking things off one, and it's parked four minutes from Kamakura Station, waiting.
+You came here asking what a Japanese chopper is. The honest answer: it's what happens when a country that can't leave machines alone spends forty years taking things off one, and it's parked five minutes from Kamakura Station, waiting.

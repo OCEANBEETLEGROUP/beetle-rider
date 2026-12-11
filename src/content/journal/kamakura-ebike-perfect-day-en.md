@@ -18,7 +18,7 @@ Kamakura's sights are spread in a triangle: the station area, the Great Buddha t
 
 ## The Route (4-Hour Cruise Plan, ¥5,000)
 
-**Start — BEETLE RIDER, 4 min from the station.** Quick setup, saddle check, and you're rolling. ([Where to find us](/en/access/))
+**Start — BEETLE RIDER, 5 min from the station.** Quick setup, saddle check, and you're rolling. ([Where to find us](/en/access/))
 
 **1. Tsurugaoka Hachimangu (5 min).** Kamakura's grand shrine. Park at the torii, walk the approach, watch the city line up behind you from the top of the steps.
 
