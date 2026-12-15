@@ -1,0 +1,63 @@
+---
+/**
+ * 雑誌の表紙のカード（段 4・2026-12-15・W8・W3・W4。R3 の 9-5 と試作 20261212_試作_車両の棚_雑誌の表紙.html を部品にした）。
+ * 写真の上に 誌名の行 → 大きい一言（League Gothic）→ 右に縦の字（背）、写真の下に 名前 → 札と値段 → 赤い四角の矢印。カードの全体が1つのリンク。
+ * 見た目は src/styles/d4.css の 2。車両・行き先・遊び方のどれにも使う。
+ *
+ *   棚に並べる（PC は 3.4 枚・右に次の1枚がのぞく）:
+ *     <AppShelf id="routes" class="app-shelf--covers" label="行き先" count arrows>
+ *       <li><AppCover href={localePath('/hakone', lang)} no="No.03" line={['Turnpike.', 'Onsen.', 'Back By Six.']} spine={['CHOPPER', '8 HOURS']}
+ *                     name="HAKONE" kind="鎌倉から90分" tags={['8 HOURS']} price="¥32,000">
+ *             <img src="/assets/route/HAKONE.webp" alt="HAKONE" loading="lazy" /></AppCover></li>
+ *     </AppShelf>
+ *   マスに並べる: <ul class="app-covers" style="--covers-n:4"><li><AppCover …/></li>…</ul>
+ *   写真の無い表紙（字だけ）: <AppCover plain …>（子に写真を置かない）
+ *   名前と値段も写真の中に重ねる: <AppCover inside …>（TAKE 12/07「車両の中に文字があったときの方が良かった」に寄せる形）
+ *
+ * props: href（あれば a）／mast（誌名。既定 BEETLE RIDER）／no（右上の小さい字。No.01・E-BIKE など）／line（一言。配列＝1つが1行。3行まで）／sub（一言の下の小さい1〜2行）
+ *        spine（縦の字。配列＝「|」でつなぐ）／name（写真の下の名前）／nameJp（名前が日本語）／kind（名前の下の小さい1行）／tags（線の札。2つまで）
+ *        price（値段の字）／unit（値段の後ろの小さい字。「/ 4H」など）／plain／inside／class／ほかの属性（data-* はそのまま付く）
+ * 子（slot）＝写真（img・picture・CmsImage）。今ページに出ている写真か、サイトの中にすでにある写真だけを置く。
+ * 🔴 microCMS の写真（車両・行き先）は必ず <CmsImage>（ビルドのときに取り込む）。microCMS のアドレスを <img src> に直に書かない（転送量の上限で API が止まる）。
+ * 🔴 しない: 一言に作った事実（時間・値段・約束）を書く／写真の縁に色の枠／角を 8px より丸く／札を3つ以上／「人気」「おすすめ」の札。
+ *    一言は英語の短い言い切り（日英とも同じ英字）。仮の文は一覧にして報告に出す（TAKE が決める）。
+ */
+import AppIc from './AppIc.astro';
+interface Props { href?: string; mast?: string; no?: string; line?: string[]; sub?: string; spine?: string[]; name?: string; nameJp?: boolean; kind?: string; tags?: string[]; price?: string; unit?: string; plain?: boolean; inside?: boolean; class?: string; [key: string]: any; }
+const { href, mast = 'BEETLE RIDER', no, line = [], sub, spine = [], name, nameJp, kind, tags = [], price, unit, plain, inside, class: klass, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const hasUnder = name || kind || tags.length || price;
+---
+<Tag class:list={['app-cover', plain && 'app-cover--plain', inside && 'app-cover--in', klass]} href={href} {...rest}>
+  <span class="app-cover__photo">
+    {!plain && <slot />}
+    <span class="app-cover__mast"><b>{mast}</b>{no && <span>{no}</span>}</span>
+    {spine.length > 0 && <span class="app-cover__spine">{spine.map((s, i) => <Fragment>{i > 0 && <i>|</i>}{s}</Fragment>)}</span>}
+    {(line.length > 0 || sub) && (
+      <span class="app-cover__line">
+        {line.map((l) => <span>{l}</span>)}
+        {sub && <span class="app-cover__sub" set:html={sub} />}
+      </span>
+    )}
+    {inside && hasUnder && (
+      <span class="app-cover__under">
+        {name && <b class:list={['app-cover__name', nameJp && 'app-cover__name--jp']}>{name}</b>}
+        {kind && <span class="app-cover__kind" set:html={kind} />}
+        <span class="app-cover__meta">
+          <span class="app-cover__facts">{tags.slice(0, 2).map((t) => <span class="app-tag app-tag--line">{t}</span>)}{price && <span class="app-cover__price">{price}{unit && <small>{unit}</small>}</span>}</span>
+          {href && <span class="app-cover__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>}
+        </span>
+      </span>
+    )}
+  </span>
+  {!inside && hasUnder && (
+    <span class="app-cover__under">
+      {name && <b class:list={['app-cover__name', nameJp && 'app-cover__name--jp']}>{name}</b>}
+      {kind && <span class="app-cover__kind" set:html={kind} />}
+      <span class="app-cover__meta">
+        <span class="app-cover__facts">{tags.slice(0, 2).map((t) => <span class="app-tag app-tag--line">{t}</span>)}{price && <span class="app-cover__price">{price}{unit && <small>{unit}</small>}</span>}</span>
+        {href && <span class="app-cover__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>}
+      </span>
+    </span>
+  )}
+</Tag>

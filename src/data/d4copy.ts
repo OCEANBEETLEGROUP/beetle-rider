@@ -1,0 +1,139 @@
+/**
+ * 段 4（方向を決める回・2026-12-15 夜）で決めた文（日英）。3つの係はここから読む（同じ文を自分で打ち直さない）。
+ * 紙: ~/brdesign_work/d4/DIRECTION.md の「決めた文」。TAKE は寝ている夜の回＝ここの文は全部「AI が決めた・違えば直す」。
+ *
+ * 決まり
+ * ・数（値段・分）はここに打たない。値段は src/data/prices.ts、店までの時間は src/data/travelTimes.ts、行き先までの時間は地図（RouteMap）と E-BIKE の行き先の今の値。
+ * ・ダッシュ（—・–）を使わない。「お前」を使わない。車での行き方を書かない。新しい約束（返金・代車・迎え・雨の日の無料の変更）を書かない。
+ * ・行き先と時間・日数の組み合わせ（reach）は AI の案（リサーチ R2 の 3 章の「合うプラン」）。走る時間は今の地図の字と同じ物だけ。JOSE に確かめる前の物。
+ */
+import { chopperDay, chopperMulti, ebikePlans, yen, hoursLabel, daysLabel } from './prices';
+import { travelTimes } from './travelTimes';
+
+export type D4Lang = 'ja' | 'en';
+type T = { readonly ja: string; readonly en: string };
+const pick = (t: T, lang: D4Lang) => t[lang];
+
+/** Instagram の DM（W10: 問い合わせは全部ここ。電話・メール・WhatsApp・LINE のボタンは作らない） */
+export const dm = {
+  chopper: { handle: '@beetlerider_japan', url: 'https://ig.me/m/beetlerider_japan' },
+  ebike: { handle: '@beetlerider_ebike', url: 'https://ig.me/m/beetlerider_ebike' },
+} as const;
+
+/** ページの中の決まった行き先（W7: インスタのプロフィール・固定の投稿・DM の答えから、ここへ直に飛ばせる）。id は変えない */
+export const anchors = {
+  price: 'price',          // 値段（トップ・/chopper/・/ebike/ とも同じ id）
+  how: 'how',              // 予約の仕方の3ステップ
+  ask: 'ask',              // DM
+  license: 'licenseCheck', // 免許のチェック（/chopper/ の今の id）
+  firstRide: 'firstRide',  // 乗る前のステップ（/chopper/・/ebike/）
+  routes: 'routes',        // 行き先・遊び方
+} as const;
+
+/** 区切りの題（英字は日英とも同じ）と、題の下の一言 */
+export const heads = {
+  price: { title: 'How Much.', sub: { ja: '値段は、最初に。', en: 'Every price, up front.' } },
+  routesChopper: { title: 'Where It Takes You.', sub: { ja: '借りる時間で、行ける所が決まる。', en: 'Your hours decide how far you go.' } },
+  routesEbike: { title: 'Ways to Play.', sub: { ja: '免許なしで、鎌倉をこう遊ぶ。', en: 'No license. Here is how to spend it.' } },
+  how: { title: 'How It Works.', sub: { ja: '予約は3ステップ。', en: 'Three steps. That is it.' } },
+  firstRideChopper: { title: 'First Ride, Step by Step.', sub: { ja: '乗る前に、順番に読む。', en: 'Read it in order before you ride.' } },
+  firstRideEbike: { title: 'First Time? Step by Step.', sub: { ja: 'はじめてでも、この順で。', en: 'Never ridden one? Follow this.' } },
+  ask: { title: 'Still Not Sure? DM Us.', sub: { ja: 'ここまで読んで分からなければ、Instagram の DM で。', en: 'Read this far and still not sure? Message us on Instagram.' } },
+} as const;
+
+/** 乗り物の名前の横に置く「乗れるか」の1行（細かい決まりは今の FAQ と免許のチェックのまま） */
+export const req = {
+  chopper: { ja: '大型二輪免許が要る。自分の国の免許で乗れるかは30秒で分かる。', en: 'A full motorcycle license. Check yours in 30 seconds.' },
+  ebike: { ja: '免許は要らない。16歳から。', en: 'No license. Ages 16 and up.' },
+} as const;
+
+/** 「空いているか」の1行（今は Bokun の予約のカレンダーで見る。台数や「残りわずか」は出さない） */
+export const avail = {
+  day: { ja: '空きは予約のカレンダーで見られる。', en: 'Open dates show in the booking calendar.' },
+  multi: { ja: '連泊はリクエストを送ると、店が確かめて確定する。', en: 'Multi-day rides are by request. We confirm after checking.' },
+} as const;
+
+/** 値段に含まれる物（今の FAQ「装備」・車両のページの DAY RIDE の内容と同じ事実） */
+export const included = {
+  chopper: { ja: 'ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。ガソリン代は別。', en: 'Helmet, gloves, liability insurance and a pre-ride briefing included. Fuel is on you.' },
+  ebike: { ja: 'ヘルメットは無料で貸し出し。', en: 'Helmets are free to borrow.' },
+} as const;
+
+/**
+ * 時間・日数ごとの「何ができるか」（W2・W3・W4）。値段は prices.ts から。
+ * to＝行ける所の短い言い切り。CHOPPER の走る時間は地図の字（江ノ島 15分・逗子と葉山 15〜20分・横須賀 40分・箱根 90分・富士 2時間・東京 70分）と同じ物だけ。
+ */
+const chopperTo: Record<string, T> = {
+  '4h': { ja: '江ノ島・逗子・葉山。134号線を流す。', en: 'Enoshima, Zushi, Hayama. Cruise Route 134.' },
+  '6h': { ja: '横須賀まで、海沿いを下る。', en: 'Down the coast to Yokosuka.' },
+  '8h': { ja: '箱根まで日帰り。', en: 'Hakone and back in a day.' },
+};
+const ebikeTo: Record<string, T> = {
+  quick: { ja: '鶴岡八幡宮と、海までひと走り。', en: 'Hachimangu shrine and a run to the beach.' },
+  cruise: { ja: '大仏・海・江ノ島。いちばん選ばれる長さ。', en: 'Great Buddha, the beach, Enoshima. The one most riders pick.' },
+  allday: { ja: '鎌倉と湘南を、まる一日。', en: 'All of Kamakura and the Shonan coast. All day.' },
+};
+const multiTo: T = { ja: '箱根・富士・東京の夜。泊まりで走る。', en: 'Hakone, Mt. Fuji, Tokyo by night. Stay over.' };
+
+export interface FareCell { key: string; k: string; p: string; d: string; }
+
+/** CHOPPER の値段の並び（4H・6H・8H・2 DAYS）。AppFare の items にそのまま渡せる */
+export const chopperFare = (lang: D4Lang): FareCell[] => [
+  ...chopperDay.map((c) => ({ key: c.key, k: hoursLabel(c.hours), p: yen(c.yen), d: pick(chopperTo[c.key], lang) })),
+  { key: '2d', k: daysLabel(chopperMulti[0].days), p: yen(chopperMulti[0].yen), d: pick(multiTo, lang) },
+];
+
+/** E-BIKE の値段の並び（2H・4H・8H） */
+export const ebikeFare = (lang: D4Lang): FareCell[] =>
+  ebikePlans.map((c) => ({ key: c.key, k: hoursLabel(c.hours), p: yen(c.yen), d: pick(ebikeTo[c.key], lang) }));
+
+/** 連泊の表の列の題 */
+export const multiCols = {
+  days: { ja: '日数', en: 'DAYS' },
+  total: { ja: '合計', en: 'TOTAL' },
+  perDay: { ja: '1日あたり', en: 'PER DAY' },
+} as const;
+
+/** 予約の仕方の3ステップ（W5・DM でよく聞かれる「予約の仕方」）。AppSteps の items にそのまま渡せる */
+export const howSteps = (lang: D4Lang) => {
+  const walk = travelTimes.walk.min;
+  return lang === 'en'
+    ? [
+        { t: 'Pick', d: 'Choose your ride and how long you want it.' },
+        { t: 'Book', d: 'Pick an open date in the calendar and book online.' },
+        { t: 'Show up', d: `${walk} minutes on foot from Kamakura Station. Chopper: 15 minutes early. E-Bike: 10.` },
+      ]
+    : [
+        { t: '選ぶ', d: '乗り物と、借りる長さを選ぶ。' },
+        { t: '予約する', d: 'カレンダーで空いている日を選んで、そのまま予約する。' },
+        { t: '店に来る', d: `鎌倉駅から徒歩${walk}分。CHOPPER は15分前、E-BIKE は10分前に。` },
+      ];
+};
+
+/** DM の前に見てもらう行（値段・免許・空き・行き方）。href は使う側が自分のページに合わせて渡す */
+export const askRows = {
+  price: { ja: '値段', en: 'Prices' },
+  license: { ja: '自分の免許で乗れるか', en: 'Can I ride with my license?' },
+  avail: { ja: '空いている日', en: 'Open dates' },
+  access: { ja: '店までの行き方', en: 'How to get here' },
+  first: { ja: '先にここを', en: 'Check these first' },
+  dmChopper: { ja: 'CHOPPER を DM で聞く', en: 'DM us about choppers' },
+  dmEbike: { ja: 'E-BIKE を DM で聞く', en: 'DM us about e-bikes' },
+  /** 選ぶ帯の答えの右の列のボタン（押すと車両の棚・料金のカードへ） */
+  chooseMachine: { ja: 'この長さで車両を選ぶ', en: 'Pick a machine for this' },
+  chooseEbike: { ja: 'この長さで予約する', en: 'Book this one' },
+} as const;
+
+/** 表紙の棚の誌名と小さい字 */
+export const cover = {
+  mast: 'BEETLE RIDER',
+  fromKamakura: { ja: '鎌倉から', en: 'FROM KAMAKURA' },
+  /** W9: 鎌倉高校前の踏切。作品の名前は書かない */
+  crossing: {
+    name: { ja: '鎌倉高校前の踏切', en: 'Kamakurakokomae Crossing' },
+    line: ['That Crossing', 'By The Sea.'],
+    sub: { ja: '海の前の、あの踏切。江ノ島へ行く途中にある。', en: 'The railway crossing by the sea. You know the one. It is on the way to Enoshima.' },
+  },
+} as const;
+
+export const tx = pick;

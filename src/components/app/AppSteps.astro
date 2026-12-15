@@ -1,0 +1,38 @@
+---
+/**
+ * ステップ（段 4・2026-12-15・W6「FAQ に放置せず、不安は全部ステップ・バイ・ステップで」・W5 予約の仕方・W3/W4 行き先の順路）。
+ * 番号（大きい斜体）→ 小さい題 → 文 → よくあるミス（赤い面）→ 続きへの字のリンク。見た目は src/styles/d4.css の 3。
+ *
+ *   縦（既定。乗る前のステップ）:
+ *     <AppSteps jp={!en} items={[
+ *       { t: 'エンジンをかける', d: 'セルは1秒まで。コックはON。', warn: { k: 'よくあるミス', d: '…' }, more: { href: guide + '#start', label: 'ガイドで読む' } },
+ *     ]} />
+ *   横（1024px から横に並ぶ。予約の仕方の3ステップ）: <AppSteps row jp={!en} items={howSteps(lang)} />
+ *   順路（番号の代わりに四角い点・右に時間）:        <AppSteps route jp={!en} items={[{ t: 'BEETLE RIDER', meta: '鎌倉駅から徒歩5分' }, { t: '鶴岡八幡宮', meta: '店から約5分' }]} />
+ *
+ * props: items（t＝小さい題／d＝文（HTML 可）／meta＝時間などの短い字／warn＝{ k, d }（よくあるミス）／more＝{ href, label, out }／media＝絵や写真の HTML／attrs）
+ *        row／route／jp（題と小さい字が日本語）／start（最初の番号。既定 1）／as（既定 ol）／class／ほかの属性
+ * 🔴 しない: 文の中身を作る（文は今のサイトの FAQ・ライドガイド・交通ルールにある事実だけ。上からのスタンスは残す・「お前」は使わない・新しい約束を足さない）／
+ *    時計の時間（10:30 着 など）や、サイトに無い分数・料金を書く（無い物は「（仮）」）／番号を丸で囲む／印（アイコン）を番号の代わりに並べる／6つより多く並べる（分ける）。
+ */
+import AppIc from './AppIc.astro';
+interface Item { t: string; d?: string; meta?: string; warn?: { k: string; d: string }; more?: { href: string; label: string; out?: boolean }; media?: string; attrs?: Record<string, any>; }
+interface Props { items: Item[]; row?: boolean; route?: boolean; jp?: boolean; start?: number; as?: string; class?: string; [key: string]: any; }
+const { items, row, route, jp, start = 1, as: Tag = 'ol', class: klass, ...rest } = Astro.props;
+const no = (i: number) => String(start + i).padStart(2, '0');
+---
+<Tag class:list={['app-steps', row && 'app-steps--row', route && 'app-steps--route', klass]} style={row ? `--steps-n:${items.length}` : undefined} {...rest}>
+  {items.map((it, i) => (
+    <li class="app-steps__i app-in" style={`--app-i:${i}`} {...(it.attrs || {})}>
+      <span class="app-steps__n" aria-hidden="true">{no(i)}</span>
+      <div class="app-steps__b">
+        <h3 class:list={['app-steps__t', jp && 'app-steps__t--jp']} set:html={it.t} />
+        {it.meta && <span class:list={['app-steps__meta', jp && 'app-steps__meta--jp']} set:html={it.meta} />}
+        {it.d && <p class="app-steps__d" set:html={it.d} />}
+        {it.warn && <p class:list={['app-steps__warn', jp && 'app-steps__warn--jp']}><b>{it.warn.k}</b><Fragment set:html={it.warn.d} /></p>}
+        {it.media && <div class="app-steps__media" set:html={it.media} />}
+        {it.more && <a class="app-more app-steps__more" href={it.more.href} target={it.more.out ? '_blank' : undefined} rel={it.more.out ? 'noopener' : undefined}>{it.more.label}<i><AppIc name={it.more.out ? 'out' : 'arrow'} size="s" /></i></a>}
+      </div>
+    </li>
+  ))}
+</Tag>

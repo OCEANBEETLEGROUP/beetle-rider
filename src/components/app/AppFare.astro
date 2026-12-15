@@ -1,0 +1,84 @@
+---
+/**
+ * 金額を先に出す帯（段 4・2026-12-15・W2・W5・U1）。時間か日数 → 値段（大きい斜体）→ 何ができるか（1行）を、線だけの帯に並べる。
+ * 見た目は src/styles/d4.css の 1。値段は src/data/prices.ts、並びと文は src/data/d4copy.ts（chopperFare・ebikeFare）から。数をここに直に打たない。
+ *
+ *   見せるだけ・行き先へ飛ぶ（マスが a）:
+ *     <AppFare name="CHOPPER" req={req.chopper[lang]} items={chopperFare(lang).map((c) => ({ ...c, href: localePath('/chopper', lang) + '#price' }))} />
+ *   選ぶ（マスが button。選んだマスの答えをすぐ下に大きく出す）:
+ *     <AppFare pick="cf" name="CHOPPER" items={chopperFare(lang)} label="借りる長さ">
+ *       <div data-pane="4h">…4時間で行ける所の表紙の棚など…</div>
+ *       <div data-pane="6h">…</div> …
+ *     </AppFare>
+ *     → 子の [data-pane] は部品が .app-fare__pane で包む物ではない＝そのまま置く。最初に選んでいるマス（on: true。無ければ1つ目）以外の子には部品が hidden を付ける。
+ *       選ぶたびに 'app:fare'（detail: { name, v }）が飛ぶ。矢印キー ← → で隣へ。
+ *   表（連泊の「日数・合計・1日あたり」）:
+ *     <AppFare list cols={[multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang]]} jp={!en}
+ *              items={chopperMulti.slice(0, 6).map((m) => ({ k: daysLabel(m.days), p: yen(m.yen), d: yen(perDay(m)) }))} />
+ *
+ * props: items（key＝選ぶときの値／k＝時間・日数の英字／p＝値段／u＝値段の後ろの小さい字（「〜」など）／d＝何ができるか（HTML 可）／href／on／attrs）
+ *        name（帯の頭の名前。CHOPPER・E-BIKE）／req（名前の右の「乗れるか」の1行。HTML 可）／note（帯の下の小さい字。HTML 可）
+ *        pick（選ぶ帯の名前＝data-fare）／label（読み上げる名前）／list（表）／cols（表の列の題3つ）／jp（列の題が日本語）／n（横に並べる数。既定は items の数）／class
+ * 🔴 しない: 面を塗る・マスを角丸のカードにする・値段の横に「人気」「おすすめ」の札・値段に「/ DAY」（¥22,000 は 4時間の値）・ここに無い値段を書く。
+ *    ピンクの地（.app-pink・.bg-ebike）でも同じ書き方（線と字の色は自動）。
+ */
+import AppIc from './AppIc.astro';
+interface Item { key?: string; k: string; p: string; u?: string; d?: string; href?: string; on?: boolean; attrs?: Record<string, any>; }
+interface Props { items: Item[]; name?: string; req?: string; note?: string; pick?: string; label?: string; list?: boolean; cols?: string[]; jp?: boolean; n?: number; class?: string; [key: string]: any; }
+const { items, name, req, note, pick, label, list, cols, jp, n, class: klass, ...rest } = Astro.props;
+const onIdx = Math.max(0, items.findIndex((it) => it.on));
+const hasPanes = Astro.slots.has('default');
+---
+<div class:list={['app-fare', list && 'app-fare--list', klass]} style={`--fare-n:${n ?? items.length}`} data-fare={pick} {...rest}>
+  {(name || req) && (
+    <div class="app-fare__h">
+      {name && <b class="app-h3 app-fare__name">{name}</b>}
+      {req && <p class="app-fare__req" set:html={req} />}
+    </div>
+  )}
+  {list && cols && <div class:list={['app-fare__cols', jp && 'app-fare__cols--jp']} aria-hidden="true">{cols.map((c) => <span>{c}</span>)}</div>}
+  <ul class="app-fare__cells" role={pick ? 'group' : undefined} aria-label={label}>
+    {items.map((it, i) => {
+      const Tag = pick ? 'button' : it.href ? 'a' : 'div';
+      return (
+        <li>
+          <Tag class="app-fare__c" href={!pick ? it.href : undefined} type={pick ? 'button' : undefined} aria-pressed={pick ? (i === onIdx ? 'true' : 'false') : undefined} data-v={pick ? (it.key ?? String(i)) : undefined} {...(it.attrs || {})}>
+            <span class="app-fare__k">{it.k}</span>
+            <b class="app-fare__p">{it.p}{it.u && <small>{it.u}</small>}</b>
+            {it.d && <span class="app-fare__d" set:html={it.d} />}
+            {(pick || it.href) && !list && <span class="app-fare__go" aria-hidden="true"><AppIc name={pick ? 'down' : 'arrow'} size="s" /></span>}
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+  {hasPanes && <div class="app-fare__panes" data-fare-panes={pick} data-fare-on={pick ? (items[onIdx]?.key ?? String(onIdx)) : undefined}><slot /></div>}
+  {note && <p class="app-fare__note" set:html={note} />}
+</div>
+
+<script>
+  // 選ぶ帯（data-fare）: 押したマスを選び、[data-pane] の子のうち同じ値の物だけ見せる。
+  document.querySelectorAll<HTMLElement>('.app-fare[data-fare]').forEach((box) => {
+    const name = box.getAttribute('data-fare') || '';
+    const btns = Array.from(box.querySelectorAll<HTMLElement>('.app-fare__c[aria-pressed]'));
+    const host = box.querySelector<HTMLElement>('.app-fare__panes');
+    const panes = host ? (Array.from(host.children) as HTMLElement[]).filter((p) => p.hasAttribute('data-pane')) : [];
+    const show = (v: string | null) => panes.forEach((p) => { p.classList.add('app-fare__pane'); p.hidden = p.getAttribute('data-pane') !== v; });
+    const pick = (btn: HTMLElement, silent?: boolean) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      const v = btn.getAttribute('data-v');
+      show(v);
+      if (!silent) box.dispatchEvent(new CustomEvent('app:fare', { bubbles: true, detail: { name, v } }));
+    };
+    const first = btns.find((b) => b.getAttribute('aria-pressed') === 'true') || btns[0];
+    if (first) pick(first, true);
+    btns.forEach((b) => b.addEventListener('click', () => pick(b)));
+    box.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = btns.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const nb = btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
+      e.preventDefault(); nb.focus(); pick(nb);
+    });
+  });
+</script>

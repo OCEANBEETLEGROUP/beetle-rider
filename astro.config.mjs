@@ -12,8 +12,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // 期間限定の特設ページ（noindex）はサイトマップに載せない
-      filter: (page) => !page.includes('/beetle-run'),
+      // 期間限定の特設ページ（noindex）と、段 4 の部品の見本（/d4-kit/・noindex・本番に出す前に消す）はサイトマップに載せない
+      filter: (page) => !page.includes('/beetle-run') && !page.includes('/d4-kit'),
       i18n: {
         defaultLocale: 'ja',
         locales: {

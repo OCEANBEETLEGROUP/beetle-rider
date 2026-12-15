@@ -1,0 +1,49 @@
+---
+/**
+ * DM への入口（段 4・2026-12-15・W10「問い合わせは全部インスタの DM に集める」・W5「サイトの中で解決」）。
+ * PC: 左に題・一言・Instagram の DM のボタン、右に「先にここを」の行（値段・免許・空き・行き方＝サイトの中の答えへ）。スマホは 題 → 先にここを → DM の順。見た目は src/styles/d4.css の 4。
+ * 置き方: <section class="app-sec" id={anchors.ask}><div class="app-wrap"><AppAsk product="chopper" links={{ price: '#price', license: '#licenseCheck', avail: '#gallery' }} /></div></section>
+ *
+ * props: product（'all'＝DM のボタン2つ／'chopper'／'ebike'＝そのアカウントだけ。既定 all）
+ *        links（price・license・avail・access の行き先。無い行は出さない。access の既定は /access/）／title・sub（替えたいときだけ。既定は d4copy の heads.ask）／class
+ * 🔴 しない: 電話・メール・WhatsApp・LINE・フォームのボタンを足す／スマホで DM のボタンを「先にここを」の行より上に置く／返事の早さなどの約束を書く。
+ */
+import AppList from './AppList.astro';
+import AppRow from './AppRow.astro';
+import AppBtn from './AppBtn.astro';
+import AppIc from './AppIc.astro';
+import AppHead from './AppHead.astro';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { heads, askRows, dm, tx } from '../../data/d4copy';
+interface Props { product?: 'all' | 'chopper' | 'ebike'; links?: { price?: string; license?: string; avail?: string; access?: string }; title?: string; sub?: string; class?: string; }
+const { product = 'all', links = {}, title, sub, class: klass } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const jp = lang !== 'en';
+const access = links.access ?? localePath('/access', lang);
+const rows = [
+  links.price && { href: links.price, label: tx(askRows.price, lang) },
+  links.license && { href: links.license, label: tx(askRows.license, lang) },
+  links.avail && { href: links.avail, label: tx(askRows.avail, lang) },
+  access && { href: access, label: tx(askRows.access, lang) },
+].filter(Boolean) as { href: string; label: string }[];
+const dms = [
+  product !== 'ebike' && { ...dm.chopper, label: tx(askRows.dmChopper, lang) },
+  product !== 'chopper' && { ...dm.ebike, label: tx(askRows.dmEbike, lang) },
+].filter(Boolean) as { handle: string; url: string; label: string }[];
+---
+<div class:list={['app-ask', klass]}>
+  <AppHead title={title ?? heads.ask.title} sub={sub ?? tx(heads.ask.sub, lang)} id="ask-t" />
+  <div class="app-ask__rows">
+    <p class:list={['app-ask__first', jp && 'app-ask__first--jp']}>{tx(askRows.first, lang)}</p>
+    <AppList>
+      {rows.map((r) => <AppRow href={r.href} go>{r.label}</AppRow>)}
+    </AppList>
+  </div>
+  <div class="app-ask__dm">
+    {dms.map((d) => (
+      <AppBtn tone="line" jp={jp} href={d.url} target="_blank" rel="noopener" go="out" data-ask-dm={d.handle}>
+        <span class="app-ask__l"><AppIc name="dm" /><span>{d.label}<span class="app-ask__id">{d.handle}</span></span></span>
+      </AppBtn>
+    ))}
+  </div>
+</div>
