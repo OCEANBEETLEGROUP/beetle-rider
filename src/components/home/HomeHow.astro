@@ -1,0 +1,40 @@
+---
+/**
+ * トップの「How It Works.」（段 4・係 A・2026-12-15 夜・台帳 W5）。60 MIN FROM TOKYO.（HomeAccess）のすぐ下。
+ * 予約の仕方の3ステップ（app/AppSteps の row＝1024px から横に並ぶ。文は data/d4copy.ts の howSteps）と、その下に同じ大きさのボタン2つ（赤＝CHOPPER・ピンク＝E-BIKE）。
+ * 新しく書いた字はボタンの2つだけ（「CHOPPER を見る／See the Choppers」「E-BIKE を見る／See the E-Bikes」）。予約のボタン（Bokun）はここに置かない（各ページのまま）。
+ */
+import AppHead from '../app/AppHead.astro';
+import AppSteps from '../app/AppSteps.astro';
+import AppBtn from '../app/AppBtn.astro';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { heads, howSteps, anchors, tx } from '../../data/d4copy';
+
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+---
+<section class="app-sec hm-how" id={anchors.how} aria-labelledby="hm-how-t">
+  <div class="app-wrap">
+    <AppHead title={heads.how.title} sub={tx(heads.how.sub, lang)} id="hm-how-t" />
+    <AppSteps row jp={!en} items={howSteps(lang)} />
+    <div class="hm-how__go">
+      <AppBtn tone="red" jp={!en} go href={localePath('/chopper/', lang)}>{en ? 'See the Choppers' : 'CHOPPER を見る'}</AppBtn>
+      <AppBtn tone="pink" jp={!en} go href={localePath('/ebike/', lang)}>{en ? 'See the E-Bikes' : 'E-BIKE を見る'}</AppBtn>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ボタン2つは同じ大きさ（TAKE 12/11「並ぶボタンは同じ大きさ」）。スマホは縦に2つ（横に並べると字と矢印が詰まる）・600px から横に2つ・PC はステップの1列目と2列目の幅にそろえる */
+  .hm-how__go { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 36px; }
+  .hm-how__go :global(.app-btn) { justify-content: space-between; padding-inline: 18px 12px; }
+  @media (min-width: 600px) {
+    .hm-how__go { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* PC: ステップと同じ3列にして、ボタンの左の端を 01・02 の字の左の端にそろえる（列の間の空き 28+28px と同じ）。2つの幅は同じ（列の幅 − 56px） */
+  @media (min-width: 1024px) {
+    .hm-how__go { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 48px; }
+    .hm-how__go > :global(:first-child) { margin-right: 56px; }
+    .hm-how__go > :global(:nth-child(2)) { margin-inline: 28px; }
+  }
+</style>
