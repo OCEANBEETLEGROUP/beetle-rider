@@ -33,6 +33,7 @@ export const anchors = {
 /** 区切りの題（英字は日英とも同じ）と、題の下の一言 */
 export const heads = {
   price: { title: 'How Much.', sub: { ja: '値段は、最初に。', en: 'Every price, up front.' } },
+  routesTop: { title: 'What You Can Do.', sub: { ja: '鎌倉の中から、箱根・富士・東京の夜まで。', en: 'From the streets of Kamakura to Hakone, Mt. Fuji and Tokyo by night.' } },
   routesChopper: { title: 'Where It Takes You.', sub: { ja: '借りる時間で、行ける所が決まる。', en: 'Your hours decide how far you go.' } },
   routesEbike: { title: 'Ways to Play.', sub: { ja: '免許なしで、鎌倉をこう遊ぶ。', en: 'No license. Here is how to spend it.' } },
   how: { title: 'How It Works.', sub: { ja: '予約は3ステップ。', en: 'Three steps. That is it.' } },
@@ -46,6 +47,20 @@ export const req = {
   chopper: { ja: '大型二輪免許が要る。自分の国の免許で乗れるかは30秒で分かる。', en: 'A full motorcycle license. Check yours in 30 seconds.' },
   ebike: { ja: '免許は要らない。16歳から。', en: 'No license. Ages 16 and up.' },
 } as const;
+
+/** 最初の画面（トップの扉・/chopper/・/ebike/ の頭）に置く札の字。値段は prices.ts から組む（例: `${yen(22000)}〜 / 4H`） */
+export const heroTags = {
+  chopper: { unit: '/ 4H', lic: { ja: '大型二輪免許', en: 'MOTORCYCLE LICENSE' } },
+  ebike: { unit: '/ 2H', lic: { ja: '免許なし', en: 'NO LICENSE' } },
+} as const;
+
+/** 行き先のページ（DestinationPage）に出す「この行き先に合う長さ」。key は chopperFare の key（4h・6h・8h・2d）と '3d'（3日）。
+ *  箱根＝日帰りと1泊2日・富士と東京の夜＝1泊2日は、今の /chopper/ の行き先のカードの字と同じ。富士の3日は AI の案 */
+export const destFit: Record<'hakone' | 'fuji' | 'nightrun', readonly string[]> = {
+  hakone: ['8h', '2d'],
+  fuji: ['2d', '3d'],
+  nightrun: ['2d'],
+};
 
 /** 「空いているか」の1行（今は Bokun の予約のカレンダーで見る。台数や「残りわずか」は出さない） */
 export const avail = {
