@@ -1,0 +1,92 @@
+---
+/**
+ * トップの「What You Can Do.」（段 4・係 A・2026-12-15 夜・台帳 W1・W3・W4・W8）。
+ * 雑誌の表紙の棚（app/AppShelf＋app/AppCover。見た目は styles/d4.css の 2）に、近い順で6枚:
+ *   E-BIKE 鶴岡八幡宮（2時間）→ E-BIKE 江ノ島（4時間）→ CHOPPER 逗子・葉山の134号線（4時間）→ 箱根（8時間）→ 富士（2日）→ 東京の夜（2日）
+ *   押すと各ページへ（E-BIKE＝/ebike/#routes・134号線＝/chopper/#price・箱根＝/hakone/・富士＝/fuji/・東京の夜＝/night-run/）
+ * 写真はサイトにすでにある物だけ（public/assets/route と chopper/promo。写しの srcset は ../home/photos.ts）。
+ * 時間: CHOPPER は地図（chopper/RouteMap.astro）の字と同じ「鎌倉から◯分」、E-BIKE は /ebike/ の行き先の今の値（約5分・約20分）。値段は data/prices.ts。
+ * 表紙の一言は DIRECTION 7 章の仮の文（英字・日英とも同じ・事実を入れない）＝TAKE が決める。
+ * 「時間で行ける所」の組み合わせ（2時間＝八幡宮・4時間＝江ノ島／134号線・8時間＝箱根・2日＝富士と東京の夜）は DIRECTION 9 章の 3（AI の案・JOSE に確かめる前）。
+ */
+import AppHead from '../app/AppHead.astro';
+import AppShelf from '../app/AppShelf.astro';
+import AppCover from '../app/AppCover.astro';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { chopperDay, chopperMulti, ebikePlans, yen, hoursLabel, daysLabel } from '../../data/prices';
+import { heads, heroTags, anchors, tx } from '../../data/d4copy';
+import { photo } from './photos';
+
+interface Props { minDay?: number; }
+const { minDay = 0 } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+
+const eb = (key: string) => ebikePlans.find((p) => p.key === key)!;
+const cd = (key: string) => chopperDay.find((p) => p.key === key)!;
+const twoDays = chopperMulti[0];
+const fromShop = (m: number) => (en ? `About ${m} min from the shop` : `店から約${m}分`);
+const fromKamakura = (enT: string, jaT: string) => (en ? `${enT} from Kamakura` : `鎌倉から${jaT}`);
+const licE = tx(heroTags.ebike.lic, lang);
+const licC = tx(heroTags.chopper.lic, lang);
+
+type Cover = { img: string; alt: string; href: string; line: string[]; spine: string[]; name: string; kind: string; tag: string; price: string; unit: string; pos?: string };
+const covers: Cover[] = [
+  {
+    img: '/assets/route/KAMAKURA_HACHIMANGU1.webp', alt: en ? 'Tsurugaoka Hachimangu shrine' : '鶴岡八幡宮',
+    href: localePath('/ebike/', lang) + '#' + anchors.routes,
+    line: ['Shrine', 'First.'], spine: ['E-BIKE', hoursLabel(eb('quick').hours)],
+    name: 'HACHIMANGU', kind: fromShop(5), tag: licE, price: yen(eb('quick').yen), unit: `/ ${eb('quick').hours}H`,
+  },
+  {
+    img: '/assets/route/ENOSHIMA2.webp', alt: en ? 'Enoshima' : '江ノ島',
+    href: localePath('/ebike/', lang) + '#' + anchors.routes,
+    line: ['Ride To', 'The Island.'], spine: ['E-BIKE', hoursLabel(eb('cruise').hours)],
+    name: 'ENOSHIMA', kind: fromShop(20), tag: licE, price: yen(eb('cruise').yen), unit: `/ ${eb('cruise').hours}H`,
+  },
+  {
+    img: '/assets/route/ZUSHI.webp', alt: en ? 'Route 134 along the coast at Zushi' : '逗子の海沿いの134号線',
+    href: localePath('/chopper/', lang) + '#' + anchors.price,
+    line: ['Route 134.', 'All Coast.'], spine: ['CHOPPER', hoursLabel(cd('4h').hours)],
+    name: 'ZUSHI · HAYAMA', kind: fromKamakura('15-20 min', '15〜20分'), tag: licC, price: yen(minDay > 0 ? minDay : cd('4h').yen), unit: `/ ${cd('4h').hours}H`, pos: '50% 62%',
+  },
+  {
+    img: '/assets/route/HAKONE.webp', alt: en ? 'Hakone' : '箱根',
+    href: localePath('/hakone/', lang),
+    line: ['Up The', 'Turnpike.'], spine: ['CHOPPER', hoursLabel(cd('8h').hours)],
+    name: 'HAKONE', kind: fromKamakura('90 min', '90分'), tag: licC, price: yen(cd('8h').yen), unit: `/ ${cd('8h').hours}H`,
+  },
+  {
+    img: '/assets/route/MT FUJI VIEW.webp', alt: en ? 'Mt. Fuji' : '富士山',
+    href: localePath('/fuji/', lang),
+    line: ['Ride To', 'Fuji.'], spine: ['CHOPPER', daysLabel(twoDays.days)],
+    name: 'MT. FUJI', kind: fromKamakura('2 hrs', '2時間'), tag: licC, price: yen(twoDays.yen), unit: `/ ${daysLabel(twoDays.days)}`,
+  },
+  {
+    img: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', alt: en ? 'Tokyo expressway at night' : '夜の首都高',
+    href: localePath('/night-run/', lang),
+    line: ['Tokyo', 'After Dark.'], spine: ['CHOPPER', daysLabel(twoDays.days)],
+    name: 'TOKYO NIGHT RUN', kind: fromKamakura('70 min', '70分'), tag: licC, price: yen(twoDays.yen), unit: `/ ${daysLabel(twoDays.days)}`,
+  },
+];
+const no = (i: number) => `No.${String(i + 1).padStart(2, '0')}`;
+// 写真の幅: PC は棚の 3.4 枚（1枚 約354px）・768px から 2枚・スマホは 1枚
+const sizes = '(min-width: 1024px) 360px, (min-width: 768px) 46vw, 84vw';
+---
+<section class="app-sec hm-routes" id={anchors.routes} aria-labelledby="hm-routes-t">
+  <div class="app-wrap">
+    <AppHead title={heads.routesTop.title} sub={tx(heads.routesTop.sub, lang)} id="hm-routes-t" />
+    <AppShelf id="hm-routes" class="app-shelf--covers" label={en ? 'What you can do' : '行き先と遊び方'} count arrows prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'}>
+      {covers.map((c, i) => {
+        const p = photo(c.img);
+        return (
+          <li>
+            <AppCover href={c.href} no={no(i)} line={c.line} spine={c.spine} name={c.name} kind={c.kind} tags={[c.tag]} price={c.price} unit={c.unit}>
+              <img src={p.src} srcset={p.srcset} sizes={p.srcset ? sizes : undefined} width={p.width} height={p.height} alt={c.alt} loading="lazy" decoding="async" style={c.pos ? `object-position:${c.pos}` : undefined} />
+            </AppCover>
+          </li>
+        );
+      })}
+    </AppShelf>
+  </div>
+</section>

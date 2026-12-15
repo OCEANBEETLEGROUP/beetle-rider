@@ -7,6 +7,11 @@
  *     → レビュー → TWO ROADS. ONE OBSESSION.（写真のカード2枚）→ RIDE JOURNAL → FOLLOW THE RIDE（Footer の中）
  *     スマホ（1023px まで）は下のバー（2つの乗り物と ACCESS）。扉が見えている間は下へ引っこむ（data-bar-away）
  *   外したもの: 宣言の下の語りの一文（home.statement.body・TAKE 12/08 夜）／宣言の区切りごと（題3行＋要点の行4つ・TAKE 12/10）
+ *
+ * 段 4（方向を決める回・2026-12-15 夜・係 A。紙 ~/brdesign_work/d4/DIRECTION.md の 2-1・台帳 W1・W2・W5・W7・W8・W10）: 「答えが先。旅はそのあと。」
+ *   扉2つ（今のまま・ボタンの上に札＝値段と免許）→ 国の帯 → How Much.（#price・../home/HomeFare.astro）→ What You Can Do.（#routes・../home/HomeRoutes.astro）
+ *   → 60 MIN FROM TOKYO.（今のまま）→ How It Works.（#how・../home/HomeHow.astro）→ レビュー → TWO ROADS.（今のまま）→ RIDE JOURNAL → Still Not Sure? DM Us.（#ask・app/AppAsk）
+ *   #price・#how・#ask はインスタのプロフィール・固定の投稿・DM の答えから直に飛ばす決まった行き先（W7）。id を変えない
  *   ページの見出し（h1）は今のまま画面に出さない（R3-R3-13・meta.home.title の字）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -23,6 +28,12 @@ import AppPhoto from '../app/AppPhoto.astro';
 import AppTag from '../app/AppTag.astro';
 import AppBar from '../app/AppBar.astro';
 import AppIbtn from '../app/AppIbtn.astro';
+import AppAsk from '../app/AppAsk.astro';
+import HomeFare from '../home/HomeFare.astro';
+import HomeRoutes from '../home/HomeRoutes.astro';
+import HomeHow from '../home/HomeHow.astro';
+import { ebikePlans, chopperDay, yen } from '../../data/prices';
+import { heroTags, anchors, tx } from '../../data/d4copy';
 import { getVehicles } from '../../lib/microcms';
 import { photo } from '../home/photos';
 
@@ -67,6 +78,10 @@ const dayPrices = vehiclesRaw
   .map((v) => v.dayRidePrice as number);
 const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
 const priceE = t('ebike.plans.quick.price') as string;
+
+// 段 4: 扉の札（ボタンの上）。値段は prices.ts（CHOPPER は microCMS の値を先に使う）・字は d4copy の heroTags
+const tagE = { price: `${yen(ebikePlans[0].yen)}〜 ${heroTags.ebike.unit}`, lic: tx(heroTags.ebike.lic, lang) };
+const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)}〜 ${heroTags.chopper.unit}`, lic: tx(heroTags.chopper.lic, lang) };
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
@@ -83,6 +98,7 @@ const priceE = t('ebike.plans.quick.price') as string;
       <div class="app-door__in">
         <h2 class="app-h1 app-door__t">E-Bike</h2>
         <p class="app-sub app-door__s">{enSub(subE).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
+        <span class="app-hero__tags hm-door__tags"><AppTag tone="white">{tagE.price}</AppTag><AppTag tone="line" jp={!en}>{tagE.lic}</AppTag></span>
         <AppBtn as="span" tone="pink" go class="app-door__b">{t('home.hero.ebike.label')}</AppBtn>
       </div>
     </a>
@@ -94,6 +110,7 @@ const priceE = t('ebike.plans.quick.price') as string;
       <div class="app-door__in">
         <h2 class="app-h1 app-door__t">Chopper</h2>
         <p class="app-sub app-door__s">{en ? enSub(subC).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t)) : subCParts.map((p) => <span class="app-l app-l--sp">{p}</span>)}</p>
+        <span class="app-hero__tags hm-door__tags"><AppTag tone="white">{tagC.price}</AppTag><AppTag tone="line" jp={!en}>{tagC.lic}</AppTag></span>
         <AppBtn as="span" tone="red" go class="app-door__b">{t('home.hero.chopper.label')}</AppBtn>
       </div>
     </a>
@@ -105,10 +122,19 @@ const priceE = t('ebike.plans.quick.price') as string;
   {/* 2 国の帯（ホームは E-BIKE＋チョッパーの合計 41・画面の幅いっぱい） */}
   <CountriesBar lang={lang} theme="brand" count={41} />
 
+  {/* 段 4 の 3 How Much.（#price）: CHOPPER の4マスと E-BIKE の3マス。押すと各ページの値段へ（../home/HomeFare.astro） */}
+  <HomeFare minDay={minDayPrice} />
+
+  {/* 段 4 の 4 What You Can Do.（#routes）: 表紙の棚6枚（近い順）。押すと各ページへ（../home/HomeRoutes.astro） */}
+  <HomeRoutes minDay={minDayPrice} />
+
   {/* 3 宣言（Not Just a Rental.／We Deliver／Chopper Orgasm.）と要点の行4つは外した（TAKE 12/10「このセクションいらないかも？」）。i18n の字は残す */}
 
   {/* 4 60 MIN FROM TOKYO.（地図・行き方・店の入口）＝ road の係の src/components/home/HomeAccess.astro */}
   <HomeAccess lang={lang} />
+
+  {/* 段 4 の 6 How It Works.（#how）: 予約の仕方の3ステップと、ボタン2つ（../home/HomeHow.astro） */}
+  <HomeHow />
 
   {/* 5 レビュー */}
   <Reviews lang={lang} product="all" />
@@ -143,6 +169,13 @@ const priceE = t('ebike.plans.quick.price') as string;
   {/* 7 RIDE JOURNAL（新しい記事を3つ・写真の中に字） */}
   <HomeJournal lang={lang} />
 
+  {/* 段 4 の 10 Still Not Sure? DM Us.（#ask）: Instagram の DM（2つのアカウント）と、先に見る行（値段・免許・予約の仕方・行き方） */}
+  <section class="app-sec hm-ask" id={anchors.ask} aria-labelledby="ask-t">
+    <div class="app-wrap">
+      <AppAsk links={{ price: '#' + anchors.price, license: localePath('/chopper/', lang) + '#' + anchors.license, avail: '#' + anchors.how }} />
+    </div>
+  </section>
+
   {/* スマホの下のバー（1023px まで）: 値段つきで乗り物のページへ・ACCESS へ1タップ。DM はヘッダーの丸いボタン */}
   <AppBar label={en ? 'Rides and access' : '乗り物のページと行き方'}>
     <a class="app-bar__go app-bar__go--pink" href={localePath('/ebike', lang)}><small>E-Bike</small><b>{priceE}<i>〜</i></b></a>
@@ -167,6 +200,8 @@ const priceE = t('ebike.plans.quick.price') as string;
   .app-door__t { font-size: var(--app-fs-h1); }
   .app-door__s { margin: 6px 0 14px; font-size: var(--app-fs-16); word-break: auto-phrase; }
   .app-door__b { min-height: var(--app-tap); font-size: var(--app-fs-btn); }
+  /* 段 4: ボタンの上の札（値段と免許）。札の形は app.css のまま（写真の中＝角 0）。並べ方だけ */
+  .hm-door__tags { margin: -4px 0 14px; }
   /* E-BIKE の扉: 白い一言の後ろが明るい（緑のライトと空）＝字の下の暗がりを少し濃く（LEAD.md 08:20 の 3。飾りではない） */
   .hm-door--e::after { background: linear-gradient(to top, #0A0A0AEB 0%, #0A0A0AB3 46%, #0A0A0A33 82%); }
   @media (min-width: 768px) {
@@ -176,6 +211,7 @@ const priceE = t('ebike.plans.quick.price') as string;
     .hm-door:not(.hm-door--e) .app-door__in { padding-right: var(--app-edge); }
     .app-door__s { margin: 10px 0 20px; font-size: var(--app-fs-17); }
     .app-door__b { min-height: 56px; padding: 0 26px; }
+    .hm-door__tags { margin: -6px 0 20px; }
   }
   /* 768〜1279px: CHOPPER の一言は2行（E-BIKE は1行）＝2行ぶんの高さを取って、2枚の題とボタンの高さをそろえる */
   @media (min-width: 768px) and (max-width: 1279px) {
