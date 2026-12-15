@@ -7,7 +7,14 @@
  *   ・COMING SOON（リンクなし・写真をぼかす）と MAINTENANCE の札は今のまま（左上・墨の札）
  *   ・字の大きさはカードの幅で決める（カードを幅の入れ物にして cqi）＝どの幅でも同じ割合。型式は2行ぶんの高さを取る（名前の高さが並んだカードでそろう）
  *   ・写真（CmsImage の幅 800）は前と同じ
- *   props: v（車両）／lang／shelf（"br"＝ui/Shelf の li.br-shelf__item・既定／"app"＝.app-shelf の子）
+ *   props: v（車両）／lang／shelf（"br"＝ui/Shelf の li.br-shelf__item・既定／"app"＝.app-shelf の子）／no（"app" のとき誌名の右の番号。No.01 など）
+ *
+ *   2026-12-15（段 4・方向を決める回・係 B・DIRECTION.md 6 の B・台帳 W8）: shelf="app"（CHOPPER の一覧の棚）だけ、雑誌の表紙の形（AppCover の class の組み・d4.css の 2）にした。
+ *     写真の上: 誌名の行（BEETLE RIDER・No.01〜）→ 大きい字＝車両の名前（League Gothic・2語なら2行）→ 右に縦の字「CHOPPER | '99 XLH883」（Stock は STOCK）。
+ *     写真の下: 種類（Hard Tail Chopper など今の字）→ 札「大型二輪 / IDP」（英語 LICENSE + IDP）と「¥22,000 / 4H」（.fl-p）→ 赤い四角の矢印。
+ *     COMING SOON（リンクなし・ぼかした写真と札）・MAINTENANCE の札・CmsImage（幅 800）は今のまま。札は写真の左下（左上は誌名の行のため）。
+ *     前の白い VIEW DETAILS のボタンは赤い四角の矢印に替えた（字はカードの読み上げ「車両の名前 VIEW DETAILS」に残る）。車両の一言は作らない（事実を作らない）。
+ *     shelf="br"（車両のページの「ほかの車両」）は前のまま。
  */
 import CmsImage from '../CmsImage.astro';
 import { localePath } from '../../i18n/config';
@@ -27,14 +34,48 @@ interface Props {
   };
   lang: 'ja' | 'en';
   shelf?: 'br' | 'app';
+  no?: string;
 }
-const { v, lang, shelf = 'br' } = Astro.props;
+const { v, lang, shelf = 'br', no } = Astro.props;
 const more = t(lang, 'chopper.fleet.viewDetails') as string;
 const soon = v.status === 'hidden';
 const li = shelf === 'br' ? 'br-shelf__item fl-i' : 'fl-i fl-i--app';
+// 表紙の形（shelf="app"）で使う字
+const stock = v.kind === 'Stock';
+const words = v.name.split(/\s+/).filter(Boolean);
+const spine = [stock ? 'STOCK' : 'CHOPPER', v.base];
+const lic = lang === 'en' ? 'LICENSE + IDP' : '大型二輪 / IDP';
 ---
 
-{soon ? (
+{shelf === 'app' ? (
+  <li class={li}>
+    {(() => {
+      const Tag = soon ? 'div' : 'a';
+      return (
+        <Tag href={soon ? undefined : localePath('/chopper/' + v.slug, lang)} class:list={['app-cover fl-card', soon && 'fl-card--soon']} aria-label={soon ? undefined : `${v.name} ${more}`}>
+          <div class="app-cover__photo fl-ph">
+            <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={soon ? 'blur-[6px] brightness-50' : v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />
+            <span class="app-cover__mast"><b>BEETLE RIDER</b>{no && <span>{no}</span>}</span>
+            <span class="app-cover__spine">{spine.map((t, i) => <Fragment>{i > 0 && <i>|</i>}{t}</Fragment>)}</span>
+            <h3 class="app-cover__line fl-n">{words.map((w) => <span>{w}</span>)}</h3>
+            {soon && <span class="app-tag app-tag--ink fl-badge">COMING SOON</span>}
+            {!soon && v.status === 'maintenance' && <span class="app-tag app-tag--ink fl-badge">MAINTENANCE</span>}
+          </div>
+          <div class="app-cover__under">
+            <p class="app-cover__name fl-s">{v.kind}</p>
+            <div class="app-cover__meta fl-f">
+              <span class="app-cover__facts">
+                <span class:list={['app-tag app-tag--line', lang !== 'en' && 'fl-lic--jp']}>{lic}</span>
+                {!soon && v.price && <span class="app-cover__price fl-p">¥{v.price.toLocaleString()}<small>/ 4H</small></span>}
+              </span>
+              {!soon && <span class="app-cover__go" aria-hidden="true"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span>}
+            </div>
+          </div>
+        </Tag>
+      );
+    })()}
+  </li>
+) : soon ? (
   <li class={li}>
     <div class="app-photo fl-card fl-card--soon">
       <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="blur-[6px] brightness-50" />
@@ -63,33 +104,43 @@ const li = shelf === 'br' ? 'br-shelf__item fl-i' : 'fl-i fl-i--app';
 
 <style>
   .fl-i { list-style: none; }
+
+  /* ===== shelf="app"（CHOPPER の一覧の棚）: 雑誌の表紙の形。形・線・角・字の大きさは d4.css の .app-cover のまま。ここは表紙の中の置き方だけ ===== */
+  /* 札（COMING SOON・MAINTENANCE）: 写真の左下（左上は誌名の行） */
+  .fl-i--app .fl-badge { position: absolute; left: 14px; bottom: 14px; z-index: 1; }
+  /* 名前（大きい字）は h3＝見出しの余白を消す。字の形は .app-cover__line */
+  .fl-i--app .fl-n { font-weight: 400; font-style: normal; }
+  /* 種類（写真の下の名前の段）: p の余白を消す */
+  .fl-i--app .fl-s { margin: 0; }
+  .fl-i--app .fl-f { min-height: 32px; }   /* COMING SOON（矢印なし）でも、並んだカードと高さがそろう */
+  .fl-i--app .fl-lic--jp { font-family: var(--font-heading-jp); letter-spacing: .02em; }
+  .fl-i--app .fl-card--soon { cursor: not-allowed; user-select: none; }
+  .fl-i--app a.fl-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* ===== shelf="br"（車両のページの「ほかの車両」）: 前のまま（写真の中に字・2026-12-09 の形） ===== */
   /* カード＝写真の箱（縦長 4:5）。カード自身を幅の入れ物にして、中の字と余白はカードの幅の割合（cqi） */
-  .fl-card { container-type: inline-size; aspect-ratio: 4 / 5; }
+  .fl-i:not(.fl-i--app) .fl-card { container-type: inline-size; aspect-ratio: 4 / 5; }
   /* 写真の置き方（いっぱいに広げる・乗せると 1.04 倍）は土台の .app-photo > img。ぼかし・暗さは前と同じ Tailwind の字（CmsImage に scoped の字が届かないため） */
-  .fl-badge { position: absolute; top: clamp(14px, 6cqi, 20px); left: clamp(14px, 6cqi, 20px); z-index: 1; }
+  .fl-i:not(.fl-i--app) .fl-badge { position: absolute; top: clamp(14px, 6cqi, 20px); left: clamp(14px, 6cqi, 20px); z-index: 1; }
   .fl-in { --fl-pad: clamp(16px, 6.4cqi, 22px); display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: var(--fl-pad); }
   /* 名前: カードの幅の約 16%（字の段の h2s〜num の間・スマホ 約 47px・PC 約 46〜48px） */
-  .fl-n { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: clamp(var(--app-fs-h2s), 16cqi, var(--app-fs-num)); line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
+  .fl-in .fl-n { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: clamp(var(--app-fs-h2s), 16cqi, var(--app-fs-num)); line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
   /* 型式: 2行ぶんの高さ（長い型式が2行に折れても名前の高さがそろう） */
-  .fl-s { margin: 6px 0 0; min-height: 2.9em; font-size: var(--app-fs-14); font-weight: 500; line-height: 1.45; text-wrap: balance; }
+  .fl-in .fl-s { margin: 6px 0 0; min-height: 2.9em; font-size: var(--app-fs-14); font-weight: 500; line-height: 1.45; text-wrap: balance; }
   /* 値段（左）と VIEW DETAILS（右）。値段は 22px で止める（8回目の追加 12/10: カードの幅で 30px まで大きくなる決まりを外した） */
-  .fl-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
-  .fl-p { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-price); line-height: 1; white-space: nowrap; }
-  .fl-p small { margin-left: 4px; font-style: normal; font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .05em; }
+  .fl-in .fl-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
+  .fl-in .fl-p { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-price); line-height: 1; white-space: nowrap; }
+  .fl-in .fl-p small { margin-left: 4px; font-style: normal; font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .05em; }
   .fl-btn { flex: none; min-height: 44px; padding: 0 16px; font-size: var(--app-fs-16); white-space: nowrap; }
   .fl-btn .app-btn__go { width: 26px; height: 26px; margin-right: -8px; }
   @media (hover: hover) { a.fl-card:hover .fl-btn .app-btn__go { transform: translateX(4px); } }
-  .fl-card--soon { cursor: not-allowed; user-select: none; }
-  a.fl-card:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .fl-i:not(.fl-i--app) .fl-card--soon { cursor: not-allowed; user-select: none; }
+  .fl-i:not(.fl-i--app) a.fl-card:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
   /* 細いカード（320px より細い＝スマホの棚・PC の4列）: ボタンの丸い矢印を出さない（値段とボタンが1行に入る） */
   @container (max-width: 319px) {
-    .fl-f { gap: 6px; }
-    .fl-p small { margin-left: 2px; font-size: var(--app-fs-13); }
+    .fl-in .fl-f { gap: 6px; }
+    .fl-in .fl-p small { margin-left: 2px; font-size: var(--app-fs-13); }
     .fl-btn { padding: 0 13px; font-size: var(--app-fs-15); }
     .fl-btn .app-btn__go { display: none; }
-  }
-  /* CHOPPER の一覧の棚の 768〜1023px（2枚ずつ）: 横長 4:3（KIT.md 3-10） */
-  @media (min-width: 768px) and (max-width: 1023px) {
-    .fl-i--app .fl-card { aspect-ratio: 4 / 3; }
   }
 </style>
