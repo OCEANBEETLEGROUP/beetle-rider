@@ -1,0 +1,71 @@
+---
+/**
+ * E-BIKE の「First Time? Step by Step.」の中身（段 4・2026-12-15 夜・係 C・台帳 W6「FAQ に放置せず、不安はステップ・バイ・ステップで」）。
+ * 区切り（section#firstRide）と題（d4copy の heads.firstRideEbike）は EbikePage の側。
+ * 文は今の FAQ（ebike.faq.checkin・luggage・helmet・extension・license）の事実と、交通ルールの題（rulesCopy）だけ。新しい約束・時間・値段は作っていない。
+ *   延長の値段は prices.ts の extras.ebikeLatePer15min（FAQ と同じ ¥500）。日英ともここに書いた（i18n に足さない決まり）。
+ */
+import AppSteps from '../app/AppSteps.astro';
+import { rulesCopy, splitRule } from './rulesCopy';
+import { extras, yen } from '../../data/prices';
+import { localePath, type Lang } from '../../i18n/config';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const L = rulesCopy(lang);
+// 交通ルールのページの大きなルールの題（E-BIKE のページの RIDE RIGHT. の入口と同じ3つ）
+const rules = [splitRule(L.r1t), splitRule(L.r2t), splitRule(L.r4t)].map((r) => r.title);
+const late = yen(extras.ebikeLatePer15min);
+const rulesHref = localePath('/ebike-rules', lang);
+
+const items = en
+  ? [
+      {
+        t: 'Check in 10 minutes early',
+        d: 'Please check in 10 minutes before your start time. Late arrivals may result in reduced ride time.',
+        warn: { k: 'Ages 16 and up', d: 'No license needed. Riders under 16 cannot ride. This is Japanese law (we may ask for ID).' },
+      },
+      {
+        t: 'Leave your bags, grab a helmet',
+        d: 'We can store your luggage at our shop during your ride. Please manage your own valuables. Helmets are free to borrow (optional by law, recommended for your safety).',
+      },
+      {
+        t: 'Learn the three rules',
+        d: rules.join('<br>'),
+        more: { href: rulesHref, label: 'Read the riding rules' },
+      },
+      {
+        t: 'Ride. Need more time? Tell us',
+        d: `Overtime is ${late} per 15 minutes. Please inform our staff if you need more time.`,
+      },
+    ]
+  : [
+      {
+        t: '開始10分前に、店でチェックイン',
+        d: '開始10分前にチェックインしてください。遅刻の場合、ご利用時間が短くなる場合があります。',
+        warn: { k: '16歳から', d: '免許は要りません。16歳未満の方は法律により運転できません（年齢確認をさせていただく場合があります）。' },
+      },
+      {
+        t: '荷物を預けて、ヘルメットを借りる',
+        d: 'ライド中の手荷物は店舗でお預かりいたします。貴重品の管理はご自身でお願いいたします。ヘルメットは無料でお貸しします（法律上は任意。安全のため着用をおすすめしています）。',
+      },
+      {
+        t: '3つのルールを頭に入れる',
+        d: rules.join('<br>'),
+        more: { href: rulesHref, label: '交通ルールを読む' },
+      },
+      {
+        t: '走る。延びるときはスタッフに',
+        d: `延長は15分あたり ${late}。スタッフにお申し付けください。`,
+      },
+    ];
+---
+<div class="ebf-wrap"><AppSteps jp={!en} items={items} class="ebf" /></div>
+
+<style>
+  /* 最後のステップの下は空けない（土台の d4.css は PC で縦のステップに下 36px を付ける規則が、最後の1つを 0 にする規則より強い＝区切りの下が 116px に。土台への頼みに書いた） */
+  @media (min-width: 1024px) {
+    .ebf-wrap :global(.app-steps__i:last-child) { padding-bottom: 0; }
+  }
+</style>
