@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CmsImage from '../../components/CmsImage.astro';
 import Reviews from '../../components/Reviews.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
@@ -13,6 +12,12 @@ import AppTag from '../../components/app/AppTag.astro';
 import AppQa from '../../components/app/AppQa.astro';
 import AppList from '../../components/app/AppList.astro';
 import AppIbtn from '../../components/app/AppIbtn.astro';
+import AppHead from '../../components/app/AppHead.astro';
+import AppAsk from '../../components/app/AppAsk.astro';
+import EbikeWays from '../../components/ebike/EbikeWays.astro';
+import EbikeFirst from '../../components/ebike/EbikeFirst.astro';
+import { heads, heroTags, ebikeFare, anchors, tx } from '../../data/d4copy';
+import { ebikePlans, yen } from '../../data/prices';
 import { lines, rulesCopy } from '../../components/ebike/rulesCopy';
 import { noDash } from '../text/noDash';
 import { EBIKE_WIDGETS } from '../../lib/bokun';
@@ -129,8 +134,7 @@ const RL = rulesCopy(lang);
 // ページの上の題（「NO LICENSE.」「JUST RIDE.」の2行）。行ごとに床の下から上がる入れ物に入れる（言葉は同じ）
 const heroLines = (t(lang, 'ebike.hero.heading') as string).split('\n');
 
-// 行き先の説明の中の、名前と1文をつなぐ長い線（U+2014）。画面には出さず、ここで切って2つに分けて置く（ダッシュは使わない決まり）
-const DESC_SEP = ' — ';
+// 段 4（2026-12-15 夜・係 C）: 行き先の4つは「Ways to Play.」の表紙と順路に入れ直した（src/components/ebike/EbikeWays.astro。説明の線の切り分けもそちらへ移した）
 
 // 7回目（2026-12-09）: 最初の画面の一言は、文の切れ目（。／. ）で区切って折れ止めに入れる（言葉は同じ・句の途中で折らない）
 const heroSub = (t(lang, 'ebike.hero.sub') as string).split(/(?<=[。.])\s*/).filter(Boolean);
@@ -139,6 +143,11 @@ const fromPrice = t(lang, 'ebike.plans.quick.price') as string;
 const bookNow = t(lang, 'common.bookNow') as string;
 // 無料キャンセルの1行は「24時間前まで｜無料キャンセル」の切れ目で折る（言葉は同じ）
 const freeCancel = (t(lang, 'common.freeCancelEbike') as string).replace('前まで', '前まで<wbr>');
+// 段 4: 料金のカードの一言の下に足す「この長さでできること」の1行（d4copy の ebikeFare。値段と並びは prices.ts）
+const fareD = Object.fromEntries(ebikeFare(lang).map((f) => [f.key, f.d])) as Record<string, string>;
+// 段 4: 最初の画面の札（値段・免許）。値段は prices.ts のいちばん安いプラン、字は d4copy の heroTags
+const heroPrice = `${yen(ebikePlans[0].yen)}〜 ${heroTags.ebike.unit}`;
+const heroLic = tx(heroTags.ebike.lic, lang);
 
 // SEO structured data (Service + FAQPage)
 const ebikePageUrl = `https://beetlerider.com${Astro.url.pathname}`;
@@ -170,7 +179,10 @@ const ebikeSchema = [
 <BaseLayout title={t(lang, 'meta.ebike.title') as string} description={t(lang, 'meta.ebike.desc') as string} activePage="ebike" headerLogo="ebike" schema={ebikeSchema}>
   {/* 7回目（2026-12-09・TAKE 12/08「よりアプリっぽく」・KIT.md 4-1）: ページ全体をピンクの地（.app-pink）にし、区切りをアプリの部品で組み直した。
        並び: 最初の画面 → ページの中のタブ → 国の帯 → BUILT FOR THE COAST.（4枚の写真のカード）→ 料金の3枚 → RIDE RIGHT. → EXPLORE（行き先のカード）→ レビュー → RULES & GUIDELINES（入口と質問の一覧）／下のバー（スマホ）。
-       言葉・写真・動画・予約のボタンは前のまま。国の帯・レビューは共通の部品をそのまま置く（上書きしない）。信頼の帯は 12/10 に外した */}
+       言葉・写真・動画・予約のボタンは前のまま。国の帯・レビューは共通の部品をそのまま置く（上書きしない）。信頼の帯は 12/10 に外した。
+       段 4（2026-12-15 夜・方向を決める回・係 C・紙 ~/brdesign_work/d4/DIRECTION.md の 2-3）: 「答えが先。旅はそのあと。」の順に並べ替えた。
+       最初の画面（＋値段と免許の札）→ タブ（先頭に PRICE）→ 国の帯 → 料金の3枚（#price・上へ動かした）→ BUILT FOR THE COAST. → Ways to Play.（#routes）
+       → RIDE RIGHT. → First Time? Step by Step.（#firstRide）→ レビュー → RULES & GUIDELINES → Still Not Sure? DM Us.（#ask）／下のバー（スマホ） */}
   <div class="app-pink eb">
 
     {/* 最初の画面: 角丸の面いっぱいの動画（前と同じ動画とポスター）。右の端に縦1列の「鎌倉散策」（細い明朝・TAKE 12/08「縦1列で大丈夫です」）。
@@ -183,15 +195,25 @@ const ebikeSchema = [
       <div class="app-hero__in">
         <h1 class="app-h1">{heroLines.map((ln, i) => <>{i > 0 && ' '}<span>{ln}</span></>)}</h1>
         <p class="app-sub">{heroSub.map((x, i) => <>{i > 0 && en && ' '}<span>{x}</span></>)}</p>
+        {/* 段 4（W2）: 題の下に札＝いくらと、免許が要らないこと（DIRECTION 2-3 の 1） */}
+        <div class="app-hero__tags">
+          <AppTag tone="white">{heroPrice}</AppTag>
+          <AppTag tone="line" jp={!en}>{heroLic}</AppTag>
+        </div>
       </div>
     </section>
 
-    {/* ページの中のタブ（TEXT7.md 6-4。日英とも同じ英字）。PC は右にいちばん安い値段と予約へのボタン（押すと料金のカードへ） */}
+    {/* ページの中のタブ（TEXT7.md 6-4。日英とも同じ英字）。PC は右にいちばん安い値段と予約へのボタン（押すと料金のカードへ）。
+         段 4: 先頭に PRICE（#price）。前の PLANS（#plans）は前からの文の決まり（tabs-ebike）が残すと決めているので2つ目に残した
+         （料金のカードを上へ動かした＝PRICE と PLANS がほぼ同じ所へ飛ぶ。まとめ役が決まりを外せば PLANS を消せる・REPORT に書いた）。
+         並びはページの順: PRICE → PLANS → THE BIKE → EXPLORE（Ways to Play.）→ RIDE RIGHT → FIRST TIME → REVIEWS → RULES */}
     <AppTabs label={en ? 'On this page' : 'このページの中'} items={[
-      { label: 'THE BIKE', href: '#specs' },
+      { label: 'PRICE', href: `#${anchors.price}` },
       { label: 'PLANS', href: '#plans' },
+      { label: 'THE BIKE', href: '#specs' },
+      { label: 'EXPLORE', href: `#${anchors.routes}` },
       { label: 'RIDE RIGHT', href: '#ride-rules' },
-      { label: 'EXPLORE', href: '#destinations' },
+      { label: 'FIRST TIME', href: `#${anchors.firstRide}` },
       { label: 'REVIEWS', href: '#reviews' },
       { label: 'RULES', href: '#rules' },
     ]}>
@@ -205,6 +227,48 @@ const ebikeSchema = [
       'cn', 'be', 'ar', 'rs', 'cz', 'kz', 'ma', 'ch', 'tw', 'kh', 'it', 'br', 'mx', 'cl', 'nz', 'bg',
       'no', 'id', 'th', 'tr', 'jp',
     ]} />
+
+    {/* CHOOSE YOUR RIDE.: 料金の3枚の白いカード（TAKE 12/07「プランも普通にカード形式の方が分かりやすかった」）。
+         上から 名前（右に POPULAR の札）→ 値段と時間 → 一言 → 予約のボタン → 無料キャンセル。POPULAR の札は前と同じ札のまま、角から中へ入れた（LEAD.md O の 3）。
+         予約のボタン（class・data-src・data-testid・data-cv-plan・data-cv-value・言葉）は1文字も変えていない。
+         料金のカードが画面にある間は、下のバーが引っこむ（data-bar-away）。
+         段 4（2026-12-15 夜・W2「金額を先に」）: 国の帯のすぐ下へ動かした。区切りの id は price（インスタから直に飛ばす決まった行き先）、
+         中の入れ物に前の id「plans」を残した（ページの中のタブ・下のバー・交通ルールのページの #plans へのリンクが生きる）。
+         足したのは一言の下の「この長さでできること」の1行（.app-price__x・d4copy の ebikeFare）だけ。カード・札・予約のボタンは前のまま */}
+    <section id="price" class="app-sec">
+      <div class="app-wrap" id="plans">
+        <SectionTitle label={t(lang, 'ebike.plans.label') as string} heading={t(lang, 'ebike.plans.heading') as string} />
+        <div class="app-prices" id="planCards" data-bar-away>
+          {/* QUICK RIDE */}
+          <article class="app-price app-in" style="--app-i:0">
+            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.quick.name')}</h3></div>
+            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.quick.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.quick.time')}</small></div>
+            <p class="app-price__d">{t(lang, 'ebike.plans.quick.desc')}</p>
+            <p class="app-price__x">{fareD.quick}</p>
+            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.quickRide}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</button>
+            <p class="app-price__c" set:html={freeCancel}></p>
+          </article>
+          {/* CRUISE (POPULAR) */}
+          <article class="app-price app-in" style="--app-i:1">
+            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.cruise.name')}</h3><span class="br-chip br-chip--ink eb-plan__badge">{t(lang, 'ebike.plans.cruise.badge')}</span></div>
+            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.cruise.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.cruise.time')}</small></div>
+            <p class="app-price__d">{t(lang, 'ebike.plans.cruise.desc')}</p>
+            <p class="app-price__x">{fareD.cruise}</p>
+            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.cruise}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</button>
+            <p class="app-price__c" set:html={freeCancel}></p>
+          </article>
+          {/* ALL DAY */}
+          <article class="app-price app-in" style="--app-i:2">
+            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.allday.name')}</h3></div>
+            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.allday.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.allday.time')}</small></div>
+            <p class="app-price__d">{t(lang, 'ebike.plans.allday.desc')}</p>
+            <p class="app-price__x">{fareD.allday}</p>
+            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.allDay}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</button>
+            <p class="app-price__c" set:html={freeCancel}></p>
+          </article>
+        </div>
+      </div>
+    </section>
 
     {/* BUILT FOR THE COAST.: 4つの売り＝写真のカード（KIT.md 3-16）。1枚目 NO LICENSE がいちばん大きい（TAKE 12/07「「No License」の方を一番大きく」）。
          スマホとタブレットは横の棚＋位置の点・PC（1024px〜）は 4:2:2:2（TAKE 12/07「E案」）。写真・位置・言葉は前のまま */}
@@ -228,39 +292,14 @@ const ebikeSchema = [
 
     {/* 信頼の帯（5.0 GOOGLE／免許不要／保険プランあり／鎌倉駅から徒歩）は外した（8回目・TAKE 12/10「このメニューいらない」）。部品の TrustBar はほかのページに残る */}
 
-    {/* CHOOSE YOUR RIDE.: 料金の3枚の白いカード（TAKE 12/07「プランも普通にカード形式の方が分かりやすかった」）。
-         上から 名前（右に POPULAR の札）→ 値段と時間 → 一言 → 予約のボタン → 無料キャンセル。POPULAR の札は前と同じ札のまま、角から中へ入れた（LEAD.md O の 3）。
-         予約のボタン（class・data-src・data-testid・data-cv-plan・data-cv-value・言葉）は1文字も変えていない。
-         料金のカードが画面にある間は、下のバーが引っこむ（data-bar-away） */}
-    <section id="plans" class="app-sec">
-      <div class="app-wrap">
-        <SectionTitle label={t(lang, 'ebike.plans.label') as string} heading={t(lang, 'ebike.plans.heading') as string} />
-        <div class="app-prices" id="planCards" data-bar-away>
-          {/* QUICK RIDE */}
-          <article class="app-price app-in" style="--app-i:0">
-            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.quick.name')}</h3></div>
-            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.quick.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.quick.time')}</small></div>
-            <p class="app-price__d">{t(lang, 'ebike.plans.quick.desc')}</p>
-            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.quickRide}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</button>
-            <p class="app-price__c" set:html={freeCancel}></p>
-          </article>
-          {/* CRUISE (POPULAR) */}
-          <article class="app-price app-in" style="--app-i:1">
-            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.cruise.name')}</h3><span class="br-chip br-chip--ink eb-plan__badge">{t(lang, 'ebike.plans.cruise.badge')}</span></div>
-            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.cruise.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.cruise.time')}</small></div>
-            <p class="app-price__d">{t(lang, 'ebike.plans.cruise.desc')}</p>
-            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.cruise}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</button>
-            <p class="app-price__c" set:html={freeCancel}></p>
-          </article>
-          {/* ALL DAY */}
-          <article class="app-price app-in" style="--app-i:2">
-            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.allday.name')}</h3></div>
-            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.allday.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.allday.time')}</small></div>
-            <p class="app-price__d">{t(lang, 'ebike.plans.allday.desc')}</p>
-            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.allDay}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</button>
-            <p class="app-price__c" set:html={freeCancel}></p>
-          </article>
-        </div>
+    {/* Ways to Play.（段 4・2026-12-15 夜・W4「どういう遊び方ができるかの解像度」・W9 鎌倉高校前の踏切）: 前の EXPLORE KAMAKURA（行き先のカード4枚）を組み直した。
+         雑誌の表紙4枚（2 HOURS／4 HOURS）と、表紙の下に店からの順路。前の4つの場所の字（名前・一言・時間・説明の文）と写真は、全部この中に入れ直した。
+         行き先は前と同じく microCMS（getDestinations('ebike')）か予備の4つ。中の入れ物に前の id「destinations」、表紙の並びに前の id「spots」を残した。
+         表紙を押すと料金のカード（#price）へ */}
+    <section id="routes" class="app-sec">
+      <div class="app-wrap" id="destinations">
+        <AppHead title={heads.routesEbike.title} sub={tx(heads.routesEbike.sub, lang)} />
+        <EbikeWays lang={lang} destinations={destinations} href={`#${anchors.price}`} />
       </div>
     </section>
 
@@ -272,43 +311,16 @@ const ebikeSchema = [
       </div>
     </section>
 
-    {/* EXPLORE KAMAKURA: 行き先のカード（KIT.md 3-16 の .app-spot）。スマホは横にスワイプする棚＋今いる位置の点（LEAD.md L）・768px から2列・1024px から4列。
-         説明は最初から全部カードに出す（TAKE 12/08「右から出てくる仕様は嫌」）。言葉・写真・CmsImage の幅は前のまま */}
-    <section id="destinations" class="app-sec">
-      <div class="app-wrap">
-        <SectionTitle label={t(lang, 'ebike.dest.label') as string} heading={t(lang, 'ebike.dest.heading') as string} sub={t(lang, 'ebike.dest.sub') as string} />
-        <AppShelf id="spots" class="app-spots" label={en ? 'Destinations' : '行き先'} dots count>
-          {destinations.map((d, i) => {
-            // 説明は「場所の名前」と「最初の1文」が長い線（U+2014）でつながった形で来る。線は出さず、名前と1文に分けて置く（言葉は変えない）
-            const cut = d.desc.indexOf(DESC_SEP);
-            const descPlace = cut > -1 ? d.desc.slice(0, cut) : '';
-            const line = noDash(cut > -1 ? d.desc.slice(cut + DESC_SEP.length) : d.desc, lang);
-            const head = d.detail.match(/^\s*<strong>(.*?)<\/strong>\s*(?:<br\s*\/?>)?\s*/);
-            const body = noDash(head ? d.detail.slice(head[0].length) : d.detail, lang);
-            const place = descPlace || (head ? head[1] : '');
-            const plain = (x: string) => x.replace(/<[^>]+>/g, '').replace(/[\s。.]+$/g, '').trim();
-            const showLine = !!plain(line) && !plain(body).startsWith(plain(line));
-            // 「E-BIKE」の途中（ハイフン）で行が折れないように包むだけ（文は変えない）
-            const nw = (x: string) => x.split('E-BIKE').join('<span class="hm-nw">E-BIKE</span>');
-            const showPlace = !!place && place.toUpperCase() !== d.name;
-            return (
-              <li class="app-spot app-in" style={`--app-i:${i}`}>
-                <CmsImage src={d.img} width={800} naturalWidth={d.imgW} naturalHeight={d.imgH} alt={d.name} class="w-full h-full object-cover" loading="lazy" />
-                <div class="app-spot__in">
-                  {(d.time || showPlace) && (
-                    <div class="app-spot__m">
-                      {d.time && <AppTag tone="white" class="app-spot__time"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{d.time}</AppTag>}
-                      {showPlace && <span class="app-spot__jp">{place}</span>}
-                    </div>
-                  )}
-                  <h3 class="app-spot__en">{d.name}</h3>
-                  {showLine && <p set:html={nw(line)}></p>}
-                  <p set:html={nw(body)}></p>
-                </div>
-              </li>
-            );
-          })}
-        </AppShelf>
+    {/* First Time? Step by Step.（段 4・W6「FAQ に放置せず、不安はステップ・バイ・ステップで」）: 乗る前の4つ。文は今の FAQ の事実と交通ルールの題だけ（src/components/ebike/EbikeFirst.astro）。
+         PC は左に題（読む間 付いてくる）・右にステップ */}
+    <section id="firstRide" class="app-sec">
+      <div class="app-wrap eb-two">
+        <div class="eb-two__h">
+          <AppHead title={heads.firstRideEbike.title} sub={tx(heads.firstRideEbike.sub, lang)} size="h2s" />
+          {/* 読み終えたら料金のカードへ（左の列も読む間 付いてくる＝左を空けない） */}
+          <AppBtn tone="line" go jp={!en} href={`#${anchors.price}`} class="eb-two__btn">{en ? 'See prices' : '料金を見る'}</AppBtn>
+        </div>
+        <EbikeFirst lang={lang} />
       </div>
     </section>
 
@@ -339,6 +351,13 @@ const ebikeSchema = [
             </AppQa>
           </div>
         </div>
+      </div>
+    </section>
+
+    {/* Still Not Sure? DM Us.（段 4・W10「問い合わせは全部インスタの DM」・W5）: E-BIKE のアカウントの DM と、先に見る行（値段・空いている日・行き方） */}
+    <section id="ask" class="app-sec">
+      <div class="app-wrap">
+        <AppAsk product="ebike" links={{ price: `#${anchors.price}`, avail: '#planCards' }} />
       </div>
     </section>
 
@@ -465,16 +484,11 @@ const ebikeSchema = [
   .app-price__c { margin: 0; text-align: center; font-size: var(--app-fs-13); font-weight: 600; color: #5F584F; word-break: keep-all; }
   .eb-plan__badge { flex: none; }
 
-  /* ---- EXPLORE KAMAKURA: 行き先のカード ---- */
-  .app-spot { display: grid; grid-template-rows: auto 1fr; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); overflow: hidden; }
-  .app-spot > :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-  .app-spot__in { display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 16px 18px 20px; }
-  .app-spot__m { display: flex; align-items: center; gap: 10px; }
-  .app-spot__en { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-h3); line-height: 1; text-transform: uppercase; }
-  .app-spot__m :global(.app-spot__time) { gap: 5px; }
-  .app-spot__m :global(.app-spot__time .br-ico) { width: 13px; height: 13px; }
-  .app-spot__jp { font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-17); }
-  .app-spot__in p { margin: 0; font-size: var(--app-fs-14); line-height: 1.8; }
+  /* ---- 料金のカードの「この長さでできること」の1行（段 4）。一言の下に細い線で区切って置く ---- */
+  .app-price__x { margin: 0; padding-top: 10px; border-top: var(--app-line-w) solid #0A0A0A24; font-size: var(--app-fs-14); font-weight: 700; line-height: 1.65; }
+
+  /* ---- First Time? Step by Step.: PC は左に題・右にステップ（段 4） ---- */
+  .eb-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
   /* ---- RULES & GUIDELINES ---- */
   .app-rg { display: grid; gap: 26px; }
@@ -482,16 +496,10 @@ const ebikeSchema = [
 
   @media (min-width: 768px) {
     .app-prices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-    /* 説明の行数が違ってもボタンの高さをそろえる */
-    .app-price { grid-template-rows: auto auto 1fr auto auto; align-content: stretch; padding: 26px 24px 22px; }
+    /* 説明の行数が違ってもボタンの高さをそろえる（段 4: 「この長さでできること」の行を足した＝伸びるのはその行） */
+    .app-price { grid-template-rows: auto auto auto 1fr auto auto; align-content: stretch; padding: 26px 24px 22px; }
+    .app-price__x { align-self: start; }
     .app-price__row { flex-direction: column; align-items: flex-start; gap: 8px; }
-    /* 行き先: スマホの棚をやめて2列（棚の点は出さない） */
-    :global(.app-spots.app-shelf) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; overflow: visible; margin-inline: 0; padding-inline: 0; scroll-snap-type: none; }
-    :global(.app-spots.app-shelf) > * { width: auto; }
-    :global(.app-spots.app-shelf + .app-shelf-foot) { display: none; }
-    .app-spot > :global(img) { aspect-ratio: 4 / 3; }
-    /* PC の長い説明は 15px（roomcheck: 60 字より長い文は PC 15px 以上） */
-    .app-spot__in p { font-size: var(--app-fs-15); }
   }
   @media (min-width: 768px) and (max-width: 1023px) {
     .app-prices .app-price__h { min-height: 64px; align-items: flex-start; }
@@ -510,9 +518,11 @@ const ebikeSchema = [
     /* 細い3枚の値は1行に収める＝見出しの高さが3枚でそろう */
     .app-feat .app-photo:not(:first-child) .app-feat__v { font-size: var(--app-fs-h3); white-space: nowrap; }
     .app-feat .app-photo:not(:first-child) .app-feat__d { min-height: 3.2em; }
-    :global(.app-spots.app-shelf) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .app-spot > :global(img) { aspect-ratio: 4 / 5; }
-    .app-spot__in { padding: 18px 20px 22px; }
+    /* First Time?: 左 5・右 7。左の題は、ステップを読む間 ヘッダーとページの中のタブの下に付いてくる */
+    .eb-two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+    .eb-two__h { position: sticky; top: calc(var(--br-head-h) + var(--app-tabs-h) + 24px); }
+    .eb-two__h :global(.app-head) { margin-bottom: 0; }
+    .eb-two__h :global(.eb-two__btn) { margin-top: 28px; }
     /* RULES & GUIDELINES: 左 340px の列（入口）が、質問を読む間 ヘッダーとページの中のタブの下に付いてくる */
     .app-rg { grid-template-columns: 340px minmax(0, 1fr); gap: 56px; align-items: start; }
     .app-rg__side { position: sticky; z-index: 1; top: calc(var(--br-head-h) + var(--app-tabs-h) + 12px); }

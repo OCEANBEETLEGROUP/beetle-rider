@@ -1,0 +1,122 @@
+---
+/**
+ * E-BIKE の遊び方「Ways to Play.」（段 4・2026-12-15 夜・係 C・台帳 W4・W9・W8）。
+ * 紙: ~/brdesign_work/d4/DIRECTION.md の 2-3 の 6 と 6 章の C。区切り（section#routes・中の入れ物 #destinations）と題は EbikePage の側。
+ *
+ * 形: 雑誌の表紙4枚（.app-covers・PC 4列）。表紙の下に、店から行き先までの順路（AppSteps route・1つ目は店）。
+ *   ① 八幡宮（2 HOURS・¥3,500 / 2H）② 大仏と海（4 HOURS・¥5,000 / 4H）③ 江ノ島（4 HOURS）④ 鎌倉高校前の踏切（写真なしの表紙・W9）
+ * 中身: 前の EXPLORE KAMAKURA の4つの場所（microCMS の getDestinations('ebike') か、EbikePage の予備の4つ）の字を全部、順路に入れ直した
+ *   （英字の名前＝表紙の名前・日本語の場所の名前＝順路の題・時間＝順路の右・一言と説明の文＝順路の文）。写真は前と同じ（CmsImage・幅 800）。
+ *   海（BEACH）の写真は ② の順路の下に置く（前にページにあった写真を消さない）。
+ * 🔴 作らない: 走る距離・所要時間・店から踏切までの時間（サイトに無い）。作品の名前（W9）。表紙の一言（line）は仮の文（DIRECTION 7 章・TAKE が決める）。
+ * 新しい文（表紙の名前の下の1行）は日英ともここに書いた（i18n に足さない決まり）。
+ */
+import AppCover from '../app/AppCover.astro';
+import AppSteps from '../app/AppSteps.astro';
+import CmsImage from '../CmsImage.astro';
+import { noDash } from '../text/noDash';
+import { ebikePlans, yen, hoursLabel, hoursShort } from '../../data/prices';
+import { cover, tx } from '../../data/d4copy';
+import type { Lang } from '../../i18n/config';
+
+interface Dest { img: string; imgW?: number; imgH?: number; name: string; desc: string; time: string; detail: string; }
+interface Props { lang: Lang; destinations: Dest[]; href?: string; }
+const { lang, destinations, href = '#price' } = Astro.props;
+const en = lang === 'en';
+const jp = !en;
+
+// 前の EXPLORE KAMAKURA と同じ切り分け（言葉は変えない）: 説明は「場所の名前 — 最初の1文」の形で来る＝線は出さずに名前と1文に分ける
+const DESC_SEP = ' — ';
+const nw = (x: string) => x.split('E-BIKE').join('<span class="hm-nw">E-BIKE</span>');
+const plainTxt = (x: string) => x.replace(/<[^>]+>/g, '').replace(/[\s。.]+$/g, '').trim();
+const spots = destinations.map((d) => {
+  const cut = d.desc.indexOf(DESC_SEP);
+  const descPlace = cut > -1 ? d.desc.slice(0, cut) : '';
+  const line = noDash(cut > -1 ? d.desc.slice(cut + DESC_SEP.length) : d.desc, lang);
+  const head = d.detail.match(/^\s*<strong>(.*?)<\/strong>\s*(?:<br\s*\/?>)?\s*/);
+  const body = noDash(head ? d.detail.slice(head[0].length) : d.detail, lang);
+  const place = descPlace || (head ? head[1] : '');
+  const showLine = !!plainTxt(line) && !plainTxt(body).startsWith(plainTxt(line));
+  const showPlace = !!place && place.toUpperCase() !== d.name;
+  return { ...d, place, line, body, showLine, showPlace };
+});
+type Spot = (typeof spots)[number];
+
+// 時間の字（今の値「~5 min」など）から分の数を読む。読めないときは前の字のまま出す
+const minOf = (time: string) => { const m = time.match(/\d+/); return m ? Number(m[0]) : null; };
+const meta = (time: string) => { const n = minOf(time); return n == null ? time : en ? `~${n} min` : `店から約${n}分`; };
+const kindOne = (s: Spot) => { const n = minOf(s.time); return n == null ? s.time : en ? `About ${n} min from the shop` : `店から約${n}分`; };
+
+// 4つの場所を表紙に振り分ける（名前で見る。microCMS で行き先が増えたら ② の順路に足す）
+const used = new Set<Spot>();
+const pick = (re: RegExp) => { const s = spots.find((x) => !used.has(x) && re.test(`${x.name} ${x.place}`)); if (s) used.add(s); return s; };
+const shrine = pick(/SHRINE|HACHIMAN|八幡/i);
+const buddha = pick(/BUDDHA|BUDA|大仏/i);
+const beach = pick(/BEACH|ビーチ|浜/i);
+const enoshima = pick(/ENOSHIMA|江ノ島|江の島/i);
+const rest = spots.filter((x) => !used.has(x));
+
+const title = (s: Spot) => (jp && s.showPlace ? s.place : s.name);
+const step = (s: Spot) => ({ t: title(s), meta: meta(s.time), d: [s.showLine ? nw(s.line) : '', nw(s.body)].filter(Boolean).join('<br>') });
+// 1つ目は店（出発）。駅からの徒歩は4本とも同じ字になる＝ここでは書かない（ページの下の店の行・ACCESS にある）
+const start = { t: 'BEETLE RIDER', meta: en ? 'START' : '出発' };
+const [quick, cruise] = ebikePlans;
+const kindTwo = (a?: Spot, b?: Spot) => {
+  const na = a && minOf(a.time), nb = b && minOf(b.time);
+  if (na == null || nb == null) return [a, b].filter(Boolean).map((x) => kindOne(x as Spot)).join(en ? ', ' : '・');
+  return en ? `Buddha ~${na} min, beach ~${nb} min` : `大仏 約${na}分・海 約${nb}分`;
+};
+
+interface Way { key: string; plan: (typeof ebikePlans)[number]; line: string[]; name: string; nameJp?: boolean; kind: string; photo?: Spot; plain?: boolean; route: any[]; extra?: Spot; }
+const ways = [
+  shrine && { key: 'shrine', plan: quick, line: ['Shrine', 'First.'], name: shrine.name, kind: kindOne(shrine), photo: shrine, route: [start, step(shrine)] },
+  (buddha || beach) && {
+    key: 'buddha', plan: cruise, line: ['Buddha.', 'Then Beach.'],
+    name: [buddha?.name, beach?.name].filter(Boolean).join(' & '),
+    kind: buddha && beach ? kindTwo(buddha, beach) : kindOne((buddha ?? beach) as Spot),
+    photo: buddha ?? beach,
+    route: [start, ...[buddha, ...rest, beach].filter(Boolean).map((s) => step(s as Spot))],
+    extra: buddha && beach ? beach : undefined,
+  },
+  enoshima && { key: 'enoshima', plan: cruise, line: ['Ride To', 'The Island.'], name: enoshima.name, kind: kindOne(enoshima), photo: enoshima, route: [start, step(enoshima)] },
+  // ④ 鎌倉高校前の踏切（W9）: 写真はまだ無い（TSUGUMI に頼む物）＝写真なしの表紙。店からの時間はサイトに無いので書かない。江ノ島へ行く途中＝順路は 店 → 踏切 → 江ノ島
+  {
+    key: 'crossing', plan: cruise, plain: true, line: [...cover.crossing.line], name: tx(cover.crossing.name, lang), nameJp: jp, kind: '',
+    // 一言の文（d4copy の cover.crossing.sub）は順路の文に置く（表紙の名前の下の小さい字 13px だと英語の 80 字が読みにくい・roomcheck）
+    route: [start, { t: tx(cover.crossing.name, lang), d: tx(cover.crossing.sub, lang) }, ...(enoshima ? [{ t: title(enoshima), meta: meta(enoshima.time) }] : [])],
+  },
+].filter(Boolean) as Way[];
+---
+<ul class="app-covers ebw" id="spots" style={`--covers-n:${ways.length}`} aria-label={en ? 'Ways to play' : '遊び方'}>
+  {ways.map((w, i) => (
+    <li class="ebw__i" data-way={w.key}>
+      <AppCover href={href} plain={w.plain} no={`No.${String(i + 1).padStart(2, '0')}`} line={w.line} spine={['E-BIKE', hoursLabel(w.plan.hours)]}
+        name={w.name} nameJp={w.nameJp} kind={w.kind} price={yen(w.plan.yen)} unit={`/ ${hoursShort(w.plan.hours)}`}>
+        {w.photo && <CmsImage src={w.photo.img} width={800} naturalWidth={w.photo.imgW} naturalHeight={w.photo.imgH} alt={w.photo.name} loading="lazy" />}
+      </AppCover>
+      <div class="ebw__b">
+        <AppSteps route jp={jp} items={w.route} />
+        {w.extra && (
+          <div class="ebw__ph">
+            <CmsImage src={w.extra.img} width={800} naturalWidth={w.extra.imgW} naturalHeight={w.extra.imgH} alt={w.extra.name} loading="lazy" />
+          </div>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* 並べ方だけ（部品の形・角・線・字の大きさは土台の d4.css のまま） */
+  .ebw { row-gap: 40px; }
+  .ebw__i { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 22px; min-width: 0; }
+  .ebw__b { min-width: 0; }
+  /* 海の写真: ② の順路の最後（海）の文の下。順路の字の左の端にそろえる（点の列 22px＋間 14px） */
+  .ebw__ph { margin: 2px 0 0 36px; overflow: hidden; border-radius: var(--app-r-tag); aspect-ratio: 16 / 9; }
+  .ebw__ph :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 1024px) {
+    /* PC: 4枚の表紙の高さをそろえ、順路の頭を同じ線にそろえる（行を親の格子と共有する） */
+    .ebw { grid-auto-rows: auto; row-gap: 0; }
+    .ebw__i { grid-row: span 2; grid-template-rows: subgrid; row-gap: 28px; }
+  }
+</style>
