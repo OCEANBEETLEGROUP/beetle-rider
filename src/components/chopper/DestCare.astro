@@ -1,0 +1,47 @@
+---
+/**
+ * chopper/DestCare：行き先のページの「この道で気をつけること」（#care）の中身（段 4・2026-12-15 夜・係 B）。
+ *   紙: DIRECTION.md 2-2 の下の表の 4。台帳 W6（不安はステップで先に消す）。
+ *   ・ステップ2〜3つ: 料金所 → ガソリン →（箱根と富士だけ）現金を持つ。よくあるミスは赤い面
+ *   ・文は今のサイトの事実だけ: FAQ（chopper.faq.toll・fuel）・ライドガイド（RideGuidePage.astro）・このページの要点の行（DATA の facts）。料金所やガソリンの金額は書かない
+ *   ・各ステップからライドガイド（/chopper/ride-guide/ の #toll・#fuel）へ
+ *   ・PC は左に題（5）・右にステップ（7）
+ * props: lang／dest
+ */
+import AppHead from '../app/AppHead.astro';
+import AppSteps from '../app/AppSteps.astro';
+import { localePath } from '../../i18n/config';
+
+interface Props { lang: 'ja' | 'en'; dest: 'hakone' | 'fuji' | 'nightrun' }
+const { lang, dest } = Astro.props;
+const en = lang === 'en';
+const guide = localePath('/chopper/ride-guide', lang) + '/';
+
+const toll = en
+  ? { t: 'Tolls', d: 'The bike has <strong>no ETC</strong>. Take the GREEN 一般 (General) lane and pay by cash or card.', warn: { k: 'Common mistake', d: 'Riding into the PURPLE ETC lane. Already in? Do not reverse. Stop at the サポート (SUPPORT) lane and follow the staff.' }, more: { href: guide + '#toll', label: 'Toll gates, step by step' } }
+  : { t: '料金所を通る', d: '車両に <strong>ETC は付いていない</strong>。緑の「一般」のレーンへ入り、現金かカードで払う。', warn: { k: 'よくあるミス', d: '紫の ETC のレーンに入る。入ってしまったら、バックせずに「サポート」のレーンで止まり、係員の指示に従う。' }, more: { href: guide + '#toll', label: '料金所の通り方' } };
+const fuel = en
+  ? { t: 'Fuel up', d: 'Small tank (6 to 8.5 L). Check your fuel often. High-octane only: the <strong>YELLOW nozzle</strong>.', warn: { k: 'Common mistake', d: 'Regular (RED) or diesel (GREEN) in the tank. Never put either in.' }, more: { href: guide + '#fuel', label: 'Fuel, step by step' } }
+  : { t: 'ガソリンを入れる', d: 'タンクは6〜8.5Lと小さめ。こまめに残量を確かめる。ガソリンは<strong>ハイオク（黄色のノズル）</strong>だけ。', warn: { k: 'よくあるミス', d: 'レギュラー（赤）や軽油（緑）を入れる。どちらも絶対に入れない。' }, more: { href: guide + '#fuel', label: 'ガソリンの入れ方' } };
+// 箱根と富士: 現金だけの料金所・施設がある（FAQ の toll・このページの要点の行）
+const cash = en
+  ? { t: 'Carry cash', d: 'Around Hakone, some toll booths and shops are cash-only. Bring both cash and a card.' }
+  : { t: '現金を持つ', d: '箱根方面は、カードが使えない料金所・施設もある。現金とカードの両方を持っていく。' };
+const steps = dest === 'nightrun' ? [toll, fuel] : [toll, fuel, cash];
+const T = en ? { title: 'On The Road.', sub: 'What to watch for on this road.' } : { title: 'On The Road.', sub: 'この道で気をつけること。' };
+---
+<div class="dc">
+  <AppHead title={T.title} sub={T.sub} id="care-t" class="dc-h" />
+  <AppSteps jp={!en} items={steps} />
+</div>
+
+<style>
+  /* d4.css の縦のステップは PC と順路の決まりが :last-child の 0 より強く、最後のステップの下に 36px・22px が残る（区切りの下が 80px より広くなる）＝ここだけ 0 に戻す。土台に直しを頼んだ（REPORT） */
+  .dc :global(.app-steps > .app-steps__i:last-child) { padding-bottom: 0; }
+  .dc { display: grid; gap: 8px; }
+  .dc > * { min-width: 0; }
+  @media (min-width: 1024px) {
+    .dc { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+    .dc :global(.dc-h) { position: sticky; top: calc(var(--br-head-h) + 32px); margin-bottom: 0; }   /* 題は読み進めても見える */
+  }
+</style>

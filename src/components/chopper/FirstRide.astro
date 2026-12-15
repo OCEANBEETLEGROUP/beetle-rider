@@ -1,0 +1,59 @@
+---
+/**
+ * chopper/FirstRide：/chopper/ の First Ride, Step by Step.（#firstRide）の中身（段 4・2026-12-15 夜・係 B）。
+ *   紙: DIRECTION.md 2-2 の 8・6 の B。台帳 W6「FAQ に放置せず、不安は全部ステップ・バイ・ステップで（ガソリン・ETC・よくあるミス・エンジンのかけ方）」。
+ *   ・縦のステップ5つ: 店に着く → エンジンをかける → ガソリン → 料金所 → 返す。よくあるミスは赤い面（AppSteps の warn）
+ *   ・文は今のサイトの事実だけ: FAQ（chopper.faq.checkin・license・fuel・toll・extension）とライドガイド（RideGuidePage.astro の文）。新しい約束・金額・時計の時間は書かない
+ *   ・各ステップからライドガイド（/chopper/ride-guide/）の #start・#cock・#fuel・#toll・#help へ
+ *   ・PC は左に題（5）・右にステップ（7）。題は張り付く（読み進めても題が見える）
+ *   ・BEFORE YOU RIDE（RideRules）のスタンス（上からの店）はそのまま残す＝ここは事実を順に並べるだけ。「お前」は使わない
+ * props: lang
+ */
+import AppHead from '../app/AppHead.astro';
+import AppSteps from '../app/AppSteps.astro';
+import { localePath } from '../../i18n/config';
+import { heads, tx } from '../../data/d4copy';
+import { extras, yen } from '../../data/prices';
+
+interface Props { lang: 'ja' | 'en' }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const guide = localePath('/chopper/ride-guide', lang) + '/';
+const late = yen(extras.chopperLatePer15min);
+
+const steps = en
+  ? [
+      { t: 'Get to the shop', d: 'Arrive 15 minutes before your booking. We check your license on the day. No exceptions.', more: { href: guide, label: 'Read the ride guide first' } },
+      { t: 'Start the engine', d: `Fuel cock ON, gear in neutral. Starter: <strong>1 second max</strong>. Holding it drains the battery.`, more: { href: guide + '#start', label: 'How to start it' } },
+      { t: 'Fuel up', d: 'High-octane only: the <strong>YELLOW nozzle</strong>. Refill to about 90% before you return it (a brim-full tank overflows).', warn: { k: 'Common mistake', d: 'Regular (RED) or diesel (GREEN) in the tank. Never put either in.' }, more: { href: guide + '#fuel', label: 'Fuel, step by step' } },
+      { t: 'Tolls', d: 'The bike has <strong>no ETC</strong>. Take the GREEN 一般 (General) lane and pay by cash or card.', warn: { k: 'Common mistake', d: 'Riding into the PURPLE ETC lane. Already in? Do not reverse. Stop at the サポート (SUPPORT) lane and follow the staff.' }, more: { href: guide + '#toll', label: 'Toll gates, step by step' } },
+      { t: 'Bring it back', d: `Return it by the end of your booked time. Need more? Tell our staff. Overtime is ${late} per 15 minutes.`, more: { href: guide + '#help', label: 'If something goes wrong' } },
+    ]
+  : [
+      { t: '店に着く', d: 'ご予約の時間の15分前に店へ。当日、免許証を確かめる（忘れた場合は乗れない）。', more: { href: guide, label: 'ライドガイドを先に読む' } },
+      { t: 'エンジンをかける', d: 'コックを ON、ギアはニュートラル。セルは<strong>1回1秒まで</strong>（長押しはバッテリー上がりの原因）。', more: { href: guide + '#start', label: 'エンジンのかけ方' } },
+      { t: 'ガソリンを入れる', d: 'ガソリンは<strong>ハイオク（黄色のノズル）</strong>だけ。返す前に9割まで入れる（満タンまで入れるとあふれる）。', warn: { k: 'よくあるミス', d: 'レギュラー（赤）や軽油（緑）を入れる。どちらも絶対に入れない。' }, more: { href: guide + '#fuel', label: 'ガソリンの入れ方' } },
+      { t: '料金所を通る', d: '車両に <strong>ETC は付いていない</strong>。緑の「一般」のレーンへ入り、現金かカードで払う。', warn: { k: 'よくあるミス', d: '紫の ETC のレーンに入る。入ってしまったら、バックせずに「サポート」のレーンで止まり、係員の指示に従う。' }, more: { href: guide + '#toll', label: '料金所の通り方' } },
+      { t: '返す', d: `予約の時間までに店へ返す。延ばすときはスタッフに言う（15分ごとに ${late}）。`, more: { href: guide + '#help', label: '困ったときは' } },
+    ];
+// 燃料コックの写真（ライドガイドの #cock）への入口: エンジンのステップの文の「コック」から
+steps[1].d = steps[1].d.replace(en ? 'Fuel cock ON' : 'コックを ON', (m) => `<a class="fr-in" href="${guide}#cock">${m}</a>`);
+---
+<div class="fr">
+  <AppHead title={heads.firstRideChopper.title} sub={tx(heads.firstRideChopper.sub, lang)} id="firstRide-t" class="fr-h" />
+  <AppSteps jp={!en} items={steps} class="fr-s" />
+</div>
+
+<style>
+  /* d4.css の縦のステップは PC と順路の決まりが :last-child の 0 より強く、最後のステップの下に 36px・22px が残る（区切りの下が 80px より広くなる）＝ここだけ 0 に戻す。土台に直しを頼んだ（REPORT） */
+  .fr :global(.app-steps > .app-steps__i:last-child) { padding-bottom: 0; }
+  .fr { display: grid; gap: 8px; }
+  .fr > * { min-width: 0; }
+  /* 文の中の字のリンク（燃料コックの写真へ） */
+  .fr :global(.fr-h .app-h2) { text-wrap: balance; }   /* 題が2行に折れるとき、最後の1語だけが落ちないように */
+  .fr :global(.fr-in) { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  @media (min-width: 1024px) {
+    .fr { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+    .fr :global(.fr-h) { position: sticky; top: calc(var(--br-head-h) + var(--app-tabs-h) + 32px); margin-bottom: 0; }
+  }
+</style>

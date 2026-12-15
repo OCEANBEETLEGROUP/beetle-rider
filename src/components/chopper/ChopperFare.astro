@@ -1,0 +1,156 @@
+---
+/**
+ * chopper/ChopperFare：/chopper/ の How Much.（#price）の中身（段 4・方向を決める回・2026-12-15 夜・係 B）。
+ *   紙: ~/brdesign_work/d4/DIRECTION.md の 2-2 の 4・6 の B。台帳 W2（金額と何ができるかを先に）・W3（行き先の解像度）・U1（連泊の値段）・W5。
+ *   ・借りる長さを選ぶ帯（AppFare pick）→ すぐ下に答え（.app-answer）: 左に行ける所の表紙・右に長さの題・順路（店が1つ目）・含まれる物・「この長さで車両を選ぶ」（#gallery へ）
+ *   ・2 DAYS を選んだときだけ、答えのすぐ下に 連泊の表（2〜7日・合計と1日あたり）。8〜14日は開く行（AppAcc）。下に avail.multi
+ *   ・前の GO FURTHER の3枚（箱根・富士・東京の夜）は、2 DAYS（と 8 HOURS の箱根）の表紙に入れ直した: 名前・鎌倉からの時間・札・行き先のリンクは ChopperPage の dests と fromKamakura のまま。
+ *     id="goFurther" は 2 DAYS の答えに付け替えた（#goFurther で来たら 2 DAYS を選んで見せる＝下のスクリプト）
+ *   ・値段は src/data/prices.ts（d4copy の chopperFare）から。走る時間は地図（RouteMap）の字と同じ物だけ（江ノ島 15分・逗子と葉山 15〜20分・横須賀 40分・箱根 90分・富士 2時間・東京 70分）
+ *   ・表紙の一言は仮の文（DIRECTION 7 章・TAKE が決める）。時間・値段・約束は一言に入れない
+ *   ・AI が決めた（違えば直す）: 8 HOURS の2枚目は江ノ島（箱根へ行く134号線の途中）。順路は鎌倉から近い順に並べた（行く順番ではなく「どこまで届くか」）
+ * props: lang／dests（ChopperPage の GO FURTHER の配列＝地図と同じ物）／fromKamakura（dests の time → 「鎌倉から90分」の字）
+ */
+import AppHead from '../app/AppHead.astro';
+import AppFare from '../app/AppFare.astro';
+import AppCover from '../app/AppCover.astro';
+import AppSteps from '../app/AppSteps.astro';
+import AppBtn from '../app/AppBtn.astro';
+import AppList from '../app/AppList.astro';
+import AppAcc from '../app/AppAcc.astro';
+import { localePath } from '../../i18n/config';
+import { chopperMulti, yen, perDay, daysLabel } from '../../data/prices';
+import { heads, chopperFare, multiCols, included, avail, askRows, tx } from '../../data/d4copy';
+import { travelTimes } from '../../data/travelTimes';
+
+interface Dest { n: number; href: string; img: string; name: string; time: string; sub: string }
+interface Props { lang: 'ja' | 'en'; dests: Dest[]; fromKamakura: Record<string, string> }
+const { lang, dests, fromKamakura } = Astro.props;
+const en = lang === 'en';
+const fare = chopperFare(lang);
+
+// 鎌倉からの時間（地図 RouteMap の from() と同じ書き方・同じ数）
+const from = (enT: string, jaT: string) => (en ? `${enT} FROM KAMAKURA` : `鎌倉から${jaT}`);
+type Place = { name: string; time: string; mins: number; img?: string; href?: string; line: string[]; tags?: string[] };
+const dest = (n: number, line: string[], mins: number): Place => {
+  const d = dests.find((x) => x.n === n)!;
+  return { name: d.name, time: fromKamakura[d.time] ?? d.time, mins, img: d.img, href: localePath(d.href, lang), line, tags: [d.sub] };
+};
+const P: Record<string, Place> = {
+  enoshima: { name: 'ENOSHIMA', time: from('15 MIN', '15分'), mins: 15, img: '/assets/route/ENOSHIMA2.webp', line: ['Route 134.', 'All Coast.'] },
+  zushi: { name: 'ZUSHI · HAYAMA', time: from('15-20 MIN', '15〜20分'), mins: 17, img: '/assets/route/ZUSHI.webp', line: ['The Quiet', 'Side.'] },
+  yokosuka: { name: 'YOKOSUKA', time: from('40 MIN', '40分'), mins: 40, line: ['Down The', 'Coast.'] },
+  hakone: dest(1, ['Up The', 'Turnpike.'], 90),
+  fuji: dest(2, ['Ride To', 'Fuji.'], 120),
+  tokyo: dest(3, ['Tokyo', 'After Dark.'], 70),
+};
+
+// 長さごとの行ける所（表紙の並び＝主役が先）。順路は鎌倉から近い順
+const reach: Record<string, Place[]> = {
+  '4h': [P.enoshima, P.zushi],
+  '6h': [P.yokosuka, P.enoshima],
+  '8h': [P.hakone, P.enoshima],
+  '2d': [P.hakone, P.fuji, P.tokyo],
+};
+const unitOf = (key: string) => (key === '2d' ? '/ 2 DAYS' : `/ ${key.toUpperCase()}`);
+const no = (i: number) => `No.${String(i + 1).padStart(2, '0')}`;
+const base = { t: 'BEETLE RIDER', meta: en ? travelTimes.walk.en : travelTimes.walk.ja };
+const route = (list: Place[]) => [base, ...[...list].sort((a, b) => a.mins - b.mins).map((r) => ({ t: r.name, meta: r.time }))];
+
+// 連泊の表（2〜7日は見せる・8〜14日は開く行）
+const row = (m: { days: number; yen: number }) => ({ k: daysLabel(m.days), p: yen(m.yen), d: yen(perDay(m)) });
+const cols = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang]];
+const T = en
+  ? { label: 'Rental length', multi: 'Multi-Day.', multiSub: 'The more days, the less per day.', more: '8 TO 14 DAYS' }
+  : { label: '借りる長さ', multi: 'Multi-Day.', multiSub: '連泊は、日数が増えるほど1日あたりが下がる。', more: '8〜14日の値段' };
+---
+<div class="cf">
+  <AppHead title={heads.price.title} sub={tx(heads.routesChopper.sub, lang)} id="price-t" />
+  <AppFare pick="cf" label={T.label} items={fare}>
+    {fare.map((c) => {
+      const list = reach[c.key];
+      return (
+        <div data-pane={c.key} id={c.key === '2d' ? 'goFurther' : undefined} class:list={['app-answer', list.length > 2 && 'app-answer--3']}>
+          <ul class="app-covers">
+            {list.map((r, i) => (
+              <li>
+                <AppCover href={r.href} plain={!r.img} no={no(i)} line={r.line} spine={['CHOPPER', c.k]}
+                  name={r.name} kind={r.time} tags={r.tags} price={c.p} unit={unitOf(c.key)}>
+                  {r.img && <img src={r.img} alt={r.name} loading="lazy" />}
+                </AppCover>
+              </li>
+            ))}
+          </ul>
+          <div class="app-answer__b">
+            <p class="app-h3 app-answer__t">{c.k}<span class="cf-p">{c.p}</span></p>
+            <AppSteps route jp={!en} items={route(list)} />
+            <p class="app-note cf-inc">{tx(included.chopper, lang)}{c.key !== '2d' && ` ${tx(avail.day, lang)}`}</p>
+            <AppBtn tone="red" jp={!en} go href="#gallery" class="cf-go">{tx(askRows.chooseMachine, lang)}</AppBtn>
+          </div>
+        </div>
+      );
+    })}
+  </AppFare>
+  {/* 連泊の表: 2 DAYS を選んだときだけ、答えのすぐ下に出す（下のスクリプト）。表の部品（.app-fare--list）を選ぶ帯の中に入れると、帯の横に並べる決まりが表にもかかるので、帯の外に置いた */}
+  <div class="cf-multi" data-cf-multi>
+    <div class="cf-multi__h">
+      <h3 class="app-h3">{T.multi}</h3>
+      <p class="app-sub">{T.multiSub}</p>
+    </div>
+    <div class="cf-multi__b">
+      <AppFare list jp={!en} cols={cols} items={chopperMulti.slice(0, 6).map(row)} />
+      <AppList class="cf-multi__more">
+        <AppAcc q={T.more}>
+          <AppFare list jp={!en} items={chopperMulti.slice(6).map(row)} />
+        </AppAcc>
+      </AppList>
+      <p class="app-fare__note">{tx(avail.multi, lang)}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 並べ方だけ（部品の形・角・線・字の大きさは src/styles/d4.css のまま） */
+  .cf-p { margin-left: 14px; font-style: italic; color: var(--app-mute); }
+  .cf-inc { margin: 0; max-width: 30em; }
+  .cf :global(.cf-go) { justify-self: start; }
+  /* 連泊の表: 2 DAYS の答えの下。PC は左に題・右に表（5:7） */
+  .cf-multi { display: grid; gap: 20px; margin-top: 48px; }
+  .cf-multi[hidden] { display: none; }
+  .cf-multi:not([hidden]) { animation: d4-pane .32s var(--app-ease) both; }   /* 答えと同じ出方（d4.css の d4-pane） */
+  /* 表紙の枠の高さを、並んだカードでそろえる（札が2行に折れるカードがあっても） */
+  .cf :global(.app-covers) > li { display: flex; }
+  .cf :global(.app-covers) > li > :global(.app-cover) { flex: 1; }
+  .cf-multi > * { min-width: 0; }
+  .cf-multi__h .app-h3 { margin: 0; }
+  .cf-multi :global(.cf-multi__more) { margin-top: 14px; }
+  .cf-multi :global(.cf-multi__more .app-acc__a) { padding-top: 0; }
+  .cf-multi :global(.cf-multi__more .app-fare__cells) { border-top: 0; }
+  @media (min-width: 1024px) {
+    .cf-multi { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cf-multi:not([hidden]) { animation: none; } }
+  :global(html[data-motion="0"]) .cf-multi:not([hidden]), :global(html.app-shot) .cf-multi:not([hidden]) { animation: none; }
+</style>
+
+<script>
+  // 連泊の表は 2 DAYS を選んでいるときだけ見せる（JS が無いときは見えたまま）
+  const fareBox = document.querySelector<HTMLElement>('.app-fare[data-fare="cf"]');
+  const multiBox = document.querySelector<HTMLElement>('[data-cf-multi]');
+  const syncMulti = () => {
+    const on = fareBox?.querySelector('.app-fare__c[aria-pressed="true"]')?.getAttribute('data-v');
+    if (multiBox) multiBox.hidden = on !== '2d';
+  };
+  fareBox?.addEventListener('app:fare', syncMulti);
+  syncMulti();
+  // #goFurther（前の GO FURTHER の区切りの id）で来たら、2 DAYS の答えを選んで見せる
+  const openFurther = () => {
+    if (location.hash !== '#goFurther') return;
+    const btn = document.querySelector<HTMLElement>('.app-fare[data-fare="cf"] .app-fare__c[data-v="2d"]');
+    if (!btn) return;
+    if (btn.getAttribute('aria-pressed') !== 'true') btn.click();
+    requestAnimationFrame(() => document.getElementById('goFurther')?.scrollIntoView({ block: 'start' }));
+  };
+  window.addEventListener('hashchange', openFurther);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFurther); else openFurther();
+</script>
