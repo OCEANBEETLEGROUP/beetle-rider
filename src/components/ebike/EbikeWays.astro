@@ -8,6 +8,8 @@
  * 中身: 前の EXPLORE KAMAKURA の4つの場所（microCMS の getDestinations('ebike') か、EbikePage の予備の4つ）の字を全部、順路に入れ直した
  *   （英字の名前＝表紙の名前・日本語の場所の名前＝順路の題・時間＝順路の右・一言と説明の文＝順路の文）。写真は前と同じ（CmsImage・幅 800）。
  *   海（BEACH）の写真は ② の順路の下に置く（前にページにあった写真を消さない）。
+ * 12/16 直し（別の目の MUST・TAKE 12/11「並びのバランス」）: 各列の頭の「BEETLE RIDER 出発」は4回のくり返しだったので、表紙の並びの上に1回だけ置いた（.ebw-start）。
+ *   海の写真は ② の列から外し、4列の下に横長で1枚置いた（.ebw-sea・写真は消さない＝TAKE の「写真は消さない」）。列の下の端がそろう。AI が決めた・違えば直す
  * 🔴 作らない: 走る距離・所要時間・店から踏切までの時間（サイトに無い）。作品の名前（W9）。表紙の一言（line）は仮の文（DIRECTION 7 章・TAKE が決める）。
  * 新しい文（表紙の名前の下の1行）は日英ともここに書いた（i18n に足さない決まり）。
  */
@@ -60,6 +62,7 @@ const title = (s: Spot) => (jp && s.showPlace ? s.place : s.name);
 const step = (s: Spot) => ({ t: title(s), meta: meta(s.time), d: [s.showLine ? nw(s.line) : '', nw(s.body)].filter(Boolean).join('<br>') });
 // 1つ目は店（出発）。駅からの徒歩は4本とも同じ字になる＝ここでは書かない（ページの下の店の行・ACCESS にある）
 const start = { t: 'BEETLE RIDER', meta: en ? 'START' : '出発' };
+// 出発は4つとも同じ＝列の上に1回だけ（12/16）。各列の順路は行き先から始める（下の ways の route に start を入れない）
 const [quick, cruise] = ebikePlans;
 const kindTwo = (a?: Spot, b?: Spot) => {
   const na = a && minOf(a.time), nb = b && minOf(b.time);
@@ -69,24 +72,27 @@ const kindTwo = (a?: Spot, b?: Spot) => {
 
 interface Way { key: string; plan: (typeof ebikePlans)[number]; line: string[]; name: string; nameJp?: boolean; kind: string; photo?: Spot; plain?: boolean; route: any[]; extra?: Spot; }
 const ways = [
-  shrine && { key: 'shrine', plan: quick, line: ['Shrine', 'First.'], name: shrine.name, kind: kindOne(shrine), photo: shrine, route: [start, step(shrine)] },
+  shrine && { key: 'shrine', plan: quick, line: ['Shrine', 'First.'], name: shrine.name, kind: kindOne(shrine), photo: shrine, route: [step(shrine)] },
   (buddha || beach) && {
     key: 'buddha', plan: cruise, line: ['Buddha.', 'Then Beach.'],
     name: [buddha?.name, beach?.name].filter(Boolean).join(' & '),
     kind: buddha && beach ? kindTwo(buddha, beach) : kindOne((buddha ?? beach) as Spot),
     photo: buddha ?? beach,
-    route: [start, ...[buddha, ...rest, beach].filter(Boolean).map((s) => step(s as Spot))],
+    route: [...[buddha, ...rest, beach].filter(Boolean).map((s) => step(s as Spot))],
     extra: buddha && beach ? beach : undefined,
   },
-  enoshima && { key: 'enoshima', plan: cruise, line: ['Ride To', 'The Island.'], name: enoshima.name, kind: kindOne(enoshima), photo: enoshima, route: [start, step(enoshima)] },
+  enoshima && { key: 'enoshima', plan: cruise, line: ['Ride To', 'The Island.'], name: enoshima.name, kind: kindOne(enoshima), photo: enoshima, route: [step(enoshima)] },
   // ④ 鎌倉高校前の踏切（W9）: 写真はまだ無い（TSUGUMI に頼む物）＝写真なしの表紙。店からの時間はサイトに無いので書かない。江ノ島へ行く途中＝順路は 店 → 踏切 → 江ノ島
   {
     key: 'crossing', plan: cruise, plain: true, line: [...cover.crossing.line], name: tx(cover.crossing.name, lang), nameJp: jp, kind: '',
     // 一言の文（d4copy の cover.crossing.sub）は順路の文に置く（表紙の名前の下の小さい字 13px だと英語の 80 字が読みにくい・roomcheck）
-    route: [start, { t: tx(cover.crossing.name, lang), d: tx(cover.crossing.sub, lang) }, ...(enoshima ? [{ t: title(enoshima), meta: meta(enoshima.time) }] : [])],
+    route: [{ t: tx(cover.crossing.name, lang), d: tx(cover.crossing.sub, lang) }, ...(enoshima ? [{ t: title(enoshima), meta: meta(enoshima.time) }] : [])],
   },
 ].filter(Boolean) as Way[];
+const seaSpot = ways.find((w) => w.extra)?.extra;
 ---
+{/* 出発（4つとも同じ＝1回だけ）。順路と同じ四角い点と字 */}
+<AppSteps route jp={jp} items={[start]} class="ebw-start" />
 <ul class="app-covers ebw" id="spots" style={`--covers-n:${ways.length}`} aria-label={en ? 'Ways to play' : '遊び方'}>
   {ways.map((w, i) => (
     <li class="ebw__i" data-way={w.key}>
@@ -95,28 +101,41 @@ const ways = [
         {w.photo && <CmsImage src={w.photo.img} width={800} naturalWidth={w.photo.imgW} naturalHeight={w.photo.imgH} alt={w.photo.name} loading="lazy" />}
       </AppCover>
       <div class="ebw__b">
-        <AppSteps route jp={jp} items={w.route} />
-        {w.extra && (
-          <div class="ebw__ph">
-            <CmsImage src={w.extra.img} width={800} naturalWidth={w.extra.imgW} naturalHeight={w.extra.imgH} alt={w.extra.name} loading="lazy" />
-          </div>
-        )}
+        <AppSteps route jp={jp} items={w.route} class="ebw__route" />
       </div>
     </li>
   ))}
 </ul>
+{/* 海の写真（前の EXPLORE KAMAKURA にあった写真・② の順路の最後の海）。列から外して4列の下に横長で1枚（12/16） */}
+{seaSpot && (
+  <figure class="ebw-sea">
+    <div class="ebw-sea__ph"><CmsImage src={seaSpot.img} width={1600} naturalWidth={seaSpot.imgW} naturalHeight={seaSpot.imgH} alt={seaSpot.name} loading="lazy" /></div>
+    <figcaption class="ebw-sea__cap"><b class:list={[jp && seaSpot.showPlace && 'ebw-sea__jp']}>{title(seaSpot)}</b><span>{meta(seaSpot.time)}</span></figcaption>
+  </figure>
+)}
 
 <style>
   /* 並べ方だけ（部品の形・角・線・字の大きさは土台の d4.css のまま） */
   .ebw { row-gap: 40px; }
+  /* 出発の1行: 表紙の並びの上。下に 1px の線（4つの順路がここから分かれる） */
+  :global(.ebw-start) { margin: 0 0 24px; padding-bottom: 16px; border-bottom: var(--app-line-w) solid var(--app-hair); }
+  :global(.ebw-start .app-steps__b) { grid-template-columns: auto auto; justify-content: start; }
+  /* 各列の順路の1つ目は行き先＝点は店の色にしない（白） */
+  .ebw :global(.ebw__route .app-steps__i:first-child .app-steps__n) { background: #fff; }
+  /* 海の写真: 4列の下に横長で1枚。下に場所の名前と時間 */
+  .ebw-sea { margin: 48px 0 0; }
+  .ebw-sea__ph { overflow: hidden; border-radius: var(--app-r-tag); aspect-ratio: 16 / 9; }
+  .ebw-sea__ph :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ebw-sea__cap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: var(--app-fs-13); color: var(--app-mute); }
+  .ebw-sea__cap b { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-19); color: #fff; letter-spacing: .01em; }
+  .ebw-sea__cap b.ebw-sea__jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-15); letter-spacing: .02em; }
   .ebw__i { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 22px; min-width: 0; }
   .ebw__b { min-width: 0; }
-  /* 海の写真: ② の順路の最後（海）の文の下。順路の字の左の端にそろえる（点の列 22px＋間 14px） */
-  .ebw__ph { margin: 2px 0 0 36px; overflow: hidden; border-radius: var(--app-r-tag); aspect-ratio: 16 / 9; }
-  .ebw__ph :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   @media (min-width: 1024px) {
     /* PC: 4枚の表紙の高さをそろえ、順路の頭を同じ線にそろえる（行を親の格子と共有する） */
     .ebw { grid-auto-rows: auto; row-gap: 0; }
     .ebw__i { grid-row: span 2; grid-template-rows: subgrid; row-gap: 28px; }
+    .ebw-sea { margin-top: 64px; }
+    .ebw-sea__ph { aspect-ratio: 32 / 9; }
   }
 </style>

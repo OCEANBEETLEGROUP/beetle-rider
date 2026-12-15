@@ -6,6 +6,7 @@
  *   ・2 DAYS を選んだときだけ、答えのすぐ下に 連泊の表（2〜7日・合計と1日あたり）。8〜14日は開く行（AppAcc）。下に avail.multi
  *   ・前の GO FURTHER の3枚（箱根・富士・東京の夜）は、2 DAYS（と 8 HOURS の箱根）の表紙に入れ直した: 名前・鎌倉からの時間・札・行き先のリンクは ChopperPage の dests と fromKamakura のまま。
  *     id="goFurther" は 2 DAYS の答えに付け替えた（#goFurther で来たら 2 DAYS を選んで見せる＝下のスクリプト）
+ *     12/16 直し: #price-4h・-6h・-8h・-2d で来たら、その長さを選んで #price を見せる（トップの CHOPPER のマスの行き先）
  *   ・値段は src/data/prices.ts（d4copy の chopperFare）から。走る時間は地図（RouteMap）の字と同じ物だけ（江ノ島 15分・逗子と葉山 15〜20分・横須賀 40分・箱根 90分・富士 2時間・東京 70分）
  *   ・表紙の一言は仮の文（DIRECTION 7 章・TAKE が決める）。時間・値段・約束は一言に入れない
  *   ・AI が決めた（違えば直す）: 8 HOURS の2枚目は江ノ島（箱根へ行く134号線の途中）。順路は鎌倉から近い順に並べた（行く順番ではなく「どこまで届くか」）
@@ -143,13 +144,18 @@ const T = en
   };
   fareBox?.addEventListener('app:fare', syncMulti);
   syncMulti();
-  // #goFurther（前の GO FURTHER の区切りの id）で来たら、2 DAYS の答えを選んで見せる
+  // #goFurther（前の GO FURTHER の区切りの id）で来たら、2 DAYS の答えを選んで見せる。
+  // 12/16 直し: #price-4h・#price-6h・#price-8h・#price-2d（トップの How Much. の CHOPPER のマス）で来たら、その長さを選んで #price の頭を見せる
   const openFurther = () => {
-    if (location.hash !== '#goFurther') return;
-    const btn = document.querySelector<HTMLElement>('.app-fare[data-fare="cf"] .app-fare__c[data-v="2d"]');
+    const h = location.hash;
+    const m = /^#price-(4h|6h|8h|2d)$/.exec(h);
+    if (h !== '#goFurther' && !m) return;
+    const key = m ? m[1] : '2d';
+    const btn = document.querySelector<HTMLElement>(`.app-fare[data-fare="cf"] .app-fare__c[data-v="${key}"]`);
     if (!btn) return;
     if (btn.getAttribute('aria-pressed') !== 'true') btn.click();
-    requestAnimationFrame(() => document.getElementById('goFurther')?.scrollIntoView({ block: 'start' }));
+    const to = m ? document.getElementById('price') : document.getElementById('goFurther');
+    requestAnimationFrame(() => to?.scrollIntoView({ block: 'start' }));
   };
   window.addEventListener('hashchange', openFurther);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFurther); else openFurther();

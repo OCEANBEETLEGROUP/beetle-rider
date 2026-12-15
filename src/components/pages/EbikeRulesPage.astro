@@ -27,7 +27,7 @@
  * 2026-12-02（TAKE E4「交通ルールの CTA が弱い」の行き先として整えた）: ページの上に目次（ルールの題そのまま・押すとその区画へ）。
  *   文は src/components/ebike/rulesCopy.ts へ移した（E-BIKE のページの入口と同じ文を使う）。動きは段 2 以上だけ（図は左から覆いが開く・行は順に出る）
  * 2026-12-15 夜（段 4・方向を決める回・係 C・紙 ~/brdesign_work/d4/DIRECTION.md の 2-3）: 足したのは2つだけ（ピンクの地・絵・ルールの文は変えていない）。
- *   ・頭に「このページの順番」＝ルールの題を横のステップ（AppSteps row）で。押すとそのルール（#rule-1・#rule-2・#rule-4・#rule-small）へ
+ *   ・（12/16 直し: 頭の「このページの順番」（In This Order）は外した。すぐ上のタブ＝ルール1・ルール2・3・ルール4・小さなルール4つ と同じ選択の二重だったため。TAKE 12/11「同じ選択を小さくもう1つ置かない」。タブの札がもう番号付き）
  *   ・終わりに「料金を見る」（/ebike/#price）のボタンと、DM への入口（AppAsk・E-BIKE のアカウント）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -37,8 +37,6 @@ import AppBar from '../../components/app/AppBar.astro';
 import AppBtn from '../../components/app/AppBtn.astro';
 import AppTag from '../../components/app/AppTag.astro';
 import AppIbtn from '../../components/app/AppIbtn.astro';
-import AppHead from '../../components/app/AppHead.astro';
-import AppSteps from '../../components/app/AppSteps.astro';
 import AppAsk from '../../components/app/AppAsk.astro';
 import { t } from '../../i18n/index';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -84,8 +82,7 @@ const NW_RE = /(E-BIKE|特定小型原動機付自転車)/;
 const fromPrice = t(lang, 'ebike.plans.quick.price') as string;
 const bookNow = t(lang, 'common.bookNow') as string;
 const plansHref = localePath('/ebike', lang) + '#plans';
-// 段 4: 「このページの順番」（ルールの題をそのまま・番号はページの中の順）と、終わりの「料金を見る」・DM の行き先
-const order = toc.map((x) => ({ t: x.title, more: { href: x.href, label: en ? 'Read' : '読む' } }));
+// 段 4: 終わりの「料金を見る」・DM の行き先
 const priceHref = localePath('/ebike/', lang) + '#price';
 ---
 
@@ -110,13 +107,6 @@ const priceHref = localePath('/ebike/', lang) + '#price';
     <div class="app-wrap">
       <div class="rl-col">
 
-        {/* 段 4: このページの順番（横のステップ。押すとそのルールへ） */}
-        <section class="rl-sec rl-order" aria-labelledby="rl-order-t">
-          <AppHead title="In This Order." sub={en ? undefined : 'このページの順番'} size="h3" id="rl-order-t" />
-          <AppSteps row jp={!en} items={order} />
-        </section>
-
-        {/* 大原則: 語りの1段（カードにしない＝部品を数えない読み物） */}
         <section class="rl-sec rl-idea" data-prose>
           <SectionTitle size="sub" label={L.bigIdea} heading={L.bigIdeaTitle} />
           <p class:list={['rl-body', !en && 'br-mt']}>{brk(L.bigIdeaBody, { en: ', ' }).map((x, i) => <>{i > 0 && <br />}{x.split(NW_RE).map((p) => (NW_WORDS.includes(p) ? <span class="hm-nw">{p}</span> : p))}</>)}</p>

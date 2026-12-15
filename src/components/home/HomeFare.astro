@@ -2,7 +2,7 @@
 /**
  * トップの「How Much.」（段 4・係 A・2026-12-15 夜・台帳 W2・W5・U1）。
  * 国の帯のすぐ下で、CHOPPER と E-BIKE の値段を先に出す（DIRECTION 2-1 の 3）。帯は縦に2本（間 48px）。
- *   CHOPPER＝4マス（4 HOURS・6 HOURS・8 HOURS・2 DAYS）。押すと /chopper/#price。名前の右に「乗れるか」と免許のチェックへの字のリンク。帯の下に含まれる物と空き
+ *   CHOPPER＝4マス（4 HOURS・6 HOURS・8 HOURS・2 DAYS）。押すと /chopper/#price-<長さ>（例 #price-8h＝12/16 直し: その長さを選んだ状態で開く。前は全部 #price で、CHOPPER のページは必ず 4 HOURS で開いていた）。名前の右に「乗れるか」と免許のチェックへの字のリンク。帯の下に含まれる物と空き
  *   E-BIKE＝3マス（2・4・8 HOURS）。押すと /ebike/#price。帯の下に含まれる物と空き
  * 部品は app/AppFare.astro（見た目は styles/d4.css の 1）。値段は data/prices.ts、文は data/d4copy.ts から読む（ここで数を打たない）。
  * CHOPPER の 4時間は、microCMS の車両の値（minDay＝公開中の車両の 1日の値段のいちばん安い物）があればそれを先に使う（prices.ts の頭の注のとおり）。
@@ -21,14 +21,15 @@ const en = lang === 'en';
 // 文と文のつなぎ: 日本語は詰める・英語は空ける
 const join = (a: string[]) => a.join(en ? ' ' : '');
 
-const toChopper = localePath('/chopper/', lang) + '#' + anchors.price;
+// CHOPPER のマスは長さごとに行き先を分ける（/chopper/#price-4h・-6h・-8h・-2d）。開く側は chopper/ChopperFare.astro のスクリプト
+const toChopper = (key: string) => localePath('/chopper/', lang) + '#' + anchors.price + '-' + key;
 const toLicense = localePath('/chopper/', lang) + '#' + anchors.license;
 const toEbike = localePath('/ebike/', lang) + '#' + anchors.price;
 
 const chopperItems = chopperFare(lang).map((c) => ({
   ...c,
   p: c.key === '4h' && minDay > 0 ? yen(minDay) : c.p,
-  href: toChopper,
+  href: toChopper(c.key),
   attrs: { 'aria-label': `CHOPPER ${c.k} ${c.key === '4h' && minDay > 0 ? yen(minDay) : c.p}` },
 }));
 const ebikeItems = ebikeFare(lang).map((c) => ({ ...c, href: toEbike, attrs: { 'aria-label': `E-BIKE ${c.k} ${c.p}` } }));
