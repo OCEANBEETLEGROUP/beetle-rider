@@ -21,12 +21,16 @@ import { ebikePlans, yen } from '../../data/prices';
 import { lines, rulesCopy } from '../../components/ebike/rulesCopy';
 import { noDash } from '../text/noDash';
 import { EBIKE_WIDGETS } from '../../lib/bokun';
+import BookButton from '../../components/BookButton.astro';
+import BokunLoader from '../../components/BokunLoader.astro';
 import { getDestinations } from '../../lib/microcms';
 import { getLangFromUrl } from '../../i18n/config';
 import { t } from '../../i18n/index';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
+// 予約の行き先（2026-12-17）: E-BIKE（特定小型）のクラスを選んだ状態で予約の画面を開く。行き先の切り替えは src/lib/booking.ts の BOOKING_BASE_URL だけ
+const bookEb = (hours: number, bokunId: string) => ({ cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', hours, lang, bokunId });
 
 const { contents: destinationsRaw } = await getDestinations('ebike');
 
@@ -229,7 +233,7 @@ const ebikeSchema = [
 
     {/* CHOOSE YOUR RIDE.: 料金の3枚の白いカード（TAKE 12/07「プランも普通にカード形式の方が分かりやすかった」）。
          上から 名前（右に POPULAR の札）→ 値段と時間 → 一言 → 予約のボタン → 無料キャンセル。POPULAR の札は前と同じ札のまま、角から中へ入れた（LEAD.md O の 3）。
-         予約のボタン（class・data-src・data-testid・data-cv-plan・data-cv-value・言葉）は1文字も変えていない。
+         予約のボタン（class・data-testid・data-cv-plan・data-cv-value・言葉）は前のまま。2026-12-17〜 BookButton（行き先は src/lib/booking.ts）。
          料金のカードが画面にある間は、下のバーが引っこむ（data-bar-away）。
          段 4（2026-12-15 夜・W2「金額を先に」）: 国の帯のすぐ下へ動かした。区切りの id は price（インスタから直に飛ばす決まった行き先）、
          中の入れ物に前の id「plans」を残した（ページの中のタブ・下のバー・交通ルールのページの #plans へのリンクが生きる）。
@@ -244,7 +248,7 @@ const ebikeSchema = [
             <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.quick.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.quick.time')}</small></div>
             <p class="app-price__d">{t(lang, 'ebike.plans.quick.desc')}</p>
             <p class="app-price__x">{fareD.quick}</p>
-            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.quickRide}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</button>
+            <BookButton target={bookEb(2, EBIKE_WIDGETS.quickRide)} class="ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-testid="widget-book-button" data-cv-plan="quick" data-cv-value="3500">BOOK NOW</BookButton>
             <p class="app-price__c" set:html={freeCancel}></p>
           </article>
           {/* CRUISE (POPULAR) */}
@@ -253,7 +257,7 @@ const ebikeSchema = [
             <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.cruise.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.cruise.time')}</small></div>
             <p class="app-price__d">{t(lang, 'ebike.plans.cruise.desc')}</p>
             <p class="app-price__x">{fareD.cruise}</p>
-            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.cruise}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</button>
+            <BookButton target={bookEb(4, EBIKE_WIDGETS.cruise)} class="ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value="5000">BOOK NOW</BookButton>
             <p class="app-price__c" set:html={freeCancel}></p>
           </article>
           {/* ALL DAY */}
@@ -262,7 +266,7 @@ const ebikeSchema = [
             <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.allday.price')}</p><small class="app-price__max">{t(lang, 'ebike.plans.allday.time')}</small></div>
             <p class="app-price__d">{t(lang, 'ebike.plans.allday.desc')}</p>
             <p class="app-price__x">{fareD.allday}</p>
-            <button class="bokunButton ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${EBIKE_WIDGETS.allDay}?partialView=1&lang=${lang}`} data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</button>
+            <BookButton target={bookEb(8, EBIKE_WIDGETS.allDay)} class="ebike-cv-btn br-btn br-btn--ebike br-btn--lg br-btn--block" data-testid="widget-book-button" data-cv-plan="allday" data-cv-value="7500">BOOK NOW</BookButton>
             <p class="app-price__c" set:html={freeCancel}></p>
           </article>
         </div>
@@ -391,45 +395,8 @@ const ebikeSchema = [
     });
   </script>
 
-  {/* Bokun Widget Loader: lazy-loaded on first BOOK NOW interaction or scroll-into-view */}
-  <script>
-    (function() {
-      let loaded = false;
-      function loadBokun() {
-        if (loaded) return;
-        loaded = true;
-        const s = document.createElement('script');
-        s.src = 'https://widgets.bokun.io/assets/javascripts/apps/build/BokunWidgetsLoader.js?bookingChannelUUID=44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3';
-        s.async = true;
-        document.body.appendChild(s);
-      }
-      document.querySelectorAll('.bokunButton').forEach((btn) => {
-        ['pointerenter', 'click', 'focus'].forEach(ev => btn.addEventListener(ev, loadBokun, { once: false, passive: true }));
-      });
-      // フォールバック: ローダー未初期化のままクリックされたらBokun直ページを開く
-      document.querySelectorAll('.bokunButton').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          loadBokun();
-          const src = (btn as HTMLElement).dataset.src;
-          if (!src) return;
-          setTimeout(() => {
-            if (!(window as any).BokunWidgets) window.open(src, '_blank', 'noopener');
-          }, 1800);
-        });
-      });
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          if (entries.some(e => e.isIntersecting)) {
-            loadBokun();
-            io.disconnect();
-          }
-        }, { rootMargin: '200px' });
-        document.querySelectorAll('.bokunButton').forEach((btn) => io.observe(btn));
-      } else {
-        setTimeout(loadBokun, 3000);
-      }
-    })();
-  </script>
+  {/* Bokun のローダー: src/lib/booking.ts の BOOKING_BASE_URL が 'bokun' のときだけ出る（新しい予約システムのあいだは読まない） */}
+  <BokunLoader />
 
   {/* Site_BookNow_Click は BaseLayout の委譲ハンドラ(.bokunButton)で一元発火するため個別実装は撤去。 */}
   {/* E-BIKEボタンは .ebike-cv-btn(=.bokunButton) かつ data-cv-value/data-cv-plan 保持なのでプラン別CV値もそのまま送られる。 */}
@@ -479,7 +446,7 @@ const ebikeSchema = [
   .app-price__p { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-num); line-height: .86; }
   .app-price__max { padding-bottom: 4px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .06em; text-transform: uppercase; }
   .app-price__d { margin: 0; font-size: var(--app-fs-14); line-height: 1.7; }
-  .app-price .bokunButton { margin-top: 4px; }
+  .app-price :global(.bokunButton) { margin-top: 4px; }
   .app-price__c { margin: 0; text-align: center; font-size: var(--app-fs-13); font-weight: 600; color: #5F584F; word-break: keep-all; }
   .eb-plan__badge { flex: none; }
 

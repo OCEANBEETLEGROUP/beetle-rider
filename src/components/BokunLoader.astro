@@ -1,0 +1,41 @@
+---
+/**
+ * Bokun のウィジェットのローダー（前のやり方）。src/lib/booking.ts の BOOKING_BASE_URL が 'bokun' のときだけ出す。
+ * 新しい予約システムのあいだは何も出さない（widgets.bokun.io を読まない）。
+ * 中身は 2026-12-17 まで ChopperDetailPage・EbikePage にあった物と同じ（初めて押した・近づいた・画面に入ったら読む／読めなければ Bokun の直のページを新しいタブで）。
+ */
+import { BOOKING_USES_BOKUN, BOKUN_LOADER_SRC } from '../lib/booking';
+---
+{BOOKING_USES_BOKUN && (
+  <script is:inline define:vars={{ loaderSrc: BOKUN_LOADER_SRC }}>
+    (function () {
+      var loaded = false;
+      function loadBokun() {
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.src = loaderSrc;
+        s.async = true;
+        document.body.appendChild(s);
+      }
+      var btns = document.querySelectorAll('button.bokunButton');
+      btns.forEach(function (btn) {
+        ['pointerenter', 'click', 'focus'].forEach(function (ev) { btn.addEventListener(ev, loadBokun, { passive: true }); });
+        btn.addEventListener('click', function () {
+          loadBokun();
+          var src = btn.dataset.src;
+          if (!src) return;
+          setTimeout(function () { if (!window.BokunWidgets) window.open(src, '_blank', 'noopener'); }, 1800);
+        });
+      });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) { loadBokun(); io.disconnect(); }
+        }, { rootMargin: '200px' });
+        btns.forEach(function (btn) { io.observe(btn); });
+      } else {
+        setTimeout(loadBokun, 3000);
+      }
+    })();
+  </script>
+)}

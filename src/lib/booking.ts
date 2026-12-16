@@ -1,0 +1,58 @@
+/**
+ * 予約の行き先（2026-12-17・design-dir4-book）。サイトの予約のボタンは全部ここを通る。
+ *
+ * 🔴 公開の日に変えるのは BOOKING_BASE_URL の1行だけ。
+ *   ・自社の予約システムの URL（末尾の / なし）→ ボタンは <a href="{URL}/book?…"> になり、その予約の画面へ行く
+ *   ・'bokun' → 前の Bokun のウィジェットに戻る（ボタンは <button data-src="widgets.bokun.io/…">・ローダーも読み込む）
+ * 既定は新しい予約システムのステージング（DEV 用）。本番の URL は決まったらここに入れる。
+ *
+ * 予約の画面（beetle-rider-booking の guest-ui/guest.js boot()）が読む引数（2026-12-17 sys-base c6926e7 で確かめた）:
+ *   ?class=<クラスの id>  chopper / ebike_tokutei / moped1 → そのクラスを選んだ状態で開く
+ *   ?bike=<車両の slug>    one / hellfire / coke / vision / shogun / miles / riley / indigo → その車両を選んだ状態で開く
+ * 渡しているが、予約の画面がまだ読まない引数（読むようにすれば、そのまま効く）:
+ *   ?plan=<プランの slug>  chopper-day / chopper-multiday / ebike-hourly
+ *   ?hours=<時間>          E-BIKE の 2 / 4 / 8
+ *   ?lang=ja|en            今の予約の画面は、前に選んだ言語か、ブラウザの言語で決めている
+ */
+export const BOOKING_BASE_URL: string = 'https://beetle-rider-booking-next.kamakura-06a.workers.dev';
+
+/** true のあいだは Bokun のウィジェット（前のやり方）で予約させる */
+export const BOOKING_USES_BOKUN = BOOKING_BASE_URL === 'bokun';
+
+export const BOKUN_WIDGET_BASE = 'https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/';
+export const BOKUN_LOADER_SRC = 'https://widgets.bokun.io/assets/javascripts/apps/build/BokunWidgetsLoader.js?bookingChannelUUID=44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3';
+
+export type BookingTarget = {
+  /** 予約システムのクラスの id */
+  cls: 'chopper' | 'ebike_tokutei' | 'moped1';
+  /** 予約システムのプランの slug */
+  plan: string;
+  /** 車両1台のボタンのとき、その車両の slug（サイトの車両の slug と同じ） */
+  bike?: string;
+  /** E-BIKE の長さ（時間） */
+  hours?: number;
+  lang: 'ja' | 'en' | string;
+  /** Bokun に戻したときの体験の id（Bokun の道のためだけに持つ） */
+  bokunId?: string;
+};
+
+/** 新しい予約システムの予約の画面の URL */
+export function bookingUrl(t: BookingTarget): string {
+  const q = new URLSearchParams();
+  if (t.bike) q.set('bike', t.bike);
+  else q.set('class', t.cls);
+  q.set('plan', t.plan);
+  if (t.hours) q.set('hours', String(t.hours));
+  q.set('lang', t.lang === 'ja' ? 'ja' : 'en');
+  return `${BOOKING_BASE_URL.replace(/\/+$/, '')}/book?${q.toString()}`;
+}
+
+/** Bokun のウィジェットの URL（BOOKING_USES_BOKUN のときだけ使う） */
+export function bokunWidgetUrl(t: BookingTarget): string | undefined {
+  return t.bokunId ? `${BOKUN_WIDGET_BASE}${t.bokunId}?partialView=1&lang=${t.lang}` : undefined;
+}
+
+/** このボタンが押せるか（Bokun のときは Bokun の id が要る。新しい予約システムはいつでも押せる） */
+export function bookingAvailable(t: BookingTarget): boolean {
+  return BOOKING_USES_BOKUN ? Boolean(t.bokunId) : true;
+}

@@ -1,0 +1,19 @@
+---
+/**
+ * 予約のボタン（2026-12-17・design-dir4-book）。行き先は src/lib/booking.ts の BOOKING_BASE_URL の1つで決まる。
+ *   ・新しい予約システム: <a class="bokunButton …" href="{BOOKING_BASE_URL}/book?class|bike=…&plan=…&lang=…">
+ *   ・'bokun' に戻したとき: 前と同じ <button class="bokunButton …" data-src="widgets.bokun.io/…">（ローダーは BokunLoader）
+ * class の bokunButton は残す: BaseLayout の Site_BookNow_Click（Google 広告の成果）がこの class で拾う。予約のボタンの数（dist で 38）もこれで数える。
+ * 見た目は class（br-btn …）で決まる＝a でも button でも同じ（.br-btn は display・色・下線なしを持つ）。
+ * props: target（BookingTarget）／class（今までの class から bokunButton を除いた物）／ほかの属性（data-testid・data-cv-*）はそのまま付く
+ */
+import { BOOKING_USES_BOKUN, bookingUrl, bokunWidgetUrl, type BookingTarget } from '../lib/booking';
+interface Props { target: BookingTarget; class?: string; [key: string]: any; }
+const { target, class: klass, ...rest } = Astro.props;
+const cls = ['bokunButton', klass].filter(Boolean).join(' ');
+---
+{BOOKING_USES_BOKUN ? (
+  <button class={cls} data-src={bokunWidgetUrl(target)} {...rest}><slot /></button>
+) : (
+  <a class={cls} href={bookingUrl(target)} data-book-plan={target.plan} {...rest}><slot /></a>
+)}

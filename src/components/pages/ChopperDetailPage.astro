@@ -13,6 +13,9 @@ import AppRow from '../../components/app/AppRow.astro';
 import Shelf from '../../components/ui/Shelf.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
 import { getVehicles } from '../../lib/microcms';
+import BookButton from '../../components/BookButton.astro';
+import BokunLoader from '../../components/BokunLoader.astro';
+import { bookingAvailable } from '../../lib/booking';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import RideRules from '../../components/chopper/RideRules.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -32,6 +35,9 @@ const t = useTranslations(lang);
 const vehicleStatus = vehicle.status?.[0] || 'active';
 const isHidden = vehicleStatus === 'hidden';
 const isMaintenance = vehicleStatus === 'maintenance';
+// 予約の行き先（2026-12-17）: この車両を選んだ状態で予約の画面を開く。行き先の切り替えは src/lib/booking.ts の BOOKING_BASE_URL だけ
+const bookDay = { cls: 'chopper' as const, plan: 'chopper-day', bike: vehicle.slug, lang, bokunId: vehicle.bokunDayRideId };
+const bookMulti = { cls: 'chopper' as const, plan: 'chopper-multiday', bike: vehicle.slug, lang, bokunId: vehicle.bokunMultiDayId };
 
 const dayPriceFormatted = (vehicle.dayRidePrice ?? 0).toLocaleString();
 const multiPriceFormatted = (vehicle.multiDayPrice ?? 0).toLocaleString();
@@ -232,7 +238,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   {/* Section 2: Plans & Booking。料金のカード2枚（.app-price の形・白い面＝予約のボタンの赤と墨がそのまま見える）。
        並び: 名前（と Most Popular の札）→ 値段 → 説明 → 含まれる物（✓の行）→ 予約のボタン → 注記。無料キャンセルの1行はカードの下に1回。
        ・Most Popular の札は今のまま（墨の線の札・名前の横。足さない・外さない＝LEAD.md O-3）。札はカードの角から 22px 以上内側（カードの中の余白の内）
-       ・予約のボタン（.bokunButton）の data-src・data-testid・disabled・言葉・クラスは1文字も変えていない
+       ・予約のボタン（.bokunButton）は BookButton（2026-12-17〜・行き先は src/lib/booking.ts）。data-testid・disabled・言葉・クラスは前のまま
        ・data-bar-away: この区切りが見えている間、スマホの下のバーは引っこむ */}
   <section class="app-sec cd-sec cd-book" id="plans" data-bar-away>
     {/* id="planCards" は下のバーの「BOOK THIS MACHINE」と、BEFORE YOU RIDE の BOOK THIS MACHINE が連れてくる場所。止まる位置はヘッダーとタブの下（土台の scroll-padding-top） */}
@@ -263,8 +269,8 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
           <div class="cd-plan__cta">
             {isMaintenance ? (
               <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
-            ) : vehicle.bokunDayRideId ? (
-              <button class="bokunButton br-btn br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunDayRideId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            ) : bookingAvailable(bookDay) ? (
+              <BookButton target={bookDay} class="br-btn br-btn--lg br-btn--block" data-testid="widget-book-button">BOOK NOW</BookButton>
             ) : (
               <button class="br-btn br-btn--lg br-btn--block" disabled>
                 <span>{t('common.comingSoon')}</span>
@@ -293,8 +299,8 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
           <div class="cd-plan__cta">
             {isMaintenance ? (
               <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
-            ) : vehicle.bokunMultiDayId ? (
-              <button class="bokunButton br-btn br-btn--ink br-btn--lg br-btn--block" data-src={`https://widgets.bokun.io/online-sales/44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3/experience/${vehicle.bokunMultiDayId}?partialView=1&lang=${lang}`} data-testid="widget-book-button">BOOK NOW</button>
+            ) : bookingAvailable(bookMulti) ? (
+              <BookButton target={bookMulti} class="br-btn br-btn--ink br-btn--lg br-btn--block" data-testid="widget-book-button">BOOK NOW</BookButton>
             ) : (
               <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>
                 <span>{t('common.comingSoon')}</span>
@@ -486,48 +492,8 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
 
     // 約束ごとの開く・閉じるは部品 chopper/RideRules のスクリプト（2026-12-02 点検の直し）
   </script>
-  {/* Bokun Widget Loader: lazy-loaded on first BOOK NOW interaction (click/hover/scroll-into-view) */}
-  <script>
-    (function() {
-      let loaded = false;
-      function loadBokun() {
-        if (loaded) return;
-        loaded = true;
-        const s = document.createElement('script');
-        s.src = 'https://widgets.bokun.io/assets/javascripts/apps/build/BokunWidgetsLoader.js?bookingChannelUUID=44a9a7f7-bf0a-4945-ab64-57a5d5ebbaf3';
-        s.async = true;
-        document.body.appendChild(s);
-      }
-      // Trigger 1: any user interaction on a BOOK NOW button (click, hover, focus)
-      document.querySelectorAll('.bokunButton').forEach((btn) => {
-        ['pointerenter', 'click', 'focus'].forEach(ev => btn.addEventListener(ev, loadBokun, { once: false, passive: true }));
-      });
-      // Trigger 2: booking buttons scrolled into viewport
-      // フォールバック: ローダー未初期化のままクリックされたらBokun直ページを開く
-      document.querySelectorAll('.bokunButton').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          loadBokun();
-          const src = (btn as HTMLElement).dataset.src;
-          if (!src) return;
-          setTimeout(() => {
-            if (!(window as any).BokunWidgets) window.open(src, '_blank', 'noopener');
-          }, 1800);
-        });
-      });
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          if (entries.some(e => e.isIntersecting)) {
-            loadBokun();
-            io.disconnect();
-          }
-        }, { rootMargin: '200px' });
-        document.querySelectorAll('.bokunButton').forEach((btn) => io.observe(btn));
-      } else {
-        // No IO support: load after 3s as fallback
-        setTimeout(loadBokun, 3000);
-      }
-    })();
-  </script>
+  {/* Bokun のローダー: src/lib/booking.ts の BOOKING_BASE_URL が 'bokun' のときだけ出る（新しい予約システムのあいだは読まない） */}
+  <BokunLoader />
 
 </BaseLayout>
 )}
