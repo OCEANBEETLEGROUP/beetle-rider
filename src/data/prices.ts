@@ -26,7 +26,7 @@ export const chopperDay = [
   { key: '8h', hours: 8, yen: 32000 },
 ] as const;
 
-/** CHOPPER の連泊（MULTI-DAY・予約リクエスト制＝店が確かめてから確定）。days＝日数・yen＝合計 */
+/** CHOPPER の連泊（MULTI-DAY・新しい予約システムでは 2〜14日をその場で予約し支払いで確定。2026-12-17 まではリクエスト制と書いていた）。days＝日数・yen＝合計 */
 export const chopperMulti = [
   { days: 2, yen: 55000 },
   { days: 3, yen: 81000 },

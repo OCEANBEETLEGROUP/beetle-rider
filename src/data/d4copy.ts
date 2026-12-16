@@ -4,7 +4,8 @@
  *
  * 決まり
  * ・数（値段・分）はここに打たない。値段は src/data/prices.ts、店までの時間は src/data/travelTimes.ts、行き先までの時間は地図（RouteMap）と E-BIKE の行き先の今の値。
- * ・ダッシュ（—・–）を使わない。「お前」を使わない。車での行き方を書かない。新しい約束（返金・代車・迎え・雨の日の無料の変更）を書かない。
+ * ・ダッシュ（—・–）を使わない。「お前」を使わない。車での行き方を書かない。新しい約束（返金・代車・迎え・ふつうの日の無料の日の変更）を書かない。
+ *   例外（2026-12-17 site-copy）: 荒天の日の「当日でも無料で日を変えるか全額返金」は台帳 3 章の 18 で TAKE が OK（12/16）・予約システムが動く＝書いてよい。
  * ・行き先と時間・日数の組み合わせ（reach）は AI の案（リサーチ R2 の 3 章の「合うプラン」）。走る時間は今の地図の字と同じ物だけ。JOSE に確かめる前の物。
  */
 import { chopperDay, chopperMulti, ebikePlans, yen, hoursLabel, daysLabel } from './prices';
@@ -62,10 +63,12 @@ export const destFit: Record<'hakone' | 'fuji' | 'nightrun', readonly string[]> 
   nightrun: ['2d'],
 };
 
-/** 「空いているか」の1行（今は Bokun の予約のカレンダーで見る。台数や「残りわずか」は出さない） */
+/** 「空いているか」の1行（新しい予約システムの予約の画面のカレンダーで見る。台数や「残りわずか」は出さない）。
+ *  連泊は 2〜14日をその場で予約・支払いで確定（予約システム chopper-multiday は承認制ではない・15日以上は値段の表に行が無く問い合わせ）。
+ *  2026-12-17 site-copy: 前の「リクエストを送ると、店が確かめて確定する」（Bokun のリクエスト制）を直した */
 export const avail = {
   day: { ja: '空きは予約のカレンダーで見られる。', en: 'Open dates show in the booking calendar.' },
-  multi: { ja: '連泊はリクエストを送ると、店が確かめて確定する。', en: 'Multi-day rides are by request. We confirm after checking.' },
+  multi: { ja: '連泊も同じカレンダーから。支払いが済めば、その場で確定する。', en: 'Multi-day rides too. Pay online and it is confirmed on the spot.' },
 } as const;
 
 /** 値段に含まれる物（今の FAQ「装備」・車両のページの DAY RIDE の内容と同じ事実） */

@@ -80,11 +80,13 @@ const CONTACT_EN: Row[] = [
 // キャンセルポリシー（特商法と重要事項説明で同じ。表の名前だけ元のページの書き方のまま: 特商法＝CHOPPER・重要事項説明＝チョッパー）
 const CANCEL_EBIKE_JA: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['タイミング', 'キャンセル料'], rows: [['24時間以上前', '無料'], ['24時間未満', '料金の100%']] };
 const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: ['タイミング', 'キャンセル料'], rows: [['5日以上前', '無料'], ['5日前〜3日前', '料金の50%'], ['3日前〜1日前', '料金の70%'], ['当日', '料金の100%']] });
-const WEATHER_JA = '<strong>雨天中止：</strong>荒天時はこちらの判断により催行を中止する場合があります。催行中止の場合は<span class="nw">全額返金</span>いたします。';
+// 荒天（2026-12-17 site-copy）: 台帳 3 章の 18（TAKE 12/16 OK）と P19。予約システムは鎌倉市に警報・特別警報が出た日（気象庁）と店が付けた日に「荒天の印」を付け、
+// その日にかかる予約は当日でも日の変更が無料・取り消しは全額返金（予約システム cancellation.ts・change.ts・weather.ts）。店の中止（weather）も全額返金
+const WEATHER_JA = '<strong>荒天時：</strong>鎌倉市に大雨・暴風などの警報が出た日、または当店が荒天と判断した日のご予約は、当日でも無料で日にちを変更するか、<span class="nw">全額返金</span>でキャンセルできます。当店の判断で催行を中止した場合も<span class="nw">全額返金</span>いたします。';
 // 英語は重要事項説明の英語の文（元のページ）。「5 と 3 days」の間のダッシュだけ「5 to 3 days」に
 const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['Timing', 'Cancellation Fee'], rows: [['More than 24 hours before', 'Free'], ['Less than 24 hours before', '100% of fare']] };
 const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['Timing', 'Cancellation Fee'], rows: [['More than 5 days before', 'Free'], ['5 to 3 days before', '50% of fare'], ['3 to 1 days before', '70% of fare'], ['Same day', '100% of fare']] };
-const WEATHER_EN = '<strong>Weather cancellations:</strong> In case of severe weather, we may cancel rides at our discretion. Full refund will be provided.';
+const WEATHER_EN = '<strong>Bad weather:</strong> If a weather warning (heavy rain, storm and so on) is issued for Kamakura, or we judge the weather too bad to ride, bookings on that day can be moved to another date for free or cancelled for a full refund, even on the day. If we cancel a ride at our discretion, a full refund will be provided.';
 
 // =====================================================================================
 // プライバシーポリシー
@@ -243,7 +245,7 @@ const tokushohoJa: LegalDoc = {
       ] },
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: ['チョッパー：15分あたり ¥1,250', 'E-BIKE：15分あたり ¥500'] }] },
       { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
-        '<strong>事前オンライン決済</strong>（JTB Bokunで予約し、Stripeでクレジットカード決済）',
+        '<strong>事前オンライン決済</strong>（本サイトの予約画面で予約し、クレジットカードで決済）',   // 2026-12-17 site-copy: 新しい予約システムへの切り替え（予約の決済は台帳 3 章の 4・M15）
         '店舗でのオプション追加分は現地決済が可能です。',
       ] }] },
       { id: 'booking', k: '予約成立時期', v: '事前決済が完了した時点で予約が確定します。' },
@@ -305,7 +307,7 @@ const tokushohoEn: LegalDoc = {
       ] },
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: ['Chopper: ¥1,250 per 15 minutes', 'E-BIKE: ¥500 per 15 minutes'] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
-        '<strong>Online prepayment</strong> (book through JTB Bokun and pay by credit card through Stripe)',
+        '<strong>Online prepayment</strong> (book on this site and pay by credit card)',
         'Options added at the shop can be paid there.',
       ] }] },
       { id: 'booking', k: 'Booking confirmation', v: 'Your booking is confirmed when prepayment is complete.' },

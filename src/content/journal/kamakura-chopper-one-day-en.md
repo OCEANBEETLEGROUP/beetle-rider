@@ -14,7 +14,7 @@ You have one day in Kamakura and a motorcycle license in your pocket. Here's exa
 
 Check-in takes about 20 minutes: license check (IDP with Category A if you're visiting — [check yours here](/en/faq/)), a walk-around of your machine, and a short briefing. These are one-of-one custom choppers on 1990s Sportster bones, so we make sure you and the bike understand each other before you roll out.
 
-Day Ride is ¥22,000–, 10:00 to 18:00. [Pick your machine here](/en/chopper/).
+Day Ride starts at ¥22,000 for 4 hours. The shop is open 10:00 to 18:00. [Pick your machine here](/en/chopper/).
 
 ## 10:30 — Wakamiya-oji to the Coast
 
