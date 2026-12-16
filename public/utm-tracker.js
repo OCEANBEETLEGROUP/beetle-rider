@@ -23,6 +23,12 @@
  *   - growth-report スキルが Bokun_raw.csv の referral_source 列を週次集計
  *
  * 作成: 2026-05-19  /  Phase 2拡張: 2026-05-25
+ *
+ * 2026-12-17 sys-attrib: 自社の予約システム（src/lib/booking.ts の BOOKING_BASE_URL の /book）のボタンにも、
+ *   同じ印（utm_*・gclid・gbraid・wbraid・fbclid・msclkid）と Meta の fbc・fbp・first_landing を付ける。
+ *   予約の画面（beetle-rider-booking の guest-ui）がこれを覚え、予約に残し、確定したら Google 広告・Meta CAPI に送る。
+ *   fbc は _fbc のクッキーがあればその値、無ければ fbclid を初めて見た時刻で fb.1.<ミリ秒>.<fbclid> を作る。fbp は _fbp のクッキーだけ。
+ *   クッキーは押した瞬間にも読み直す（Meta のピクセルが後から付けても拾う）
  */
 
 (function () {
@@ -36,6 +42,8 @@
   // → Phase 2 (Bokun→広告CV連携) で Worker → Google Ads Offline CV / Meta CAPI に送信
   const CLICK_ID_PARAMS = ['gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid'];
   const BOKUN_DOMAINS = ['booking.beetlerider.com', 'widgets.bokun.io', 'beetlerider.bokun.io'];
+  // 自社の予約システム: BookButton の <a data-book-plan> と、この行き先の /book（ステージングと本番の候補）
+  const BOOKING_HOSTS = ['beetle-rider-booking-next.kamakura-06a.workers.dev', 'book.beetlerider.com'];
 
   // Bokun booking-question への pre-fill用クエリパラメータ名
   // Bokun は ?customField_<label_slug>=<value> 形式で OPTIONS 質問を pre-fill する
@@ -71,6 +79,8 @@
       const payload = {
         utm: data.utm && Object.keys(data.utm).length > 0 ? data.utm : (existing && existing.utm) || {},
         click_ids: data.click_ids && Object.keys(data.click_ids).length > 0 ? data.click_ids : (existing && existing.click_ids) || {},
+        // 広告のクリックの印を初めて見た時（Meta の fbc の時刻に使う）。新しい印が来たら入れ替える
+        click_at: data.click_ids && Object.keys(data.click_ids).length > 0 ? nowMs() : (existing && existing.click_at) || null,
         first_landing: (existing && existing.first_landing) || window.location.pathname,
         first_referrer: (existing && existing.first_referrer) || document.referrer || '',
         saved_at: nowMs(),
@@ -168,6 +178,44 @@
     });
   }
 
+  // ─── 自社の予約システムのボタン（sys-attrib・2026-12-17）────
+  function readCookie(name) {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function isBookingLink(link, url) {
+    if (link.hasAttribute('data-book-plan')) return true;
+    return BOOKING_HOSTS.some(h => url.hostname === h) && /^\/book\/?$/.test(url.pathname);
+  }
+
+  function decorateBookingLink(link, attr) {
+    let url;
+    try { url = new URL(link.href); } catch (e) { return; }
+    if (!isBookingLink(link, url)) return;
+    const set = (k, v) => { if (v && !url.searchParams.has(k)) url.searchParams.set(k, v); };
+    if (attr) {
+      Object.entries(attr.utm || {}).forEach(([k, v]) => set(k, v));
+      Object.entries(attr.click_ids || {}).forEach(([k, v]) => set(k, v));
+      set('first_landing', attr.first_landing);
+    }
+    const fbclid = attr && attr.click_ids && attr.click_ids.fbclid;
+    const fbc = readCookie('_fbc') || (fbclid ? 'fb.1.' + ((attr && attr.click_at) || (attr && attr.saved_at) || nowMs()) + '.' + fbclid : '');
+    set('fbc', fbc);
+    set('fbp', readCookie('_fbp'));
+    link.href = url.toString();
+  }
+
+  function rewriteBookingLinks() {
+    const attr = loadAttribution();
+    document.querySelectorAll('a[href]').forEach(link => decorateBookingLink(link, attr));
+  }
+
+  function rewriteAll() {
+    rewriteBokunLinks();
+    rewriteBookingLinks();
+  }
+
   // ─── GA4 への配信（オプション・gtag が居れば送信）────
   function sendGtagEvent(data) {
     if (typeof gtag !== 'function') return;
@@ -188,11 +236,16 @@
       sendGtagEvent(fresh);
     }
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', rewriteBokunLinks);
+      document.addEventListener('DOMContentLoaded', rewriteAll);
     } else {
-      rewriteBokunLinks();
+      rewriteAll();
     }
-    window.addEventListener('astro:after-swap', rewriteBokunLinks);
+    window.addEventListener('astro:after-swap', rewriteAll);
+    // 押した瞬間にも付け直す（あとから描いたボタン・あとから付いた _fbc/_fbp のクッキー）
+    document.addEventListener('click', function (e) {
+      const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (link) decorateBookingLink(link, loadAttribution());
+    }, true);
   }
 
   init();

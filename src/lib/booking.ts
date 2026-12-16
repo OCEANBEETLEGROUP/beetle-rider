@@ -9,10 +9,11 @@
  * 予約の画面（beetle-rider-booking の guest-ui/guest.js boot()）が読む引数（2026-12-17 sys-base c6926e7 で確かめた）:
  *   ?class=<クラスの id>  chopper / ebike_tokutei / moped1 → そのクラスを選んだ状態で開く
  *   ?bike=<車両の slug>    one / hellfire / coke / vision / shogun / miles / riley / indigo → その車両を選んだ状態で開く
- * 渡しているが、予約の画面がまだ読まない引数（読むようにすれば、そのまま効く）:
- *   ?plan=<プランの slug>  chopper-day / chopper-multiday / ebike-hourly
- *   ?hours=<時間>          E-BIKE の 2 / 4 / 8
- *   ?lang=ja|en            今の予約の画面は、前に選んだ言語か、ブラウザの言語で決めている
+ * 2026-12-17 sys-attrib（beetle-rider-booking sys-attrib 40de612）から予約の画面が読む引数:
+ *   ?plan=<プランの slug>  chopper-day / chopper-multiday / ebike-hourly → 連泊は最初の押しで2日、時間はその日で決める
+ *   ?hours=<時間>          E-BIKE の 2 / 4 / 8 → その長さを選んだ状態
+ *   ?lang=ja|en            その言語で開く（日本語のページから来たら日本語）
+ * 広告の印（utm_*・gclid・gbraid・wbraid・fbclid・fbc・fbp・first_landing）は public/utm-tracker.js がボタンの URL に足す
  */
 export const BOOKING_BASE_URL: string = 'https://beetle-rider-booking-next.kamakura-06a.workers.dev';
 
