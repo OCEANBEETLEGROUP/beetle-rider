@@ -48,6 +48,13 @@ export function bookingUrl(t: BookingTarget): string {
   return `${BOOKING_BASE_URL.replace(/\/+$/, '')}/book?${q.toString()}`;
 }
 
+/** クラスを決めない入口（ヘッダーの「予約する」・トップのタブの右）。d5（2026-12-18）
+ *  新しい予約システム＝{BASE}/book?lang=ja|en（クラスを選ぶ画面から）。Bokun に戻したときはトップの #price へ */
+export function bookingHomeUrl(lang: string): string {
+  if (BOOKING_USES_BOKUN) return (lang === 'en' ? '/en/' : '/') + '#price';
+  return `${BOOKING_BASE_URL.replace(/\/+$/, '')}/book?lang=${lang === 'ja' ? 'ja' : 'en'}`;
+}
+
 /** Bokun のウィジェットの URL（BOOKING_USES_BOKUN のときだけ使う） */
 export function bokunWidgetUrl(t: BookingTarget): string | undefined {
   return t.bokunId ? `${BOKUN_WIDGET_BASE}${t.bokunId}?partialView=1&lang=${t.lang}` : undefined;

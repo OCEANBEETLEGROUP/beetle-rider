@@ -1,0 +1,24 @@
+---
+/**
+ * 予約へ行くボタン（d5・2026-12-18・FOUNDATION 2-1）。予約の画面へ行く所だけに使う（予約へ行かないボタンに BOOK・予約と書かない）。
+ * 色の面（CHOPPER と共通＝赤・E-BIKE＝ピンク）・高さ 52px・角 6px・右に白い四角の中にカレンダーの印。行き先は src/lib/booking.ts だけを通す。
+ *   <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }}>空きを見て予約</AppBook>
+ *   <AppBook home lang={lang}>予約する</AppBook>   クラスを決めない入口（ヘッダー・トップのタブの右）＝bookingHomeUrl
+ * props: target／home＋lang／tone（red|pink・既定 red）／block（幅いっぱい）／small（高さ 44px・タブの右とヘッダー）／class／ほかの属性
+ * class の bokunButton は BookButton が付ける（広告の成果 Site_BookNow_Click と、予約のボタンの数を数えるのに使う）
+ */
+import BookButton from '../BookButton.astro';
+import AppIc from './AppIc.astro';
+import { bookingHomeUrl, BOOKING_USES_BOKUN, type BookingTarget } from '../../lib/booking';
+interface Props { target?: BookingTarget; home?: boolean; lang?: string; tone?: 'red' | 'pink'; block?: boolean; small?: boolean; class?: string; [key: string]: any; }
+const { target, home, lang = 'ja', tone = 'red', block, small, class: klass, ...rest } = Astro.props;
+const label = await Astro.slots.render('default');
+// 英字だけの字（BOOK NOW・CHECK DATES & BOOK・BOOK）は英字の字体のまま（日本語のページでも）
+const isEn = /^[\x00-\x7F]*$/.test(label.replace(/&amp;/g, '&'));
+const cls = ['app-btn', isEn && 'd5-book--en', `app-btn--${tone}`, 'd5-book', block && 'app-btn--block', small && 'd5-book--s', klass].filter(Boolean).join(' ');
+---
+{home || !target ? (
+  <a class={BOOKING_USES_BOKUN ? cls : `bokunButton ${cls}`} href={bookingHomeUrl(lang)} data-book-plan="home" {...rest}><span class="d5-book__l" set:html={label} /><span class="app-btn__go d5-book__ic"><AppIc name="cal" size="s" /></span></a>
+) : (
+  <BookButton target={target} class={cls} {...rest}><span class="d5-book__l" set:html={label} /><span class="app-btn__go d5-book__ic"><AppIc name="cal" size="s" /></span></BookButton>
+)}

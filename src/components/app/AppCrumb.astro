@@ -1,0 +1,19 @@
+---
+/**
+ * パンくず（d5・2026-12-18・FOUNDATION 2-8・W23）。子のページの頭（.app-wrap の中・ヘッダーの下 18px）に1行。最後（今のページ）は白で押せない。
+ *   <AppCrumb items={[{ label: 'CHOPPER', href: '/chopper/' }, { label: 'HELL FIRE' }]} />
+ */
+import AppIc from './AppIc.astro';
+interface Props { items: { label: string; href?: string }[]; class?: string; }
+const { items, class: klass } = Astro.props;
+---
+<nav class:list={['d5-crumb', klass]} aria-label="Breadcrumb">
+  <ol>
+    {items.map((it, i) => (
+      <li>
+        {i > 0 && <AppIc name="chev" size="s" class="d5-crumb__sep" />}
+        {it.href && i < items.length - 1 ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

@@ -329,6 +329,14 @@
     window.addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
     finishers.push(onScroll);
     onScroll();
+    // d5（W23）: タブの下の進みの線＝ページをどこまで読んだか（0〜1）。動きを減らす設定でも出す（線の長さが変わるだけ）
+    const read = () => {
+      const max = Math.max(1, d.documentElement.scrollHeight - window.innerHeight);
+      tabs.style.setProperty('--app-read', Math.max(0, Math.min(1, window.scrollY / max)).toFixed(4));
+    };
+    window.addEventListener('scroll', () => requestAnimationFrame(read), { passive: true });
+    window.addEventListener('resize', read);
+    read();
   });
 
   // ---------- 8. スマホ: タブのあるページは、下へ送っている間ヘッダーを上に引っこめる ----------

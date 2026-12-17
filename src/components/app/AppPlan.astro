@@ -1,0 +1,26 @@
+---
+/**
+ * 白い値段のカード（d5・2026-12-18・FOUNDATION 2-2・W13・W14）。予約につながる値段は全部これ。予約の画面（白い地・墨の字・赤いボタン）と同じ面。
+ * 中の順: [写真 3:2] → 名前の行（英字の斜体・右に札）→ 値段と単位 → 1行の文（2行分の高さ）→ [slot] → 予約のボタン（幅いっぱい）→ ボタンの下の注 → [字のリンク]
+ *   <AppPlan name="4 HOURS" price="¥22,000" text="…" img={{ src, alt }} target={{ cls: 'chopper', plan: 'chopper-day', lang }} label="BOOK NOW" note="…" />
+ * props: name／tag（札の字）／price／unit／text／img（src・alt・pos）／target（BookingTarget）／label（ボタンの字・既定 BOOK NOW）／tone（red|pink）／
+ *        note（ボタンの下の注）／links（字のリンク）／id／class。押せるのはボタンと字のリンクだけ（カード全体を a にしない）
+ */
+import AppBook from './AppBook.astro';
+import AppTag from './AppTag.astro';
+import type { BookingTarget } from '../../lib/booking';
+interface Props { name: string; tag?: string; price: string; unit?: string; text?: string; img?: { src: string; alt: string; pos?: string }; target: BookingTarget; label?: string; tone?: 'red' | 'pink'; note?: string; links?: { href: string; label: string }[]; id?: string; class?: string; i?: number; [key: string]: any; }
+const { name, tag, price, unit, text, img, target, label = 'BOOK NOW', tone = 'red', note, links = [], id, class: klass, i = 0, ...rest } = Astro.props;
+---
+<article class:list={['d5-plan', img && 'd5-plan--ph', 'app-in', klass]} id={id} style={`--app-i:${i}`}>
+  {img && <div class="d5-plan__ph"><img src={img.src} alt={img.alt} loading="lazy" decoding="async" style={img.pos ? `object-position:${img.pos}` : undefined} /></div>}
+  <div class="d5-plan__b">
+    <div class="d5-plan__h"><h3 class="d5-plan__n">{name}</h3>{tag && <AppTag tone="ink">{tag}</AppTag>}</div>
+    <p class="d5-plan__p">{price}{unit && <small>{unit}</small>}</p>
+    {text && <p class="d5-plan__d" set:html={text} />}
+    <slot />
+    <AppBook target={target} tone={tone} block {...rest}>{label}</AppBook>
+    {note && <p class="d5-plan__c" set:html={note} />}
+    {links.length > 0 && <p class="d5-plan__ls">{links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+  </div>
+</article>

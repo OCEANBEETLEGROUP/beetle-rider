@@ -1,0 +1,36 @@
+---
+/**
+ * 場所のカード（d5・2026-12-18・FOUNDATION 2-3・W15・W17・W18）。雑誌の表紙の代わり。写真の上に字を載せない。
+ * 写真（3:2・角 8px）→ 名前 → 時間の行（出どころの無い場所は出さない）→ 文 → 札の行。面も枠も無い。押せるカードは写真の右下に赤い四角の矢印。
+ * 写真が無い場所: 写真の所を作らず、名前・文だけの行（上に 1px の線）。CC BY の写真は写真の下に小さく出典。
+ *   <AppSpot spot={s} lang={lang} href="/spots/#hachimangu" />
+ */
+import AppIc from './AppIc.astro';
+import AppTag from './AppTag.astro';
+import { st, type Spot } from '../../data/spots';
+interface Props { spot: Spot; lang?: string; href?: string; spotsImg?: boolean; idAttr?: boolean; i?: number; class?: string; }
+const { spot, lang = 'ja', href, spotsImg, idAttr, i = 0, class: klass } = Astro.props;
+const en = lang === 'en';
+const src = spotsImg && spot.imgSpots ? spot.imgSpots.src : spot.img;
+const alt = spotsImg && spot.imgSpots ? st(spot.imgSpots.alt, lang) : spot.alt ? st(spot.alt, lang) : st(spot.name, lang);
+const credit = spotsImg && spot.imgSpots ? undefined : spot.credit;
+const tone = spot.ride === 'ebike' ? 'pink' : 'red';
+const PhTag = href ? 'a' : 'div';
+---
+<article class:list={['d5-spot', !src && 'd5-spot--plain', 'app-in', klass]} id={idAttr ? spot.id : undefined} style={`--app-i:${i}`}>
+  {src && (
+    <PhTag class="d5-spot__ph" href={href} aria-label={href ? st(spot.name, lang) : undefined}>
+      <img src={src} alt={alt} loading="lazy" decoding="async" style={spot.pos ? `object-position:${spot.pos}` : undefined} />
+      {href && <span class="d5-spot__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>}
+    </PhTag>
+  )}
+  {credit && <p class="d5-spot__cr">Photo: <a href={credit.src} target="_blank" rel="noopener">{credit.name}</a> / <a href={credit.licUrl} target="_blank" rel="noopener">{credit.license}</a>{en ? ' (cropped)' : '（切り抜き）'}</p>}
+  <h3 class:list={['d5-spot__n', en && 'd5-spot__n--en']}>{href ? <a href={href}>{st(spot.name, lang)}</a> : st(spot.name, lang)}</h3>
+  {spot.time && <p class="d5-spot__t">{st(spot.time, lang)}</p>}
+  <p class="d5-spot__d">{st(spot.text, lang)}</p>
+  {(spot.tags.length > 0 || spot.page) && (
+    <p class="d5-spot__tags">
+      {spot.tags.map((t) => <AppTag tone={tone}>{st(t, lang)}</AppTag>)}
+    </p>
+  )}
+</article>

@@ -1,0 +1,18 @@
+---
+/**
+ * 予約の流れ（d5・2026-12-18・FOUNDATION 2-7・W13・W23）。予約の画面の上の段（1 日程と車両／2 乗る人／3 支払い／4 完了）と同じ言葉・同じ数・同じ見た目。
+ * サイトの上ではどれも点けない（線だけ）。押した先で同じ段の「1」が赤く点く＝つながって見える。1つの区切りに1回。
+ *   <AppProgress lang={lang} />　白い面の上は <AppProgress lang={lang} ink />
+ */
+import { bookingSteps } from '../../data/bookingSteps';
+interface Props { lang?: string; ink?: boolean; class?: string; }
+const { lang = 'ja', ink, class: klass } = Astro.props;
+const en = lang === 'en';
+const steps = en ? bookingSteps.en : bookingSteps.ja;
+---
+<div class:list={['d5-prog', ink && 'd5-prog--ink', klass]}>
+  <span class:list={['d5-prog__h', !en && 'd5-prog__h--jp']}>{en ? 'HOW BOOKING GOES' : '予約の流れ'}</span>
+  <ol class="d5-prog__l">
+    {steps.map((s, i) => <li><b>{i + 1}</b><span>{s}</span></li>)}
+  </ol>
+</div>

@@ -18,10 +18,11 @@ import type { Lang } from '../i18n/config';
 import { groupSites } from './groupSites';
 import { groupBadges } from './groupBadges';
 import AppIc from './app/AppIc.astro';
+import AppBook from './app/AppBook.astro';
 
 interface Props {
   /** 'legal'＝規約の3ページ（どれも赤くしない） */
-  activePage: 'home' | 'chopper' | 'ebike' | 'access' | 'faq' | 'touring' | 'journal' | 'legal';
+  activePage: 'home' | 'chopper' | 'ebike' | 'access' | 'faq' | 'touring' | 'journal' | 'legal' | 'spots';
   logo: 'chopper' | 'ebike' | 'corporate';
   lang: Lang;
   siteConfig?: { businessHours?: string; instagramChopper?: string; instagramEbike?: string };
@@ -43,11 +44,22 @@ const rides = [
   { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Rigid-frame Sportsters' : 'チョッパーレンタル' },
 ];
 const infos = [
+  { href: localePath('/spots', lang), label: 'Spots', key: 'spots', sub: en ? 'Places to ride' : '行く場所' },
   { href: localePath('/journal', lang), label: 'Journal', key: 'journal', sub: en ? 'Kamakura routes & rider guides' : '鎌倉ルート＆ライダーガイド' },
   { href: localePath('/access', lang), label: t('nav.access') as string, key: 'access', sub: en ? '5 min walk from Kamakura Station' : '鎌倉駅から徒歩5分' },
   { href: localePath('/faq', lang), label: t('nav.faq') as string, key: 'faq', sub: en ? 'Before you ride' : 'よくある質問' },
 ];
 const navActive = (key: string) => activePage === key || (key === 'chopper' && activePage === 'touring');
+// d5（FOUNDATION 3-1・一覧の 20）: 右の予約のボタン1つ。CHOPPER のページ群＝chopper の予約／E-BIKE のページ群＝ebike の予約／ほか＝クラスを選ぶ画面。車両のページはその車両
+const pathNoLang = Astro.url.pathname.replace(/^\/en(?=\/)/, '');
+const bikeSlug = (pathNoLang.match(/^\/chopper\/([a-z0-9-]+)\/?$/) || [])[1];
+const bookTarget = bikeSlug && bikeSlug !== 'ride-guide'
+  ? { cls: 'chopper' as const, plan: 'chopper-day', bike: bikeSlug, lang }
+  : (activePage === 'chopper' || activePage === 'touring') ? { cls: 'chopper' as const, plan: 'chopper-day', lang }
+  : activePage === 'ebike' ? { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang }
+  : undefined;
+const bookTone = activePage === 'ebike' ? 'pink' : 'red';
+const bookLabel = en ? 'BOOK' : '予約する';
 const groupName = t('footer.group') as string;   // 「OCEANBEETLE GROUP」（フッターの列の題と同じ）
 const groupSub = en ? 'Store / Motorcycle Sales / Parts' : 'ストア・バイク販売・パーツ';   // スマホのメニューの行の下の一言（12/11 BRIEF12b C2 の字）
 
@@ -117,8 +129,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
       ? <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={jpUrl} lang="ja" aria-label="日本語 (Japanese page)">JP</a>
       : <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={enUrl} lang="en" aria-label="English（英語のページへ）">EN</a>}
     <div class="br-hd__cta">
-      <a class="app-btn app-btn--pink" href={rides[0].href}>{rides[0].label}</a>
-      <a class="app-btn app-btn--red" href={rides[1].href}>{rides[1].label}</a>
+      <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} small data-book-at="header">{bookLabel}</AppBook>
     </div>
     <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__dm" href={dmUrl} target="_blank" rel="noopener" aria-label={dmLabel}><AppIc name="dm" /></a>
     <button id="hamburger" class="app-ibtn app-ibtn--sunk app-ibtn--s br-burger" type="button" aria-label={en ? 'Menu' : 'メニュー'} aria-controls="mobile-menu" aria-expanded="false">
@@ -136,6 +147,8 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </div>
 
   <nav class="br-drawer__inner" aria-label={en ? 'Menu' : 'メニュー'}>
+    {/* d5: 一番上に予約のボタン（幅いっぱい・行き先はヘッダーと同じ） */}
+    <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
     {/* 乗り物の2つ（大きいボタン。今いるページは白い縁） */}
     <div class="br-mrides">
       {rides.map((item) => (

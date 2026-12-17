@@ -1,0 +1,30 @@
+---
+/**
+ * 締めの面（d5・2026-12-18・FOUNDATION 2-10）。DM の区切りのすぐ上に置く、予約の最後のひと押し。
+ * 1px の線の枠・角 8px・内側 32px・横1行: 左に題（h3）と1行、右に予約のボタン（幅 320px）。枠の下の端に予約の流れ（AppProgress）。
+ *   <AppClose kind="chopper" lang={lang} />   <AppClose kind="ebike" lang={lang} />
+ */
+import AppBook from './AppBook.astro';
+import AppProgress from './AppProgress.astro';
+interface Props { kind: 'chopper' | 'ebike'; lang?: string; class?: string; }
+const { kind, lang = 'ja', class: klass } = Astro.props;
+const en = lang === 'en';
+const line = kind === 'chopper'
+  ? (en ? 'From ¥22,000 / 4H. Free cancellation more than 5 days before.' : '¥22,000 / 4H から。5日以上前は無料でキャンセルできます。')
+  : (en ? 'From ¥3,500 / 2H. Free cancellation up to 24 hours before.' : '¥3,500 / 2H から。24時間前まで無料でキャンセルできます。');
+const target = kind === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+---
+<section class:list={['app-sec', 'd5-close-sec', klass]} aria-label={en ? 'Book' : '予約'}>
+  <div class="app-wrap">
+    <div class="d5-close">
+      <div class="d5-close__row">
+        <div class="d5-close__t">
+          <h2 class="app-h3">{en ? 'See Open Dates.' : '空いている日を見る'}</h2>
+          <p>{line}</p>
+        </div>
+        <AppBook target={target} tone={kind === 'ebike' ? 'pink' : 'red'} class="d5-close__b">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+      </div>
+      <AppProgress lang={lang} class="d5-close__prog" />
+    </div>
+  </div>
+</section>
