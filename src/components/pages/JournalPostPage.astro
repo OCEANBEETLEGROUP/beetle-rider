@@ -6,6 +6,8 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppBtn from '../app/AppBtn.astro';
+import AppBook from '../app/AppBook.astro';
+import AppCrumb from '../app/AppCrumb.astro';
 import AppBar from '../app/AppBar.astro';
 import AppIbtn from '../app/AppIbtn.astro';
 import AppMore from '../app/AppMore.astro';
@@ -84,6 +86,8 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
   <article class="jp">
     {/* 題 */}
     <header class="app-wrap jp-head">
+      {/* d5（W23）: パンくず「JOURNAL › 題（40字で切る）」 */}
+      <AppCrumb items={[{ label: 'JOURNAL', href: localePath('/journal', lang) + '/' }, { label: TT.main.length > 40 ? TT.main.slice(0, 40) + '…' : TT.main }]} class="jp-crumb" />
       <div class="jp-col">
         <div class="jp-meta">
           <span class:list={['app-tag', productCls(entry.data.product)]}>{productChip(entry.data.product)}</span>
@@ -119,15 +123,22 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
 
       {/* 記事の終わり: 乗り物へのボタン（字と行き先は前のまま） */}
       <div class="jp-col jp-end" data-bar-away>
+        {/* d5（FOUNDATION 3-3）: 記事の終わりは種類に合う予約のボタン（予約の画面へ）と、そのページへの字のリンク */}
         <div class="jp-cta">
-          <div class="jp-cta__item app-in">
-            <p class="jp-cta__k"><span class="app-tag">CHOPPER</span></p>
-            <AppBtn href={localePath('/chopper', lang)} tone="red" size="lg" block jp={!en} go>{en ? 'Ride these roads' : 'このルートを走る'}</AppBtn>
-          </div>
-          <div class="jp-cta__item app-in" style="--app-i:1">
-            <p class="jp-cta__k"><span class="app-tag app-tag--pink">E-BIKE</span><span class="jp-cta__note">NO LICENSE</span></p>
-            <AppBtn href={localePath('/ebike', lang)} tone="pink" size="lg" block jp={!en} go>{en ? 'Explore Kamakura' : '鎌倉を巡る'}</AppBtn>
-          </div>
+          {entry.data.product !== 'ebike' && (
+            <div class="jp-cta__item app-in">
+              <p class="jp-cta__k"><span class="app-tag">CHOPPER</span></p>
+              <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="journal-end-chopper">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+              <p class="jp-cta__lnk"><a href={localePath('/chopper', lang) + '/'}>{en ? 'See the chopper page' : 'CHOPPER のページを見る'}</a></p>
+            </div>
+          )}
+          {entry.data.product !== 'chopper' && (
+            <div class="jp-cta__item app-in" style="--app-i:1">
+              <p class="jp-cta__k"><span class="app-tag app-tag--pink">E-BIKE</span><span class="jp-cta__note">NO LICENSE</span></p>
+              <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" block data-book-at="journal-end-ebike">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+              <p class="jp-cta__lnk"><a href={localePath('/ebike', lang) + '/'}>{en ? 'See the e-bike page' : 'E-BIKE のページを見る'}</a></p>
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -170,6 +181,9 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
   </AppBar>
 
   <style>
+    .jp-crumb { margin-bottom: 22px; }
+    .jp-cta__lnk { margin: 10px 0 0; text-align: center; font-size: var(--app-fs-13); }
+    .jp-cta__lnk a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
     /* 上はページのいちばん上の区切り（題がヘッダーのすぐ下）・下は区切りの余白（--app-sec-y） */
     .jp { padding: 26px 0 var(--app-sec-y); }
     /* 読む幅（題・本文・最後のボタンは同じ左の端）。写真だけ外の幅いっぱい。560px の1列＝日本語 35 字前後 */

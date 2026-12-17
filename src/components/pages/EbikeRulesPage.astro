@@ -33,6 +33,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
+import AppBook from '../../components/app/AppBook.astro';
+import AppCrumb from '../../components/app/AppCrumb.astro';
 import AppBar from '../../components/app/AppBar.astro';
 import AppBtn from '../../components/app/AppBtn.astro';
 import AppTag from '../../components/app/AppTag.astro';
@@ -96,6 +98,7 @@ const lead = en ? 'Four big rules and four small ones. A 3-minute read.' : '大�
 
     {/* ページの題 */}
     <header class="app-wrap rl-top">
+      <AppCrumb items={[{ label: 'E-BIKE', href: localePath('/ebike', lang) + '/' }, { label: 'RIDE RULES' }]} class="rl-crumb" />
       <div class="rl-col">
         <SectionTitle size="page" as="h1" rule={false} reveal={false} label={L.label} heading={L.heading} />
         <p class:list={['rl-lead', !en && 'br-mt']}>{lead}</p>
@@ -104,8 +107,8 @@ const lead = en ? 'Four big rules and four small ones. A 3-minute read.' : '大�
 
     {/* ページの中のタブ（ルールの番号と「小さなルール4つ」＝前の目次の言葉）。今読んでいるルールのタブが白くなる（土台の AppRuntime の 7） */}
     <AppTabs label={en ? 'On this page' : 'このページの中'} items={toc.map((x) => ({ label: x.no || x.title, href: x.href }))}>
-      <span class="app-tabs__price">{fromPrice} <small>〜</small></span>
-      <AppBtn tone="ink" href={plansHref}>{bookNow}</AppBtn>
+      <span class="app-tabs__price">{en ? `FROM ${fromPrice}` : `${fromPrice}〜`}</span>
+      <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" small data-book-at="rules-tabs">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
     </AppTabs>
 
     <div class="app-wrap">
@@ -190,9 +193,9 @@ const lead = en ? 'Four big rules and four small ones. A 3-minute read.' : '大�
 
   {/* スマホの下のバー（1023px まで）: E-BIKE の値段・DM の丸（前の左下の DM の浮きボタンと同じ行き先 beetlerider_ebike。バーのあるページは浮きボタンが出ない）・予約（E-BIKE のページの料金のカードへ）。終わりのボタンが画面にある間は引っこむ */}
   <AppBar pink label={en ? 'Booking' : '予約'}>
-    <p class="app-bar__t">E-BIKE<b>{fromPrice} <small>〜</small></b></p>
+    <p class="app-bar__t">E-BIKE<b>{en ? `FROM ${fromPrice}` : `${fromPrice}〜`}</b></p>
     <AppIbtn icon="dm" label={en ? 'Message us on Instagram' : 'InstagramでDMする'} href="https://ig.me/m/beetlerider_ebike" target="_blank" rel="noopener" />
-    <AppBtn href={plansHref}>{bookNow}</AppBtn>
+    <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" data-book-at="rules-bar">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
   </AppBar>
 </BaseLayout>
 

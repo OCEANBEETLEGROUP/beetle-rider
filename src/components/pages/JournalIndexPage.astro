@@ -34,6 +34,8 @@ const metaTitle = en ? 'RIDE JOURNAL — Kamakura Routes & Rider Guides｜BEETLE
 const metaDesc = en
   ? 'Route guides, itineraries and rider tips for Kamakura, Enoshima and the Shonan coast — by the BEETLE RIDER crew.'
   : '鎌倉・江ノ島・湘南のルートガイド、モデルコース、ライダー向けTips。BEETLE RIDERクルーが書く実走ジャーナル。';
+import AppSeg from '../app/AppSeg.astro';
+import AppEvent from '../app/AppEvent.astro';
 ---
 
 <BaseLayout title={metaTitle} description={metaDesc} activePage="journal" headerLogo="chopper">
@@ -43,10 +45,14 @@ const metaDesc = en
       <div class="ji-head">
         <h1 class="app-h1" id="ji-t">RIDE JOURNAL</h1>
         {en
-          ? <p class="ji-lead ji-lead--en">Routes, guides and tips, written from the saddle.</p>
+          ? <p class="ji-lead ji-lead--en">Routes, guides and tips we rode and checked ourselves.</p>
           : <p class="app-sub ji-lead"><span class="hm-nw">走って確かめた、</span><span class="hm-nw">ルートとガイドとTips。</span></p>}
       </div>
 
+      {/* d5（W16・FOUNDATION 4-6・一覧の 48）: コラムと過去の企画の切り替え。/journal/#events で開いたときは過去の企画の側 */}
+      <AppSeg name="jr" label={en ? 'Columns or past rides' : 'コラムか過去の企画'} size="lg" items={[{ label: en ? `COLUMNS (${posts.length})` : `コラム（${posts.length}）`, value: 'col', pressed: true }, { label: en ? 'PAST RIDES' : '過去の企画', value: 'events', attrs: { 'data-jr-events': '' } }]} class="ji-seg" />
+
+      <div data-pane-of="jr" data-pane="col">
       {/* CHOPPER / E-BIKE で絞る。🔴 下のスクリプトは押すたびに、ボタンの class をこの並び（Tailwind の言葉）に書き戻す。
            スクリプトは変えない決まりなので、class の並びは残し、見た目は下の <style> の button.jf-tab で決める（選んでいる方＝text-white/60 が無い方） */}
       <div class="ji-tools">
@@ -76,8 +82,26 @@ const metaDesc = en
           </a>
         ); })}
       </div>
+      </div>
+
+      <div data-pane-of="jr" data-pane="events" id="events" hidden>
+        <p class="ji-ev-lead">{en ? 'The runs and events we have ridden so far. More tours and runs are on the way.' : 'BEETLE RIDER がこれまでに開いたランとイベントです。これからもツアーやランの企画を続けていきます。'}</p>
+        <AppEvent lang={lang} />
+      </div>
     </div>
   </section>
+
+  <script>
+    // d5: /journal/#events で開いたとき（と、ページの中で #events へ飛んだとき）は過去の企画の側を出す
+    const showEvents = () => {
+      if (location.hash !== '#events') return;
+      const b = document.querySelector<HTMLButtonElement>('[data-jr-events]');
+      if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      requestAnimationFrame(() => document.getElementById('events')?.scrollIntoView({ block: 'start' }));
+    };
+    setTimeout(showEvents, 80);
+    window.addEventListener('hashchange', showEvents);
+  </script>
 
   <style>
     .ji { padding-top: 26px; }
@@ -88,6 +112,8 @@ const metaDesc = en
     /* 絞り込み: 土台のチップ（.app-chip）と同じ見た目。スクリプトが class を書き戻しても効くように button.jf-tab で書く。
        選んでいる方（class に text-white/60 が無い方）＝白い面に墨の字／ほか＝地は透明＋1px の線に白い字（10回目） */
     .ji-tools { margin-bottom: 26px; }
+    .ji-seg { max-width: 520px; margin-bottom: 32px; }
+    .ji-ev-lead { margin: 0 0 22px; max-width: 40em; font-size: var(--app-fs-15); line-height: 1.7; color: var(--app-soft); }
     .ji-filter { display: flex; flex-wrap: wrap; gap: 8px; }
     button.jf-tab { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: var(--app-r-ctl); background: #fff; color: var(--color-ink); font-family: var(--app-font-head); font-weight: 700; font-style: normal; font-size: var(--app-fs-tab); letter-spacing: .04em; line-height: 1; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: transform .14s var(--app-ease), background-color .2s, color .2s; }
     button.jf-tab[class~="text-white/60"] { background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; }
