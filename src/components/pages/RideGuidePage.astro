@@ -55,6 +55,7 @@ const L = en ? {
   tag: 'THIS ONE',
   sec1sec: '1 SEC',
   r1: 'Tolls: the GREEN lane only',
+  tollWhen: 'Enoshima, Zushi and Hayama are all on ordinary roads along Route 134. No tolls.',
   r1rows: [
     { k: 'ok', t: 'Take the GREEN <b>一般 (General)</b> lane. Pay by cash or credit card.' },
     { k: 'info', t: 'Now and then the <b>一般</b> lane isn\'t green (no color at all). Look for the word <b>一般</b>.' },
@@ -128,6 +129,7 @@ const L = en ? {
   tag: 'これ！',
   sec1sec: '1秒',
   r1: '料金所は<span class="rg-nw">「緑の一般レーン」だけ</span>',
+  tollWhen: '江ノ島・逗子・葉山は、海沿いの一般道（134号線）だけで行けます。料金所は通りません。',
   r1rows: [
     { k: 'ok', t: '緑の<b>「一般」</b>レーンに入り、現金かクレジットカードで払う' },
     { k: 'info', t: '「一般」のレーンが緑ではない（色が無い）料金所もたまにあります。<b>「一般」の文字</b>を見て入る' },
@@ -225,6 +227,7 @@ const ART = {
 // 2026-12-07: 3（セルの時計）と 4（コック）の印は外した（TAKE 12/07「タイマーの図」「燃料コックの図」が「何を示しているか分かりづらい」）。
 // 1（料金所）と 2（ガソリン）は TAKE が名前を挙げていないので残す（12/07 夜に一度4つとも外したのを戻した。外すかは TAKE に聞いている）。
 // 3・4 は同じ大きさの空きを置いて、字の高さを 1・2 とそろえる
+// 2026-12-18（d5・sloppy_list 57）: 一覧は「4つとも絵なし」だったが、12/07 夜に4つとも外して戻した経緯（TAKE が名前を挙げたのは 3・4 だけ）があるので今のまま。TAKE に聞く
 // 2026-12-09（r7・LEAD.md O-5）: 黒い面（--app-ink）の上に載せる白い線の版にした＝#0A0A0A と #FFFFFF を同時に入れ替えただけ（形・緑と黄・線の太さ・rect と path の数は同じ）
 const IC = [
   "<g fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"18\" width=\"16\" height=\"27\" rx=\"4\" fill=\"#0A0A0A\"/><rect x=\"7\" y=\"23\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#FFFFFF\"/><path d=\"M19 36 L44 12\" stroke-width=\"9\"/><path d=\"M19 36 L44 12\" stroke=\"#0A0A0A\" stroke-width=\"3\"/><rect x=\"2\" y=\"4\" width=\"24\" height=\"11\" rx=\"4\" fill=\"#2FB67C\"/></g>",
@@ -272,6 +275,8 @@ const IC = [
     <section class="app-sec rg-sec" id="toll">
       <div class="app-wrap">
         <SectionTitle heading={L.r1} class="rg-head"><span class="rg-no">1</span></SectionTitle>
+        {/* d5 sloppy_list 53（W19）: 料金所をいつ通るか（いつ通らないか）を頭に。文は一覧の文案の最初の2文 */}
+        <p class:list={['rg-tollwhen', !en && 'br-mt']}>{L.tollWhen}</p>
         <div class="rg-pair">
           <figure class="rg-art">
             {/* 料金所の絵（真上から・下絵2の手）: 上下を波で切った広場・3つのレーン（緑の一般・紫の ETC・オレンジ）・ブースと遮断機。
@@ -486,6 +491,9 @@ const IC = [
   .rg-top { padding-top: var(--app-sec-y2); padding-bottom: var(--app-sec-y2); }
   .rg-lead { margin: 16px 0 0; max-width: 40em; font-size: var(--app-fs-17); font-weight: 700; line-height: 1.8; color: #fff; }
   .rg-lead.br-mt { font-weight: 300; font-size: var(--app-fs-17); line-height: 1.9; }
+  /* d5（53）: 料金所の区切りの頭の1行（題のすぐ下・絵の上） */
+  .rg-tollwhen { margin: 0 0 24px; max-width: 40em; font-size: var(--app-fs-16); font-weight: 700; line-height: 1.8; color: #fff; }
+  .rg-tollwhen.br-mt { font-weight: 500; }
 
   /* ---- 4つの決まり: 黒い面の要点の行（1行に1つの言い切り・左から大きく）。押すと下の区切りへ ---- */
   .rg-guide { margin-top: 24px; }

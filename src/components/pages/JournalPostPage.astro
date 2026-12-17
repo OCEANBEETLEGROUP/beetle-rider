@@ -29,6 +29,8 @@ const productChip = (p: string) => (p === 'ebike' ? 'E-BIKE' : p === 'chopper' ?
 // 記事の題の「A — B」は、題（A）と副題（B）に分けて出す（ダッシュは出さない＝手引きの「入れないもの」。記事の題・ページの題は変えない）
 const splitT = (t: string) => splitDash(t, lang === 'en' ? 'en' : 'ja');   // 共通の部品 ../text/noDash
 const TT = splitT(entry.data.title);
+// d5 sloppy_list 79・80: ブラウザのタブの題（<title>）にもダッシュを出さない。題と副題を 日「｜」・英「: 」でつなぐ（記事の題の Markdown は変えない＝題と副題に分ける印のまま）
+const pageTitle = TT.sub ? `${TT.main}${lang === 'en' ? ': ' : '｜'}${TT.sub}` : TT.main;
 const productCls = (p: string) => (p === 'ebike' ? 'app-tag--pink' : p === 'chopper' ? '' : 'app-tag--line');
 
 const articleLd = {
@@ -76,7 +78,7 @@ const barEbike = prod !== 'chopper';
 const barChopper = prod !== 'ebike' && minDayPrice > 0;
 ---
 
-<BaseLayout title={`${entry.data.title}｜BEETLE RIDER JOURNAL`} description={entry.data.description} activePage="journal" headerLogo="chopper" schema={[articleLd]}>
+<BaseLayout title={`${pageTitle}｜BEETLE RIDER JOURNAL`} description={entry.data.description} activePage="journal" headerLogo="chopper" schema={[articleLd]}>
   {/* r7（6回目）: 題（札・種類と日付・題）→ 表紙の写真（角丸の写真のカード・押せない）→ 本文（1列 560px＝35 字前後。PC の広い画面は左に目次が付いてくる）
        → 記事の終わりに乗り物へのボタン2つ → ほかの記事（一覧と同じ写真のカード3枚）。記事の文・構造化データ・目次の動きは前のまま */}
   <article class="jp">

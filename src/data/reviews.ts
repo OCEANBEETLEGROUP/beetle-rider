@@ -50,7 +50,7 @@ export const REVIEWS: Review[] = [
     rating: 5,
     product: 'ebike',
     text: "We used the E-bikes — such a great option if you're only coming for the day! They really helped us save time since we wanted to visit several places. Plus, they were super comfortable, easy to use, and had the perfect speed for sightseeing. Highly recommend!",
-    textJa: '私たちはE-bikeを利用しました — 日帰りで来る場合には、とても良い選択肢です！いくつかの場所を訪れたかったので、時間の節約に本当に役立ちました。さらに、とても快適で、使いやすく、観光にちょうど良いスピードでした。強くおすすめします！',
+    textJa: '私たちはE-bikeを利用しました。日帰りで来る場合には、とても良い選択肢です！いくつかの場所を訪れたかったので、時間の節約に本当に役立ちました。さらに、とても快適で、使いやすく、観光にちょうど良いスピードでした。強くおすすめします！',
     source: 'Google',
   },
   {

@@ -6,7 +6,7 @@
  *     privacy   https://numerous-property-d81.notion.site/27249996ef50807d91c6fd22db3be5ef（日本語だけ＝英語は元の文を訳した）
  *     tokushoho https://numerous-property-d81.notion.site/29d49996ef5080fa9b79c255beef3d30（日本語だけ＝英語は元の文を訳した）
  *     important https://numerous-property-d81.notion.site/Important-Information-27149996ef50800eb490e680091e4abe（日本語と英語の両方）
- *   最終更新日はどれも元のページに書いてある日付（2026-04-01）。規約ごとに持つ（LEGAL_UPDATED）。
+ *   最終更新日は規約ごとに持つ（LEGAL_UPDATED）。元のページの日付は 2026-04-01。2026-12-18 に3つとも直した日に替えた（d5 sloppy_list 17）。
  *     ⚠️ 重要事項説明の Notion は 2026-10-14 に中身が変わった（5. 故障の行）のに、本文の日付は 2026-04-01 のまま。どの日にするかは TAKE が決める（2026-12-02 の点検 R3-R3-04）
  *
  *   簡略化＝読みやすく組み直しただけ（見出し・目次・点線の行・表）。決まり・金額・日数・時間・条件・禁止・責任は1つも落としていない。
@@ -50,12 +50,12 @@ export interface LegalDoc {
 
 export const LEGAL_ORDER: LegalKey[] = ['privacy', 'tokushoho', 'important'];
 export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokushoho: '/tokushoho', important: '/important' };
-/** 最終更新日（規約ごと・YYYY-MM-DD）。今は3つとも元のページに書いてある日付。
- *  重要事項説明は Notion の中身が 2026-10-14 に変わっている＝日付を替えるかは TAKE が決める（替えるなら important の行だけ） */
+/** 最終更新日（規約ごと・YYYY-MM-DD）。
+ *  2026-12-18（d5・sloppy_list 17）: 特商法の料金の表を直した日に、3つとも替えた（12/17 に特商法の支払いの行と重要事項の装備品の文を直していたのに 2026-04-01 のままだった） */
 export const LEGAL_UPDATED: Record<LegalKey, string> = {
-  privacy: '2026-04-01',
-  tokushoho: '2026-04-01',
-  important: '2026-04-01',
+  privacy: '2026-12-18',
+  tokushoho: '2026-12-18',
+  important: '2026-12-18',
 };
 
 // ---- どのページにも出る事実（元の3ページで同じ値） -------------------------------------------
@@ -237,10 +237,9 @@ const tokushohoJa: LegalDoc = {
       { id: 'price', k: '利用料金', blocks: [
         { t: 'p', html: '各車両ページまたは料金ページに<strong>税込価格</strong>で表示しています。' },
         { t: 'tables', tables: [
-          { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: [['QUICK RIDE', '¥3,500', '2時間'], ['CRUISE', '¥5,000', '2〜4時間'], ['ALL DAY', '¥7,500', '終日']] },
-          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: [['4時間まで', '¥22,000〜'], ['4.5〜6時間', '¥27,000〜'], ['6.5〜8時間', '¥32,000〜']] },
+          { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: [['QUICK RIDE', '¥3,500', '2時間'], ['CRUISE', '¥5,000', '4時間'], ['ALL DAY', '¥7,500', '8時間']] },
+          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: [['4時間まで', '¥22,000'], ['4.5〜6時間', '¥27,000'], ['6.5〜8時間', '¥32,000']] },
         ] },
-        { t: 'note', html: '※ 車両により料金が異なります。' },
         { t: 'note', html: '※ MULTI-DAY（連泊）プランあり。詳細は各車両ページをご確認ください。' },
       ] },
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: ['チョッパー：15分あたり ¥1,250', 'E-BIKE：15分あたり ¥500'] }] },
@@ -299,10 +298,9 @@ const tokushohoEn: LegalDoc = {
       { id: 'price', k: 'Prices', blocks: [
         { t: 'p', html: 'Prices are shown <strong>including tax</strong> on each vehicle page or the price page.' },
         { t: 'tables', tables: [
-          { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: [['QUICK RIDE', '¥3,500', '2 hours'], ['CRUISE', '¥5,000', '2 to 4 hours'], ['ALL DAY', '¥7,500', 'All day']] },
-          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: [['Up to 4 hours', 'From ¥22,000'], ['4.5 to 6 hours', 'From ¥27,000'], ['6.5 to 8 hours', 'From ¥32,000']] },
+          { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: [['QUICK RIDE', '¥3,500', '2 hours'], ['CRUISE', '¥5,000', '4 hours'], ['ALL DAY', '¥7,500', '8 hours']] },
+          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: [['Up to 4 hours', '¥22,000'], ['4.5 to 6 hours', '¥27,000'], ['6.5 to 8 hours', '¥32,000']] },
         ] },
-        { t: 'note', html: 'Prices vary by vehicle.' },
         { t: 'note', html: 'MULTI-DAY plans are also available. See each vehicle page for details.' },
       ] },
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: ['Chopper: ¥1,250 per 15 minutes', 'E-BIKE: ¥500 per 15 minutes'] }] },

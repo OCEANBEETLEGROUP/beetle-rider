@@ -19,9 +19,9 @@ import AccessMap from '../../components/info/AccessMap.astro';
 import AppBtn from '../../components/app/AppBtn.astro';
 import AppIc from '../../components/app/AppIc.astro';
 import AppBar from '../../components/app/AppBar.astro';
+import BookButton from '../BookButton.astro';
 import { getSiteConfig } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
-import { GOOGLE_RATING, GOOGLE_REVIEW_LABEL } from '../../data/reviews';
 import { stations, stationOf, stationAttrs } from '../../data/travelTimes';
 
 const lang = getLangFromUrl(Astro.url);
@@ -45,7 +45,7 @@ const nwName = (s: string) => esc(s).replace(/(Wakamiya-oji|Shonan-Shinjuku)/g, 
 
 const tokyo = stationOf('tokyo');
 const L = en ? {
-  metaTitle: 'Access — 5 Min from Kamakura Station｜BEETLE RIDER',
+  metaTitle: 'Access: 5 Min from Kamakura Station｜BEETLE RIDER',
   metaDesc: 'BEETLE RIDER is a 5-minute walk from Kamakura Station (60 min direct from Tokyo Station). Address, dark-mode map, walking directions, luggage storage and parking.',
   heroAlt: 'BEETLE RIDER Kamakura storefront with bikes lined up out front',
   landmarkCap: 'Look for this storefront. Bikes out front.',
@@ -64,12 +64,15 @@ const L = en ? {
   lugRide: ['While you ride:', 'we store your luggage at the shop for free.'],
   lugBounce: ['Before / after your ride:', 'we are an official Bounce luggage-storage partner. Book hourly storage in advance via the Bounce app or website.'],
   lugBtn: 'BOOK LUGGAGE STORAGE (BOUNCE)',
-  pickSub: 'YOU’RE 5 MINUTES AWAY.',
-  chopperCta: 'BOOK CHOPPER', chopperSub: 'License + IDP required',
-  ebikeCta: 'BOOK E-BIKE', ebikeSub: 'No license needed',
+  // d5 sloppy_list 47: 英語のページは ja. の付かない bounce.com（同じ店の画面。言葉は見る人のブラウザに合わせて出る＝12/18 日本語のブラウザで開いて日本語で出た）
+  lugHref: 'https://bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
+  pickSub: '5 minutes on foot from Kamakura Station.',
+  chopperCta: 'CHECK DATES & BOOK', chopperSub: 'Full motorcycle license + IDP',
+  ebikeCta: 'CHECK DATES & BOOK', ebikeSub: 'No license needed',
+  chopperPage: 'Chopper page', ebikePage: 'E-Bike page',
   barLabel: 'Get to the shop',
 } : {
-  metaTitle: 'アクセス — 鎌倉駅から徒歩5分｜BEETLE RIDER',
+  metaTitle: 'アクセス｜鎌倉駅から徒歩5分｜BEETLE RIDER',
   metaDesc: 'BEETLE RIDERは鎌倉駅から徒歩5分（東京駅から直通60分）。住所・地図・駅からの道順・荷物預かり・駐車場情報。',
   heroAlt: 'BEETLE RIDER 鎌倉の店構え。店頭にバイクが並んでいる',
   landmarkCap: ph(['この店構えが', '目印。', '店頭に', 'バイクが', '並んでいます。']),
@@ -89,12 +92,13 @@ const L = en ? {
   lugRide: ['ライド中', '店舗で無料でお預かりします。'],
   lugBounce: ['ライド前後', '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'],
   lugBtn: 'Bounceで荷物預かりを予約',
-  pickSub: 'どっちで走る？　ここから5分。',
-  chopperCta: 'CHOPPERを予約', chopperSub: '要免許・IDP',
-  ebikeCta: 'E-BIKEを予約', ebikeSub: '免許不要',
+  lugHref: 'https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
+  pickSub: '鎌倉駅から歩いて5分。',
+  chopperCta: '空きを見て予約', chopperSub: '要免許・IDP',
+  ebikeCta: '空きを見て予約', ebikeSub: '免許不要',
+  chopperPage: 'CHOPPER のページ', ebikePage: 'E-BIKE のページ',
   barLabel: '店へ行く',
 };
-const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="access" headerLogo="chopper">
@@ -112,7 +116,7 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
       <div class="ac-facts">
         <ul aria-label={L.factsLabel}>
           <li>{L.walkFact}</li>
-          <li><span class="ac-facts__star">★</span> {rating}</li>
+          {/* d5 sloppy_list 86: 「★ 5.0 GOOGLE (200+)」は外した（12/10 に /chopper/・/ebike/ から外したのと同じ） */}
           <li>{hours}</li>
         </ul>
       </div>
@@ -207,7 +211,7 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
           <span class="app-row__ic"><AppIc name="clock" /></span>
           <span class="app-row__v">{L.lugBounce[0]}<small>{L.lugBounce[1]}</small></span>
         </div>
-        <a class="app-row ac-lug__go" href="https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44" target="_blank" rel="noopener">
+        <a class="app-row ac-lug__go" href={L.lugHref} target="_blank" rel="noopener">
           <span class="app-row__ic ac-lug__ic"><AppIc name="out" /></span>
           <span class="app-row__v">{L.lugBtn}</span>
           <span class="app-row__go"><AppIc name="chev" /></span>
@@ -216,27 +220,29 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
     </div>
   </section>
 
-  {/* 4 Pick Your Ride.（写真のカード2枚。カード全体が1つのリンク・中のボタンは形だけ） */}
+  {/* 4 Pick Your Ride.（写真のカード2枚）。d5 2026-12-18 sloppy_list 46: カードの写真の所を押すとページへ（.ac-pick__hit）・ボタンは予約の画面へ（BookButton・FOUNDATION 3-3） */}
   <section class="app-sec ac-pick" aria-labelledby="ac-pick-t">
     <div class="app-wrap">
       <div class="app-head">
         <div class="app-head__t"><h2 class="app-h2" id="ac-pick-t">Pick Your Ride.</h2><p class="app-sub">{L.pickSub}</p></div>
       </div>
       <div class="app-two app-two--s">
-        <a class="app-photo app-in ac-pick__card" href={localePath('/chopper', lang)}>
+        <div class="app-photo app-in ac-pick__card">
           <img src="/assets/chopper/promo/R0006459.webp" alt="Chopper" loading="lazy" />
+          <a class="ac-pick__hit" href={localePath('/chopper', lang)}><span class="app-vh">{L.chopperPage}</span></a>
           <span class="app-photo__in app-photo__in--stack">
             <span class:list={['ac-pick__lic', !en && 'ac-pick__lic--jp']}>{L.chopperSub}</span>
-            <AppBtn as="span" tone="red" block jp={!en} go>{L.chopperCta}</AppBtn>
+            <BookButton target={{ cls: 'chopper', plan: 'chopper-day', lang }} class={`app-btn app-btn--red app-btn--block${en ? '' : ' app-btn--jp'}`}>{L.chopperCta}<span class="app-btn__go"><AppIc name="cal" size="s" /></span></BookButton>
           </span>
-        </a>
-        <a class="app-photo app-in ac-pick__card" href={localePath('/ebike', lang)} style="--app-i:1">
+        </div>
+        <div class="app-photo app-in ac-pick__card" style="--app-i:1">
           <img src="/assets/ebike/ebike0035.webp" alt="E-Bike" loading="lazy" />
+          <a class="ac-pick__hit" href={localePath('/ebike', lang)}><span class="app-vh">{L.ebikePage}</span></a>
           <span class="app-photo__in app-photo__in--stack">
             <span class:list={['ac-pick__lic ac-pick__lic--pink', !en && 'ac-pick__lic--jp']}>{L.ebikeSub}</span>
-            <AppBtn as="span" tone="pink" block jp={!en} go>{L.ebikeCta}</AppBtn>
+            <BookButton target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} class={`app-btn app-btn--pink app-btn--block${en ? '' : ' app-btn--jp'}`}>{L.ebikeCta}<span class="app-btn__go"><AppIc name="cal" size="s" /></span></BookButton>
           </span>
-        </a>
+        </div>
       </div>
     </div>
   </section>
@@ -313,7 +319,6 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   .ac-facts ul { display: flex; flex-wrap: wrap; row-gap: 4px; margin: 0 0 0 -1.5em; padding: 0; list-style: none; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-kv); letter-spacing: .04em; line-height: 1.35; }
   .ac-facts li { display: flex; align-items: baseline; white-space: nowrap; }
   .ac-facts li::before { content: "／"; display: inline-block; width: 1.5em; text-align: center; font-family: var(--font-body); font-weight: 400; color: var(--app-mute); }
-  .ac-facts__star { margin-right: .2em; color: var(--color-brand-hot); }
 
   /* 12回目（12/11・BRIEF12b C1・TAKE「電話CTA消して」）: 電話のボタンを外し「Google マップで開く」1つに（高さ 54px・角 6px・地は白のまま）。
      どの幅でも列の幅いっぱい（スマホ・タブレット＝中身の幅・PC＝左の列の幅） */
@@ -468,5 +473,11 @@ const rating = `${GOOGLE_RATING.toFixed(1)} GOOGLE (${GOOGLE_REVIEW_LABEL})`;
   .ac-pick__lic { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-13); letter-spacing: .1em; text-transform: uppercase; line-height: 1.2; color: #fff; }
   .ac-pick__lic::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: var(--app-r-tag); background: var(--color-brand); }
   .ac-pick__lic--pink::before { background: var(--color-ebike); }
+  /* d5 sloppy_list 46: カードは div。写真の所を押すとページへ（全面のリンク .ac-pick__hit）・ボタンだけ予約の画面へ（リンクを入れ子にしない） */
+  .ac-pick__hit { position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
+  .ac-pick__hit:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .ac-pick__card .app-photo__in { z-index: 1; pointer-events: none; }
+  .ac-pick__card .app-photo__in :global(.app-btn) { pointer-events: auto; }
+  @media (hover: hover) { .ac-pick__card:has(.ac-pick__hit:hover) > img { transform: scale(1.04); } }
   .ac-pick__lic--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-13); letter-spacing: .08em; text-transform: none; }
 </style>

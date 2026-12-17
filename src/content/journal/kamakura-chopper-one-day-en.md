@@ -1,6 +1,6 @@
 ---
 title: "One Day, One Chopper: The Perfect Kamakura Itinerary"
-description: "How to spend a full day on a custom chopper in Kamakura, Japan — the exact Route 134 itinerary we ride ourselves, from morning pickup to golden-hour return."
+description: "How to spend a full day on a custom chopper in Kamakura, Japan: the exact Route 134 itinerary we ride ourselves, from morning pickup to golden-hour return."
 date: 2026-07-06
 lang: en
 cover: /assets/chopper/promo/R0006459.webp
@@ -8,36 +8,36 @@ product: chopper
 category: ROUTE GUIDE
 ---
 
-You have one day in Kamakura and a motorcycle license in your pocket. Here's exactly how we'd spend it — this is the route our own crew rides on days off.
+You have one day in Kamakura and a motorcycle license in your pocket. Here's exactly how we'd spend it. This is the route our own crew rides on days off.
 
 ## 10:00 — Pickup at the Garage
 
-Check-in takes about 20 minutes: license check (IDP with Category A if you're visiting — [check yours here](/en/faq/)), a walk-around of your machine, and a short briefing. These are one-of-one custom choppers on 1990s Sportster bones, so we make sure you and the bike understand each other before you roll out.
+Come to the shop 15 minutes before your booking time. We check your license (visitors need an IDP with Category A: [check yours here](/en/faq/)) and give you a short pre-ride briefing. These are one-of-one custom choppers on 1990s Sportster bones, so we make sure you and the bike understand each other before you roll out.
 
-Day Ride starts at ¥22,000 for 4 hours. The shop is open 10:00 to 18:00. [Pick your machine here](/en/chopper/).
+This plan is the 8-hour ride (¥32,000). With 4 hours (¥22,000), turn back at Enoshima. The shop is open 10:00 to 18:00. [Pick your machine here](/en/chopper/).
 
 ## 10:30 — Wakamiya-oji to the Coast
 
-Ease out through Kamakura's old streets, past the great torii of Tsurugaoka Hachimangu, and head south. Five minutes later the buildings open up and there it is — the Pacific, and Route 134.
+Ease out through Kamakura's old streets, past the great torii of Tsurugaoka Hachimangu, and head south. Five minutes later the buildings open up and there it is: the Pacific, and Route 134.
 
 ## 11:00 — Route 134 West: Inamuragasaki & Shichirigahama
 
-This is the stretch that made the road famous. Sagami Bay on your left, Enoshima floating ahead, and on clear days Mt. Fuji stacked behind it. Our crew stops at Shichirigahama **every single time** — it's the one frame where the ocean, Enoshima and your machine all fit together. Grab a coffee at one of the surf cafés while you're at it.
+This is the stretch that made the road famous. Sagami Bay on your left, Enoshima floating ahead, and on clear days Mt. Fuji stacked behind it. Our crew stops at Shichirigahama **every single time**. It's the one frame where the ocean, Enoshima and your machine all fit together. Grab a coffee at one of the surf cafés while you're at it.
 
 ## 12:30 — Enoshima for Lunch
 
-Cross the causeway onto the island, or keep it simple at the shirasu (whitebait) joints on the mainland side. Rider tip: park at the bottom of the island, not the top — the lanes get narrow fast.
+Cross the causeway onto the island, or keep it simple at the shirasu (whitebait) joints on the mainland side. Rider tip: park at the bottom of the island, not the top. The lanes get narrow fast.
 
 ## 14:00 — The Choice: West or East
 
-- **West:** Chigasaki and Oiso, where the coast gets emptier and faster. In Chigasaki you'll find the OCEANBEETLE store — helmets, apparel and bikes from the company behind BEETLE RIDER. Worth the stop. Turn around whenever you're happy.
-- **East:** Zushi and Hayama — quieter coves, the Imperial villa coastline, and fishing-port backroads on the Miura Peninsula.
+- **West:** Chigasaki and Oiso, where the coast gets emptier and faster. In Chigasaki you'll find the OCEANBEETLE store: helmets, apparel and bikes from the company behind BEETLE RIDER. Worth the stop. Turn around whenever you're happy.
+- **East:** Zushi and Hayama: quieter coves, the Imperial villa coastline, and fishing-port backroads on the Miura Peninsula.
 
 Feeling ambitious? [Multi-day riders](/en/hakone/) push all the way to Hakone or Fuji.
 
 ## 17:00 — The Golden Hour Run
 
-Whatever you chose, time your return so you're back on 134 an hour before sunset. The bay turns copper, Fuji goes silhouette, and the shutter of every phone on the beach points at the water — you just get to ride through it.
+Whatever you chose, time your return so you're back on 134 an hour before sunset. The bay turns copper, Fuji goes silhouette, and the shutter of every phone on the beach points at the water. You just get to ride through it.
 
 ## 18:00 — Return
 
@@ -45,4 +45,4 @@ Tank 90% full, stories fuller. We're five minutes from Kamakura Station ([access
 
 ---
 
-**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is on you (refill to about 90% before you return — high-octane, the YELLOW nozzle; there's a stand two minutes away). Cancellation policy: more than 5 days before, free cancellation; 5 to 3 days before, 50% of the fare; 3 to 1 days before, 70% of the fare; same day, 100% of the fare. Full rules on the [FAQ page](/en/faq/).
+**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is on you (refill to about 90% before you return: high-octane, the YELLOW nozzle; there's a stand two minutes away). Cancellation policy: more than 5 days before, free cancellation; 5 to 3 days before, 50% of the fare; 3 to 1 days before, 70% of the fare; same day, 100% of the fare. Full rules on the [FAQ page](/en/faq/).

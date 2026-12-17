@@ -38,6 +38,8 @@ import AppBtn from '../../components/app/AppBtn.astro';
 import AppTag from '../../components/app/AppTag.astro';
 import AppIbtn from '../../components/app/AppIbtn.astro';
 import AppAsk from '../../components/app/AppAsk.astro';
+import AppIc from '../../components/app/AppIc.astro';
+import BookButton from '../BookButton.astro';
 import { t } from '../../i18n/index';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { rulesCopy, splitRule, lines } from '../../components/ebike/rulesCopy';
@@ -82,8 +84,10 @@ const NW_RE = /(E-BIKE|特定小型原動機付自転車)/;
 const fromPrice = t(lang, 'ebike.plans.quick.price') as string;
 const bookNow = t(lang, 'common.bookNow') as string;
 const plansHref = localePath('/ebike', lang) + '#plans';
-// 段 4: 終わりの「料金を見る」・DM の行き先
+// 段 4: DM の行き先（終わりの「料金を見る」は d5 sloppy_list 43 で外した＝予約のボタンと同じ所へ行っていた）
 const priceHref = localePath('/ebike/', lang) + '#price';
+// d5 sloppy_list 44: 題の下の一言（rulesCopy の sub は変えず、このページで替える。「海はあなたのものです」の飾りを外し、ルールの数をタブの区切りに合わせた）
+const lead = en ? 'Four big rules and four small ones. A 3-minute read.' : '大きなルールが4つ、小さなルールが4つ。3分で読めます。';
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="ebike" headerLogo="ebike">
@@ -94,7 +98,7 @@ const priceHref = localePath('/ebike/', lang) + '#price';
     <header class="app-wrap rl-top">
       <div class="rl-col">
         <SectionTitle size="page" as="h1" rule={false} reveal={false} label={L.label} heading={L.heading} />
-        <p class:list={['rl-lead', !en && 'br-mt']}>{brk(L.sub).map((x, i) => <>{i > 0 && <br />}{x}</>)}</p>
+        <p class:list={['rl-lead', !en && 'br-mt']}>{lead}</p>
       </div>
     </header>
 
@@ -169,9 +173,9 @@ const priceHref = localePath('/ebike/', lang) + '#price';
         <section class="rl-sec rl-end">
           <p class:list={['rl-say rl-say--end', !en && 'br-m']}>{L.oneLine}</p>
           <div class="rl-cta">
-            <AppBtn size="lg" block go jp={!en} href={plansHref} class="rl-cta__btn">{L.cta}</AppBtn>
+            {/* d5 sloppy_list 43: 予約のボタンは予約の画面へ（BookButton・E-BIKE のクラス）。字は今のまま */}
+            <BookButton target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} class={`app-btn app-btn--lg app-btn--block${en ? '' : ' app-btn--jp'} rl-cta__btn`}>{L.cta}<span class="app-btn__go"><AppIc name="cal" size="s" /></span></BookButton>
             <AppBtn tone="line" jp={!en} href={localePath('/faq', lang) + '#ebike'}>{L.faqLink}</AppBtn>
-            <AppBtn tone="line" jp={!en} go href={priceHref} class="rl-cta__price">{en ? 'See prices' : '料金を見る'}</AppBtn>
           </div>
         </section>
 
@@ -271,9 +275,7 @@ const priceHref = localePath('/ebike/', lang) + '#price';
     .rl-h { font-size: var(--app-fs-26); }
     .rl-h__t.br-m { font-size: var(--app-fs-26); }
     .rl-small__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 6px 24px; }
-    /* 段 4: ボタンが3つ＝予約（いちばん強い）を1行目いっぱいに、FAQ と料金を見るを2行目に同じ幅で並べる */
-    .rl-cta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; justify-items: stretch; }
-    .rl-cta :global(.rl-cta__btn) { grid-column: 1 / -1; }
+    /* d5（43）: ボタンは2つ＝予約を1行目いっぱい、FAQ を2行目（「料金を見る」は外した） */
   }
   @media (min-width: 1024px) {
     /* ページの中のタブの行（PC）を、題と中身の列（.rl-col・760px・真ん中）にそろえる（12/10 別の目）。止まる位置と高さは土台のまま・横の幅だけ */

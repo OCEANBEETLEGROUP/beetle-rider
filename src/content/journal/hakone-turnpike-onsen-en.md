@@ -1,6 +1,6 @@
 ---
 title: "The Hakone Turnpike & a Tattoo-Friendly Onsen"
-description: "Ninety minutes from Kamakura by chopper: the Turnpike climb, Fuji from Taikanzan, and a soak at Tenzan — the definitive Hakone day-trip route."
+description: "Ninety minutes from Kamakura by chopper: the Turnpike climb, Fuji from Taikanzan, and a soak at Tenzan. The definitive Hakone day-trip route."
 date: 2026-07-07
 lang: en
 cover: /assets/route/HAKONE.webp
@@ -8,7 +8,7 @@ product: chopper
 category: ROUTE GUIDE
 ---
 
-"Can we make it to Hakone?" — one of the most common questions at the shop. Yes, you can. As a day trip, with an onsen soak on the way home.
+"Can we make it to Hakone?" It is one of the most common questions at the shop. Yes, you can. As a day trip, with an onsen soak on the way home.
 
 ## The Route
 
@@ -16,9 +16,9 @@ West from Kamakura on Route 134. Cruise the coast past Enoshima, Chigasaki and O
 
 ## The Turnpike: a 14km Climb
 
-Fourteen kilometers, 1,000 meters of elevation, zero traffic lights — a dedicated uphill winding road. Corner after corner powered by V-twin torque; one of the best motorcycle roads in Japan. Go early (7–9 AM) and it's nearly empty.
+Fourteen kilometers, 1,000 meters of elevation, zero traffic lights: a dedicated uphill winding road. Corner after corner powered by V-twin torque; one of the best motorcycle roads in Japan. Go early (7 to 9 AM) and it's nearly empty.
 
-Toll gates are **cash-friendly territory** — our bikes carry no ETC device, so read the [tolls section of the FAQ](/en/faq/) before you leave.
+Toll gates are **cash-friendly territory**: our bikes carry no ETC device, so read the [tolls section of the FAQ](/en/faq/) before you leave.
 
 ## Taikanzan Lookout
 
@@ -26,7 +26,7 @@ At the top of the Turnpike: Lake Ashi in front of you, Mt. Fuji behind it. On we
 
 ## Tenzan: the Tattoo-Friendly Onsen
 
-Then, the bath. **Tenzan Tojikyo welcomes guests with tattoos** — rare for a traditional bathhouse of this quality. Unwinding mountain-road muscles in an open-air bath is what completes this route. We recommend it to international guests without hesitation.
+Then, the bath. **Tenzan Tojikyo welcomes guests with tattoos**, which is rare for a traditional bathhouse of this quality. Unwinding mountain-road muscles in an open-air bath is what completes this route. We recommend it to international guests without hesitation.
 
 ## Day Trip or Overnight?
 

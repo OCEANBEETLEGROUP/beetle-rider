@@ -1,13 +1,13 @@
 export default {
   // === Meta ===
   'meta.home.title': 'BEETLE RIDER｜Chopper & E-Bike Rental in Kamakura, Japan',
-  'meta.home.desc': 'Rent a vintage chopper (Harley) or e-bike in Kamakura, Japan. No license needed for e-bikes — book today, ride today. Walking distance from Kamakura Station. BEETLE RIDER by OCEANBEETLE.',
+  'meta.home.desc': 'Rent a vintage chopper (Harley) or e-bike in Kamakura, Japan. No license needed for e-bikes. Book today, ride today. Walking distance from Kamakura Station. BEETLE RIDER by OCEANBEETLE.',
   'meta.chopper.title': 'Chopper Rental in Kamakura, Japan｜BEETLE RIDER',
   'meta.chopper.desc': 'Rent a vintage chopper (Harley-based) in Kamakura, Japan. Ride the legendary Route 134 coastline. Motorcycle license + IDP required. BEETLE RIDER.',
-  'meta.ebike.title': 'Kamakura Bike Rental — E-Bike & Bicycle Rental｜BEETLE RIDER',
+  'meta.ebike.title': 'Kamakura Bike Rental: E-Bike & Bicycle Rental｜BEETLE RIDER',
   'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, insurance plans available, same-day booking. 5 min from Kamakura Station.',
-  'meta.about.title': 'About｜BEETLE RIDER — Kamakura Bike Rental',
-  'meta.about.desc': 'BEETLE RIDER — chopper & e-bike rental in Kamakura, Japan. A rental experience by OCEANBEETLE. Not just a rental.',
+  'meta.about.title': 'About｜BEETLE RIDER: Kamakura Bike Rental',
+  'meta.about.desc': 'BEETLE RIDER: chopper & e-bike rental in Kamakura, Japan. A rental experience by OCEANBEETLE. Not just a rental.',
 
   // === Header ===
   'nav.ebike': 'E-Bike',
@@ -20,15 +20,15 @@ export default {
   'home.hero.ebike.label': 'E-BIKE RENTAL',
   'home.hero.ebike.sub': 'No license needed. Book today, ride today.',
   'home.hero.chopper.label': 'CHOPPER EXPERIENCE',
-  'home.hero.chopper.sub': 'Rigid-frame Sportsters. One rider. One machine.',
+  'home.hero.chopper.sub': 'Ride a chopper down the Kamakura coast.',
 
   // === HOME: Section 2 Statement ===
   'home.statement.location': 'Kamakura, Japan',
 
   // === HOME: Section 3 Access ===
   'home.access.label': 'Access',
-  'home.access.subtitle': 'A sacred sixty minutes from the capital.',
-  'home.access.body': "Walking distance from Kamakura Station. 60 minutes from Tokyo Station via JR Yokosuka Line. Where the Shonan coastline meets a thousand years of history—your machine is waiting.",
+  'home.access.subtitle': '60 minutes from Tokyo Station via JR Yokosuka Line. Then a 5-minute walk.',
+  'home.access.body': '',
   'home.access.minFromTokyo': 'Min from Tokyo',
   'home.access.minWalk': 'Min walk from station',
 
@@ -36,18 +36,18 @@ export default {
   'home.choose.label': 'CHOOSE YOUR RIDE',
   'home.choose.heading': 'Two Roads. One Obsession.',
   'home.choose.ebike.heading': 'E-BIKE',
-  'home.choose.ebike.sub': 'No license. No hassle. Just the Kamakura wind in your face.',
+  'home.choose.ebike.sub': 'No license needed. Temples and the sea in Kamakura. Same-day booking OK.',
   'home.choose.ebike.license': 'No License Required',
   'home.choose.ebike.sameday': 'Same-day Booking',
   'home.choose.chopper.heading': 'CHOPPER',
-  'home.choose.chopper.sub': 'Large motorcycle license or IDP required. One-of-one machines, built by hand.',
+  'home.choose.chopper.sub': 'Full motorcycle license required. Visitors also need an IDP with Category A.',
   'home.choose.chopper.license': 'License Required',
   'home.choose.chopper.oneOfOne': '1 of 1. Your Machine Awaits.',
 
   // === E-BIKE PAGE ===
   'ebike.hero.label': 'E-BIKE RENTAL',
   'ebike.hero.heading': 'NO LICENSE.\nJUST RIDE.',
-  'ebike.hero.sub': 'No license. Book today, ride today. Feel the Kamakura breeze.',
+  'ebike.hero.sub': 'No license needed. Temples and the sea in Kamakura. Same-day booking OK.',
   'ebike.hero.scroll': 'SCROLL',
 
   'ebike.specs.label': 'What You Get',
@@ -63,7 +63,7 @@ export default {
   'ebike.specs.styleDesc': 'Designed to turn heads',
   'ebike.specs.license': 'LICENSE',
   'ebike.specs.licenseVal': 'NO LICENSE',
-  'ebike.specs.licenseDesc': 'No license required — max 20km/h',
+  'ebike.specs.licenseDesc': 'No license required. Max 20km/h',
 
   'ebike.plans.label': 'Plans & Pricing',
   'ebike.plans.heading': 'Choose Your Ride.',
@@ -91,17 +91,17 @@ export default {
 
   // === E-BIKE Accordion ===
   'ebike.faq.license.title': 'License & Age Requirements',
-  'ebike.faq.license.content': '<strong class="text-white/80">No driver\'s license required.</strong> Our e-bikes are classified as specified small motorized bicycles, so anyone can ride without a license.<br><br>However, <strong class="text-white/80">riders under 16 cannot ride — this is Japanese law</strong> (we may ask for ID). Top speed is limited to 20 km/h.',
+  'ebike.faq.license.content': '<strong class="text-white/80">No driver\'s license required.</strong> Under Japanese law this e-bike is a "specified small motorized bicycle", so no license is needed.<br><br>However, <strong class="text-white/80">riders under 16 cannot ride. This is Japanese law</strong> (we may ask for ID). Top speed is limited to 20 km/h.',
   'ebike.faq.helmet.title': 'Do I Need a Helmet?',
   'ebike.faq.helmet.content': '<strong class="text-white/80">Helmets are optional by law</strong> for this vehicle class. We lend them for free at the shop and recommend wearing one for your safety.',
   'ebike.faq.tandem.title': 'Can Two People Share One E-Bike?',
-  'ebike.faq.tandem.content': '<strong class="text-white/80">No — one rider per e-bike.</strong> Tandem riding is prohibited by law, and children cannot ride as passengers. Please book one e-bike per person.',
+  'ebike.faq.tandem.content': '<strong class="text-white/80">No. One rider per e-bike.</strong> Tandem riding is prohibited by law, and children cannot ride as passengers. Please book one e-bike per person.',
   'ebike.faq.alcohol.title': 'Absolutely No Drinking & Riding',
   'ebike.faq.alcohol.content': 'Riding under the influence is illegal in Japan. If alcohol is detected, your ride will be cancelled immediately with no refund.',
   'ebike.faq.weather.title': 'Weather Cancellations',
   'ebike.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we call bad weather, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
   'ebike.faq.insurance.title': 'Insurance',
-  'ebike.faq.insurance.content': 'Liability insurance plans (personal injury & property damage) are available — add one when selecting your plan (optional vehicle coverage +¥1,000).',
+  'ebike.faq.insurance.content': 'Liability insurance (injury to others and property damage) is included in the price. You can add vehicle coverage (+¥1,000) when you book.',
   'ebike.faq.checkin.title': 'Check-in',
   'ebike.faq.checkin.content': 'Please check in 10 minutes before your start time. Late arrivals may result in reduced ride time.',
   'ebike.faq.luggage.title': 'Luggage Storage',
@@ -115,7 +115,7 @@ export default {
   'chopper.hero.label': 'CHOPPER EXPERIENCE',
   'chopper.hero.heading': 'CHOPPER\nORGASM',
   'chopper.hero.sub': 'YOUR MACHINE AWAITS',
-  'chopper.hero.desc': 'Rigid-frame Sportsters. Raw. Unfiltered. Yours.',
+  'chopper.hero.desc': 'Out of Kamakura, down Route 134 by the sea. 60 minutes by train from Tokyo.',
 
   'chopper.fleet.label': 'THE FLEET',
   'chopper.fleet.heading': 'Choose Your Machine.',
@@ -146,24 +146,24 @@ export default {
   'chopper.fleet.viewDetails': 'VIEW DETAILS',
 
   // === CHOPPER Accordion ===
-  'chopper.faq.license.title': 'Large Motorcycle License Required',
-  'chopper.faq.license.content': 'A valid large motorcycle license (unrestricted displacement) is required. License verification will be conducted on the day of your ride. No exceptions.<br><br><strong class="text-white/70">International Riders:</strong> The following documents are required:<br>① IDP (International Driving Permit) — must include "Category A" for large motorcycles<br>② Your home country driver\'s license (original)<br>③ Passport<br>※ Without Category A on your IDP, you cannot ride.<br><br><strong class="text-white/70">Riding with a translation instead of an IDP:</strong> Riders from Germany, Switzerland, Taiwan, Monaco, Estonia and Slovenia can ride with their home license (original) + an official Japanese translation (issued by JAF). France and Belgium may use either an IDP or a translation.',
+  'chopper.faq.license.title': 'Full Motorcycle License Required',
+  'chopper.faq.license.content': 'A full motorcycle license with no engine-size limit is required. We check your license on the day. No exceptions.<br><br><strong class="text-white/70">Riders with a foreign license:</strong> The following documents are required:<br>1. IDP (International Driving Permit): must include "Category A" (motorcycles)<br>2. Your home country driver\'s license (original)<br>3. Passport<br>Note: Without Category A on your IDP, you cannot ride.<br><br><strong class="text-white/70">Riding with a translation instead of an IDP:</strong> Riders from Germany, Switzerland, Taiwan, Monaco, Estonia and Slovenia can ride with their home license (original) + an official Japanese translation (issued by JAF). France and Belgium may use either an IDP or a translation.',
   'chopper.faq.alcohol.title': 'Absolutely No Drinking & Riding',
   'chopper.faq.alcohol.content': 'If alcohol is detected, your ride will be cancelled immediately. Cancellation fees apply.',
   'chopper.faq.weather.title': 'Weather Cancellations',
   'chopper.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we call bad weather, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
   'chopper.faq.equipment.title': 'What Gear Is Available?',
-  'chopper.faq.equipment.content': 'Helmets, gloves, phone holders and sissy bar bands are all included in the price at no extra charge.<br>Note: O.N.E has no sissy bar, so a sissy bar band is not available for that bike.',
+  'chopper.faq.equipment.content': 'Helmets, gloves, phone holders and a strap for tying luggage to the sissy bar are all included in the price at no extra charge.<br>Note: O.N.E has no sissy bar, so this strap is not available for that bike.',
   'chopper.faq.clothing.title': 'What Should I Wear?',
-  'chopper.faq.clothing.content': 'Long sleeves, long pants, and boots are recommended. Sandals and shorts may result in ride refusal. Please bring warm layers depending on the weather.',
+  'chopper.faq.clothing.content': 'Long sleeves, long pants, and boots are recommended. We may refuse the ride if you come in sandals or shorts. Please bring warm layers depending on the weather.',
   'chopper.faq.tandem.title': 'Is Two-Up Riding Available?',
-  'chopper.faq.tandem.content': 'Two-up (tandem) riding can be added at booking as a paid option (+\u00a55,000). Limited to select vehicles.',
+  'chopper.faq.tandem.content': 'Two-up riding is available on five bikes: HELL FIRE, COKE, SHOGUN, RILEY and INDIGO. Add it when you book (+¥5,000). O.N.E, VISION and MILES are solo only.',
   'chopper.faq.checkin.title': 'Check-in & Return',
   'chopper.faq.checkin.content': 'Please arrive 15 minutes before your reservation time. Return the vehicle by the end of your reserved time. Late arrivals may result in reduced ride time.',
   'chopper.faq.fuel.title': 'Fuel',
   'chopper.faq.fuel.content': 'Before you return the motorcycle, refill the tank to about 90% (a brim-full tank can overflow). Use <strong class="text-white/80">high-octane (premium) fuel, the YELLOW nozzle,</strong> at Japanese gas stations. Fuel costs are not included in the rental price.',
   'chopper.faq.toll.title': 'Highway Tolls & ETC',
-  'chopper.faq.toll.content': 'Our motorcycles have <strong class="text-white/80">no ETC device</strong>. At toll gates, take the <strong class="text-white/80">GREEN「一般 / General」lane</strong> and pay there.<br><br><strong class="text-white/70">For international riders:</strong> please carry both cash and a credit card — around Hakone, some toll booths and shops are cash-only.',
+  'chopper.faq.toll.content': 'Enoshima, Zushi and Hayama are all on ordinary roads along Route 134. No tolls. You meet toll gates on the way to Hakone (the Turnpike and others) or Tokyo (the Shuto Expressway).<br><br>The bikes have <strong class="text-white/80">no ETC</strong>. Take the <strong class="text-white/80">GREEN 一般 (General) lane</strong> and pay by cash or card. Carry cash: around Hakone some gates do not take cards.',
   'chopper.faq.insurance.title': 'Insurance',
   'chopper.faq.insurance.content': 'Third-party liability insurance (personal injury & property damage) is included.<br>Vehicle insurance is NOT included. Repair costs for any vehicle damage are the rider\'s responsibility. We recommend arranging your own optional insurance if concerned.',
   'chopper.faq.luggage.title': 'Luggage Storage',
@@ -171,7 +171,7 @@ export default {
   'chopper.faq.extension.title': 'Extension Fees',
   'chopper.faq.extension.content': 'Overtime is charged at ¥1,250 per 15 minutes. Please inform our staff if you need more time.',
   'chopper.faq.cancel.title': 'Cancellation Policy',
-  'chopper.faq.cancel.content': 'More than 5 days before: Free cancellation<br>5–3 days before: 50% of the fare<br>3–1 days before: 70% of the fare<br>Same day: 100% of the fare',
+  'chopper.faq.cancel.content': 'More than 5 days before: Free cancellation<br>5 to 3 days before: 50% of the fare<br>3 to 1 days before: 70% of the fare<br>Same day: 100% of the fare',
 
   // === CHOPPER DETAIL ===
   'detail.backToFleet': 'Back to Fleet',
@@ -203,7 +203,7 @@ export default {
   'detail.protocol.heading': 'Before You Ride.',
   'detail.protocol.thinkYouCan': 'THINK YOU CAN HANDLE THIS?',
   'detail.license.heading': 'Can You Ride?',
-  'detail.license.sub': 'Thirty seconds before you book — pick the country that issued your license, and we\u2019ll tell you exactly what to bring.',
+  'detail.license.sub': 'Thirty seconds before you book. Pick the country that issued your license, and we\u2019ll tell you exactly what to bring.',
 
   // === ABOUT PAGE ===
   'about.s1.label': '01 — Escape',

@@ -17,6 +17,7 @@ import AppBtn from '../app/AppBtn.astro';
 import AppIbtn from '../app/AppIbtn.astro';
 import AppIc from '../app/AppIc.astro';
 import AppBar from '../app/AppBar.astro';
+import AppAsk from '../app/AppAsk.astro';
 import { rulesCopy, splitRule } from '../ebike/rulesCopy';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -57,8 +58,8 @@ const ph = (parts: string[]) => parts.map((p) => `<span class="hm-nw">${esc(p)}<
 
 // 要点の行（字は前の .fq-facts のまま）。jump＝押すと開く質問。キャンセルだけ 8回目（12/10・TAKE「キャンセルポリシーに合わせよう」）に規約の表の1行目と同じ言い方へ（5日前まで → 5日以上前は）
 const chopperFacts = en
-  ? [['LICENSE', esc('Large motorcycle license + IDP ') + ph(['(Category A)']), 'license'], ['CANCEL', 'Free more than 5 days before', 'cancel'], ['INSURANCE', 'Liability insurance included', 'insurance'], ['FUEL', 'Refill to about 90% before return: premium fuel, the YELLOW nozzle', 'fuel']]
-  : [['免許', ph(['大型二輪免許＋', 'IDP（Category A）', '必須']), 'license'], ['キャンセル', ph(['5日以上前は', '無料']), 'cancel'], ['保険', ph(['対人・', '対物保険込み']), 'insurance'], ['ガソリン', ph(['9割まで', '入れて返す・', 'ハイオク指定', '（黄色のノズル）']), 'fuel']];
+  ? [['LICENSE', esc('Full motorcycle license ') + ['(foreign licenses', 'also need an IDP', 'with Category A)'].map((x) => ph([x])).join(' '), 'license'], ['CANCEL', 'Free more than 5 days before', 'cancel'], ['INSURANCE', 'Liability insurance included', 'insurance'], ['FUEL', 'Refill to about 90% before return: premium fuel, the YELLOW nozzle', 'fuel']]
+  : [['免許', ph(['大型二輪免許', '（海外の免許は', 'IDP の Category A も）']), 'license'], ['キャンセル', ph(['5日以上前は', '無料']), 'cancel'], ['保険', ph(['対人・', '対物保険込み']), 'insurance'], ['ガソリン', ph(['9割まで', '入れて返す・', 'ハイオク指定', '（黄色のノズル）']), 'fuel']];
 const ebikeFacts = en
   ? [['LICENSE', 'No license required', 'license'], ['HELMET', 'Optional: free rental, recommended', 'helmet'], ['AGE', '16 or older only', 'license'], ['TANDEM', 'One rider per bike. No passengers.', 'tandem']]
   : [['免許', '不要', 'license'], ['ヘルメット', ph(['任意', '（無料貸出・', '着用推奨）']), 'helmet'], ['年齢', '16歳以上', 'license'], ['二人乗り', ph(['不可', '（1台1名）']), 'tandem']];
@@ -92,10 +93,10 @@ const dayPrices = vehiclesRaw
 const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
 
 const UI = en
-  ? { seg: 'Ride', search: 'Search questions', cats: 'Question type', hitsOne: 'QUESTION', hitsMany: 'QUESTIONS', none: 'No questions match that word. Ask us through “DM us on Instagram” below.', dmText: 'Still have a question?', dmBtn: 'DM us on Instagram', bar: 'Rides and access', access: 'Access: how to get here', facts: 'Key facts' }
-  : { seg: '乗り物', search: '質問を探す', cats: '質問の種類', hitsOne: '', hitsMany: '', none: 'その言葉に合う質問は見つかりませんでした。下の「InstagramでDM」から聞いてください。', dmText: 'ほかに聞きたいことがあれば', dmBtn: 'InstagramでDM', bar: '乗り物のページと行き方', access: 'ACCESS 行き方', facts: '要点' };
+  ? { seg: 'Ride', search: 'Search questions', cats: 'Question type', hitsOne: 'QUESTION', hitsMany: 'QUESTIONS', none: 'No questions match that word. Message us on Instagram below.', bar: 'Rides and access', access: 'Access: how to get here', facts: 'Key facts' }
+  : { seg: '乗り物', search: '質問を探す', cats: '質問の種類', hitsOne: '', hitsMany: '', none: 'その言葉に合う質問は見つかりませんでした。下の Instagram の DM から聞いてください。', bar: '乗り物のページと行き方', access: 'ACCESS 行き方', facts: '要点' };
 
-const metaTitle = en ? 'FAQ — Chopper & E-Bike Rental｜BEETLE RIDER Kamakura' : 'よくある質問（FAQ）｜BEETLE RIDER 鎌倉';
+const metaTitle = en ? 'FAQ: Chopper & E-Bike Rental｜BEETLE RIDER Kamakura' : 'よくある質問（FAQ）｜BEETLE RIDER 鎌倉';
 const metaDesc = en
   ? 'Everything you need to know before riding in Kamakura: license & IDP rules, helmet and age rules for e-bikes, cancellation, insurance, weather and more.'
   : '鎌倉でのライド前に知っておきたいこと。チョッパーの免許・IDP、E-BIKEの免許不要・年齢・ヘルメット、キャンセル、保険、雨天対応まで。';
@@ -218,15 +219,8 @@ const faqSchema = {
     </section>
   </div>
 
-  {/* ほかに聞きたいこと（DM。行き先は前のまま） */}
-  <section class="app-sec app-sec--flush fq-dmsec" aria-label={UI.dmBtn}>
-    <div class="app-wrap">
-      <div class="app-dm fq-dm">
-        <p class:list={['fq-dm__t', en && 'fq-dm__t--en']}>{UI.dmText}</p>
-        <AppBtn href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" jp={!en} class="fq-dm__btn"><AppIc name="dm" />{UI.dmBtn}</AppBtn>
-      </div>
-    </div>
-  </section>
+  {/* ほかに聞きたいこと（d5 2026-12-18 sloppy_list 107: ほかのページと同じ DM の区切り AppAsk に替えた） */}
+  <section class="app-sec" id="ask"><div class="app-wrap"><AppAsk product="all" links={{ price: localePath('/chopper/', lang) + '#price' }} /></div></section>
 
   {/* スマホの下のバー（1024px から出ない）: 2つの乗り物と ACCESS */}
   <AppBar label={UI.bar}>
@@ -323,15 +317,6 @@ const faqSchema = {
   .fq-guide__rows li > span { flex: 1; min-width: 0; }
   @media (hover: hover) { .fq-guide:hover :global(.app-btn__go) { transform: translateX(4px); } }
 
-  /* ほかに聞きたいこと（DM） */
-  .fq-dm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 20px; border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
-  .fq-dm__t { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-16); }
-  .fq-dm__t--en { font-family: var(--app-font-head); font-weight: 800; font-size: var(--app-fs-sub); letter-spacing: .02em; text-transform: uppercase; }
-
-  @media (min-width: 768px) {
-    .fq-dm { padding: 22px 26px; }
-  }
-
   @media (min-width: 1024px) {
     .fq { padding-top: 48px; }
     .fq-top { grid-template-columns: auto 420px; justify-content: space-between; align-items: end; margin-bottom: 44px; }
@@ -344,6 +329,5 @@ const faqSchema = {
     .fq-q .app-acc__q { font-size: var(--app-fs-q); }   /* 8回目の追加 12/10: 26px → 16px（質問の行）。行の高さも 88 → 64 */
     .fq-a { font-size: var(--app-fs-15); padding-bottom: 26px; }
     .fq-side { position: static; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-    .fq-dm { padding: 26px 32px; }
   }
 </style>
