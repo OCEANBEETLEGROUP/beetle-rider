@@ -29,11 +29,13 @@ const cash = en
   ? { t: 'Carry cash', d: dest === 'fuji' ? 'Around Hakone and Mt. Fuji, some toll gates and shops are cash-only. Carry both cash and a card.' : 'Around Hakone, some toll gates and shops are cash-only. Carry both cash and a card.' }
   : { t: '現金を持つ', d: dest === 'fuji' ? '箱根・富士方面は、カードが使えない料金所や店があります。現金とカードの両方を持っていってください。' : '箱根方面は、カードが使えない料金所や店があります。現金とカードの両方を持っていってください。' };
 const steps = dest === 'nightrun' ? [toll, fuel] : [toll, fuel, cash];
+// d5（FOUNDATION 2-8）: 各ステップの題の上に「1 / 3」
+const stepsD5 = steps.map((x: any, i: number) => ({ ...x, t: `<span class="d5-stepno">${i + 1} / ${steps.length}</span>${x.t}` }));
 const T = en ? { title: 'On The Road.', sub: 'What to watch for on this road.' } : { title: 'On The Road.', sub: 'この道で気をつけること。' };
 ---
 <div class="dc">
   <AppHead title={T.title} sub={T.sub} id="care-t" class="dc-h" />
-  <AppSteps row jp={!en} items={steps} />
+  <AppSteps row jp={!en} items={stepsD5} />
 </div>
 
 <style>
