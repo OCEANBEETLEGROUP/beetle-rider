@@ -19,51 +19,25 @@ const rules = [splitRule(L.r1t), splitRule(L.r2t), splitRule(L.r4t)].map((r) => 
 const late = yen(extras.ebikeLatePer15min);
 const rulesHref = localePath('/ebike-rules', lang);
 
+// d5（一覧の 41・FOUNDATION 4-3 の 8）: 題と本文が同じ文にならないように。03 は題とリンクだけ（3つのルールは Ride Right. が主）。注は 13px の字（黒い箱は使わない）
 const items = en
   ? [
-      {
-        t: 'Check in 10 minutes early',
-        d: 'Please check in 10 minutes before your start time. Late arrivals may result in reduced ride time.',
-        warn: { k: 'Ages 16 and up', d: 'No license needed. Riders under 16 cannot ride. This is Japanese law (we may ask for ID).' },
-      },
-      {
-        t: 'Leave your bags, grab a helmet',
-        d: 'We can store your luggage at our shop during your ride. Please manage your own valuables. Helmets are free to borrow (optional by law, recommended for your safety).',
-      },
-      {
-        t: 'Learn the three rules',
-        d: rules.join('<br>'),
-        more: { href: rulesHref, label: 'Read the riding rules' },
-      },
-      {
-        t: 'Ride. Need more time? Tell us',
-        d: `Overtime is ${late} per 15 minutes. Please inform our staff if you need more time.`,
-      },
+      { t: 'Come 10 minutes early', d: 'Please arrive 10 minutes before your start time. If you are late, your ride time gets shorter.<br><small class="ebf-note">No license needed. Ages 16 and up (we may ask for ID).</small>' },
+      { t: 'Leave your bags, borrow a helmet', d: 'We keep your bags at the shop (keep valuables with you). Helmets are free.' },
+      { t: 'Check the three rules', more: { href: rulesHref, label: 'Read the riding rules' } },
+      { t: 'Ride', d: `Extra time is ${late} per 15 minutes. Tell our staff if you need more.` },
     ]
   : [
-      {
-        t: '開始10分前に、店でチェックイン',
-        d: '開始10分前にチェックインしてください。遅刻の場合、ご利用時間が短くなる場合があります。',
-        warn: { k: '16歳から', d: '免許は要りません。16歳未満の方は法律により運転できません（年齢確認をさせていただく場合があります）。' },
-      },
-      {
-        t: '荷物を預けて、ヘルメットを借りる',
-        d: 'ライド中の手荷物は店舗でお預かりいたします。貴重品の管理はご自身でお願いいたします。ヘルメットは無料でお貸しします（法律上は任意。安全のため着用をおすすめしています）。',
-      },
-      {
-        t: '3つのルールを頭に入れる',
-        d: rules.join('<br>'),
-        more: { href: rulesHref, label: '交通ルールを読む' },
-      },
-      {
-        t: '走る。延びるときはスタッフに',
-        d: `延長は15分あたり ${late}。スタッフにお申し付けください。`,
-      },
+      { t: '10分前に店へ', d: '開始の10分前に来てください。遅れると、乗れる時間が短くなることがあります。<br><small class="ebf-note">免許は要りません。16歳から乗れます（年齢を確かめることがあります）。</small>' },
+      { t: '荷物を預けて、ヘルメットを借りる', d: '荷物は店で預かります（貴重品はご自身でお持ちください）。ヘルメットは無料です。' },
+      { t: '3つのルールを確かめる', more: { href: rulesHref, label: '交通ルールを読む' } },
+      { t: '走る', d: `延長は15分ごとに ${late} です。延ばすときはスタッフに伝えてください。` },
     ];
 ---
-<div class="ebf-wrap"><AppSteps jp={!en} items={items} class="ebf" /></div>
+<div class="ebf-wrap"><AppSteps row jp={!en} items={items} class="ebf" /></div>
 
 <style>
+  .ebf-wrap :global(.ebf-note) { display: block; margin-top: 10px; font-size: var(--app-fs-13); line-height: 1.6; color: var(--app-soft); }
   /* 最後のステップの下は空けない（土台の d4.css は PC で縦のステップに下 36px を付ける規則が、最後の1つを 0 にする規則より強い＝区切りの下が 116px に。土台への頼みに書いた） */
   @media (min-width: 1024px) {
     .ebf-wrap :global(.app-steps__i:last-child) { padding-bottom: 0; }
