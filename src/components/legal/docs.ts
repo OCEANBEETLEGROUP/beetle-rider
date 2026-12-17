@@ -374,7 +374,7 @@ const importantJa: LegalDoc = {
     { id: 'fees', title: '3. 料金・延長・返却', blocks: [{ t: 'rows', rows: [
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: ['チョッパー：<strong>15分あたり ¥1,250</strong>', 'E-BIKE：<strong>15分あたり ¥500</strong>'] }] },
       { k: '返却条件', blocks: [{ t: 'list', items: ['チョッパーはガソリンを<strong>9割まで入れて</strong>返却してください（満タンまで入れるとあふれるため）。', 'E-BIKEは充電不要で返却可能です。'] }] },
-      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・Phone Holderは無料貸し出しです。', '貸出装備品の破損・紛失時は実費をご負担いただきます。'] }] },
+      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・Phone Holderは無料貸し出しです。', '貸出装備品の破損・紛失時は実費をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
       { k: '手荷物', v: 'ライド中の手荷物は店舗でお預かりします。貴重品の管理はご自身でお願いします。' },
     ] }] },
     { id: 'cancel', title: '4. キャンセルポリシー', blocks: [
@@ -428,7 +428,7 @@ const importantEn: LegalDoc = {
     { id: 'fees', title: '3. Fees, Extensions &amp; Returns', blocks: [{ t: 'rows', rows: [
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: ['Chopper: <strong>¥1,250 per 15 minutes</strong>', 'E-BIKE: <strong>¥500 per 15 minutes</strong>'] }] },
       { k: 'Return conditions', blocks: [{ t: 'list', items: ['Choppers must be returned with the tank <strong>refilled to about 90%</strong> (a brim-full tank can overflow).', 'E-BIKES do not need to be recharged upon return.'] }] },
-      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'Damaged or lost rental equipment will be charged at replacement cost.'] }] },
+      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'Damaged or lost rental equipment will be charged at replacement cost.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
       { k: 'Luggage', v: 'We can store your luggage at our shop during your ride. Please manage your own valuables.' },
     ] }] },
     { id: 'cancel', title: '4. Cancellation Policy', blocks: [
