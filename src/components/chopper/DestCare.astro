@@ -19,20 +19,21 @@ const guide = localePath('/chopper/ride-guide', lang) + '/';
 
 const toll = en
   ? { t: 'Tolls', d: 'The bike has <strong>no ETC</strong>. Take the GREEN 一般 (General) lane and pay by cash or card.', warn: { k: 'Common mistake', d: 'Riding into the PURPLE ETC lane. Already in? Do not reverse. Stop at the サポート (SUPPORT) lane and follow the staff.' }, more: { href: guide + '#toll', label: 'Toll gates, step by step' } }
-  : { t: '料金所を通る', d: '車両に <strong>ETC は付いていない</strong>。緑の「一般」のレーンへ入り、現金かカードで払う。', warn: { k: 'よくあるミス', d: '紫の ETC のレーンに入る。入ってしまったら、バックせずに「サポート」のレーンで止まり、係員の指示に従う。' }, more: { href: guide + '#toll', label: '料金所の通り方' } };
+  : { t: '料金所を通る', d: '車両に <strong>ETC は付いていません</strong>。緑の「一般」のレーンに入り、現金かカードで払ってください。', warn: { k: 'よくあるミス', d: '紫の ETC のレーンに入ってしまう。入ってしまったら、バックせずに「サポート」のレーンで止まり、係員の指示に従ってください。' }, more: { href: guide + '#toll', label: '料金所の通り方' } };
 const fuel = en
   ? { t: 'Fuel up', d: 'Small tank (6 to 8.5 L). Check your fuel often. High-octane only: the <strong>YELLOW nozzle</strong>.', warn: { k: 'Common mistake', d: 'Regular (RED) or diesel (GREEN) in the tank. Never put either in.' }, more: { href: guide + '#fuel', label: 'Fuel, step by step' } }
-  : { t: 'ガソリンを入れる', d: 'タンクは6〜8.5Lと小さめ。こまめに残量を確かめる。ガソリンは<strong>ハイオク（黄色のノズル）</strong>だけ。', warn: { k: 'よくあるミス', d: 'レギュラー（赤）や軽油（緑）を入れる。どちらも絶対に入れない。' }, more: { href: guide + '#fuel', label: 'ガソリンの入れ方' } };
+  : { t: 'ガソリンを入れる', d: 'タンクは6〜8.5Lと小さめです。こまめに残りを確かめてください。ガソリンは<strong>ハイオク（黄色のノズル）</strong>だけです。', warn: { k: 'よくあるミス', d: 'レギュラー（赤）や軽油（緑）を入れてしまう。どちらも入れないでください。' }, more: { href: guide + '#fuel', label: 'ガソリンの入れ方' } };
 // 箱根と富士: 現金だけの料金所・施設がある（FAQ の toll・このページの要点の行）
+// d5（一覧の 33）: 富士のページは「箱根・富士方面」
 const cash = en
-  ? { t: 'Carry cash', d: 'Around Hakone, some toll booths and shops are cash-only. Bring both cash and a card.' }
-  : { t: '現金を持つ', d: '箱根方面は、カードが使えない料金所・施設もある。現金とカードの両方を持っていく。' };
+  ? { t: 'Carry cash', d: dest === 'fuji' ? 'Around Hakone and Mt. Fuji, some toll gates and shops are cash-only. Carry both cash and a card.' : 'Around Hakone, some toll gates and shops are cash-only. Carry both cash and a card.' }
+  : { t: '現金を持つ', d: dest === 'fuji' ? '箱根・富士方面は、カードが使えない料金所や店があります。現金とカードの両方を持っていってください。' : '箱根方面は、カードが使えない料金所や店があります。現金とカードの両方を持っていってください。' };
 const steps = dest === 'nightrun' ? [toll, fuel] : [toll, fuel, cash];
 const T = en ? { title: 'On The Road.', sub: 'What to watch for on this road.' } : { title: 'On The Road.', sub: 'この道で気をつけること。' };
 ---
 <div class="dc">
   <AppHead title={T.title} sub={T.sub} id="care-t" class="dc-h" />
-  <AppSteps jp={!en} items={steps} />
+  <AppSteps row jp={!en} items={steps} />
 </div>
 
 <style>
@@ -40,8 +41,5 @@ const T = en ? { title: 'On The Road.', sub: 'What to watch for on this road.' }
   .dc :global(.app-steps > .app-steps__i:last-child) { padding-bottom: 0; }
   .dc { display: grid; gap: 8px; }
   .dc > * { min-width: 0; }
-  @media (min-width: 1024px) {
-    .dc { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
-    .dc :global(.dc-h) { position: sticky; top: calc(var(--br-head-h) + 32px); margin-bottom: 0; }   /* 題は読み進めても見える */
-  }
+  /* d5（一覧の 28）: 左の列を題だけにしない＝題の下に横に並ぶステップ（AppSteps row） */
 </style>
