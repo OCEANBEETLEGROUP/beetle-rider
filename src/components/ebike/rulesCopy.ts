@@ -17,7 +17,7 @@ export const rulesCopy = (lang: Lang) => lang === 'en' ? {
   bigIdeaBody: 'By Japanese law, this e-bike is a small motor vehicle — not a toy, and not a pedestrian. There is really only one thing to remember:',
   bigIdeaQuote: 'Ride like a small motorbike: on the road, at the far-left edge, obeying the CAR traffic lights.',
   r1t: 'RULE 1 — Obey the CAR traffic light',
-  r1do: ['Car light green → go. Car light red → stop.'],
+  r1do: ['Car light green: go. Car light red: stop.'],
   r1dont: ['Never move or stop based on the PEDESTRIAN light.', 'Pedestrian green + car red = you do NOT go.'],
   r1note: 'To use a sidewalk or pedestrian signal, get off and PUSH the e-bike — then you count as a pedestrian.',
   r2t: 'RULE 2 & 3 — Keep left, ride the far-left edge',
