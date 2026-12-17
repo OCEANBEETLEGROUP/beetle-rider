@@ -134,7 +134,7 @@ export const askRows = {
   license: { ja: '自分の免許で乗れるか', en: 'Can I ride with my license?' },
   avail: { ja: '空いている日', en: 'Open dates' },
   access: { ja: '店までの行き方', en: 'How to get here' },
-  first: { ja: '先にここを', en: 'Check these first' },
+  first: { ja: '先に、ここを見てください', en: 'Check these first' },
   dmChopper: { ja: 'CHOPPER を DM で聞く', en: 'DM us about choppers' },
   dmEbike: { ja: 'E-BIKE を DM で聞く', en: 'DM us about e-bikes' },
   /** 選ぶ帯の答えの右の列のボタン（押すと車両の棚・料金のカードへ） */

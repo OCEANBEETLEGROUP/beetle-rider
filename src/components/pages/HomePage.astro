@@ -29,9 +29,15 @@ import AppTag from '../app/AppTag.astro';
 import AppBar from '../app/AppBar.astro';
 import AppIbtn from '../app/AppIbtn.astro';
 import AppAsk from '../app/AppAsk.astro';
-import HomeFare from '../home/HomeFare.astro';
-import HomeRoutes from '../home/HomeRoutes.astro';
-import HomeHow from '../home/HomeHow.astro';
+import HomePrice from '../home/HomePrice.astro';
+import AppTabs from '../app/AppTabs.astro';
+import AppBook from '../app/AppBook.astro';
+import AppSpot from '../app/AppSpot.astro';
+import AppSteps from '../app/AppSteps.astro';
+import AppEvent from '../app/AppEvent.astro';
+import { homeSpots } from '../../data/spots';
+import { bookingSteps, bookingStepText } from '../../data/bookingSteps';
+import { bookingUrl } from '../../lib/booking';
 import { ebikePlans, chopperDay, yen } from '../../data/prices';
 import { heroTags, anchors, tx } from '../../data/d4copy';
 import { getVehicles } from '../../lib/microcms';
@@ -80,8 +86,22 @@ const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
 const priceE = t('ebike.plans.quick.price') as string;
 
 // 段 4: 扉の札（ボタンの上）。値段は prices.ts（CHOPPER は microCMS の値を先に使う）・字は d4copy の heroTags
-const tagE = { price: `${yen(ebikePlans[0].yen)}〜 ${heroTags.ebike.unit}`, lic: tx(heroTags.ebike.lic, lang) };
-const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)}〜 ${heroTags.chopper.unit}`, lic: tx(heroTags.chopper.lic, lang) };
+// d5（一覧の 21・75・61）: 札の値段は「〜」を外す（ちょうどの値段＝¥3,500 / 2H）。EN の CHOPPER の免許は FULL MOTORCYCLE LICENSE + IDP
+const tagE = { price: `${yen(ebikePlans[0].yen)} ${heroTags.ebike.unit}`, lic: tx(heroTags.ebike.lic, lang) };
+const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)} ${heroTags.chopper.unit}`, lic: en ? 'FULL MOTORCYCLE LICENSE + IDP' : tx(heroTags.chopper.lic, lang) };
+// d5: ページの中のタブ（トップにも・W23）・予約の流れの4つ（#how・予約の画面と同じ言葉）
+const homeTabs = [
+  { label: 'PRICE', href: '#price' },
+  { label: 'PLACES', href: '#places' },
+  { label: 'ACCESS', href: '#access' },
+  { label: 'HOW TO BOOK', href: '#how' },
+  { label: 'REVIEWS', href: '#reviews' },
+  { label: 'JOURNAL', href: '#journal' },
+];
+const steps = (en ? bookingSteps.en : bookingSteps.ja).map((t, i) => ({ t, d: (en ? bookingStepText.en : bookingStepText.ja)[i] }));
+const bookC = { cls: 'chopper' as const, plan: 'chopper-day', lang };
+const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+const bookLabel = en ? 'CHECK DATES & BOOK' : '空きを見て予約';
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
@@ -103,9 +123,10 @@ const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)}
       </div>
     </a>
     <a class="app-door hm-door" href={localePath('/chopper', lang)} data-k="chopper" data-vt="chopper">
-      <video autoplay muted loop playsinline preload="metadata" poster="/assets/chopper/promo/R0006459.webp" aria-label={en ? 'A rider on a chopper' : 'チョッパーに乗るライダー'}>
-        <source src="/assets/video/CHOPPER.mp4" type="video/quicktime">
-        <source src="/assets/video/CHOPPER.mp4" type="video/mp4">
+      {/* d5（一覧の 5）: 手袋のアップのあと（12 秒・寺の門の前のチョッパー）から */}
+      <video autoplay muted playsinline preload="metadata" poster="/assets/chopper/promo/2512080008.webp" data-start="12" aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
+        <source src="/assets/video/CHOPPER.mp4#t=12" type="video/quicktime">
+        <source src="/assets/video/CHOPPER.mp4#t=12" type="video/mp4">
       </video>
       <div class="app-door__in">
         <h2 class="app-h1 app-door__t">Chopper</h2>
@@ -119,73 +140,104 @@ const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)}
   {/* アフターラン（12/8）の入口。12/8 18:00 を過ぎたら自動で消える（TAKE指示 2026-11-24） */}
   <AfterRunBanner lang={lang} />
 
+  {/* d5（W23・FOUNDATION 4-1 の 2）: ページの中のタブ。右に予約のボタン（クラスを選ぶ画面） */}
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={homeTabs}>
+    <AppBook home lang={lang} small data-book-at="home-tabs">{en ? 'BOOK' : '予約する'}</AppBook>
+  </AppTabs>
+
   {/* 2 国の帯（ホームは E-BIKE＋チョッパーの合計 41・画面の幅いっぱい） */}
   <CountriesBar lang={lang} theme="brand" count={41} />
 
-  {/* 段 4 の 3 How Much.（#price）: CHOPPER の4マスと E-BIKE の3マス。押すと各ページの値段へ（../home/HomeFare.astro） */}
-  <HomeFare minDay={minDayPrice} />
+  {/* d5 Price.（#price）: CHOPPER と E-BIKE の白いカード2枚を横に＋予約の流れ（../home/HomePrice.astro・W14・W22） */}
+  <HomePrice lang={lang} />
 
-  {/* 段 4 の 4 What You Can Do.（#routes）: 表紙の棚6枚（近い順）。押すと各ページへ（../home/HomeRoutes.astro） */}
-  <HomeRoutes minDay={minDayPrice} />
+  {/* d5 Places to Ride.（#places）: 場所のカード6枚（3列×2段）。押すと /spots/ のその場所へ（W15・W17） */}
+  <section class="app-sec hm-places" id="places" aria-labelledby="places-t">
+    <div class="app-wrap">
+      <AppHead title="Places to Ride." sub={en ? 'Temples and the sea in Kamakura. Hakone and Mt. Fuji beyond.' : '鎌倉の寺と海。その先に、箱根と富士。'} id="places-t" />
+      <div class="d5-spots">
+        {homeSpots().map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} href={localePath('/spots', lang) + '/#' + sp.id} />)}
+      </div>
+      <div class="d5-more"><AppBtn tone="line" jp={!en} href={localePath('/spots', lang) + '/'} go>{en ? 'SEE ALL PLACES' : 'すべての場所を見る'}</AppBtn></div>
+    </div>
+  </section>
 
   {/* 3 宣言（Not Just a Rental.／We Deliver／Chopper Orgasm.）と要点の行4つは外した（TAKE 12/10「このセクションいらないかも？」）。i18n の字は残す */}
 
   {/* 4 60 MIN FROM TOKYO.（地図・行き方・店の入口）＝ road の係の src/components/home/HomeAccess.astro */}
   <HomeAccess lang={lang} />
 
-  {/* 段 4 の 6 How It Works.（#how）: 予約の仕方の3ステップと、ボタン2つ（../home/HomeHow.astro） */}
-  <HomeHow />
+  {/* d5 How to Book.（#how・W13・一覧の 25・74）: 予約の画面の段と同じ4つ。ボタンは置かない（締めにある） */}
+  <section class="app-sec hm-how" id={anchors.how} aria-labelledby="how-t">
+    <div class="app-wrap">
+      <AppHead title="How to Book." sub={en ? 'Four steps. Confirmed as soon as you pay.' : '予約は4ステップ。支払いが済むと、その場で確定します。'} id="how-t" />
+      <AppSteps row jp={!en} items={steps} />
+      <p class="hm-how__day">{en ? 'On the day: come 15 minutes early for a chopper, 10 for an e-bike. 5 minutes on foot from Kamakura Station.' : '当日: CHOPPER は15分前、E-BIKE は10分前に店へ。鎌倉駅から徒歩5分です。'}</p>
+    </div>
+  </section>
 
   {/* 5 レビュー */}
   <Reviews lang={lang} product="all" />
+
+  {/* 7 RIDE JOURNAL（新しい記事を3つ・写真の中に字） */}
+  <HomeJournal lang={lang} />
 
   {/* 6 TWO ROADS. ONE OBSESSION.（写真のカード2枚。札・題・一言・ボタンは写真の中） */}
   <section class="app-sec hm-two" aria-labelledby="hm-two-t">
     <div class="app-wrap">
       <AppHead title={twoTitle} id="hm-two-t" />
       <div class="app-two">
-        <AppPhoto href={localePath('/ebike', lang)} class="app-in hm-two__e">
-          <img src={roadE.src} srcset={roadE.srcset} sizes={roadSizes} width={roadE.width} height={roadE.height} alt="E-BIKE" loading="lazy" decoding="async" />
+        {/* d5（FOUNDATION 4-1 の 10・一覧の 23・98）: 写真を押すと各ページへ・ボタンは予約の画面へ（押せる物を重ねない＝写真の全体のリンクは下に敷く） */}
+        <AppPhoto class="app-in hm-two__e">
+          <img src={roadE.src} srcset={roadE.srcset} sizes={roadSizes} width={roadE.width} height={roadE.height} alt={en ? 'Riders with e-bikes in Kamakura' : '鎌倉で E-BIKE に乗るお客さん'} loading="lazy" decoding="async" />
+          <a class="hm-two__lnk" href={localePath('/ebike', lang) + '/'} aria-label={en ? 'E-BIKE page' : 'E-BIKE のページ'}></a>
           <Fragment slot="in">
             <AppTag tone="pink">{t('home.choose.ebike.heading')}</AppTag>
             <b class="app-h3">{lines('No License. Just Ride.').map((l, i) => [i ? ' ' : '', <span class="app-l">{l}</span>])}</b>
             <p>{enSub(t('home.choose.ebike.sub') as string).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
-            <AppBtn as="span" tone="pink" block go>{t('home.hero.ebike.label')}</AppBtn>
+            <AppBook target={bookE} tone="pink" block data-book-at="home-two-ebike">{bookLabel}</AppBook>
           </Fragment>
         </AppPhoto>
-        <AppPhoto href={localePath('/chopper', lang)} class="app-in hm-two__c" style="--app-i:1">
-          <img src={roadC.src} srcset={roadC.srcset} sizes={roadSizes} width={roadC.width} height={roadC.height} alt="CHOPPER" loading="lazy" decoding="async" />
+        <AppPhoto class="app-in hm-two__c" style="--app-i:1">
+          <img src={roadC.src} srcset={roadC.srcset} sizes={roadSizes} width={roadC.width} height={roadC.height} alt={en ? 'A rider with a chopper' : 'チョッパーとお客さん'} loading="lazy" decoding="async" />
+          <a class="hm-two__lnk" href={localePath('/chopper', lang) + '/'} aria-label={en ? 'CHOPPER page' : 'CHOPPER のページ'}></a>
           <Fragment slot="in">
             <AppTag>{t('home.choose.chopper.heading')}</AppTag>
             <b class="app-h3">{lines(t('home.choose.chopper.oneOfOne') as string).map((l, i) => [i ? ' ' : '', <span class="app-l">{l}</span>])}</b>
             <p>{enSub(t('home.choose.chopper.sub') as string).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
-            <AppBtn as="span" tone="red" block go>{t('home.hero.chopper.label')}</AppBtn>
+            <AppBook target={bookC} block data-book-at="home-two-chopper">{bookLabel}</AppBook>
           </Fragment>
         </AppPhoto>
       </div>
     </div>
   </section>
 
-  {/* 7 RIDE JOURNAL（新しい記事を3つ・写真の中に字） */}
-  <HomeJournal lang={lang} />
 
   {/* 段 4 の 10 Still Not Sure? DM Us.（#ask）: Instagram の DM（2つのアカウント）と、先に見る行（値段・免許・予約の仕方・行き方） */}
   <section class="app-sec hm-ask" id={anchors.ask} aria-labelledby="ask-t">
     <div class="app-wrap">
-      <AppAsk links={{ price: '#' + anchors.price, license: localePath('/chopper/', lang) + '#' + anchors.license, avail: '#' + anchors.how }} />
+      <AppAsk links={{ price: '#' + anchors.price, license: localePath('/chopper/', lang) + '#' + anchors.license, avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
     </div>
   </section>
 
   {/* スマホの下のバー（1023px まで）: 値段つきで乗り物のページへ・ACCESS へ1タップ。DM はヘッダーの丸いボタン */}
   <AppBar label={en ? 'Rides and access' : '乗り物のページと行き方'}>
-    <a class="app-bar__go app-bar__go--pink" href={localePath('/ebike', lang)}><small>E-Bike</small><b>{priceE}<i>〜</i></b></a>
-    {minDayPrice > 0 && <a class="app-bar__go app-bar__go--red" href={localePath('/chopper', lang)}><small>Chopper</small><b>{`¥${minDayPrice.toLocaleString()}`}<i>〜 / 4H</i></b></a>}
+    <a class="app-bar__go app-bar__go--pink" href={localePath('/ebike', lang)}><small>E-Bike</small><b>{en ? `FROM ${priceE}` : priceE}{!en && <i>〜</i>}</b></a>
+    {minDayPrice > 0 && <a class="app-bar__go app-bar__go--red" href={localePath('/chopper', lang)}><small>Chopper</small><b>{en ? `FROM ¥${minDayPrice.toLocaleString()}` : `¥${minDayPrice.toLocaleString()}`}{!en && <i>〜</i>}</b></a>}
     <AppIbtn icon="pin" label={en ? 'Access: how to get here' : 'ACCESS 行き方'} href={localePath('/access', lang)} />
   </AppBar>
 
   <script>
     document.querySelectorAll('video[autoplay]').forEach(v => {
       (v as HTMLVideoElement).play().catch(() => {});
+    });
+    /* d5（一覧の 5）: CHOPPER の扉の動画は 12 秒から。最後まで行ったら同じ秒に戻す */
+    document.querySelectorAll<HTMLVideoElement>('video[data-start]').forEach((v) => {
+      const st = parseFloat(v.dataset.start || '0');
+      const go = () => { try { if (v.currentTime < st) v.currentTime = st; } catch (e) {} };
+      v.addEventListener('loadedmetadata', go);
+      if (v.readyState >= 1) go();
+      v.addEventListener('ended', () => { v.currentTime = st; v.play().catch(() => {}); });
     });
   </script>
 </BaseLayout>
@@ -240,4 +292,10 @@ const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)}
   /* CHOPPER の写真（縦長）は切り取りを下へ: 顔をカードの上の方に、字を黒い革の上着の上に（前の版と同じ考え） */
   .hm-two__c img { object-position: 50% 78%; }
   .hm-two__e img { object-position: 60% 50%; }
+  /* d5: 写真の全体は各ページへのリンク（下に敷く）。字は上に・ボタンだけ押せる */
+  .hm-two__lnk { position: absolute; inset: 0; z-index: 1; }
+  .hm-two :global(.app-photo__in) { z-index: 2; pointer-events: none; }
+  .hm-two :global(.app-photo__in .d5-book) { pointer-events: auto; }
+  /* d5 How to Book. の当日の1行 */
+  .hm-how__day { margin: 32px 0 0; padding-top: 22px; border-top: var(--app-line-w) solid var(--app-line); font-size: var(--app-fs-15); line-height: 1.7; }
 </style>

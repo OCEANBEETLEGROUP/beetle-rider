@@ -1,0 +1,114 @@
+---
+/**
+ * home/HomePrice：トップの Price.（#price）（d5・2026-12-18・FOUNDATION 4-1 の 4・台帳 W14・W22・W24・一覧の 23・24）。
+ *   カード2枚を横に（左 CHOPPER・右 E-BIKE）。外側は 1px の線の枠（角 8px・内側 10px）。上の段は地のまま＋背景を抜いた車体、下の段は白い面（角 6px）。
+ *   行は押せない（押せるのは予約のボタンと字のリンクだけ）。値段は prices.ts。下に予約の流れ（AppProgress）
+ *   🔴 HELL FIRE の透過は粗がある（CONTENT.md 5-2）＝INDIGO（タンデムの5台の1つ）の透過を使う
+ */
+import AppHead from '../app/AppHead.astro';
+import AppTag from '../app/AppTag.astro';
+import AppBook from '../app/AppBook.astro';
+import AppProgress from '../app/AppProgress.astro';
+import { localePath, type Lang } from '../../i18n/config';
+import { chopperDay, chopperMulti, ebikePlans, extras, yen } from '../../data/prices';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
+const cRows = [
+  { k: '4 HOURS', p: yen(chopperDay[0].yen), d: L('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama') },
+  { k: '6 HOURS', p: yen(chopperDay[1].yen), d: L('横須賀まで', 'Down to Yokosuka') },
+  { k: '8 HOURS', p: yen(chopperDay[2].yen), d: L('箱根まで日帰り', 'Hakone and back in a day') },
+  { k: '2 DAYS', p: yen(chopperMulti[0].yen), d: L('箱根・富士・東京の夜', 'Hakone, Mt. Fuji, Tokyo by night') },
+];
+const eRows = [
+  { k: '2 HOURS', p: yen(ebikePlans[0].yen), d: L('鶴岡八幡宮と由比ヶ浜', 'Hachimangu and Yuigahama beach') },
+  { k: '4 HOURS', p: yen(ebikePlans[1].yen), d: L('大仏・由比ヶ浜・江ノ島', 'Great Buddha, Yuigahama, Enoshima') },
+  { k: '8 HOURS', p: yen(ebikePlans[2].yen), d: L('鎌倉と湘南をまる一日', 'All of Kamakura and Shonan, all day') },
+];
+const fee = yen(extras.chopperTandem);
+const ins = yen(extras.ebikeInsurance);
+const book = L('空きを見て予約', 'CHECK DATES & BOOK');
+---
+<section class="app-sec hp" id="price" aria-labelledby="price-t">
+  <div class="app-wrap">
+    <AppHead title="Price." sub={L('CHOPPER と E-BIKE。料金は税込みです。', 'Chopper and e-bike. All prices include tax.')} id="price-t" />
+    <div class="hp-cards">
+      <article class="hp-card app-in">
+        <div class="hp-top">
+          <div class="hp-top__t">
+            <h3 class="hp-name">Chopper</h3>
+            <p class="hp-line">{L('海沿いの134号線から、箱根・富士まで。', 'From coastal Route 134 to Hakone and Mt. Fuji.')}</p>
+            <p class="hp-tags"><AppTag tone="line" jp={!en}>{L('大型二輪免許', 'FULL MOTORCYCLE LICENSE + IDP')}</AppTag><a href={localePath('/chopper', lang) + '/#licenseCheck'}>{L('自分の免許を確かめる（30秒）', 'Check your license (30 sec)')}</a></p>
+          </div>
+          <img class="hp-cut hp-cut--c" src="/assets/cut/cut-indigo.webp" alt={L('チョッパー（INDIGO）', 'A chopper (INDIGO)')} width="1170" height="698" loading="lazy" decoding="async" />
+        </div>
+        <div class="hp-white">
+          <ul class="hp-rows">
+            {cRows.map((r) => <li><span class="hp-k">{r.k}</span><span class="hp-p">{r.p}</span><span class="hp-d">{r.d}</span></li>)}
+          </ul>
+          <p class="hp-note">{L(`ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。ガソリン代と高速の料金は別です。タンデム（二人乗り）OK の車両が5台。+${fee}`, `Helmet, gloves, liability insurance and a pre-ride briefing included. Fuel and tolls are not included. 5 bikes take a passenger. +${fee}`)}</p>
+          <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="home-price-chopper">{book}</AppBook>
+          <p class="hp-link"><a href={localePath('/chopper', lang) + '/#gallery'}>{L('8台の車両を見る', 'See the 8 bikes')}</a></p>
+        </div>
+      </article>
+      <article class="hp-card app-in" style="--app-i:1">
+        <div class="hp-top">
+          <div class="hp-top__t">
+            <h3 class="hp-name">E-Bike</h3>
+            <p class="hp-line">{L('免許なしで、八幡宮・大仏・由比ヶ浜・江ノ島へ。', 'No license. Hachimangu, the Great Buddha, Yuigahama, Enoshima.')}</p>
+            <p class="hp-tags"><AppTag tone="line" jp={!en}>{L('免許なし・16歳から', 'NO LICENSE · AGES 16+')}</AppTag></p>
+          </div>
+          <img class="hp-cut hp-cut--e" src="/assets/cut/cut-e04.webp" alt={L('E-BIKE（E04）', 'The e-bike (E04)')} width="1171" height="859" loading="lazy" decoding="async" />
+        </div>
+        <div class="hp-white">
+          <ul class="hp-rows">
+            {eRows.map((r) => <li><span class="hp-k">{r.k}</span><span class="hp-p">{r.p}</span><span class="hp-d">{r.d}</span></li>)}
+            <li class="hp-moped"><span class="hp-k">E-MOPED</span><span class="hp-p hp-p--soon"><AppTag tone="ink">COMING SOON</AppTag></span><span class="hp-d">{L('電動の原付・免許が必要', 'Electric moped. License required')}</span></li>
+          </ul>
+          <p class="hp-note">{L(`ヘルメットは無料です。対人対物の保険込みです。車両保険は +${ins} で付けられます。`, `Free helmet. Liability insurance included. Vehicle coverage +${ins}.`)}</p>
+          <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" block data-book-at="home-price-ebike">{book}</AppBook>
+          <p class="hp-link"><a href={localePath('/ebike', lang) + '/'}>{L('E-BIKE を見る', 'See the e-bike')}</a></p>
+        </div>
+      </article>
+    </div>
+    <AppProgress lang={lang} />
+  </div>
+</section>
+
+<style>
+  .hp-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .hp-card { display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: var(--app-r-card); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
+  .hp-top { position: relative; display: flex; align-items: flex-end; min-height: 190px; padding: 14px 10px 22px; }
+  .hp-top__t { position: relative; z-index: 1; max-width: 62%; }
+  .hp-name { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: 44px; line-height: .95; text-transform: uppercase; }
+  .hp-line { margin: 10px 0 0; font-family: var(--font-serif-jp); font-size: var(--app-fs-16); line-height: 1.6; word-break: auto-phrase; }
+  .hp-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0 0; font-size: var(--app-fs-13); }
+  .hp-tags a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .hp-cut { position: absolute; right: 0; bottom: 6px; width: auto; max-width: 44%; max-height: 180px; object-fit: contain; object-position: right bottom; }
+  .hp-white { display: flex; flex-direction: column; gap: 14px; flex: 1; padding: 22px; border-radius: var(--app-r-ctl); background: #fff; color: var(--color-ink); }
+  .hp-rows { margin: 0; padding: 0; list-style: none; }
+  .hp-rows li { display: grid; grid-template-columns: 92px 120px minmax(0, 1fr); align-items: center; gap: 0 10px; min-height: 52px; border-bottom: var(--app-line-w) solid var(--app-hair-ink); }
+  .hp-rows li:first-child { border-top: var(--app-line-w) solid var(--app-hair-ink); }
+  .hp-k { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-15); letter-spacing: .04em; }
+  .hp-p { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-26); line-height: 1; white-space: nowrap; }
+  .hp-p--soon .app-tag { font-style: normal; min-height: 24px; font-size: 12px; }
+  .hp-d { font-size: var(--app-fs-14); line-height: 1.5; color: #5F584F; }
+  .hp-note { margin: 0; min-height: 3.2em; font-size: var(--app-fs-13); line-height: 1.6; color: #5F584F; }
+  .hp-white .d5-book { margin-top: auto; }
+  .hp-link { margin: -4px 0 0; text-align: center; font-size: var(--app-fs-13); }
+  .hp-link a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  @media (max-width: 479px) {
+    .hp-rows li { grid-template-columns: 76px minmax(0, 1fr); padding: 6px 0; }
+    .hp-d { grid-column: 1 / -1; }
+    .hp-top__t { max-width: 100%; }
+    .hp-cut { position: relative; max-width: 60%; margin-left: auto; }
+    .hp-top { flex-direction: column; align-items: stretch; }
+  }
+  @media (min-width: 1024px) {
+    .hp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hp-top { min-height: 190px; }
+    .hp-cut { bottom: -10px; max-height: 190px; }
+  }
+</style>

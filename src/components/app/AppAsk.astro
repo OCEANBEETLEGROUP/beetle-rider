@@ -15,7 +15,7 @@ import AppIc from './AppIc.astro';
 import AppHead from './AppHead.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { heads, askRows, dm, tx } from '../../data/d4copy';
-interface Props { product?: 'all' | 'chopper' | 'ebike'; links?: { price?: string; license?: string; avail?: string; access?: string }; title?: string; sub?: string; class?: string; }
+interface Props { product?: 'all' | 'chopper' | 'ebike'; links?: { price?: string; license?: string; avail?: string; availE?: string; access?: string }; title?: string; sub?: string; class?: string; }
 const { product = 'all', links = {}, title, sub, class: klass } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const jp = lang !== 'en';
@@ -23,7 +23,8 @@ const access = links.access ?? localePath('/access', lang);
 const rows = [
   links.price && { href: links.price, label: tx(askRows.price, lang) },
   links.license && { href: links.license, label: tx(askRows.license, lang) },
-  links.avail && { href: links.avail, label: tx(askRows.avail, lang) },
+  links.avail && { href: links.avail, label: links.availE ? (jp ? 'CHOPPER の空いている日' : 'Open dates: chopper') : tx(askRows.avail, lang) },
+  links.availE && { href: links.availE, label: jp ? 'E-BIKE の空いている日' : 'Open dates: e-bike' },
   access && { href: access, label: tx(askRows.access, lang) },
 ].filter(Boolean) as { href: string; label: string }[];
 const dms = [
