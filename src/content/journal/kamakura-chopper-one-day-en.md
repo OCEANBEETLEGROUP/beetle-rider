@@ -45,4 +45,4 @@ Tank 90% full, stories fuller. We're five minutes from Kamakura Station ([access
 
 ---
 
-**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is not included (refill to about 90% before you return: high-octane, the YELLOW nozzle; there's a stand two minutes away). Cancellation policy: more than 5 days before, free cancellation; 5 to 3 days before, 50% of the fare; 3 to 1 days before, 70% of the fare; same day, 100% of the fare. Full rules on the [FAQ page](/en/faq/).
+**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is not included (refill to about 90% before you return: high-octane, the YELLOW nozzle; there's a stand two minutes away). Cancellation policy: 5 or more days before, free cancellation; 5 to 3 days before, 50% of the fare; 3 to 1 days before, 70% of the fare; same day, 100% of the fare. Full rules on the [FAQ page](/en/faq/).

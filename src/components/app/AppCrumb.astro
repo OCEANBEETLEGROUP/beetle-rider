@@ -5,7 +5,11 @@
  */
 import AppIc from './AppIc.astro';
 interface Props { items: { label: string; href?: string }[]; class?: string; }
-const { items, class: klass } = Astro.props;
+const { items: given, class: klass } = Astro.props;
+// d5 直し（別の目 22）: どのページも HOME から
+import { getLangFromUrl, localePath } from '../../i18n/config';
+const lang = getLangFromUrl(Astro.url);
+const items = given[0]?.label === 'HOME' ? given : [{ label: 'HOME', href: localePath('/', lang) }, ...given];
 ---
 <nav class:list={['d5-crumb', klass]} aria-label="Breadcrumb">
   <ol>

@@ -12,6 +12,7 @@
 const FOCUS: Record<string, string> = {
   // 2人の顔（ヘルメットの上の端が上から約 15%・髭の下の端が約 35%）。2:1 の枠でもヘルメットから顎までが入る位置
   '/assets/chopper/promo/IMG_9503_1.webp': '50% 20%',
+  '/assets/chopper/promo/IMG_9498_1.webp': '50% 40%',   // d5 直し（別の目 10）: 東京からのレンタルの記事の表紙（海沿いのチョッパーと仲間）
 };
 
 /** <img> の style に入れる文字（書いていない写真は undefined＝style を付けない＝真ん中） */

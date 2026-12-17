@@ -3,7 +3,7 @@ title: "Motorcycle Rental in Tokyo: Riding a Custom Chopper in Japan"
 description: "How to rent a motorcycle in Japan as a visitor: the IDP rule explained, English booking from start to finish, and a one-off custom chopper an hour from Tokyo."
 date: 2026-08-10
 lang: en
-cover: /assets/chopper/promo/IMG_9503_1.webp
+cover: /assets/chopper/promo/IMG_9498_1.webp
 product: chopper
 category: RIDER TIPS
 ---
@@ -51,7 +51,7 @@ If you take the bike for more than a day, the other direction is worth it too: *
 The site, the booking, the paperwork, the briefing: all of it in English. No Japanese needed at any point, and no Japanese phone number or address required.
 
 - **Day rides from ¥22,000.** Multi-day drops sharply per day; the long bookings are where the value is.
-- **More than 5 days before: free cancellation** (5 to 3 days before: 50% of the fare; 3 to 1 days before: 70% of the fare; same day: 100% of the fare), so booking early costs you nothing.
+- **5 or more days before: free cancellation** (5 to 3 days before: 50% of the fare; 3 to 1 days before: 70% of the fare; same day: 100% of the fare), so booking early costs you nothing.
 - **Book before you fly**: partly for availability on weekends, mostly because the IDP has to be issued at home anyway.
 
 ## A Day, Start to Finish

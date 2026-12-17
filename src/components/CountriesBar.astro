@@ -22,6 +22,8 @@ interface Props {
   lang: Lang;
   theme?: 'brand' | 'ebike';
   count: number;            // 国・地域の数
+  /** d5 直し（別の目 4）: 何の数か（chopper＝チョッパーの客・ebike＝E-BIKE の客・無し＝両方の合計） */
+  ride?: 'chopper' | 'ebike';
   regions?: boolean;        // true=「の国と地域」/ COUNTRIES & REGIONS 表記（グアム・台湾・香港を含むため全ページ既定）
   codes?: string[];         // 表示する国旗コード（/assets/flags/{code}.svg）
 }
@@ -60,7 +62,9 @@ const DEFAULT_CODES = [
   'cl', 'nz', 'bg', 'no', 'id', 'th', 'jp',
 ];
 
-const { lang, theme = 'brand', count, regions = true, codes = DEFAULT_CODES } = Astro.props;
+const { lang, theme = 'brand', count, regions = true, codes = DEFAULT_CODES, ride } = Astro.props;
+const rideEn = ride === 'chopper' ? 'CHOPPER ' : ride === 'ebike' ? 'E-BIKE ' : '';
+const rideJa = ride === 'chopper' ? 'チョッパーには' : ride === 'ebike' ? 'E-BIKE には' : '';
 const en = lang === 'en';
 const pink = theme === 'ebike';
 ---
@@ -73,9 +77,9 @@ const pink = theme === 'ebike';
   <p class:list={['cb-label', en && 'cb-label--en']}>
     <span class:list={['cb-dot', pink && 'cb-dot--pink']} aria-hidden="true"></span>
     {en ? (
-      <span><span class="hm-nw">RIDERS FROM <span class="cb-num" data-count data-mo-lv="1">{count}</span></span> <span class="hm-nw">{regions ? <>COUNTRIES &amp; REGIONS SO FAR</> : <>COUNTRIES SO FAR</>}</span></span>
+      <span><span class="hm-nw">{rideEn}RIDERS FROM <span class="cb-num" data-count data-mo-lv="1">{count}</span></span> <span class="hm-nw">{regions ? <>COUNTRIES &amp; REGIONS SO FAR</> : <>COUNTRIES SO FAR</>}</span></span>
     ) : (
-      <span><span class="hm-nw">現在、世界 <span class="cb-num" data-count data-mo-lv="1">{count}</span> {regions ? 'の国と地域' : 'カ国'}から</span><span class="hm-nw">ライダーが来ています</span></span>
+      <span><span class="hm-nw">現在、{rideJa}世界 <span class="cb-num" data-count data-mo-lv="1">{count}</span> {regions ? 'の国と地域' : 'カ国'}から</span><span class="hm-nw">ライダーが来ています</span></span>
     )}
   </p>
   {/* 国旗マーキー（2セット複製・ホバーで停止） */}

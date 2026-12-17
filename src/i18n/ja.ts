@@ -1,6 +1,6 @@
 export default {
   // === Meta ===
-  'meta.home.title': 'BEETLE RIDER｜鎌倉 チョッパー・eバイクレンタル',
+  'meta.home.title': 'BEETLE RIDER｜鎌倉 チョッパー・E-BIKE レンタル',
   'meta.home.desc': '鎌倉でヴィンテージ・チョッパー（ハーレー）とeバイク（電動自転車）をレンタル。免許不要のeバイクは当日予約OK。鎌倉駅徒歩圏から湘南の海へ。BEETLE RIDER by OCEANBEETLE。',
   'meta.chopper.title': '鎌倉 チョッパー・ハーレーレンタル｜BEETLE RIDER',
   'meta.chopper.desc': '鎌倉でヴィンテージ・チョッパー（ハーレー）をレンタル。134号線を独占するライド体験。要二輪免許、鎌倉駅徒歩圏。BEETLE RIDER。',
@@ -109,7 +109,7 @@ export default {
   'ebike.faq.extension.title': '延長料金について',
   'ebike.faq.extension.content': '15分あたり ¥500 の延長料金が発生します。スタッフにお申し付けください。',
   'ebike.faq.cancel.title': 'キャンセルポリシー',
-  'ebike.faq.cancel.content': 'ご予約日の24時間以上前：無料キャンセル<br>ご予約日の24時間未満：料金の100%',
+  'ebike.faq.cancel.content': '24時間以上前：無料キャンセル<br>24時間を切ってから：料金の100%',
 
   // === CHOPPER PAGE ===
   'chopper.hero.label': 'CHOPPER EXPERIENCE',
@@ -157,7 +157,7 @@ export default {
   'chopper.faq.clothing.title': '服装について',
   'chopper.faq.clothing.content': '長袖・長ズボン・ブーツを推奨します。サンダルやハーフパンツでの乗車はお断りする場合があります。天候に応じて防寒着もご持参ください。',
   'chopper.faq.tandem.title': 'タンデムは可能ですか？',
-  'chopper.faq.tandem.content': 'HELL FIRE・COKE・SHOGUN・RILEY・INDIGO の5台で二人乗りができます。予約のときに有料のオプション（+¥5,000）として選べます。O.N.E・VISION・MILES は1人乗りです。',
+  'chopper.faq.tandem.content': 'HELL FIRE・COKE・SHOGUN・RILEY・INDIGO の5台で二人乗りができます。予約のときにオプションとして選べます（料金は予約の画面に出ます）。O.N.E・VISION・MILES は1人乗りです。',
   'chopper.faq.checkin.title': '集合・返却について',
   'chopper.faq.checkin.content': 'ご予約時間の15分前にお越しください。返却は予約時間までにお願いします。遅刻の場合、ご利用時間が短くなる場合があります。',
   'chopper.faq.fuel.title': 'ガソリンについて',
@@ -171,11 +171,11 @@ export default {
   'chopper.faq.extension.title': '延長料金について',
   'chopper.faq.extension.content': '15分あたり ¥1,250 の延長料金が発生します。スタッフにお申し付けください。',
   'chopper.faq.cancel.title': 'キャンセルポリシー',
-  'chopper.faq.cancel.content': '5日以上前：無料キャンセル<br>5日前〜3日前：料金の50%<br>3日前〜1日前：料金の70%<br>当日：料金の100%',
+  'chopper.faq.cancel.content': '5日以上前：無料キャンセル<br>5〜3日前：料金の50%<br>3〜1日前：料金の70%<br>24時間を切ってから：料金の100%',
 
   // === CHOPPER DETAIL ===
   'detail.backToFleet': 'Back to Fleet',
-  'detail.available': 'Available',
+  'detail.available': '稼働中の車両',
   'detail.plans.label': 'BOOK THIS MACHINE',
   'detail.plans.heading': 'Book Your Ride.',
   'detail.dayride.name': 'DAY RIDE',
@@ -280,5 +280,5 @@ export default {
   'common.per4h': '/ 4H',
   'common.per2days': '/ 2days',
   'common.freeCancelChopper': '5日以上前は無料キャンセル',
-  'common.freeCancelEbike': '24時間前まで無料キャンセル',
+  'common.freeCancelEbike': '24時間以上前なら無料キャンセル',
 } as const;

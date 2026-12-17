@@ -16,7 +16,7 @@ import AppAsk from '../app/AppAsk.astro';
 import AppPhoto from '../app/AppPhoto.astro';
 import AppCrumb from '../app/AppCrumb.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
-import { ebikeSpots, chopperSpots, ebikeByLength, photosFirst } from '../../data/spots';
+import { ebikeSpots, chopperSpots, ebikeByLength, photosFirst, withPhoto } from '../../data/spots';
 import { bookingUrl } from '../../lib/booking';
 
 const lang = getLangFromUrl(Astro.url);
@@ -67,7 +67,7 @@ const pageHref = (p: string) => localePath(p, lang) + '/';
     <div class="app-wrap">
       <AppHead title="By Chopper." sub={L('鎌倉からの時間は、チョッパーで走る片道の目安です。', 'Times are one way from Kamakura by chopper.')} id="sp-c-t" />
       <div class="d5-spots">
-        {photosFirst(chopperSpots).map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} idAttr href={sp.page ? pageHref(sp.page) : undefined} />)}
+        {withPhoto(chopperSpots).map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} idAttr href={sp.page ? pageHref(sp.page) : undefined} />)}
       </div>
       <div class="d5-more sp-book"><AppBook target={bookC} data-book-at="spots-chopper">{book}</AppBook></div>
     </div>
@@ -76,15 +76,8 @@ const pageHref = (p: string) => localePath(p, lang) + '/';
   <section class="app-sec sp-sec" id="shops" aria-labelledby="sp-s-t">
     <div class="app-wrap">
       <AppHead title="Our Shops." sub={L('出発は鎌倉の店から。鎌倉駅から歩いて5分です。', 'You start from our shop in Kamakura, 5 minutes on foot from Kamakura Station.')} id="sp-s-t" />
-      <div class="d5-spots d5-spots--2">
-        <article class="d5-spot">
-          <a class="d5-spot__ph" href={pageHref('/access')}><img src="/assets/shop/BR_SHOP_FRONT.webp" alt={L('BEETLE RIDER 鎌倉の店構え', 'BEETLE RIDER Kamakura storefront')} loading="lazy" decoding="async" /><span class="d5-spot__go" aria-hidden="true"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span></a>
-          <h3 class:list={['d5-spot__n', en && 'd5-spot__n--en']}><a href={pageHref('/access')}>{L('BEETLE RIDER 鎌倉', 'BEETLE RIDER Kamakura')}</a></h3>
-          <p class="d5-spot__t">{L('鎌倉駅から徒歩5分', '5 min on foot from Kamakura Station')}</p>
-          <p class="d5-spot__d">{L('CHOPPER と E-BIKE の出発と返却はここです。営業時間は 10:00〜18:00 です。', 'Every chopper and e-bike starts and ends here. Open 10:00 to 18:00.')}</p>
-          <p class="d5-spot__tags"><AppTag tone="line">ACCESS</AppTag></p>
-        </article>
-      </div>
+      {/* d5 直し（別の目 13・14）: 出す店が1つの間は、店の写真のカードを外して ACCESS への1行に（店の写真はフッターにある） */}
+      <p class="sp-shop"><a href={pageHref('/access')}>{L('BEETLE RIDER 鎌倉（鎌倉駅から徒歩5分・10:00〜18:00）への行き方', 'How to get to BEETLE RIDER Kamakura (5 min on foot from Kamakura Station, open 10:00 to 18:00)')}<span aria-hidden="true"> ›</span></a></p>
     </div>
   </section>
 
@@ -123,6 +116,8 @@ const pageHref = (p: string) => localePath(p, lang) + '/';
 
 <style>
   .sp-top { padding-top: 0; }
+  .sp-shop { margin: 0; padding: 14px 0; border-block: var(--app-line-w) solid var(--app-line); font-size: var(--app-fs-15); line-height: 1.6; }
+  .sp-shop a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .sp-head { margin-top: 22px; }
   .sp-hero { margin-top: 32px; aspect-ratio: 21 / 9; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); }
   .sp-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
@@ -131,6 +126,7 @@ const pageHref = (p: string) => localePath(p, lang) + '/';
   .sp-two :global(.app-photo) { aspect-ratio: 4 / 3; }
   .sp-two :global(.app-photo > img) { object-position: 50% 60%; }
   .sp-two__lnk { position: absolute; inset: 0; z-index: 1; }
+  :global(.sp-two__c) { order: -1; }
   .sp-two :global(.app-photo__in) { z-index: 2; pointer-events: none; }
   .sp-two :global(.app-photo__in .d5-book) { pointer-events: auto; }
   .sp-two :global(.app-photo__in .app-h3) { margin: 6px 0 10px; }

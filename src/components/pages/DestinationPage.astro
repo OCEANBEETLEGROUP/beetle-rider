@@ -98,7 +98,7 @@ const DATA: Record<string, { ja: D; en: D }> = {
         { name: '天山湯治郷', desc: '山あいの日帰り温泉。タトゥーがあっても入れます。' },
         { name: '芦ノ湖', desc: '泊まるなら湖のそばへ。朝は静かな湖と富士が見えます。' },
       ],
-      facts: ['鎌倉から片道 約45km・90分', 'ターンパイクなどの料金所は、現金も持っていってください', '日帰りできます。泊まるなら MULTI-DAY です'],
+      facts: ['鎌倉から片道 約45km・90分', 'ターンパイクなどの料金所は、現金も持っていってください', '日帰りは8時間。泊まるなら2日のプランです'],
       planNote: '日帰りは DAY RIDE、1泊2日は MULTI-DAY で予約します。<span class="hm-nw">5日以上前</span>は無料でキャンセルできます。',
     },
     en: {
@@ -114,8 +114,8 @@ const DATA: Record<string, { ja: D; en: D }> = {
         { name: 'Tenzan Tojikyo', desc: 'A day-use hot spring in the hills. Guests with tattoos are welcome.' },
         { name: 'Lake Ashi', desc: 'Staying overnight? Sleep by the lake. Calm water and Mt. Fuji at dawn.' },
       ],
-      facts: ['About 45km, 90 min one way from Kamakura', 'Carry cash: some toll gates are cash-only', 'Day trip OK. Overnight: MULTI-DAY'],
-      planNote: 'Day trip: DAY RIDE. Overnight: MULTI-DAY. Free cancellation more than 5 days before.',
+      facts: ['About 45km, 90 min one way from Kamakura', 'Carry cash: some toll gates are cash-only', 'Day trip: 8 hours. Stay the night: 2-day plan.'],
+      planNote: 'Day trip: DAY RIDE. Overnight: MULTI-DAY. Free cancellation 5 or more days before.',
     },
   },
   fuji: {
@@ -149,7 +149,7 @@ const DATA: Record<string, { ja: D; en: D }> = {
         { name: 'Oshino Hakkai', desc: "Ponds fed by Mt. Fuji's spring water. Stop for cold water and soba." },
       ],
       facts: ['About 100km, 2 hours or more from Kamakura via Hakone', 'Carry cash for tolls and mountain areas', 'MULTI-DAY (2 days or more)'],
-      planNote: 'Fuji is a MULTI-DAY route. Free cancellation more than 5 days before.',
+      planNote: 'Fuji is a MULTI-DAY route. Free cancellation 5 or more days before.',
     },
   },
   nightrun: {
@@ -197,7 +197,7 @@ const bookMulti = { cls: 'chopper' as const, plan: 'chopper-multiday', lang };
 const m2 = chopperMulti[0], m3 = chopperMulti[1];
 const plansD5 = dest === 'hakone'
   ? [
-      { name: '8 HOURS', price: yenP(chopperDay[2].yen), text: en ? 'A day trip.' : '日帰りで。', target: bookDay },
+      { name: '8 HOURS', price: yenP(chopperDay[2].yen), text: en ? 'A day trip.' : '日帰りで。', target: { ...bookDay, hours: 8 } },
       { name: '2 DAYS', price: yenP(m2.yen), text: en ? `One night. ${yenP(perDay(m2))} per day.` : `1泊2日。1日あたり ${yenP(perDay(m2))}。`, target: bookMulti },
     ]
   : dest === 'fuji'
@@ -210,7 +210,7 @@ const plansD5 = dest === 'hakone'
     ];
 const fleetPrice = dest === 'hakone' ? `${yenP(chopperDay[2].yen)} / 8H` : `${yenP(m2.yen)} / 2 DAYS`;
 const priceNotes = en
-  ? ['Helmet, gloves, liability insurance and a pre-ride briefing included. Fuel and tolls are not included.', 'Open dates show in the booking calendar. Your booking is confirmed as soon as you pay. Free cancellation more than 5 days before.']
+  ? ['Helmet, gloves, liability insurance and a pre-ride briefing included. Fuel and tolls are not included.', 'Open dates show in the booking calendar. Your booking is confirmed as soon as you pay. Free cancellation 5 or more days before.']
   : ['ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。ガソリン代と高速の料金は別です。', '空きは予約のカレンダーで見られます。支払いが済むと、その場で確定します。5日以上前は無料でキャンセルできます。'];
 const destTabs = [
   { label: 'ABOUT', href: '#route' },
@@ -221,6 +221,8 @@ const destTabs = [
   { label: 'LICENSE', href: '#licenseCheck' },
 ];
 const crumbName = { hakone: 'HAKONE', fuji: 'MT. FUJI', nightrun: 'TOKYO NIGHT RUN' }[dest];
+// d5 直し（別の目 12）: 頭に「チョッパーで行く」を出す（時間は地図の字と同じ）
+const TIME_TAG = en ? { hakone: 'BY CHOPPER FROM KAMAKURA · 90 MIN', fuji: 'BY CHOPPER FROM KAMAKURA · 2 HRS', nightrun: 'BY CHOPPER FROM KAMAKURA · 70 MIN' }[dest] : { hakone: '鎌倉からチョッパーで90分', fuji: '鎌倉からチョッパーで2時間', nightrun: '鎌倉からチョッパーで70分' }[dest];
 const bookFirst = dest === 'hakone' ? bookDay : bookMulti;
 const bookLabel = en ? 'CHECK DATES & BOOK' : '空きを見て予約';
 const fromDest = dest === 'hakone' ? (en ? `FROM ${yenP(chopperDay[2].yen)}` : `${yenP(chopperDay[2].yen)}〜`) : (en ? `FROM ${yenP(m2.yen)}` : `${yenP(m2.yen)}〜`);
@@ -259,7 +261,7 @@ const noDash = (s: string) => noDashFor(s, lang);
        🔴 DATA の文・数・写真は1つも変えていない（時間は「鎌倉から」の出どころ付きのまま）。並べ方と形だけ */}
 
   {/* Hero: 角丸の面いっぱいの写真。左下に行き先の名前と札、右上に縦書きの明朝の看板 */}
-  <div class="app-wrap"><AppCrumb items={[{ label: 'CHOPPER', href: localePath('/chopper', lang) + '/' }, { label: 'SPOTS', href: localePath('/spots', lang) + '/#chopper' }, { label: crumbName }]} /></div>
+  <div class="app-wrap"><AppCrumb items={[{ label: 'SPOTS', href: localePath('/spots', lang) + '/#chopper' }, { label: crumbName }]} /></div>
   <section class="app-hero dp-hero" aria-labelledby="dpTitle">
     <div class="dp-hero__media" data-par="0.1">
       <img src={L.hero} alt={L.title} loading="eager" />
@@ -267,7 +269,7 @@ const noDash = (s: string) => noDashFor(s, lang);
     <span class="br-kanji dp-hero__kanji" lang="ja" aria-hidden="true">{SIGN}</span>
     <div class="app-hero__in dp-hero__in">
       <h1 class="br-d dp-hero__title" id="dpTitle">{L.title}</h1>
-      <p class="dp-hero__tags"><span class:list={['app-tag', 'dp-tag', !en && 'dp-tag--jp']}>{L.tag}</span></p>
+      <p class="dp-hero__tags"><span class:list={['app-tag', 'dp-tag', !en && 'dp-tag--jp']}>{L.tag}</span><span class:list={['app-tag app-tag--white', 'dp-tag', !en && 'dp-tag--jp']}>{TIME_TAG}</span></p>
       <div class="dp-hero__book"><AppBook target={bookFirst} data-book-at="dest-hero">{bookLabel}</AppBook></div>
     </div>
   </section>

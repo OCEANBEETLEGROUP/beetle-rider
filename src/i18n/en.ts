@@ -109,7 +109,7 @@ export default {
   'ebike.faq.extension.title': 'Extension Fees',
   'ebike.faq.extension.content': 'Overtime is charged at ¥500 per 15 minutes. Please inform our staff if you need more time.',
   'ebike.faq.cancel.title': 'Cancellation Policy',
-  'ebike.faq.cancel.content': 'More than 24 hours before: Free cancellation<br>Less than 24 hours before: 100% of the fare',
+  'ebike.faq.cancel.content': '24 hours or more before: Free cancellation<br>Within 24 hours: 100% of the fare',
 
   // === CHOPPER PAGE ===
   'chopper.hero.label': 'CHOPPER EXPERIENCE',
@@ -157,7 +157,7 @@ export default {
   'chopper.faq.clothing.title': 'What Should I Wear?',
   'chopper.faq.clothing.content': 'Long sleeves, long pants, and boots are recommended. We may refuse the ride if you come in sandals or shorts. Please bring warm layers depending on the weather.',
   'chopper.faq.tandem.title': 'Is Two-Up Riding Available?',
-  'chopper.faq.tandem.content': 'Two-up riding is available on five bikes: HELL FIRE, COKE, SHOGUN, RILEY and INDIGO. Add it when you book (+¥5,000). O.N.E, VISION and MILES are solo only.',
+  'chopper.faq.tandem.content': 'Two-up riding is available on five bikes: HELL FIRE, COKE, SHOGUN, RILEY and INDIGO. Add it when you book (the price is shown on the booking screen). O.N.E, VISION and MILES are solo only.',
   'chopper.faq.checkin.title': 'Check-in & Return',
   'chopper.faq.checkin.content': 'Please arrive 15 minutes before your reservation time. Return the vehicle by the end of your reserved time. Late arrivals may result in reduced ride time.',
   'chopper.faq.fuel.title': 'Fuel',
@@ -171,11 +171,11 @@ export default {
   'chopper.faq.extension.title': 'Extension Fees',
   'chopper.faq.extension.content': 'Overtime is charged at ¥1,250 per 15 minutes. Please inform our staff if you need more time.',
   'chopper.faq.cancel.title': 'Cancellation Policy',
-  'chopper.faq.cancel.content': 'More than 5 days before: Free cancellation<br>5 to 3 days before: 50% of the fare<br>3 to 1 days before: 70% of the fare<br>Same day: 100% of the fare',
+  'chopper.faq.cancel.content': '5 or more days before: Free cancellation<br>5 to 3 days before: 50% of the fare<br>3 to 1 days before: 70% of the fare<br>Within 24 hours: 100% of the fare',
 
   // === CHOPPER DETAIL ===
   'detail.backToFleet': 'Back to Fleet',
-  'detail.available': 'Available',
+  'detail.available': 'IN SERVICE',
   'detail.plans.label': 'BOOK THIS MACHINE',
   'detail.plans.heading': 'Book Your Ride.',
   'detail.dayride.name': 'DAY RIDE',
@@ -279,6 +279,6 @@ export default {
   'common.perDay': '/ day',
   'common.per4h': '/ 4H',
   'common.per2days': '/ 2days',
-  'common.freeCancelChopper': 'Free cancellation more than 5 days before',
-  'common.freeCancelEbike': 'Free cancellation until 24h before',
+  'common.freeCancelChopper': 'Free cancellation 5 or more days before',
+  'common.freeCancelEbike': 'Free cancellation 24 hours or more before',
 } as const;

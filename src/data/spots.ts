@@ -33,8 +33,8 @@ export interface Spot {
   page?: string;
 }
 
-const from2: T = { ja: '2 HOURS から', en: 'FROM 2 HOURS' };
-const from4: T = { ja: '4 HOURS から', en: 'FROM 4 HOURS' };
+const from2: T = { ja: '2時間から', en: 'FROM 2 HOURS' };
+const from4: T = { ja: '4時間から', en: 'FROM 4 HOURS' };
 
 /** E-BIKE で行ける6つ（FOUNDATION 4-3 の 6） */
 export const ebikeSpots: Spot[] = [
@@ -77,7 +77,7 @@ export const ebikeSpots: Spot[] = [
   },
   {
     id: 'crossing', ride: 'ebike',
-    name: { ja: '鎌倉高校前の踏切', en: 'Kamakurakokomae Crossing' },
+    name: { ja: '鎌倉高校前の踏切', en: 'Kamakura-Kokomae Crossing' },
     time: null,
     text: { ja: '海の前を江ノ電が横切る踏切です。江ノ島へ行く途中にあります。', en: 'The Enoden train crosses with the sea behind it. On the way to Enoshima.' },
     img: '/assets/spots/spot-crossing.webp', pos: '50% 50%',
@@ -105,7 +105,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: '134号線を西へ。海の向こうに島と、晴れた日は富士山が見えます。', en: 'West on Route 134. The island ahead and, on a clear day, Mt. Fuji.' },
     img: '/assets/spots/spot-eno-chopper.webp', pos: '50% 62%',
     alt: { ja: '江ノ島の橋の上のチョッパー', en: 'A chopper on the bridge to Enoshima' },
-    tags: [{ ja: '4 HOURS', en: '4 HOURS' }],
+    tags: [{ ja: '4時間', en: '4 HOURS' }],
   },
   {
     id: 'zus', ride: 'chopper',
@@ -114,7 +114,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: '鎌倉から東へ。静かな入り江と、御用邸のある海岸線です。', en: 'East of Kamakura. Quiet coves and the shoreline by the Imperial Villa.' },
     img: '/assets/route/ZUSHI.webp', pos: '50% 50%',
     alt: { ja: '逗子マリーナ', en: 'Zushi Marina' },
-    tags: [{ ja: '4 HOURS', en: '4 HOURS' }],
+    tags: [{ ja: '4時間', en: '4 HOURS' }],
   },
   {
     id: 'suka', ride: 'chopper',
@@ -122,7 +122,7 @@ export const chopperSpots: Spot[] = [
     time: { ja: '鎌倉から40分', en: '40 min from Kamakura' },
     text: { ja: '三浦半島の海沿いを走って着きます。', en: 'Along the coast of the Miura Peninsula.' },
     img: null,
-    tags: [{ ja: '6 HOURS', en: '6 HOURS' }],
+    tags: [{ ja: '6時間', en: '6 HOURS' }],
   },
   {
     id: 'hak', ride: 'chopper',
@@ -131,7 +131,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: 'ターンパイクを上り、芦ノ湖へ。タトゥーがあっても入れる温泉もあります。', en: 'Up the Turnpike to Lake Ashi. There is a tattoo-friendly onsen too.' },
     img: '/assets/route/HAKONE.webp', pos: '50% 50%',
     alt: { ja: '箱根・芦ノ湖の鳥居', en: 'The torii gate on Lake Ashi, Hakone' },
-    tags: [{ ja: '8 HOURS', en: '8 HOURS' }],
+    tags: [{ ja: '8時間', en: '8 HOURS' }],
     page: '/hakone',
   },
   {
@@ -141,7 +141,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: '箱根を越えて富士五湖へ。泊まりで行きます。', en: 'Past Hakone to the Fuji Five Lakes. An overnight trip.' },
     img: '/assets/route/MT FUJI VIEW.webp', pos: '50% 50%',
     alt: { ja: '湖の向こうの富士山', en: 'Mt. Fuji across the lake' },
-    tags: [{ ja: '2 DAYS', en: '2 DAYS' }],
+    tags: [{ ja: '2日', en: '2 DAYS' }],
     page: '/fuji',
   },
   {
@@ -151,7 +151,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: 'ベイブリッジを渡って、夜の首都高へ。泊まりで行きます。タンデムでは C1 を走れません。', en: 'Over the Bay Bridge onto the Tokyo expressways at night. An overnight trip. No passengers on the C1 loop.' },
     img: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', pos: '50% 50%',
     alt: { ja: '夜の首都高を走るチョッパー', en: 'A chopper on the Tokyo expressway at night' },
-    tags: [{ ja: '2 DAYS', en: '2 DAYS' }],
+    tags: [{ ja: '2日', en: '2 DAYS' }],
     page: '/night-run',
   },
   {
@@ -179,7 +179,10 @@ export const homeSpots = (): Spot[] => {
 };
 
 /** /chopper/ の The Road.（6枚）: 江ノ島・逗子と葉山・横須賀・箱根・富士山・東京の夜 */
-export const chopperRoadSpots = (): Spot[] => { const l = chopperSpots.filter((s) => s.id !== 'shi'); return [...l.filter((s) => s.img), ...l.filter((s) => !s.img)]; };
+// d5 直し（別の目 11・まとめ役 12/18）: 写真の無い場所（横須賀・下田）はカードに出さない（地図の印だけ）
+export const chopperRoadSpots = (): Spot[] => chopperSpots.filter((s) => s.img);
+/** カードに出す場所（写真のある物） */
+export const withPhoto = (l: Spot[]): Spot[] => l.filter((s) => s.img);
 /** 写真のある場所を先に（写真なしの行は後ろ）＝並びに穴が空かない */
 export const photosFirst = (l: Spot[]): Spot[] => [...l.filter((s) => s.img), ...l.filter((s) => !s.img)];
 

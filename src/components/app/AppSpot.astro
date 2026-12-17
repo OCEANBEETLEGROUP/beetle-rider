@@ -8,8 +8,10 @@
 import AppIc from './AppIc.astro';
 import AppTag from './AppTag.astro';
 import { st, type Spot } from '../../data/spots';
-interface Props { spot: Spot; lang?: string; href?: string; spotsImg?: boolean; idAttr?: boolean; i?: number; class?: string; }
-const { spot, lang = 'ja', href, spotsImg, idAttr, i = 0, class: klass } = Astro.props;
+interface Props { spot: Spot; lang?: string; href?: string; spotsImg?: boolean; idAttr?: boolean; i?: number; class?: string; ridePrefix?: boolean; }
+const { spot, lang = 'ja', href, spotsImg, idAttr, i = 0, class: klass, ridePrefix } = Astro.props;
+// d5 直し（別の目 19）: 乗り物が混ざる所（トップ）は札の頭に乗り物を書く
+const pre = ridePrefix ? (spot.ride === 'ebike' ? 'E-BIKE ' : 'CHOPPER ') : '';
 const en = lang === 'en';
 const src = spotsImg && spot.imgSpots ? spot.imgSpots.src : spot.img;
 const alt = spotsImg && spot.imgSpots ? st(spot.imgSpots.alt, lang) : spot.alt ? st(spot.alt, lang) : st(spot.name, lang);
@@ -29,8 +31,9 @@ const PhTag = href ? 'a' : 'div';
   <p class="d5-spot__d">{st(spot.text, lang)}</p>
   {(spot.tags.length > 0 || spot.page) && (
     <p class="d5-spot__tags">
-      {spot.tags.map((t) => <AppTag tone={tone}>{st(t, lang)}</AppTag>)}
+      {spot.tags.map((t) => <AppTag tone={tone} jp={!en && /[ぁ-んァ-ン一-龥]/.test(st(t, lang))}>{pre}{st(t, lang)}</AppTag>)}
     </p>
   )}
+  {spot.page && href && <a class="d5-spot__more" href={href}>{en ? 'SEE ROUTE' : 'ルートを見る'}<span aria-hidden="true"> ›</span></a>}
   {credit && <p class="d5-spot__cr">Photo: <a href={credit.src} target="_blank" rel="noopener">{credit.name}</a> / <a href={credit.licUrl} target="_blank" rel="noopener">{credit.license}</a>{en ? ' (cropped)' : '（切り抜き）'}</p>}
 </article>
