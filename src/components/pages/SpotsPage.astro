@@ -1,0 +1,138 @@
+---
+/**
+ * 行く場所（/spots/・/en/spots/）d5・2026-12-18・FOUNDATION 4-4・台帳 W17・W18・一覧の 52。
+ *   頭（h1・一言・横いっぱいの写真）→ タブ（BY E-BIKE・BY CHOPPER・OUR SHOPS・右に予約）→ By E-Bike.（6つ＋回り方＋予約）→ By Chopper.（7つ＋予約）
+ *   → Our Shops.（鎌倉の店。茅ヶ崎店と BREAKFAST CLUB は営業時間などが確かめられていない＝出さない）→ 締めの2枚 → DM
+ *   場所の中身は src/data/spots.ts（トップ・/chopper/・/ebike/ の場所のカードと同じデータ）。写真のある場所を先に並べる（写真なしの行は後ろ）
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppHead from '../app/AppHead.astro';
+import AppTabs from '../app/AppTabs.astro';
+import AppBook from '../app/AppBook.astro';
+import AppSpot from '../app/AppSpot.astro';
+import AppTag from '../app/AppTag.astro';
+import AppBtn from '../app/AppBtn.astro';
+import AppAsk from '../app/AppAsk.astro';
+import AppPhoto from '../app/AppPhoto.astro';
+import AppCrumb from '../app/AppCrumb.astro';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { ebikeSpots, chopperSpots, ebikeByLength, photosFirst } from '../../data/spots';
+import { bookingUrl } from '../../lib/booking';
+
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
+const bookC = { cls: 'chopper' as const, plan: 'chopper-day', lang };
+const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+const book = L('空きを見て予約', 'CHECK DATES & BOOK');
+const title = L('行く場所｜鎌倉・江ノ島・箱根・富士｜BEETLE RIDER', 'Places to Ride: Kamakura, Enoshima, Hakone, Mt. Fuji｜BEETLE RIDER');
+const desc = L('BEETLE RIDER の E-BIKE とチョッパーで行ける場所。鶴岡八幡宮・鎌倉大仏・長谷寺・由比ヶ浜・鎌倉高校前の踏切・江ノ島、箱根・富士・東京の夜。', 'Where to ride from BEETLE RIDER in Kamakura: Tsurugaoka Hachimangu, the Great Buddha, Hasedera, Yuigahama, Enoshima by e-bike. Hakone, Mt. Fuji and Tokyo by chopper.');
+const tabs = [
+  { label: 'BY E-BIKE', href: '#ebike' },
+  { label: 'BY CHOPPER', href: '#chopper' },
+  { label: 'OUR SHOPS', href: '#shops' },
+];
+const pageHref = (p: string) => localePath(p, lang) + '/';
+---
+<BaseLayout title={title} description={desc} activePage="spots" headerLogo="chopper">
+  <section class="app-sec sp-top">
+    <div class="app-wrap">
+      <AppCrumb items={[{ label: 'HOME', href: localePath('/', lang) }, { label: 'SPOTS' }]} />
+      <div class="app-head sp-head">
+        <div class="app-head__t"><h1 class="app-h1">Places to Ride.</h1><p class="app-sub">{L('鎌倉の寺と海。その先の箱根・富士・東京。', 'Temples and the sea in Kamakura. Then Hakone, Mt. Fuji and Tokyo.')}</p></div>
+      </div>
+      <div class="sp-hero"><img src="/assets/chopper/promo/2512080008.webp" alt={L('海沿いに並ぶチョッパー。奥に江ノ島と富士山', 'Choppers lined up by the sea, with Enoshima and Mt. Fuji behind')} width="1600" height="686" decoding="async" /></div>
+    </div>
+  </section>
+
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs}>
+    <AppBook home lang={lang} small data-book-at="spots-tabs">{en ? 'BOOK' : '予約する'}</AppBook>
+  </AppTabs>
+
+  <section class="app-sec app-pink sp-sec" id="ebike" aria-labelledby="sp-e-t">
+    <div class="app-wrap">
+      <AppHead title="By E-Bike." sub={L('免許なしで行ける、鎌倉の中の6つ。', 'Six places in Kamakura. No license needed.')} id="sp-e-t" />
+      <div class="d5-spots">
+        {photosFirst(ebikeSpots).map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} spotsImg idAttr />)}
+      </div>
+      <p class="d5-len__h">{L('長さごとの回り方', 'HOW FAR BY LENGTH')}</p>
+      <ul class="d5-len">
+        {ebikeByLength.map((r) => <li><AppTag tone="line">{r.k}</AppTag><span>{en ? r.en : r.ja}</span></li>)}
+      </ul>
+      <div class="d5-more sp-book"><AppBook target={bookE} tone="pink" data-book-at="spots-ebike">{book}</AppBook></div>
+    </div>
+  </section>
+
+  <section class="app-sec sp-sec" id="chopper" aria-labelledby="sp-c-t">
+    <div class="app-wrap">
+      <AppHead title="By Chopper." sub={L('鎌倉からの時間は、チョッパーで走る片道の目安です。', 'Times are one way from Kamakura by chopper.')} id="sp-c-t" />
+      <div class="d5-spots">
+        {photosFirst(chopperSpots).map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} idAttr href={sp.page ? pageHref(sp.page) : undefined} />)}
+      </div>
+      <div class="d5-more sp-book"><AppBook target={bookC} data-book-at="spots-chopper">{book}</AppBook></div>
+    </div>
+  </section>
+
+  <section class="app-sec sp-sec" id="shops" aria-labelledby="sp-s-t">
+    <div class="app-wrap">
+      <AppHead title="Our Shops." sub={L('出発は鎌倉の店から。鎌倉駅から歩いて5分です。', 'You start from our shop in Kamakura, 5 minutes on foot from Kamakura Station.')} id="sp-s-t" />
+      <div class="d5-spots d5-spots--2">
+        <article class="d5-spot">
+          <a class="d5-spot__ph" href={pageHref('/access')}><img src="/assets/shop/BR_SHOP_FRONT.webp" alt={L('BEETLE RIDER 鎌倉の店構え', 'BEETLE RIDER Kamakura storefront')} loading="lazy" decoding="async" /><span class="d5-spot__go" aria-hidden="true"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span></a>
+          <h3 class:list={['d5-spot__n', en && 'd5-spot__n--en']}><a href={pageHref('/access')}>{L('BEETLE RIDER 鎌倉', 'BEETLE RIDER Kamakura')}</a></h3>
+          <p class="d5-spot__t">{L('鎌倉駅から徒歩5分', '5 min on foot from Kamakura Station')}</p>
+          <p class="d5-spot__d">{L('CHOPPER と E-BIKE の出発と返却はここです。営業時間は 10:00〜18:00 です。', 'Every chopper and e-bike starts and ends here. Open 10:00 to 18:00.')}</p>
+          <p class="d5-spot__tags"><AppTag tone="line">ACCESS</AppTag></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-sec sp-two" aria-labelledby="sp-two-t">
+    <div class="app-wrap">
+      <AppHead title="Two Roads. One Obsession." id="sp-two-t" />
+      <div class="app-two">
+        <AppPhoto class="app-in sp-two__e">
+          <img src="/assets/ebike/ebike0035.webp" alt={L('鎌倉で E-BIKE に乗るお客さん', 'Riders with e-bikes in Kamakura')} loading="lazy" decoding="async" />
+          <a class="sp-two__lnk" href={pageHref('/ebike')} aria-label={L('E-BIKE のページ', 'E-BIKE page')}></a>
+          <Fragment slot="in">
+            <AppTag tone="pink">E-BIKE</AppTag>
+            <b class="app-h3">No License. Just Ride.</b>
+            <AppBook target={bookE} tone="pink" block data-book-at="spots-two-ebike">{book}</AppBook>
+          </Fragment>
+        </AppPhoto>
+        <AppPhoto class="app-in sp-two__c" style="--app-i:1">
+          <img src="/assets/chopper/promo/R0006459.webp" alt={L('チョッパーとお客さん', 'A rider with a chopper')} loading="lazy" decoding="async" />
+          <a class="sp-two__lnk" href={pageHref('/chopper')} aria-label={L('CHOPPER のページ', 'CHOPPER page')}></a>
+          <Fragment slot="in">
+            <AppTag>CHOPPER</AppTag>
+            <b class="app-h3">1 of 1. Your Machine Awaits.</b>
+            <AppBook target={bookC} block data-book-at="spots-two-chopper">{book}</AppBook>
+          </Fragment>
+        </AppPhoto>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-sec" id="ask">
+    <div class="app-wrap">
+      <AppAsk links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper', lang) + '/#licenseCheck', avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sp-top { padding-top: 0; }
+  .sp-head { margin-top: 22px; }
+  .sp-hero { margin-top: 32px; aspect-ratio: 21 / 9; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); }
+  .sp-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .sp-book { justify-content: flex-start; }
+  .sp-book :global(.d5-book) { min-width: 320px; }
+  .sp-two :global(.app-photo) { aspect-ratio: 4 / 3; }
+  .sp-two :global(.app-photo > img) { object-position: 50% 60%; }
+  .sp-two__lnk { position: absolute; inset: 0; z-index: 1; }
+  .sp-two :global(.app-photo__in) { z-index: 2; pointer-events: none; }
+  .sp-two :global(.app-photo__in .d5-book) { pointer-events: auto; }
+  .sp-two :global(.app-photo__in .app-h3) { margin: 6px 0 10px; }
+  @media (max-width: 767px) { .sp-book :global(.d5-book) { min-width: 0; width: 100%; } }
+</style>
