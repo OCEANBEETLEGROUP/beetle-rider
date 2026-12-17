@@ -67,7 +67,7 @@ const enSub = (s: string): Piece[] => { const [a, b] = tail(s); return b ? [...n
 // 扉の一言（今の字のまま）。CHOPPER の日本語は「…の」の後ろで2行に分ける（768〜1279px は2行・スマホと PC は1行に流す＝.app-l--sp）
 const subE = t('home.hero.ebike.sub') as string;
 const subC = t('home.hero.chopper.sub') as string;
-const subCParts = !en ? (subC.match(/^(.+?の)(.+)$/)?.slice(1) ?? [subC]) : [subC];
+const subCParts = [subC];   // d5: 一言が「鎌倉の海沿いを、チョッパーで走る。」に替わった＝「の」で2行に割らない
 
 // TWO ROADS の写真（今の写真・幅の違う写し ../home/photos.ts）
 const roadE = photo('/assets/ebike/ebike0035.webp');
@@ -124,9 +124,8 @@ const bookLabel = en ? 'CHECK DATES & BOOK' : '空きを見て予約';
     </a>
     <a class="app-door hm-door" href={localePath('/chopper', lang)} data-k="chopper" data-vt="chopper">
       {/* d5（一覧の 5）: 手袋のアップのあと（12 秒・寺の門の前のチョッパー）から */}
-      <video autoplay muted playsinline preload="metadata" poster="/assets/chopper/promo/2512080008.webp" data-start="12" aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
-        <source src="/assets/video/CHOPPER.mp4#t=12" type="video/quicktime">
-        <source src="/assets/video/CHOPPER.mp4#t=12" type="video/mp4">
+      <video autoplay muted playsinline preload="metadata" poster="/assets/chopper/promo/2512080008.webp" loop aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
+                <source src="/assets/video/CHOPPER_12s.mp4" type="video/mp4">
       </video>
       <div class="app-door__in">
         <h2 class="app-h1 app-door__t">Chopper</h2>
@@ -234,9 +233,9 @@ const bookLabel = en ? 'CHECK DATES & BOOK' : '空きを見て予約';
     /* d5（一覧の 5）: CHOPPER の扉の動画は 12 秒から。最後まで行ったら同じ秒に戻す */
     document.querySelectorAll<HTMLVideoElement>('video[data-start]').forEach((v) => {
       const st = parseFloat(v.dataset.start || '0');
-      const go = () => { try { if (v.currentTime < st) v.currentTime = st; } catch (e) {} };
-      v.addEventListener('loadedmetadata', go);
-      if (v.readyState >= 1) go();
+      const go = () => { try { if (v.readyState >= 1 && !v.seeking && v.currentTime < st - 0.25) v.currentTime = st; } catch (e) {} };
+      ['loadedmetadata', 'loadeddata', 'canplay', 'playing', 'timeupdate'].forEach((ev) => v.addEventListener(ev, go));
+      go();
       v.addEventListener('ended', () => { v.currentTime = st; v.play().catch(() => {}); });
     });
   </script>

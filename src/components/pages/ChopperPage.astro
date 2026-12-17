@@ -140,9 +140,8 @@ const chopperSchema = [
   {/* 1. 最初の画面（KIT.md 3-19 の .app-hero）: 角丸の面いっぱいの動画（今の動画とポスターのまま）・下に題。ページの移り変わりの名前 chopper（トップの扉と同じ名前） */}
   <section class="app-hero app-hero--bleed cp-hero" id="hero" aria-label="CHOPPER" data-vt="chopper">
     {/* d5（一覧の 5）: 動画は残し、手袋のアップのあと（12 秒＝寺の門の前のチョッパー）から始める。poster は海・江ノ島・富士山・並んだチョッパー */}
-    <video autoplay muted playsinline preload="metadata" poster="/assets/chopper/promo/2512080008.webp" id="heroVideo" data-start="12" aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
-      <source src="/assets/video/CHOPPER.mp4#t=12" type="video/quicktime">
-      <source src="/assets/video/CHOPPER.mp4#t=12" type="video/mp4">
+    <video autoplay muted playsinline preload="metadata" poster="/assets/chopper/promo/2512080008.webp" id="heroVideo" loop aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
+            <source src="/assets/video/CHOPPER_12s.mp4" type="video/mp4">
     </video>
     <div class="app-hero__in">
       <h1 class="app-h1 cp-hero__t"><span class="app-l">RIDE A CHOPPER</span> <span class="app-l">IN JAPAN.</span></h1>
@@ -316,9 +315,9 @@ const chopperSchema = [
     /* d5（一覧の 5）: 最初の画面の動画は 12 秒から。最後まで行ったら同じ秒に戻す */
     document.querySelectorAll<HTMLVideoElement>('video[data-start]').forEach((v) => {
       const st = parseFloat(v.dataset.start || '0');
-      const go = () => { try { if (v.currentTime < st) v.currentTime = st; } catch (e) {} };
-      v.addEventListener('loadedmetadata', go);
-      if (v.readyState >= 1) go();
+      const go = () => { try { if (v.readyState >= 1 && !v.seeking && v.currentTime < st - 0.25) v.currentTime = st; } catch (e) {} };
+      ['loadedmetadata', 'loadeddata', 'canplay', 'playing', 'timeupdate'].forEach((ev) => v.addEventListener(ev, go));
+      go();
       v.addEventListener('ended', () => { v.currentTime = st; v.play().catch(() => {}); });
     });
 
