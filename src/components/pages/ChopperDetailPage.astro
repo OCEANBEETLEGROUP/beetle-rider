@@ -65,9 +65,13 @@ const metaDesc = en
     : `${vehicle.base}ベースの世界に1台のカスタムチョッパー「${vehicle.name}」を鎌倉でレンタル。4時間 ¥${dayPriceFormatted}。5日以上前は無料キャンセル。大型二輪免許が必要です。`);
 // d5（W24・一覧の 108）: タンデムの5台・写真の下の1行（今ある事実だけで組む＝年式と型・フレーム・タンデム）
 const tandem = isTandem(vehicle.slug);
+// d5 最後の直し: 型（style）が Chopper のときだけ「リジッドフレームのチョッパー」。Bobber などは型の名前だけ（リジッドと言い切らない・O.N.E のフレームは JOSE に聞く）
+const styleName = (vehicle.style || 'Chopper');
+const frameJa = stockFrame ? '純正のフレーム（リアサスあり）' : styleName === 'Chopper' ? 'リジッドフレームのチョッパー' : styleName === 'Bobber' ? 'ボバー' : styleName;
+const frameEn = stockFrame ? 'stock-frame Sportster (rear suspension)' : styleName === 'Chopper' ? 'rigid-frame chopper' : styleName.toLowerCase();
 const oneLine = en
-  ? `${vehicle.base} · ${stockFrame ? 'stock-frame Sportster (rear suspension)' : 'rigid-frame chopper'} · ${tandem ? 'takes a passenger' : 'solo only'}`
-  : `${vehicle.base}・${stockFrame ? '純正のフレーム（リアサスあり）' : 'リジッドフレームのチョッパー'}・${tandem ? '二人乗りできます' : '1人乗り'}`;
+  ? `${vehicle.base} · ${frameEn} · ${tandem ? 'takes a passenger' : 'solo only'}`
+  : `${vehicle.base}・${frameJa}・${tandem ? '二人乗りできます' : '1人乗り'}`;
 const tandemFee = yenD5(extras.chopperTandem);
 const dayDesc = en
   ? '4 hours ¥22,000 / 6 hours ¥27,000 / 8 hours ¥32,000. Choose your hours when you book. The shop is open 10:00 to 18:00.'

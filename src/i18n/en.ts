@@ -3,9 +3,9 @@ export default {
   'meta.home.title': 'BEETLE RIDER｜Chopper & E-Bike Rental in Kamakura, Japan',
   'meta.home.desc': 'Rent a vintage chopper (Harley) or e-bike in Kamakura, Japan. No license needed for e-bikes. Book today, ride today. Walking distance from Kamakura Station. BEETLE RIDER by OCEANBEETLE.',
   'meta.chopper.title': 'Chopper Rental in Kamakura, Japan｜BEETLE RIDER',
-  'meta.chopper.desc': 'Rent a vintage chopper (Harley-based) in Kamakura, Japan. Ride the legendary Route 134 coastline. Motorcycle license + IDP required. BEETLE RIDER.',
+  'meta.chopper.desc': 'Rent a Harley-based chopper in Kamakura, Japan. Ride coastal Route 134. ¥22,000 for 4 hours. Full motorcycle license required (visitors also need an IDP). 5 min on foot from Kamakura Station.',
   'meta.ebike.title': 'Kamakura Bike Rental: E-Bike & Bicycle Rental｜BEETLE RIDER',
-  'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, insurance plans available, same-day booking. 5 min from Kamakura Station.',
+  'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, liability insurance included, same-day booking. 5 min from Kamakura Station.',
   'meta.about.title': 'About｜BEETLE RIDER: Kamakura Bike Rental',
   'meta.about.desc': 'BEETLE RIDER: chopper & e-bike rental in Kamakura, Japan. A rental experience by OCEANBEETLE. Not just a rental.',
 
