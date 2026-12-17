@@ -140,9 +140,10 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   name: v.name,
   base: v.base,
   kind: v.style === 'Stock' ? 'Stock' : `Hard Tail ${v.style || 'Chopper'}`,
-  img: v.thumbnail.url + '?w=800&q=80',
-  imgW: v.thumbnail.width,
-  imgH: v.thumbnail.height,
+  // d5（一覧の 49）: O.N.E だけ一覧のカードは車体の全体が写る写真（gallery の頭）
+  img: (v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].url : v.thumbnail.url) + '?w=800&q=80',
+  imgW: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].width : v.thumbnail.width,
+  imgH: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].height : v.thumbnail.height,
   price: v.dayRidePrice,
   status: v.status?.[0] || 'active',
 }));
