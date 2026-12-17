@@ -51,8 +51,12 @@ const nw = (t: string) => `<span class="hm-nw">${esc(t)}</span>`;
 const jaTitle = (t: string) => {
   const parts = t.split(/([ァ-ヴー]+)/);   // 奇数番目がカタカナの語
   const lastK = parts.length >= 3 ? parts.length - 2 : -1;
+  // d5: 題の頭の短い句（4字まで）と次のカタカナの語は1つの塊に（「東京から」だけが1行の塊に見えないように）
+  if (parts.length >= 3 && parts[0].length >= 1 && parts[0].length <= 4 && parts[1].length >= 2 && parts[1].length <= 11) {
+    parts.splice(0, 2, '', parts[0] + parts[1]);
+  }
   return parts.map((x, i) => {
-    if (i % 2 === 1) return x.length >= 2 && x.length <= 11 ? nw(x) : esc(x);
+    if (i % 2 === 1) return x.length >= 2 && x.length <= 11 + 4 ? nw(x) : esc(x);
     if (i === parts.length - 1 && lastK > 0 && x.length >= 1 && x.length <= 6) return nw(x);
     return esc(x);
   }).join('');
