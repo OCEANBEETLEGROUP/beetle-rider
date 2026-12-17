@@ -30,7 +30,7 @@ Then, the bath. **Tenzan Tojikyo welcomes guests with tattoos**, which is rare f
 
 ## Day Trip or Overnight?
 
-- **Day trip:** leave 10 AM → Turnpike → Taikanzan → Tenzan → ride Route 134 home at golden hour. A [DAY RIDE](/en/chopper/) covers it.
+- **Day trip:** leave at 10 AM, then the Turnpike, Taikanzan and Tenzan, and ride Route 134 home at golden hour. A [DAY RIDE](/en/chopper/) covers it.
 - **Overnight:** stay by Lake Ashi and you get the empty lakeside road and morning Fuji. See the [MULTI-DAY plan](/en/hakone/).
 
 Full spot guide on our [Hakone page](/en/hakone/).

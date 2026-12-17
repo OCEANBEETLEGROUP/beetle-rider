@@ -16,7 +16,7 @@ You don't need a full day. Our favorite version of this is the **2-hour plan lea
 
 ## The Route
 
-1. **Garage → Zaimokuza Beach (7 min)**: get to the water first. At this hour the light comes in sideways and the sand goes gold, with Enoshima and Fuji lined up across the bay
+1. **Garage to Zaimokuza Beach (7 min)**: get to the water first. At this hour the light comes in sideways and the sand goes gold, with Enoshima and Fuji lined up across the bay
 2. **East along the shore, over the Kotsubo hill (10 min)**: fishing-port lanes and one short climb. On an e-bike, the hill never touches your legs
 3. **Zushi Marina (5 min)**: palm-lined promenades and a yacht harbor. For a moment you'll forget you're in Japan; this is Shonan's most cinematic sunset spot
 4. **Wait for sunset under the palms**: Fuji and Enoshima in silhouette across the water. The marina boardwalk is the best seat in the house
