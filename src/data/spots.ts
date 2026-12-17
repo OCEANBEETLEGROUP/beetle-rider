@@ -179,6 +179,8 @@ export const homeSpots = (): Spot[] => {
 };
 
 /** /chopper/ の The Road.（6枚）: 江ノ島・逗子と葉山・横須賀・箱根・富士山・東京の夜 */
-export const chopperRoadSpots = (): Spot[] => chopperSpots.filter((s) => s.id !== 'shi');
+export const chopperRoadSpots = (): Spot[] => { const l = chopperSpots.filter((s) => s.id !== 'shi'); return [...l.filter((s) => s.img), ...l.filter((s) => !s.img)]; };
+/** 写真のある場所を先に（写真なしの行は後ろ）＝並びに穴が空かない */
+export const photosFirst = (l: Spot[]): Spot[] => [...l.filter((s) => s.img), ...l.filter((s) => !s.img)];
 
 export const st = (t: T, lang: string) => (lang === 'en' ? t.en : t.ja);

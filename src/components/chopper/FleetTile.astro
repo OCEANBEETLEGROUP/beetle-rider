@@ -19,7 +19,7 @@
 import CmsImage from '../CmsImage.astro';
 import { localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
-
+import { isTandem } from '../../data/tandem';
 interface Props {
   v: {
     slug: string;
@@ -35,112 +35,63 @@ interface Props {
   lang: 'ja' | 'en';
   shelf?: 'br' | 'app';
   no?: string;
+  /** 写真の中の値段の字（d5・FOUNDATION 2-5）。無ければ 日「¥22,000〜」EN「FROM ¥22,000」 */
+  priceLabel?: string;
 }
-const { v, lang, shelf = 'br', no } = Astro.props;
+const { v, lang, shelf = 'br', priceLabel } = Astro.props;
+const en = lang === 'en';
 const more = t(lang, 'chopper.fleet.viewDetails') as string;
 const soon = v.status === 'hidden';
 const li = shelf === 'br' ? 'br-shelf__item fl-i' : 'fl-i fl-i--app';
-// 表紙の形（shelf="app"）で使う字
+// d5: 名前は microCMS の字（「HELL FIRE」）のまま。値段は「から」の形（一覧の 21・106）
+const price = priceLabel ?? (v.price ? (en ? `FROM ¥${v.price.toLocaleString()}` : `¥${v.price.toLocaleString()}〜`) : '');
+const tandem = isTandem(v.slug);
 const stock = v.kind === 'Stock';
-const words = v.name.split(/\s+/).filter(Boolean);
-const spine = [stock ? 'STOCK' : 'CHOPPER', v.base];
-const lic = lang === 'en' ? 'LICENSE + IDP' : '大型二輪 / IDP';
 ---
-
-{shelf === 'app' ? (
-  <li class={li}>
-    {(() => {
-      const Tag = soon ? 'div' : 'a';
-      return (
-        <Tag href={soon ? undefined : localePath('/chopper/' + v.slug, lang)} class:list={['app-cover fl-card', soon && 'fl-card--soon']} aria-label={soon ? undefined : `${v.name} ${more}`}>
-          <div class="app-cover__photo fl-ph">
-            <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={soon ? 'blur-[6px] brightness-50' : v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />
-            <span class="app-cover__mast"><b>BEETLE RIDER</b>{no && <span>{no}</span>}</span>
-            <span class="app-cover__spine">{spine.map((t, i) => <Fragment>{i > 0 && <i>|</i>}{t}</Fragment>)}</span>
-            <h3 class="app-cover__line fl-n">{words.map((w) => <span>{w}</span>)}</h3>
-            {soon && <span class="app-tag app-tag--ink fl-badge">COMING SOON</span>}
-            {!soon && v.status === 'maintenance' && <span class="app-tag app-tag--ink fl-badge">MAINTENANCE</span>}
-          </div>
-          <div class="app-cover__under">
-            <p class="app-cover__name fl-s">{v.kind}</p>
-            <div class="app-cover__meta fl-f">
-              <span class="app-cover__facts">
-                <span class:list={['app-tag app-tag--line', lang !== 'en' && 'fl-lic--jp']}>{lic}</span>
-                {!soon && v.price && <span class="app-cover__price fl-p">¥{v.price.toLocaleString()}<small>/ 4H</small></span>}
-              </span>
-              {!soon && <span class="app-cover__go" aria-hidden="true"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span>}
-            </div>
-          </div>
-        </Tag>
-      );
-    })()}
-  </li>
-) : soon ? (
-  <li class={li}>
-    <div class="app-photo fl-card fl-card--soon">
-      <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class="blur-[6px] brightness-50" />
-      <span class="app-tag app-tag--ink fl-badge">COMING SOON</span>
-      <div class="app-photo__in fl-in">
-        <h3 class="fl-n">{v.name}</h3>
-      </div>
-    </div>
-  </li>
-) : (
-  <li class={li}>
-    <a href={localePath('/chopper/' + v.slug, lang)} class="app-photo fl-card" aria-label={`${v.name} ${more}`}>
-      <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />
-      {v.status === 'maintenance' && <span class="app-tag app-tag--ink fl-badge">MAINTENANCE</span>}
-      <div class="app-photo__in fl-in">
-        <h3 class="fl-n">{v.name}</h3>
-        <p class="fl-s">{v.base}{' '}/ {v.kind}</p>
-        <p class="fl-f">
-          {v.price && <span class="fl-p">¥{v.price.toLocaleString()}<small>/ 4H</small></span>}
-          <span class="app-btn fl-btn">{more}<span class="app-btn__go"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span></span>
-        </p>
-      </div>
-    </a>
-  </li>
-)}
+<li class={li}>
+  {(() => {
+    const Tag = soon ? 'div' : 'a';
+    return (
+      <Tag href={soon ? undefined : localePath('/chopper/' + v.slug, lang)} class:list={['fl-card', soon && 'fl-card--soon']} aria-label={soon ? undefined : `${v.name} ${more}`}>
+        <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={soon ? 'blur-[6px] brightness-50' : v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />
+        <span class="fl-tags">
+          {soon && <span class="app-tag app-tag--ink">COMING SOON</span>}
+          {!soon && v.status === 'maintenance' && <span class="app-tag app-tag--ink">MAINTENANCE</span>}
+          {!soon && tandem && <span class:list={['app-tag app-tag--white', !en && 'app-tag--jp']}>{en ? 'PASSENGER OK' : 'タンデム OK'}</span>}
+          {!soon && stock && <span class="app-tag app-tag--line">STOCK</span>}
+        </span>
+        <span class="fl-in">
+          <h3 class="fl-n">{v.name}</h3>
+          <span class="fl-s">{v.base}</span>
+          {!soon && price && <span class="fl-p">{price}</span>}
+        </span>
+        {!soon && <span class="fl-go" aria-hidden="true"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span>}
+      </Tag>
+    );
+  })()}
+</li>
 
 <style>
-  .fl-i { list-style: none; }
-
-  /* ===== shelf="app"（CHOPPER の一覧の棚）: 雑誌の表紙の形。形・線・角・字の大きさは d4.css の .app-cover のまま。ここは表紙の中の置き方だけ ===== */
-  /* 札（COMING SOON・MAINTENANCE）: 写真の左下（左上は誌名の行） */
-  .fl-i--app .fl-badge { position: absolute; left: 14px; bottom: 14px; z-index: 1; }
-  /* 名前（大きい字）は h3＝見出しの余白を消す。字の形は .app-cover__line */
-  .fl-i--app .fl-n { font-weight: 400; font-style: normal; }
-  /* 種類（写真の下の名前の段）: p の余白を消す */
-  .fl-i--app .fl-s { margin: 0; }
-  .fl-i--app .fl-f { min-height: 32px; }   /* COMING SOON（矢印なし）でも、並んだカードと高さがそろう */
-  .fl-i--app .fl-lic--jp { font-family: var(--font-heading-jp); letter-spacing: .02em; }
-  .fl-i--app .fl-card--soon { cursor: not-allowed; user-select: none; }
-  .fl-i--app a.fl-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-  /* ===== shelf="br"（車両のページの「ほかの車両」）: 前のまま（写真の中に字・2026-12-09 の形） ===== */
-  /* カード＝写真の箱（縦長 4:5）。カード自身を幅の入れ物にして、中の字と余白はカードの幅の割合（cqi） */
-  .fl-i:not(.fl-i--app) .fl-card { container-type: inline-size; aspect-ratio: 4 / 5; }
-  /* 写真の置き方（いっぱいに広げる・乗せると 1.04 倍）は土台の .app-photo > img。ぼかし・暗さは前と同じ Tailwind の字（CmsImage に scoped の字が届かないため） */
-  .fl-i:not(.fl-i--app) .fl-badge { position: absolute; top: clamp(14px, 6cqi, 20px); left: clamp(14px, 6cqi, 20px); z-index: 1; }
-  .fl-in { --fl-pad: clamp(16px, 6.4cqi, 22px); display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: var(--fl-pad); }
-  /* 名前: カードの幅の約 16%（字の段の h2s〜num の間・スマホ 約 47px・PC 約 46〜48px） */
-  .fl-in .fl-n { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: clamp(var(--app-fs-h2s), 16cqi, var(--app-fs-num)); line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
-  /* 型式: 2行ぶんの高さ（長い型式が2行に折れても名前の高さがそろう） */
-  .fl-in .fl-s { margin: 6px 0 0; min-height: 2.9em; font-size: var(--app-fs-14); font-weight: 500; line-height: 1.45; text-wrap: balance; }
-  /* 値段（左）と VIEW DETAILS（右）。値段は 22px で止める（8回目の追加 12/10: カードの幅で 30px まで大きくなる決まりを外した） */
-  .fl-in .fl-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
-  .fl-in .fl-p { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-price); line-height: 1; white-space: nowrap; }
-  .fl-in .fl-p small { margin-left: 4px; font-style: normal; font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .05em; }
-  .fl-btn { flex: none; min-height: 44px; padding: 0 16px; font-size: var(--app-fs-16); white-space: nowrap; }
-  .fl-btn .app-btn__go { width: 26px; height: 26px; margin-right: -8px; }
-  @media (hover: hover) { a.fl-card:hover .fl-btn .app-btn__go { transform: translateX(4px); } }
-  .fl-i:not(.fl-i--app) .fl-card--soon { cursor: not-allowed; user-select: none; }
-  .fl-i:not(.fl-i--app) a.fl-card:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-  /* 細いカード（320px より細い＝スマホの棚・PC の4列）: ボタンの丸い矢印を出さない（値段とボタンが1行に入る） */
-  @container (max-width: 319px) {
-    .fl-in .fl-f { gap: 6px; }
-    .fl-in .fl-p small { margin-left: 2px; font-size: var(--app-fs-13); }
-    .fl-btn { padding: 0 13px; font-size: var(--app-fs-15); }
-    .fl-btn .app-btn__go { display: none; }
+  /* d5（2026-12-18・FOUNDATION 2-5・一覧の 6・34・50・92）: 車両のカードを1つの形に（/chopper/ の棚・行き先の Pick Your Ride・車両のページの下の棚）。
+     写真 4:5・角 8px・線 1px。字は写真の中の下 1/3（下からの暗がりの上）。左上に札（タンデム OK・STOCK・COMING SOON・MAINTENANCE）・右下に赤い四角の矢印。カード全体が車両のページへのリンク。
+     免許の札はカードに出さない（区切りの題の横に1回） */
+  .fl-i { list-style: none; min-width: 0; }
+  .fl-card { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); color: #fff; text-decoration: none; isolation: isolate; outline: var(--app-line-w) solid var(--app-line); outline-offset: calc(var(--app-line-w) * -1); }
+  .fl-card :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s var(--app-ease); }
+  .fl-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0A0A0A00 52%, #0A0A0A99 74%, #0A0A0AE0 100%); pointer-events: none; }
+  .fl-tags { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .fl-tags .app-tag { min-height: 24px; font-size: var(--app-fs-13); }
+  .fl-tags .app-tag--line { color: #fff; }
+  .fl-in { position: absolute; left: 0; right: 56px; bottom: 0; display: flex; flex-direction: column; padding: 18px; }
+  .fl-n { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: 30px; line-height: .95; text-transform: uppercase; }
+  .fl-s { margin-top: 4px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-13); letter-spacing: .04em; color: #FFFFFFCC; }
+  .fl-p { margin-top: 10px; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-price); line-height: 1; white-space: nowrap; }
+  .fl-go { position: absolute; right: 14px; bottom: 18px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--app-r-tag); background: var(--color-brand); color: #fff; transition: transform .25s var(--app-spring); }
+  .fl-card--soon { cursor: not-allowed; user-select: none; }
+  a.fl-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    a.fl-card:hover :global(img) { transform: scale(1.04); }
+    a.fl-card:hover .fl-go { transform: translateX(3px); }
   }
+  a.fl-card:active { transform: scale(.985); }
 </style>

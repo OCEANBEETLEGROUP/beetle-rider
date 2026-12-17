@@ -1,0 +1,61 @@
+---
+/**
+ * chopper/TandemPanel：タンデム（二人乗り）の面（d5・2026-12-18・FOUNDATION 2-6・台帳 W24・P22）。/chopper/ の車両の棚のすぐ下・車両のページの料金の下（5台だけ）。
+ *   1px の線の枠・角 8px・左 5/12 に題と車両、右 7/12 に決まり。決まりの文は ~/brdesign_work/d5/CONTENT.md の 6（P22 の直した文）をそのまま（左の題と同じ「5台です」の1行だけ右では省いた）。
+ *   🔴 書かない: 国際免許・翻訳文の人への年数の制限・店の決まり・「免責補償は使えません」（約款に入ってから）・後ろに乗るプラン
+ * props: lang／id
+ */
+import { extras, yen } from '../../data/prices';
+import { tandemNames, tandemNamesEn } from '../../data/tandem';
+interface Props { lang: 'ja' | 'en'; id?: string; }
+const { lang, id } = Astro.props;
+const en = lang === 'en';
+const fee = yen(extras.chopperTandem);
+---
+<div class="d5-tandem" id={id}>
+  <div>
+    <h3 class="d5-tandem__t">{en ? 'Riding Two-Up' : 'タンデム（二人乗り）'}</h3>
+    <p class="d5-tandem__s">{en ? `Available on five bikes: ${tandemNamesEn}. Add it when you book (+${fee}).` : `${tandemNames} の5台でできます。予約のときに選べます（+${fee}）。`}</p>
+  </div>
+  <div>
+    {en ? (
+      <Fragment>
+        <div class="d5-tandem__law">
+          <p class="d5-tandem__h">If you ride on a Japanese driver's license, Japanese law sets these conditions:</p>
+          <ul>
+            <li>General roads: you must have held a motorcycle license for at least 1 year</li>
+            <li>Expressways and motorways: you must be 20 or older and have held a motorcycle license for at least 3 years</li>
+          </ul>
+        </div>
+        <div class="d5-tandem__law">
+          <p class="d5-tandem__h">For every rider</p>
+          <ul>
+            <li>Sections marked with a "no two-up riding" sign (for example, the Shuto Expressway Inner Circular Route) are off-limits</li>
+            <li>Your passenger must also wear a helmet. Please use the helmet we provide</li>
+            <li>Passengers should keep their feet on the footpegs and hold the grab strap or the rider's waist</li>
+          </ul>
+        </div>
+        <p class="d5-tandem__foot">Any violation, fine or accident caused by riding against the law is the rider's responsibility.<br />Tandem riding is not available on E-BIKEs or E-MOPEDs.</p>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <div class="d5-tandem__law">
+          <p class="d5-tandem__h">日本の運転免許で運転される方は、日本の法律で次の条件があります。</p>
+          <ul>
+            <li>一般道：二輪の免許を受けてから1年以上</li>
+            <li>高速道路・自動車専用道路：20歳以上で、二輪の免許を受けてから3年以上</li>
+          </ul>
+        </div>
+        <div class="d5-tandem__law">
+          <p class="d5-tandem__h">どなたも守ること</p>
+          <ul>
+            <li>「二人乗り禁止」の標識がある区間（首都高の都心環状線など）は通れません</li>
+            <li>後ろに乗る方もヘルメットが必要です。お貸しするヘルメットをお使いください</li>
+            <li>後ろに乗る方は、足をステップに乗せ、グリップか運転される方の腰につかまってください</li>
+          </ul>
+        </div>
+        <p class="d5-tandem__foot">法令に違反した運転で起きた違反・罰金・事故は、運転される方のご負担になります。<br />E-BIKE・E-MOPED は二人乗りできません。</p>
+      </Fragment>
+    )}
+  </div>
+</div>

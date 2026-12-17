@@ -1,0 +1,76 @@
+---
+/**
+ * chopper/ChopperPrice：/chopper/ の Price.（#price）の中身（d5・2026-12-18・FOUNDATION 4-2 の 4・一覧の 1・4・6・7・21・35・54・64・99・106）。
+ *   白いカード4枚（AppPlan・写真あり・4H/6H/8H＝chopper-day・2 DAYS＝chopper-multiday）→ 注2行 → 予約の流れ → 連泊の表（今の形）。
+ *   カードを押しても何も起きない（ボタンと字のリンクだけ）。選ぶ帯・答えの組み・順路は置かない。値段は prices.ts から
+ * props: lang
+ */
+import AppHead from '../app/AppHead.astro';
+import AppPlan from '../app/AppPlan.astro';
+import AppProgress from '../app/AppProgress.astro';
+import AppFare from '../app/AppFare.astro';
+import AppList from '../app/AppList.astro';
+import AppAcc from '../app/AppAcc.astro';
+import { localePath } from '../../i18n/config';
+import { chopperDay, chopperMulti, yen, perDay, daysLabel, extras } from '../../data/prices';
+import { multiCols } from '../../data/d4copy';
+
+interface Props { lang: 'ja' | 'en' }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const day = (plan: string) => ({ cls: 'chopper' as const, plan, lang });
+const [h4, h6, h8] = chopperDay;
+const m2 = chopperMulti[0];
+const plans = [
+  { name: '4 HOURS', price: yen(h4.yen), text: en ? 'Enoshima, Zushi, Hayama. Cruise coastal Route 134.' : '江ノ島・逗子・葉山へ。海沿いの134号線を走ります。', img: { src: '/assets/chopper/promo/674A3883.webp', alt: en ? 'Two choppers crossing a bridge by the sea' : '海の前の橋を走る2台のチョッパー', pos: '50% 55%' }, target: day('chopper-day'), links: [] as { href: string; label: string }[] },
+  { name: '6 HOURS', price: yen(h6.yen), text: en ? 'Down the coast to Yokosuka.' : '横須賀まで、海沿いを走ります。', img: { src: '/assets/chopper/promo/IMG_9513_1.webp', alt: en ? 'A chopper on a road by the sea' : '海沿いの道を走るチョッパー', pos: '50% 50%' }, target: day('chopper-day'), links: [] },
+  { name: '8 HOURS', price: yen(h8.yen), text: en ? 'Hakone and back in a day. The Turnpike and an onsen.' : '箱根まで日帰りで。ターンパイクと温泉へ。', img: { src: '/assets/route/HAKONE.webp', alt: en ? 'The torii gate on Lake Ashi, Hakone' : '箱根・芦ノ湖の鳥居', pos: '50% 50%' }, target: day('chopper-day'), links: [{ href: localePath('/hakone', lang), label: en ? 'Hakone page' : '箱根のページ' }] },
+  { name: '2 DAYS', price: yen(m2.yen), text: en ? 'Hakone, Mt. Fuji, Tokyo by night. Stay over.' : '箱根・富士・東京の夜。泊まりで走ります。', img: { src: '/assets/route/MT FUJI VIEW.webp', alt: en ? 'Mt. Fuji across the lake' : '湖の向こうの富士山', pos: '50% 50%' }, target: day('chopper-multiday'), links: [{ href: '#multi', label: en ? 'Prices from 3 days' : '3日からの料金' }] },
+];
+const tandem = yen(extras.chopperTandem);
+const notes = en
+  ? ['Helmet, gloves, liability insurance and a pre-ride briefing included. Fuel and tolls are not included.', `Open dates show in the booking calendar. Your booking is confirmed as soon as you pay. Free cancellation more than 5 days before. 5 bikes take a passenger. +${tandem}`]
+  : ['ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。ガソリン代と高速の料金は別です。', `空きは予約のカレンダーで見られます。支払いが済むと、その場で確定します。5日以上前は無料でキャンセルできます。タンデム（二人乗り）OK の車両が5台。+${tandem}`];
+const row = (m: { days: number; yen: number }) => ({ k: daysLabel(m.days), p: yen(m.yen), d: yen(perDay(m)) });
+const cols = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang]];
+const T = en
+  ? { multiSub: 'The more days, the less you pay per day.', more: '8 TO 14 DAYS' }
+  : { multiSub: '連泊は、日数が増えるほど1日あたりが安くなります。', more: '8〜14日の料金' };
+---
+<div class="cpp">
+  <AppHead title="Price." sub={en ? 'How long you rent decides how far you go.' : '借りる長さで、行ける所が変わります。'} id="price-t">
+    <p class="d5-price-aside">{en ? 'Same price for all 8 bikes. Full motorcycle license required.' : '8台とも同じ料金です。大型二輪免許が必要です。'}<br /><a href="#licenseCheck">{en ? 'Check your license' : '免許を確かめる'}</a></p>
+  </AppHead>
+  <div class="d5-plans d5-plans--4">
+    {plans.map((p, i) => <AppPlan i={i} reserveLinks name={p.name} price={p.price} text={p.text} img={p.img} target={p.target} label="BOOK NOW" links={p.links} data-book-at={`chopper-price-${p.name.replace(' ', '').toLowerCase()}`} />)}
+  </div>
+  <div class="d5-note">{notes.map((n) => <p>{n}</p>)}</div>
+  <AppProgress lang={lang} />
+
+  <div class="cpp-multi app-sec2" id="multi">
+    <div class="cpp-multi__h">
+      <h3 class="app-h3">Multi-Day.</h3>
+      <p class="app-sub">{T.multiSub}</p>
+    </div>
+    <div class="cpp-multi__b">
+      <AppFare list jp={!en} cols={cols} items={chopperMulti.slice(0, 6).map(row)} />
+      <AppList class="cpp-multi__more">
+        <AppAcc q={T.more}>
+          <AppFare list jp={!en} items={chopperMulti.slice(6).map(row)} />
+        </AppAcc>
+      </AppList>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cpp-multi { display: grid; gap: 22px; }
+  .cpp-multi > * { min-width: 0; }
+  .cpp-multi__h .app-h3 { margin: 0; }
+  .cpp-multi :global(.cpp-multi__more) { margin-top: 14px; }
+  .cpp-multi :global(.cpp-multi__more .app-acc__a) { padding-top: 0; }
+  .cpp-multi :global(.cpp-multi__more .app-fare__cells) { border-top: 0; }
+  @media (min-width: 1024px) {
+    .cpp-multi { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
+  }
+</style>

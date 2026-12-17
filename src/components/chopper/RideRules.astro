@@ -41,8 +41,10 @@ interface Props {
   rigid?: boolean;
   /** 質問の一覧の id（CHOPPER の一覧のタブの行き先） */
   faqId?: string;
+  /** d5: FAQ を横いっぱいの2列に（RIDE GUIDE のカードは First Ride の左の列へ動かした）。slot "mid" は決まりと FAQ の間（First Ride） */
+  wide?: boolean;
 }
-const { dare, heading, sub, rigid = true, faqId } = Astro.props;
+const { dare, heading, sub, rigid = true, faqId, wide } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 const ja = !en;
@@ -119,13 +121,16 @@ const UI = en
     ))}
   </div>
 
-  {/* ⑤ 質問の一覧（残りの 11）と RIDE GUIDE。スマホは RIDE GUIDE が先 */}
-  <div class="app-faq byr-faq">
+  {/* d5: 決まりと FAQ の間に First Ride（slot mid） */}
+  <slot name="mid" />
+
+  {/* ⑤ 質問の一覧（残りの 11）と RIDE GUIDE。スマホは RIDE GUIDE が先。d5（wide）: RIDE GUIDE は First Ride の左へ・FAQ は横いっぱいの2列 */}
+  <div class:list={['app-faq byr-faq', wide && 'byr-faq--wide']}>
     <div class="app-faq__main byr-faq__main" id={faqId}>
       <div class="app-head app-head--s">
         <div class="app-head__t"><h3 class="app-h2 app-h2--s">FAQ</h3>{UI.faqSub && <p class="app-sub">{UI.faqSub}</p>}</div>
       </div>
-      <div class="app-qa">
+      <div class:list={['app-qa', wide && 'app-qa--2']}>
         <div class="app-qa__tools">
           <div class="app-chips app-chips--rail" role="group" aria-label={UI.catsLabel}>
             {UI.cats.map(([k, l], i) => <button type="button" class:list={['app-chip', en && 'app-chip--en']} data-cat={k} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
@@ -133,20 +138,22 @@ const UI = en
         </div>
         <p class="app-qa__hits app-vh" aria-live="polite">{en ? <Fragment><b data-r="hits">{rows.length}</b> {UI.hitsW}</Fragment> : <Fragment><b data-r="hits">{rows.length}</b>{UI.hitsW}</Fragment>}</p>
         <div class="app-qa__cols">
+          {(wide ? [rows.slice(0, Math.ceil(rows.length / 2)), rows.slice(Math.ceil(rows.length / 2))] : [rows]).map((part) => (
           <div class="app-list">
-            {rows.map((r) => (
+            {part.map((r) => (
               <details class="app-acc" id={`byr-${r.k}`} data-c={r.c}>
                 <summary class="app-row"><span class="app-acc__q" set:html={nwText(r.q, ja)} /><span class="app-acc__x" aria-hidden="true"></span></summary>
                 <div class="app-acc__a">{r.a.map((p) => <p set:html={nwHtml(p, ja)} />)}</div>
               </details>
             ))}
           </div>
+          ))}
         </div>
       </div>
     </div>
-    <aside class="app-faq__side byr-faq__side">
+    {!wide && <aside class="app-faq__side byr-faq__side">
       <RideGuideCard />
-    </aside>
+    </aside>}
   </div>
 </div>
 
