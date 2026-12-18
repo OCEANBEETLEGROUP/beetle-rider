@@ -18,6 +18,8 @@
  *
  *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
  */
+import { chopperDay, ebikePlans, extras, yen } from '../../data/prices'; // sys-prices
+const EB_NAME: Record<string, string> = { quick: 'QUICK RIDE', cruise: 'CRUISE', allday: 'ALL DAY' };
 
 export type LegalKey = 'privacy' | 'tokushoho' | 'important';
 export type Lang = 'ja' | 'en';
@@ -237,12 +239,12 @@ const tokushohoJa: LegalDoc = {
       { id: 'price', k: '利用料金', blocks: [
         { t: 'p', html: '各車両ページまたは料金ページに<strong>税込価格</strong>で表示しています。' },
         { t: 'tables', tables: [
-          { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: [['QUICK RIDE', '¥3,500', '2時間'], ['CRUISE', '¥5,000', '4時間'], ['ALL DAY', '¥7,500', '8時間']] },
-          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: [['4時間まで', '¥28,000'], ['4.5〜6時間', '¥31,000'], ['6.5〜8時間', '¥34,000']] },
+          { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours}時間`]) }, // sys-prices: 値段は予約システムの値
+          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [['4時間まで', '4.5〜6時間', '6.5〜8時間'][i], yen(d.yen)]) },
         ] },
         { t: 'note', html: '※ MULTI-DAY（連泊）プランあり。詳細は各車両ページをご確認ください。' },
       ] },
-      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: ['チョッパー：15分あたり ¥1,250', 'E-BIKE：15分あたり ¥500'] }] },
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
       { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
         '<strong>事前オンライン決済</strong>（本サイトの予約画面で予約し、クレジットカードで決済）',   // 2026-12-17 site-copy: 新しい予約システムへの切り替え（予約の決済は台帳 3 章の 4・M15）
         '店舗でのオプション追加分は現地決済が可能です。',
@@ -298,12 +300,12 @@ const tokushohoEn: LegalDoc = {
       { id: 'price', k: 'Prices', blocks: [
         { t: 'p', html: 'Prices are shown <strong>including tax</strong> on each vehicle page or the price page.' },
         { t: 'tables', tables: [
-          { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: [['QUICK RIDE', '¥3,500', '2 hours'], ['CRUISE', '¥5,000', '4 hours'], ['ALL DAY', '¥7,500', '8 hours']] },
-          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: [['Up to 4 hours', '¥28,000'], ['4.5 to 6 hours', '¥31,000'], ['6.5 to 8 hours', '¥34,000']] },
+          { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours} hours`]) },
+          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: chopperDay.map((d, i) => [['Up to 4 hours', '4.5 to 6 hours', '6.5 to 8 hours'][i], yen(d.yen)]) },
         ] },
         { t: 'note', html: 'MULTI-DAY plans are also available. See each vehicle page for details.' },
       ] },
-      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: ['Chopper: ¥1,250 per 15 minutes', 'E-BIKE: ¥500 per 15 minutes'] }] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the bike with the tank filled to 90% (a brim-full tank overflows). Otherwise a flat ${yen(extras.chopperFuelFlat)} applies`] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
         '<strong>Online prepayment</strong> (book on this site and pay by credit card)',
         'Options added at the shop can be paid there.',

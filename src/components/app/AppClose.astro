@@ -6,13 +6,14 @@
  */
 import AppBook from './AppBook.astro';
 import AppProgress from './AppProgress.astro';
-import { chopperDay, ebikePlans, yen } from '../../data/prices';
+import { yen, fromYen } from '../../data/prices';   // sys-prices（値段は予約システムの表から）
 interface Props { kind: 'chopper' | 'ebike'; lang?: string; class?: string; }
 const { kind, lang = 'ja', class: klass } = Astro.props;
 const en = lang === 'en';
+// sys-prices: 値段は予約システムの値（src/data/prices.ts）
 const line = kind === 'chopper'
-  ? (en ? `From ${yen(chopperDay[0].yen)} / 4H. Free cancellation 5 or more days before.` : `${yen(chopperDay[0].yen)} / 4H から。5日以上前は無料でキャンセルできます。`)
-  : (en ? `From ${yen(ebikePlans[0].yen)} / 2H. Free cancellation 24 hours or more before.` : `${yen(ebikePlans[0].yen)} / 2H から。24時間以上前なら無料でキャンセルできます。`);
+  ? (en ? `From ${yen(fromYen.chopper)} / 4H. Free cancellation 5 or more days before.` : `${yen(fromYen.chopper)} / 4H から。5日以上前は無料でキャンセルできます。`)
+  : (en ? `From ${yen(fromYen.ebike)} / 2H. Free cancellation 24 hours or more before.` : `${yen(fromYen.ebike)} / 2H から。24時間以上前なら無料でキャンセルできます。`);
 const target = kind === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 ---
 <section class:list={['app-sec', 'd5-close-sec', klass]} aria-label={en ? 'Book' : '予約'}>

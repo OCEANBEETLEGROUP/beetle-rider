@@ -1,3 +1,4 @@
+import { chopperDay, chopperMulti } from '../data/prices'; // sys-prices
 import { createClient } from 'microcms-js-sdk';
 import type { MicroCMSImage, MicroCMSListContent, MicroCMSObjectContent } from 'microcms-js-sdk';
 
@@ -69,10 +70,13 @@ export type SiteConfig = {
 
 /** All vehicles sorted by order */
 export async function getVehicles() {
-  return await client.getList<Vehicle>({
+  const r = await client.getList<Vehicle>({
     endpoint: 'vehicles',
     queries: { orders: 'order', limit: 10 },
   });
+  // sys-prices（2026-12-18）: 値段は予約システムが正。microCMS の dayRidePrice・multiDayPrice は使わず、src/data/prices.ts の値で上書きする
+  //   （8 台とも同じ値段・予約の値段とサイトの値段をずらさない）
+  return { ...r, contents: r.contents.map((v) => ({ ...v, dayRidePrice: chopperDay[0].yen, multiDayPrice: chopperMulti[0].yen })) };
 }
 
 /** Destinations, optionally filtered by category */

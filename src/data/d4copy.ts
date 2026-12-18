@@ -8,7 +8,7 @@
  *   例外（2026-12-17 site-copy）: 荒天の日の「当日でも無料で日を変えるか全額返金」は台帳 3 章の 18 で TAKE が OK（12/16）・予約システムが動く＝書いてよい。
  * ・行き先と時間・日数の組み合わせ（reach）は AI の案（リサーチ R2 の 3 章の「合うプラン」）。走る時間は今の地図の字と同じ物だけ。JOSE に確かめる前の物。
  */
-import { chopperDay, chopperMulti, ebikePlans, yen, hoursLabel, daysLabel } from './prices';
+import { chopperDay, chopperMulti, ebikePlans, extras, yen, hoursLabel, daysLabel } from './prices';
 import { travelTimes } from './travelTimes';
 
 export type D4Lang = 'ja' | 'en';
@@ -73,7 +73,7 @@ export const avail = {
 
 /** 値段に含まれる物（今の FAQ「装備」・車両のページの DAY RIDE の内容と同じ事実） */
 export const included = {
-  chopper: { ja: 'ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。ガソリンは満タン（タンクの9割）で返す。届いていなければ一律 ¥3,000。', en: 'Helmet, gloves, liability insurance and a pre-ride briefing included. Return it full (about 90% of the tank), otherwise a flat ¥3,000.' },
+  chopper: { ja: `ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。ガソリンは満タン（タンクの9割）で返す。届いていなければ一律 ${yen(extras.chopperFuelFlat)}。`, en: `Helmet, gloves, liability insurance and a pre-ride briefing included. Return it full (about 90% of the tank), otherwise a flat ${yen(extras.chopperFuelFlat)}.` },
   ebike: { ja: 'ヘルメットは無料で貸し出し。', en: 'Helmets are free to borrow.' },
 } as const;
 
