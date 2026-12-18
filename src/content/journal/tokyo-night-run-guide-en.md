@@ -14,7 +14,7 @@ Tokyo by day is a traffic jam. Tokyo by night is something else entirely. After 
 
 Leave Kamakura at dusk and head north to Yokohama. Pass the Minato Mirai ferris wheel, cross the Bay Bridge, and the city becomes a tunnel of light.
 
-1. **The Bay Bridge**: the opening act: over Yokohama harbor with the lights of Minato Mirai at your back, the twin pylons rushing closer
+1. **The Bay Bridge.** The opening act: over Yokohama harbor with the lights of Minato Mirai at your back, the twin pylons rushing closer
 2. **Bayshore Route (Wangan)**: the coastal expressway from Yokohama to Tokyo. Long, fast lines with the bay glittering beside you
 3. **The C1 Loop**: 14.8km around Tokyo's core. Building canyons, Ginza neon, corner after corner
 4. **Daikoku PA**: the legendary meeting spot on the way home. After midnight, Japan's custom car and bike culture gathers here

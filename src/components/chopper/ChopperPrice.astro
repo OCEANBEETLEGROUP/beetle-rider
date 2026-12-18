@@ -11,6 +11,7 @@ import AppProgress from '../app/AppProgress.astro';
 import AppFare from '../app/AppFare.astro';
 import AppList from '../app/AppList.astro';
 import AppAcc from '../app/AppAcc.astro';
+import AppFees from '../app/AppFees.astro';
 import { localePath } from '../../i18n/config';
 import { chopperDay, chopperMulti, yen, perDay, daysLabel, extras } from '../../data/prices';
 import { multiCols } from '../../data/d4copy';
@@ -23,14 +24,11 @@ const [h4, h6, h8] = chopperDay;
 const m2 = chopperMulti[0];
 const plans = [
   { name: '4 HOURS', price: yen(h4.yen), text: en ? 'Enoshima, Zushi, Hayama. Cruise coastal Route 134.' : '江ノ島・逗子・葉山へ。海沿いの134号線を走ります。', img: { src: '/assets/chopper/promo/674A3883.webp', alt: en ? 'Two choppers crossing a bridge by the sea' : '海の前の橋を走る2台のチョッパー', pos: '50% 55%' }, target: { ...day('chopper-day'), hours: 4 }, links: [{ href: localePath('/spots', lang) + '/#chopper', label: en ? 'Places to ride' : '行ける所を見る' }] as { href: string; label: string }[] },
-  { name: '6 HOURS', price: yen(h6.yen), text: en ? 'Down the coast to Yokosuka.' : '横須賀まで、海沿いを走ります。', img: { src: '/assets/chopper/promo/IMG_9513_1.webp', alt: en ? 'A chopper on a road by the sea' : '海沿いの道を走るチョッパー', pos: '50% 50%' }, target: { ...day('chopper-day'), hours: 6 }, links: [{ href: '#routeMap', label: en ? 'See the route map' : 'ルートの地図を見る' }] },
-  { name: '8 HOURS', price: yen(h8.yen), text: en ? 'Hakone and back in a day. The Turnpike and an onsen.' : '箱根まで日帰りで。ターンパイクと温泉へ。', img: { src: '/assets/route/HAKONE.webp', alt: en ? 'The torii gate on Lake Ashi, Hakone' : '箱根・芦ノ湖の鳥居', pos: '50% 50%' }, target: { ...day('chopper-day'), hours: 8 }, links: [{ href: localePath('/hakone', lang), label: en ? 'Hakone page' : '箱根のページ' }] },
+  { name: '6 HOURS', price: yen(h6.yen), text: en ? 'Further down the coast. See how far on the route map.' : '海沿いをもっと先まで。行ける所はルートの地図で。', img: { src: '/assets/chopper/promo/IMG_9513_1.webp', alt: en ? 'A chopper on a road by the sea' : '海沿いの道を走るチョッパー', pos: '50% 50%' }, target: { ...day('chopper-day'), hours: 6 }, links: [{ href: '#routeMap', label: en ? 'See the route map' : 'ルートの地図を見る' }] },
+  { name: '8 HOURS', price: yen(h8.yen), text: en ? 'Hakone and back in a day. The Turnpike and an onsen.' : '箱根まで日帰りで。ターンパイクと温泉へ。', img: { src: '/assets/route/HAKONE.webp', alt: en ? 'The torii gate on Lake Ashi, Hakone' : '箱根・芦ノ湖の鳥居', pos: '50% 50%' }, target: { ...day('chopper-day'), hours: 8 }, links: [{ href: localePath('/hakone', lang), label: en ? 'See the Hakone route' : '箱根のルートを見る' }] },
   { name: '2 DAYS', price: yen(m2.yen), text: en ? 'Hakone, Mt. Fuji, Tokyo by night. Stay over.' : '箱根・富士・東京の夜。泊まりで走ります。', img: { src: '/assets/route/MT FUJI VIEW.webp', alt: en ? 'Mt. Fuji across the lake' : '湖の向こうの富士山', pos: '50% 50%' }, target: day('chopper-multiday'), links: [{ href: '#multi', label: en ? 'Prices from 3 days' : '3日からの料金' }] },
 ];
 const tandem = yen(extras.chopperTandem);
-const notes = en
-  ? ['Helmet, gloves, liability insurance and a pre-ride briefing included. Tolls are not included. Return it full (about 90% of the tank; don\'t fill to the brim). Otherwise a flat ' + yen(extras.chopperFuelFlat) + '.', `Open dates show in the booking calendar. Your booking is confirmed as soon as you pay. Free cancellation 5 or more days before. 5 bikes take a passenger (+${tandem}). Add the damage waiver (${yen(extras.chopperWaiverPerDay)} a day) and you pay ¥0 for repairs (up to ${yen(extras.chopperWaiverCap)} per incident).`]
-  : ['ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。高速の料金は別です。ガソリンは満タン（タンクの9割）で返してください。届いていなければ一律 ' + yen(extras.chopperFuelFlat) + 'です。', `空きは予約のカレンダーで見られます。支払いが済むと、その場で確定します。5日以上前は無料でキャンセルできます。タンデム（二人乗り）OK の車両が5台（+${tandem}）。免責補償（1日 ${yen(extras.chopperWaiverPerDay)}）を付けると、修理代の負担は ¥0 です（1回 ${yen(extras.chopperWaiverCap)} まで）。`];
 const row = (m: { days: number; yen: number }) => ({ k: daysLabel(m.days), p: yen(m.yen), d: yen(perDay(m)) });
 const cols = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang]];
 const T = en
@@ -42,9 +40,9 @@ const T = en
     <p class="d5-price-aside">{en ? 'Same price for all 8 bikes. Full motorcycle license required.' : '8台とも同じ料金です。大型二輪免許が必要です。'}<br /><a href="#licenseCheck">{en ? 'Check your license' : '免許を確かめる'}</a></p>
   </AppHead>
   <div class="d5-plans d5-plans--4">
-    {plans.map((p, i) => <AppPlan i={i} reserveLinks name={p.name} price={p.price} text={p.text} img={p.img} target={p.target} label="BOOK NOW" links={p.links} data-book-at={`chopper-price-${p.name.replace(' ', '').toLowerCase()}`} />)}
+    {plans.map((p, i) => <AppPlan i={i} reserveLinks name={p.name} price={p.price} text={p.text} img={p.img} target={p.target} label={en ? 'CHECK DATES & BOOK' : '空きを見て予約'} links={p.links} data-book-at={`chopper-price-${p.name.replace(' ', '').toLowerCase()}`} />)}
   </div>
-  <div class="d5-note">{notes.map((n) => <p>{n}</p>)}</div>
+  <AppFees kind="chopper" lang={lang} />
   <AppProgress lang={lang} />
 
   <div class="cpp-multi app-sec2" id="multi">
@@ -73,4 +71,6 @@ const T = en
   @media (min-width: 1024px) {
     .cpp-multi { grid-template-columns: minmax(0, 1fr); gap: 22px; }   /* d5 直し（別の目 16）: 左が空かないよう、題を表の上に・表は全幅 */
   }
+  /* 直しの回（review_A 16）: 1200px からは表の幅を 640px に（日数と金額の間が 900px 近く空いて行を追いにくかった） */
+  @media (min-width: 1200px) { .cpp-multi__b { max-width: 640px; } }
 </style>

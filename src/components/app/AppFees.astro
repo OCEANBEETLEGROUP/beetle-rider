@@ -1,0 +1,50 @@
+---
+/**
+ * 値段のカードの下の「込みの物と、足されるお金」（d6 直しの回・2026-12-18・review_A 7・score2）。
+ * 1かたまりの灰色の注をやめ、見出しつきの行（線 1px の表・字は本文の大きさ）に分ける。値段は prices.ts から（数を直に書かない）。
+ *   <AppFees kind="chopper" lang={lang} />      /chopper/・行き先3ページ・トップの CHOPPER
+ *   <AppFees kind="ebike" lang={lang} />        /ebike/・トップの E-BIKE
+ * props: kind／lang／only（出す行の id: inc・not・gas・tandem・waiver・cancel）／ink（白い面の上＝墨の線）／tandem（タンデムの行を出す。既定 true。東京の夜は C1 で二人乗りができないので注を足す）／extra（最後に足す行 [見出し, 文]）／class
+ */
+import { extras, yen } from '../../data/prices';
+import { tandemNames } from '../../data/tandem';
+interface Props { kind: 'chopper' | 'ebike'; lang?: string; tandem?: boolean; extra?: [string, string][]; only?: string[]; ink?: boolean; class?: string; }
+const { kind, lang = 'ja', tandem = true, extra = [], only, ink, class: klass } = Astro.props;
+const en = lang === 'en';
+const nw = (s: string) => `<span class="app-fees__nw">${s}</span>`;
+const names = tandemNames.split('・').map(nw);   // タンデムができる5台（data/tandem.ts から）
+type R = [string, string, string];
+const rows: R[] = kind === 'chopper'
+  ? [
+      ['inc', en ? 'INCLUDED' : '込み', en ? 'Helmet, gloves, liability insurance and a pre-ride briefing.' : 'ヘルメット・グローブ・対人対物の保険・出発前のレクチャー。'],
+      ['not', en ? 'NOT INCLUDED' : '別にかかる', en ? 'Highway tolls and gas.' : '高速の料金とガソリン代。'],
+      ['gas', en ? 'GAS' : 'ガソリン', en ? `Return it full (about 90% of the tank; don't fill to the brim). Otherwise a flat ${nw(yen(extras.chopperFuelFlat))}.` : `満タン（タンクの9割）で返す。届いていなければ一律 ${nw(yen(extras.chopperFuelFlat))}。`],
+      ...(tandem ? [['tandem', en ? 'TANDEM' : 'タンデム', en ? `${nw('+' + yen(extras.chopperTandem))} on 5 bikes (${names.join(', ')}).` : `5台で二人乗りができます（${nw('+' + yen(extras.chopperTandem))}）。${names.join('・')}。`] as R] : []),
+      ['waiver', en ? 'DAMAGE WAIVER' : '免責補償', en ? `${nw(yen(extras.chopperWaiverPerDay) + ' a day')}, added when you book. Repairs cost you ¥0 (up to ${nw(yen(extras.chopperWaiverCap))} per incident). Theft is not covered.` : `1日 ${nw(yen(extras.chopperWaiverPerDay))}。予約のときに付けると、修理代の負担は ¥0（1回 ${nw(yen(extras.chopperWaiverCap))} まで）。盗難は補償の外。`],
+      ['cancel', en ? 'CANCELLATION' : 'キャンセル', en ? 'Free 5 or more days before. Your booking is confirmed as soon as you pay.' : '5日以上前は無料。支払いが済むと、その場で確定します。'],
+    ]
+  : [
+      ['inc', en ? 'INCLUDED' : '込み', en ? 'Helmet and liability insurance.' : 'ヘルメット・対人対物の保険。'],
+      ['waiver', en ? 'DAMAGE WAIVER' : '免責補償', en ? `${nw('+' + yen(extras.ebikeWaiver))} per bike, added when you book. ¥0 for repairs and flat tires, theft capped at ${nw(yen(extras.ebikeTheftMax))}.` : `1台 ${nw('+' + yen(extras.ebikeWaiver))}。予約のときに付けると、修理代とパンクの負担は ¥0・盗難の負担は ${nw(yen(extras.ebikeTheftMax))} まで。`],
+      ['cancel', en ? 'CANCELLATION' : 'キャンセル', en ? 'Free up to 24 hours before. Within 24 hours, 100% of the fare.' : '24時間前まで無料。24時間を切ってからは料金の100%。'],
+    ];
+const all: [string, string][] = [...rows.filter((r) => !only || only.includes(r[0])).map((r) => [r[1], r[2]] as [string, string]), ...extra];
+---
+<dl class:list={['app-fees', ink && 'app-fees--ink', klass]}>
+  {all.map(([k, v]) => <div class="app-fees__r"><dt class:list={['app-fees__k', !en && 'app-fees__k--jp']}>{k}</dt><dd class="app-fees__v" set:html={v} /></div>)}
+</dl>
+<style is:global>
+  .app-fees { margin: 24px 0 0; padding: 0; max-width: 820px; border-top: var(--app-line-w) solid var(--app-hair); }
+  .app-fees__r { display: grid; grid-template-columns: 9.5em 1fr; gap: 0 20px; padding: 12px 0; border-bottom: var(--app-line-w) solid var(--app-hair); }
+  .app-fees__k { margin: 0; font-family: var(--font-body); font-size: var(--app-fs-13, 13px); font-weight: 700; letter-spacing: .06em; line-height: 1.6; }
+  .app-fees__k--jp { letter-spacing: .02em; }
+  .app-fees__v { margin: 0; text-wrap: pretty; font-size: var(--app-fs-15, 15px); line-height: 1.65; }
+  .app-fees__nw { white-space: nowrap; }
+  .app-fees--ink, .app-fees--ink .app-fees__r { border-color: var(--app-hair-ink); }
+  .app-fees--ink { margin-top: 16px; max-width: none; }
+  .app-fees--ink .app-fees__r { grid-template-columns: 1fr; gap: 2px 0; padding: 8px 0; }
+  .app-fees--ink .app-fees__v { font-size: var(--app-fs-14, 14px); }
+  @media (max-width: 767px) {
+    .app-fees__r { grid-template-columns: 1fr; gap: 2px 0; padding: 10px 0; }
+  }
+</style>

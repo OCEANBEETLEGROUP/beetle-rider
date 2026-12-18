@@ -38,7 +38,7 @@ The rigid frame is that idea taken to its end. No rear suspension. Every seam in
 
 The bikes in our Kamakura garage sit in the middle of that story.
 
-- **All Sportsters.** Every machine is built on an '88 to '99 Evolution Sportster 883, among the more manageable Harleys, and easy enough to live with day to day. That's part of why we can hand one to a different rider each morning.
+- **All Sportsters.** Every machine is built on an ’88 to ’99 Evolution Sportster 883, among the more manageable Harleys, and easy enough to live with day to day. That's part of why we can hand one to a different rider each morning.
 - **Rigid frames (hardtail).** No rear suspension at all. Comfort is deliberately gone; in exchange the whole bike resolves into a single line. **This is the backbone of the Japanese chopper**, and we hand you the keys to it.
 - **One-offs, with names attached.** Every bike credits its builder and its painter. These aren't show pieces. They're working machines with keys.
 
@@ -54,7 +54,7 @@ Museums are fine, but a chopper only makes sense at speed, and Kamakura's Route 
 - [The perfect one-day route](/en/journal/kamakura-chopper-one-day/): exactly how we'd spend the day
 - [License & IDP guide](/en/journal/japan-license-idp-guide/): what foreign riders need (short answer: a 1949 Geneva IDP with Category A)
 
-Day rides start at ¥28,000. Multi-day is where it gets good: [details on the FAQ page](/en/faq/).
+Day rides start at ¥28,000. Multi-day is where it gets good: [see the prices](/en/chopper/#price).
 
 ---
 

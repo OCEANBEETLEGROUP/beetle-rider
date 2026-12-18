@@ -83,7 +83,7 @@ export const included = {
  */
 const chopperTo: Record<string, T> = {
   '4h': { ja: '江ノ島・逗子・葉山。134号線を流す。', en: 'Enoshima, Zushi, Hayama. Cruise Route 134.' },
-  '6h': { ja: '横須賀まで、海沿いを下る。', en: 'Down the coast to Yokosuka.' },
+  '6h': { ja: '海沿いをもっと先まで。行ける所は地図で。', en: 'Further down the coast. See how far on the map.' },   // 直しの回: 横須賀は中身が無いので行き先の名前を外した（地図の印は残す）
   '8h': { ja: '箱根まで日帰り。', en: 'Hakone and back in a day.' },
 };
 const ebikeTo: Record<string, T> = {
@@ -109,7 +109,7 @@ export const ebikeFare = (lang: D4Lang): FareCell[] =>
 export const multiCols = {
   days: { ja: '日数', en: 'DAYS' },
   total: { ja: '合計', en: 'TOTAL' },
-  perDay: { ja: '1日あたり', en: 'PER DAY' },
+  perDay: { ja: '1日あたり（約）', en: 'PER DAY (APPROX.)' },
 } as const;
 
 /** 予約の仕方の3ステップ（W5・DM でよく聞かれる「予約の仕方」）。AppSteps の items にそのまま渡せる */

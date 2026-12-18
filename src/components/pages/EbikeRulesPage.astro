@@ -72,7 +72,7 @@ const altPosition = en ? 'Keep left and ride at the far-left edge of the road. R
 const altTwoStep = en ? 'Two-step right turn: go straight across the intersection, stop, turn your bike right, then go when the light turns green. Never cut diagonally.' : '二段階右折：交差点をまず直進し、止まって向きを変え、青になったら直進（図解）';
 // 走る位置の絵のレーンの名前（前の図 public/assets/rules/position.png に字で書いてあった3つ。日本語と英語のページで同じ図だった＝どちらもこの言葉）。
 // x は絵の箱（viewBox 200〜1040）の中での、レーンの真ん中の位置（%）: 歩道 300・自転車道 400・車道 560（左の車線の真ん中。670 は真ん中の破線の真上で、指す線が破線の続きに見えるため）
-const lanes = [{ name: '歩道', x: 11.9 }, { name: '自転車道', x: 23.8 }, { name: '車道', x: 42.86 }];
+const lanes = [{ name: '歩道', en: 'SIDEWALK', x: 11.9 }, { name: '自転車道', en: 'BIKE LANE', x: 23.8 }, { name: '車道', en: 'ROAD', x: 42.86 }];
 // 「E-BIKE」の途中（ハイフン）で行が折れないように、本文の3か所（大原則の説明・ルール1の注記・ルール4のだめの行）で語を包む（.rl-nw。文は変えない・2026-12-08: スマホで「必ずE- / BIKEから」と折れていた）
 // 2026-12-08（直しの2回目）: 文の中の長い線の所。日本語は前のまま、線を出さずにそこで改行（lines）。
 // 英語は改行にすると句読点の無い行の切れ目になる（「Three minutes ⏎ then the coast is yours.」・スマホで「motor vehicle」だけの行）ので、
@@ -138,8 +138,8 @@ const lead = en ? 'Four big rules and four small ones. A 3-minute read.' : '大�
           <h2 class="rl-h">{r2.no && <AppTag tone="white" jp={!en}>{r2.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r2.title}</span></h2>
           {/* レーンの名前（前の図に字で書いてあった3つ。言葉は前の図のまま）: 絵の上に HTML で置き、短い線でレーンを指す。読み上げは絵の alt の文があるので重ねない */}
           <div class="rl-pos">
-            <div class="rl-lanes" aria-hidden="true" lang="ja">
-              {lanes.map((l) => <span class="rl-lane" style={`--x:${l.x}%`}>{l.name}</span>)}
+            <div class="rl-lanes" aria-hidden="true" lang={en ? 'en' : 'ja'}>
+              {lanes.map((l) => <span class="rl-lane" style={`--x:${l.x}%`}>{en ? l.en : l.name}</span>)}
             </div>
             <RulePosition label={altPosition} class="rl-art" />
           </div>

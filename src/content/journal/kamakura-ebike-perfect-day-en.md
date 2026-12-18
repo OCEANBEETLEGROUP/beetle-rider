@@ -12,7 +12,7 @@ Kamakura looks small on a map and rides big in real life: temples in the hills, 
 
 No license needed. Sixteen or older, free helmets, liability insurance included (damage waiver +¥1,000), [book the same day](/en/ebike/).
 
-## Why E-Bike Beats Everything Else Here
+## Why an E-Bike Beats Everything Else Here
 
 Kamakura's sights are spread in a triangle: the station area, the Great Buddha to the west, the coast to the south. The connecting roads climb short, sharp hills that turn regular rental bicycles into pushing exercises. Our e-bikes flatten them: max 20 km/h, zero effort, full grin.
 
@@ -32,7 +32,7 @@ Kamakura's sights are spread in a triangle: the station area, the Great Buddha t
 
 ## Quick or All-Day?
 
-- **Quick Ride (2h, ¥3,500):** Buddha + beach, tight and sweet.
+- **Quick Ride (2h, ¥3,500):** Hachimangu + Yuigahama beach, tight and sweet.
 - **Cruise (4h, ¥5,000):** the route above. Most popular for a reason.
 - **All Day (8h, ¥7,500):** add Zushi and Hayama's quiet coves, or simply go slower everywhere.
 

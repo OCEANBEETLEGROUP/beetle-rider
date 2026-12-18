@@ -21,9 +21,19 @@ import AppBtn from '../components/app/AppBtn.astro';
         <AppBtn href="/chopper/" tone="red" size="lg" go>CHOPPER</AppBtn>
         <AppBtn href="/ebike/" tone="pink" size="lg" go>E-BIKE</AppBtn>
         <AppBtn href="/access/" tone="line" size="lg" go>ACCESS</AppBtn>
+        <AppBtn href="/faq/" tone="line" size="lg" go>FAQ</AppBtn>
       </nav>
     </div>
   </section>
+  {/* 直しの回（review_B 46・check_ops 🟡）: /en/ の下で迷ったときは、ボタンの行き先を英語のページに。言語の切り替えの /en/404/ は無いページ＝英語のトップへ */}
+  <script is:inline>
+    (function () {
+      var en = location.pathname.indexOf('/en/') === 0;
+      if (en) document.querySelectorAll('.nf__go a[href^="/"]').forEach(function (a) { a.setAttribute('href', '/en' + a.getAttribute('href')); });
+      document.querySelectorAll('a[href*="/en/404"]').forEach(function (a) { a.setAttribute('href', '/en/'); });
+      document.querySelectorAll('a[href="/404/"], a[href="/404.html"]').forEach(function (a) { a.setAttribute('href', '/'); });
+    })();
+  </script>
 </BaseLayout>
 
 <style>
@@ -35,8 +45,10 @@ import AppBtn from '../components/app/AppBtn.astro';
   @media (min-width: 768px) {
     .nf { padding-top: 80px; }
     .nf__go { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .nf__go > :global(:last-child) { grid-column: 1 / -1; }
   }
   @media (min-width: 1024px) {
-    .nf__go { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
+    .nf__go { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
+    .nf__go > :global(:last-child) { grid-column: auto; }
   }
 </style>

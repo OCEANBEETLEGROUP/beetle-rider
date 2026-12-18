@@ -40,6 +40,7 @@ import AppHead from '../../components/app/AppHead.astro';
 import AppSpot from '../../components/app/AppSpot.astro';
 import AppClose from '../../components/app/AppClose.astro';
 import AppBtn from '../../components/app/AppBtn.astro';
+import AppIc from '../../components/app/AppIc.astro';
 import { chopperRoadSpots } from '../../data/spots';
 import { heroTags, anchors, tx } from '../../data/d4copy';
 import { nwText } from '../../components/chopper/nw';
@@ -217,13 +218,18 @@ const chopperSchema = [
   <section class="br-sec cp-sec cp-route" id="routeMap">
     <div class="br-wrap">
       {/* d5（FOUNDATION 4-2 の 6・一覧の 56）: 題は The Road.・一言は事実だけ。地図の下に場所のカード6枚 */}
-      <AppHead title="The Road." sub={en ? 'Route 134 And Beyond.' : '海沿いの134号線と、その先。'} id="road-t" class="br-sec-head" />
+      <AppHead title="The Road." sub={en ? 'Route 134 and beyond.' : '海沿いの134号線と、その先。'} id="road-t" class="br-sec-head" />
       <p class:list={['cp-route__lead', !en && 'br-mt']}>{en ? 'Route 134 runs along the sea from Kamakura to Enoshima. An hour from Tokyo. From here you can push on to Hakone, Mt. Fuji and the Tokyo expressways.' : '134号線は、鎌倉から江ノ島へ続く海沿いの道です。東京から60分。ここから箱根・富士・首都高へ足をのばせます。'}</p>
       <RouteMap dests={dests} />
       <div class="d5-spots app-sec2 cp-road-spots">
         {chopperRoadSpots().map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} href={sp.page ? localePath(sp.page, lang) + '/' : localePath('/spots', lang) + '/#' + sp.id} />)}
+        {/* 直しの回（score2「5枚で3列目が空く」）: 6つ目のマスに、場所の一覧へのカード（写真の無い横須賀・下田は一覧の地図の印だけ） */}
+        <a class="cp-road-all app-in" href={localePath('/spots', lang) + '/#chopper'} style="--app-i:5">
+          <span class="cp-road-all__t">{en ? 'SEE ALL PLACES' : 'すべての場所を見る'}</span>
+          <span class="cp-road-all__d">{en ? 'Yokosuka, Shimoda and more on the places page.' : '横須賀・下田など、ほかの場所は一覧で。'}</span>
+          <span class="cp-road-all__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>
+        </a>
       </div>
-      <div class="d5-more cp-road-more"><AppBtn tone="line" jp={!en} href={localePath('/spots', lang) + '/#chopper'} go>{en ? 'SEE ALL PLACES' : 'すべての場所を見る'}</AppBtn></div>
     </div>
   </section>
 
@@ -300,6 +306,13 @@ const chopperSchema = [
 
     /* ---- THE ROAD（今のまま） ---- */
     .cp-sec :global(.br-title__en) { text-wrap: balance; }
+    /* 直しの回（score2「端が 8px ずれる」）: この区切りだけ br-wrap で、ほかの段より 8px 内側だった＝app-wrap と同じ幅に */
+    .cp-route > .br-wrap { max-width: calc(var(--app-maxw) + var(--app-pad-x) * 2); padding-inline: var(--app-pad-x); }
+    .cp-road-all { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; aspect-ratio: 3 / 2; padding: 24px; border-radius: var(--app-r-card); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; text-decoration: none; }
+    .cp-road-all__t { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; }
+    .cp-road-all__d { font-size: var(--app-fs-14); line-height: 1.6; color: var(--app-soft); }
+    .cp-road-all__go { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--app-r-tag); background: var(--color-brand); color: #fff; }
+    @media (hover: hover) { .cp-road-all:hover { box-shadow: inset 0 0 0 var(--app-line-w) #fff; } }
     .cp-route__lead { margin: 0 0 clamp(20px, 2.4vw, 32px); max-width: 640px; font-size: 14.5px; font-weight: 500; line-height: 1.9; color: #FFFFFFE6; }
     .cp-route__lead.br-mt { font-size: var(--app-fs-16); font-weight: 300; color: #fff; }
     .cp-route__lead.br-mt { line-break: strict; word-break: auto-phrase; text-wrap: pretty; }

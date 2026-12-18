@@ -14,10 +14,10 @@ Here's what that takes, and what you'd actually be riding.
 
 ## What You Need to Ride Here
 
-Japan recognises an International Driving Permit issued under the **1949 Geneva Convention**, and for a motorcycle it has to carry **Category A**. Three documents, every time:
+Japan recognizes an International Driving Permit issued under the **1949 Geneva Convention**, and for a motorcycle it has to carry **Category A**. Three documents, every time:
 
 1. **IDP (1949 Geneva format)**: issued in your home country *before* you fly. This is the one people miss.
-2. **Your home licence**: the physical original
+2. **Your home license**: the physical original
 3. **Your passport**
 
 Some countries never issued the 1949 version: Germany, France, Switzerland, Belgium, Monaco, Estonia and Taiwan among them. You're not shut out: an official Japanese translation of your licence works instead, and we've had plenty of German and Swiss riders come through on exactly that. The [full breakdown is here](/en/journal/japan-license-idp-guide/).
@@ -28,7 +28,7 @@ Sort this out at home. It's the only part of the trip you can't fix once you've 
 
 Every machine in the garage is a one-off custom chopper. Not a rental-fleet commuter with a sticker on the tank.
 
-- **Evolution Sportster 883, '88 to '99.** Among the more manageable Harleys, and easy enough to live with day to day.
+- **Evolution Sportster 883, ’88 to ’99.** Among the more manageable Harleys, and easy enough to live with day to day.
 - **Hardtail rigids.** Rear suspension removed, the whole bike resolving into a single line. You feel the road. That's the point.
 - **Named builders, named painters.** Each bike credits the people who made it. If you want the background on why Japan builds these the way it does, we wrote [a piece on it](/en/journal/japanese-chopper-culture/).
 
@@ -42,7 +42,7 @@ It's an easy morning out of a Tokyo hotel, and most of our riders treat it exact
 
 ## The Roads
 
-Turn right out of the garage and you're on **Route 134**: ocean on one side the whole way, Enoshima ahead, Mt. Fuji behind it on a clear day. No warm-up, no getting out of a city first.
+Five minutes down Wakamiya-oji and you're on **Route 134**: ocean on one side the whole way, Enoshima ahead, Mt. Fuji behind it on a clear day. No warm-up, no getting out of a city first.
 
 If you take the bike for more than a day, the other direction is worth it too: **the Shuto Expressway after dark**, the Bay Bridge, the C1 loop through the building canyons, Daikoku PA after midnight. Tokyo is genuinely better from a motorcycle at 11pm than it is on foot at any hour. [Route guide here](/en/journal/tokyo-night-run-guide/).
 
@@ -50,7 +50,7 @@ If you take the bike for more than a day, the other direction is worth it too: *
 
 The site, the booking, the paperwork, the briefing: all of it in English. No Japanese needed at any point, and no Japanese phone number or address required.
 
-- **Day rides from ¥28,000.** Multi-day drops sharply per day; the long bookings are where the value is.
+- **Day rides from ¥28,000.** Multi-day gets cheaper per day the longer you ride (2 days ¥64,000, 14 days ¥322,000).
 - **5 or more days before: free cancellation** (5 to 3 days before: 50% of the fare; 3 to 1 days before: 70% of the fare; same day: 100% of the fare), so booking early costs you nothing.
 - **Book before you fly**: partly for availability on weekends, mostly because the IDP has to be issued at home anyway.
 
@@ -64,4 +64,5 @@ The site, the booking, the paperwork, the briefing: all of it in English. No Jap
 - [See the fleet](/en/chopper/): every machine, every spec, every builder credited
 - [The perfect one-day route](/en/journal/kamakura-chopper-one-day/)
 - [Licence & IDP rules](/en/journal/japan-license-idp-guide/)
-- [Pricing and FAQ](/en/faq/)
+- [Pricing](/en/chopper/#price)
+- [FAQ](/en/faq/)

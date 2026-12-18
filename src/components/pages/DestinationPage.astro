@@ -36,6 +36,7 @@ import AppPlan from '../../components/app/AppPlan.astro';
 import AppProgress from '../../components/app/AppProgress.astro';
 import AppSpot from '../../components/app/AppSpot.astro';
 import AppClose from '../../components/app/AppClose.astro';
+import AppFees from '../../components/app/AppFees.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
 import { bookingUrl } from '../../lib/booking';
 import { chopperDay, chopperMulti, fromYen, yen as yenP, yen, extras, perDay } from '../../data/prices';
@@ -129,10 +130,10 @@ const DATA: Record<string, { ja: D; en: D }> = {
       spots: [
         { name: '河口湖・大石公園', desc: '湖の向こうに富士が見える定番の場所です。早朝は逆さ富士が見られることがあります。' },
         { name: '山中湖パノラマ台', desc: '湖と富士を見下ろす高台です。夕方がおすすめです。' },
-        { name: '本栖湖', desc: '千円札の裏の富士は、ここから見た形です。五湖でいちばん静かな湖です。' },
+        { name: '本栖湖', desc: '前の千円札の裏の富士は、ここから見た形です。五湖でいちばん静かな湖です。' },
         { name: '忍野八海', desc: '富士の湧き水が池になった集落です。冷たい水と蕎麦でひと休みできます。' },
       ],
-      facts: ['鎌倉から片道 約100km・2時間から（箱根経由）', '料金所と山のあたりは、現金も持っていってください', 'MULTI-DAY（1泊2日）'],
+      facts: ['鎌倉から片道 約100km・2時間から（箱根経由）', '料金所と山のあたりは、現金も持っていってください', '2日のプランから（1泊2日・2泊3日）'],
       planNote: '富士は2日のプラン（1泊2日から）で予約します。<span class="hm-nw">5日以上前</span>は無料でキャンセルできます。',
     },
     en: {
@@ -145,10 +146,10 @@ const DATA: Record<string, { ja: D; en: D }> = {
       spots: [
         { name: 'Lake Kawaguchi · Oishi Park', desc: 'The classic view of Mt. Fuji over the lake. Early mornings can bring a mirror reflection.' },
         { name: 'Yamanaka Panorama-dai', desc: 'A hilltop over Lake Yamanaka and Mt. Fuji. Best at dusk.' },
-        { name: 'Lake Motosu', desc: 'The Fuji on the ¥1,000 bill is drawn from here. The quietest of the five lakes.' },
+        { name: 'Lake Motosu', desc: 'The Fuji on the old ¥1,000 bill is drawn from here. The quietest of the five lakes.' },
         { name: 'Oshino Hakkai', desc: "Ponds fed by Mt. Fuji's spring water. Stop for cold water and soba." },
       ],
-      facts: ['About 100km, 2 hours or more from Kamakura via Hakone', 'Carry cash for tolls and mountain areas', 'MULTI-DAY (2 days or more)'],
+      facts: ['About 100km, 2 hours or more from Kamakura via Hakone', 'Carry cash for tolls and mountain areas', 'The 2-day plan or longer'],
       planNote: 'Fuji: the 2-day plan or longer. Free cancellation 5 or more days before.',
     },
   },
@@ -206,12 +207,11 @@ const plansD5 = dest === 'hakone'
       { name: '3 DAYS', price: yenP(m3.yen), text: en ? `Two nights. ${yenP(perDay(m3))} per day.` : `2泊3日。1日あたり ${yenP(perDay(m3))}。`, target: bookMulti },
     ]
   : [
-      { name: '2 DAYS', price: yenP(m2.yen), text: en ? `One night. ${yenP(perDay(m2))} per day.` : `1泊2日。1日あたり ${yenP(perDay(m2))}。`, target: bookMulti },
+      // 直しの回（review_A 13）: 東京の夜も富士と同じ2枚に（右に浮いていた1行は外した）
+      { name: '2 DAYS', price: yenP(m2.yen), text: en ? `One night. Go out at dusk, return the next day. ${yenP(perDay(m2))} per day.` : `1泊2日。夜に出て、返すのは次の日。1日あたり ${yenP(perDay(m2))}。`, target: bookMulti },
+      { name: '3 DAYS', price: yenP(m3.yen), text: en ? `Two nights. ${yenP(perDay(m3))} per day.` : `2泊3日。1日あたり ${yenP(perDay(m3))}。`, target: bookMulti },
     ];
 const fleetPrice = dest === 'hakone' ? `${yenP(chopperDay[2].yen)} / 8H` : `${yenP(m2.yen)} / 2 DAYS`;
-const priceNotes = en
-  ? [`Helmet, gloves, liability insurance and a pre-ride briefing included. Tolls are not included. Return it full (about 90% of the tank; don\'t fill to the brim). Otherwise a flat ${yen(extras.chopperFuelFlat)}.`, 'Open dates show in the booking calendar. Your booking is confirmed as soon as you pay. Free cancellation 5 or more days before.']
-  : [`ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。高速の料金は別です。ガソリンは満タン（タンクの9割）で返してください。届いていなければ一律 ${yen(extras.chopperFuelFlat)} です。`, '空きは予約のカレンダーで見られます。支払いが済むと、その場で確定します。5日以上前は無料でキャンセルできます。'];
 const destTabs = [
   { label: 'ABOUT', href: '#route' },
   { label: 'PRICE', href: '#price' },
@@ -223,7 +223,11 @@ const destTabs = [
 const crumbName = { hakone: 'HAKONE', fuji: 'MT. FUJI', nightrun: 'TOKYO NIGHT RUN' }[dest];
 // d5 直し（別の目 12）: 頭に「チョッパーで行く」を出す（時間は地図の字と同じ）
 const TIME_TAG = en ? { hakone: 'BY CHOPPER FROM KAMAKURA · 90 MIN', fuji: 'BY CHOPPER FROM KAMAKURA · 2 HRS', nightrun: 'BY CHOPPER FROM KAMAKURA · 70 MIN' }[dest] : { hakone: '鎌倉からチョッパーで90分', fuji: '鎌倉からチョッパーで2時間', nightrun: '鎌倉からチョッパーで70分' }[dest];
-const bookFirst = dest === 'hakone' ? bookDay : bookMulti;
+const bookFirst = dest === 'hakone' ? { ...bookDay, hours: 8 } : bookMulti;   // 直しの回（review_A 2・check_ops）: 箱根は 8時間を選んだ状態で
+// 終わりの締めの面（AppClose）: 行き先に合う値段と行き先（review_A 1）
+const closeLine = dest === 'hakone'
+  ? (en ? `${yenP(chopperDay[2].yen)} / 8H for a day trip. Free cancellation 5 or more days before.` : `日帰りの8時間で ${yenP(chopperDay[2].yen)}。5日以上前は無料でキャンセルできます。`)
+  : (en ? `From ${yenP(m2.yen)} / 2 days. Free cancellation 5 or more days before.` : `1泊2日 ${yenP(m2.yen)} から。5日以上前は無料でキャンセルできます。`);
 const bookLabel = en ? 'CHECK DATES & BOOK' : '空きを見て予約';
 const fromDest = dest === 'hakone' ? (en ? `FROM ${yenP(chopperDay[2].yen)}` : `${yenP(chopperDay[2].yen)}〜`) : (en ? `FROM ${yenP(m2.yen)}` : `${yenP(m2.yen)}〜`);
 const faqItems = faqSubset.map(k => ({
@@ -236,7 +240,7 @@ const faqItems = faqSubset.map(k => ({
 const SIGN = { hakone: '箱根', fuji: '富士', nightrun: '首都高' }[dest];
 // 事実の行（点線）の左の小さい英字。右は DATA の facts をそのまま
 const FACT_LABELS = {
-  hakone: ['Distance', 'Tolls', 'Plan'],
+  hakone: ['Distance', 'Cash', 'Plan'],
   fuji: ['Distance', 'Cash', 'Plan'],
   nightrun: ['Route', 'Tolls', 'Plan', 'Tandem'],
 }[dest];
@@ -264,7 +268,7 @@ const noDash = (s: string) => noDashFor(s, lang);
   <div class="app-wrap"><AppCrumb items={[{ label: 'SPOTS', href: localePath('/spots', lang) + '/#chopper' }, { label: crumbName }]} /></div>
   <section class="app-hero dp-hero" aria-labelledby="dpTitle">
     <div class="dp-hero__media" data-par="0.1">
-      <img src={L.hero} alt={L.title} loading="eager" />
+      <img src={L.hero} alt={dest === 'nightrun' ? (en ? 'Tokyo streets at night from above' : '夜の東京の街') : L.title} loading="eager" />
     </div>
     <span class="br-kanji dp-hero__kanji" lang="ja" aria-hidden="true">{SIGN}</span>
     <div class="app-hero__in dp-hero__in">
@@ -302,10 +306,9 @@ const noDash = (s: string) => noDashFor(s, lang);
         <p class="d5-price-aside"><a href={localePath('/chopper', lang) + '/#price'}>{en ? 'See all prices' : 'すべての料金を見る'}</a></p>
       </AppHead>
       <div class="d5-plans d5-plans--2 dp-plans">
-        {plansD5.map((p, i) => <AppPlan i={i} name={p.name} price={p.price} text={p.text} target={p.target} data-book-at={`dest-price-${i}`} />)}
-        {plansD5.length === 1 && <p class="dp-plans__side">{en ? 'You return late at night. Rent for 2 days.' : '帰りは深夜になります。1泊2日で借りてください。'}</p>}
+        {plansD5.map((p, i) => <AppPlan i={i} name={p.name} price={p.price} text={p.text} target={p.target} label={bookLabel} data-book-at={`dest-price-${i}`} />)}
       </div>
-      <div class="d5-note">{priceNotes.map((n) => <p>{n}</p>)}</div>
+      <AppFees kind="chopper" lang={lang} extra={dest === 'nightrun' ? [[en ? 'C1 LOOP' : 'C1 の環状線', en ? 'No passengers on the C1 loop.' : 'C1 の環状線は二人乗りができません。']] : []} />
       <AppProgress lang={lang} />
     </div>
   </section>
@@ -318,6 +321,8 @@ const noDash = (s: string) => noDashFor(s, lang);
       <div class="d5-spots d5-spots--2">
         {L.spots.map((sp, i) => <AppSpot i={i} lang={lang} spot={{ id: `${dest}-${i}`, ride: 'chopper', name: { ja: sp.name, en: sp.name }, time: null, text: { ja: sp.desc, en: sp.desc }, img: null, tags: [] }} />)}
       </div>
+      {/* 直しの回（check_ops 🟠「部品なしの区切り」）: 写真の無い4つの下に、場所の一覧（写真のカード）へのボタン */}
+      <div class="d5-more"><AppBtn tone="line" jp={!en} href={localePath('/spots', lang) + '/#chopper'} go>{en ? 'SEE ALL PLACES' : 'すべての場所を見る'}</AppBtn></div>
     </div>
   </section>
 
@@ -375,7 +380,7 @@ const noDash = (s: string) => noDashFor(s, lang);
     </div>
   </section>
 
-  <AppClose kind="chopper" lang={lang} />
+  <AppClose kind="chopper" lang={lang} line={closeLine} target={bookFirst} />
 
   {/* 段 4（W10）: Still Not Sure? DM Us.（CHOPPER のアカウント）。先に見る行は、このページの値段・免許・車両の棚・行き方 */}
   <section class="app-sec dp-sec" id="ask">

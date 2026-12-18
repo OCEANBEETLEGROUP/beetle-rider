@@ -1,4 +1,4 @@
-import { chopperDay, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
+import { chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
 
 export default {
   // === Meta ===
@@ -7,7 +7,7 @@ export default {
   'meta.chopper.title': '鎌倉 チョッパー・ハーレーレンタル｜BEETLE RIDER',
   'meta.chopper.desc': `鎌倉でハーレーのチョッパーをレンタル。海沿いの134号線を走ります。4時間 ${yen(chopperDay[0].yen)}。大型二輪免許が必要です。鎌倉駅から歩いて5分。`,
   'meta.ebike.title': '鎌倉 レンタサイクル・eバイク（電動自転車）レンタル｜BEETLE RIDER',
-  'meta.ebike.desc': '鎌倉のレンタサイクルならeバイク（電動アシスト自転車）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出・対人対物の保険込み。坂道もラクラク、鎌倉駅徒歩5分から江ノ島・大仏へ。',
+  'meta.ebike.desc': '鎌倉のレンタサイクルならE-BIKE（免許不要の電動バイク）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出・対人対物の保険込み。坂道もラクラク、鎌倉駅徒歩5分から江ノ島・大仏へ。',
   'meta.about.title': 'BEETLE RIDERについて｜鎌倉のバイク・eバイクレンタル',
   'meta.about.desc': 'BEETLE RIDERは鎌倉のチョッパー・eバイクレンタル。OCEANBEETLEが手がける「ただのレンタルではない」ライド体験。',
 
@@ -42,7 +42,7 @@ export default {
   'home.choose.ebike.license': '免許不要',
   'home.choose.ebike.sameday': '当日予約OK',
   'home.choose.chopper.heading': 'CHOPPER',
-  'home.choose.chopper.sub': '大型二輪免許が必要です。海外の免許の方は IDP も。',
+  'home.choose.chopper.sub': '大型二輪免許が必要です。海外の免許の方は IDP も必要です。',
   'home.choose.chopper.license': '大型二輪免許',
   'home.choose.chopper.oneOfOne': '1 of 1. Your Machine Awaits.',
 
@@ -177,7 +177,7 @@ export default {
 
   // === CHOPPER DETAIL ===
   'detail.backToFleet': 'Back to Fleet',
-  'detail.available': '稼働中の車両',
+  'detail.available': '予約できます',
   'detail.plans.label': 'BOOK THIS MACHINE',
   'detail.plans.heading': 'Book Your Ride.',
   'detail.dayride.name': 'DAY RIDE',
@@ -187,7 +187,7 @@ export default {
   'detail.dayride.items': ['ヘルメット・グローブ等の装備一式', '対人・対物賠償保険', '出発前レクチャー', 'おすすめルートマップ'],
   'detail.multiday.name': 'MULTI-DAY',
   'detail.multiday.desc': '2日以上の長期レンタル。箱根・富士・首都高ナイトなど泊まりがけのツーリングに。空いている日を選んで、そのまま予約できます。',
-  'detail.multiday.items': ['DAY RIDEの全内容を含む', '長距離ツーリング向け'],
+  'detail.multiday.items': ['DAY RIDEの全内容を含む', `日数が増えるほど1日あたりが安い（3日 ${yen(chopperMulti[1].yen)}）`],
   'detail.multiday.note': '2〜14日は支払いでその場で確定。15日以上はDMで相談',
   'detail.multiday.cta': 'BOOK MULTI-DAY',
   'detail.specs.label': 'SPECIFICATIONS',
@@ -282,5 +282,5 @@ export default {
   'common.per4h': '/ 4H',
   'common.per2days': '/ 2days',
   'common.freeCancelChopper': '5日以上前は無料キャンセル',
-  'common.freeCancelEbike': '24時間以上前なら無料キャンセル',
+  'common.freeCancelEbike': '24時間前まで無料キャンセル',
 } as const;

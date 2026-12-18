@@ -28,7 +28,7 @@ Check the booklet before you leave home. It takes ten seconds and saves your who
 
 ## Germany, Switzerland, Taiwan & Friends
 
-A handful of places don't issue Geneva IDPs but have a special arrangement with Japan: **Germany, Switzerland, France, Belgium, Monaco, Estonia, Slovenia and Taiwan**. Riders from these places can ride with their **home license + an official Japanese translation** (issued by JAF in Japan, or designated bodies abroad). France and Belgium riders can use either path.
+A handful of places don't issue Geneva IDPs but have a special arrangement with Japan: **Germany, Switzerland, Monaco, Estonia, Slovenia and Taiwan**. Riders from these places can ride with their **home license + an official Japanese translation** (issued by JAF in Japan, or designated bodies abroad). France and Belgium issue Geneva IDPs too, so riders there can use either path.
 
 ## The Hard No List
 

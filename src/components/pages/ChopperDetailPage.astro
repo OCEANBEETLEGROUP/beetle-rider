@@ -294,17 +294,22 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
           <p class="cd-plan__desc">
             {(en ? (dayDesc.match(/[^/.]+(?:\s\/\s|\.\s?|$)/g) ?? [dayDesc]) : (dayDesc.match(/[^。、・]+[。、・]?/g) ?? [dayDesc])).map((x) => <><span class="cd-s">{en ? x.trim() : x}</span>{en ? ' ' : ''}</>)}{/* d6: 「8時間 ¥34,000」を途中で折らない（値段ごとの塊） */}
           </p>
-          <p class="cd-plan__tandem">{tandem ? (en ? `Passenger: +${tandemFee}. Add it when you book.` : `タンデム（二人乗り）+${tandemFee}。予約のときに選べます。`) : (en ? 'Solo only.' : 'この車両は1人乗りです。')}</p>
+          <p class="cd-plan__tandem">{tandem ? (en ? <>Passenger: <span class="cd-nw">+{tandemFee}</span>. Add it when you book.</> : <>タンデム（二人乗り）<span class="cd-nw">+{tandemFee}</span>。予約のときに選べます。</>) : (en ? 'Solo only.' : 'この車両は1人乗りです。')}</p>
           <ul class="cd-plan__items">
             {(t('detail.dayride.items') as string[]).filter((item) => !/ルートマップ|route map/i.test(item)).map((item) => (
               <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span>{item}</span></li>
             ))}
           </ul>
+          {/* 直しの回（review_A 6）: 足されるお金の2行。値段は prices.ts から */}
+          <dl class="cd-plan__adds">
+            <div><dt>{en ? 'DAMAGE WAIVER' : '免責補償'}</dt><dd>{en ? <>{yenD5(extras.chopperWaiverPerDay)} a day. Repairs cost you ¥0 (up to <span class="cd-nw">{yenD5(extras.chopperWaiverCap)}</span> per incident).</> : <>1日 {yenD5(extras.chopperWaiverPerDay)}（付けると修理代の負担 ¥0・1回 <span class="cd-nw">{yenD5(extras.chopperWaiverCap)}</span> まで）。</>}</dd></div>
+            <div><dt>{en ? 'GAS' : 'ガソリン'}</dt><dd>{en ? <>Return it full (about 90% of the tank). Otherwise a flat <span class="cd-nw">{yenD5(extras.chopperFuelFlat)}</span>. Tolls not included.</> : <>満タン（タンクの9割）で返す。届かなければ一律 <span class="cd-nw">{yenD5(extras.chopperFuelFlat)}</span>。高速の料金は別。</>}</dd></div>
+          </dl>
           <div class="cd-plan__cta">
             {isMaintenance ? (
               <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
             ) : bookingAvailable(bookDay) ? (
-              <BookButton target={bookDay} class="br-btn br-btn--lg br-btn--block" data-testid="widget-book-button">BOOK NOW</BookButton>
+              <AppBook target={bookDay} block data-testid="widget-book-button" data-book-at="detail-day">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
             ) : (
               <button class="br-btn br-btn--lg br-btn--block" disabled>
                 <span>{t('common.comingSoon')}</span>
@@ -326,21 +331,21 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
           </p>
           <ul class="cd-plan__items">
             {(t('detail.multiday.items') as string[]).map((item) => (
-              <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span>{item}</span></li>
+              <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span set:html={item.replace(/([（(][^）)]+[）)])$/, '<span class="d5-nw">$1</span>')} /></li>
             ))}
           </ul>
           <div class="cd-plan__cta">
             {isMaintenance ? (
               <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
             ) : bookingAvailable(bookMulti) ? (
-              <BookButton target={bookMulti} class="br-btn br-btn--lg br-btn--block" data-testid="widget-book-button">BOOK NOW</BookButton>
+              <AppBook target={bookMulti} block data-testid="widget-book-button" data-book-at="detail-multi">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
             ) : (
               <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>
                 <span>{t('common.comingSoon')}</span>
               </button>
             )}
           </div>
-          <p class="cd-plan__note">{noDash(t('detail.multiday.note') as string, lang)}</p>
+          <p class="cd-plan__note" set:html={noDash(t('detail.multiday.note') as string, lang).replace(/(15日以上はDMで相談|Longer\? DM us)/, '<span class="d5-nw">$1</span>')} />
         </li>
       </ul>
 
@@ -612,6 +617,11 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-plan__cta .br-btn[disabled] { pointer-events: none; }   /* 予約できない車両: 乗せても色を変えない */
   .cd-plan .br-btn--line { color: var(--color-ink); }          /* 白いカードの上の線のボタン（MAINTENANCE・COMING SOON）は墨の線 */
   .cd-oneline { margin: 14px 0 0; font-size: var(--app-fs-15); line-height: 1.6; color: var(--app-soft); }
+  .cd-plan__adds { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #0A0A0A1F; display: grid; gap: 8px; }
+  .cd-plan__adds div { display: grid; gap: 2px; }
+  .cd-plan__adds dt { font-size: var(--app-fs-12, 12px); font-weight: 700; letter-spacing: .06em; color: var(--color-ink); }
+  .cd-plan__adds dd { margin: 0; font-size: var(--app-fs-14); line-height: 1.6; color: var(--color-ink); }
+  .cd-nw { white-space: nowrap; }
   .cd-plan__tandem { margin: 10px 0 0; font-size: var(--app-fs-14); font-weight: 700; line-height: 1.6; color: var(--color-ink); }
   .cd-info :global(.cd-tandem-tag) { min-height: 32px; }
   .cd-plan__note { margin: 10px 0 0; text-align: center; font-size: var(--app-fs-13); font-weight: 600; line-height: 1.6; color: var(--br-mute-ink); }
@@ -629,7 +639,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-specs .app-row__v { overflow-wrap: anywhere; }
   @media (max-width: 767px) {
     .cd-specs .app-row__k { width: 96px; font-size: var(--app-fs-14); }
-    .cd-specs a.app-row .app-row__v { font-size: var(--app-fs-14); }   /* インスタの名前（@oceanbeetle_motorcycle）を1行に */
+    .cd-specs a.app-row .app-row__v { font-size: var(--app-fs-13); overflow-wrap: normal; white-space: nowrap; }   /* インスタの名前（@oceanbeetle_motorcycle）を1行に（直しの回 review_A 25: 390 で途中で折れていた＝折らない・1段小さく） */
   }
 
   /* ---- ほかの車両の棚: PC は4枚見える ---- */

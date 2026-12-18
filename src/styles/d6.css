@@ -1,0 +1,59 @@
+/* d6 直しの回（2026-12-18）: サイト全体に効く小さな直し。部品ごとの直しは各部品の中に書く */
+
+/* review_B 12: 英語のページで、日本語用の字体（--font-heading-jp）で出ていた英字を本文の字体（Libre Franklin）に。
+   変数ごと替えるので、FAQ の質問・チップ・国を選ぶ欄・フッターの住所などが全部そろう。漢字（「一般」の看板など）は後ろの日本語の字体のまま */
+html[lang="en"] { --font-heading-jp: var(--font-body); }
+
+/* review_A 4: 英語の文の中の漢字（「一般」「サポート」）を行の途中で割らない。英字の折り返しには効かない */
+html[lang="en"] body { word-break: keep-all; }
+
+/* check_ops（390 の押す物 44px）: 文の中ではない字のリンク（「◯◯を見る」の1行・パンくず）の押せる高さを、見た目を変えずに上下の余白で 44px に */
+@media (max-width: 767px) {
+  :is(.hp-link, .hp-tags, .d5-price-aside, .d5-plan__ls, .d5-crumb) a, a.d5-spot__more { display: inline-block; padding-block: 12px; margin-block: -12px; }
+}
+
+/* review_A 10・review_B 18: 予約の流れの4つ。390 で「4 完了」だけが次の行に落ちていた＝スマホは 2×2 に組む */
+@media (max-width: 599px) {
+  .d5-prog__l { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px 22px; }
+}
+
+/* review_A 8・score2: スマホの PRICE の題の右に注が押し込まれて3行に割れていた＝767px までは縦に積む（題 → 1文 → リンク） */
+@media (max-width: 767px) {
+  .app-head:has(.d5-price-aside) { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .d5-price-aside { text-align: left; }
+}
+
+/* 値段・記号を行の途中で割らない（（+¥10,000）など） */
+.d5-nw { white-space: nowrap; }
+
+/* check_ops（1024 の「で。」だけの行・記事の「富／士」）: 段の下の1文と記事の本文は、最後の行が1〜2字だけにならないように組む */
+.app-head .app-sub { text-wrap: pretty; }
+.jp-body :is(p, li) { text-wrap: pretty; }
+
+/* review_A 3: /en/chopper/ の 1024 で、上に付くタブの帯の最後のタブが値段の字に重なっていた＝1024〜1199 の英語は帯の値段の字を外す（予約のボタンは残す） */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  html[lang="en"] .app-tabs__price { display: none; }
+  /* review_B 3: 英語のフッターの「Open in Google Maps」が 1024〜1199 でボタンからはみ出していた＝ボタン2つを縦に積む */
+  html[lang="en"] .br-visit__acts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* review_B 14: 記事の題が 390 で4行に割れ、1語だけの行が残っていた */
+.jp-title { text-wrap: balance; }
+/* review_B 36: 記事のパンくずは 390 で2行に割れて下の札に付いていた＝スマホは「HOME > JOURNAL」まで（今の記事の名前は題で見える） */
+@media (max-width: 599px) {
+  .jp-crumb li:last-child { display: none; }
+}
+
+/* score2「場所のカードの不揃い」: 時間の行が無いカード（出どころの無い時間は書かない）も、文が同じ高さから始まるように時間の行の分を空ける */
+@media (min-width: 768px) {
+  .d5-spots .d5-spot__n + .d5-spot__d { margin-top: calc(4px + var(--app-fs-13) * 1.5 + 10px); }
+}
+
+/* review_A 30: レビューの文は 390 で文節の折りが効きすぎて短い行が混ざっていた＝スマホはふつうの折り返しに */
+@media (max-width: 767px) { blockquote.rv-text { word-break: normal; text-wrap: pretty; } }
+
+/* review_B 47: 英語のフッターのリンクが 1024〜1279 で3段に割れ「CHOPPER RIDE GUIDE」だけ1段＝この幅の英語は3つずつ3段にそろえる */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html[lang="en"] .br-foot__links { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; column-gap: 20px; }
+  html[lang="en"] .br-foot__links .br-foot__br { display: none; }
+}

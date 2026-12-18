@@ -9,6 +9,7 @@ import AppHead from '../app/AppHead.astro';
 import AppTag from '../app/AppTag.astro';
 import AppBook from '../app/AppBook.astro';
 import AppProgress from '../app/AppProgress.astro';
+import AppFees from '../app/AppFees.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { chopperDay, chopperMulti, ebikePlans, extras, yen } from '../../data/prices';
 
@@ -18,13 +19,13 @@ const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
 const cRows = [
   { k: '4 HOURS', p: yen(chopperDay[0].yen), d: L('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama') },
-  { k: '6 HOURS', p: yen(chopperDay[1].yen), d: L('横須賀まで', 'Down to Yokosuka') },
+  { k: '6 HOURS', p: yen(chopperDay[1].yen), d: L('海沿いをもっと先まで', 'Further down the coast') },
   { k: '8 HOURS', p: yen(chopperDay[2].yen), d: L('箱根まで日帰り', 'Hakone and back in a day') },
   { k: '2 DAYS', p: yen(chopperMulti[0].yen), d: L('箱根・富士・東京の夜', 'Hakone, Mt. Fuji, Tokyo by night') },
 ];
 const eRows = [
   { k: '2 HOURS', p: yen(ebikePlans[0].yen), d: L('鶴岡八幡宮と由比ヶ浜', 'Hachimangu and Yuigahama beach') },
-  { k: '4 HOURS', p: yen(ebikePlans[1].yen), d: L('大仏・由比ヶ浜・江ノ島', 'Great Buddha, Yuigahama, Enoshima') },
+  { k: '4 HOURS', p: yen(ebikePlans[1].yen), d: L('大仏・長谷寺・由比ヶ浜・江ノ島', 'Great Buddha, Hasedera, Yuigahama, Enoshima') },   // match_W 11: /ebike/ と同じ並び
   { k: '8 HOURS', p: yen(ebikePlans[2].yen), d: L('鎌倉と湘南をまる一日', 'All of Kamakura and Shonan, all day') },
 ];
 const fee = yen(extras.chopperTandem);
@@ -50,7 +51,7 @@ const book = L('空きを見て予約', 'CHECK DATES & BOOK');
           <ul class="hp-rows">
             {cRows.map((r) => <li><span class="hp-k">{r.k}</span><span class="hp-p">{r.p}</span><span class="hp-d">{r.d}</span></li>)}
           </ul>
-          <p class="hp-note">{L(`ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。ガソリンは満タン（タンクの9割）で返します。届いていなければ一律 ${fuel}。高速の料金は別です。タンデム（二人乗り）OK の車両が5台（+${fee}）。免責補償は1日 ${cw}。`, `Helmet, gloves, liability insurance and a pre-ride briefing included. Return it full (about 90% of the tank), otherwise a flat ${fuel}. Tolls are not included. 5 bikes take a passenger (+${fee}). Damage waiver ${cw} a day.`)}</p>
+          <AppFees kind="chopper" lang={lang} ink only={['inc', 'gas', 'tandem', 'waiver']} class="hp-fees" />
           <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="home-price-chopper">{book}</AppBook>
           <p class="hp-link"><a href={localePath('/chopper', lang) + '/#gallery'}>{L('8台の車両を見る', 'See the 8 bikes')}</a></p>
         </div>
@@ -69,7 +70,7 @@ const book = L('空きを見て予約', 'CHECK DATES & BOOK');
             {eRows.map((r) => <li><span class="hp-k">{r.k}</span><span class="hp-p">{r.p}</span><span class="hp-d">{r.d}</span></li>)}
             <li class="hp-moped"><span class="hp-k">E-MOPED</span><span class="hp-p hp-p--soon"><AppTag tone="ink">COMING SOON</AppTag></span><span class="hp-d">{L('電動の原付・免許が必要・E-BIKE の各プラン +¥500 の予定', 'Electric moped. License required. Each e-bike plan +¥500 (planned)')}</span></li>
           </ul>
-          <p class="hp-note">{L(`ヘルメットは無料です。対人対物の保険込みです。免責補償（+${ins}）を付けると、修理代とパンクは ¥0 です。`, `Free helmet. Liability insurance included. Add the damage waiver (+${ins}) and repairs and flat tyres cost you ¥0.`)}</p>
+          <AppFees kind="ebike" lang={lang} ink class="hp-fees" />
           <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" block data-book-at="home-price-ebike">{book}</AppBook>
           <p class="hp-link"><a href={localePath('/ebike', lang) + '/'}>{L('E-BIKE を見る', 'See the e-bike')}</a></p>
         </div>
@@ -99,6 +100,7 @@ const book = L('空きを見て予約', 'CHECK DATES & BOOK');
   .hp-d { font-size: var(--app-fs-14); line-height: 1.5; color: #5F584F; }
   .hp-note { margin: 0; min-height: 3.2em; font-size: var(--app-fs-13); line-height: 1.6; color: #5F584F; }
   .hp-white .d5-book { margin-top: auto; }
+  .hp-white .app-fees { margin: 0; border-top: 0; }
   .hp-link { margin: -4px 0 0; text-align: center; font-size: var(--app-fs-13); }
   .hp-link a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   @media (max-width: 479px) {

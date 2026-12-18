@@ -8,6 +8,7 @@
  * ・下田の「3時間」は AI の見積もりだった＝出さない（一覧の 19）。鎌倉からの時間は JOSE に確かめる前の数（NOTES に並べた）
  * ・文は「です・ます」か体言止め・2文・60字まで。ダッシュなし。作品の名前を書かない
  */
+import { chopperDay, chopperMulti, yen } from './prices';
 export type SpotLang = 'ja' | 'en';
 type T = { readonly ja: string; readonly en: string };
 
@@ -33,6 +34,9 @@ export interface Spot {
   page?: string;
 }
 
+// 直しの回（review_A 28）: CHOPPER の札に値段（prices.ts から）
+const cd = (i: number): T => ({ ja: `${chopperDay[i].hours}時間 ${yen(chopperDay[i].yen)}`, en: `${chopperDay[i].hours} HOURS ${yen(chopperDay[i].yen)}` });
+const c2: T = { ja: `2日 ${yen(chopperMulti[0].yen)}`, en: `2 DAYS ${yen(chopperMulti[0].yen)}` };
 const from2: T = { ja: '2時間から', en: 'FROM 2 HOURS' };
 const from4: T = { ja: '4時間から', en: 'FROM 4 HOURS' };
 
@@ -69,7 +73,7 @@ export const ebikeSpots: Spot[] = [
     id: 'yuigahama', ride: 'ebike',
     name: { ja: '由比ヶ浜', en: 'Yuigahama Beach' },
     time: { ja: '店から約10分', en: 'About 10 min from the shop' },
-    text: { ja: '若宮大路の先の浜です。海沿いを稲村ヶ崎へ走れます。夕方は富士山の影も見えます。', en: 'The beach at the end of Wakamiya-oji. Ride the shore toward Inamuragasaki. Mt. Fuji at sunset.' },
+    text: { ja: '若宮大路の先の浜です。海沿いを稲村ヶ崎へ走れます。夕方は富士山のシルエットも見えます。', en: 'The beach at the end of Wakamiya-oji. Ride the shore toward Inamuragasaki. Mt. Fuji at sunset.' },
     img: '/assets/spots/spot-yuigahama.webp', pos: '50% 55%',
     alt: { ja: '夏の由比ヶ浜', en: 'Yuigahama Beach in summer' },
     credit: { name: 'Dick Thomas Johnson', src: 'https://commons.wikimedia.org/wiki/File:Yuigahama_Beach_(53149274022).jpg', license: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0' },
@@ -105,7 +109,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: '134号線を西へ。海の向こうに島と、晴れた日は富士山が見えます。', en: 'West on Route 134. The island ahead and, on a clear day, Mt. Fuji.' },
     img: '/assets/spots/spot-eno-chopper.webp', pos: '50% 62%',
     alt: { ja: '江ノ島の橋の上のチョッパー', en: 'A chopper on the bridge to Enoshima' },
-    tags: [{ ja: '4時間', en: '4 HOURS' }],
+    tags: [cd(0)],
   },
   {
     id: 'zus', ride: 'chopper',
@@ -114,7 +118,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: '鎌倉から東へ。静かな入り江と、御用邸のある海岸線です。', en: 'East of Kamakura. Quiet coves and the shoreline by the Imperial Villa.' },
     img: '/assets/route/ZUSHI.webp', pos: '50% 50%',
     alt: { ja: '逗子マリーナ', en: 'Zushi Marina' },
-    tags: [{ ja: '4時間', en: '4 HOURS' }],
+    tags: [cd(0)],
   },
   {
     id: 'suka', ride: 'chopper',
@@ -122,7 +126,7 @@ export const chopperSpots: Spot[] = [
     time: { ja: '鎌倉から40分', en: '40 min from Kamakura' },
     text: { ja: '三浦半島の海沿いを走って着きます。', en: 'Along the coast of the Miura Peninsula.' },
     img: null,
-    tags: [{ ja: '6時間', en: '6 HOURS' }],
+    tags: [cd(1)],
   },
   {
     id: 'hak', ride: 'chopper',
@@ -131,7 +135,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: 'ターンパイクを上り、芦ノ湖へ。タトゥーがあっても入れる温泉もあります。', en: 'Up the Turnpike to Lake Ashi. There is a tattoo-friendly onsen too.' },
     img: '/assets/route/HAKONE.webp', pos: '50% 50%',
     alt: { ja: '箱根・芦ノ湖の鳥居', en: 'The torii gate on Lake Ashi, Hakone' },
-    tags: [{ ja: '8時間', en: '8 HOURS' }],
+    tags: [cd(2)],
     page: '/hakone',
   },
   {
@@ -141,7 +145,7 @@ export const chopperSpots: Spot[] = [
     text: { ja: '箱根を越えて富士五湖へ。泊まりで行きます。', en: 'Past Hakone to the Fuji Five Lakes. An overnight trip.' },
     img: '/assets/route/MT FUJI VIEW.webp', pos: '50% 50%',
     alt: { ja: '湖の向こうの富士山', en: 'Mt. Fuji across the lake' },
-    tags: [{ ja: '2日', en: '2 DAYS' }],
+    tags: [c2],
     page: '/fuji',
   },
   {
@@ -150,8 +154,8 @@ export const chopperSpots: Spot[] = [
     time: { ja: '鎌倉から70分', en: '70 min from Kamakura' },
     text: { ja: 'ベイブリッジを渡って、夜の首都高へ。泊まりで行きます。タンデムでは C1 を走れません。', en: 'Over the Bay Bridge onto the Tokyo expressways at night. An overnight trip. No passengers on the C1 loop.' },
     img: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', pos: '50% 50%',
-    alt: { ja: '夜の首都高を走るチョッパー', en: 'A chopper on the Tokyo expressway at night' },
-    tags: [{ ja: '2日', en: '2 DAYS' }],
+    alt: { ja: '夜の東京の街', en: 'Tokyo streets at night from above' },   // 直しの回（review_A 12）: 写真どおり
+    tags: [c2],
     page: '/night-run',
   },
   {

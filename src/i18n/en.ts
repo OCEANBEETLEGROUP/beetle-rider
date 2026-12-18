@@ -1,12 +1,12 @@
-import { chopperDay, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
+import { chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
 
 export default {
   // === Meta ===
   'meta.home.title': 'BEETLE RIDER｜Chopper & E-Bike Rental in Kamakura, Japan',
   'meta.home.desc': 'Rent a vintage chopper (Harley) or e-bike in Kamakura, Japan. No license needed for e-bikes. Book today, ride today. Walking distance from Kamakura Station. BEETLE RIDER by OCEANBEETLE.',
   'meta.chopper.title': 'Chopper Rental in Kamakura, Japan｜BEETLE RIDER',
-  'meta.chopper.desc': `Rent a Harley-based chopper in Kamakura, Japan. Ride coastal Route 134. ${yen(chopperDay[0].yen)} for 4 hours. Full motorcycle license required (visitors also need an IDP). 5 min on foot from Kamakura Station.`,
-  'meta.ebike.title': 'Kamakura Bike Rental: E-Bike & Bicycle Rental｜BEETLE RIDER',
+  'meta.chopper.desc': `Rent a Harley-based chopper in Kamakura, Japan. Ride coastal Route 134. ${yen(chopperDay[0].yen)} for 4 hours. Full motorcycle license required (visitors need an IDP or, for some countries, a JAF translation). 5 min on foot from Kamakura Station.`,
+  'meta.ebike.title': 'Kamakura E-Bike Rental: No License Needed｜BEETLE RIDER',
   'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, liability insurance included, same-day booking. 5 min from Kamakura Station.',
   'meta.about.title': 'About｜BEETLE RIDER: Kamakura Bike Rental',
   'meta.about.desc': 'BEETLE RIDER: chopper & e-bike rental in Kamakura, Japan. A rental experience by OCEANBEETLE. Not just a rental.',
@@ -42,7 +42,7 @@ export default {
   'home.choose.ebike.license': 'No License Required',
   'home.choose.ebike.sameday': 'Same-day Booking',
   'home.choose.chopper.heading': 'CHOPPER',
-  'home.choose.chopper.sub': 'Full motorcycle license required. Visitors also need an IDP with Category A.',
+  'home.choose.chopper.sub': 'Full motorcycle license required. Visitors need an IDP (Category A) or, for some countries, a JAF translation.',
   'home.choose.chopper.license': 'License Required',
   'home.choose.chopper.oneOfOne': '1 of 1. Your Machine Awaits.',
 
@@ -101,17 +101,17 @@ export default {
   'ebike.faq.alcohol.title': 'Absolutely No Drinking & Riding',
   'ebike.faq.alcohol.content': 'Riding under the influence is illegal in Japan. If alcohol is detected, your ride will be cancelled immediately with no refund.',
   'ebike.faq.weather.title': 'Weather Cancellations',
-  'ebike.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we call bad weather, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
+  'ebike.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
   'ebike.faq.insurance.title': 'Insurance & Damage Waiver',
-  'ebike.faq.insurance.content': `Liability insurance (injury to others and property damage) is included in the price. You can add a damage waiver (+${yen(extras.ebikeWaiver)} per bike) when you book. With it, repairs and flat tyres cost you ¥0, and theft costs you no more than ${yen(extras.ebikeTheftMax)} (if the bike was locked, you can return the key and you reported it to the police). Without it, repairs and theft are charged at cost.`,
+  'ebike.faq.insurance.content': `Liability insurance (injury to others and property damage) is included in the price. You can add a damage waiver (+${yen(extras.ebikeWaiver)} per bike) when you book. With it, repairs and flat tires cost you ¥0, and theft costs you no more than ${yen(extras.ebikeTheftMax)} (if the bike was locked, you can return the key and you reported it to the police). Without it, repairs and theft are charged at cost.`,
   'ebike.faq.checkin.title': 'Check-in',
   'ebike.faq.checkin.content': 'Please check in 10 minutes before your start time. Late arrivals may result in reduced ride time.',
   'ebike.faq.luggage.title': 'Luggage Storage',
-  'ebike.faq.luggage.content': 'We can store your luggage at our shop during your ride. Please manage your own valuables.',
+  'ebike.faq.luggage.content': 'We can store your luggage at our shop during your ride. Please keep your valuables with you.',
   'ebike.faq.extension.title': 'Extension Fees',
   'ebike.faq.extension.content': 'Overtime is charged at ¥500 per 15 minutes. Please inform our staff if you need more time.',
   'ebike.faq.cancel.title': 'Cancellation Policy',
-  'ebike.faq.cancel.content': '24 hours or more before: Free cancellation<br>Within 24 hours: 100% of the fare',
+  'ebike.faq.cancel.content': 'Up to 24 hours before: Free cancellation<br>Within 24 hours: 100% of the fare',
 
   // === CHOPPER PAGE ===
   'chopper.hero.label': 'CHOPPER EXPERIENCE',
@@ -153,7 +153,7 @@ export default {
   'chopper.faq.alcohol.title': 'Absolutely No Drinking & Riding',
   'chopper.faq.alcohol.content': 'If alcohol is detected, your ride will be cancelled immediately. Cancellation fees apply.',
   'chopper.faq.weather.title': 'Weather Cancellations',
-  'chopper.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we call bad weather, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
+  'chopper.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
   'chopper.faq.equipment.title': 'What Gear Is Available?',
   'chopper.faq.equipment.content': 'Helmets, gloves, phone holders and a strap for tying luggage to the sissy bar are all included in the price at no extra charge.<br>Note: O.N.E has no sissy bar, so this strap is not available for that bike.',
   'chopper.faq.clothing.title': 'What Should I Wear?',
@@ -169,7 +169,7 @@ export default {
   'chopper.faq.insurance.title': 'Insurance & Damage Waiver',
   'chopper.faq.insurance.content': `Third-party liability insurance (personal injury & property damage) is included.<br>You can add a damage waiver when you book: ${yen(extras.chopperWaiverPerDay)} a day (multi-day rentals: charged for up to 7 days). With it, you pay ¥0 for repairs (we cover up to ${yen(extras.chopperWaiverCap)} per incident; anything above that is yours). Theft is not covered. Without it, repairs and theft are charged at cost. The waiver does not apply to drunk riding, traffic violations, or anyone other than the renter riding.`,
   'chopper.faq.luggage.title': 'Luggage Storage',
-  'chopper.faq.luggage.content': 'We can store your luggage at our shop during your ride. Please manage your own valuables.',
+  'chopper.faq.luggage.content': 'We can store your luggage at our shop during your ride. Please keep your valuables with you.',
   'chopper.faq.extension.title': 'Extension Fees',
   'chopper.faq.extension.content': `Overtime is charged at ${yen(extras.chopperLatePer15min)} per 15 minutes. Please inform our staff if you need more time.`,
   'chopper.faq.cancel.title': 'Cancellation Policy',
@@ -177,7 +177,7 @@ export default {
 
   // === CHOPPER DETAIL ===
   'detail.backToFleet': 'Back to Fleet',
-  'detail.available': 'IN SERVICE',
+  'detail.available': 'AVAILABLE',
   'detail.plans.label': 'BOOK THIS MACHINE',
   'detail.plans.heading': 'Book Your Ride.',
   'detail.dayride.name': 'DAY RIDE',
@@ -187,7 +187,7 @@ export default {
   'detail.dayride.items': ['Helmet, gloves & gear included', 'Liability insurance included', 'Pre-ride briefing', 'Recommended route map'],
   'detail.multiday.name': 'MULTI-DAY',
   'detail.multiday.desc': '2+ day rentals for touring: Hakone, Fuji, Shuto night runs. Pick open dates and book right away.',
-  'detail.multiday.items': ['Everything in DAY RIDE', 'For long-distance touring'],
+  'detail.multiday.items': ['Everything in DAY RIDE', `The more days, the less per day (3 days ${yen(chopperMulti[1].yen)})`],
   'detail.multiday.note': '2 to 14 days: confirmed as soon as you pay. Longer? DM us',
   'detail.multiday.cta': 'BOOK MULTI-DAY',
   'detail.specs.label': 'SPECIFICATIONS',
@@ -282,5 +282,5 @@ export default {
   'common.per4h': '/ 4H',
   'common.per2days': '/ 2days',
   'common.freeCancelChopper': 'Free cancellation 5 or more days before',
-  'common.freeCancelEbike': 'Free cancellation 24 hours or more before',
+  'common.freeCancelEbike': 'Free cancellation up to 24 hours before',
 } as const;
