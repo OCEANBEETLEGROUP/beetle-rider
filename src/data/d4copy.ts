@@ -73,7 +73,7 @@ export const avail = {
 
 /** 値段に含まれる物（今の FAQ「装備」・車両のページの DAY RIDE の内容と同じ事実） */
 export const included = {
-  chopper: { ja: 'ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。ガソリンは満タン（タンクの9割）で返す。', en: 'Helmet, gloves, liability insurance and a pre-ride briefing included. Return it full (about 90% of the tank).' },
+  chopper: { ja: 'ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。ガソリンは満タン（タンクの9割）で返す。届いていなければ一律 ¥3,000。', en: 'Helmet, gloves, liability insurance and a pre-ride briefing included. Return it full (about 90% of the tank), otherwise a flat ¥3,000.' },
   ebike: { ja: 'ヘルメットは無料で貸し出し。', en: 'Helmets are free to borrow.' },
 } as const;
 
