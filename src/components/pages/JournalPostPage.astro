@@ -4,6 +4,7 @@
  *   → 記事の終わりに乗り物へのボタン → ほかの記事（一覧と同じ写真のカード3枚）。スマホの下のバー＝その記事の乗り物の値段と入口。
  *   🔴 記事の文（Markdown・frontmatter）と構造化データは変えない。見た目（余白・字の段・角丸）だけ新しい決まりに
  */
+import { chopperDay } from '../../data/prices';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppBtn from '../app/AppBtn.astro';
 import AppBook from '../app/AppBook.astro';
@@ -71,10 +72,8 @@ const more = (await getCollection('journal'))
 // スマホの下のバー: その記事の乗り物の値段と入口（ALL RIDERS の記事は2つとも）。値段は今の予約の帯と同じ出どころ
 const ebikePrice = t(lang, 'ebike.plans.quick.price' as any) as string;
 const { contents: vehiclesRaw } = await getVehicles();
-const dayPrices = vehiclesRaw
-  .filter((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden' && v.dayRidePrice)
-  .map((v) => v.dayRidePrice as number);
-const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
+// d6: 値段は prices.ts が正（microCMS の dayRidePrice は読まない）
+const minDayPrice = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden') ? chopperDay[0].yen : 0;
 const prod = entry.data.product;
 const barEbike = prod !== 'chopper';
 const barChopper = prod !== 'ebike' && minDayPrice > 0;

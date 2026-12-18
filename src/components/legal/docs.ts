@@ -238,7 +238,7 @@ const tokushohoJa: LegalDoc = {
         { t: 'p', html: '各車両ページまたは料金ページに<strong>税込価格</strong>で表示しています。' },
         { t: 'tables', tables: [
           { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: [['QUICK RIDE', '¥3,500', '2時間'], ['CRUISE', '¥5,000', '4時間'], ['ALL DAY', '¥7,500', '8時間']] },
-          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: [['4時間まで', '¥22,000'], ['4.5〜6時間', '¥27,000'], ['6.5〜8時間', '¥32,000']] },
+          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: [['4時間まで', '¥28,000'], ['4.5〜6時間', '¥31,000'], ['6.5〜8時間', '¥34,000']] },
         ] },
         { t: 'note', html: '※ MULTI-DAY（連泊）プランあり。詳細は各車両ページをご確認ください。' },
       ] },
@@ -269,7 +269,7 @@ const tokushohoJa: LegalDoc = {
       ] }] },
       { id: 'insurance', k: '保険', blocks: [{ t: 'list', items: [
         '全車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
-        'E-BIKEについては<strong>+¥1,000で車両保険オプション</strong>を選択可能です（修理費用が免除されます）。',
+        'E-BIKEについては<strong>+¥1,000で免責補償</strong>を選択可能です（修理費用が免除されます）。',
         'お客様ご自身のケガ・治療費は保険対象外です。',
       ] }] },
     ] }] },
@@ -299,7 +299,7 @@ const tokushohoEn: LegalDoc = {
         { t: 'p', html: 'Prices are shown <strong>including tax</strong> on each vehicle page or the price page.' },
         { t: 'tables', tables: [
           { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: [['QUICK RIDE', '¥3,500', '2 hours'], ['CRUISE', '¥5,000', '4 hours'], ['ALL DAY', '¥7,500', '8 hours']] },
-          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: [['Up to 4 hours', '¥22,000'], ['4.5 to 6 hours', '¥27,000'], ['6.5 to 8 hours', '¥32,000']] },
+          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: [['Up to 4 hours', '¥28,000'], ['4.5 to 6 hours', '¥31,000'], ['6.5 to 8 hours', '¥34,000']] },
         ] },
         { t: 'note', html: 'MULTI-DAY plans are also available. See each vehicle page for details.' },
       ] },
@@ -330,7 +330,7 @@ const tokushohoEn: LegalDoc = {
       ] }] },
       { id: 'insurance', k: 'Insurance', blocks: [{ t: 'list', items: [
         'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
-        'For E-BIKES, <strong>optional vehicle insurance (+¥1,000)</strong> can be added (repair costs are waived).',
+        'For E-BIKES, <strong>an optional damage waiver (+¥1,000)</strong> can be added (repair costs are waived).',
         'Personal injury or medical expenses for the renter are not covered by insurance.',
       ] }] },
     ] }] },
@@ -365,7 +365,7 @@ const importantJa: LegalDoc = {
     ] }] },
     { id: 'insurance', title: '2. 保険について', blocks: [{ t: 'list', items: [
       'すべての車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
-      { html: '<strong>車両の修理費用はお客様負担</strong>となります。', sub: ['E-BIKEのみ、プラン選択時に<strong>車両保険オプション（+¥1,000）</strong>を追加可能です。'] },
+      { html: '<strong>車両の修理費用はお客様負担</strong>となります。', sub: ['E-BIKEのみ、プラン選択時に<strong>免責補償（+¥1,000）</strong>を追加可能です。'] },
       'お客様ご自身のケガ・治療費は保険対象外です。自己責任となります。',
       '飲酒運転・無免許運転・規約違反時は保険が適用されません。',
     ] }] },
@@ -419,7 +419,7 @@ const importantEn: LegalDoc = {
     ] }] },
     { id: 'insurance', title: '2. Insurance', blocks: [{ t: 'list', items: [
       'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
-      { html: '<strong>Vehicle repair costs are the renter\'s responsibility.</strong>', sub: ['For E-BIKES only, optional vehicle insurance (+¥1,000) can be added at booking.'] },
+      { html: '<strong>Vehicle repair costs are the renter\'s responsibility.</strong>', sub: ['For E-BIKES only, an optional damage waiver (+¥1,000) can be added at booking.'] },
       'Personal injury or medical expenses for the renter are <strong>not covered</strong> by insurance.',
       'Insurance does not apply in cases of drunk driving, unlicensed operation, or violation of rental terms.',
     ] }] },

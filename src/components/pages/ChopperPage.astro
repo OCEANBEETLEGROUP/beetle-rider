@@ -10,13 +10,14 @@
  *   ・前の画面の下の予約の帯（ui/Dock）は、スマホの下のバー（AppBar）と PC のタブの右の予約に替えた。#floatingCta はスマホのバーのボタン
  *     （地図の部品 RouteMap が、札を出すときにバーの高さをこの id で読む・押すと車両の棚へ のスクリプトは今のまま）。PC のタブの右のボタンは #gallery へのリンク
  * 2026-12-15（段 4・方向を決める回・係 B・~/brdesign_work/d4/DIRECTION.md 2-2・台帳 W2・W3・W6・W8・W10・U1）: 「答えが先。旅はそのあと。」の順に組み直した。
- *   上から: 最初の画面（札「¥22,000〜 / 4H」「大型二輪免許」を足した）→ タブ（先頭に PRICE）→ 国の帯 →
+ *   上から: 最初の画面（札「¥28,000〜 / 4H」「大型二輪免許」を足した）→ タブ（先頭に PRICE）→ 国の帯 →
  *   How Much.（#price・chopper/ChopperFare: 借りる長さを選ぶ帯と、すぐ下の答え＝行ける所の表紙・順路・連泊の表）→
  *   Choose Your Machine.（棚は今のまま・カードを雑誌の表紙の形に＝chopper/FleetTile の shelf="app"）→ THE ROAD（今のまま）→ LICENSE CHECK（今のまま）→
  *   First Ride, Step by Step.（#firstRide・chopper/FirstRide: 乗る前のステップ5つ）→ BEFORE YOU RIDE（今のまま）→ レビュー → Still Not Sure? DM Us.（#ask・AppAsk）→ 下のバー（今のまま）
  *   ・GO FURTHER の区切りは外した: 3枚（箱根・富士・東京の夜）の名前・鎌倉からの時間・札・リンクは How Much. の 2 DAYS（と 8 HOURS の箱根）の表紙に入れ直した。
  *     id="goFurther" は 2 DAYS の答えに移した。地図に渡す dests はそのまま
  */
+import { chopperDay } from '../../data/prices';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CountriesBar from '../../components/CountriesBar.astro';
 import Reviews from '../../components/Reviews.astro';
@@ -63,7 +64,7 @@ const vehicles = published.map((v) => ({
   img: (v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].url : v.thumbnail.url) + '?w=800&q=80',
   imgW: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].width : v.thumbnail.width,
   imgH: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].height : v.thumbnail.height,
-  price: v.dayRidePrice,
+  price: chopperDay[0].yen, // d6: prices.ts が正（microCMS の dayRidePrice は読まない）
   status: v.status?.[0] || 'active',
 }));
 

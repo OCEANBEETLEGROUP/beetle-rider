@@ -28,7 +28,7 @@ import AppProgress from '../../components/app/AppProgress.astro';
 import AppTag from '../../components/app/AppTag.astro';
 import TandemPanel from '../../components/chopper/TandemPanel.astro';
 import { isTandem } from '../../data/tandem';
-import { extras, yen as yenD5 } from '../../data/prices';
+import { extras, yen as yenD5, chopperDay, chopperMulti } from '../../data/prices';
 
 interface Props {
   vehicle: Vehicle;
@@ -46,8 +46,9 @@ const isMaintenance = vehicleStatus === 'maintenance';
 const bookDay = { cls: 'chopper' as const, plan: 'chopper-day', bike: vehicle.slug, lang, bokunId: vehicle.bokunDayRideId };
 const bookMulti = { cls: 'chopper' as const, plan: 'chopper-multiday', bike: vehicle.slug, lang, bokunId: vehicle.bokunMultiDayId };
 
-const dayPriceFormatted = (vehicle.dayRidePrice ?? 0).toLocaleString();
-const multiPriceFormatted = (vehicle.multiDayPrice ?? 0).toLocaleString();
+// d6: 値段は prices.ts が正（microCMS の dayRidePrice・multiDayPrice は古い値のままなので読まない）
+const dayPriceFormatted = chopperDay[0].yen.toLocaleString();
+const multiPriceFormatted = chopperMulti[0].yen.toLocaleString();
 
 // 車両別・言語別のSEOメタ（従来は汎用英語フォールバックだった）
 const en = lang === 'en';
@@ -74,8 +75,8 @@ const oneLine = en
   : `${vehicle.base}・${frameJa}・${tandem ? '二人乗りできます' : '1人乗り'}`;
 const tandemFee = yenD5(extras.chopperTandem);
 const dayDesc = en
-  ? '4 hours ¥22,000 / 6 hours ¥27,000 / 8 hours ¥32,000. Choose your hours when you book. The shop is open 10:00 to 18:00.'
-  : '4時間 ¥22,000・6時間 ¥27,000・8時間 ¥32,000。借りる時間は予約のときに選べます。店は 10:00〜18:00 です。';
+  ? `4 hours ${yenD5(chopperDay[0].yen)} / 6 hours ${yenD5(chopperDay[1].yen)} / 8 hours ${yenD5(chopperDay[2].yen)}. Choose your hours when you book. The shop is open 10:00 to 18:00.`
+  : `4時間 ${yenD5(chopperDay[0].yen)}・6時間 ${yenD5(chopperDay[1].yen)}・8時間 ${yenD5(chopperDay[2].yen)}。借りる時間は予約のときに選べます。店は 10:00〜18:00 です。`;
 
 // Instagram link helper
 function igLink(handle?: string) {
@@ -148,7 +149,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   img: (v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].url : v.thumbnail.url) + '?w=800&q=80',
   imgW: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].width : v.thumbnail.width,
   imgH: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].height : v.thumbnail.height,
-  price: v.dayRidePrice,
+  price: chopperDay[0].yen,
   status: v.status?.[0] || 'active',
 }));
 
@@ -292,7 +293,7 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
           <p class="cd-plan__desc">
             {jaChunks(dayDesc).map((x) => <span class="cd-s">{x}</span>)}
           </p>
-          <p class="cd-plan__tandem">{tandem ? (en ? 'Passenger OK. Add it when you book (price shown when you book).' : 'タンデム（二人乗り）OK。予約のときに選べます（料金は予約の画面で）。') : (en ? 'Solo only.' : 'この車両は1人乗りです。')}</p>
+          <p class="cd-plan__tandem">{tandem ? (en ? `Passenger: +${tandemFee}. Add it when you book.` : `タンデム（二人乗り）+${tandemFee}。予約のときに選べます。`) : (en ? 'Solo only.' : 'この車両は1人乗りです。')}</p>
           <ul class="cd-plan__items">
             {(t('detail.dayride.items') as string[]).filter((item) => !/ルートマップ|route map/i.test(item)).map((item) => (
               <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span>{item}</span></li>

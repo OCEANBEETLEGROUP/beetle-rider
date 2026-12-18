@@ -54,7 +54,7 @@ Museums are fine, but a chopper only makes sense at speed, and Kamakura's Route 
 - [The perfect one-day route](/en/journal/kamakura-chopper-one-day/): exactly how we'd spend the day
 - [License & IDP guide](/en/journal/japan-license-idp-guide/): what foreign riders need (short answer: a 1949 Geneva IDP with Category A)
 
-Day rides start at ¥22,000. Multi-day is where it gets good: [details on the FAQ page](/en/faq/).
+Day rides start at ¥28,000. Multi-day is where it gets good: [details on the FAQ page](/en/faq/).
 
 ---
 

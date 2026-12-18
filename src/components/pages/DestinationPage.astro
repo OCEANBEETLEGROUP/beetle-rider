@@ -60,7 +60,7 @@ const vehicles = vehiclesRaw
   .filter(v => !v.closedAt && ['active', 'maintenance'].includes(v.status?.[0] || 'active'))
   .map(v => ({
     slug: v.slug, name: v.name, base: v.base,
-    day: v.dayRidePrice, multi: v.multiDayPrice,
+    day: chopperDay[0].yen as number, multi: chopperMulti[0].yen as number, // d6: prices.ts が正（microCMS の値段は読まない）
     // d5（一覧の 49）: O.N.E だけ一覧のカードは車体の全体が写る写真（gallery の頭）
     img: (v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].url : v.thumbnail.url) + '?w=800&q=80',
     imgW: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].width : v.thumbnail.width,
@@ -69,9 +69,9 @@ const vehicles = vehiclesRaw
     status: v.status?.[0] || 'active',
     maintenance: (v.status?.[0] || 'active') === 'maintenance',
   }));
-// スマホの下のバーの CHOPPER の値段（2026-12-09・r7）: 載せている車両の DAY RIDE のいちばん安い値段（CHOPPER の一覧の「¥22,000〜 / 4H」と同じ出し方）
+// スマホの下のバーの CHOPPER の値段: prices.ts の 4時間（CHOPPER の一覧の「¥28,000〜 / 4H」と同じ出し方）
 const dayPrices = vehicles.map((v) => v.day).filter((n): n is number => typeof n === 'number' && n > 0);
-const minDay = dayPrices.length ? Math.min(...dayPrices) : 22000;
+const minDay = dayPrices.length ? Math.min(...dayPrices) : chopperDay[0].yen;
 
 type Spot = { name: string; desc: string };
 type D = {
@@ -210,8 +210,8 @@ const plansD5 = dest === 'hakone'
     ];
 const fleetPrice = dest === 'hakone' ? `${yenP(chopperDay[2].yen)} / 8H` : `${yenP(m2.yen)} / 2 DAYS`;
 const priceNotes = en
-  ? ['Helmet, gloves, liability insurance and a pre-ride briefing included. Fuel and tolls are not included.', 'Open dates show in the booking calendar. Your booking is confirmed as soon as you pay. Free cancellation 5 or more days before.']
-  : ['ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。ガソリン代と高速の料金は別です。', '空きは予約のカレンダーで見られます。支払いが済むと、その場で確定します。5日以上前は無料でキャンセルできます。'];
+  ? ['Helmet, gloves, liability insurance and a pre-ride briefing included. Tolls are not included. Return it full (about 90% of the tank; don\'t fill to the brim). Otherwise a flat ¥3,000.', 'Open dates show in the booking calendar. Your booking is confirmed as soon as you pay. Free cancellation 5 or more days before.']
+  : ['ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込みです。高速の料金は別です。ガソリンは満タン（タンクの9割）で返してください。届いていなければ一律 ¥3,000 です。', '空きは予約のカレンダーで見られます。支払いが済むと、その場で確定します。5日以上前は無料でキャンセルできます。'];
 const destTabs = [
   { label: 'ABOUT', href: '#route' },
   { label: 'PRICE', href: '#price' },

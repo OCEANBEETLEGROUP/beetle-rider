@@ -14,7 +14,7 @@ You have one day in Kamakura and a motorcycle license in your pocket. Here's exa
 
 Come to the shop 15 minutes before your booking time. We check your license (visitors need an IDP with Category A: [check yours here](/en/faq/)) and give you a short pre-ride briefing. These are one-of-one custom choppers on 1990s Sportster bones, so we make sure you and the bike understand each other before you roll out.
 
-This plan is the 8-hour ride (¥32,000). With 4 hours (¥22,000), turn back at Enoshima. The shop is open 10:00 to 18:00. [Pick your machine here](/en/chopper/).
+This plan is the 8-hour ride (¥34,000). With 4 hours (¥28,000), turn back at Enoshima. The shop is open 10:00 to 18:00. [Pick your machine here](/en/chopper/).
 
 ## 10:30 — Wakamiya-oji to the Coast
 
@@ -45,4 +45,4 @@ Tank 90% full, stories fuller. We're five minutes from Kamakura Station ([access
 
 ---
 
-**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is not included (refill to about 90% before you return: high-octane, the YELLOW nozzle; there's a stand two minutes away). Cancellation policy: 5 or more days before, free cancellation; 5 to 3 days before, 50% of the fare; 3 to 1 days before, 70% of the fare; same day, 100% of the fare. Full rules on the [FAQ page](/en/faq/).
+**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is not included (refill to about 90% before you return: high-octane, the YELLOW nozzle; there's a stand two minutes away). Otherwise a flat ¥3,000. Cancellation policy: 5 or more days before, free cancellation; 5 to 3 days before, 50% of the fare; 3 to 1 days before, 70% of the fare; same day, 100% of the fare. Full rules on the [FAQ page](/en/faq/).

@@ -10,6 +10,7 @@
  *   変えていないもの: 質問と答えの文（i18n）・構造化データ（FAQPage）・要点の行の字・RIDE RIGHT. の一言とボタンの字・DM の行き先
  *   答えの文のダッシュは、出すときだけ共通の部品 noDash で替える（i18n は変えない）
  */
+import { chopperDay } from '../../data/prices';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import RideGuideCard from '../../components/chopper/RideGuideCard.astro';
@@ -88,10 +89,8 @@ const rowId = (name: string, key: string) => {
 // スマホの下のバー: 値段は今の予約の帯と同じ出どころ（E-BIKE＝i18n の値段・CHOPPER＝公開中の車両の1日の値段のいちばん安い物）
 const ebikePrice = t(lang, 'ebike.plans.quick.price' as any) as string;
 const { contents: vehiclesRaw } = await getVehicles();
-const dayPrices = vehiclesRaw
-  .filter((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden' && v.dayRidePrice)
-  .map((v) => v.dayRidePrice as number);
-const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
+// d6: 値段は prices.ts が正（microCMS の dayRidePrice は読まない）
+const minDayPrice = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden') ? chopperDay[0].yen : 0;
 
 const UI = en
   ? { seg: 'Ride', search: 'Search questions', cats: 'Question type', hitsOne: 'QUESTION', hitsMany: 'QUESTIONS', none: 'No questions match that word. Message us on Instagram below.', bar: 'Rides and access', access: 'Access: how to get here', facts: 'Key facts' }

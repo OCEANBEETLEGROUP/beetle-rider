@@ -79,13 +79,11 @@ const twoTitle = lines(t('home.choose.heading') as string).map((l, i, a) => `<sp
 
 // 下のバーの値段（今の予約の帯と同じ出どころ: E-BIKE＝ebike.plans.quick.price・CHOPPER＝公開中の車両の1日の値段のいちばん安い物）
 const { contents: vehiclesRaw } = await getVehicles();
-const dayPrices = vehiclesRaw
-  .filter((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden' && v.dayRidePrice)
-  .map((v) => v.dayRidePrice as number);
-const minDayPrice = dayPrices.length ? Math.min(...dayPrices) : 0;
+// d6: 値段は prices.ts が正（microCMS の dayRidePrice は古い値のままなので読まない）。車両が1台も出ていなければ出さない
+const minDayPrice = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden') ? chopperDay[0].yen : 0;
 const priceE = t('ebike.plans.quick.price') as string;
 
-// 段 4: 扉の札（ボタンの上）。値段は prices.ts（CHOPPER は microCMS の値を先に使う）・字は d4copy の heroTags
+// 段 4: 扉の札（ボタンの上）。値段は prices.ts・字は d4copy の heroTags
 // d5（一覧の 21・75・61）: 札の値段は「〜」を外す（ちょうどの値段＝¥3,500 / 2H）。EN の CHOPPER の免許は FULL MOTORCYCLE LICENSE + IDP
 const tagE = { price: `${yen(ebikePlans[0].yen)} ${heroTags.ebike.unit}`, lic: tx(heroTags.ebike.lic, lang) };
 const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)} ${heroTags.chopper.unit}`, lic: en ? 'FULL MOTORCYCLE LICENSE + IDP' : tx(heroTags.chopper.lic, lang) };
