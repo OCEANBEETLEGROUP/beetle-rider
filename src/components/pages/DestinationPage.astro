@@ -38,7 +38,7 @@ import AppSpot from '../../components/app/AppSpot.astro';
 import AppClose from '../../components/app/AppClose.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
 import { bookingUrl } from '../../lib/booking';
-import { chopperDay, chopperMulti, yen as yenP, perDay } from '../../data/prices';
+import { chopperDay, chopperMulti, fromYen, yen as yenP, perDay } from '../../data/prices';
 import DestFare from '../../components/chopper/DestFare.astro';
 import DestCare from '../../components/chopper/DestCare.astro';
 import { travelTimes } from '../../data/travelTimes';
@@ -71,7 +71,7 @@ const vehicles = vehiclesRaw
   }));
 // スマホの下のバーの CHOPPER の値段（2026-12-09・r7）: 載せている車両の DAY RIDE のいちばん安い値段（CHOPPER の一覧の「¥22,000〜 / 4H」と同じ出し方）
 const dayPrices = vehicles.map((v) => v.day).filter((n): n is number => typeof n === 'number' && n > 0);
-const minDay = dayPrices.length ? Math.min(...dayPrices) : 22000;
+const minDay = dayPrices.length ? Math.min(...dayPrices) : fromYen.chopper; // sys-prices
 
 type Spot = { name: string; desc: string };
 type D = {

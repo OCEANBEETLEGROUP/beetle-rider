@@ -50,7 +50,7 @@ If you take the bike for more than a day, the other direction is worth it too: *
 
 The site, the booking, the paperwork, the briefing: all of it in English. No Japanese needed at any point, and no Japanese phone number or address required.
 
-- **Day rides from ¥22,000.** Multi-day drops sharply per day; the long bookings are where the value is.
+- **Day rides from ¥28,000.** Multi-day drops sharply per day; the long bookings are where the value is.
 - **5 or more days before: free cancellation** (5 to 3 days before: 50% of the fare; 3 to 1 days before: 70% of the fare; same day: 100% of the fare), so booking early costs you nothing.
 - **Book before you fly**: partly for availability on weekends, mostly because the IDP has to be issued at home anyway.
 
