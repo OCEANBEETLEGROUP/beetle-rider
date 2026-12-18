@@ -21,14 +21,12 @@
  */
 import AppHead from '../app/AppHead.astro';
 import AppFacts from '../app/AppFacts.astro';
-import AppPhoto from '../app/AppPhoto.astro';
 import AppBtn from '../app/AppBtn.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import { travelTimes, stationOf } from '../../data/travelTimes';
 import mapRaw from './home-map.svg?raw';
 import { noDash } from '../text/noDash';
-import { photo } from './photos';
 import '../map/mapband.css';
 
 interface Props { lang: Lang }
@@ -68,10 +66,7 @@ const facts = [
 ];
 // i18n の文にあるダッシュ（—）は出さない（共通の部品 noDash）
 const body = nw(noDash(t('home.access.body') as string, lang));
-const cap = nw(en ? 'Look for this storefront. Bikes out front.' : 'この店構えが目印。店頭にバイクが並んでいます。');
 // 店構えの写真（幅の違う写し＝photos.ts）
-const shop = photo('/assets/shop/BR_SHOP_FRONT.webp');
-const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉の店構え';
 ---
 
 <section class="app-sec app-bandsec hm-band" id="access" aria-labelledby="go-t" data-hm-band>
@@ -83,11 +78,9 @@ const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉�
     <div class="app-band__side">
       <AppFacts items={facts} />
       {body && <p class="app-lead app-go__lead" set:html={body} />}
-      <div class="app-go__shop">
-        <AppPhoto href={localePath('/access', lang)} class="app-in" data-vt="shop" stack={false}>
-          <img src={shop.src} srcset={shop.srcset} sizes="(min-width: 1200px) 440px, (min-width: 768px) 46vw, calc(100vw - 40px)" alt={shopAlt} width={shop.width ?? 2000} height={shop.height ?? 1333} loading="lazy" decoding="async" />
-          <Fragment slot="in"><span class="hm-shop__t"><b class="app-h3">Find the Garage.</b><p set:html={cap} /></span><AppBtn as="span" go class="hm-shop__b">{t('nav.access')}</AppBtn></Fragment>
-        </AppPhoto>
+      {/* d6（別の目 13）: 店の正面の写真はページの下の「店舗」（フッター）と同じ写真で2回出ていた＝ここは写真を外し、行き方へのボタンだけ */}
+      <div class="app-go__shop app-go__shop--btn">
+        <AppBtn tone="line" jp={!en} href={localePath('/access', lang)} go>{en ? 'How to get here' : '行き方を見る'}</AppBtn>
       </div>
     </div>
   </div>
@@ -191,5 +184,10 @@ const shopAlt = en ? 'BEETLE RIDER Kamakura storefront' : 'BEETLE RIDER 鎌倉�
     /* 8回目（12/10）: 字とボタンを写真の下の3分の1に収める高さ（310px）を下限に */
     .app-band__side > .app-go__shop :global(.app-photo) { flex: 1 1 auto; height: auto; max-height: none; min-height: 310px; }
     .app-map--band :global(.m-isl) { display: inline; }
+  }
+  /* d6: 写真を外したあとの行き方のボタン（どの幅でも中身の幅・左にそろえる） */
+  .app-band__side > .app-go__shop--btn { display: block; flex: none; grid-column: 1 / -1; grid-row: auto; }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .app-band__side:has(> .app-go__shop--btn) { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
