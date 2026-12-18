@@ -19,7 +19,8 @@
  *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
  */
 import { chopperDay, ebikePlans, extras, yen } from '../../data/prices'; // sys-prices
-const EB_NAME: Record<string, string> = { quick: 'QUICK RIDE', cruise: 'CRUISE', allday: 'ALL DAY' };
+import { tandemNames, tandemNamesEn } from '../../data/tandem';
+const EB_NAME: Record<string, string> = { quick: 'QUICK RIDE', cruise: 'CRUISE RIDE', allday: 'ALL DAY RIDE' };
 
 export type LegalKey = 'privacy' | 'tokushoho' | 'important';
 export type Lang = 'ja' | 'en';
@@ -79,15 +80,40 @@ const CONTACT_EN: Row[] = [
   { k: 'Email', v: MAIL },
 ];
 
+// d6 直しの回（2026-12-18・書き直しの案＝TAKE が OK するまで DEV だけ）: 価格設計 5-5 が「重要事項に書く」と決めた物。前と後は ~/brdesign_work/d6/legal_before_after.md
+const W = extras;
+const WAIVER_JA: Item[] = [
+  { html: '<strong>免責補償</strong>（予約のときに付けられます）', sub: [
+    `チョッパー：<span class="nw">1日 ${yen(W.chopperWaiverPerDay)}</span>（連泊は${W.chopperWaiverMaxDays}日分まで）。付けると、車両の修理代の負担は <span class="nw">¥0</span> です（<span class="nw">1回 ${yen(W.chopperWaiverCap)} まで</span>。超えた分はお客様のご負担）。盗難は補償の外です。`,
+    `E-BIKE・E-MOPED：<span class="nw">1台 ${yen(W.ebikeWaiver)}</span>。付けると、修理代とパンクの負担は <span class="nw">¥0</span>、盗難のときの負担は <span class="nw">${yen(W.ebikeTheftMax)} まで</span>です（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。`,
+  ] },
+  '免責補償を付けない場合、車両の修理代も盗難も実費でお客様のご負担となります。',
+];
+const WAIVER_EN: Item[] = [
+  { html: '<strong>Damage waiver</strong> (add it when you book)', sub: [
+    `Chopper: <span class="nw">${yen(W.chopperWaiverPerDay)} a day</span> (multi-day rentals: charged for up to ${W.chopperWaiverMaxDays} days). With it, you pay <span class="nw">¥0</span> for repairs (we cover up to <span class="nw">${yen(W.chopperWaiverCap)}</span> per incident; anything above that is yours). Theft is not covered.`,
+    `E-BIKE and E-MOPED: <span class="nw">${yen(W.ebikeWaiver)} per bike</span>. With it, repairs and flat tires cost you <span class="nw">¥0</span>, and theft costs you no more than <span class="nw">${yen(W.ebikeTheftMax)}</span> (if the bike was locked, you can return the key and you reported it to the police).`,
+  ] },
+  'Without the damage waiver, repairs and theft are charged at cost.',
+];
+const FUEL_JA = `チョッパーはガソリンを<strong>9割まで入れて</strong>返却してください（満タンまで入れるとあふれるため）。9割に届いていないときは<strong>一律 ${yen(W.chopperFuelFlat)}</strong>をいただきます。`;
+const FUEL_EN = `Choppers must be returned with the tank <strong>refilled to about 90%</strong> (a brim-full tank can overflow). If it is below 90%, a <strong>flat ${yen(W.chopperFuelFlat)}</strong> applies.`;
+const TANDEM_JA = `チョッパーの2人乗り（タンデム）：<strong>+${yen(W.chopperTandem)}</strong>（タンデムできる車両は ${tandemNames}）`;
+const TANDEM_EN = `Two-up riding (tandem) on a chopper: <strong>+${yen(W.chopperTandem)}</strong> (tandem bikes: ${tandemNamesEn})`;
+const JAF_JA = 'ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国の運転免許証（原本）＋JAF発行の日本語翻訳文」で乗車できます。フランス・ベルギーの方は、IDPと翻訳文のどちらでも乗車できます。';
+const JAF_EN = 'Riders from Germany, Switzerland, Taiwan, Monaco, Estonia and Slovenia can ride with their home license (original) plus an official Japanese translation issued by JAF instead of an IDP. Riders from France and Belgium may use either an IDP or a translation.';
+const CHOPPER_HOURS_JA = chopperDay.map((d) => `${d.hours}時間`);
+const CHOPPER_HOURS_EN = chopperDay.map((d) => `${d.hours} hours`);
+
 // キャンセルポリシー（特商法と重要事項説明で同じ。表の名前だけ元のページの書き方のまま: 特商法＝CHOPPER・重要事項説明＝チョッパー）
-const CANCEL_EBIKE_JA: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['タイミング', 'キャンセル料'], rows: [['24時間以上前', '無料'], ['24時間未満', '料金の100%']] };
-const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: ['タイミング', 'キャンセル料'], rows: [['5日以上前', '無料'], ['5日前〜3日前', '料金の50%'], ['3日前〜1日前', '料金の70%'], ['当日', '料金の100%']] });
+const CANCEL_EBIKE_JA: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['タイミング', 'キャンセル料'], rows: [['24時間以上前', '無料'], ['24時間を切ってから', '料金の100%']] };
+const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: ['タイミング', 'キャンセル料'], rows: [['5日以上前', '無料'], ['5日前〜3日前', '料金の50%'], ['3日前〜1日前', '料金の70%'], ['24時間を切ってから', '料金の100%']] });
 // 荒天（2026-12-17 site-copy）: 台帳 3 章の 18（TAKE 12/16 OK）と P19。予約システムは鎌倉市に警報・特別警報が出た日（気象庁）と店が付けた日に「荒天の印」を付け、
 // その日にかかる予約は当日でも日の変更が無料・取り消しは全額返金（予約システム cancellation.ts・change.ts・weather.ts）。店の中止（weather）も全額返金
 const WEATHER_JA = '<strong>荒天時：</strong>鎌倉市に大雨・暴風などの警報が出た日、または当店が荒天と判断した日のご予約は、当日でも無料で日にちを変更するか、<span class="nw">全額返金</span>でキャンセルできます。当店の判断で催行を中止した場合も<span class="nw">全額返金</span>いたします。';
 // 英語は重要事項説明の英語の文（元のページ）。「5 と 3 days」の間のダッシュだけ「5 to 3 days」に
-const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['Timing', 'Cancellation Fee'], rows: [['More than 24 hours before', 'Free'], ['Less than 24 hours before', '100% of fare']] };
-const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['Timing', 'Cancellation Fee'], rows: [['More than 5 days before', 'Free'], ['5 to 3 days before', '50% of fare'], ['3 to 1 days before', '70% of fare'], ['Same day', '100% of fare']] };
+const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['Timing', 'Cancellation Fee'], rows: [['Up to 24 hours before', 'Free'], ['Within 24 hours', '100% of fare']] };
+const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['Timing', 'Cancellation Fee'], rows: [['5 or more days before', 'Free'], ['5 to 3 days before', '50% of fare'], ['3 to 1 days before', '70% of fare'], ['Within 24 hours', '100% of fare']] };
 const WEATHER_EN = '<strong>Bad weather:</strong> If a weather warning (heavy rain, storm and so on) is issued for Kamakura, or we judge the weather too bad to ride, bookings on that day can be moved to another date for free or cancelled for a full refund, even on the day. If we cancel a ride at our discretion, a full refund will be provided.';
 
 // =====================================================================================
@@ -237,12 +263,13 @@ const tokushohoJa: LegalDoc = {
     ] }] },
     { id: 'price-payment', title: '料金とお支払い', blocks: [{ t: 'rows', rows: [
       { id: 'price', k: '利用料金', blocks: [
-        { t: 'p', html: '各車両ページまたは料金ページに<strong>税込価格</strong>で表示しています。' },
+        { t: 'p', html: 'チョッパーと E-BIKE のページに<strong>税込価格</strong>で表示しています。' },
         { t: 'tables', tables: [
           { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours}時間`]) }, // sys-prices: 値段は予約システムの値
-          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [['4時間まで', '4.5〜6時間', '6.5〜8時間'][i], yen(d.yen)]) },
+          { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_JA[i], yen(d.yen)]) },
         ] },
         { t: 'note', html: '※ MULTI-DAY（連泊）プランあり。詳細は各車両ページをご確認ください。' },
+        { t: 'list', items: [TANDEM_JA] },
       ] },
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
       { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
@@ -266,12 +293,12 @@ const tokushohoJa: LegalDoc = {
     ] }] },
     { id: 'damage-insurance', title: '損害と保険', blocks: [{ t: 'rows', rows: [
       { id: 'damage', k: '損害・破損・事故時の費用負担', blocks: [{ t: 'list', items: [
-        'レンタル中に発生した<strong>車両の破損・盗難・事故による修理費用は利用者様の負担</strong>となります。',
+        'レンタル中に発生した<strong>車両の破損・盗難・事故による修理費用は利用者様の負担</strong>となります（免責補償を付けたときは、下の「保険」のとおり）。',
         'レッカー・ロードサービス費用は別途ご負担いただく場合があります。',
       ] }] },
       { id: 'insurance', k: '保険', blocks: [{ t: 'list', items: [
         '全車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
-        'E-BIKEについては<strong>+¥1,000で免責補償</strong>を選択可能です（修理費用が免除されます）。',
+        ...WAIVER_JA,
         'お客様ご自身のケガ・治療費は保険対象外です。',
       ] }] },
     ] }] },
@@ -298,12 +325,13 @@ const tokushohoEn: LegalDoc = {
     ] }] },
     { id: 'price-payment', title: 'Prices & Payment', blocks: [{ t: 'rows', rows: [
       { id: 'price', k: 'Prices', blocks: [
-        { t: 'p', html: 'Prices are shown <strong>including tax</strong> on each vehicle page or the price page.' },
+        { t: 'p', html: 'Prices are shown <strong>including tax</strong> on the chopper and E-BIKE pages.' },
         { t: 'tables', tables: [
           { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours} hours`]) },
-          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: chopperDay.map((d, i) => [['Up to 4 hours', '4.5 to 6 hours', '6.5 to 8 hours'][i], yen(d.yen)]) },
+          { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_EN[i], yen(d.yen)]) },
         ] },
         { t: 'note', html: 'MULTI-DAY plans are also available. See each vehicle page for details.' },
+        { t: 'list', items: [TANDEM_EN] },
       ] },
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the bike with the tank filled to 90% (a brim-full tank overflows). Otherwise a flat ${yen(extras.chopperFuelFlat)} applies`] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
@@ -327,12 +355,12 @@ const tokushohoEn: LegalDoc = {
     ] }] },
     { id: 'damage-insurance', title: 'Damage & Insurance', blocks: [{ t: 'rows', rows: [
       { id: 'damage', k: 'Damage, theft & accidents', blocks: [{ t: 'list', items: [
-        '<strong>Repair costs for vehicle damage, theft or accidents during the rental are the renter\'s responsibility.</strong>',
+        '<strong>Repair costs for vehicle damage, theft or accidents during the rental are the renter\'s responsibility</strong> (with the damage waiver, see Insurance below).',
         'Towing and roadside service may be charged separately.',
       ] }] },
       { id: 'insurance', k: 'Insurance', blocks: [{ t: 'list', items: [
         'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
-        'For E-BIKES, <strong>an optional damage waiver (+¥1,000)</strong> can be added (repair costs are waived).',
+        ...WAIVER_EN,
         'Personal injury or medical expenses for the renter are not covered by insurance.',
       ] }] },
     ] }] },
@@ -352,8 +380,9 @@ const importantJa: LegalDoc = {
     { id: 'qualification', title: '1. 運転資格・禁止行為', blocks: [{ t: 'rows', rows: [
       { k: 'チョッパー（バイク）', blocks: [{ t: 'list', items: [
         '有効な大型自動二輪免許が必要です。',
-        { html: '外国人の方は、次の3点が必要です。', num: true, sub: ['① 母国の運転免許証（原本）', '② IDP（国際運転免許証・Aタイプ記載必須）', '③ パスポート'] },
-        'IDPにAタイプの記載がない場合、乗車はできません。',
+        { html: '外国人の方は、次の3点が必要です。', num: true, sub: ['① 母国の運転免許証（原本）', '② IDP（国際運転免許証・大型二輪にあたる「Category A」の記載が必要）', '③ パスポート'] },
+        'IDPに「Category A」の記載がない場合、乗車はできません。',
+        JAF_JA,
       ] }] },
       { k: 'E-BIKE', blocks: [{ t: 'list', items: [
         '16歳以上であれば免許不要です（特定小型原動機付自転車に該当）。',
@@ -367,14 +396,15 @@ const importantJa: LegalDoc = {
     ] }] },
     { id: 'insurance', title: '2. 保険について', blocks: [{ t: 'list', items: [
       'すべての車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
-      { html: '<strong>車両の修理費用はお客様負担</strong>となります。', sub: ['E-BIKEのみ、プラン選択時に<strong>免責補償（+¥1,000）</strong>を追加可能です。'] },
+      ...WAIVER_JA,
       'お客様ご自身のケガ・治療費は保険対象外です。自己責任となります。',
-      '飲酒運転・無免許運転・規約違反時は保険が適用されません。',
+      '飲酒運転・無免許運転・規約違反・契約者以外の運転のときは、保険と免責補償が適用されません。',
     ] }] },
     { id: 'fees', title: '3. 料金・延長・返却', blocks: [{ t: 'rows', rows: [
-      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: ['チョッパー：<strong>15分あたり ¥1,250</strong>', 'E-BIKE：<strong>15分あたり ¥500</strong>'] }] },
-      { k: '返却条件', blocks: [{ t: 'list', items: ['チョッパーはガソリンを<strong>9割まで入れて</strong>返却してください（満タンまで入れるとあふれるため）。', 'E-BIKEは充電不要で返却可能です。'] }] },
-      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・Phone Holderは無料貸し出しです。', '貸出装備品の破損・紛失時は実費をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：<strong>15分あたり ${yen(W.chopperLatePer15min)}</strong>`, `E-BIKE：<strong>15分あたり ${yen(W.ebikeLatePer15min)}</strong>`] }] },
+      { k: 'タンデム', blocks: [{ t: 'list', items: [TANDEM_JA] }] },
+      { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKEは充電不要で返却可能です。'] }] },
+      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品の破損・紛失時は実費をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
       { k: '手荷物', v: 'ライド中の手荷物は店舗でお預かりします。貴重品の管理はご自身でお願いします。' },
     ] }] },
     { id: 'cancel', title: '4. キャンセルポリシー', blocks: [
@@ -408,6 +438,7 @@ const importantEn: LegalDoc = {
         'A valid large motorcycle license (unrestricted displacement) is required.',
         { html: 'International visitors must present:', num: true, sub: ['① Home country driver\'s license (original)', '② IDP (International Driving Permit) with “Category A” endorsement', '③ Passport'] },
         'Without Category A on your IDP, you cannot ride.',
+        JAF_EN,
       ] }] },
       { k: 'E-BIKE', blocks: [{ t: 'list', items: [
         'No license required for riders aged 16 and over.',
@@ -421,15 +452,16 @@ const importantEn: LegalDoc = {
     ] }] },
     { id: 'insurance', title: '2. Insurance', blocks: [{ t: 'list', items: [
       'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
-      { html: '<strong>Vehicle repair costs are the renter\'s responsibility.</strong>', sub: ['For E-BIKES only, an optional damage waiver (+¥1,000) can be added at booking.'] },
+      ...WAIVER_EN,
       'Personal injury or medical expenses for the renter are <strong>not covered</strong> by insurance.',
-      'Insurance does not apply in cases of drunk driving, unlicensed operation, or violation of rental terms.',
+      'Insurance and the damage waiver do not apply in cases of drunk riding, unlicensed riding, violation of rental terms, or anyone other than the renter riding.',
     ] }] },
     { id: 'fees', title: '3. Fees, Extensions &amp; Returns', blocks: [{ t: 'rows', rows: [
-      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: ['Chopper: <strong>¥1,250 per 15 minutes</strong>', 'E-BIKE: <strong>¥500 per 15 minutes</strong>'] }] },
-      { k: 'Return conditions', blocks: [{ t: 'list', items: ['Choppers must be returned with the tank <strong>refilled to about 90%</strong> (a brim-full tank can overflow).', 'E-BIKES do not need to be recharged upon return.'] }] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: <strong>${yen(W.chopperLatePer15min)} per 15 minutes</strong>`, `E-BIKE: <strong>${yen(W.ebikeLatePer15min)} per 15 minutes</strong>`] }] },
+      { k: 'Tandem', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
+      { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'E-BIKES do not need to be recharged upon return.'] }] },
       { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'Damaged or lost rental equipment will be charged at replacement cost.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
-      { k: 'Luggage', v: 'We can store your luggage at our shop during your ride. Please manage your own valuables.' },
+      { k: 'Luggage', v: 'We can store your luggage at our shop during your ride. Please keep your valuables with you.' },
     ] }] },
     { id: 'cancel', title: '4. Cancellation Policy', blocks: [
       { t: 'tables', tables: [CANCEL_EBIKE_EN, CANCEL_CHOPPER_EN] },
