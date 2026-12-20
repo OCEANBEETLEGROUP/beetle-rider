@@ -35,7 +35,7 @@ interface Props {
   lang: 'ja' | 'en';
   shelf?: 'br' | 'app';
   no?: string;
-  /** 写真の中の値段の字（d5・FOUNDATION 2-5）。無ければ 日英とも「¥28,000 / 4H」 */
+  /** 写真の中の値段の字（d5・FOUNDATION 2-5）。無ければ 日「¥28,000〜」EN「FROM ¥28,000」 */
   priceLabel?: string;
 }
 const { v, lang, shelf = 'br', priceLabel } = Astro.props;
@@ -43,9 +43,8 @@ const en = lang === 'en';
 const more = t(lang, 'chopper.fleet.viewDetails') as string;
 const soon = v.status === 'hidden';
 const li = shelf === 'br' ? 'br-shelf__item fl-i' : 'fl-i fl-i--app';
-// d5: 名前は microCMS の字（「HELL FIRE」）のまま。
-// d7（score2「8台とも同じ値段」と「FROM ¥28,000」の言い方が合わない）: 「から」をやめ、頭の札と同じ「¥28,000 / 4H」に（8台とも同じ額）
-const price = priceLabel ?? (v.price ? `¥${v.price.toLocaleString()} / 4H` : '');
+// d5: 名前は microCMS の字（「HELL FIRE」）のまま。値段は「から」の形（一覧の 21・106）
+const price = priceLabel ?? (v.price ? (en ? `FROM ¥${v.price.toLocaleString()}` : `¥${v.price.toLocaleString()}〜`) : '');
 const tandem = isTandem(v.slug);
 const stock = v.kind === 'Stock';
 ---

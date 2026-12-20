@@ -39,9 +39,10 @@ const logoSrc = {
 }[logo];
 
 // メニューの並び（PC とスマホで同じ）。行の下の一言はスマホのメニューだけ（どれもサイトにある言葉）
+// d7（decide_c C1・仮）: PC もスマホも CHOPPER を先に
 const rides = [
-  { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license needed' : 'E-BIKE レンタル・免許不要' },
   { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Rigid-frame Sportsters' : 'チョッパーレンタル' },
+  { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license needed' : 'E-BIKE レンタル・免許不要' },
 ];
 const infos = [
   { href: localePath('/spots', lang), label: 'Spots', key: 'spots', sub: en ? 'Places to ride' : '行く場所' },
@@ -151,8 +152,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
     {/* 乗り物の2つ（大きいボタン。今いるページは白い縁） */}
     <div class="br-mrides">
-      {/* d7（decide_c C1・仮）: スマホのメニューは CHOPPER を先に（PC の並びは今のまま） */}
-      {[...rides].reverse().map((item) => (
+      {rides.map((item) => (
         <a href={item.href} class:list={['br-mride', `br-mride--${item.key}`, navActive(item.key) && 'is-cur']} aria-current={navActive(item.key) ? 'page' : undefined}>
           <b class="app-h3">{item.label}</b>
           <small>{item.sub}</small>
