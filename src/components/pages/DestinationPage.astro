@@ -21,6 +21,7 @@ import CmsImage from '../../components/CmsImage.astro';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import SectionTitle from '../../components/SectionTitle.astro';
 import AppShelf from '../../components/app/AppShelf.astro';
+import AppIbtn from '../../components/app/AppIbtn.astro';
 import AppHead from '../../components/app/AppHead.astro';
 import AppPhoto from '../../components/app/AppPhoto.astro';
 import AppIc from '../../components/app/AppIc.astro';
@@ -336,10 +337,20 @@ const noDash = (s: string) => noDashFor(s, lang);
   {/* Machines (microCMS自動): 車両の写真のカードの棚（押すと車両のページ）。写真は今のまま CmsImage 400。MAINTENANCE の札は角から内側へ（ピルの札） */}
   <section class="app-sec dp-sec" id="pick" data-bar-away>
     <div class="app-wrap">
-      <AppHead title="Pick Your Ride." sub={L.planNote} id="pick-t" />
-      <AppShelf id="dpBikes" label="Pick Your Ride." dots count arrows prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'} class="dp-bikes">
+      {/* d7（review_A 26）: 同じ「車両を横に送る」部品を /chopper/ の形にそろえる＝「1 / 8」と矢印は題の右上・棚の下に進みの線（前は点と矢印が棚の下） */}
+      <AppHead title="Pick Your Ride." sub={L.planNote} id="pick-t" class="dp-pick__head">
+        <div class="dp-pick__ctl">
+          <span class="app-count" data-shelf-count="dpBikes" aria-hidden="true"></span>
+          <span class="app-arrows">
+            <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} small data-prev="dpBikes" />
+            <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} small data-next="dpBikes" />
+          </span>
+        </div>
+      </AppHead>
+      <AppShelf id="dpBikes" label="Pick Your Ride." class="dp-bikes">
         {vehicles.map((v) => <FleetTile v={{ ...v, price: v.day }} lang={lang} shelf="app" priceLabel={fleetPrice} />)}
       </AppShelf>
+      <div class="dp-pick__bar" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
@@ -488,11 +499,33 @@ const noDash = (s: string) => noDashFor(s, lang);
       :global(.dp-bikes) > * { width: calc((100% - 36px) / 4); }
       .dp-hero .app-hero__in { padding: 40px 44px; }
     }
+    /* d7（review_A 26）: 車両の棚の頭と進みの線（/chopper/ の cp-fleet と同じ形） */
+    .dp-pick__head { align-items: flex-end; }
+    .dp-pick__ctl { display: flex; align-items: center; gap: 14px; flex: none; }
+    .dp-pick__bar { position: relative; height: 2px; margin-top: 24px; background: var(--app-sunk); overflow: hidden; }
+    .dp-pick__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--seen, .3) * 100%); background: #fff; transform: translateX(calc(var(--at, 0) * (100% / var(--seen, .3) - 100%))); }
     @media (prefers-reduced-motion: reduce) {
       [data-dfaq-item].active .dp-faq__a { animation: none; }
       .dp-faq__icon { transition: none; }
     }
   </style>
+  <script>
+    /* d7（review_A 26）: 車両の棚の進みの線（/chopper/ と同じ。見えている幅の割合の長さで、送った分だけ右へ） */
+    (() => {
+      const sh = document.querySelector<HTMLElement>('[data-shelf="dpBikes"]');
+      const bar = document.querySelector<HTMLElement>('.dp-pick__bar');
+      if (!sh || !bar) return;
+      const paint = () => {
+        const max = sh.scrollWidth - sh.clientWidth;
+        bar.style.setProperty('--seen', (sh.scrollWidth > 0 ? Math.min(1, sh.clientWidth / sh.scrollWidth) : 1).toFixed(4));
+        bar.style.setProperty('--at', (max > 0 ? Math.max(0, Math.min(1, sh.scrollLeft / max)) : 0).toFixed(4));
+      };
+      sh.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+      window.addEventListener('resize', paint);
+      window.addEventListener('load', paint);
+      paint();
+    })();
+  </script>
   <script>
     document.querySelectorAll('[data-dfaq-trigger]').forEach((trigger) => {
       trigger.addEventListener('click', () => {

@@ -6,6 +6,9 @@ html[lang="en"] { --font-heading-jp: var(--font-body); }
 
 /* review_A 4: 英語の文の中の漢字（「一般」「サポート」）を行の途中で割らない。英字の折り返しには効かない */
 html[lang="en"] body { word-break: keep-all; }
+/* d7: 上の keep-all を、部品の側の word-break: auto-phrase（.app-steps__d など）が上書きしていた＝/en/chopper/ の FIRST RIDE 04 で「GREEN 一／般」と割れていた。
+   英語のページは部品の中も keep-all に（英字の折り返しは変わらない・入らない長い語だけ overflow-wrap で折る） */
+html[lang="en"] body * { word-break: keep-all; overflow-wrap: break-word; }
 
 /* check_ops（390 の押す物 44px）: 文の中ではない字のリンク（「◯◯を見る」の1行・パンくず）の押せる高さを、見た目を変えずに上下の余白で 44px に */
 @media (max-width: 767px) {
@@ -56,4 +59,16 @@ html[lang="en"] body { word-break: keep-all; }
 @media (min-width: 1024px) and (max-width: 1279px) {
   html[lang="en"] .br-foot__links { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; column-gap: 20px; }
   html[lang="en"] .br-foot__links .br-foot__br { display: none; }
+}
+
+/* d7（score2「場所のカードの不揃い」）: CC BY の写真の出典の1行が写真の下にあり、そのカードだけ下に1行長かった＝出典は写真の左下に重ねる（字は小さい白・下だけ薄く暗く）。
+   写真のリンクの中にリンクは入れられないので、写真と同じ大きさの箱を上に重ね、出典のリンクだけ押せるようにする */
+.d5-spot__ph + .d5-spot__cr, .d5-spot .d5-spot__cr { position: absolute; inset: 0 0 auto 0; aspect-ratio: 3 / 2; display: flex; align-items: flex-end; margin: 0; padding: 0 52px 8px 10px; border-radius: var(--app-r-card); background: linear-gradient(to bottom, transparent 72%, rgb(0 0 0 / .5)); font-size: 11px; line-height: 1.4; color: rgb(255 255 255 / .85); pointer-events: none; }
+.d5-spot .d5-spot__cr a { pointer-events: auto; }
+.d5-spot--plain .d5-spot__cr { position: static; aspect-ratio: auto; background: none; padding: 0; margin-top: 10px; color: var(--app-mute); }
+
+/* d7（score2「スマホは2番目のナビが横にはみ出して切れて見える」）: 横に送れるタブの帯とチップの列は、右の端を薄くして「まだ続く」と分かる形に
+   （字が切れて終わって見えるのをやめる。右の 32px のうち 20px は帯の内側の余白なので、送り切ったときの最後のタブはほぼ薄くならない） */
+@media (max-width: 1023px) {
+  .app-tabs__rail, .app-chips--rail { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
 }
