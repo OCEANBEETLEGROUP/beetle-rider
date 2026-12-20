@@ -334,6 +334,13 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
               <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span set:html={item.replace(/([（(][^）)]+[）)])$/, '<span class="d5-nw">$1</span>')} /></li>
             ))}
           </ul>
+          {/* d7（score2「片側が空くカード」）: 左の DAY RIDE より中身が短く、真ん中が大きく空いていた＝日数ごとの料金（2〜7日）を足す。値段は prices.ts（予約システムの表）から。8日から先は /chopper/ の表 */}
+          <dl class="cd-plan__days">
+            {chopperMulti.filter((m) => m.days <= 7).map((m) => (
+              <div><dt>{en ? `${m.days} DAYS` : `${m.days}日`}</dt><dd>{yenD5(m.yen)}</dd></div>
+            ))}
+          </dl>
+          <p class="cd-plan__more"><a href={localePath('/chopper', lang) + '/#multi'}>{en ? '8 to 14 days' : '8〜14日の料金'}<span aria-hidden="true"> ›</span></a></p>
           <div class="cd-plan__cta">
             {isMaintenance ? (
               <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
@@ -622,6 +629,14 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   .cd-plan__adds dt { font-size: var(--app-fs-12, 12px); font-weight: 700; letter-spacing: .06em; color: var(--color-ink); }
   .cd-plan__adds dd { margin: 0; font-size: var(--app-fs-14); line-height: 1.6; color: var(--color-ink); }
   .cd-nw { white-space: nowrap; }
+  /* d7: MULTI-DAY の日数ごとの料金（2列 × 3段・線 1px） */
+  .cd-plan__days { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; margin: 14px 0 0; padding: 4px 0 0; border-top: 1px solid #0A0A0A1F; }
+  .cd-plan__days div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid #0A0A0A1F; }
+  .cd-plan__days dt { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .04em; }
+  .cd-plan__days dd { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-16); white-space: nowrap; }
+  .cd-plan__items:has(+ .cd-plan__days) { flex: none; }   /* 空きは表の下（ボタンの上）に回す */
+  .cd-plan__more { flex: 1; margin: 10px 0 0; font-size: var(--app-fs-14); }
+  .cd-plan__more a { display: inline-block; padding-block: 12px; margin-block: -12px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .cd-plan__tandem { margin: 10px 0 0; font-size: var(--app-fs-14); font-weight: 700; line-height: 1.6; color: var(--color-ink); }
   .cd-info :global(.cd-tandem-tag) { min-height: 32px; }
   .cd-plan__note { margin: 10px 0 0; text-align: center; font-size: var(--app-fs-13); font-weight: 600; line-height: 1.6; color: var(--br-mute-ink); }
