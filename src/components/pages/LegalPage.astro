@@ -38,6 +38,13 @@ const [uy, um, ud] = upd.split('-').map(Number);
 const updated = en ? `Last updated ${MONTHS[um - 1]} ${ud}, ${uy}` : `最終更新 ${uy}年${um}月${ud}日`;
 // 目次は PC で2列（左の列から順に下へ）
 const tocRows = Math.ceil(d.sections.length / 2);
+// d7（decide_c C2・仮）: スマホ（767px まで）は切り替えの名前を短く（2行に割れて高さがそろわなかった）。ページの題は今のまま
+const SHORT: Record<string, { ja: string; en: string }> = { privacy: { ja: 'プライバシー', en: 'Privacy' }, tokushoho: { ja: '特商法', en: 'Legal Notice' }, important: { ja: '重要事項', en: 'Important Info' } };
+const navLabel = (k: string) => {
+  const full = (LEGAL as any)[k][lang].nav as string;
+  const sh = SHORT[k]?.[en ? 'en' : 'ja'];
+  return sh ? `<span class="lg-nav-l">${full}</span><span class="lg-nav-s">${sh}</span>` : full;
+};
 ---
 
 <BaseLayout title={d.metaTitle} description={d.metaDesc} activePage="legal" headerLogo="chopper">
@@ -58,7 +65,7 @@ const tocRows = Math.ceil(d.sections.length / 2);
             mode="nav"
             label={en ? 'Policies' : '規約'}
             class="br-seg--wide"
-            items={LEGAL_ORDER.map((k) => ({ label: LEGAL[k][lang].nav, href: localePath(LEGAL_PATH[k], lang), current: k === doc }))}
+            items={LEGAL_ORDER.map((k) => ({ label: navLabel(k), href: localePath(LEGAL_PATH[k], lang), current: k === doc }))}
           />
         </div>
 
@@ -144,7 +151,9 @@ const tocRows = Math.ceil(d.sections.length / 2);
   }
   /* ---- 3つの規約の切り替え（土台の .br-seg--nav・r4 から）: 今のページのボタンは押しても動かない見た目 ---- */
   .lg-docs :global(.br-seg__b[aria-current="page"]) { cursor: default; }
-  .lg-docs :global(.br-seg) { max-width: none; }   /* 列（760px）の幅いっぱい＝下の目次と左右の端をそろえる */
+  .lg-docs :global(.br-seg) { max-width: none; }
+  .lg-docs :global(.lg-nav-s) { display: none; }
+  @media (max-width: 767px) { .lg-docs :global(.lg-nav-l) { display: none; } .lg-docs :global(.lg-nav-s) { display: inline; } }   /* 列（760px）の幅いっぱい＝下の目次と左右の端をそろえる */
 
   /* ---- 最終更新日・運営会社 ---- */
   .lg-meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 24px 0 0; font-size: 13px; font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
