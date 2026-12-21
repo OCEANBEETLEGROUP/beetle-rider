@@ -78,19 +78,41 @@ const know = [
 // 写真は動画から抜いた 16:9 の10場面（run-01〜10）から9枚（run-05 は動画の止め絵と同じ場面なので外した）。どれも 16:9 のまま置き、大きい枠も 16:9 に近い形にして顔を切らない。
 const RIDE_IG = 'https://www.instagram.com/reel/Dg9PlqOT9CD/';
 const RIDE_DIR = '/assets/after-run/d8/';
-// 直す回2（REVIEW1_ebike L5）: 1枚目の大きい枠は明るい海沿いの列（run-04）、2つ目の大きい枠は晴れた道の2台（run-02）。夜の駐車場の集合（run-01）は暗いので小さい枠へ。
-//   大きい枠は3つのまま（小さい枠が6枚＝スマホの2列で1枚だけ余らない）。並びの形（PC の 3 列で大きい枠が左・右・左）は前と同じ
+// 直す回7（12/21 夜・REVIEW3 の 11・TAKE「前回の画像の Google ドライブを入れておく」）: 写真は12/8 当日の実写 run-p01〜p10（江ノ島の Drive の 261208_beetle run・PHOTOS.md）を主にした。
+//   動画から抜いた run-01〜10 は実写と同じ場面なので外した（run-01＝p10 夜の集合・run-06＝p04 霧の駐車場・run-08＝p07 ハンバーガー・run-02〜05 と 07 は走りと霧の寄り＝p02・p03・p06）。
+//   実写に無い場面の run-10（ガソリンスタンドの握手）だけ残した。
+//   並べ方: 1行ごとに写真の元の縦横の比のまま高さをそろえる（切らない＝顔が切れない）。縦（p03・p05・p06・p10）は各行に散らす。
+//   PC は4行（2枚 → 3枚 → 3枚 → 3枚・上の行ほど大きい）。スマホは 1枚 → 縦2枚 → 横2枚 … の7行（order で並べ替える）。
+//   r＝幅÷高さ・pc／sp＝その幅での並び順（10 刻み）。行の切れ目は ridePcBreaks／rideSpBreaks（その順の値の後で改行）
+const R_L = 1600 / 1067, R_P = 1067 / 1600, R_V = 16 / 9;
 const ridePhotos = [
-  { f: 'run-04', big: true, alt: 'The pack riding along the coast road by Sagami Bay' },
-  { f: 'run-03', alt: 'Three choppers riding side by side on the road' },
-  { f: 'run-08', alt: 'Two riders holding up burgers at lunch' },
-  { f: 'run-01', alt: 'The whole crew with their choppers in the shop parking lot, seen from above' },
-  { f: 'run-02', big: true, alt: 'Two riders on choppers, headlight on, on a sunny street' },
-  { f: 'run-10', alt: 'Two riders in helmets shaking hands at the gas station' },
-  { f: 'run-06', big: true, alt: 'Everyone with their choppers in the fog in Hakone' },
-  { f: 'run-07', alt: 'Two riders in the fog, one making a peace sign' },
-  { f: 'run-09', alt: 'Three riders smiling at the table' },
+  { f: 'run-p01', r: R_L, pc: 10, sp: 10, alt: 'Everyone together in the Hakone fog' },
+  { f: 'run-p06', r: R_P, pc: 20, sp: 20, alt: 'Two riders laughing on one chopper by the sea' },
+  { f: 'run-p03', r: R_P, pc: 30, sp: 30, alt: 'A chopper riding toward the camera on the coast road, the pack behind' },
+  { f: 'run-p02', r: R_L, pc: 40, sp: 40, alt: 'Our choppers lined up on the coast road above Sagami Bay' },
+  { f: 'run-p05', r: R_P, pc: 50, sp: 60, alt: 'The pack riding home at sunset, headlights on' },
+  { f: 'run-p07', r: R_L, pc: 60, sp: 50, alt: 'Two riders with burgers and a Coke at lunch' },
+  { f: 'run-p10', r: R_P, pc: 70, sp: 70, alt: 'The whole crew with their choppers in the parking lot at night, seen from above' },
+  { f: 'run-p04', r: R_L, pc: 80, sp: 80, alt: 'Choppers and riders gathered in a foggy parking lot in Hakone' },
+  { f: 'run-p08', r: R_L, pc: 90, sp: 90, alt: 'Filling up the choppers at the gas station' },
+  { f: 'run-10', r: R_V, pc: 100, sp: 110, w: 1600, h: 900, alt: 'Two riders in helmets shaking hands at the gas station' },
+  { f: 'run-p09', r: R_L, pc: 110, sp: 100, alt: 'The pack riding through the dusk, headlights on' },
 ];
+const ridePcBreaks = [25, 55, 85];
+const rideSpBreaks = [15, 35, 55, 75, 95];
+// 行ごとの比の合計（srcset の sizes を出すため）。PC の中身の幅は紙の面の内側 約 964px、スマホは 約 322px
+const rowSum = (key: 'pc' | 'sp', brk: number[]) => (o: number) => {
+  const lo = [0, ...brk].filter((b) => b < o).pop() ?? 0;
+  const hi = [...brk, 1e9].find((b) => b > o) ?? 1e9;
+  return ridePhotos.filter((x) => x[key] > lo && x[key] < hi).reduce((a, x) => a + x.r, 0);
+};
+const pcSum = rowSum('pc', ridePcBreaks), spSum = rowSum('sp', rideSpBreaks);
+const rideItems = ridePhotos.map((p) => ({
+  ...p,
+  w: p.w ?? (p.r > 1 ? 1600 : 1067),
+  h: p.h ?? (p.r > 1 ? 1067 : 1600),
+  sizes: `(max-width: 760px) ${Math.ceil((p.r / spSum(p.sp)) * 86)}vw, ${Math.ceil((p.r / pcSum(p.pc)) * 964)}px`,
+}));
 
 const metaTitle ='BEETLE RUN · Hot Rod Show After Run · Tue, Dec 8｜BEETLE RIDER Kamakura';
 const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers with JOSE and TSUGUMI, eat lunch, ride back. Tuesday, December 8. Meet 10:00 am in Kamakura. ¥32,000 all in.';
@@ -201,21 +223,29 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
         </figure>
 
         <ul class="ride-grid">
-          {ridePhotos.map((p) => (
-            <li class:list={['ride-ph', p.big && 'ride-ph-big']}>
+          {rideItems.map((p) => (
+            <li class="ride-ph" style={`--r:${p.r.toFixed(4)};--o-pc:${p.pc};--o-sp:${p.sp}`}>
               <img
                 src={`${RIDE_DIR}${p.f}-800.webp`}
                 srcset={`${RIDE_DIR}${p.f}-800.webp 800w, ${RIDE_DIR}${p.f}.webp 1600w`}
-                sizes={p.big ? '(max-width: 760px) 100vw, 640px' : '(max-width: 760px) 50vw, 320px'}
+                sizes={p.sizes}
                 alt={p.alt}
-                width="1600"
-                height="900"
+                width={p.w}
+                height={p.h}
                 loading="lazy"
                 decoding="async"
               />
             </li>
           ))}
+          {ridePcBreaks.map((o) => <li class="ride-brk ride-brk-pc" style={`--o-pc:${o}`} aria-hidden="true"></li>)}
+          {rideSpBreaks.map((o) => <li class="ride-brk ride-brk-sp" style={`--o-sp:${o}`} aria-hidden="true"></li>)}
         </ul>
+      </div>
+      {/* 直す回7（REVIEW3 の 8）: 動画と写真を見た所に、次に乗る出口（CHOPPER のページへ・次の回は Instagram で）。下の締めの2つと同じ行き先を、ここにも置く（足すだけ）。
+           ボタンは赤い面の形（このページでお客さんが押せる物はこれだけ）。予約の画面ではなく CHOPPER のページへ行くので AppBook は使わない（字に BOOK を書かない） */}
+      <div class="after-out after-out-ride">
+        <a class="app-btn app-btn--red d5-book d5-book--en ride-next-btn" href={localePath('/chopper/', lang)}><span class="d5-book__l">Ride a chopper any day</span><span class="d8-book__go" aria-hidden="true">→</span></a>
+        <D8Btn href="https://www.instagram.com/beetlerider_japan/" text out class="after-next">Next ride: follow @beetlerider_japan</D8Btn>
       </div>
     </section>
 
@@ -569,15 +599,19 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .ride-frame.is-paused .ride-toggle:hover { background: var(--red); color: #FBF6EA; }
     .ride-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 0; margin-top: 14px; font-family: var(--type); font-size: 15px; line-height: 1.5; }
     .ride-cap .inline-link { font-size: 18px; }
-    .ride-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; }
-    .ride-ph { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: rgba(26, 17, 16, 0.12); }
-    .ride-ph-big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
-    .ride-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; }
+    /* 直す回7: 1行ごとに高さをそろえ、写真は元の比のまま（切らない）。幅は比（--r）で分ける＝同じ行の写真は同じ高さ。
+       行の切れ目は幅 100% の高さ 0 の li（.ride-brk）。PC とスマホで並びは order（--o-pc／--o-sp）で替える */
+    .ride-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+    .ride-ph { position: relative; flex: var(--r) 1 0; min-width: 0; aspect-ratio: var(--r); margin-bottom: 8px; overflow: hidden; background: rgba(26, 17, 16, 0.12); order: var(--o-pc); }
+    .ride-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ride-brk { flex: 0 0 100%; height: 0; margin: 0; padding: 0; order: var(--o-pc, 999); }
+    .ride-brk-sp { display: none; }
 
     /* 締めのチラシの下の出口（紙の外） */
     .after-out { max-width: 860px; margin: 44px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
     .after-out :global(.d8-link) { color: #FBF6EA; font-size: 16px; }
     .after-out :global(.d8-link:hover) { color: #fff; }
+    .after-out-ride { max-width: 1040px; margin-top: 36px; }
 
     /* ===== 2. 日程と写真 ===== */
     .grid-plan { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 44px; align-items: center; }
@@ -692,10 +726,12 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .step-t { align-self: end; margin-top: 8px; }
       .how-bottom { grid-template-columns: minmax(0, 1fr); gap: 34px; }
       .note { justify-self: start; }
-      .ride-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-      .ride-ph-big { grid-row: span 1; aspect-ratio: 16 / 9; }
     }
     @media (max-width: 760px) {
+      .ride-grid { column-gap: 6px; }
+      .ride-ph { order: var(--o-sp); margin-bottom: 6px; }
+      .ride-brk-pc { display: none; }
+      .ride-brk-sp { display: block; order: var(--o-sp); }
       .hero-row { flex-direction: column; gap: 30px; margin-top: 26px; }
       .apply-wrap { display: flex; flex-direction: column-reverse; align-items: center; }
       .scrawl-cta { position: static; display: block; padding-left: 0; margin-bottom: 12px; font-size: 19px; transform: rotate(-4deg); }
@@ -732,7 +768,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .ride-frame.is-paused .ride-toggle { width: 112px; min-height: 50px; font-size: 22px; }
       .ride-cap { justify-content: flex-start; }
       .after-out { flex-direction: column; align-items: stretch; gap: 20px; margin-top: 32px; padding: 0 4px; }
-      .after-out :global(.d8-btn) { width: 100%; }
+      .after-out :global(.d8-btn), .after-out .ride-next-btn { width: 100%; }
       .final-date .sep { display: none; }
       .final-date .nw { display: block; }
       .flyer-final .hotrod { font-size: 3.85vw; }

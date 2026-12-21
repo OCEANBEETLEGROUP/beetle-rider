@@ -21,22 +21,29 @@
  *     PC は上の段に「題と当日の1行（左）・予約のボタン（右・線の右端にそろう）」、下の段に3つの段を面の幅いっぱい（下半分の空きを無くした）。
  *     day={false} か day="" で当日の1行を出さない。
  *   直す回5（採点の崩れ 06「03 の横の『その場で確定。』だけ字が小さい」）: 題の横の小さい太字をやめ、03 の1行の下に題に近い大きさの1行（日本語 立てた太字 22／24px・英語 斜めの大文字 24／26px）。surface（white|band）で面の色。既定は product="both"（ホーム）が白・ほかは帯の色
+ *   直す回7（REVIEW3 1・2・3・18・TAKE「下に小さく書いてあるけど誰も見ない」「全然伝わらない」）: 3つの段を予約の画面の小さい実物にした（HTML と CSS・画像と印なし）。
+ *     01 日にちの帯（1日だけ墨）と車両のカード2枚／02 名前の欄1本／03 カードの欄と墨の帯「その場で確定。」。段の題は動詞の1語句・説明の行はやめた。
+ *     題の下の1行の既定は無料キャンセル（ホームは無し）。当日の集合の1行は arrive で出す（FIRST RIDE などに無いページだけ）。
+ *     PC は横に3つ・スマホは縦に3つ（横に送らない）。前の props（day・note・line・closeLine・buttons・noButtons・surface ほか）はそのまま使える
  */
 import AppBook from '../app/AppBook.astro';
 import { d8BookFlow } from '../../data/bookingSteps';
 import { travelTimes } from '../../data/travelTimes';
 import type { BookingTarget } from '../../lib/booking';
+import { fromYen, yen } from '../../data/prices';
 interface Props {
   lang: string; product?: 'chopper' | 'ebike' | 'both'; target?: BookingTarget; targets?: { chopper: BookingTarget; ebike: BookingTarget };
   tone?: 'red' | 'pink'; labels?: { one?: string; chopper?: string; ebike?: string }; at?: string; title?: string; id?: string; class?: string;
   day?: string | false; note?: string | false; line?: string | false; closeLine?: string | false; buttons?: boolean; noButtons?: boolean;
-  surface?: 'white' | 'band';
+  surface?: 'white' | 'band'; arrive?: boolean;
 }
 const { lang, product = 'chopper', target, targets, tone, labels = {}, at = 'how', title, id = 'how-t', class: klass } = Astro.props;
 const en = lang === 'en';
 const c = en ? d8BookFlow.en : d8BookFlow.ja;
 const dayOver = Astro.props.day ?? Astro.props.note ?? Astro.props.line ?? Astro.props.closeLine;
-const day = dayOver === false || dayOver === '' ? '' : (dayOver ?? `${c.day[product]}${en ? ' ' : ''}${c.day.walk(travelTimes.walk.min)}`);
+// 直す回7: 既定は予約の事実（無料キャンセル）だけ。arrive を付けると前の「当日は◯分前・駅から徒歩◯分」
+const arriveLine = `${c.arrive[product]}${en ? ' ' : ''}${c.day.walk(travelTimes.walk.min)}`;
+const day = dayOver === false || dayOver === '' ? '' : (dayOver ?? (Astro.props.arrive ? arriveLine : c.day[product]));
 // 直す回4（採点の崩れ 12 の続き）: 日本語は「。」で切った1文ずつを inline-block に＝文の途中（「鎌倉駅から／徒歩5分。」）で折らない。HTML が入った day はそのまま
 const dayHtml = day && !en && !/[<>]/.test(day) ? day.replace(/[^。]+。?/g, (m) => `<span class="d8-sent">${m}</span>`) : day;
 const surface = Astro.props.surface ?? (product === 'both' ? 'white' : 'band');
@@ -47,6 +54,13 @@ const lblE = labels.ebike ?? (en ? 'E-BIKE: CHECK OPEN DATES' : 'E-BIKE の空�
 const btnTone = tone ?? (product === 'ebike' ? 'pink' : 'red');
 const pad = (n: number) => String(n).padStart(2, '0');
 const last = c.steps.length - 1;
+// 小さい実物の中身（字は予約の画面と同じ。値段は prices.ts）
+const days = [22, 23, 24, 25, 26, 27, 28];
+const dayOn = 25, dayOff = 22;
+const bikes = [
+  { n: 'CHOPPER', p: c.mock.from(yen(fromYen.chopper)), on: product !== 'ebike' },
+  { n: 'E-BIKE', p: c.mock.from(yen(fromYen.ebike)), on: product === 'ebike' },
+];
 ---
 <div class:list={['d8-flow', `d8-flow--${surface}`, !showBtns && 'd8-flow--nobtn', !day && 'd8-flow--noday', klass]}>
   <div class="d8-flow__hd">
@@ -56,12 +70,32 @@ const last = c.steps.length - 1;
   <div class="d8-flow__steps">
     <ol class="d8-flow__ol">
       {c.steps.map((s, i) => (
-        <li class="d8-flow__s">
+        <li class:list={['d8-flow__s', `d8-flow__s--${i + 1}`]}>
           <div class="d8-flow__row">
             <span class="d8-flow__n" aria-hidden="true">{pad(i + 1)}</span>
             <p class:list={['d8-flow__t', !en && 'd8-jp']}><span class="app-vh">{i + 1}. </span><span class="d8-flow__tt">{s.t}</span></p>
           </div>
-          <p class="d8-flow__d">{s.d}{i === last && <b class:list={['d8-flow__ok', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</b>}</p>
+          <div class="d8-flow__m">
+            {i === 0 && (
+              <div class="d8-fm-date" aria-hidden="true">
+                <span class="d8-fm-days">{days.map((d) => <span class:list={['d8-fm-day', d === dayOn && 'is-on', d === dayOff && 'is-off']}>{d}</span>)}</span>
+                <span class="d8-fm-bikes">{bikes.map((b) => <span class:list={['d8-fm-bike', b.on && 'is-on']}><b>{b.n}</b><i>{b.p}</i></span>)}</span>
+              </div>
+            )}
+            {i === 1 && (
+              <div class="d8-fm-name" aria-hidden="true">
+                <span class:list={['d8-fm-lbl', !en && 'd8-jp']}>{c.mock.name}</span>
+                <span class="d8-fm-in"><span class="d8-fm-caret"></span><span class="d8-fm-ph">{c.mock.namePh}</span></span>
+              </div>
+            )}
+            {i === last && (
+              <div class="d8-fm-pay">
+                <span class="d8-fm-in d8-fm-card" aria-hidden="true"><b>VISA</b><span>•••• •••• •••• 4242</span></span>
+                <p class:list={['d8-fm-ok', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</p>
+              </div>
+            )}
+            {s.d && <p class="d8-flow__d">{s.d}</p>}
+          </div>
         </li>
       ))}
     </ol>

@@ -1,0 +1,77 @@
+---
+/**
+ * EbikeDay：E-BIKE のページの「当日」（ON THE DAY.）。直す回7（12/21 夜・REVIEW3_ebike_run_flow 13）で、前の RIDE RIGHT.（RulesCta variant="d8"）と
+ *   FIRST TIME?（D8Steps 4つ）を1つの区画にまとめた。前は番号の段が1ページに3回出て（予約の流れ・ルール 1〜4・FIRST TIME 01〜04）、
+ *   FIRST TIME の 03「3つのルール」が、すぐ上の RIDE RIGHT と同じ話だった（ルールの数も 4 と 3 で合わなかった）。
+ *   左に今の絵（信号・RuleSignal）、右に4つの段（01 10分前に店へ・02 荷物を預ける・03 ルールは3つ＝交通ルールのページの3つの題と RIDE RULES のボタン・04 走る）。
+ *   ルールの「ルール1・2・3・4」の番号は出さない（段の番号と重ねない・3行＝「3つのルール」と数を合わせる）。言葉・絵・行き先は前のまま。
+ * props: lang／steps（4つ・3つ目はルールの行に置き換える）／firstId（段の並びの id。前の FIRST TIME の id「firstRide」を残す）
+ */
+import type { Lang } from '../../i18n/config';
+import { localePath } from '../../i18n/config';
+import { rulesCopy, splitRule } from './rulesCopy';
+import RuleSignal from '../illust/RuleSignal.astro';
+import D8Btn from '../d8/D8Btn.astro';
+
+interface Step { title: string; text?: string }
+interface Props { lang: Lang; steps: Step[]; firstId?: string }
+const { lang, steps, firstId } = Astro.props;
+const en = lang === 'en';
+const L = rulesCopy(lang);
+const href = localePath('/ebike-rules', lang);
+const rules = [L.r1t, L.r2t, L.r4t].map((x) => splitRule(x).title);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<div class:list={['eb-day', en && 'eb-day--en']}>
+  <div class="eb-day__art" aria-hidden="true"><RuleSignal class="app-il" /></div>
+  <ol class="eb-day__steps" id={firstId}>
+    {steps.map((s, i) => (
+      <li class="eb-day__s">
+        <span class="eb-day__n" aria-hidden="true">{pad(i + 1)}</span>
+        <div class="eb-day__b">
+          <h3 class:list={['eb-day__t', !en && 'd8-jp']}>{s.title}</h3>
+          {i === 2 ? (
+            <>
+              <p class="eb-day__x">{L.bigIdeaTitle}</p>
+              <ul class="eb-day__rules">
+                {rules.map((r) => <li>{en ? r : r.split(/(?<=、)/).map((x) => <span class="hm-nw">{x}</span>)}</li>)}
+              </ul>
+              <div class="eb-day__go"><D8Btn href={href}>{L.label}</D8Btn></div>
+            </>
+          ) : (
+            s.text && <p class="eb-day__x">{s.text}</p>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .eb-day { display: grid; gap: 28px; color: var(--d8-ink); }
+  .eb-day__art :global(.app-il) { display: block; width: 100%; max-width: 240px; height: auto; }
+  .eb-day__steps { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--d8-rule); }
+  .eb-day__s { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--d8-line); }
+  .eb-day__n { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .eb-day__b { min-width: 0; }
+  .eb-day__t { margin: 2px 0 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; }
+  .eb-day__t.d8-jp { font-family: var(--d8-font-jp); font-style: normal; font-weight: 700; font-size: 19px; line-height: 1.4; margin-top: 4px; }
+  .eb-day__x { margin: 8px 0 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
+  :global(html[lang="ja"]) .eb-day__x { font-size: 15px; line-height: 1.8; word-break: auto-phrase; }
+  .eb-day__rules { margin: 12px 0 0; padding: 0; list-style: none; }
+  .eb-day__rules li { position: relative; padding: 10px 0 10px 20px; border-top: 1px solid var(--d8-line); font-family: var(--d8-font-jp); font-weight: 700; font-size: 16px; line-height: 1.5; }
+  .eb-day__rules li::before { content: ""; position: absolute; left: 0; top: 19px; width: 8px; height: 8px; background: var(--d8-ink); }
+  .eb-day--en .eb-day__rules li { font-family: var(--d8-font-b); font-weight: 600; }
+  .eb-day__go { margin-top: 16px; }
+  @media (max-width: 359px) { .eb-day__rules :global(.hm-nw) { white-space: normal; } }
+  @media (min-width: 1024px) {
+    .eb-day { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
+    .eb-day__art :global(.app-il) { max-width: none; }
+    .eb-day__s { grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 24px 0; }
+    .eb-day__n { font-size: 40px; }
+    .eb-day__t { font-size: 30px; }
+    .eb-day__t.d8-jp { font-size: 21px; }
+    .eb-day__x { font-size: 17px; }
+    .eb-day__rules li { font-size: 17px; }
+  }
+</style>

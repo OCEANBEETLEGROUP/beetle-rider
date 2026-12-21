@@ -7,7 +7,7 @@
  *   4 車両 #gallery（棚は今の FleetTile・番号の札と赤い矢印は外した・進みの線は墨）→ 5 タンデムの帯 #tandem（条件は FAQ へ）→
  *   6 地図 #routeMap（深い赤茶の地＝海。絵と動きは触らない・送りの帯は面の下の縁の内側）→ 行き先のカード5枚（紙の地）→
  *   7 免許 #licenseCheck（帯の色の上に白い面1枚＝LicenseCard variant="d8"）→ 8 レビュー → 9 BEFORE YOU RIDE #beforeYouRide（深い帯＝chopper/ByrBand）→
- *   10 予約の流れ（D8BookFlow）→ 11 手順 #firstRide（D8Steps 5つ＝chopper/FirstRide）→ 12 FAQ #faq（chopper/CpFaq・左に字のリンク2つ＝#ask）→ 下のバー
+ *   （直す回7: 10 予約の流れ D8BookFlow は 3 料金のすぐ下へ移した）→ 11 手順 #firstRide（D8Steps 5つ＝chopper/FirstRide）→ 12 FAQ #faq（chopper/CpFaq・左に字のリンク2つ＝#ask）→ 下のバー
  *   直す回2（REVIEW1_chopper 中2・中4・中5・中6 a・低1・高3）: 予約の流れを手順の前へ・AppAsk を外した・行き先の大きい枠を箱根に・棚の値段を外した・免許の題を英語に
  *   ・変えていないもの: 動画とポスター・id（heroVideo・galleryTrack・galleryPrev・galleryNext・galleryProgress・floatingCta・price・gallery・tandem・routeMap・
  *     licenseCheck・idpSelect・idpResult・idpChecker・beforeYouRide・firstRide・faq・ask・reviews）・構造化データ（Service＋FAQPage）・i18n の文・地図の部品 RouteMap と dests
@@ -196,6 +196,12 @@ const chopperSchema = [
     <ChopperPrice lang={lang} bikes={nBikes} />
   </D8Section>
 
+  {/* 3.5 予約の流れ（W54）。直す回7（REVIEW3 の 4）: ページの 7 割の所（BEFORE YOU RIDE の後ろ）から料金のすぐ下へ上げた（E-BIKE・ホームと同じ置き場所）。
+       料金を見て「どう予約するのか」と思う所に置く。中身は D8BookFlow のまま。前の経緯: 直す回1（CHECK1 の 1）で締めの帯 D8Cta を外し予約の帯はこれ1つ */}
+  <D8Section id={anchors.how} flush="bottom" labelledby="how-t">
+    <D8BookFlow lang={lang} product="chopper" target={bookTarget} at="chopper-how" id="how-t" />
+  </D8Section>
+
   {/* 4. 車両（W48）: 棚は今のまま（3.4 枚見える・つかんで送る・「1 / 8」）。番号の札と赤い矢印は外した。この区画が見えている間は下のバーが引っこむ */}
   <D8Section id="gallery" labelledby="cp-fleet-t" class="cp8-fleet" data-bar-away>
     <D8Head title="CHOOSE YOUR MACHINE." sub={en ? `${nBikes} bikes. One price.` : `${nBikes}台とも同じ料金。`} id="cp-fleet-t">
@@ -261,15 +267,8 @@ const chopperSchema = [
     <ByrBand lang={lang} />
   </D8Section>
 
-  {/* 10. 予約の流れ（W54）。直す回1（CHECK1 の 1）: すぐ下の締めの帯 D8Cta（同じ赤いボタン）は外し、予約の帯はこれ1つにした。
-       値段とキャンセルの決まりは料金の面（ボタンのすぐ下）とタブの右にある。
-       直す回2（REVIEW1 中6 a）: 予約の帯を手順（FIRST RIDE）の前へ。番号の列が2つ続いても、先に来るのが予約の手順・後が「予約した後に読む物」 */}
-  <D8Section id={anchors.how} labelledby="how-t">
-    <D8BookFlow lang={lang} product="chopper" target={bookTarget} at="chopper-how" id="how-t" />
-  </D8Section>
-
-  {/* 11. 手順（W53） */}
-  <D8Section id={anchors.firstRide} flush="top" labelledby="firstRide-t">
+  {/* 11. 手順（W53）。直す回7: 前は予約の流れのすぐ後で上の余白なし（flush top）だった。今は BEFORE YOU RIDE の深い帯の後なので、ふつうの余白に戻した */}
+  <D8Section id={anchors.firstRide} labelledby="firstRide-t">
     <FirstRide lang={lang} />
   </D8Section>
 
