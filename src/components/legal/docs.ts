@@ -57,7 +57,7 @@ export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokus
  *  2026-12-18（d5・sloppy_list 17）: 特商法の料金の表を直した日に、3つとも替えた（12/17 に特商法の支払いの行と重要事項の装備品の文を直していたのに 2026-04-01 のままだった）
  *  2026-12-21（台帳 W27「規約は任せるよ」）: 特商法と重要事項を版1（d6 の書き直しの案＋I9・M50 の2行）の日に。プライバシーは変えていないので 12-18 のまま */
 export const LEGAL_UPDATED: Record<LegalKey, string> = {
-  privacy: '2026-12-18',
+  privacy: '2026-12-21', // 12/21: 免許証・旅券の写しの収集・目的・保存を足した（TAKE「パスポートとか免許証をコピーできない…ってことはないよね？」）
   tokushoho: '2026-12-21',
   important: '2026-12-21',
 };
@@ -137,6 +137,7 @@ const privacyJa: LegalDoc = {
       { t: 'list', items: [
         '氏名・メールアドレス・電話番号・住所（請求先情報として）',
         'クレジットカード情報（決済時に外部決済サービスを通じて処理されます。当サイトではカード番号を保持しません）',
+        '運転免許証・国際運転免許証・旅券などの写し（画像）と、その番号・国・生年月日・有効期限（貸し出しのとき）',
         'Cookie・アクセス解析情報',
         'IPアドレス・言語設定（言語自動切替のため）',
       ] },
@@ -146,6 +147,7 @@ const privacyJa: LegalDoc = {
       { t: 'list', items: [
         '予約の受付・管理・確認',
         '決済およびその関連処理',
+        '本人と運転資格の確認、法令（道路運送法）にもとづく貸渡簿の作成と保存、事故・違反・盗難のときの対応',
         'お問い合わせ対応',
         'サービス改善や新サービス開発',
         'アクセス解析やマーケティング施策（Google Analytics等の利用を含む）',
@@ -160,7 +162,8 @@ const privacyJa: LegalDoc = {
         { html: '予約・決済に必要な範囲で外部事業者に提供する場合', sub: [
           '<strong>JTB Bokun</strong>（予約管理・決済代行）',
           '<strong>Google Analytics</strong>（アクセス解析）',
-          '<strong>Cloudflare</strong>（ホスティング・CDN・GeoIP判定）',
+          '<strong>Stripe</strong>（決済）',
+          '<strong>Cloudflare</strong>（ホスティング・CDN・GeoIP判定・予約と書類の保存・書類の読み取り）',
           '<strong>microCMS</strong>（コンテンツ管理）',
         ] },
       ] },
@@ -169,6 +172,7 @@ const privacyJa: LegalDoc = {
       { t: 'list', items: [
         '個人情報は不正アクセス、紛失、改ざん、漏洩を防止するために適切に管理します。',
         'クレジットカード情報は当サイトで保持せず、Stripeを通じて安全に処理されます。',
+        '免許証・旅券の写しは、外から見えない場所に保存し、見られるのは当店のスタッフだけです。番号は暗号にして保存します。予約に結びつかなかった写しは30日で消します。',
       ] },
     ] },
     { id: 'cookie', title: '5. Cookieの利用について', blocks: [
@@ -199,6 +203,7 @@ const privacyEn: LegalDoc = {
       { t: 'list', items: [
         'Name, email address, phone number and address (as billing information)',
         'Credit card information (processed through an external payment service at checkout; the Site does not keep card numbers)',
+        'Copies (images) of your driving licence, International Driving Permit, passport and similar documents, with their number, country, date of birth and expiry date (when you rent)',
         'Cookies and analytics data',
         'IP address and language settings (for automatic language switching)',
       ] },
@@ -208,6 +213,7 @@ const privacyEn: LegalDoc = {
       { t: 'list', items: [
         'Receiving, managing and confirming bookings',
         'Payments and related processing',
+        'Checking your identity and driving eligibility, keeping the rental register required by Japanese law (Road Transport Act), and handling accidents, traffic violations and theft',
         'Responding to inquiries',
         'Improving our services and developing new ones',
         'Site analytics and marketing (including the use of Google Analytics and similar tools)',
@@ -222,7 +228,8 @@ const privacyEn: LegalDoc = {
         { html: 'When we share it with outside providers, to the extent needed for booking and payment', sub: [
           '<strong>JTB Bokun</strong> (booking management and payment processing)',
           '<strong>Google Analytics</strong> (site analytics)',
-          '<strong>Cloudflare</strong> (hosting, CDN and GeoIP detection)',
+          '<strong>Stripe</strong> (payments)',
+          '<strong>Cloudflare</strong> (hosting, CDN, GeoIP detection, storing bookings and documents, and reading documents)',
           '<strong>microCMS</strong> (content management)',
         ] },
       ] },
@@ -231,6 +238,7 @@ const privacyEn: LegalDoc = {
       { t: 'list', items: [
         'We manage personal information properly to prevent unauthorized access, loss, alteration and leaks.',
         'Credit card information is not kept on the Site. It is processed securely through Stripe.',
+        'Copies of your licence and passport are kept in a private store that only our shop staff can see. Document numbers are stored encrypted. Copies that are not matched to a booking are deleted after 30 days.',
       ] },
     ] },
     { id: 'cookie', title: '5. Cookies', blocks: [
