@@ -1,176 +1,145 @@
 ---
+/**
+ * E-BIKE のページ（/ebike/・/en/ebike/）。
+ * d8（2026-12-21 夜・DESIGN_BRIEF 3-4・5-3・W55・W56・2 章の 31〜36）で組み直した。地は紙（#FAF8F5）、ピンクは予約のボタンと札だけ。
+ *   並び: トップ → タブ → 料金（3枚・こみと追加・E-MOPED の帯）→ THE BIKE（新しい銀の車体の写真）→ EXPLORE（6つ）→ レビュー
+ *        → RIDE RIGHT（交通ルールへの入口・絵は前のまま）→ FIRST TIME（D8Steps 4つ）→ 予約の流れと締め → RULES & FAQ → ASK
+ *   変えていないもの: 値段（prices.ts）・保証金と規約と交通ルールの中身・FAQ の問いと答え・予約のボタンの属性（class ebike-cv-btn・data-testid・data-cv-*）・
+ *     id（price・plans・planCards・specs・routes・destinations・spots・ride-rules・firstRide・rules・accordion・e-<key>・ask・floating-cta）
+ *   消した文の移し先は ~/brdesign_work/1221night/NOTES.md の「### E-BIKE の係」
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Reviews from '../../components/Reviews.astro';
-import CountriesBar from '../../components/CountriesBar.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
 import RulesCta from '../../components/ebike/RulesCta.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
 import AppBar from '../../components/app/AppBar.astro';
-import AppBtn from '../../components/app/AppBtn.astro';
-import AppShelf from '../../components/app/AppShelf.astro';
-import AppTag from '../../components/app/AppTag.astro';
-import AppQa from '../../components/app/AppQa.astro';
-import AppList from '../../components/app/AppList.astro';
-import AppIbtn from '../../components/app/AppIbtn.astro';
-import AppHead from '../../components/app/AppHead.astro';
 import AppAsk from '../../components/app/AppAsk.astro';
-import EbikeWays from '../../components/ebike/EbikeWays.astro';
-import EbikeFirst from '../../components/ebike/EbikeFirst.astro';
-import { heads, heroTags, ebikeFare, anchors, tx } from '../../data/d4copy';
-import { ebikePlans, emopedPlans, yen } from '../../data/prices';
-import { lines, rulesCopy } from '../../components/ebike/rulesCopy';
-import { noDash } from '../text/noDash';
-import { EBIKE_WIDGETS } from '../../lib/bokun';
-import BookButton from '../../components/BookButton.astro';
+import AppBook from '../app/AppBook.astro';
 import AppFees from '../../components/app/AppFees.astro';
 import BokunLoader from '../../components/BokunLoader.astro';
-import { getDestinations } from '../../lib/microcms';
+import D8Section from '../d8/D8Section.astro';
+import D8Head from '../d8/D8Head.astro';
+import D8Btn from '../d8/D8Btn.astro';
+import D8PhotoCard from '../d8/D8PhotoCard.astro';
+import D8Table from '../d8/D8Table.astro';
+import D8Details from '../d8/D8Details.astro';
+import D8Steps from '../d8/D8Steps.astro';
+import D8BookFlow from '../d8/D8BookFlow.astro';
+import D8Cta from '../d8/D8Cta.astro';
+import { anchors } from '../../data/d4copy';
+import { ebikePlans, emopedPlans, extras, yen, hoursLabel } from '../../data/prices';
+import { ebikeSpots } from '../../data/spots';
+import { rulesCopy } from '../../components/ebike/rulesCopy';
+import { noDash } from '../text/noDash';
+import { EBIKE_WIDGETS } from '../../lib/bokun';
+import { bookingUrl } from '../../lib/booking';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
-// 予約の行き先（2026-12-17）: E-BIKE（特定小型）のクラスを選んだ状態で予約の画面を開く。行き先の切り替えは src/lib/booking.ts の BOOKING_BASE_URL だけ
+const jp = !en;
+
+// 予約の行き先: E-BIKE（特定小型）のクラスを選んだ状態で予約の画面を開く（行き先の切り替えは src/lib/booking.ts だけ）
 const bookEb = (hours: number, bokunId: string) => ({ cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', hours, lang, bokunId });
+const bookTargetE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+const bookLabel = en ? 'CHECK OPEN DATES' : '空いてる日を見る';
+const fromYenE = ebikePlans[0].yen;
+const fromPrice = en ? `FROM ${yen(fromYenE)}` : `${yen(fromYenE)}〜`;
+const freeCancel = t(lang, 'common.freeCancelEbike') as string;
 
-const { contents: destinationsRaw } = await getDestinations('ebike');
+// ---- 1. トップ（W55・5-3 の 1）: 題・1行・ピンクのボタンだけ。札（値段・免許）は1行の中へ入れた ----
+const heroLines = (t(lang, 'ebike.hero.heading') as string).split('\n');
+const heroLine = en
+  ? `Temples and the sea in Kamakura. From ${yen(fromYenE)}. Book today, ride today.`
+  : `免許なしで、鎌倉の寺と海へ。2時間 ${yen(fromYenE)} から。当日の予約もできます。`;
 
-const fallbackDestinations = [
-  {
-    img: '/assets/route/KAMAKURA_HACHIMANGU1.webp',
-    name: 'SHRINE',
-    descJp: '鶴岡八幡宮 — 鎌倉の象徴を参拝する',
-    descEn: 'Tsurugaoka Hachimangu — The iconic shrine of Kamakura',
-    time: '~5 min',
-    detailJp: '<strong>鶴岡八幡宮</strong><br>鎌倉幕府の守護神。境内の石段や源平池など見どころ多数。小町通りを抜けてすぐ。E-BIKEは鳥居前の駐輪場へ。',
-    detailEn: '<strong>Tsurugaoka Hachimangu</strong><br>Guardian deity of the Kamakura Shogunate. Stone steps, Genpei Pond, and more. Just past Komachi Street. Park your E-BIKE at the torii gate.',
-  },
-  {
-    img: '/assets/route/KAMAKURA_BIG BUDA1.webp',
-    name: 'BIG BUDDHA',
-    descJp: '鎌倉大仏 — 国宝の青銅仏を間近で',
-    descEn: 'Great Buddha — See the national treasure up close',
-    time: '~15 min',
-    detailJp: '<strong>鎌倉大仏（高徳院）</strong><br>高さ約13mの国宝青銅阿弥陀如来像。胎内拝観も可能。長谷エリアは紫陽花の名所・長谷寺もすぐ近く。',
-    detailEn: '<strong>Great Buddha (Kotoku-in)</strong><br>A 13m national treasure bronze Amida Buddha. You can enter inside. Hase area also features Hase-dera temple, famous for hydrangeas.',
-  },
-  {
-    img: '/assets/route/ENOSHIMA2.webp',
-    name: 'ENOSHIMA',
-    descJp: '江ノ島 — 海沿いを走り島へ渡る',
-    descEn: 'Enoshima — Ride the coast to the island',
-    time: '~20 min',
-    detailJp: '<strong>江ノ島</strong><br>134号線の海沿いルートは最高のE-BIKEコース。島内では展望灯台・岩屋洞窟・しらすグルメが楽しめる。',
-    detailEn: '<strong>Enoshima</strong><br>The Route 134 coastal path is the ultimate E-BIKE course. On the island: observation lighthouse, sea caves, and fresh shirasu cuisine.',
-  },
-  {
-    img: '/assets/route/KAMAKURA_BEACH1.webp',
-    name: 'BEACH',
-    descJp: '湘南のビーチ沿いを風を感じて走る',
-    descEn: 'Feel the breeze along Shonan beaches',
-    time: '~10 min',
-    detailJp: '<strong>湘南ビーチ</strong><br>由比ヶ浜・材木座から稲村ヶ崎へ。海風を感じながら走るシーサイドルート。夕暮れ時は富士山のシルエットも。',
-    detailEn: '<strong>Shonan Beach</strong><br>From Yuigahama and Zaimokuza to Inamuragasaki. A seaside route with ocean breeze. Catch Mt. Fuji\'s silhouette at sunset.',
-  },
+// ---- 3. 料金（3枚・今の中身） ----
+const planLine: Record<string, string> = en
+  ? { quick: 'Hachimangu shrine and Yuigahama beach.', cruise: 'Great Buddha, Hasedera, Yuigahama, Enoshima.', allday: 'All of Kamakura and the Shonan coast, all day.' }
+  : { quick: '鶴岡八幡宮と由比ヶ浜へ。', cruise: '大仏・長谷寺・由比ヶ浜・江ノ島へ。', allday: '鎌倉と湘南を、まる一日。' };
+const widget: Record<string, string> = { quick: EBIKE_WIDGETS.quickRide, cruise: EBIKE_WIDGETS.cruise, allday: EBIKE_WIDGETS.allDay };
+const plans = ebikePlans.map((p) => ({
+  ...p,
+  name: t(lang, `ebike.plans.${p.key}.name` as any) as string,
+  badge: p.key === 'cruise' ? (t(lang, 'ebike.plans.cruise.badge') as string) : '',
+  line: planLine[p.key],
+}));
+// こみと追加（W47 と同じ形）。値段は prices.ts から
+const included = en ? ['Helmet', 'Liability insurance'] : ['ヘルメット', '対人対物の保険'];
+const extrasRows: string[][] = en
+  ? [['Damage waiver', `+${yen(extras.ebikeWaiver)} per bike`], ['Extra time', `${yen(extras.ebikeLatePer15min)} per 15 minutes`]]
+  : [['免責補償', `1台 +${yen(extras.ebikeWaiver)}`], ['延長', `15分ごとに ${yen(extras.ebikeLatePer15min)}`]];
+// E-MOPED（近日・予定の値段）
+const mopedRows = emopedPlans.map((p) => [hoursLabel(p.hours), yen(p.yen)]);
+
+// ---- 4. THE BIKE（W56）: 新しい銀の車体の写真（写真の係・public/assets/ebike/d8/）と、今の事実の5行 ----
+const bikeFacts = en
+  ? [['License', 'Not needed. Ages 16 and up.'], ['Top speed', '20 km/h'], ['Range', '30 to 40 km'], ['Helmet', 'Free to borrow'], ['Riders', 'One per bike']]
+  : [['免許', '要りません。16歳から乗れます。'], ['速さ', '最高 20km/h'], ['走れる距離', '30〜40km'], ['ヘルメット', '無料で貸し出します'], ['人数', '1台に1人']];
+const D = '/assets/ebike/d8/';
+const details = [
+  { n: 'detail-1', w: 640, alt: en ? 'Handlebar, display and headlight' : 'ハンドルと画面とライト' },
+  { n: 'detail-2', w: 640, alt: en ? 'Seat and battery box' : 'シートと電池の箱' },
+  { n: 'detail-3', w: 640, alt: en ? 'Front fat tire and fork' : '前の太いタイヤとフォーク' },
+  { n: 'detail-4', w: 640, alt: en ? 'Rear light and rear tire' : '後ろのライトとタイヤ' },
 ];
 
-const destinations = destinationsRaw.length > 0
-  ? destinationsRaw.map(d => ({
-      img: d.image.url + '?w=800&q=80',
-      imgW: d.image.width,
-      imgH: d.image.height,
-      name: d.name.toUpperCase(),
-      desc: lang === 'en'
-        ? `${d.name} — ${d.description?.split('.')[0] || ''}`
-        : `${d.nameJp} — ${d.descriptionJp?.split('。')[0] || ''}`,
-      time: d.timeFromBase || '',
-      detail: lang === 'en'
-        ? `<strong>${d.name}</strong><br>${d.description || ''}`
-        : `<strong>${d.nameJp}</strong><br>${d.descriptionJp || ''}`,
-    }))
-  : fallbackDestinations.map(d => ({
-      img: d.img,
-      imgW: undefined as number | undefined,
-      imgH: undefined as number | undefined,
-      name: d.name,
-      desc: lang === 'en' ? d.descEn : d.descJp,
-      time: d.time,
-      detail: lang === 'en' ? d.detailEn : d.detailJp,
-    }));
+// ---- 5. EXPLORE（6つ）: 写真・名前・時間・何時間から・1行。由比ヶ浜は自社の写真（CC の写真を外す・8 章）、江ノ島は /spots/ と同じ江ノ島の写真 ----
+const firstSentence = (s: string) => (s.match(/^.+?(?:。|\.(?=\s|$))/) || [s])[0];
+const spotImg: Record<string, { src: string; alt?: { ja: string; en: string } }> = {
+  yuigahama: { src: '/assets/route/KAMAKURA_BEACH1.webp', alt: { ja: '海沿いの浜と富士山', en: 'The beach and Mt. Fuji' } },
+  enoshima: { src: '/assets/route/ENOSHIMA2.webp' },
+};
+const spots = ebikeSpots.map((s) => {
+  const o = spotImg[s.id];
+  const img = o?.src ?? (s.id === 'enoshima' && s.imgSpots ? s.imgSpots.src : s.img) ?? '';
+  const alt = o?.alt ?? (s.id === 'enoshima' && s.imgSpots ? s.imgSpots.alt : s.alt);
+  return {
+    id: s.id,
+    img,
+    pos: o ? '50% 50%' : s.pos,
+    alt: alt ? alt[lang] : '',
+    name: s.name[lang],
+    time: s.time ? s.time[lang] : '',
+    tag: s.tags[0] ? s.tags[0][lang] : '',
+    line: noDash(firstSentence(s.text[lang]), lang),
+  };
+});
 
+// ---- 7. RIDE RIGHT（交通ルールのページの題と言葉・rulesCopy） ----
+const RL = rulesCopy(lang);
+const rulesHref = localePath('/ebike-rules', lang);
+
+// ---- 8. FIRST TIME（D8Steps 4つ）。消した文は FAQ（checkin・luggage・extension）にある ----
+const late = yen(extras.ebikeLatePer15min);
+const steps = en
+  ? [
+      { title: 'COME 10 MINUTES EARLY', text: 'Late arrival shortens your ride.' },
+      { title: 'LEAVE YOUR BAGS', text: 'We keep them at the shop. Helmets are free.' },
+      { title: 'LEARN THE 3 RULES', text: 'Car signals. Keep left. Two-step right turns.', link: { href: rulesHref, label: 'Riding rules' } },
+      { title: 'RIDE', text: `Extra time is ${late} per 15 minutes.` },
+    ]
+  : [
+      { title: '10分前に店へ', text: '遅れると、乗れる時間が短くなることがあります。' },
+      { title: '荷物を預ける', text: '荷物は店で預かります。ヘルメットは無料です。' },
+      { title: '3つのルール', text: '車の信号に従う。左端を走る。右折は二段階。', link: { href: rulesHref, label: '交通ルールを読む' } },
+      { title: '走る', text: `延長は15分ごとに ${late} です。` },
+    ];
+const stepsNote = en ? 'No license needed. Ages 16 and up (we may ask for ID).' : '免許は要りません。16歳から乗れます（年齢を確かめることがあります）。';
+
+// ---- 10. RULES & FAQ（今の 10 の問い）。種類は字のタブで絞る ----
 const faqKeys = ['license', 'helmet', 'tandem', 'alcohol', 'weather', 'checkin', 'insurance', 'luggage', 'extension', 'cancel'] as const;
-// 質問の種類（TEXT7.md 6-6 の表のとおり。キーは ja.ts・en.ts の ebike.faq.<名前>）
 const faqCat: Record<string, string> = { license: 'rule', tandem: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', helmet: 'gear', insurance: 'money', extension: 'money', cancel: 'money' };
 const faqCats = en
   ? [{ key: 'all', label: 'ALL' }, { key: 'rule', label: 'LICENSE & RULES' }, { key: 'day', label: 'ON THE DAY' }, { key: 'gear', label: 'GEAR' }, { key: 'money', label: 'MONEY' }]
   : [{ key: 'all', label: 'すべて' }, { key: 'rule', label: '免許とルール' }, { key: 'day', label: '当日のこと' }, { key: 'gear', label: '装備' }, { key: 'money', label: 'お金' }];
-const faqItems = faqKeys.map(key => ({
+const faqItems = faqKeys.map((key) => ({
   key,
   cat: faqCat[key],
   title: t(lang, `ebike.faq.${key}.title` as any) as string,
   content: t(lang, `ebike.faq.${key}.content` as any) as string,
 }));
-
-// 仕様の4つ（見出し・値・一言）。2026-12-02 TAKE E3「スペックのところはカード形式にしてください」＝1つずつ墨のカードに（見た目は下の .eb-spec）。
-// 写真は public/ の E-BIKE の写真（お店の撮影）から、その仕様に合う場面を1枚ずつ: 坂の石段（力）・海沿いのマリーナ（距離）・カフェの前に並んだ車体（見た目）・手元の速度の表示（免許・20km/h）。
-// 一言の中の長い線（英語の「No license required — max 20km/h」）は出さず、そこで改行する（ダッシュは使わない決まり。言葉は変えない）
-// 写真は幅 600px と 960px の写し（2026-12-02・点検 R3-R3-07: 元の 1920px・4500px のまま 4枚で約 820KB 読んでいた。
-// 写しは 4枚で、ふつうの PC は 600px の約 135KB・iPhone と Retina の画面は 960px の約 260KB）。
-// 元の写真（同じ名前の .webp）は消していない（フッターのインスタの写真の控えが 0023・0026 を使う）。写しの作り方: PIL で縮めて webp の質 80
-// 2026-12-07（TAKE「E-Bikeの目玉はノーライセンスなので、「No License」の方を一番大きく書いた方がいい」）: NO LICENSE を先頭に
-// （PC は大きい1枚・スマホとタブレットは棚の1枚目）。残りの3つは前の順のまま。写真はそれぞれのカードの写真のまま（入れ替えていない）
-const specs = [
-  { k: t(lang, 'ebike.specs.license'), v: t(lang, 'ebike.specs.licenseVal'), d: t(lang, 'ebike.specs.licenseDesc'), img: '/assets/ebike/ebike0026', pos: '58% 40%' },
-  // 10回目（12/10・BRIEF11 1-2）: HIGH TORQUE の写真（0023）は車体が左の端で切れていた（30%）＝車体（元の絵の横 38〜67%）が全部入る 54% に。写真は替えない
-  // 12/10 本番のあとの検証（係 F）: 1024px（カード 177×400）で左のグリップの端がカードの左の辺に触れていた（右は約 8px 空き）＝53% にして左右の空きをそろえる
-  { k: t(lang, 'ebike.specs.power'), v: t(lang, 'ebike.specs.powerVal'), d: t(lang, 'ebike.specs.powerDesc'), img: '/assets/ebike/ebike0023', pos: '53% 50%' },
-  // 10回目（BRIEF11 1-3・TAKE「ヘッドターナーは…E-Bikeの画像じゃないので、わかりづらい」）: RANGE と STYLE の写真を入れ替えた（字は動かさない・切り方は写真に付いて動く）
-  { k: t(lang, 'ebike.specs.range'), v: t(lang, 'ebike.specs.rangeVal'), d: t(lang, 'ebike.specs.rangeDesc'), img: '/assets/ebike/ebike0039', pos: '62% 70%' },
-  { k: t(lang, 'ebike.specs.style'), v: t(lang, 'ebike.specs.styleVal'), d: t(lang, 'ebike.specs.styleDesc'), img: '/assets/ebike/ebike0046', pos: '50% 62%' },
-];
-// 写真が画面で写る幅（ブラウザが写しを選ぶ目安・2026-12-07 の並べ方）。スマホは棚の1枚（画面の 72%）・タブレットは棚の 3.4 枚・
-// PC（1024px 以上）は 4:2:2:2＝1枚目が本文の幅の 4 割（1200px で約 423px）・残りの3枚は細い（約 212px・写真は高さで切るので横は約 400px 分）。
-// 値は枠の実測に、写真がゆっくり動く分（data-par 0.1＝1.1 倍）を掛けた物。写しは今ある 600px と 960px の2つだけ（足さない）
-const SPEC_SIZES_BIG = '(max-width: 767px) 72vw, (max-width: 1023px) 30vw, (max-width: 1199px) 40vw, 470px';
-const SPEC_SIZES = '(max-width: 767px) 72vw, (max-width: 1023px) 30vw, 440px';
-// 交通ルールへの入口の区切りの題（交通ルールのページの題と同じ言葉・rulesCopy）
-const RL = rulesCopy(lang);
-
-// ページの上の題（「NO LICENSE.」「JUST RIDE.」の2行）。行ごとに床の下から上がる入れ物に入れる（言葉は同じ）
-const heroLines = (t(lang, 'ebike.hero.heading') as string).split('\n');
-
-// 段 4（2026-12-15 夜・係 C）: 行き先の4つは「Ways to Play.」の表紙と順路に入れ直した（src/components/ebike/EbikeWays.astro。説明の線の切り分けもそちらへ移した）
-
-// 7回目（2026-12-09）: 最初の画面の一言は、文の切れ目（。／. ）で区切って折れ止めに入れる（言葉は同じ・句の途中で折らない）
-const heroSub = (t(lang, 'ebike.hero.sub') as string).split(/(?<=[。.])\s*/).filter(Boolean);
-// いちばん安いプランの値段と予約の言葉（前の予約の帯と同じ文）。ページの中のタブ（PC）と下のバー（スマホ）に出す
-const fromPrice = t(lang, 'ebike.plans.quick.price') as string;
-const bookNow = t(lang, 'common.bookNow') as string;
-// 無料キャンセルの1行は「24時間前まで｜無料キャンセル」の切れ目で折る（言葉は同じ）
-const freeCancel = (t(lang, 'common.freeCancelEbike') as string).replace('前まで', '前まで<wbr>');
-// 段 4: 料金のカードの一言の下に足す「この長さでできること」の1行（d4copy の ebikeFare。値段と並びは prices.ts）
-const fareD = Object.fromEntries(ebikeFare(lang).map((f) => [f.key, f.d])) as Record<string, string>;
-// 段 4: 最初の画面の札（値段・免許）。値段は prices.ts のいちばん安いプラン、字は d4copy の heroTags
-const heroPrice = `${yen(ebikePlans[0].yen)} ${heroTags.ebike.unit}`;   // d5（一覧の 21）: ちょうどの値段は「〜」なし
-// d5: 予約へ行くボタン（クラスまで決まっている所）と、から の値段の形
-const bookTargetE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
-const bookLabelE = en ? 'CHECK DATES & BOOK' : '空きを見て予約';
-const fromPriceD5 = en ? `FROM ${fromPrice}` : `${fromPrice}〜`;
-// d5（一覧の 37）: 料金のカードは1枚に1行
-const planLine: Record<string, string> = en
-  ? { quick: 'Hachimangu shrine and Yuigahama beach.', cruise: 'Great Buddha, Hasedera, Yuigahama, Enoshima.', allday: 'All of Kamakura and the Shonan coast, all day.' }
-  : { quick: '鶴岡八幡宮と由比ヶ浜へ。', cruise: '大仏・長谷寺・由比ヶ浜・江ノ島へ。', allday: '鎌倉と湘南を、まる一日。' };
-// d5（FOUNDATION 4-3 の 5）: The Bike. の事実の5行（今のページと FAQ にある事実だけ）
-const bikeFacts = en
-  ? [['License', 'Not needed. Ages 16 and up.'], ['Top speed', '20 km/h'], ['Range', '30 to 40 km'], ['Helmet', 'Free to borrow'], ['Riders', 'One per bike']]
-  : [['免許', '要りません。16歳から乗れます。'], ['速さ', '最高 20km/h'], ['走れる距離', '30〜40km'], ['ヘルメット', '無料で貸し出します'], ['人数', '1台に1人']];
-const strip = [
-  { img: '/assets/ebike/ebike0026', pos: '58% 40%', c: en ? 'The display and controls' : 'ハンドルの画面とボタン' },
-  { img: '/assets/ebike/ebike0023', pos: '53% 50%', c: en ? 'By the stone steps' : '石段の前で' },
-  { img: '/assets/ebike/ebike0039', pos: '62% 70%', c: en ? 'A coffee stop' : 'カフェでひと休み' },
-  { img: '/assets/ebike/ebike0046', pos: '50% 62%', c: en ? 'Palm trees by the sea' : 'ヤシの並ぶ海沿いで' },
-];
-const heroLic = tx(heroTags.ebike.lic, lang);
 
 // SEO structured data (Service + FAQPage)
 const ebikePageUrl = `https://beetlerider.com${Astro.url.pathname}`;
@@ -190,253 +159,196 @@ const ebikeSchema = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqItems.map(f => ({
+    mainEntity: faqItems.map((f) => ({
       '@type': 'Question',
       name: f.title,
       acceptedAnswer: { '@type': 'Answer', text: f.content.replace(/<[^>]+>/g, '') },
     })),
   },
 ];
-import AppBook from '../app/AppBook.astro';
-import AppSpot from '../app/AppSpot.astro';
-import AppProgress from '../app/AppProgress.astro';
-import AppClose from '../app/AppClose.astro';
-import AppRowD5 from '../app/AppRow.astro';
-import AppListD5 from '../app/AppList.astro';
-import { ebikeSpots, ebikeByLength } from '../../data/spots';
-import { bookingUrl as bookingUrlD5 } from '../../lib/booking';
 ---
 
-<BaseLayout title={t(lang, 'meta.ebike.title') as string} description={t(lang, 'meta.ebike.desc') as string} activePage="ebike" headerLogo="ebike" schema={ebikeSchema}>
-  {/* 7回目（2026-12-09・TAKE 12/08「よりアプリっぽく」・KIT.md 4-1）: ページ全体をピンクの地（.app-pink）にし、区切りをアプリの部品で組み直した。
-       並び: 最初の画面 → ページの中のタブ → 国の帯 → BUILT FOR THE COAST.（4枚の写真のカード）→ 料金の3枚 → RIDE RIGHT. → EXPLORE（行き先のカード）→ レビュー → RULES & GUIDELINES（入口と質問の一覧）／下のバー（スマホ）。
-       言葉・写真・動画・予約のボタンは前のまま。国の帯・レビューは共通の部品をそのまま置く（上書きしない）。信頼の帯は 12/10 に外した。
-       段 4（2026-12-15 夜・方向を決める回・係 C・紙 ~/brdesign_work/d4/DIRECTION.md の 2-3）: 「答えが先。旅はそのあと。」の順に並べ替えた。
-       最初の画面（＋値段と免許の札）→ タブ（先頭に PRICE）→ 国の帯 → 料金の3枚（#price・上へ動かした）→ BUILT FOR THE COAST. → Ways to Play.（#routes）
-       → RIDE RIGHT. → First Time? Step by Step.（#firstRide）→ レビュー → RULES & GUIDELINES → Still Not Sure? DM Us.（#ask）／下のバー（スマホ） */}
-  <div class="app-pink eb">
+<BaseLayout title={t(lang, 'meta.ebike.title') as string} description={t(lang, 'meta.ebike.desc') as string} activePage="ebike" headerLogo="ebike" schema={ebikeSchema} theme="paper">
+  <div class="eb8">
 
-    {/* 最初の画面: 角丸の面いっぱいの動画（前と同じ動画とポスター）。右の端に縦1列の「鎌倉散策」（細い明朝・TAKE 12/08「縦1列で大丈夫です」）。
-         題は前と同じ2行。data-vt＝ページの移り変わりの名前（1ページに1つ） */}
-    <section class="app-hero app-hero--bleed app-hero--ebike" data-vt="ebike">
-      <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp" aria-label={en ? 'Riding an e-bike through Kamakura' : 'E-BIKEで鎌倉を走る'}>
+    {/* 1. トップ: 動画（前と同じ）・止め絵は明るい走りの1枚（ride-2）。幕は下半分だけ。右上に縦の「鎌倉散策」（明朝はここだけ） */}
+    <section class="eb8-top" data-vt="ebike" aria-labelledby="eb8-top-t">
+      <video autoplay muted loop playsinline preload="metadata" poster={`${D}ride-2.webp`} aria-label={en ? 'Riding an e-bike through Kamakura' : 'E-BIKEで鎌倉を走る'}>
         <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
       </video>
-      <span class="app-hero__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
-      <div class="app-hero__in">
-        <h1 class="app-h1">{heroLines.map((ln, i) => <>{i > 0 && ' '}<span>{ln}</span></>)}</h1>
-        <p class="app-sub">{en ? 'No license needed. Temples and the sea in Kamakura. Same-day booking OK.' : <><span>免許なしで、鎌倉の寺と海へ。</span><span>当日の予約もできます。</span></>}</p>
-        {/* 段 4（W2）: 題の下に札＝いくらと、免許が要らないこと（DIRECTION 2-3 の 1） */}
-        <div class="app-hero__tags">
-          <AppTag tone="white">{heroPrice}</AppTag>
-          <AppTag tone="line" jp={!en}>{heroLic}</AppTag>
-        </div>
-        <div class="d5-btns d5-btns--hero eb-hero-btns"><AppBook target={bookTargetE} tone="pink" data-book-at="ebike-hero">{bookLabelE}</AppBook></div>
+      <span class="eb8-top__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
+      <div class="d8-wrap eb8-top__in">
+        <h1 class="d8-h1 eb8-top__t" id="eb8-top-t">{heroLines.map((ln, i) => <>{i > 0 && ' '}<span>{ln}</span></>)}</h1>
+        <p class="eb8-top__l">{heroLine}</p>
+        <div class="eb8-top__b"><AppBook target={bookTargetE} lang={lang} tone="pink" data-book-at="ebike-hero">{bookLabel}</AppBook></div>
       </div>
     </section>
 
-    {/* ページの中のタブ（TEXT7.md 6-4。日英とも同じ英字）。PC は右にいちばん安い値段と予約へのボタン（押すと料金のカードへ）。
-         段 4: 先頭に PRICE（#price）。12/16 直し: PLANS のタブは外した（PRICE と同じ料金のカードへ飛ぶ同じ選択の二重だったため。
-         id="plans" は残す＝予約のボタン・ほかのページからのリンク #plans はそのまま。文の決まり tabs-ebike も PLANS → PRICE に直した）。
-         並びはページの順: PRICE → THE BIKE → EXPLORE（Ways to Play.）→ RIDE RIGHT → FIRST TIME → REVIEWS → RULES */}
-    <AppTabs label={en ? 'On this page' : 'このページの中'} items={[
+    {/* 2. タブ（PRICE・THE BIKE・EXPLORE・RULES・FAQ）。PC は右に値段と予約のボタン */}
+    <AppTabs label={en ? 'On this page' : 'このページの中'} price={fromPrice} items={[
       { label: 'PRICE', href: `#${anchors.price}` },
       { label: 'THE BIKE', href: '#specs' },
       { label: 'EXPLORE', href: `#${anchors.routes}` },
-      { label: 'RIDE RIGHT', href: '#ride-rules' },
-      { label: 'FIRST TIME', href: `#${anchors.firstRide}` },
-      { label: 'REVIEWS', href: '#reviews' },
-      { label: 'RULES', href: '#rules' },
+      { label: 'RULES', href: '#ride-rules' },
+      { label: 'FAQ', href: '#rules' },
     ]}>
-      <span class="app-tabs__price">{fromPriceD5}</span>
-      <AppBook target={bookTargetE} tone="pink" small data-book-at="ebike-tabs">{bookLabelE}</AppBook>
+      <AppBook target={bookTargetE} lang={lang} tone="pink" small data-book-at="ebike-tabs">{bookLabel}</AppBook>
     </AppTabs>
 
-    {/* 国の帯（共通の部品・そのまま）。国数は貸渡簿統合DB＋インスタの投稿から算出 2026-11-03 */}
-    <CountriesBar lang={lang} theme="ebike" ride="ebike" count={37} codes={[
-      'us', 'kr', 'de', 'nl', 'au', 'ru', 'in', 'ca', 'pl', 'sg', 'gb', 'hk', 'gu', 'my', 'fr', 'ph',
-      'cn', 'be', 'ar', 'rs', 'cz', 'kz', 'ma', 'ch', 'tw', 'kh', 'it', 'br', 'mx', 'cl', 'nz', 'bg',
-      'no', 'id', 'th', 'tr', 'jp',
-    ]} />
+    {/* 3. 料金（帯の色の地）: 白い面3枚 → キャンセルの1行 → こみと追加 → E-MOPED の帯。中の入れ物に前の id「plans」・カードの並びに「planCards」を残した */}
+    <D8Section id="price" tone="band" labelledby="price-t">
+      <div id="plans">
+        <D8Head title="PRICE." sub={en ? '2, 4 or 8 hours. All prices include tax.' : '2時間・4時間・8時間。料金は税込みです。'} id="price-t" />
+        <ul class="eb8-plans" id="planCards" data-bar-away>
+          {plans.map((p) => (
+            <li class="d8-panel eb8-plan">
+              <div class="eb8-plan__h">
+                <h3 class="eb8-plan__n">{p.name}</h3>
+                {p.badge && <span class="d8-tag d8-tag--ink">{p.badge}</span>}
+              </div>
+              <div class="eb8-plan__r">
+                <p class="d8-label eb8-plan__k">{hoursLabel(p.hours)}</p>
+                <p class="eb8-plan__p">{yen(p.yen)}</p>
+              </div>
+              <p class="eb8-plan__d">{p.line}</p>
+              <AppBook target={bookEb(p.hours, widget[p.key])} lang={lang} tone="pink" block class="ebike-cv-btn" data-testid="widget-book-button" data-cv-plan={p.key} data-cv-value={String(p.yen)} data-book-at={`ebike-price-${p.hours}h`}>{bookLabel}</AppBook>
+            </li>
+          ))}
+        </ul>
+        <p class="d8-book-note eb8-cancel">{freeCancel}</p>
+      </div>
 
-    {/* CHOOSE YOUR RIDE.: 料金の3枚の白いカード（TAKE 12/07「プランも普通にカード形式の方が分かりやすかった」）。
-         上から 名前（右に POPULAR の札）→ 値段と時間 → 一言 → 予約のボタン → 無料キャンセル。POPULAR の札は前と同じ札のまま、角から中へ入れた（LEAD.md O の 3）。
-         予約のボタン（class・data-testid・data-cv-plan・data-cv-value・言葉）は前のまま。2026-12-17〜 BookButton（行き先は src/lib/booking.ts）。
-         料金のカードが画面にある間は、下のバーが引っこむ（data-bar-away）。
-         段 4（2026-12-15 夜・W2「金額を先に」）: 国の帯のすぐ下へ動かした。区切りの id は price（インスタから直に飛ばす決まった行き先）、
-         中の入れ物に前の id「plans」を残した（ページの中のタブ・下のバー・交通ルールのページの #plans へのリンクが生きる）。
-         足したのは一言の下の「この長さでできること」の1行（.app-price__x・d4copy の ebikeFare）だけ。カード・札・予約のボタンは前のまま */}
-    <section id="price" class="app-sec">
-      <div class="app-wrap" id="plans">
-        <AppHead title="Price." sub={en ? '2, 4 or 8 hours. All prices include tax.' : '2時間・4時間・8時間。料金は税込みです。'} id="price-t" />
-        <div class="app-prices" id="planCards" data-bar-away>
-          {/* QUICK RIDE */}
-          <article class="app-price app-in" style="--app-i:0">
-            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.quick.name')}</h3></div>
-            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.quick.price')}</p><small class="app-price__max">2 HOURS</small></div>
-            <p class="app-price__d">{planLine.quick}</p>
-            <AppBook target={bookEb(2, EBIKE_WIDGETS.quickRide)} tone="pink" block class="ebike-cv-btn" data-testid="widget-book-button" data-cv-plan="quick" data-cv-value={String(ebikePlans[0].yen)} data-book-at="ebike-price-2h">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
-            <p class="app-price__c" set:html={freeCancel}></p>
-          </article>
-          {/* CRUISE (POPULAR) */}
-          <article class="app-price app-in" style="--app-i:1">
-            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.cruise.name')}</h3><span class="br-chip br-chip--ink eb-plan__badge">{t(lang, 'ebike.plans.cruise.badge')}</span></div>
-            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.cruise.price')}</p><small class="app-price__max">4 HOURS</small></div>
-            <p class="app-price__d">{planLine.cruise}</p>
-            <AppBook target={bookEb(4, EBIKE_WIDGETS.cruise)} tone="pink" block class="ebike-cv-btn" data-testid="widget-book-button" data-cv-plan="cruise" data-cv-value={String(ebikePlans[1].yen)} data-book-at="ebike-price-4h">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
-            <p class="app-price__c" set:html={freeCancel}></p>
-          </article>
-          {/* ALL DAY */}
-          <article class="app-price app-in" style="--app-i:2">
-            <div class="app-price__h"><h3 class="app-price__n">{t(lang, 'ebike.plans.allday.name')}</h3></div>
-            <div class="app-price__row"><p class="app-price__p">{t(lang, 'ebike.plans.allday.price')}</p><small class="app-price__max">8 HOURS</small></div>
-            <p class="app-price__d">{planLine.allday}</p>
-            <AppBook target={bookEb(8, EBIKE_WIDGETS.allDay)} tone="pink" block class="ebike-cv-btn" data-testid="widget-book-button" data-cv-plan="allday" data-cv-value={String(ebikePlans[2].yen)} data-book-at="ebike-price-8h">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
-            <p class="app-price__c" set:html={freeCancel}></p>
-          </article>
+      {/* こみと追加（2列）。長い説明は Details に今の文のまま（AppFees の waiver・cancel の行） */}
+      <div class="d8-split d8-split--gap eb8-fees">
+        <div>
+          <p class="d8-label eb8-fees__h">{en ? 'INCLUDED' : <span class="d8-jp">込み</span>}</p>
+          <ul class="eb8-inc">{included.map((x) => <li>{x}</li>)}</ul>
         </div>
-        <AppFees kind="ebike" lang={lang} />
-        <AppProgress lang={lang} />
-        {/* d5（W21・FOUNDATION 4-3 の 4）: E-MOPED の面（近日・値段と予約のボタンは出さない） */}
-        <div class="eb-moped">
-          <p class="eb-moped__n"><b>E-MOPED</b><AppTag tone="ink">COMING SOON</AppTag></p>
-          <p class="eb-moped__d">{en ? `An electric moped. License required. Ages 16 and up. Planned prices: 2 hours ${yen(emopedPlans[0].yen)}, 4 hours ${yen(emopedPlans[1].yen)}, 8 hours ${yen(emopedPlans[2].yen)}. Start date will be posted here.` : `電動の原付です。免許が必要です。16歳から。料金は2時間 ${yen(emopedPlans[0].yen)}・4時間 ${yen(emopedPlans[1].yen)}・8時間 ${yen(emopedPlans[2].yen)} の予定です。始まる日は、決まったらここに載せます。`}</p>
+        <div>
+          <D8Table head={[en ? 'EXTRAS' : '追加', '']} jpHead={jp} align={['l', 'r']} strong={[true, false]} rows={extrasRows} />
+          <div class="eb8-det">
+            <D8Details title={en ? 'Details' : 'くわしく'} id="price-details">
+              <AppFees kind="ebike" lang={lang} only={['waiver', 'cancel']} class="eb8-fees__more" />
+            </D8Details>
+          </div>
         </div>
       </div>
-    </section>
 
-    {/* BUILT FOR THE COAST.: 4つの売り＝写真のカード（KIT.md 3-16）。1枚目 NO LICENSE がいちばん大きい（TAKE 12/07「「No License」の方を一番大きく」）。
-         スマホとタブレットは横の棚＋位置の点・PC（1024px〜）は 4:2:2:2（TAKE 12/07「E案」）。写真・位置・言葉は前のまま */}
-    {/* d5（W22・FOUNDATION 4-3 の 5・一覧の 38・103）: The Bike.＝左に E04 の背景を抜いた車体・右に事実の5行。下に今の4枚の写真（写っている事を書く） */}
-    <section id="specs" class="app-sec">
-      <div class="app-wrap">
-        <AppHead title="The Bike." sub={en ? 'An electric bike you can ride without a license.' : '免許なしで乗れる、電動のバイクです。'} id="specs-t" />
-        <div class="d5-2col d5-2col--75 eb-bike">
-          <img class="eb-bike__cut" src="/assets/cut/cut-e04.webp" alt={en ? 'The e-bike (E04), side view' : 'E-BIKE（E04）を横から'} width="1171" height="859" loading="lazy" decoding="async" />
-          <AppListD5 class="eb-bike__facts">
-            {bikeFacts.map(([k, v]) => <AppRowD5 k={k} kJp={!en}>{v}</AppRowD5>)}
-          </AppListD5>
+      {/* E-MOPED（近日）: 1行の帯と予定の値段の表（今の事実だけ・予約のボタンは出さない） */}
+      <div class="eb8-moped" aria-labelledby="moped-t">
+        <p class="eb8-moped__n"><b id="moped-t">E-MOPED</b><span class="d8-tag d8-tag--ink">COMING SOON</span></p>
+        <div class="eb8-moped__d">
+          <p class="d8-body">{en ? 'An electric moped. License required. Ages 16 and up.' : '電動の原付です。免許が必要です。16歳から。'}</p>
+          <p class="d8-note">{en ? 'Planned prices. Start date will be posted here.' : '料金は予定です。始まる日は、決まったらここに載せます。'}</p>
         </div>
-        <ul class="eb-strip">
-          {strip.map((x) => (
+        <D8Table class="eb8-moped__t" head={[en ? 'PLANNED' : '予定の料金', '']} jpHead={jp} align={['l', 'r']} num={[false, true]} rows={mopedRows} />
+      </div>
+    </D8Section>
+
+    {/* 4. THE BIKE（W56）: 左に銀の車体の真横（帯の色の地に白抜き）・右に事実の5行。下に細部の写真4枚（同じ大きさ・説明の字なし） */}
+    <D8Section id="specs" labelledby="specs-t">
+      <D8Head title="THE BIKE." sub={en ? 'An electric bike you can ride without a license.' : '免許なしで乗れる、電動のバイクです。'} id="specs-t" />
+      <div class="d8-split d8-split--75 eb8-bike">
+        <img class="eb8-bike__main" src={`${D}bike-main.webp`} srcset={`${D}bike-main-800.webp 800w, ${D}bike-main.webp 1600w`} sizes="(min-width: 1024px) 680px, 100vw" alt={en ? 'The e-bike, side view' : 'E-BIKE を横から'} width="1600" height="1067" loading="lazy" decoding="async" />
+        <dl class="eb8-facts">
+          {bikeFacts.map(([k, v]) => <div class="eb8-facts__r"><dt class:list={['d8-label', jp && 'd8-jp']}>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </div>
+      <ul class="d8-cards d8-block eb8-detail" style="--d8-cols:4;--d8-cols-md:4;--d8-cols-sp:2">
+        {details.map((d) => (
+          <li><D8PhotoCard src={`${D}${d.n}-800.webp`} srcset={`${D}${d.n}-800.webp 640w`} alt={d.alt} ratio="4/5" width={640} height={800} /></li>
+        ))}
+      </ul>
+    </D8Section>
+
+    {/* 5. EXPLORE（6つ）: 写真 4:5・名前・時間・何時間から・1行。中の入れ物に前の id「destinations」・並びに「spots」を残した */}
+    <D8Section id={anchors.routes} labelledby="routes-t" flush="top" class="eb8-nobottom">
+      <div id="destinations">
+        <D8Head title="EXPLORE KAMAKURA." sub={en ? 'Six places you can reach without a license.' : '免許なしで行ける、6つの場所。'} id="routes-t">
+          <D8Btn slot="aside" href={localePath('/spots', lang) + '/#ebike'} jp={jp}>{en ? 'ALL PLACES' : 'すべての場所'}</D8Btn>
+        </D8Head>
+        <ul class="d8-cards eb8-spots" id="spots" style="--d8-cols:3;--d8-cols-md:3;--d8-cols-sp:2">
+          {spots.map((s) => (
             <li>
-              <img src={`${x.img}-600.webp`} srcset={`${x.img}-600.webp 600w, ${x.img}-960.webp 960w`} sizes="(min-width: 1024px) 300px, 50vw" alt={x.c} width="600" height="400" loading="lazy" decoding="async" style={`object-position:${x.pos}`} />
-              <span>{x.c}</span>
+              <D8PhotoCard href={localePath('/spots', lang) + '/#' + s.id} src={s.img} alt={s.alt} ratio="4/5" title={s.name} jp={jp} sub={s.line} objectPosition={s.pos} sizes="(min-width: 1024px) 384px, 50vw">
+                <span class="eb8-spot__m">
+                  {s.time && <span class:list={['d8-label', jp && 'd8-jp']}>{s.time}</span>}
+                  {s.tag && <span class:list={['d8-label eb8-spot__h', jp && 'd8-jp']}>{s.tag}</span>}
+                </span>
+              </D8PhotoCard>
             </li>
           ))}
         </ul>
       </div>
-    </section>
+    </D8Section>
 
-    {/* 信頼の帯（5.0 GOOGLE／免許不要／保険プランあり／鎌倉駅から徒歩）は外した（8回目・TAKE 12/10「このメニューいらない」）。部品の TrustBar はほかのページに残る */}
+    {/* 6. レビュー（37 の国と地域） */}
+    <Reviews lang={lang} product="ebike" />
 
-    {/* Ways to Play.（段 4・2026-12-15 夜・W4「どういう遊び方ができるかの解像度」・W9 鎌倉高校前の踏切）: 前の EXPLORE KAMAKURA（行き先のカード4枚）を組み直した。
-         雑誌の表紙4枚（2 HOURS／4 HOURS）と、表紙の下に店からの順路。前の4つの場所の字（名前・一言・時間・説明の文）と写真は、全部この中に入れ直した。
-         行き先は前と同じく microCMS（getDestinations('ebike')）か予備の4つ。中の入れ物に前の id「destinations」、表紙の並びに前の id「spots」を残した。
-         表紙を押すと料金のカード（#price）へ */}
-    <section id="routes" class="app-sec">
-      <div class="app-wrap" id="destinations">
-        {/* d5（W15・W17・FOUNDATION 4-3 の 6・一覧の 6・18・39・62・63）: 場所のカード6枚と、長さごとの回り方（順路に見せない） */}
-        <AppHead title="Explore Kamakura." sub={en ? 'Six places you can reach without a license.' : '免許なしで行ける、6つの場所。'} id="routes-t" />
-        <div class="d5-spots" id="spots">
-          {ebikeSpots.map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} href={localePath('/spots', lang) + '/#' + sp.id} />)}
-        </div>
-        <p class="d5-len__h">{en ? 'WHAT FITS IN YOUR TIME' : '長さごとの回り方'}</p>
-        <ul class="d5-len">
-          {ebikeByLength.map((r) => <li><AppTag tone="line">{r.k}</AppTag><span>{en ? r.en : r.ja}</span></li>)}
-        </ul>
-        <div class="d5-more"><AppBtn tone="line" jp={!en} href={localePath('/spots', lang) + '/#ebike'} go>{en ? 'SEE ALL PLACES' : 'すべての場所を見る'}</AppBtn></div>
+    {/* 7. RIDE RIGHT（帯の色の地）: 今の絵（信号）・3つの決まり・RIDE RULES のボタン。題は交通ルールのページの題 */}
+    <D8Section id="ride-rules" tone="band" labelledby="rr-t">
+      <D8Head title={RL.heading} id="rr-t" />
+      <RulesCta lang={lang} variant="d8" />
+    </D8Section>
+
+    {/* 8. FIRST TIME（D8Steps 4つ）。免許と年齢の注は区画の下に 13px で1行 */}
+    <D8Section id={anchors.firstRide} labelledby="firstRide-t">
+      <D8Head title="FIRST TIME?" sub={en ? 'Four steps, in this order.' : 'はじめてでも、この順で。'} id="firstRide-t" />
+      <D8Steps steps={steps} jp={jp} />
+      <p class="d8-note eb8-steps-note">{stepsNote}</p>
+    </D8Section>
+
+    {/* 9. 予約の流れ（D8BookFlow）と締めの帯（D8Cta・ピンク） */}
+    <D8Section id="how" flush="top" class="eb8-how">
+      <D8BookFlow lang={lang} product="ebike" target={bookTargetE} tone="pink" at="ebike-how" />
+      <div class="d8-block">
+        <D8Cta lang={lang} target={bookTargetE} tone="pink" text={en ? `From ${yen(fromYenE)} / 2H. ${freeCancel}.` : `2時間 ${yen(fromYenE)} から。${freeCancel}。`} at="ebike-cta" />
       </div>
-    </section>
+    </D8Section>
 
-    {/* RIDE RIGHT.: 交通ルールへの入口（黒い面は使わない＝ピンクの地に直接。KIT.md 3-14 の .app-rr）。題は交通ルールのページの題（rulesCopy）のまま */}
-    <section id="ride-rules" class="app-sec">
-      <div class="app-wrap">
-        <SectionTitle label={RL.label} heading={RL.heading} />
-        <RulesCta lang={lang} variant="panel" />
-      </div>
-    </section>
-
-    {/* First Time? Step by Step.（段 4・W6「FAQ に放置せず、不安はステップ・バイ・ステップで」）: 乗る前の4つ。文は今の FAQ の事実と交通ルールの題だけ（src/components/ebike/EbikeFirst.astro）。
-         PC は左に題（読む間 付いてくる）・右にステップ */}
-    <section id="firstRide" class="app-sec">
-      <div class="app-wrap">
-        <AppHead title="First Time?" sub={en ? 'Four steps, in this order.' : 'はじめてでも、この順で。'} id="firstRide-t" />
-        <EbikeFirst lang={lang} />
-      </div>
-    </section>
-
-    {/* レビュー（共通の部品・そのまま） */}
-    <Reviews lang={lang} product="ebike" theme="pink" />
-
-    {/* RULES & GUIDELINES（KIT.md 3-6・3-14）: 左に交通ルールのページへの入口（走る位置の絵。PC では質問を読む間も付いてくる）、右に質問の一覧1列。
-         質問の上に種類のチップ（TEXT7.md 6-6 の字と割り当て）。絞ったあとの件数は目に見えない読み上げの行。
-         🔴 .accordion-item・.accordion-trigger・.accordion-body と #accordion は残す（KIT.md 3-6「属性は残して見た目だけ替える」）。開け閉めは details（JS なしでも開く） */}
-    <section id="rules" class="app-sec">
-      <div class="app-wrap">
-        <AppHead title="Rules &amp; FAQ." sub={en ? 'Questions riders ask before they ride.' : 'よくある質問です。'} id="rules-t" />
-        <div class="eb-faq-wide">
-          <div class="app-rg__qa">
-            {/* 件数の読み上げ（見えない行・aria-live）は、質問の一覧の前に置く。数は下の script が入れる（12/10: まとまりの後ろや中に置くと、
-                 スマホでまとまりの下の角が四角になる／見えない行の字がまとまりの下にはみ出して区切りの下の余白が狭く測られる） */}
-            <p class="app-vh" aria-live="polite" data-eb-hits>{en ? <><span data-eb-n>{faqItems.length}</span> <span data-eb-q>QUESTIONS</span></> : <><span data-eb-n>{faqItems.length}</span>件の質問</>}</p>
-            <AppQa cats={faqCats} catsLabel={en ? 'Question type' : '質問の種類'} class="eb-qa" two>
-              <AppList id="accordion">
-                {faqItems.slice(0, Math.ceil(faqItems.length / 2)).map((item) => (
-                  <details class="app-acc accordion-item" id={`e-${item.key}`} data-c={item.cat}>
-                    <summary class="app-row accordion-trigger"><span class="app-acc__q">{item.title}</span><span class="app-acc__x" aria-hidden="true"></span></summary>
-                    <div class="app-acc__a accordion-body" set:html={noDash(item.content, lang)}></div>
-                  </details>
-                ))}
-              </AppList>
-              <AppList>
-                {faqItems.slice(Math.ceil(faqItems.length / 2)).map((item) => (
-                  <details class="app-acc accordion-item" id={`e-${item.key}`} data-c={item.cat}>
-                    <summary class="app-row accordion-trigger"><span class="app-acc__q">{item.title}</span><span class="app-acc__x" aria-hidden="true"></span></summary>
-                    <div class="app-acc__a accordion-body" set:html={noDash(item.content, lang)}></div>
-                  </details>
-                ))}
-              </AppList>
-            </AppQa>
+    {/* 10. RULES & FAQ（今の 10 の問い）: 左に題・右に1列の開く行。種類は字のタブ。
+         🔴 .accordion-item・#accordion・id e-<key> は残す（ほかのページからのリンクと数え方） */}
+    <D8Section id="rules" labelledby="rules-t" flush="top">
+      <div class="d8-split d8-split--48 d8-split--top">
+        <D8Head title="RULES &amp; FAQ." sub={en ? 'Questions riders ask before they ride.' : 'よくある質問です。'} id="rules-t" />
+        <div class="eb8-faq">
+          <div class="eb8-faq__cats" role="group" aria-label={en ? 'Question type' : '質問の種類'}>
+            {faqCats.map((c, i) => <button type="button" class:list={['eb8-faq__cat', jp && 'd8-jp']} data-eb-cat={c.key} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+          </div>
+          <div class="d8-dets" id="accordion">
+            {faqItems.map((item) => (
+              <details class="d8-det accordion-item" id={`e-${item.key}`} data-c={item.cat} data-d8det>
+                <summary class="accordion-trigger"><span>{item.title}</span><span class="d8-plus" aria-hidden="true"></span></summary>
+                <div class="d8-det__a accordion-body" set:html={noDash(item.content, lang)}></div>
+              </details>
+            ))}
           </div>
         </div>
       </div>
-    </section>
+    </D8Section>
 
-    {/* d5（FOUNDATION 2-10）: 締めの面 */}
-    <AppClose kind="ebike" lang={lang} />
-
-    {/* Still Not Sure? DM Us.（段 4・W10「問い合わせは全部インスタの DM」・W5）: E-BIKE のアカウントの DM と、先に見る行（値段・空いている日・行き方） */}
-    <section id="ask" class="app-sec">
-      <div class="app-wrap">
-        <AppAsk product="ebike" links={{ price: `#${anchors.price}`, avail: bookingUrlD5(bookTargetE) }} />
-      </div>
-    </section>
+    {/* 11. ASK（E-BIKE のアカウントの DM と、先に見る行） */}
+    <D8Section id="ask" flush="top">
+      <AppAsk product="ebike" links={{ price: `#${anchors.price}`, avail: bookingUrl(bookTargetE) }} />
+    </D8Section>
 
   </div>
 
-  {/* スマホの下のバー（KIT.md 3-8・1023px まで）: 前の予約の帯（ui/Dock）の役を引き受けた。左に E-BIKE といちばん安い値段＋「〜」、右に今の予約のボタン。
-       ボタンの id・onclick・言葉は前のまま（押すと料金のカードへ）。料金のカードが画面にある間は引っこむ。PC は上のページの中のタブの右に同じ値段とボタン。
-       真ん中に DM の丸（前の予約の帯の左の DM と同じ行き先 beetlerider_ebike・同じ読み上げの字。バーのあるページは左下の DM の浮きボタンが出ないため） */}
-  <AppBar pink label={en ? 'Booking' : '予約'}>
-    <p class="app-bar__t">E-BIKE<b>{fromPriceD5}</b></p>
-    <AppIbtn icon="dm" label={en ? 'Message us on Instagram' : 'InstagramでDMする'} href="https://ig.me/m/beetlerider_ebike" target="_blank" rel="noopener" />
-    <AppBook target={bookTargetE} tone="pink" id="floating-cta" data-book-at="ebike-bar">{bookLabelE}</AppBook>
+  {/* スマホの下のバー: 左に E-BIKE と値段・右に予約のボタン（id floating-cta は前のまま）。料金のカードが見えている間は引っこむ */}
+  <AppBar pink label={en ? 'Booking' : '予約'} name="E-BIKE" price={fromPrice}>
+    <AppBook target={bookTargetE} lang={lang} tone="pink" id="floating-cta" data-book-at="ebike-bar">{bookLabel}</AppBook>
   </AppBar>
 
   <script>
-    // 絞ったあとの件数（見えない読み上げの行）。土台（AppRuntime の 6）が隠した行に付ける .is-hide を見て数える。
-    // 英語は数で形が替わる（1 QUESTION／2 QUESTIONS・TEXT7.md 6-6）
+    // FAQ の種類の字のタブ: 押した種類だけ残す（ALL で全部）
     (() => {
-      const list = document.getElementById('accordion'), box = document.querySelector('[data-eb-hits]');
-      const n = box?.querySelector('[data-eb-n]'), w = box?.querySelector('[data-eb-q]');
-      if (!list || !n) return;
-      const upd = () => {
-        const k = list.querySelectorAll('.app-acc:not(.is-hide)').length;
-        if (n.textContent !== String(k)) n.textContent = String(k);
-        if (w) w.textContent = k === 1 ? 'QUESTION' : 'QUESTIONS';
-      };
-      new MutationObserver(upd).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-eb-cat]'));
+      const items = Array.from(document.querySelectorAll<HTMLElement>('#accordion > .accordion-item'));
+      btns.forEach((b) => b.addEventListener('click', () => {
+        const k = b.dataset.ebCat;
+        btns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        items.forEach((it) => { it.hidden = !(k === 'all' || it.dataset.c === k); });
+      }));
     })();
     // Auto-play videos
     document.querySelectorAll('video[autoplay]').forEach((v) => {
@@ -444,130 +356,104 @@ import { bookingUrl as bookingUrlD5 } from '../../lib/booking';
     });
   </script>
 
-  {/* Bokun のローダー: src/lib/booking.ts の BOOKING_BASE_URL が 'bokun' のときだけ出る（新しい予約システムのあいだは読まない） */}
+  {/* Bokun のローダー: src/lib/booking.ts の BOOKING_BASE_URL が 'bokun' のときだけ出る */}
   <BokunLoader />
-
-  {/* Site_BookNow_Click は BaseLayout の委譲ハンドラ(.bokunButton)で一元発火するため個別実装は撤去。 */}
-  {/* E-BIKEボタンは .ebike-cv-btn(=.bokunButton) かつ data-cv-value/data-cv-plan 保持なのでプラン別CV値もそのまま送られる。 */}
-
 </BaseLayout>
 
 <style>
-  /* ---- d5（2026-12-18）---- */
-  .eb-hero-btns { max-width: 340px; }
-  .eb-moped { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 32px; align-items: center; margin-top: 48px; padding: 22px; border-radius: var(--app-r-card); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
-  .eb-moped__n { display: flex; align-items: center; gap: 10px; margin: 0; }
-  .eb-moped__n b { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; }
-  .eb-moped__n .app-tag { min-height: 24px; font-size: var(--app-fs-13); }
-  .eb-moped__d { margin: 0; font-size: var(--app-fs-15); line-height: 1.7; }
-  .eb-bike { align-items: center; }
-  .eb-bike__cut { display: block; width: 100%; max-width: 620px; height: auto; }
-  .eb-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; margin: 48px 0 0; padding: 0; list-style: none; }
-  .eb-strip li { min-width: 0; }
-  .eb-strip img { display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; border-radius: var(--app-r-card); }
-  .eb-strip span { display: block; margin-top: 10px; font-size: var(--app-fs-13); line-height: 1.5; color: var(--app-soft); }
-  @media (min-width: 1024px) {
-    .eb-moped { grid-template-columns: auto minmax(0, 1fr); padding: 22px 32px; }
-    .eb-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-
   /* ===========================================================================
-     E-BIKE のページ（7回目・2026-12-09・KIT.md 3-14・3-16・4-1）。土台の部品（src/styles/app.css）の上に、このページだけの組みを書く。
-     字の大きさは土台の段（--app-fs-*・--app-fs-h*）だけ。角は --app-r-*。地はページ全体のピンク（.app-pink）
+     E-BIKE のページ（d8・12/21 夜）。値は d8.css の変数（--d8-*）だけ。角は 0（写真と面）・2px（ボタンと札）
      =========================================================================== */
-  .eb { padding-bottom: 8px; }
 
-  /* ---- 最初の画面（.app-hero の下地は土台。ここは E-BIKE の形: 縦1列の「鎌倉散策」と2行の題） ---- */
-  .app-hero--ebike .app-h1 { font-size: clamp(54px, 16.4vw, 72px); line-height: .92; }
-  .app-hero--ebike .app-h1 > span { display: block; }
-  .app-hero--ebike .app-sub > span { display: inline-block; }
-  /* int（12/10）: 下のバーがある幅（〜1023px）は、最初の画面の下のページの中のタブが下のバーの裏に入らない高さ（/chopper/ の .cp-hero と同じ式。
-     土台の式はタブと下のバーを引いていない＝390×740 でタブの下 28px がバーに隠れていた。ebike の係の問い） */
-  @media (max-width: 1023px) {
-    .app-hero--ebike { --app-hero-h: max(320px, min(560px, calc(100svh - var(--br-bar-h) - var(--br-head-h) - var(--app-tabs-h) - var(--app-bar-h) - 30px))); }
-  }
-  /* PC（1024px から・9回目 12/10 TAKE「E-Bikeページ…のトップも同じく画面いっぱい分使ってほしい」）: /chopper/ の .cp-hero と同じ式＝上の帯とヘッダーと上の間 10px を引いた残りを全部。
-     中の動画・字・並びは変えない（cover で切る）。低すぎる画面は 560px で止める */
-  @media (min-width: 1024px) {
-    .app-hero--ebike { --app-hero-h: max(560px, calc(100svh - var(--br-bar-h) - var(--br-head-h))); }   /* 10回目: 上の間 0 になった分、10px を引かない */
-  }
-  .app-hero__kanji { position: absolute; z-index: 1; top: 22px; right: max(var(--app-pad-x), calc((100cqw - var(--app-maxw)) / 2)); writing-mode: vertical-rl; font-family: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', serif; font-weight: 300; font-style: normal; font-size: clamp(38px, 10.6vw, 46px); letter-spacing: .1em; line-height: 1.16; color: #fff; font-feature-settings: "vert"; font-synthesis: none; }
-  /* 10回目: 「鎌倉散策」の右の端も、ページの中身の右の端（.app-hero--bleed の --app-edge と同じ式）。上の数は幅ごとの今のまま */
-  /* 細い明朝が明るい葉の上でも読める暗がり（字の後ろだけ・飾りではない） */
-  .app-hero--ebike::after { background: radial-gradient(ellipse 34% 44% at 88% 26%, #00000059, #00000000 100%), linear-gradient(to top, #0A0A0AE0 0%, #0A0A0A73 44%, #0A0A0A1A 80%); }
+  /* ---- 1. トップ ---- */
+  .eb8-top { position: relative; height: max(460px, 76svh); overflow: hidden; background: var(--d8-ink); color: #fff; }
+  .eb8-top video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .eb8-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); pointer-events: none; }
+  .eb8-top__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding-bottom: 32px; }
+  .eb8-top__t { color: #fff; font-size: 52px; }
+  .eb8-top__t > span { display: block; }
+  .eb8-top__l { margin: 12px 0 0; max-width: 34ch; font-family: var(--d8-font-b); font-size: 17px; line-height: 1.5; color: #fff; }
+  :global(html[lang="ja"]) .eb8-top__l { font-size: 15px; line-height: 1.8; }
+  .eb8-top__b { margin-top: 20px; }
+  .eb8-top__b :global(.d5-book) { width: 100%; }
+  .eb8-top__kanji { position: absolute; z-index: 1; top: 20px; right: var(--d8-pad-x); writing-mode: vertical-rl; font-family: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', serif; font-weight: 300; font-size: 40px; letter-spacing: .1em; line-height: 1.16; color: #fff; font-feature-settings: "vert"; font-synthesis: none; text-shadow: 0 0 18px rgba(10, 10, 10, .35); }
 
-  /* ---- BUILT FOR THE COAST.: 写真のカード ---- */
-  .app-feat .app-photo { aspect-ratio: 4 / 5; }
-  .app-feat__k { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .08em; text-transform: uppercase; }
-  .app-feat__v { display: block; margin: 2px 0 4px; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-h2); line-height: .92; text-transform: uppercase; }
-  /* NO LICENSE がいちばん大きい（TAKE 12/07）。スマホとタブレットは大きい数字の段（58px）＝見本と同じく2行に。PC は題の段 */
-  .app-feat__v--xl { font-size: var(--app-fs-num); }
-  .app-feat__d { display: block; font-size: var(--app-fs-14); font-weight: 600; line-height: 1.6; }   /* block にしないと PC の min-height が効かず、説明が2行の RANGE だけ札が上にずれた（12/10 評価） */
+  /* ---- 3. 料金 ---- */
+  .eb8-plans { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .eb8-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h p" "k k" "d d" "b b"; gap: 0 16px; align-items: center; }
+  .eb8-plan__h { grid-area: h; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .eb8-plan__n { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; }
+  .eb8-plan__r { display: contents; }
+  .eb8-plan__k { grid-area: k; margin-top: 8px; font-size: 13px; }
+  .eb8-plan__p { grid-area: p; margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .eb8-plan__d { grid-area: d; margin: 8px 0 16px; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
+  .eb8-plan :global(.d5-book) { grid-area: b; width: 100%; }
+  .eb8-cancel { margin-top: 16px; }
+  .eb8-fees { margin-top: var(--d8-gap-block); }
+  .eb8-fees__h { padding-bottom: 10px; border-bottom: 2px solid var(--d8-rule); }
+  .eb8-inc { margin: 0; padding: 0; list-style: none; }
+  .eb8-inc li { padding: 14px 0; border-bottom: 1px solid var(--d8-line); font-family: var(--d8-font-b); font-weight: 600; font-size: 18px; line-height: 1.4; }
+  .eb8-det { margin-top: 0; }
+  .eb8-det :global(.d8-det) { border-top: 0; }
+  .eb8-det :global(.app-fees) { margin: 0; max-width: none; border-top: 0; }
+  .eb8-det :global(.app-fees__r) { grid-template-columns: 1fr; gap: 2px 0; padding: 10px 0; border-bottom: 1px solid var(--d8-line); }
+  .eb8-det :global(.app-fees__r:last-child) { border-bottom: 0; }
+  .eb8-det :global(.app-fees__k) { font-family: var(--d8-font-d); font-size: 14px; letter-spacing: .06em; color: var(--d8-ink); }
+  .eb8-det :global(.app-fees__v) { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
+  .eb8-moped { display: grid; gap: 16px; margin-top: var(--d8-gap-block); padding: 24px 0; border-top: 1px solid var(--d8-line); border-bottom: 1px solid var(--d8-line); }
+  .eb8-moped__n { display: flex; align-items: center; gap: 12px; margin: 0; }
+  .eb8-moped__n b { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 32px; line-height: 1; }
+  .eb8-moped__d { display: grid; gap: 6px; }
+  .eb8-moped__t :global(td) { padding-block: 10px; }
 
-  /* ---- 料金の3枚 ---- */
-  .app-prices { display: grid; gap: 12px; }
-  .app-price { position: relative; display: grid; gap: 10px; border-radius: var(--app-r-card); background: #fff; color: var(--color-ink); padding: 22px 20px 18px; }
-  .app-price__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .app-price__n { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-30); line-height: 1; text-transform: uppercase; }
-  .app-price__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-  .app-price__p { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-num); line-height: .86; }
-  .app-price__max { padding-bottom: 4px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .06em; text-transform: uppercase; }
-  .app-price__d { margin: 0; font-size: var(--app-fs-14); line-height: 1.7; }
-  .app-price :global(.bokunButton) { margin-top: 4px; }
-  .app-price__c { margin: 0; text-align: center; font-size: var(--app-fs-13); font-weight: 600; color: #5F584F; word-break: keep-all; }
-  .eb-plan__badge { flex: none; }
+  /* ---- 4. THE BIKE ---- */
+  .eb8-bike { align-items: center; }
+  .eb8-bike__main { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .eb8-facts { margin: 0; border-top: 2px solid var(--d8-rule); }
+  .eb8-facts__r { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--d8-line); }
+  .eb8-facts dt { font-size: 14px; }
+  .eb8-facts dd { margin: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 18px; line-height: 1.4; }
+  .eb8-detail { --d8-gap-card: 12px; }
+  .eb8-detail :global(.d8-card__ph) { background: var(--d8-band); }
 
-  /* ---- 料金のカードの「この長さでできること」の1行（段 4）。一言の下に細い線で区切って置く ---- */
-  .app-price__x { margin: 0; padding-top: 10px; border-top: var(--app-line-w) solid #0A0A0A24; font-size: var(--app-fs-14); font-weight: 700; line-height: 1.65; }
+  /* ---- 5. EXPLORE ---- */
+  .eb8-spot__m { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
+  .eb8-spot__h { color: var(--d8-ink2); }
+  .eb8-spots :global(.d8-card__sub) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* ---- First Time? Step by Step.: PC は左に題・右にステップ（段 4） ---- */
-  .eb-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  :global(.eb8-nobottom) { padding-bottom: 0; }
 
-  /* ---- RULES & GUIDELINES ---- */
-  .app-rg { display: grid; gap: 26px; }
-  .app-rg__qa { min-width: 0; }
+  /* ---- 8. FIRST TIME ---- */
+  .eb8-steps-note { margin-top: 24px; }
+  .eb8 :global(.d8-step__l .d8-link) { display: inline-flex; align-items: center; min-height: 44px; }
 
+  /* ---- 10. FAQ ---- */
+  .eb8-faq { min-width: 0; }
+  .eb8-faq__cats { display: flex; flex-wrap: wrap; gap: 0 20px; margin-bottom: 16px; }
+  .eb8-faq__cat { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--d8-ink2); box-shadow: inset 0 -2px 0 transparent; }
+  .eb8-faq__cat.d8-jp { font-family: var(--d8-font-jp); letter-spacing: .02em; font-size: 14px; }
+  .eb8-faq__cat[aria-pressed="true"] { color: var(--d8-ink); box-shadow: inset 0 -2px 0 var(--d8-red); }
+  .eb8-faq__cat:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  .eb8-faq :global(.d8-det__a a) { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---- 768px〜 ---- */
   @media (min-width: 768px) {
-    .app-prices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-    /* 説明の行数が違ってもボタンの高さをそろえる（段 4: 「この長さでできること」の行を足した＝伸びるのはその行） */
-    .app-price { grid-template-rows: auto auto 1fr auto auto; align-content: stretch; padding: 26px 24px 22px; }   /* 直しの回（check_ops 768）: 「この長さでできること」の行は無くなった＝伸びるのは説明の行（ボタンの高さがそろう） */
-    .app-price__d { align-self: start; }
-    .app-price__row { flex-direction: column; align-items: flex-start; gap: 8px; }
-  }
-  @media (min-width: 768px) and (max-width: 1023px) {
-    .app-prices .app-price__h { min-height: 64px; align-items: flex-start; }
+    .eb8-top { height: min(82vh, 760px); min-height: 560px; }
+    .eb8-top__in { padding-bottom: 64px; }
+    .eb8-top__t { font-size: var(--d8-fs-h1); }
+    .eb8-top__l { font-size: 19px; max-width: 52ch; }
+    :global(html[lang="ja"]) .eb8-top__l { font-size: 17px; }
+    .eb8-top__b :global(.d5-book) { width: auto; }
+    .eb8-top__kanji { top: 40px; font-size: 60px; }
+    .eb8-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--d8-gap-card); }
+    .eb8-plan { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "k" "p" "d" "b"; grid-template-rows: auto auto auto 1fr auto; align-items: start; gap: 0; }
+    .eb8-plan__h { min-height: 26px; }
+    .eb8-plan__k { grid-area: k; margin-top: 24px; font-size: 14px; }
+    .eb8-plan__p { grid-area: p; margin-top: 8px; font-size: 48px; }
+    .eb8-plan__d { margin: 16px 0 24px; }
+    .eb8-moped { grid-template-columns: auto minmax(0, 1fr) minmax(220px, 280px); gap: 24px 44px; align-items: center; }
   }
   @media (min-width: 1024px) {
-    .app-hero__kanji { top: 40px; font-size: clamp(60px, 4.9vw, 70px); }
-    .app-hero--ebike .app-h1 { font-size: 120px; }
-    /* 4つの売り: 4:2:2:2（1枚目が細い1枚のちょうど2倍）・高さはそろえる */
-    .app-feat :global(.app-shelf) { display: grid; grid-template-columns: 4fr 2fr 2fr 2fr; gap: 14px; overflow: visible; margin-inline: 0; padding-inline: 0; scroll-snap-type: none; }
-    .app-feat :global(.app-shelf) > * { width: auto; }
-    .app-feat :global(.app-shelf + .app-shelf-foot) { display: none; }
-    .app-feat .app-photo { aspect-ratio: auto; height: clamp(400px, 34vw, 460px); }
-    .app-feat .app-photo:first-child .app-photo__in { padding: 30px; }
-    .app-feat .app-photo:first-child .app-feat__v { font-size: var(--app-fs-h1); }
-    .app-feat .app-photo:first-child .app-feat__d { font-size: var(--app-fs-16); }
-    /* 細い3枚の値は1行に収める＝見出しの高さが3枚でそろう */
-    .app-feat .app-photo:not(:first-child) .app-feat__v { font-size: var(--app-fs-h3); white-space: nowrap; }
-    .app-feat .app-photo:not(:first-child) .app-feat__d { min-height: 3.2em; }
-    /* First Time?: 左 5・右 7。左の題は、ステップを読む間 ヘッダーとページの中のタブの下に付いてくる */
-    .eb-two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
-    .eb-two__h { position: sticky; top: calc(var(--br-head-h) + var(--app-tabs-h) + 24px); }
-    .eb-two__h :global(.app-head) { margin-bottom: 0; }
-    .eb-two__h :global(.eb-two__btn) { margin-top: 28px; }
-    /* RULES & GUIDELINES: 左 340px の列（入口）が、質問を読む間 ヘッダーとページの中のタブの下に付いてくる */
-    .app-rg { grid-template-columns: 340px minmax(0, 1fr); gap: 56px; align-items: start; }
-    .app-rg__side { position: sticky; z-index: 1; top: calc(var(--br-head-h) + var(--app-tabs-h) + 12px); }
-  }
-  /* 1024〜1279px は細い3枚が 177px しかない＝値を1つ下の段に（「HEAD TURNER」がカードの右の端に届いていた） */
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    .app-feat .app-photo:not(:first-child) .app-feat__v { font-size: var(--app-fs-22); }
-  }
-  @media (min-width: 768px) and (max-width: 1023px) {
-    /* 768〜1023px の棚: 細い3枚の値を 36px の段に（NO LICENSE 58px とほぼ同じ 54px だった・12/10 別の目）＝ NO LICENSE がはっきりいちばん大きい（1.6 倍） */
-    .app-feat .app-photo:not(:first-child) .app-feat__v { font-size: var(--app-fs-h2s); }
-    .app-hero__kanji { top: 32px; font-size: 56px; }
-    .app-hero--ebike .app-h1 { font-size: 96px; }
+    .eb8-top__kanji { font-size: clamp(60px, 4.9vw, 70px); right: max(var(--d8-pad-x), calc((100vw - var(--d8-maxw)) / 2)); }
   }
 </style>

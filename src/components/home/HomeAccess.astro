@@ -19,9 +19,8 @@
  *     1200px から 地図の字を約 70%・右の列の地は茶色のベタ（mask をやめ、陸は右の列の 40px 手前でまっすぐ切る）・渋谷駅と羽田空港は東京駅の行の下の小さい字の1行（AppFacts の more）
  *   動き: 地図が画面に入ったら1回、東京から鎌倉へ赤い線が引かれ、着くと鳥居が「ぽん」（../map/mapdraw.ts）。動きを減らす設定・段 0・撮るとき（br:finish）は描き終えた形
  */
-import AppHead from '../app/AppHead.astro';
-import AppFacts from '../app/AppFacts.astro';
-import AppBtn from '../app/AppBtn.astro';
+import D8Head from '../d8/D8Head.astro';
+import D8Btn from '../d8/D8Btn.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import { travelTimes, stationOf } from '../../data/travelTimes';
@@ -72,16 +71,23 @@ const body = nw(noDash(t('home.access.body') as string, lang));
 <section class="app-sec app-bandsec hm-band" id="access" aria-labelledby="go-t" data-hm-band>
   <div class="app-wrap app-bandw">
     <div class="app-band__head">
-      <AppHead title="60 Min From Tokyo." sub={noDash(t('home.access.subtitle') as string, lang)} id="go-t" small />
+      <D8Head title="60 MIN FROM TOKYO." sub={noDash(t('home.access.subtitle') as string, lang)} id="go-t" noMargin />
     </div>
     <div class="app-map app-map--band" set:html={mapSvg} />
-    <div class="app-band__side">
-      <AppFacts items={facts} />
-      {body && <p class="app-lead app-go__lead" set:html={body} />}
-      {/* d6（別の目 13）: 店の正面の写真はページの下の「店舗」（フッター）と同じ写真で2回出ていた＝ここは写真を外し、行き方へのボタンだけ */}
-      <div class="app-go__shop app-go__shop--btn">
-        <AppBtn tone="line" jp={!en} href={localePath('/access', lang)} go>{en ? 'How to get here' : '行き方を見る'}</AppBtn>
-      </div>
+    {/* d8（12/21 夜・DESIGN_BRIEF 5-1 の区画 6）: 右の列は「60 MIN」と「5 MIN」を同じ形の行（斜めの数字＋2行の文）にし、すぐ下に行き方のボタン。空きを作らない・地は紙 */}
+    <div class="app-band__side hm-acc">
+      {facts.map((f) => (
+        <div class="hm-acc__row">
+          <p class="hm-acc__n">{f.n}<span>{f.unit.trim()}</span></p>
+          <div class="hm-acc__b">
+            <p class="hm-acc__k" set:html={f.k} />
+            <p class="hm-acc__d" set:html={f.d} />
+            {f.more && <p class="hm-acc__more" set:html={f.more} />}
+          </div>
+        </div>
+      ))}
+      {body && <p class="d8-body hm-acc__body" set:html={body} />}
+      <div class="hm-acc__go"><D8Btn href={localePath('/access', lang) + '/'} block jp={!en}>{en ? 'HOW TO GET HERE' : '行き方を見る'}</D8Btn></div>
     </div>
   </div>
 </section>
@@ -195,5 +201,38 @@ const body = nw(noDash(t('home.access.body') as string, lang));
   @media (min-width: 1200px) {
     .app-band__side > .app-go__shop--btn { margin-top: auto; }   /* review_A 35（「5分」のすぐ下へ）は試したが roomcheck 1440 の 🔴（上 71／下 326）＝元のまま。TAKE に聞く 5 */
     .app-band__side > .app-go__shop--btn :global(.app-btn) { display: flex; width: 100%; justify-content: center; }
+  }
+  /* ==========================================================================
+     d8（12/21 夜・DESIGN_BRIEF 5-1 の区画 6・2 章の 19）: 紙の地。区画の上下は d8 の値（PC 120・768〜 88・スマホ 72）。
+     右の列は上ぞろえ: 「60 MIN」「5 MIN」の行（斜めの数字 PC 64px）→ すぐ下に行き方のボタン（列の下に押し下げない）。地図の絵と動きは触らない
+     ========================================================================== */
+  .hm-band { padding-bottom: var(--d8-sec-y); }
+  .hm-band .app-band__head { padding-top: var(--d8-sec-y); color: var(--d8-ink); }
+  .hm-acc { gap: 0; }
+  .hm-acc__row { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--d8-line); }
+  .hm-acc__row:first-child { border-top: 2px solid var(--d8-rule); }
+  .hm-acc__n { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 52px; line-height: .9; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--d8-ink); }
+  .hm-acc__n span { margin-left: 4px; font-size: 18px; font-weight: 700; font-style: normal; letter-spacing: .04em; }
+  html[lang="ja"] .hm-acc__n span { font-family: var(--d8-font-jp); font-size: 16px; }
+  .hm-acc__k { margin: 2px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.35; color: var(--d8-ink); }
+  .hm-acc__d { margin: 4px 0 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
+  .hm-acc__more { margin: 10px 0 0; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.6; color: var(--d8-ink3); }
+  html[lang="ja"] :is(.hm-acc__d, .hm-acc__more) { line-height: 1.75; word-break: auto-phrase; }
+  .hm-acc__body { margin-top: 16px; }
+  .hm-acc__go { margin-top: 24px; }
+  .hm-band :global(.hm-nw) { white-space: nowrap; }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .hm-acc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 32px; }
+    .hm-acc > .hm-acc__row { grid-column: auto; }
+    .hm-acc__row:nth-child(2) { border-top: 2px solid var(--d8-rule); }
+    .hm-acc > .hm-acc__go { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .hm-acc__n { font-size: 64px; }
+    .hm-acc__row { grid-template-columns: 124px minmax(0, 1fr); }
+  }
+  @media (min-width: 1200px) {
+    .hm-band .app-band__side.hm-acc { align-self: start; display: block; padding-top: calc(var(--d8-sec-y) + 8px); }
+    .hm-acc__go { margin-top: 28px; }
   }
 </style>

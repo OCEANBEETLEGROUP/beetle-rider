@@ -16,6 +16,8 @@
  *     ChopperPage #licenseCheck）の目立たせ方を入れた。本番＝区切りの地の上に、白 3% の面＋白 10% の 1px の枠＋大きい余白（28〜36px）の1枚・
  *     題「あなたの免許で乗れる？」を 42px（1440px）・影なし。ここも同じ: 面 #FFFFFF08・枠 #FFFFFF1A（9回目に塗らない線にしたのを 10回目に戻した）・角 --app-r-card・余白 PC 40px／スマホ 22px・
  *     題の下の一言（heading）を PC 30px／スマホ 22px に。影は付けない（本番も無い）。中の字・質問・答え・id は前のまま
+ *   ・d8（12/21 夜・DESIGN_BRIEF W51）: variant="d8" を足した。白い面1枚＝左に題（heading）・1行（sub）・よく来る国の字のボタン（旗＋国名・線なし・下線）・国を選ぶ欄、
+ *     右に答え（IdpChecker の variant="d8"）。前の形（variant なし）は車両・行き先・FAQ のページのまま
  */
 import IdpChecker from '../IdpChecker.astro';
 import type { Lang } from '../../i18n/config';
@@ -25,8 +27,10 @@ interface Props {
   lang: Lang;
   heading: string;
   sub: string;
+  /** d8（12/21 夜・W51）: 白い面1枚（左に問い・右に答え）。CHOPPER の一覧が使う。第2波のページ（車両・行き先・FAQ）も紙の地にしたらこれを渡す */
+  variant?: 'd8';
 }
-const { lang, heading, sub } = Astro.props;
+const { lang, heading, sub, variant } = Astro.props;
 const en = lang === 'en';
 // よく来る国（旗の絵は public/assets/flags の今の絵・国名は IdpChecker の option と同じ英字）。貸渡簿で多い国の順
 const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'], ['de', 'Germany'], ['gb', 'United Kingdom'], ['ca', 'Canada'], ['fr', 'France']];
@@ -34,6 +38,23 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
 const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶと、ここに答えが出ます。';
 ---
 
+{variant === 'd8' ? (
+<div class="lic8" data-gate>
+  <IdpChecker lang={lang} showHeader={false} variant="d8">
+    <div slot="q" class="lic8__q">
+      <h2 class="d8-h2 lic8__t" id="lic-t" set:html={heading} />
+      <p class="d8-lead lic8__lead" set:html={nwText(sub, !en)} />
+      <div class="lic8__quick" role="group" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
+        {QUICK.map(([code, name]) => (
+          <button type="button" class="lic8__chip" aria-pressed="false" data-gate-pick={name}>
+            <img src={`/assets/flags/${code}.svg`} width="24" height="16" alt="" loading="lazy" decoding="async" /><span>{name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </IdpChecker>
+</div>
+) : (
 <div class="app-lic lic" data-gate>
   <div class="lic__in">
     <div class="app-head lic__head">
@@ -53,6 +74,7 @@ const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶ�
     </div>
   </div>
 </div>
+)}
 
 <script>
   // よく来る国のチップ → 国を選ぶ欄（#idpSelect）。判定は IdpChecker のスクリプトが change で動く。答えが替わるたびに板が少し弾む（段 0・動きを減らす設定では弾まない）
@@ -160,4 +182,17 @@ const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶ�
     .lic .lic__ask :global(.idp__result) { padding: 28px; }
     .lic .lic__ask :global(.idp__chip) { min-height: 60px; font-size: var(--app-fs-h2s); padding: 8px 24px; }
   }
+  /* ---- d8（12/21 夜・W51）: 面と答えの形は IdpChecker の variant="d8"。ここは題とよく来る国の字のボタンだけ ---- */
+  .lic8 { color: var(--d8-ink); }
+  .lic8__t { font-size: var(--d8-fs-h2); }
+  :global(html[lang="ja"]) .lic8__t { font-family: var(--d8-font-jp); font-style: normal; font-size: calc(var(--d8-fs-h2) * .62); line-height: 1.25; text-transform: none; }
+  .lic8__lead { margin-top: 12px; }
+  .lic8__quick { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 20px; }
+  .lic8__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--d8-ink); font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; cursor: pointer; }
+  .lic8__chip img { flex: none; width: 24px; height: 16px; object-fit: cover; box-shadow: 0 0 0 1px var(--d8-line); }
+  .lic8__chip span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .lic8__chip[aria-pressed="true"] { color: var(--d8-red); }
+  .lic8__chip[aria-pressed="true"] span { text-decoration-thickness: 2px; }
+  .lic8__chip:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .lic8__chip:hover { color: var(--d8-red); } }
 </style>

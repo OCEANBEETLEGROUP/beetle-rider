@@ -20,10 +20,11 @@ import RuleSignal from '../illust/RuleSignal.astro';
 import RulePosition from '../illust/RulePosition.astro';
 import AppBtn from '../app/AppBtn.astro';
 import AppTag from '../app/AppTag.astro';
+import D8Btn from '../d8/D8Btn.astro';
 
 interface Props {
   lang: Lang;
-  variant?: 'panel' | 'card';
+  variant?: 'panel' | 'card' | 'd8';
   class?: string;
 }
 const { lang, variant = 'panel', class: klass } = Astro.props;
@@ -37,7 +38,25 @@ const name = en ? 'The riding rules' : '交通ルールまとめ';
 const time = en ? 'a 3-minute read' : '3分で読めます';
 ---
 
-{variant === 'panel' ? (
+{variant === 'd8' ? (
+  /* d8（12/21 夜・DESIGN_BRIEF 5-3 の 7・2 章の 35）: 帯の色の地の上。左5列に今の絵（線は墨のまま）・右7列に3つの決まり（墨の札＋斜めの題）と 2番目のボタン。
+     入口ごとのリンクをやめ、押せる物はボタン1つ（4-6）。「3分で読めます」の添え字は外した（4-9 の 4）。言葉と絵と行き先は前のまま */
+  <div class:list={['eb-rr', en && 'eb-rr--en', klass]}>
+    <div class="eb-rr__art"><RuleSignal class="app-il" /></div>
+    <div class="eb-rr__body">
+      <p class:list={['eb-rr__hook', !en && 'd8-jp']}>{L.bigIdeaTitle}</p>
+      <ul class="eb-rr__rows">
+        {rules.map((r) => (
+          <li class="eb-rr__row">
+            {r.no && <span class:list={['d8-tag d8-tag--ink', !en && 'd8-jp']}>{r.no}</span>}
+            <span class="eb-rr__t">{en ? r.title : r.title.split(/(?<=、)/).map((x) => <span class="hm-nw">{x}</span>)}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="eb-rr__foot"><D8Btn href={href}>{L.label}</D8Btn></div>
+    </div>
+  </div>
+) : variant === 'panel' ? (
   <a href={href} class:list={['app-rr', en && 'app-rr--en', klass]}>
     <span class="app-rr__art"><RuleSignal class="app-il" /></span>
     <span class="app-rr__body">
@@ -69,6 +88,23 @@ const time = en ? 'a 3-minute read' : '3分で読めます';
 )}
 
 <style>
+  /* ---- d8 の形（E-BIKE のページの RIDE RIGHT.・帯の色の地） ---- */
+  .eb-rr { display: grid; gap: 28px; color: var(--d8-ink); }
+  .eb-rr :global(.app-il) { display: block; width: 100%; height: auto; max-width: 560px; }
+  .eb-rr__body { min-width: 0; }
+  .eb-rr__hook { margin: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 19px; line-height: 1.5; color: var(--d8-ink2); }
+  .eb-rr__rows { margin: 20px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--d8-rule); }
+  .eb-rr__row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 14px 0; box-sizing: border-box; border-bottom: 1px solid var(--d8-line); }
+  .eb-rr__row .d8-tag { flex: none; min-width: 6.5em; justify-content: center; }
+  .eb-rr__t { min-width: 0; font-family: var(--d8-font-jp); font-weight: 700; font-size: 17px; line-height: 1.45; }
+  .eb-rr--en .eb-rr__t { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1.05; text-transform: uppercase; }
+  .eb-rr__foot { margin-top: 28px; }
+  @media (max-width: 359px) { .eb-rr__t :global(.hm-nw) { white-space: normal; } }
+  @media (min-width: 1024px) {
+    .eb-rr { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: center; }
+    .eb-rr__t { font-size: 19px; }
+  }
+
   /* 入口: 板なし。ピンクの地の上に直接。面があるのは白いボタンだけ（KIT.md 3-14）。字の大きさは土台の段（--app-fs-*）だけ */
   :is(.app-rr, .app-rrc) { color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .app-rr :global(.app-il), .app-rrc :global(.app-il) { display: block; width: 100%; height: auto; }

@@ -1,76 +1,133 @@
 ---
 /**
- * chopper/ChopperPrice：/chopper/ の Price.（#price）の中身（d5・2026-12-18・FOUNDATION 4-2 の 4・一覧の 1・4・6・7・21・35・54・64・99・106）。
- *   白いカード4枚（AppPlan・写真あり・4H/6H/8H＝chopper-day・2 DAYS＝chopper-multiday）→ 注2行 → 予約の流れ → 連泊の表（今の形）。
- *   カードを押しても何も起きない（ボタンと字のリンクだけ）。選ぶ帯・答えの組み・順路は置かない。値段は prices.ts から
- * props: lang
+ * chopper/ChopperPrice：/chopper/ の PRICE.（#price）の中身。d8（12/21 夜・DESIGN_BRIEF 5-2 の区画 3・W46・W47・M18）
+ *   帯の色の区画の上に、白い面2枚を半々・同じ高さ:
+ *     左「DAY RIDE」（その日のうちに返す）＝4・6・8 時間の3行（8 HOURS だけ墨の面＝M18「4時間はなるべく選ばせたくない」。人気・おすすめとは書かない）→ 予約のボタン（chopper-day）
+ *     右「MULTI-DAY」（2〜14日）＝2〜7日の表（合計・1日あたり）→ 8〜14日は開く行 → 1行 → 予約のボタン（chopper-multiday）
+ *   その下に 1行（キャンセルの決まり・今の文）。さらに下に2列: 左「INCLUDED」4行／右「EXTRAS」の表4行と開く行「Details」（今の AppFees の文のまま）
+ *   前の写真つきのカード4枚（4H・6H・8H・2 DAYS）はやめた（同じような写真で、2 DAYS が4枚目に並ぶとプランが4つで終わりに見えた）
+ *   値段は prices.ts から。新しい額・約束は書かない。
+ * props: lang／bikes（車両の数。無ければ 8）
  */
-import AppHead from '../app/AppHead.astro';
-import AppPlan from '../app/AppPlan.astro';
-import AppProgress from '../app/AppProgress.astro';
-import AppFare from '../app/AppFare.astro';
-import AppList from '../app/AppList.astro';
-import AppAcc from '../app/AppAcc.astro';
+import D8Head from '../d8/D8Head.astro';
+import D8PriceRows from '../d8/D8PriceRows.astro';
+import D8Table from '../d8/D8Table.astro';
+import D8Details from '../d8/D8Details.astro';
+import AppBook from '../app/AppBook.astro';
 import AppFees from '../app/AppFees.astro';
-import { localePath } from '../../i18n/config';
-import { chopperDay, chopperMulti, yen, perDay, daysLabel, extras } from '../../data/prices';
+import { chopperDay, chopperMulti, yen, perDay, daysLabel, daysJa, hoursLabel, extras } from '../../data/prices';
 import { multiCols } from '../../data/d4copy';
 
-interface Props { lang: 'ja' | 'en' }
-const { lang } = Astro.props;
+interface Props { lang: 'ja' | 'en'; bikes?: number }
+const { lang, bikes = 8 } = Astro.props;
 const en = lang === 'en';
-const day = (plan: string) => ({ cls: 'chopper' as const, plan, lang });
-const [h4, h6, h8] = chopperDay;
-const m2 = chopperMulti[0];
-const plans = [
-  { name: '4 HOURS', price: yen(h4.yen), text: en ? 'Enoshima, Zushi, Hayama. Cruise coastal Route 134.' : '江ノ島・逗子・葉山へ。海沿いの134号線を走ります。', img: { src: '/assets/chopper/promo/674A3883.webp', alt: en ? 'Two choppers crossing a bridge by the sea' : '海の前の橋を走る2台のチョッパー', pos: '50% 55%' }, target: { ...day('chopper-day'), hours: 4 }, links: [{ href: localePath('/spots', lang) + '/#chopper', label: en ? 'Places to ride' : '行ける所を見る' }] as { href: string; label: string }[] },
-  { name: '6 HOURS', price: yen(h6.yen), text: en ? 'Further down the coast. See how far on the route map.' : '海沿いをもっと先まで。行ける所はルートの地図で。', img: { src: '/assets/chopper/promo/IMG_9513_1.webp', alt: en ? 'A chopper on a road by the sea' : '海沿いの道を走るチョッパー', pos: '50% 50%' }, target: { ...day('chopper-day'), hours: 6 }, links: [{ href: '#routeMap', label: en ? 'See the route map' : 'ルートの地図を見る' }] },
-  { name: '8 HOURS', price: yen(h8.yen), text: en ? 'Hakone and back in a day. The Turnpike and an onsen.' : '箱根まで日帰りで。ターンパイクと温泉へ。', img: { src: '/assets/route/HAKONE.webp', alt: en ? 'The torii gate on Lake Ashi, Hakone' : '箱根・芦ノ湖の鳥居', pos: '50% 50%' }, target: { ...day('chopper-day'), hours: 8 }, links: [{ href: localePath('/hakone', lang), label: en ? 'See the Hakone route' : '箱根のルートを見る' }] },
-  { name: '2 DAYS', price: yen(m2.yen), text: en ? 'Hakone, Mt. Fuji, Tokyo by night. Stay over.' : '箱根・富士・東京の夜。泊まりで走ります。', img: { src: '/assets/route/MT FUJI VIEW.webp', alt: en ? 'Mt. Fuji across the lake' : '湖の向こうの富士山', pos: '50% 50%' }, target: day('chopper-multiday'), links: [{ href: '#multi', label: en ? 'Prices from 3 days' : '3日からの料金' }] },
-];
-const tandem = yen(extras.chopperTandem);
-const row = (m: { days: number; yen: number }) => ({ k: daysLabel(m.days), p: yen(m.yen), d: yen(perDay(m)) });
-const cols = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang]];
-const T = en
-  ? { multiSub: 'The more days, the less you pay per day.', more: '8 TO 14 DAYS' }
-  : { multiSub: '連泊は、日数が増えるほど1日あたりが安くなります。', more: '8〜14日の料金' };
----
-<div class="cpp">
-  <AppHead title="Price." sub={en ? 'How long you rent decides how far you go.' : '借りる長さで、行ける所が変わります。'} id="price-t">
-    <p class="d5-price-aside">{en ? 'Same price for all 8 bikes. Full motorcycle license required.' : '8台とも同じ料金です。大型二輪免許が必要です。'}<br /><a href="#licenseCheck">{en ? 'Check your license' : '免許を確かめる'}</a></p>
-  </AppHead>
-  <div class="d5-plans d5-plans--4">
-    {plans.map((p, i) => <AppPlan i={i} reserveLinks name={p.name} price={p.price} text={p.text} img={p.img} target={p.target} label={en ? 'CHECK DATES & BOOK' : '空きを見て予約'} links={p.links} data-book-at={`chopper-price-${p.name.replace(' ', '').toLowerCase()}`} />)}
-  </div>
-  <AppFees kind="chopper" lang={lang} />
-  <AppProgress lang={lang} />
+const L = (ja: string, e: string) => (en ? e : ja);
 
-  <div class="cpp-multi app-sec2" id="multi">
-    <div class="cpp-multi__h">
-      <h3 class="app-h3">Multi-Day.</h3>
-      <p class="app-sub">{T.multiSub}</p>
+// 1日の範囲（行ける所の1行は今のサイトの文を短くした物）
+const notes: Record<number, string> = {
+  4: L('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama'),
+  6: L('海沿いをもっと先まで', 'Further down the coast'),
+  8: L('箱根まで日帰り', 'Hakone and back'),
+};
+const dayRows = chopperDay.map((p) => ({ label: hoursLabel(p.hours), note: notes[p.hours], price: yen(p.yen), strong: p.hours === 8 }));
+
+// 連泊（2〜7日は見せる・8〜14日は開く行）
+const dl = (d: number) => (en ? daysLabel(d) : daysJa(d));
+const mRow = (m: { days: number; yen: number }) => [dl(m.days), yen(m.yen), yen(perDay(m))];
+const head = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang]];
+const first = chopperMulti.filter((m) => m.days <= 7);
+const rest = chopperMulti.filter((m) => m.days > 7);
+const restSpan = rest.length ? `${rest[0].days}〜${rest[rest.length - 1].days}` : '';
+
+const book = L('空いてる日を見る', 'CHECK OPEN DATES');
+const extrasRows = en
+  ? [
+      ['Two-up riding <small>5 bikes</small>', `+${yen(extras.chopperTandem)}`],
+      ['Damage waiver', `${yen(extras.chopperWaiverPerDay)} a day`],
+      ['Fuel below 90% on return', yen(extras.chopperFuelFlat)],
+      ['Tolls and gas', 'Pay as you go'],
+    ]
+  : [
+      ['タンデム <small>5台</small>', `+${yen(extras.chopperTandem)}`],
+      ['免責補償', `1日 ${yen(extras.chopperWaiverPerDay)}`],
+      ['返すときガソリンが9割に届かない', yen(extras.chopperFuelFlat)],
+      ['高速の料金とガソリン代', '実費'],
+    ];
+const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'] : ['ヘルメット', 'グローブ', '対人対物の保険', '出発前のレクチャー'];
+---
+<div class="cpp8">
+  <D8Head title="PRICE." sub={L(`${bikes}台とも同じ料金。税込みです。`, `${bikes} bikes. One price. Tax included.`)} id="price-t" />
+
+  <div class="d8-split cpp8__two">
+    <div class="d8-panel cpp8__p">
+      <p class="d8-panel__h"><span class="d8-label">DAY RIDE</span><small>{L('その日のうちに返す', 'Back the same day')}</small></p>
+      <D8PriceRows rows={dayRows} tall />
+      <div class="cpp8__btn">
+        <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} lang={lang} block data-book-at="chopper-price-day">{book}</AppBook>
+      </div>
     </div>
-    <div class="cpp-multi__b">
-      <AppFare list jp={!en} cols={cols} items={chopperMulti.slice(0, 6).map(row)} />
-      <AppList class="cpp-multi__more">
-        <AppAcc q={T.more}>
-          <AppFare list jp={!en} items={chopperMulti.slice(6).map(row)} />
-        </AppAcc>
-      </AppList>
+    <div class="d8-panel cpp8__p" id="multi">
+      <p class="d8-panel__h"><span class="d8-label">MULTI-DAY</span><small>{L('2〜14日', '2 to 14 days')}</small></p>
+      <D8Table head={head} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={first.map(mRow)} class="cpp8__tbl" />
+      {rest.length > 0 && (
+        <D8Details title={L(`${restSpan}日の料金`, `${restSpan.replace('〜', ' TO ')} DAYS`)} id="multi-more">
+          <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={rest.map(mRow)} class="cpp8__tbl" />
+        </D8Details>
+      )}
+      <p class="cpp8__go">{L('箱根・富士・東京の夜。泊まりで走ります。', 'Hakone, Mt. Fuji, Tokyo by night. Stay over.')}</p>
+      <div class="cpp8__btn">
+        <AppBook target={{ cls: 'chopper', plan: 'chopper-multiday', lang }} lang={lang} block data-book-at="chopper-price-multi">{book}</AppBook>
+      </div>
+    </div>
+  </div>
+  <p class="d8-book-note cpp8__cancel">{L('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.')}</p>
+
+  <div class="d8-split d8-split--gap d8-split--top d8-block cpp8__more">
+    <div>
+      <p class="d8-panel__h"><span class="d8-label">{L('料金に込み', 'INCLUDED')}</span></p>
+      <ul class="d8-list">{inc.map((s) => <li>{s}</li>)}</ul>
+    </div>
+    <div>
+      <p class="d8-panel__h"><span class="d8-label">{L('足すとき', 'EXTRAS')}</span></p>
+      <D8Table align={['l', 'r']} strong={[true, false]} rows={extrasRows} class="cpp8__ex" />
+      <D8Details title={L('くわしく', 'Details')} id="price-details">
+        <AppFees kind="chopper" lang={lang} only={['gas', 'tandem', 'waiver']} class="cpp8__fees" />
+      </D8Details>
     </div>
   </div>
 </div>
 
 <style>
-  .cpp-multi { display: grid; gap: 22px; }
-  .cpp-multi > * { min-width: 0; }
-  .cpp-multi__h .app-h3 { margin: 0; }
-  .cpp-multi :global(.cpp-multi__more) { margin-top: 14px; }
-  .cpp-multi :global(.cpp-multi__more .app-acc__a) { padding-top: 0; }
-  .cpp-multi :global(.cpp-multi__more .app-fare__cells) { border-top: 0; }
-  @media (min-width: 1024px) {
-    .cpp-multi { grid-template-columns: minmax(0, 1fr); gap: 22px; }   /* d5 直し（別の目 16）: 左が空かないよう、題を表の上に・表は全幅 */
+  /* 2枚の白い面: 同じ高さ。ボタンは面のいちばん下 */
+  .cpp8__p { display: flex; flex-direction: column; }
+  .cpp8__p :global(.d8-panel__h) { margin-bottom: 4px; }
+  .cpp8__btn { margin-top: auto; padding-top: 28px; }
+  .cpp8 :global(.d8-prices__r) { min-height: 84px; }
+  .cpp8 :global(.d8-prices__r:last-child) { border-bottom: 0; }
+  /* 連泊の表: 面の中の表は頭の線を細めに・字を本文の大きさ */
+  .cpp8 :global(.cpp8__tbl) { margin-top: 8px; }
+  .cpp8 :global(.cpp8__tbl td) { padding-block: 12px; }
+  .cpp8 :global(.cpp8__tbl td:last-child) { color: var(--d8-ink2); }
+  .cpp8 :global(.cpp8__p .d8-det) { margin-top: 0; border-top: 0; }
+  .cpp8 :global(.cpp8__p .d8-det .cpp8__tbl) { margin-top: 0; }
+  .cpp8 :global(.cpp8__p .d8-det > summary) { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+  :global(html[lang="ja"]) .cpp8 :global(.cpp8__p .d8-det > summary) { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; }
+  .cpp8__go { margin: 20px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.5; color: var(--d8-ink); }
+  .cpp8__cancel { margin-top: 20px; }
+  /* 込み・足すとき */
+  .cpp8__more :global(.d8-panel__h) { border-bottom-width: 2px; margin-bottom: 0; }
+  .cpp8 :global(.cpp8__ex td) { padding-block: 16px; }
+  .cpp8 :global(.cpp8__ex td small) { margin-left: 6px; font-weight: 400; font-size: 14px; color: var(--d8-ink2); }
+  .cpp8 :global(.cpp8__ex td.is-r) { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
+  :global(html[lang="ja"]) .cpp8 :global(.cpp8__ex td.is-r) { font-size: 20px; }
+  .cpp8 :global(.cpp8__more .d8-det) { border-top: 0; }
+  /* 開く行の中の前の文（AppFees）を、紙の地の字にそろえる */
+  .cpp8 :global(.cpp8__fees) { margin: 0; max-width: none; border-top: 0; }
+  .cpp8 :global(.cpp8__fees .app-fees__r) { grid-template-columns: 1fr; gap: 2px 0; padding: 10px 0; border-bottom: 1px solid var(--d8-line); }
+  .cpp8 :global(.cpp8__fees .app-fees__r:last-child) { border-bottom: 0; }
+  .cpp8 :global(.cpp8__fees .app-fees__k) { font-family: var(--d8-font-d); font-size: 14px; color: var(--d8-ink); }
+  .cpp8 :global(.cpp8__fees .app-fees__v) { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
+  @media (max-width: 1023px) {
+    .cpp8__two { gap: 16px; }
   }
-  /* 直しの回（review_A 16）: 1200px からは表の幅を 640px に（日数と金額の間が 900px 近く空いて行を追いにくかった） */
-  @media (min-width: 1200px) { .cpp-multi__b { max-width: 640px; } }
 </style>

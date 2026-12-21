@@ -1,0 +1,92 @@
+---
+/**
+ * home/HomePlaces：トップの PLACES TO RIDE.（#places）。d8（12/21 夜・DESIGN_BRIEF 5-1 の区画 5・台帳 W42）
+ *   TAKE 12/21「場所の提案：E-Bike ばかりなので、ちゃんと E-Bike とチョッパーで分けるか、うまい見せ方を考えてほしい」
+ *   2段に分ける: 上「BY CHOPPER」4枚・下「BY E-BIKE」4枚。段の頭は 左に斜めの h3・右に1行（値段と免許）と字のリンク（そのページ）。
+ *   カード: 写真 4:5・名前・時間（立ったラベル）。説明の文はホームでは出さない（/spots/ に同じ文がある）。PC 4列・768〜 4列・スマホ 2列。
+ *   名前・時間・写真・行き先は src/data/spots.ts（文と時間を新しく作らない）。踏切だけ時間が無い＝spots.ts の文の事実「江ノ島へ行く途中」を出す。
+ *   富士の写真は明るくした版 home/d8/fuji.webp（写真の係）。由比ヶ浜は CC BY の写真＝出典をカードの下に 13px で出す（消さない）。
+ *   右下に 2番目のボタン「ALL PLACES →」（/spots/）
+ */
+import D8Section from '../d8/D8Section.astro';
+import D8Head from '../d8/D8Head.astro';
+import D8Btn from '../d8/D8Btn.astro';
+import D8PhotoCard from '../d8/D8PhotoCard.astro';
+import { localePath, type Lang } from '../../i18n/config';
+import { ebikeSpots, chopperSpots, st, type Spot } from '../../data/spots';
+import { fromYen, yen } from '../../data/prices';
+import { photo } from './photos';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
+
+const e = (id: string) => ebikeSpots.find((s) => s.id === id)!;
+const c = (id: string) => chopperSpots.find((s) => s.id === id)!;
+// 写真を替える所（写真の係の明るくした富士）
+const imgOver: Record<string, string> = { fuji: '/assets/home/d8/fuji.webp' };
+const srcsetOver: Record<string, string> = { fuji: '/assets/home/d8/fuji-800.webp 800w, /assets/home/d8/fuji.webp 1600w' };
+// 時間の無い場所（踏切）は spots.ts の文の事実
+const timeOver: Record<string, { ja: string; en: string }> = { crossing: { ja: '江ノ島へ行く途中', en: 'On the way to Enoshima' } };
+
+const hrefOf = (s: Spot) => (s.page ? localePath(s.page, lang) + '/' : localePath('/spots', lang) + '/#' + s.id);
+const tiers = [
+  {
+    key: 'chopper', title: 'BY CHOPPER',
+    line: L(`${yen(fromYen.chopper)}から。大型二輪免許が要ります。`, `From ${yen(fromYen.chopper)}. Motorcycle license needed.`),
+    link: L('CHOPPER を見る', 'See chopper'), href: localePath('/chopper', lang) + '/',
+    spots: [c('eno'), c('hak'), c('fuji'), c('c1')],
+  },
+  {
+    key: 'ebike', title: 'BY E-BIKE',
+    line: L(`${yen(fromYen.ebike)}から。免許は要りません。`, `From ${yen(fromYen.ebike)}. No license needed.`),
+    link: L('E-BIKE を見る', 'See e-bike'), href: localePath('/ebike', lang) + '/',
+    spots: [e('hachimangu'), e('daibutsu'), e('yuigahama'), e('crossing')],
+  },
+];
+const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), calc(50vw - 26px)';
+---
+<D8Section id="places" labelledby="places-t" class="hpl">
+  <D8Head title="PLACES TO RIDE." sub={L('鎌倉の寺と海。その先に、箱根と富士。', 'Temples and the sea in Kamakura. Hakone and Mt. Fuji beyond.')} id="places-t" />
+  {tiers.map((t, ti) => (
+    <div class:list={['hpl-tier', ti > 0 && 'd8-block']} aria-labelledby={`hpl-${t.key}`}>
+      <div class="hpl-head">
+        <h3 class="d8-h3" id={`hpl-${t.key}`}>{t.title}</h3>
+        <p class="hpl-line">{t.line} <a class="d8-link" href={t.href}>{t.link}</a></p>
+      </div>
+      <ul class="d8-cards hpl-cards" style="--d8-cols:4;--d8-cols-md:4;--d8-cols-sp:2">
+        {t.spots.map((s) => {
+          const src = imgOver[s.id] ?? s.img!;
+          const p = srcsetOver[s.id] ? { src, srcset: srcsetOver[s.id] } : photo(src);
+          const time = timeOver[s.id] ?? s.time;
+          return (
+            <li>
+              <D8PhotoCard href={hrefOf(s)} src={p.src} srcset={p.srcset} sizes={p.srcset ? sizes : undefined} alt={s.alt ? st(s.alt, lang) : ''} ratio="4/5"
+                title={st(s.name, lang)} jp={!en} meta={time ? st(time, lang) : undefined} objectPosition={s.pos}>
+                {s.credit && <span class="hpl-credit">Photo: {s.credit.name} / {s.credit.license}</span>}
+              </D8PhotoCard>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+  <div class="hpl-all"><D8Btn href={localePath('/spots', lang) + '/'} jp={!en}>{L('すべての場所', 'ALL PLACES')}</D8Btn></div>
+</D8Section>
+
+<style>
+  .hpl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin-bottom: var(--d8-gap-label); padding-bottom: 14px; border-bottom: 2px solid var(--d8-rule); }
+  .hpl-line { margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
+  .hpl-line .d8-link { margin-left: 8px; padding-block: 11px; margin-block: -11px; color: var(--d8-ink); }
+  .hpl :global(.hpl-cards .d8-label) { color: var(--d8-ink2); }
+  .hpl-credit { font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
+  .hpl-all { display: flex; justify-content: flex-end; margin-top: var(--d8-gap-block); }
+  @media (max-width: 767px) {
+    .hpl-head { flex-direction: column; align-items: flex-start; }
+    .hpl :global(.hpl-cards .d8-card__t) { font-size: 20px; }
+    html[lang="ja"] .hpl :global(.hpl-cards .d8-card__t.d8-jp) { font-size: 17px; }
+    .hpl-all { justify-content: stretch; }
+    .hpl-all :global(.d8-btn) { width: 100%; }
+  }
+</style>

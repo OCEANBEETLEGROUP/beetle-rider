@@ -1,28 +1,17 @@
 ---
 /**
- * HomeJournal — トップの「RIDE JOURNAL」: 新しい記事を3つ（2026-12-02・3回目で足した）
- *   TAKE 12/02 G4「（ABOUT より）ジャーナルやアクセスをもっと目立つようにしたほうがいいです」・A1（同じ）
- *   ・置き場所は「2つの道」（車両のページへの入口）の後ろ＝予約までの道筋（扉・2つの道 → 車両 → 予約）の邪魔をしない
- *   ・記事の取り方は JOURNAL の一覧（JournalIndexPage.astro）と同じ（同じ言語・日付の新しい順。同じ日付は一覧と同じ並び）。写真は記事の cover（public の写真）をそのまま
- *   ・記事の題の「 — 」（ダッシュ）は出さない: 前を題、後ろを題の下の1行に分けて出す（言葉は変えない）。一覧と記事のページの題はそのまま
- *   ・動き: 段 2 以上で3つが順に出る（data-stagger）・写真がゆっくり動く（data-par）。段 1 は1つずつふわっと上がる（12/01 の一覧と同じ）
- *   ・スマホ（767px 以下）は、写真を左・字を右の詰めた行（3つで画面1枚に収める）
- *   ・写真の見せる位置は JOURNAL の一覧・記事のページと同じ（../info/journalCover の coverStyle。縦長の表紙で顔が切れない。2026-12-02 まとめ直し・info の係の handoff R2-R2-11）
- *   2026-12-04（4回目・DEV だけ）: 3つを横の棚（ui/Shelf の post）に。スマホとタブレットは横に送る（1枚の幅 72%・次の1枚が右にのぞく）。
- *     3つで PC の幅に収まるので、PC（1024px 以上）は今までどおり並べるだけ（矢印も数も出さない）。題は区画の題の shelf（太い線なし）。
- *     カードは写真（3:2）とその下の字（札・種類・日付 → 題）。言葉・写真・表紙の見せる位置・一覧への入口は今のまま
- *   2026-12-09（7回目・アプリの組み。KIT.md 3-17）: カードを写真の中に字（札・種類・日付 → 題 → 題の下の1行）の同じ大きさのカードに。棚は app の部品（AppShelf・
- *     スマホ1枚＋次の端・768px 2枚・PC 3枚）、下の行に位置の点と「読みものをすべて見る」（線のピル）。PC は矢印（全部見えるときは出ない）。
- *     副題は TAKE 12/08 夜「サドルの上から書いたこれワードチョイスわるい」＝日本語だけ「走って確かめた、ルートとガイドとTips。」（英語は今のまま）。
- *     言葉・写真・表紙の見せる位置・alt・一覧への入口は今のまま。種類と日付は別の字のまま（間の点は読み上げない飾り）
+ * home/HomeJournal：トップの FROM THE ROAD.（#journal）。d8（12/21 夜・DESIGN_BRIEF 5-1 の区画 7・3-2 の 10・2 章の 20）
+ *   JOURNAL の新しい記事3つ＋過去の企画 BEETLE RUN 1つを、同じ形の写真のカード4枚に（写真 4:5・幕なし → 種類のラベル・題 600 18px・日付 13px）。
+ *   PC 4列・768〜 2列・スマホ 2列×2段（横に送らない）。題の右に字のリンク「All stories」「Past rides」。
+ *   記事の取り方は前と同じ（同じ言語・日付の新しい順・3つ）。写真の見せる位置は journalCover の coverStyle（一覧と同じ）。
+ *   題の「 — 」の後ろ（題の下の1行）はホームでは出さない（記事のページに全部ある）。
+ *   BEETLE RUN の写真は写真の係の after-run/d8/run-card-45.webp（本編の動画の箱根の森の列・カラー）。
+ *   BEETLE RUN の2文と「次の会は Instagram で」は /journal/#events（app/AppEvent）に残る
  */
 import { getCollection } from 'astro:content';
-import AppHead from '../app/AppHead.astro';
-import AppShelf from '../app/AppShelf.astro';
-import AppPhoto from '../app/AppPhoto.astro';
-import AppTag from '../app/AppTag.astro';
-import AppBtn from '../app/AppBtn.astro';
-import AppEvent from '../app/AppEvent.astro';
+import D8Section from '../d8/D8Section.astro';
+import D8Head from '../d8/D8Head.astro';
+import D8PhotoCard from '../d8/D8PhotoCard.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { splitDash } from '../text/noDash';
 import { photo } from './photos';
@@ -31,91 +20,56 @@ import { coverStyle } from '../info/journalCover';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
 
 const posts = (await getCollection('journal'))
   .filter((p) => p.data.lang === lang)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
-
 const slugOf = (id: string) => id.replace(/-(ja|en)$/, '');
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '.');
-// 題の「 — 」で、題と題の下の1行に分ける（共通の部品 ../text/noDash の splitDash）
-const splitTitle = (s: string) => splitDash(s, lang);
-// 写真: 幅 600px の写し（./photos.ts）から画面に合う物を読む。画面では PC 約 400px・タブレット 46vw・スマホ 84vw。写しが無い cover は元の写真のまま
-const jrSizes = '(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 84vw';
-// 12/10（別の目）: 日本語の題は、カタカナの語（11字まで）と、最後のカタカナの語の後ろの短い句（6字まで）を、途中で折らない塊にする
-//   （1024px の「ジャパニーズチョッパーと／は何か」→「ジャパニーズチョッパー／とは何か」）。12字以上のカタカナ（モーターサイクルレンタル）は狭いカードに入らないので塊にしない。
-//   字は変えない（HTML の特別な字は先に逃がす）
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const nw = (t: string) => `<span class="hm-nw">${esc(t)}</span>`;
-const jaTitle = (t: string) => {
-  const parts = t.split(/([ァ-ヴー]+)/);   // 奇数番目がカタカナの語
-  const lastK = parts.length >= 3 ? parts.length - 2 : -1;
-  // d5: 題の頭の短い句（4字まで）と次のカタカナの語は1つの塊に（「東京から」だけが1行の塊に見えないように）
-  if (parts.length >= 3 && parts[0].length >= 1 && parts[0].length <= 4 && parts[1].length >= 2 && parts[1].length <= 11) {
-    parts.splice(0, 2, '', parts[0] + parts[1]);
-  }
-  return parts.map((x, i) => {
-    if (i % 2 === 1) return x.length >= 2 && x.length <= 11 + 4 ? nw(x) : esc(x);
-    if (i === parts.length - 1 && lastK > 0 && x.length >= 1 && x.length <= 6) return nw(x);
-    return esc(x);
-  }).join('');
-};
-const sub = en ? 'Routes, guides and tips <span class="hm-nw">we rode and checked ourselves.</span>' : '走って確かめた、<span class="hm-nw">ルートとガイドとTips。</span>';
+const prod = (p: string | undefined) => (p === 'ebike' ? 'E-BIKE' : p === 'chopper' ? 'CHOPPER' : 'ALL RIDERS');
+// coverStyle は「object-position: …」の style の字を返す
+const posOf = (cover: string) => { const m = /object-position:\s*([^;]+)/.exec(coverStyle(cover) || ''); return m ? m[1].trim() : undefined; };
+
+const cards = posts.map((p) => {
+  const tt = splitDash(p.data.title, lang);
+  const ph = photo(p.data.cover);
+  return { href: localePath('/journal/' + slugOf(p.id), lang), src: ph.src, srcset: ph.srcset, alt: tt.main, title: tt.main, kicker: `${prod(p.data.product)} · ${p.data.category}`, date: fmt(p.data.date), pos: posOf(p.data.cover) };
+});
+cards.push({
+  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-card-45.webp', srcset: '/assets/after-run/d8/run-card-45-800.webp 800w, /assets/after-run/d8/run-card-45.webp 1280w',
+  alt: L('箱根の森の道を走るチョッパーの列', 'A line of choppers on a forest road in Hakone'),
+  title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: Kamakura to Hakone'), kicker: L('過去の企画', 'PAST RIDE'),
+  date: L('2026.12.08・英語のページ', '2026.12.08'), pos: '50% 50%',
+});
+const sizes = '(min-width: 1248px) 282px, (min-width: 1024px) calc(25vw - 30px), calc(50vw - 26px)';
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
-<section class="app-sec app-jr" id="journal" aria-labelledby="hm-jr-title">
-  <div class="app-wrap">
-    <AppHead title="Ride Journal" sub={sub} id="hm-jr-title" />
-    <AppShelf id="jr" label={en ? 'Ride Journal' : '読みもの'} dots arrows prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'} class="app-in">
-      {posts.map((p) => {
-        const tt = splitTitle(p.data.title);
-        const ph = photo(p.data.cover);
-        return (
-          <li class="hm-jr__li">
-            <AppPhoto href={localePath('/journal/' + slugOf(p.id), lang)} class="hm-jr__card">
-              <img src={ph.src} srcset={ph.srcset} sizes={ph.srcset && jrSizes} width={ph.width} height={ph.height} alt={tt.main} style={coverStyle(p.data.cover)} loading="lazy" decoding="async" />
-              <Fragment slot="in">
-                <span class="app-jr__m">
-                  <AppTag tone={p.data.product === 'ebike' ? 'pink' : p.data.product === 'chopper' ? 'red' : 'line'}>{p.data.product === 'ebike' ? 'E-BIKE' : p.data.product === 'chopper' ? 'CHOPPER' : 'ALL RIDERS'}</AppTag>
-                  <span class="app-jr__k"><span>{p.data.category}</span><span class="app-jr__dot" aria-hidden="true">・</span><span>{fmt(p.data.date)}</span></span>
-                </span>
-                {en ? <b class="app-jr__t">{tt.main}</b> : <b class="app-jr__t" set:html={jaTitle(tt.main)} />}
-                {tt.sub && <span class="app-jr__s">{tt.sub}</span>}
-              </Fragment>
-            </AppPhoto>
-          </li>
-        );
-      })}
-      <AppBtn slot="foot" tone="line" jp={!en} go href={localePath('/journal', lang)}>{en ? 'See all stories' : '読みものをすべて見る'}</AppBtn>
-    </AppShelf>
-    {/* d5（W16・FOUNDATION 4-1 の 9）: 過去の企画のカード（BEETLE RUN）と「過去の企画を見る」 */}
-    <AppEvent lang={lang} class="app-sec2" />
-    <div class="d5-more"><AppBtn tone="line" jp={!en} go href={localePath('/journal', lang) + '/#events'}>{en ? 'See past rides' : '過去の企画を見る'}</AppBtn></div>
-  </div>
-</section>
+<D8Section id="journal" labelledby="hj-t" class="hj">
+  <D8Head title="FROM THE ROAD." sub={L('走って確かめた、ルートとガイドとTips。', 'Routes, guides and tips we rode and checked ourselves.')} id="hj-t">
+    <Fragment slot="aside">
+      <a class="d8-link" href={localePath('/journal', lang) + '/'}>{L('読みものをすべて見る', 'All stories')}</a>
+      <a class="d8-link" href={localePath('/journal', lang) + '/#events'}>{L('過去の企画', 'Past rides')}</a>
+    </Fragment>
+  </D8Head>
+  <ul class="d8-cards hj-cards" style="--d8-cols:4;--d8-cols-md:2;--d8-cols-sp:2">
+    {cards.map((c) => (
+      <li>
+        <D8PhotoCard href={c.href} src={c.src} srcset={c.srcset} sizes={c.srcset ? sizes : undefined} alt={c.alt} ratio="4/5" size="s"
+          title={esc(c.title)} kicker={c.kicker} meta={c.date} objectPosition={c.pos} />
+      </li>
+    ))}
+  </ul>
+</D8Section>
 
 <style>
-  .app-jr :global(.hm-nw) { white-space: nowrap; }
-  .hm-jr__li { display: flex; }
-  /* 写真の中に字（KIT.md 3-17）。カードは同じ大きさ（スマホ・タブレット 4:5・PC 4:4.4） */
-  .hm-jr__li :global(.hm-jr__card) { flex: 1; aspect-ratio: 4 / 5; }
-  .hm-jr__li :global(.hm-jr__card::after) { background: linear-gradient(to top, #0A0A0AEB 0%, #0A0A0AB8 40%, #0A0A0A00 76%); }   /* 字を読むための暗がり（飾りではない） */
-  .app-jr__m { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .04em; line-height: 1; text-transform: uppercase; }
-  .app-jr__k { white-space: nowrap; }
-  .app-jr__dot { margin: 0 .2em; }
-  /* 12/10（別の目）: 札の行の高さを3枚でそろえる＝字のまとまり（写真の下に重ねる所）はどのカードも同じ高さを取り、中身は上に寄せる。
-     高さ＝上下の余白 36＋札の行＋間 6＋題の上 6＋題 N 行＋間 6＋題の下の1行。題の行数 N は日本語 2・英語 3（英語の題が4行になる幅＝374px まで と 1024〜1279px は 4）。
-     374px までは札と「種類・日付」が2段に分かれるカードがある＝札の行もいつも2段ぶん（札 26＋間 6＋字 16）を取る。
-     題が短いカードは、題の下の1行がすぐ下に来て、余りはカードの下の端に残る（字のまとまりの頭がそろう）。
-     題は text-wrap: balance で2行の長さをならす（「…と／は何か」「…の／温泉」の折れを防ぐ。題の字は変えない） */
-  .app-jr { --jr-tl: 2; --jr-m: 26px; --jr-tfs: var(--app-fs-kv); }   /* 題は 17px（8回目の追加 12/10: スマホ 19・PC 22 から。カードの中の日本語の小さい題） */
-  :root:lang(en) .app-jr { --jr-tl: 3; }
-  @media (max-width: 374px) { .app-jr { --jr-m: 48px; } .app-jr__m { min-height: 48px; align-content: flex-start; } }
-  @media (max-width: 374px), (min-width: 1024px) and (max-width: 1279px) { :root:lang(en) .app-jr { --jr-tl: 4; } }
-  .hm-jr__li :global(.app-photo__in) { box-sizing: border-box; min-height: calc(36px + var(--jr-m) + 18px + var(--jr-tfs) * 1.45 * var(--jr-tl) + var(--app-fs-13) * 1.6); }
-  .app-jr__t { display: block; margin-top: 6px; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--jr-tfs); line-height: 1.45; word-break: auto-phrase; line-break: strict; text-wrap: balance; }
-  .app-jr__s { display: block; font-size: var(--app-fs-13); line-height: 1.6; color: var(--app-soft); }
-  @media (min-width: 1024px) {
-    .hm-jr__li :global(.hm-jr__card) { aspect-ratio: 4 / 4.4; }
+  /* 日付は 13px の注の字（立ったラベルにしない） */
+  .hj :global(.hj-cards .d8-card__meta .d8-label) { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
+  .hj :global(.hj-cards .d8-card__k) { color: var(--d8-ink2); }
+  html[lang="ja"] .hj :global(.hj-cards .d8-card__t--s) { font-family: var(--d8-font-jp); font-weight: 700; font-size: 16px; line-height: 1.55; word-break: auto-phrase; line-break: strict; }
+  @media (max-width: 767px) {
+    .hj :global(.hj-cards .d8-card__t--s) { font-size: 16px; }
+    html[lang="ja"] .hj :global(.hj-cards .d8-card__t--s) { font-size: 15px; }
   }
 </style>

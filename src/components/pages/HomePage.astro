@@ -1,300 +1,216 @@
 ---
 /**
- * トップ（2026-12-09・7回目・アプリの組み。TAKE 12/08 夜「もっとアプリライクなレイアウトというかデザイン、アニメーションにしてください」）
- *   並び（見本 ~/brdesign_work/r7/proto/final/home.html・KIT.md 3-19 と 278 行）:
- *     扉2つ（E-BIKE が先・CHOPPER が後。同じ大きさ・今の動画2本・題・一言・ボタン。押す → 手応え → 扉が広がる → ページ）
- *     → 国の帯（画面の幅いっぱい）→ 60 MIN FROM TOKYO.（HomeAccess）
- *     → レビュー → TWO ROADS. ONE OBSESSION.（写真のカード2枚）→ RIDE JOURNAL → FOLLOW THE RIDE（Footer の中）
- *     スマホ（1023px まで）は下のバー（2つの乗り物と ACCESS）。扉が見えている間は下へ引っこむ（data-bar-away）
- *   外したもの: 宣言の下の語りの一文（home.statement.body・TAKE 12/08 夜）／宣言の区切りごと（題3行＋要点の行4つ・TAKE 12/10）
- *
- * 段 4（方向を決める回・2026-12-15 夜・係 A。紙 ~/brdesign_work/d4/DIRECTION.md の 2-1・台帳 W1・W2・W5・W7・W8・W10）: 「答えが先。旅はそのあと。」
- *   扉2つ（今のまま・ボタンの上に札＝値段と免許）→ 国の帯 → How Much.（#price・../home/HomeFare.astro）→ What You Can Do.（#routes・../home/HomeRoutes.astro）
- *   → 60 MIN FROM TOKYO.（今のまま）→ How It Works.（#how・../home/HomeHow.astro）→ レビュー → TWO ROADS.（今のまま）→ RIDE JOURNAL → Still Not Sure? DM Us.（#ask・app/AppAsk）
+ * トップ（日本語 / と英語 /en/ の両方がこの部品）。
+ * d8（12/21 夜・サイトの作り直し・設計の正 ~/brdesign_work/1221night/DESIGN_BRIEF.md の 3-2・5-1・台帳 W40〜W45・W54・W57）:
+ *   紙の地。並び（予約数を最大にする順: 何に乗れる → いくら → どう予約する → 信用 → どこへ行ける → 行き方 → 読み物 → 締め）:
+ *     1 扉2つ（左 E-BIKE・右 CHOPPER は今のまま）: 名前・1行（値段と免許をこの1行に）・ページへ行く線のボタン。札は外した。幕は下半分だけ
+ *     2 タブ（PRICE・HOW TO BOOK・REVIEWS・PLACES・ACCESS）
+ *     3 PRICE.（#price・../home/HomePrice.astro）写真のカード2枚
+ *     4 HOW TO BOOK.（#how・d8/D8BookFlow）料金のすぐ下・ボタン2つ
+ *     5 レビュー（#reviews・Reviews。国の帯はここの1行にまとめた）
+ *     6 PLACES TO RIDE.（#places・../home/HomePlaces.astro）CHOPPER 4枚・E-BIKE 4枚の2段
+ *     7 60 MIN FROM TOKYO.（#access・../home/HomeAccess.astro）地図は触らない
+ *     8 FROM THE ROAD.（#journal・../home/HomeJournal.astro）記事3つ＋BEETLE RUN
+ *     9 TWO ROADS. ONE OBSESSION.（締め・帯の色）予約のボタン2つ
+ *     10 STILL NOT SURE? DM US.（#ask・app/AppAsk）→ FOLLOW THE RIDE とフッター（Footer）
+ *   外した物: 上の黒い細い帯（土台）・国旗の流れる帯（レビューの1行へ）・小さい予約の流れ（AppProgress）・扉の札・TWO ROADS の写真のカードと法律の文
  *   #price・#how・#ask はインスタのプロフィール・固定の投稿・DM の答えから直に飛ばす決まった行き先（W7）。id を変えない
- *   ページの見出し（h1）は今のまま画面に出さない（R3-R3-13・meta.home.title の字）
+ *   ページの見出し（h1）は今のまま画面に出さない（meta.home.title の字）
+ *   スマホ（1023px まで）は下のバー（値段と予約のボタン）。扉が見えている間は引っこむ（data-bar-away）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import Reviews from '../../components/Reviews.astro';
-import CountriesBar from '../../components/CountriesBar.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
 import HomeAccess from '../home/HomeAccess.astro';
 import HomeJournal from '../home/HomeJournal.astro';
-import AppHead from '../app/AppHead.astro';
-import AppBtn from '../app/AppBtn.astro';
-import AppPhoto from '../app/AppPhoto.astro';
-import AppTag from '../app/AppTag.astro';
-import AppBar from '../app/AppBar.astro';
-import AppIbtn from '../app/AppIbtn.astro';
-import AppAsk from '../app/AppAsk.astro';
 import HomePrice from '../home/HomePrice.astro';
+import HomePlaces from '../home/HomePlaces.astro';
+import AppBar from '../app/AppBar.astro';
+import AppAsk from '../app/AppAsk.astro';
 import AppTabs from '../app/AppTabs.astro';
 import AppBook from '../app/AppBook.astro';
-import AppSpot from '../app/AppSpot.astro';
-import AppSteps from '../app/AppSteps.astro';
-import AppEvent from '../app/AppEvent.astro';
-import { homeSpots } from '../../data/spots';
-import { bookingSteps, bookingStepText } from '../../data/bookingSteps';
+import D8Section from '../d8/D8Section.astro';
+import D8BookFlow from '../d8/D8BookFlow.astro';
 import { bookingUrl } from '../../lib/booking';
-import { ebikePlans, chopperDay, yen } from '../../data/prices';
-import { heroTags, anchors, tx } from '../../data/d4copy';
+import { fromYen, yen } from '../../data/prices';
+import { anchors } from '../../data/d4copy';
 import { getVehicles } from '../../lib/microcms';
-import { photo } from '../home/photos';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
 const h1 = (t('meta.home.title') as string).replace(/\s*｜\s*/, ' ');
 
-// 英語の「Rigid-frame」「One-of-one」などは「-」の所で折らない（言葉はそのまま）
-// 分けた片の奇数番目（「-」でつながる語）を下の組みで <span class="hm-nw"> に入れる
-const hy = (s: string) => (en ? s.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/) : [s]);
-// 英語の一言: 終わりの短い文（合わせて 36 字まで）を折らない塊に（「…ride／today.」「…One／machine.」のように語が1つだけ次の行に落ちない）。言葉はそのまま
-const tail = (s: string): [string, string] => {
-  if (!en) return [s, ''];
-  const ss = (s.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [s]).map((x) => x.trim());
-  let b = '';
-  while (ss.length > 1 && (ss[ss.length - 1] + (b ? ' ' + b : '')).length <= 36) b = ss.pop() + (b ? ' ' + b : '');
-  return [ss.join(' '), b];
-};
-// 片の並び（nw＝折らない塊）。下の組みで {pieces.map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))} にする
-type Piece = { t: string; nw: boolean };
-const nwHy = (s: string): Piece[] => hy(s).map((x, i) => ({ t: x, nw: i % 2 === 1 }));
-const enSub = (s: string): Piece[] => { const [a, b] = tail(s); return b ? [...nwHy(a), { t: ' ', nw: false }, { t: b, nw: true }] : nwHy(a); };
-
-// 扉の一言（今の字のまま）。CHOPPER の日本語は「…の」の後ろで2行に分ける（768〜1279px は2行・スマホと PC は1行に流す＝.app-l--sp）
-const subE = t('home.hero.ebike.sub') as string;
-const subC = t('home.hero.chopper.sub') as string;
-const subCParts = [subC];   // d5: 一言が「鎌倉の海沿いを、チョッパーで走る。」に替わった＝「の」で2行に割らない
-
-// TWO ROADS の写真（今の写真・幅の違う写し ../home/photos.ts）
-const roadE = photo('/assets/ebike/ebike0035.webp');
-const roadC = photo('/assets/chopper/promo/R0006459.webp');
-const roadSizes = '(min-width: 1280px) 612px, (min-width: 768px) 46vw, calc(100vw - 40px)';
-// 題は文ごと（「Two Roads.」「One Obsession.」）。スマホは2行・768px からは1行に流す
-const lines = (s: string) => s.split(/(?<=\.)\s+/);
-const twoTitle = lines(t('home.choose.heading') as string).map((l, i, a) => `<span class="app-l app-l--sp">${l}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
-
-// 下のバーの値段（今の予約の帯と同じ出どころ: E-BIKE＝ebike.plans.quick.price・CHOPPER＝公開中の車両の1日の値段のいちばん安い物）
+// 下のバーの CHOPPER は、公開中の車両が1台も無ければ出さない（前と同じ。値段は prices.ts が正）
 const { contents: vehiclesRaw } = await getVehicles();
-// d6: 値段は prices.ts が正（microCMS の dayRidePrice は古い値のままなので読まない）。車両が1台も出ていなければ出さない
-const minDayPrice = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden') ? chopperDay[0].yen : 0;
-const priceE = t('ebike.plans.quick.price') as string;
+const chopperOpen = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden');
+const pC = yen(fromYen.chopper);
+const pE = yen(fromYen.ebike);
 
-// 段 4: 扉の札（ボタンの上）。値段は prices.ts・字は d4copy の heroTags
-// d5（一覧の 21・75・61）: 札の値段は「〜」を外す（ちょうどの値段＝¥3,500 / 2H）。EN の CHOPPER の免許は FULL MOTORCYCLE LICENSE + IDP
-const tagE = { price: `${yen(ebikePlans[0].yen)} ${heroTags.ebike.unit}`, lic: tx(heroTags.ebike.lic, lang) };
-const tagC = { price: `${yen(minDayPrice > 0 ? minDayPrice : chopperDay[0].yen)} ${heroTags.chopper.unit}`, lic: en ? 'FULL MOTORCYCLE LICENSE + IDP' : tx(heroTags.chopper.lic, lang) };
-// d5: ページの中のタブ（トップにも・W23）・予約の流れの4つ（#how・予約の画面と同じ言葉）
+// 1 扉の1行（W45: 値段と免許をこの1行に入れる。値段は prices.ts）
+const doors = [
+  {
+    key: 'e', k: 'ebike', name: 'E-BIKE', href: localePath('/ebike', lang) + '/',
+    line: L(`免許不要。${pE}から。当日の予約もOK。`, `No license. From ${pE}. Book today, ride today.`),
+    btn: L('E-BIKE を見る', 'SEE E-BIKE'),
+    poster: '/assets/ebike/ebike0010.webp', video: '/assets/video/E_BIKE.mp4', aria: L('E-BIKEで鎌倉を走る', 'Riding an e-bike through Kamakura'),
+  },
+  {
+    key: 'c', k: 'chopper', name: 'CHOPPER', href: localePath('/chopper', lang) + '/',
+    line: L(`鎌倉の海沿いを、チョッパーで。${pC}から。大型二輪免許が要ります。`, `Ride the Kamakura coast. From ${pC}. Motorcycle license needed.`),
+    btn: L('CHOPPER を見る', 'SEE CHOPPER'),
+    poster: '/assets/chopper/promo/2512080008.webp', video: '/assets/video/CHOPPER_12s.mp4', aria: L('鎌倉を走るチョッパー', 'Choppers riding through Kamakura'),
+  },
+];
+
+// 2 タブ（新しい並び）
 const homeTabs = [
   { label: 'PRICE', href: '#price' },
-  { label: 'PLACES', href: '#places' },
-  { label: 'ACCESS', href: '#access' },
   { label: 'HOW TO BOOK', href: '#how' },
   { label: 'REVIEWS', href: '#reviews' },
-  { label: 'JOURNAL', href: '#journal' },
+  { label: 'PLACES', href: '#places' },
+  { label: 'ACCESS', href: '#access' },
 ];
-const steps = (en ? bookingSteps.en : bookingSteps.ja).map((t, i) => ({ t, d: (en ? bookingStepText.en : bookingStepText.ja)[i] }));
 const bookC = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
-const bookLabel = en ? 'CHECK DATES & BOOK' : '空きを見て予約';
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
 
   <h1 class="hm-h1">{h1}</h1>
 
-  {/* 1 最初の画面: 同じ大きさの扉2つ（E-BIKE が先）。押す → 手応え（0.12 秒）→ 押した扉が広がる → 0.46 秒後にページへ（AppRuntime の 2）。
-       PC は乗せた側が 58:42。動画・ポスターは今の物。ボタンは形だけの span（扉の全体が1つのリンク） */}
-  <section class="app-doors hm-doors" aria-label={en ? 'Choose your ride' : '乗り物を選ぶ'} data-bar-away>
-    <a class="app-door hm-door hm-door--e" href={localePath('/ebike', lang)} data-k="ebike" data-vt="ebike">
-      <video autoplay muted loop playsinline preload="metadata" poster="/assets/ebike/ebike0010.webp" aria-label={en ? 'Riding an e-bike through Kamakura' : 'E-BIKEで鎌倉を走る'}>
-        <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
-      </video>
-      <div class="app-door__in">
-        <h2 class="app-h1 app-door__t">E-Bike</h2>
-        <p class="app-sub app-door__s">{enSub(subE).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
-        <span class="app-hero__tags hm-door__tags"><AppTag tone="white">{tagE.price}</AppTag><AppTag tone="line" jp={!en}>{tagE.lic}</AppTag></span>
-        <AppBtn as="span" tone="pink" go class="app-door__b">{t('home.hero.ebike.label')}</AppBtn>
-      </div>
-    </a>
-    <a class="app-door hm-door" href={localePath('/chopper', lang)} data-k="chopper" data-vt="chopper">
-      {/* d5（一覧の 5）: 手袋のアップのあと（12 秒・寺の門の前のチョッパー）から */}
-      <video autoplay muted playsinline preload="metadata" poster="/assets/chopper/promo/2512080008.webp" loop aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
-                <source src="/assets/video/CHOPPER_12s.mp4" type="video/mp4">
-      </video>
-      <div class="app-door__in">
-        <h2 class="app-h1 app-door__t">Chopper</h2>
-        <p class="app-sub app-door__s">{en ? enSub(subC).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t)) : subCParts.map((p) => <span class="app-l app-l--sp">{p}</span>)}</p>
-        <span class="app-hero__tags hm-door__tags"><AppTag tone="white">{tagC.price}</AppTag><AppTag tone="line" jp={!en}>{tagC.lic}</AppTag></span>
-        <AppBtn as="span" tone="red" go class="app-door__b">{t('home.hero.chopper.label')}</AppBtn>
-      </div>
-    </a>
+  {/* 1 最初の画面: 同じ大きさの扉2つ（E-BIKE が先）。押す → 手応え → 押した扉が広がる → ページ（AppRuntime の 2）。扉の全体が1つのリンク */}
+  <section class="app-doors hm-doors" aria-label={L('乗り物を選ぶ', 'Choose your ride')} data-bar-away>
+    {doors.map((d) => (
+      <a class:list={['app-door', 'hm-door', `hm-door--${d.key}`]} href={d.href} data-k={d.k} data-vt={d.k}>
+        <video autoplay muted loop playsinline preload="metadata" poster={d.poster} aria-label={d.aria}>
+          <source src={d.video} type="video/mp4">
+        </video>
+        <div class="app-door__in hm-door__in">
+          <h2 class="d8-h1 hm-door__t">{d.name}</h2>
+          <p class="hm-door__s">{d.line}</p>
+          <span class:list={['d8-btn', 'd8-btn--light', 'hm-door__b', !en && 'd8-jp']}><span>{d.btn}</span><span class="d8-btn__go" aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    ))}
   </section>
 
-  {/* アフターラン（12/8）の入口。12/8 18:00 を過ぎたら自動で消える（TAKE指示 2026-11-24） */}
+  {/* アフターラン（12/8）の入口。満員で外した（AfterRunBanner の FULL）。部品はそのまま置いておく */}
   <AfterRunBanner lang={lang} />
 
-  {/* d5（W23・FOUNDATION 4-1 の 2）: ページの中のタブ。右に予約のボタン（クラスを選ぶ画面） */}
-  <AppTabs label={en ? 'On this page' : 'このページの中'} items={homeTabs}>
-    <AppBook home lang={lang} small data-book-at="home-tabs">{en ? 'BOOK' : '予約する'}</AppBook>
+  {/* 2 ページの中のタブ。右に予約のボタン（クラスを選ぶ画面） */}
+  <AppTabs label={L('このページの中', 'On this page')} items={homeTabs}>
+    <AppBook home lang={lang} small data-book-at="home-tabs">{L('予約', 'BOOK')}</AppBook>
   </AppTabs>
 
-  {/* 2 国の帯（ホームは E-BIKE＋チョッパーの合計 41・画面の幅いっぱい） */}
-  <CountriesBar lang={lang} theme="brand" count={41} />
-
-  {/* d5 Price.（#price）: CHOPPER と E-BIKE の白いカード2枚を横に＋予約の流れ（../home/HomePrice.astro・W14・W22） */}
+  {/* 3 PRICE.（#price） */}
   <HomePrice lang={lang} />
 
-  {/* d5 Places to Ride.（#places）: 場所のカード6枚（3列×2段）。押すと /spots/ のその場所へ（W15・W17） */}
-  <section class="app-sec hm-places" id="places" aria-labelledby="places-t">
-    <div class="app-wrap">
-      <AppHead title="Places to Ride." sub={en ? 'Temples and the sea in Kamakura. Hakone and Mt. Fuji beyond.' : '鎌倉の寺と海。その先に、箱根と富士。'} id="places-t" />
-      <div class="d5-spots">
-        {homeSpots().map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} ridePrefix href={sp.page ? localePath(sp.page, lang) + '/' : localePath('/spots', lang) + '/#' + sp.id} />)}
-      </div>
-      <div class="d5-more"><AppBtn tone="line" jp={!en} href={localePath('/spots', lang) + '/'} go>{en ? 'SEE ALL PLACES' : 'すべての場所を見る'}</AppBtn></div>
-    </div>
-  </section>
+  {/* 4 HOW TO BOOK.（#how・W41・W43）: 料金のすぐ下。予約の画面と同じ言葉の3つの段＋その場で確定・ボタン2つ */}
+  <D8Section id={anchors.how} flush="top" class="hm-how">
+    <D8BookFlow lang={lang} product="both" targets={{ chopper: bookC, ebike: bookE }} at="home-how" />
+  </D8Section>
 
-  {/* 3 宣言（Not Just a Rental.／We Deliver／Chopper Orgasm.）と要点の行4つは外した（TAKE 12/10「このセクションいらないかも？」）。i18n の字は残す */}
-
-  {/* 4 60 MIN FROM TOKYO.（地図・行き方・店の入口）＝ road の係の src/components/home/HomeAccess.astro */}
-  <HomeAccess lang={lang} />
-
-  {/* d5 How to Book.（#how・W13・一覧の 25・74）: 予約の画面の段と同じ4つ。ボタンは置かない（締めにある） */}
-  <section class="app-sec hm-how" id={anchors.how} aria-labelledby="how-t">
-    <div class="app-wrap">
-      <AppHead title="How to Book." sub={en ? 'Four steps. Confirmed as soon as you pay.' : '予約は4ステップ。支払いが済むと、その場で確定します。'} id="how-t" />
-      <AppSteps row jp={!en} items={steps} />
-      <p class="hm-how__day">{en ? 'On the day: come 15 minutes early for a chopper, 10 for an e-bike. 5 minutes on foot from Kamakura Station.' : '当日: CHOPPER は15分前、E-BIKE は10分前に店へ。鎌倉駅から徒歩5分です。'}</p>
-    </div>
-  </section>
-
-  {/* 5 レビュー */}
+  {/* 5 レビュー（41 の国と地域の1行もここ） */}
   <Reviews lang={lang} product="all" />
 
-  {/* 7 RIDE JOURNAL（新しい記事を3つ・写真の中に字） */}
+  {/* 6 PLACES TO RIDE.（#places・W42） */}
+  <HomePlaces lang={lang} />
+
+  {/* 7 60 MIN FROM TOKYO.（#access） */}
+  <HomeAccess lang={lang} />
+
+  {/* 8 FROM THE ROAD.（#journal） */}
   <HomeJournal lang={lang} />
 
-  {/* 6 TWO ROADS. ONE OBSESSION.（写真のカード2枚。札・題・一言・ボタンは写真の中） */}
-  <section class="app-sec hm-two" aria-labelledby="hm-two-t">
-    <div class="app-wrap">
-      <AppHead title={twoTitle} id="hm-two-t" />
-      <div class="app-two">
-        {/* d5（FOUNDATION 4-1 の 10・一覧の 23・98）: 写真を押すと各ページへ・ボタンは予約の画面へ（押せる物を重ねない＝写真の全体のリンクは下に敷く） */}
-        <AppPhoto class="app-in hm-two__e">
-          <img src={roadE.src} srcset={roadE.srcset} sizes={roadSizes} width={roadE.width} height={roadE.height} alt={en ? 'Riders with e-bikes in Kamakura' : '鎌倉で E-BIKE に乗るお客さん'} loading="lazy" decoding="async" />
-          <a class="hm-two__lnk" href={localePath('/ebike', lang) + '/'} aria-label={en ? 'E-BIKE page' : 'E-BIKE のページ'}></a>
-          <Fragment slot="in">
-            <AppTag tone="pink">{t('home.choose.ebike.heading')}</AppTag>
-            <b class="app-h3">{lines('No License. Just Ride.').map((l, i) => [i ? ' ' : '', <span class="app-l">{l}</span>])}</b>
-            <p>{enSub(t('home.choose.ebike.sub') as string).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
-            <AppBook target={bookE} tone="pink" block data-book-at="home-two-ebike">{bookLabel}</AppBook>
-          </Fragment>
-        </AppPhoto>
-        <AppPhoto class="app-in hm-two__c" style="--app-i:1">
-          <img src={roadC.src} srcset={roadC.srcset} sizes={roadSizes} width={roadC.width} height={roadC.height} alt={en ? 'A rider with a chopper' : 'チョッパーとお客さん'} loading="lazy" decoding="async" />
-          <a class="hm-two__lnk" href={localePath('/chopper', lang) + '/'} aria-label={en ? 'CHOPPER page' : 'CHOPPER のページ'}></a>
-          <Fragment slot="in">
-            <AppTag>{t('home.choose.chopper.heading')}</AppTag>
-            <b class="app-h3">{lines(t('home.choose.chopper.oneOfOne') as string).map((l, i) => [i ? ' ' : '', <span class="app-l">{l}</span>])}</b>
-            <p>{enSub(t('home.choose.chopper.sub') as string).map((p) => (p.nw ? <span class="hm-nw">{p.t}</span> : p.t))}</p>
-            <AppBook target={bookC} block data-book-at="home-two-chopper">{bookLabel}</AppBook>
-          </Fragment>
-        </AppPhoto>
+  {/* 9 締め: TWO ROADS. ONE OBSESSION.（題は今のまま）＋予約のボタン2つ。写真のカードと法律の文は外した */}
+  <D8Section tone="band" labelledby="hm-two-t" class="hm-two">
+    <div class="hm-two__in">
+      <h2 class="d8-h2" id="hm-two-t">TWO ROADS.<br class="hm-br"> ONE OBSESSION.</h2>
+      <div class="hm-two__btns">
+        <div>
+          <AppBook target={bookC} lang={lang} block data-book-at="home-two-chopper">{L('CHOPPER の空いてる日', 'CHOPPER: CHECK OPEN DATES')}</AppBook>
+          <p class="d8-book-note">{L(`${pC} / 4H から。5日以上前は無料でキャンセルできます。`, `From ${pC} / 4H. Free cancellation 5 or more days before.`)}</p>
+        </div>
+        <div>
+          <AppBook target={bookE} lang={lang} tone="pink" block data-book-at="home-two-ebike">{L('E-BIKE の空いてる日', 'E-BIKE: CHECK OPEN DATES')}</AppBook>
+          <p class="d8-book-note">{L(`${pE} / 2H から。24時間前まで無料でキャンセルできます。`, `From ${pE} / 2H. Free cancellation up to 24 hours before.`)}</p>
+        </div>
       </div>
     </div>
-  </section>
+  </D8Section>
 
+  {/* 10 STILL NOT SURE? DM US.（#ask）: DM（2つのアカウント）と、先に見る行（値段・免許・空き・行き方） */}
+  <D8Section id={anchors.ask} class="hm-ask">
+    <AppAsk links={{ price: '#' + anchors.price, license: localePath('/chopper/', lang) + '#' + anchors.license, avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
+  </D8Section>
 
-  {/* 段 4 の 10 Still Not Sure? DM Us.（#ask）: Instagram の DM（2つのアカウント）と、先に見る行（値段・免許・予約の仕方・行き方） */}
-  <section class="app-sec hm-ask" id={anchors.ask} aria-labelledby="ask-t">
-    <div class="app-wrap">
-      <AppAsk links={{ price: '#' + anchors.price, license: localePath('/chopper/', lang) + '#' + anchors.license, avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
-    </div>
-  </section>
-
-  {/* スマホの下のバー（1023px まで）: 値段つきで乗り物のページへ・ACCESS へ1タップ。DM はヘッダーの丸いボタン */}
-  <AppBar label={en ? 'Rides and access' : '乗り物のページと行き方'}>
-    <a class="app-bar__go app-bar__go--pink" href={localePath('/ebike', lang)}><small>E-Bike</small><b>{en ? `FROM ${priceE}` : priceE}{!en && <i>〜</i>}</b></a>
-    {minDayPrice > 0 && <a class="app-bar__go app-bar__go--red" href={localePath('/chopper', lang)}><small>Chopper</small><b>{en ? `FROM ¥${minDayPrice.toLocaleString()}` : `¥${minDayPrice.toLocaleString()}`}{!en && <i>〜</i>}</b></a>}
-    <AppIbtn icon="pin" label={en ? 'Access: how to get here' : 'ACCESS 行き方'} href={localePath('/access', lang)} />
+  {/* スマホの下のバー（1023px まで・5-0）: 左に「E-BIKE · CHOPPER」と「FROM ¥3,500」、右に予約のボタン（クラスを選ぶ画面）。
+       前の「乗り物のページへの色の面2つ＋ACCESS の印」は、赤い面を予約のボタンだけにする決まり（4-2）で替えた（ACCESS はタブとメニューにある） */}
+  <AppBar label={L('予約', 'Book')} name={chopperOpen ? 'E-BIKE · CHOPPER' : 'E-BIKE'} price={`FROM ${pE}`}>
+    <AppBook home lang={lang} data-book-at="home-bar">{L('空いてる日を見る', 'CHECK OPEN DATES')}</AppBook>
   </AppBar>
 
   <script>
     document.querySelectorAll('video[autoplay]').forEach(v => {
       (v as HTMLVideoElement).play().catch(() => {});
     });
-    /* d5（一覧の 5）: CHOPPER の扉の動画は 12 秒から。最後まで行ったら同じ秒に戻す */
-    document.querySelectorAll<HTMLVideoElement>('video[data-start]').forEach((v) => {
-      const st = parseFloat(v.dataset.start || '0');
-      const go = () => { try { if (v.readyState >= 1 && !v.seeking && v.currentTime < st - 0.25) v.currentTime = st; } catch (e) {} };
-      ['loadedmetadata', 'loadeddata', 'canplay', 'playing', 'timeupdate'].forEach((ev) => v.addEventListener(ev, go));
-      go();
-      v.addEventListener('ended', () => { v.currentTime = st; v.play().catch(() => {}); });
-    });
   </script>
 </BaseLayout>
 
 <style>
-  /* ---- ページの見出し（h1）: 画面には出さない（読み上げと検索のため。R3-R3-13） ---- */
+  /* ---- ページの見出し（h1）: 画面には出さない（読み上げと検索のため） ---- */
   .hm-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* ---- 1 扉の中の字（下地は app.css の 16 と状態の章）。字の大きさは段だけ（題＝h1・一言＝16／17・ボタン＝19） ---- */
-  /* 10回目（BRIEF11 1-1）: 扉は画面の端から端まで＝字とボタンの左右は --app-edge（ページの中身の端。app.css 16）。スマホは2枚とも左右 --app-edge */
-  .app-door__in { width: 100%; padding: 18px var(--app-edge); }
-  .app-door__t { font-size: var(--app-fs-h1); }
-  .app-door__s { margin: 6px 0 14px; font-size: var(--app-fs-16); word-break: auto-phrase; }
-  .app-door__b { min-height: var(--app-tap); font-size: var(--app-fs-btn); }
-  /* 段 4: ボタンの上の札（値段と免許）。札の形は app.css のまま（写真の中＝角 0）。並べ方だけ */
-  .hm-door__tags { margin: -4px 0 14px; }
-  /* E-BIKE の扉: 白い一言の後ろが明るい（緑のライトと空）＝字の下の暗がりを少し濃く（LEAD.md 08:20 の 3。飾りではない） */
-  .hm-door--e::after { background: linear-gradient(to top, #0A0A0AEB 0%, #0A0A0AB3 46%, #0A0A0A33 82%); }
+  /* ---- 1 扉（下地は app.css の 16）。高さ: スマホ＝2つで画面の 9 割強・PC＝min(78vh, 720px)。幕は下半分だけ（4-7） ---- */
+  .hm-doors { --app-doors-h: clamp(560px, calc(var(--br-svh, 100svh) * .92 - var(--br-head-h)), 760px); max-height: none; }
+  .hm-door::after { background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); }
+  .hm-door__in { width: 100%; padding: 20px var(--app-edge) 24px; color: #fff; }
+  .hm-door__t { color: #fff; font-size: 52px; }
+  .hm-door__s { margin: 8px 0 16px; max-width: 34em; font-family: var(--d8-font-b); font-weight: 500; font-size: 16px; line-height: 1.45; color: #fff; text-wrap: pretty; }
+  html[lang="ja"] .hm-door__s { font-size: 14px; line-height: 1.7; word-break: auto-phrase; }
+  .hm-door__b { min-height: 48px; padding: 0 18px; font-size: 16px; pointer-events: none; }
+  .hm-door__b.d8-jp { font-size: 14px; }
+  @media (hover: hover) and (pointer: fine) {
+    .hm-door:hover .hm-door__b { background: #fff; color: var(--d8-ink); }
+    .hm-door:hover .hm-door__b .d8-btn__go { transform: translateX(4px); }
+  }
   @media (min-width: 768px) {
-    /* 横に並ぶ幅: 左の扉は左の端を、右の扉は右の端を中身の端にそろえる（内側は今の余白） */
-    .app-door__in { padding: 30px 32px 32px; }
-    .hm-door--e .app-door__in { padding-left: var(--app-edge); }
-    .hm-door:not(.hm-door--e) .app-door__in { padding-right: var(--app-edge); }
-    .app-door__s { margin: 10px 0 20px; font-size: var(--app-fs-17); }
-    .app-door__b { min-height: 56px; padding: 0 26px; }
-    .hm-door__tags { margin: -6px 0 20px; }
+    .hm-door__in { padding: 32px 32px 40px; }
+    .hm-door--e .hm-door__in { padding-left: var(--app-edge); }
+    .hm-door--c .hm-door__in { padding-right: var(--app-edge); }
+    .hm-door__t { font-size: 64px; }
+    .hm-door__s { margin: 12px 0 24px; font-size: 18px; }
+    html[lang="ja"] .hm-door__s { font-size: 16px; }
+    .hm-door__b { min-height: 52px; padding: 0 24px; font-size: 17px; }
   }
-  /* 768〜1279px: CHOPPER の一言は2行（E-BIKE は1行）＝2行ぶんの高さを取って、2枚の題とボタンの高さをそろえる */
-  @media (min-width: 768px) and (max-width: 1279px) {
-    .app-door__s .app-l--sp { display: block; }
-    .app-door__s { min-height: 3.2em; }
-  }
-  @media (min-width: 1280px) {
-    .app-door__in { padding: 38px 40px 40px; }
-    .hm-door--e .app-door__in { padding-left: var(--app-edge); }
-    .hm-door:not(.hm-door--e) .app-door__in { padding-right: var(--app-edge); }
-  }
-  /* 8回目（12/10・TAKE「トップページは画面いっぱいでいいんじゃないかな」）: PC（1024px〜）は、上の帯とヘッダーを引いた残りの高さを全部使う
-     （扉の下の端＝最初の画面の下の端。前は 100svh − 帯 − ヘッダー − 120px で 700px まで）。中の動画・字・並びは今のまま（動画は cover で切る）。スマホとタブレットは今のまま */
   @media (min-width: 1024px) {
-    .hm-doors { --app-doors-h: max(520px, calc(var(--br-svh, 100svh) - var(--br-bar-h) - var(--br-head-h))); }
+    .hm-doors { --app-doors-h: max(520px, min(78svh, 720px)); }
+    .hm-door__in { padding-top: 40px; padding-bottom: 48px; }
+    .hm-door__t { font-size: var(--d8-fs-h1); }
+    .hm-door__s { font-size: 19px; }
+    html[lang="ja"] .hm-door__s { font-size: 17px; }
   }
 
-  /* ---- 6 TWO ROADS ---- */
-  .hm-two :global(.app-photo__in .app-h3) { margin: 6px 0 4px; }
-  .hm-two :global(.app-photo__in > p) { word-break: auto-phrase; }
-  /* 題は文ごとに1行（No License.／Just Ride.・1 of 1.／Your Machine Awaits.＝12/07 の形）。
-     768〜1279px（2枚が横に並ぶ幅）: 説明を2行ぶんの高さにして、札・題・説明・ボタンの高さを2枚でそろえる */
-  @media (min-width: 768px) and (max-width: 1279px) {
-    .hm-two :global(.app-photo__in > p) { min-height: 3.4em; }
+  /* ---- 4 予約の流れ: 料金の区画のすぐ下（上の余白は料金の区画の下の余白だけ）。
+     PC: 当日の1行は1行に流す（46ch で切ると「徒歩／5分」で折れる）→ その下にボタン2つ ---- */
+  @media (min-width: 1024px) {
+    .hm-how :global(.d8-flow__day) { flex: 1 1 100%; max-width: none; }
   }
-  /* CHOPPER の写真（縦長）は切り取りを下へ: 顔をカードの上の方に、字を黒い革の上着の上に（前の版と同じ考え） */
-  .hm-two__c img { object-position: 50% 78%; }
-  .hm-two__e img { object-position: 60% 50%; }
-  /* d5 直し（別の目 20）: 左 CHOPPER・右 E-BIKE（/access/ と同じ） */
-  .hm-two__c { order: -1; }
-  /* d5: 写真の全体は各ページへのリンク（下に敷く）。字は上に・ボタンだけ押せる */
-  .hm-two__lnk { position: absolute; inset: 0; z-index: 1; }
-  .hm-two :global(.app-photo__in) { z-index: 2; pointer-events: none; }
-  .hm-two :global(.app-photo__in .d5-book) { pointer-events: auto; }
-  /* d5 How to Book. の当日の1行 */
-  .hm-how__day { margin: 32px 0 0; padding-top: 22px; border-top: var(--app-line-w) solid var(--app-line); font-size: var(--app-fs-15); line-height: 1.7; }
+
+  /* ---- 9 締め: 帯の色。左に題・右にボタン2つ（スマホは縦） ---- */
+  .hm-two__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; }
+  .hm-two__btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .hm-two__btns :global(.d8-book-note) { margin-top: 10px; }
+  .hm-br { display: none; }
+  @media (min-width: 768px) {
+    .hm-two__btns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  }
+  @media (min-width: 1024px) {
+    .hm-two__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+    .hm-br { display: inline; }
+  }
 </style>

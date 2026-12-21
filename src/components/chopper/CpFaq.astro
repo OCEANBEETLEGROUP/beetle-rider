@@ -1,0 +1,90 @@
+---
+/**
+ * chopper/CpFaq：/chopper/ の FAQ（#faq）。d8（12/21 夜・DESIGN_BRIEF 5-2 の区画 12）
+ *   PC: 左4列に題 FAQ・右8列に字のタブ（ALL・ON THE DAY・GEAR・ON THE ROAD・MONEY）と開く行 11（d8-det の形）。スマホ: 1列
+ *   問いと答えは前の RideRules の FAQ と同じ 11 個・同じ文（i18n の chopper.faq.*）。種類の分け方（CAT）も同じ
+ *   タンデムの答え（id="faq-tandem"）の下に、条件の文（chopper/TandemRules＝前の TandemPanel の文のまま）を足した＝タンデムの帯の「Conditions」の行き先
+ *   前の RideRules（車両のページが使う）は残した
+ * props: lang／id（既定 faq）
+ */
+import { t } from '../../i18n/index';
+import { noDash } from '../text/noDash';
+import { nwText, nwHtml } from './nw';
+import TandemRules from './TandemRules.astro';
+
+interface Props { lang: 'ja' | 'en'; id?: string }
+const { lang, id = 'faq' } = Astro.props;
+const en = lang === 'en';
+const ja = !en;
+const tx = (k: string) => noDash(t(lang, k as any) as string, lang);
+const BR2 = /<br\s*\/?>\s*<br\s*\/?>/i;
+const trimBr = (s: string) => s.replace(/^(?:\s|<br\s*\/?>)+/i, '').replace(/(?:\s|<br\s*\/?>)+$/i, '');
+const paras = (html: string) => html.split(BR2).map(trimBr).filter(Boolean);
+const CAT: Record<string, string> = { weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money' };
+const KEYS = ['weather', 'checkin', 'equipment', 'clothing', 'fuel', 'toll', 'insurance', 'tandem', 'luggage', 'extension', 'cancel'];
+const rows = KEYS.map((k) => ({ k, c: CAT[k], q: tx(`chopper.faq.${k}.title`), a: paras(tx(`chopper.faq.${k}.content`)) }));
+const cats = en
+  ? [['all', 'ALL'], ['day', 'ON THE DAY'], ['gear', 'GEAR'], ['road', 'ON THE ROAD'], ['money', 'MONEY']]
+  : [['all', 'すべて'], ['day', '当日のこと'], ['gear', '装備'], ['road', '走る'], ['money', 'お金']];
+---
+<div class="faq8" id={id}>
+  <div class="faq8__h">
+    <h2 class="d8-h2" id={`${id}-t`}>FAQ.</h2>
+    {ja && <p class="d8-lead faq8__sub">よくある質問</p>}
+  </div>
+  <div class="faq8__b">
+    <div class="faq8__cats" role="group" aria-label={en ? 'Question type' : '質問の種類'}>
+      {cats.map(([k, l], i) => <button type="button" class:list={['faq8__cat', ja && 'faq8__cat--jp']} data-faq8-cat={k} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
+    </div>
+    <div class="d8-dets faq8__list">
+      {rows.map((r) => (
+        <details class="d8-det" id={r.k === 'tandem' ? 'faq-tandem' : `faq-${r.k}`} data-c={r.c} data-d8det>
+          <summary><span set:html={nwText(r.q, ja)} /><span class="d8-plus" aria-hidden="true"></span></summary>
+          <div class="d8-det__a">
+            {r.a.map((p) => <p set:html={nwHtml(p, ja)} />)}
+            {r.k === 'tandem' && <TandemRules lang={lang} />}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.faq8').forEach((box) => {
+    const btns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-faq8-cat]'));
+    const items = Array.from(box.querySelectorAll<HTMLDetailsElement>('details[data-c]'));
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const c = b.dataset.faq8Cat || 'all';
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      items.forEach((it) => { it.hidden = c !== 'all' && it.dataset.c !== c; });
+    }));
+    // #faq-tandem などで飛んで来たら、絞りを ALL に戻してから開く（D8Details の決まりと同じ）
+    const openHash = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      const el = h ? box.querySelector<HTMLDetailsElement>('#' + CSS.escape(h)) : null;
+      if (!el) return;
+      if (el.hidden) btns[0]?.click();
+      el.open = true;
+    };
+    openHash();
+    window.addEventListener('hashchange', openHash);
+  });
+</script>
+
+<style>
+  .faq8 { display: grid; gap: var(--d8-gap-head); scroll-margin-top: calc(var(--br-head-h) + var(--app-tabs-h, 56px) + 8px); }
+  .faq8__sub { margin-top: var(--d8-gap-sub); }
+  .faq8__cats { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 12px; }
+  .faq8__cat { min-height: 44px; padding: 0; border: 0; background: none; color: var(--d8-ink2); font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+  .faq8__cat--jp { font-family: var(--d8-font-jp); font-size: 14px; letter-spacing: .02em; }
+  .faq8__cat[aria-pressed="true"] { color: var(--d8-ink); box-shadow: inset 0 -2px 0 var(--d8-red); }
+  .faq8__cat:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .faq8__cat:hover { color: var(--d8-red); } }
+  .faq8 :global(.d8-det__a p) { margin: 0 0 12px; }
+  .faq8 :global(.d8-det__a p:last-child) { margin-bottom: 0; }
+  .faq8 :global(.d8-det__a strong) { color: var(--d8-ink); }
+  @media (min-width: 1024px) {
+    .faq8 { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 72px; align-items: start; }
+  }
+</style>
