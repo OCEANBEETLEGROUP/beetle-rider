@@ -67,6 +67,8 @@ const opts = en ? [...all, JP].sort((a, b2) => a.n.localeCompare(b2.n)) : [JP, .
 const jpAns = en
   ? { v: 'JAPANESE LICENSE: 大型二輪 ONLY.', n: 'You need a full motorcycle license (大型二輪) with no engine-size limit. A 普通二輪 license is not enough. We check it on the day.' }
   : { v: '日本の免許なら、大型二輪免許。', n: '普通二輪では乗れません。当日、免許証を確認します。' };
+// 直す回17（REVIEW9 6・d8 だけ）: 日本の免許の答えにも「持ってくる物」を線つきの行で（ほかの国の答えと同じ形）。中身は上の n と同じ事実（当日に免許証を確かめる）
+const jpBring = en ? { k: 'BRING THIS', b: 'JAPANESE LICENSE', s: 'Original' } : { k: '持ってくる物', b: '運転免許証', s: '原本' };
 ---
 
 {/* 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）: 薄い線の丸い箱をやめた。題は共通の部品 <SectionTitle>（太い線＋英字の斜体＋横に明朝・脇役の大きさ）、
@@ -81,7 +83,7 @@ const jpAns = en
       <div class="idp__field idp8__field">
         <select id="idpSelect" class="idp__select" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
           <option value="">{en ? 'Select your country' : '国を選択（国名は英語です）'}</option>
-          {opts.map((o) => <option value={o.b}>{o.n}</option>)}
+          {opts.map((o) => <option value={o.b} data-c={o.c}>{o.n}</option>)}
           <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
         </select>
       </div>
@@ -93,12 +95,16 @@ const jpAns = en
         <div class="idp8__wait">
           <p class="idp8__v">{jpAns.v}</p>
           <p class="idp8__n">{jpAns.n}</p>
+          <p class="idp8__k">{jpBring.k}</p>
+          <ol class="idp8__items idp8__items--col idp8__items--one"><li><b>{jpBring.b}</b><span>{jpBring.s}</span></li></ol>
         </div>
       )}
       <div id="idpResult" class="idp__result hidden" aria-live="polite">
         <div data-verdict="jp" class="idp__verdict hidden">
           <p class="idp8__v">{jpAns.v}</p>
           <p class="idp8__n">{jpAns.n}</p>
+          <p class="idp8__k">{jpBring.k}</p>
+          <ol class="idp8__items idp8__items--col idp8__items--one"><li><b>{jpBring.b}</b><span>{jpBring.s}</span></li></ol>
         </div>
         <div data-verdict="ok" class="idp__verdict hidden">
           <p class="idp8__v">{en ? 'YES. YOU CAN RIDE.' : '乗れます。'}</p>
@@ -159,15 +165,16 @@ const jpAns = en
           ? 'Final confirmation is made at check-in with your physical documents. IDP must be issued in your home country before travel.'
           : '最終確認は当日の原本チェックで行います。IDPは渡航前に母国で取得してください。'}</p>
       </div>
+      {/* 直す回17（REVIEW9 6）: 面の外の灰色の注2行は、答えの下へ。国を選んで当たる時だけ出す（翻訳文の国＝翻訳文の答え・在日米軍＝United States） */}
+      <div class="idp8__notes">
+        <p class="idp8__jaf">{en
+          ? 'License + official Japanese translation (JAF): Germany, Switzerland, Taiwan, Monaco, Estonia, Slovenia. France & Belgium may use either an IDP or a translation.'
+          : '翻訳文（JAF発行）で運転可: ドイツ・スイス・台湾・モナコ・エストニア・スロベニア。フランス・ベルギーはIDP／翻訳文のどちらでも可。'}</p>
+        <p class="idp8__usfj">{en
+          ? 'US Forces Japan personnel: a USFJ driving permit (USFJ Form 4EJ) that covers motorcycles is also accepted.'
+          : '在日米軍の方は、米軍の運転許可証（USFJ Form 4EJ・二輪の区分があるもの）でも乗れます。'}</p>
+      </div>
     </div>
-  </div>
-  <div class="idp8__notes">
-    <p class="idp8__jaf">{en
-      ? 'License + official Japanese translation (JAF): Germany, Switzerland, Taiwan, Monaco, Estonia, Slovenia. France & Belgium may use either an IDP or a translation.'
-      : '翻訳文（JAF発行）で運転可: ドイツ・スイス・台湾・モナコ・エストニア・スロベニア。フランス・ベルギーはIDP／翻訳文のどちらでも可。'}</p>
-    <p>{en
-      ? 'US Forces Japan personnel: a USFJ driving permit (USFJ Form 4EJ) that covers motorcycles is also accepted.'
-      : '在日米軍の方は、米軍の運転許可証（USFJ Form 4EJ・二輪の区分があるもの）でも乗れます。'}</p>
   </div>
 </div>
 ) : (
@@ -331,7 +338,6 @@ const jpAns = en
   .idp8__wait { margin: 0; }
   .idp8__a:has(.idp__result:not(.hidden)) .idp8__wait { display: none; }
   .idp--en .idp8__a:not(:has(.idp__result:not(.hidden))) { display: none; }
-  .idp--d8:has(.idp__result:not(.hidden)) .idp8__jaf { display: none; }
   .idp__result:has([data-verdict="jp"]:not(.hidden)) .idp8__last { display: none; }   /* 日本の免許の答えに IDP の注は要らない */
   .idp--d8 .idp__result { margin: 0; padding: 0; border: 0; }
   .idp8__v { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 40px; line-height: .95; text-transform: uppercase; color: var(--d8-ink); padding-right: .06em; }
@@ -351,9 +357,12 @@ const jpAns = en
   .idp8__t { margin-top: 14px; color: var(--d8-ink); font-size: 16px; }
   .idp--d8 .idp8__cta { margin-top: 20px; white-space: normal; text-align: left; }
   .idp8__last { margin: 20px 0 0; max-width: 44em; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.5; color: var(--d8-ink3); }
-  .idp8__notes { margin-top: 16px; }
-  .idp8__notes p { margin: 0; max-width: 72em; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.6; color: var(--d8-ink3); }
-  .idp8__notes p + p { margin-top: 4px; }
+  /* 直す回17（REVIEW9 6）: 注2行は答えの列の下。ふだんは出さず、当たる国を選んだ時だけ（翻訳文の1行＝翻訳文の答え・在日米軍の1行＝United States） */
+  .idp8__notes p { display: none; margin: 16px 0 0; max-width: 72em; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.6; color: var(--d8-ink3); }
+  .idp--d8:has(.idp__verdict[data-verdict="tr"]:not(.hidden), .idp__verdict[data-verdict="both"]:not(.hidden)) .idp8__jaf { display: block; }
+  .idp--d8 .idp8__usfj { display: block; }   /* 在日米軍の1行はいつも出す（12/21 の米軍向けのマーケティングの方針・まとめ役が戻した） */
+  .idp8__items--one > li { padding-left: 0; }
+  .idp8__items--one > li::before { display: none; }
   @container idp8 (min-width: 720px) {
     .idp8__items:not(.idp8__items--col) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
     .idp8__items:not(.idp8__items--col) > li { padding: 14px 0 0; border-top: 2px solid var(--d8-ink); border-bottom: 0; }
@@ -365,6 +374,8 @@ const jpAns = en
     .idp8__v { font-size: 48px; }
     :global(html[lang="ja"]) .idp8__v { font-size: 40px; }   /* 直す回2（REVIEW1_chopper 高3）: 英語の 48px と並ぶ重さに（前 32px） */
     .idp8__a { padding-top: 4px; border-left: 1px solid var(--d8-line); padding-left: 48px; margin-left: -24px; }
+    /* 直す回17（REVIEW9 6）: 答えを面の縦の中ほどに（左の問いが面の下まで詰まり、右が上に1行だけで下が約 200px 空いていた）。線は面の上から下まで */
+    .idp8__a { display: flex; flex-direction: column; justify-content: center; }
     /* 英語のページの選ぶ前: 面は1列。問い（題・1行・よく選ばれる国）を左、選ぶ欄を右の下に横に並べる。選んだら上の2列に開く */
     .idp--en:not(:has(.idp__result:not(.hidden))) .idp8__panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .idp--en:not(:has(.idp__result:not(.hidden))) .idp8__q { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: end; }
@@ -372,6 +383,7 @@ const jpAns = en
   }
   @container idp8 (max-width: 879px) {
     :global(html[lang="ja"]) .idp8__wait .idp8__v { font-size: 24px; line-height: 1.35; }
+    .idp8__wait :is(.idp8__k, .idp8__items) { display: none; }   /* 直す回17: 選ぶ前の「持ってくる物」は PC の2列の時だけ（スマホの長さを足さない・選ぶと出る） */
     .idp8__wait .idp8__n { margin-top: 10px; }
   }
   @media (max-width: 767px) {

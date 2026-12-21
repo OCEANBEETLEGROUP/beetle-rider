@@ -40,6 +40,9 @@
  *   直す回14（REVIEW7 A2・A3・ホームだけ）: headOut で題を白い面の外（紙の上・ほかの区画の題と同じ左の線と大きさ）に出し、面は3つの段とボタンだけ（面の上の余白 PC 32px）。
  *     product="both"（ホーム）のボタンは 03 の列の幅で、字は1かたまり左ぞろえ「その場で確定。予約へ進む →」（EN CONFIRMED ON THE SPOT. START BOOKING →）。
  *     料金のカードの「空いてる日を見る」と同じ言葉が1画面に3本並んでいたため。CHOPPER・E-BIKE ほかのページの形は変えない
+ *   直す回17（REVIEW9 3・4・5）: ボタンはどのページもホームと同じ形（03 の列の幅・字は1かたまり左ぞろえ「その場で確定。空いてる日を見る →」・.d8-fm-ok--one）。
+ *     /chopper/・/ebike/ も headOut（題を面の外）。CHOPPER の 01 の見本は 8 HOURS を選んだ形（予約は 8時間で開く・M18）。
+ *     PC（1024px〜）だけ 02 の実物に2つ目の欄（CHOPPER とホーム＝「免許を取った国」の選ぶ欄・E-BIKE＝「生年月日」。予約の画面の乗る人の欄と同じ言葉）＝3列の下の端がそろう
  */
 import AppBook from '../app/AppBook.astro';
 import BookButton from '../BookButton.astro';
@@ -84,7 +87,7 @@ const OFF = 0, ON = 3;   // 今日＝斜線・4日目＝選んだ形
 const pick = (rows: { hours: number; yen: number }[], hs: number[], on: number) =>
   hs.map((h) => { const r = rows.find((x) => x.hours === h)!; return { n: hoursLabel(h), p: yen(r.yen), on: h === on }; });
 const bikes = product === 'ebike' ? pick(ebikePlans, [2, 4], 4)
-  : product === 'chopper' ? pick(chopperDay, [4, 8], 4)
+  : product === 'chopper' ? pick(chopperDay, [4, 8], 8)   // 直す回17（REVIEW9 3）: 予約は 8時間が選ばれて開く（M18「4時間はなるべく選ばせたくない」）＝見本も 8 HOURS
   : [
       { n: 'CHOPPER', p: c.mock.from(yen(fromYen.chopper)), on: true },
       { n: 'E-BIKE', p: c.mock.from(yen(fromYen.ebike)), on: false },
@@ -132,6 +135,12 @@ const homeGo = product === 'both' && !goTarget;
             {i === 1 && (
               <div class="d8-fm-name" aria-hidden="true">
                 <span class="d8-fm-in"><span class:list={['d8-fm-ph', !en && 'd8-jp']}>{c.mock.name}</span></span>
+                {/* 直す回17（REVIEW9 5）: PC だけ2つ目の欄（02 の列の下の穴をなくす）。字は欄の中の薄い字だけ */}
+                {product === 'ebike' ? (
+                  <span class="d8-fm-in d8-fm-pc"><span class:list={['d8-fm-ph', !en && 'd8-jp']}>{c.mock.birth}</span><span class="d8-fm-ph d8-fm-exp">{c.mock.ymd}</span></span>
+                ) : (
+                  <span class="d8-fm-in d8-fm-pc d8-fm-sel"><span class:list={['d8-fm-ph', !en && 'd8-jp']}>{c.mock.country}</span><span class="d8-fm-chev"></span></span>
+                )}
               </div>
             )}
             {i === last && (
@@ -151,20 +160,12 @@ const homeGo = product === 'both' && !goTarget;
     )}
     {/* 直す回11（REVIEW5 N2）: 予約のボタンはこれ1本（どのページも同じ形）。03 の「その場で確定。」と行き先の字を1つのボタンに */}
     {goTarget ? (
-      <BookButton target={goTarget} class={`d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}`} data-book-at={at} data-bar-away>
-        <span class:list={['d8-fm-ok__t', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</span>
-        <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{one}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
+      <BookButton target={goTarget} class={`d8-fm-ok d8-fm-ok--go d8-fm-ok--one d8-fm-ok--${goTone}`} data-book-at={at} data-bar-away>
+        <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{en ? `${c.done} ${one}` : `${c.doneLine}${one}`}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
       </BookButton>
     ) : (
-      <a class={`${BOOKING_USES_BOKUN ? '' : 'bokunButton '}d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}${homeGo ? ' d8-fm-ok--home' : ''}`} href={bookingHomeUrl(lang)} data-book-plan="home" data-book-at={at} data-bar-away>
-        {homeGo ? (
-          <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{en ? `${c.done} ${c.homeGo}` : `${c.doneLine}${c.homeGo}`}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
-        ) : (
-          <>
-            <span class:list={['d8-fm-ok__t', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</span>
-            <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{one}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
-          </>
-        )}
+      <a class={`${BOOKING_USES_BOKUN ? '' : 'bokunButton '}d8-fm-ok d8-fm-ok--go d8-fm-ok--one d8-fm-ok--${goTone}${homeGo ? ' d8-fm-ok--home' : ''}`} href={bookingHomeUrl(lang)} data-book-plan="home" data-book-at={at} data-bar-away>
+        <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{en ? `${c.done} ${homeGo ? c.homeGo : one}` : `${c.doneLine}${homeGo ? c.homeGo : one}`}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
       </a>
     )}
   </div>

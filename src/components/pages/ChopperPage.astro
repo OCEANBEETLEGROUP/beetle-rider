@@ -34,6 +34,8 @@ import D8Section from '../../components/d8/D8Section.astro';
 import D8Head from '../../components/d8/D8Head.astro';
 import D8PhotoCard from '../../components/d8/D8PhotoCard.astro';
 import D8BookFlow from '../../components/d8/D8BookFlow.astro';
+import D8Cta from '../../components/d8/D8Cta.astro';
+import { d8BookFlow } from '../../data/bookingSteps';
 import { chopperRoadSpots } from '../../data/spots';
 import { anchors } from '../../data/d4copy';
 import { getVehicles } from '../../lib/microcms';
@@ -93,6 +95,10 @@ const book = en ? 'CHECK OPEN DATES' : '空いてる日を見る';
 const bookTarget = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const fromPrice = en ? `FROM ${priceTxt}` : `${priceTxt}〜`;
 const nBikes = vehicles.length;
+// 直す回17（REVIEW9 2）: STEP BY STEP と FAQ の間の締めの帯（E-BIKE の RIDE TODAY. と同じ D8Cta）。行き先は時間なし＝予約の既定 8時間（M18）。
+//   値段は prices.ts の 8時間・キャンセルの文は How to Book の題の下と同じ（bookingSteps.ts）
+const day8 = chopperDay.find((r) => r.hours === 8)!;
+const ctaLine = en ? `8 hours ${yen(day8.yen)}. ${d8BookFlow.en.day.chopper}` : `8時間 ${yen(day8.yen)}。${d8BookFlow.ja.day.chopper}`;
 
 // トップの動画と止め絵（直す回1・CHECK1 の 16）: 写真の係が作った明るい走りの場面（video/d8/chopper-hero*）があればそれ。無ければ動画は前のまま・止め絵だけ明るい集団走行の写真
 // （下の has() は行き先のカードと同じ・ビルドのときに public/ を見る）
@@ -189,7 +195,8 @@ const chopperSchema = [
   <AfterRunBanner lang={lang} />
 
   {/* 2. ページの中のタブ（5-0）。右に値段と小さい予約 */}
-  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} price={fromPrice} pin>
+  {/* 直す回17（REVIEW9 2）: book を付けて PC（1024px〜）だけ値段の右に小さい赤いボタン（スマホは下のバーが同じ役なので AppTabs が出さない） */}
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} price={fromPrice} pin book>
     <AppBook target={bookTarget} lang={lang} small data-book-at="chopper-tabs">{book}</AppBook>
   </AppTabs>
 
@@ -201,7 +208,8 @@ const chopperSchema = [
   {/* 3.5 予約の流れ（W54）。直す回7（REVIEW3 の 4）: ページの 7 割の所（BEFORE YOU RIDE の後ろ）から料金のすぐ下へ上げた（E-BIKE・ホームと同じ置き場所）。
        料金を見て「どう予約するのか」と思う所に置く。中身は D8BookFlow のまま。前の経緯: 直す回1（CHECK1 の 1）で締めの帯 D8Cta を外し予約の帯はこれ1つ */}
   <D8Section id={anchors.how} flush="bottom" labelledby="how-t">
-    <D8BookFlow lang={lang} product="chopper" target={bookTarget} at="chopper-how" id="how-t" />
+    {/* 直す回17（REVIEW9 4・10）: 題を面の外（ホームと同じ・x=120）。PRICE の帯の下 120＋面の上 120 の足し算もこれで消える */}
+    <D8BookFlow lang={lang} product="chopper" target={bookTarget} at="chopper-how" id="how-t" headOut />
   </D8Section>
 
   {/* 4. 車両（W48）: 棚は今のまま（3.4 枚見える・つかんで送る・「1 / 8」）。番号の札と赤い矢印は外した。この区画が見えている間は下のバーが引っこむ */}
@@ -277,6 +285,12 @@ const chopperSchema = [
 
   {/* 12. FAQ（11 の問い・字のタブで絞る・タンデムの条件はここ）。直す回2（REVIEW1 低1）: 左の題の下に字のリンク2つ（ライドガイド・DM・id="ask"）。
        下の ASK の白い箱（AppAsk・同じ行き先）は /chopper/ では出さない */}
+  {/* 11.5 締めの予約の帯（直す回17・REVIEW9 2）: PC は How to Book のあと約 8,000px 本文に予約のボタンが無かった（下のバーが無い）。E-BIKE の RIDE TODAY. と同じ部品。
+       上は手順の区画の下の余白だけ（flush top・帯の上の 2px の線で区切る）。スマホ（1023px まで）は下のバーが同じ役なので出さない（長さを足さない） */}
+  <D8Section flush="top" class="cp8-cta" labelledby="cta-t" data-bar-away>
+    <D8Cta lang={lang} target={bookTarget} at="chopper-cta" title="RIDE THE COAST." text={ctaLine} />
+  </D8Section>
+
   <D8Section flush="top" labelledby="faq-t">
     <CpFaq lang={lang} id="faq" links />
   </D8Section>
@@ -326,6 +340,9 @@ const chopperSchema = [
       .cp8-top__t { font-size: clamp(72px, 7.2vw, 104px); }
       .cp8-top__s { font-size: 19px; }
     }
+
+    /* ---- 11.5 締めの予約の帯（直す回17）: PC だけ ---- */
+    @media (max-width: 1023px) { :global(.cp8-cta) { display: none; } }
 
     /* ---- 4. 車両の棚 ---- */
     .cp8-fleet__ctl { display: flex; align-items: center; gap: 8px; }
