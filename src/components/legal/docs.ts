@@ -86,14 +86,14 @@ const CONTACT_EN: Row[] = [
 const W = extras;
 const WAIVER_JA: Item[] = [
   { html: '<strong>免責補償</strong>（予約のときに付けられます。貸し出しの前なら、乗る日の当日に店で付けることもできます。当日に付けるときは、その場で店頭のQR コードでお支払いください）', sub: [   // 2026-12-21 M50・予約システムの版1（seeds/launch/0102_terms_v1.sql）と同じ文
-    `チョッパー：<span class="nw">1日 ${yen(W.chopperWaiverPerDay)}</span>（連泊は${W.chopperWaiverMaxDays}日分まで）。付けると、車両の修理代の負担は <span class="nw">¥0</span> です（<span class="nw">1回 ${yen(W.chopperWaiverCap)} まで</span>。超えた分はお客様のご負担）。盗難は補償の外です。`,
+    `チョッパー：<span class="nw">1日 ${yen(W.chopperWaiverPerDay)}</span>（連泊は日数分）。付けると、車両の修理代の負担は <span class="nw">¥0</span> です（<span class="nw">1回 ${yen(W.chopperWaiverCap)} まで</span>。超えた分はお客様のご負担）。盗難は補償の外です。`,
     `E-BIKE・E-MOPED：<span class="nw">1台 ${yen(W.ebikeWaiver)}</span>。付けると、修理代とパンクの負担は <span class="nw">¥0</span>、盗難のときの負担は <span class="nw">${yen(W.ebikeTheftMax)} まで</span>です（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。`,
   ] },
   '免責補償を付けない場合、車両の修理代も盗難も実費でお客様のご負担となります。',
 ];
 const WAIVER_EN: Item[] = [
   { html: '<strong>Damage waiver</strong> (add it when you book, or at the shop on the day of your ride before pickup; on the day, you pay right away by QR code at the counter)', sub: [   // 2026-12-21 M50・版1 と同じ文
-    `Chopper: <span class="nw">${yen(W.chopperWaiverPerDay)} a day</span> (multi-day rentals: charged for up to ${W.chopperWaiverMaxDays} days). With it, you pay <span class="nw">¥0</span> for repairs (we cover up to <span class="nw">${yen(W.chopperWaiverCap)}</span> per incident; anything above that is yours). Theft is not covered.`,
+    `Chopper: <span class="nw">${yen(W.chopperWaiverPerDay)} a day</span> (multi-day rentals: charged for every day). With it, you pay <span class="nw">¥0</span> for repairs (we cover up to <span class="nw">${yen(W.chopperWaiverCap)}</span> per incident; anything above that is yours). Theft is not covered.`,
     `E-BIKE and E-MOPED: <span class="nw">${yen(W.ebikeWaiver)} per bike</span>. With it, repairs and flat tires cost you <span class="nw">¥0</span>, and theft costs you no more than <span class="nw">${yen(W.ebikeTheftMax)}</span> (if the bike was locked, you can return the key and you reported it to the police).`,
   ] },
   'Without the damage waiver, repairs and theft are charged at cost.',

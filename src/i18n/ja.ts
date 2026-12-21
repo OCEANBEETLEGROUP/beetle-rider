@@ -167,7 +167,7 @@ export default {
   'chopper.faq.toll.title': '高速道路の料金・ETCについて',
   'chopper.faq.toll.content': '江ノ島・逗子・葉山は、海沿いの一般道（134号線）だけで行けます。料金所は通りません。箱根（ターンパイクなど）や東京（首都高）へ行くときに通ります。<br><br>車両に<strong class="text-white/80">ETC は付いていません</strong>。<strong class="text-white/80">緑の「一般」のレーン</strong>に入り、現金かカードで払ってください。箱根方面はカードが使えない料金所もあるので、現金も持っていってください。',
   'chopper.faq.insurance.title': '保険と免責補償',
-  'chopper.faq.insurance.content': `対人・対物賠償保険に加入しています（料金に含まれます）。<br>免責補償（1日 ${yen(extras.chopperWaiverPerDay)}・連泊は7日分まで）を予約のときに付けられます。付けると、車両の修理代の負担は ¥0 です（1回 ${yen(extras.chopperWaiverCap)} まで。超えた分はお客様のご負担）。盗難は補償の外です。当日に店頭で付けることもできます（QR コードでお支払い）。付けない場合、車両の破損・修理代も盗難も実費でお客様のご負担となります。飲酒・違反・借りた方以外の運転のときは補償しません。`,
+  'chopper.faq.insurance.content': `対人・対物賠償保険に加入しています（料金に含まれます）。<br>免責補償（1日 ${yen(extras.chopperWaiverPerDay)}・連泊は日数分）を予約のときに付けられます。付けると、車両の修理代の負担は ¥0 です（1回 ${yen(extras.chopperWaiverCap)} まで。超えた分はお客様のご負担）。盗難は補償の外です。当日に店頭で付けることもできます（QR コードでお支払い）。付けない場合、車両の破損・修理代も盗難も実費でお客様のご負担となります。飲酒・違反・借りた方以外の運転のときは補償しません。`,
   'chopper.faq.luggage.title': '手荷物の預かりについて',
   'chopper.faq.luggage.content': 'ライド中の手荷物は店舗でお預かりいたします。貴重品の管理はご自身でお願いいたします。',
   'chopper.faq.extension.title': '延長料金について',
