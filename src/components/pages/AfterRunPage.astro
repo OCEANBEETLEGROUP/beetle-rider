@@ -129,9 +129,11 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
 
     <!-- ===== 1. 名前と日付と申し込み（壁に貼ったチラシ） ===== -->
     <section class="sec sec-hero">
-      <div class="paper flyer">
+      <div class:list={['paper', 'flyer', closed && 'is-done']}>
         <span class="tape tape-tl" aria-hidden="true"></span>
         <span class="tape tape-tr" aria-hidden="true"></span>
+        {/* 直す回9（REVIEW4 C）: 終わった回は角に判「FINISHED · DEC 8, 2026」（今あるゴム印の形・新しい絵は使わない）。中の字は何も消していない */}
+        {closed && <p class="stamp stamp-done" aria-hidden="true">FINISHED<br />DEC 8, 2026</p>}
 
         <p class="presents">BEETLE RIDER KAMAKURA <i>presents</i></p>
         <div class="lockup">
@@ -143,7 +145,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
         <p class="lead">Ride to Hakone. Eat lunch. Ride back.</p>
         <p class="lead-sub">Two days after the Hot Rod show in Yokohama: one day on our choppers with JOSE &amp; TSUGUMI.</p>
 
-        <div class="hero-row">
+        <div class:list={['hero-row', closed && 'is-done']}>
           <div class="when">
             <p class="cal" aria-label="Tuesday, December 8">
               <span class="cal-m">DEC</span>
@@ -157,7 +159,8 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
             </p>
           </div>
 
-          <div class="cta" data-ar-open>
+          {/* 直す回9: 終わった回は中に終わった知らせを置くので、隠す印（data-ar-open）を付けない */}
+          <div class="cta" data-ar-open={closed ? undefined : true}>
             {!closed && full && (
               <>
                 <p class="stamp stamp-full">FULL</p>
@@ -177,12 +180,18 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
                 <p class="deadline"><span class="deadline-k">Deadlines</span> {DEADLINE}</p>
               </>
             )}
-            {closed && <p class="closed-msg">This ride has finished. Thank you for riding with us.</p>}
-            {closed && <p class="closed-more"><a href={pastRides}>More past rides</a></p>}
+            {closed && (
+              <>
+                {/* 直す回9（REVIEW4 C）: 終わった知らせは日めくりの横に（前は下の中央）。そのすぐ下に THE RIDE へ下りる赤い札「See the ride ↓」 */}
+                <p class="closed-msg">This ride has finished. Thank you for riding with us.</p>
+                <a class="apply apply-see" href="#the-ride">See the ride <span class="see-arr" aria-hidden="true">↓</span></a>
+                <p class="closed-more"><a href={pastRides}>More past rides</a></p>
+              </>
+            )}
           </div>
         </div>
-        <p class="closed-msg" data-ar-closed hidden>This ride has finished. Thank you for riding with us.</p>
-        <p class="closed-more" data-ar-closed hidden><a href={pastRides}>More past rides</a></p>
+        {!closed && <p class="closed-msg" data-ar-closed hidden>This ride has finished. Thank you for riding with us.</p>}
+        {!closed && <p class="closed-more" data-ar-closed hidden><a href={pastRides}>More past rides</a></p>}
       </div>
     </section>
 
@@ -396,7 +405,8 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       <div class="paper flyer flyer-final">
         <span class="tape tape-tl" aria-hidden="true"></span>
         <span class="tape tape-tr" aria-hidden="true"></span>
-        <p class="stamp stamp-final" aria-hidden="true">FIRST COME<br />FIRST SERVED</p>
+        {/* 直す回9（REVIEW4 H）: 終わった回の判は「SEE YOU NEXT RUN」（前は募集の FIRST COME FIRST SERVED） */}
+        <p class="stamp stamp-final" aria-hidden="true">{closed ? <>SEE YOU<br />NEXT RUN</> : <>FIRST COME<br />FIRST SERVED</>}</p>
         <p class="hotrod">★ HOT ROD SHOW AFTER RUN ★</p>
         <p class="title title-final">Beetle Run</p>
         <p class="final-date"><span class="nw">TUE, DEC 8, 2026 · 10:00 AM</span><span class="sep"> · </span><span class="nw">KAMAKURA</span></p>
@@ -415,14 +425,22 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
             </>
           )}
         </div>
-        <p class="closed-msg" data-ar-closed hidden>This ride has finished. Thank you for riding with us.</p>
-        <p class="closed-more" data-ar-closed hidden><a href={pastRides}>More past rides</a></p>
+        {/* 直す回9（REVIEW4 H）: 上のチラシと同じ「This ride has finished.」の2回目をやめ、次の回の知らせに。Instagram の行き先は下の出口から移した */}
+        {closed && (
+          <>
+            <p class="next-run">NEXT RUN: TBA</p>
+            <p class="closed-more"><a href="https://www.instagram.com/beetlerider_japan/" target="_blank" rel="noopener">Follow @beetlerider_japan</a></p>
+          </>
+        )}
+        {!closed && <p class="closed-msg" data-ar-closed hidden>This ride has finished. Thank you for riding with us.</p>}
+        {!closed && <p class="closed-more" data-ar-closed hidden><a href={pastRides}>More past rides</a></p>}
         <p class="ask">Questions? Message us on Instagram <a href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener">@beetlerider_japan</a></p>
       </div>
       <!-- 終わった催しのページから、ふだんの予約へ出る口（DESIGN_BRIEF 3-5・5-4）。紙の外・白い線の2番目のボタンと字のリンク -->
+      {/* 直す回9（REVIEW4 H）: 下の出口も THE RIDE の下と同じ赤いボタンに。Instagram の字のリンクは、終わった回はチラシの中の「Follow」に移した */}
       <div class="after-out">
-        <D8Btn href={localePath('/chopper/', lang)} light>Ride a chopper any day</D8Btn>
-        <D8Btn href="https://www.instagram.com/beetlerider_japan/" text out class="after-next">Next ride: follow @beetlerider_japan</D8Btn>
+        <a class="app-btn app-btn--red d5-book d5-book--en ride-next-btn" href={localePath('/chopper/', lang)}><span class="d5-book__l">Ride a chopper any day</span><span class="d8-book__go" aria-hidden="true">→</span></a>
+        {!closed && <D8Btn href="https://www.instagram.com/beetlerider_japan/" text out class="after-next">Next ride: follow @beetlerider_japan</D8Btn>}
       </div>
     </section>
 
@@ -576,6 +594,16 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .stamp.stamp-full { position: static; display: inline-block; font-size: 34px; letter-spacing: 0.3em; padding: 12px 18px 9px 28px; transform: rotate(-6deg); opacity: 0.9; }
     .how-bottom.how-bottom-full { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 
+    /* 直す回9（REVIEW4 C）: 終わった回の最初のチラシ。判は右上の角・知らせは日めくりの横（左ぞろえ）・赤い札で THE RIDE へ */
+    .stamp.stamp-done { z-index: 2; top: 22px; right: 26px; font-size: 18px; letter-spacing: 0.2em; padding: 9px 12px 6px 16px; transform: rotate(-7deg); opacity: 0.9; }
+    .hero-row.is-done { align-items: center; gap: 48px; }
+    .hero-row.is-done .cta { flex: 0 1 360px; align-items: flex-start; text-align: left; }
+    .hero-row.is-done .closed-msg { margin: 0; font-size: 24px; line-height: 1.25; }
+    .apply.apply-see { margin-top: 18px; min-height: 44px; padding: 12px 26px 10px; font-size: 22px; }
+    .see-arr { font-family: var(--type); font-size: 0.9em; line-height: 1; }
+    .hero-row.is-done .closed-more { margin-top: 6px; }
+    .hero-row.is-done .closed-more a { padding-inline: 0; }
+    .next-run { margin: 0; font-family: var(--hand); font-size: 26px; letter-spacing: 0.06em; color: var(--red); }
     .stamp { position: absolute; margin: 0; color: var(--red); border: 3px solid currentColor; outline: 2px solid currentColor; outline-offset: 3px; padding: 7px 12px 5px; font-family: var(--type); font-weight: 700; font-size: 15px; line-height: 1.25; letter-spacing: 0.16em; text-align: center; opacity: 0.85; -webkit-mask-image: url(/assets/after-run/stamp-mask.png); mask-image: url(/assets/after-run/stamp-mask.png); -webkit-mask-size: 150px; mask-size: 150px; }
     
     /* ===== 1.5 THE RIDE（動画と写真） ===== */
@@ -718,7 +746,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .photos { min-height: 0; display: grid; gap: 0; padding: 4px 6px 0; }
       .polaroid { position: relative; width: 86%; }
       .pol-1 { top: auto; left: auto; }
-      .pol-2 { bottom: auto; right: auto; margin: -10px 0 0 auto; }
+      .pol-2 { bottom: auto; right: auto; margin: 14px 0 0 auto; }   /* 直す回9（REVIEW4 J）: -10 → 14px＝テープと紙が1枚目の札「our choppers」に掛からない */
       .tag-wrap { max-width: 320px; margin: 0 auto; }
       .steps { grid-template-columns: minmax(0, 1fr); gap: 18px; }
       .step { display: grid; grid-template-columns: 64px 1fr; column-gap: 14px; align-items: start; }
@@ -737,6 +765,11 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .scrawl-cta { position: static; display: block; padding-left: 0; margin-bottom: 12px; font-size: 19px; transform: rotate(-4deg); }
       .scrawl-arrow { display: none; }
       .stamp-final { position: static; display: inline-block; margin-bottom: 26px; transform: rotate(-6deg); }
+      .stamp.stamp-done { position: static; display: inline-block; margin: -14px 0 18px; font-size: 18px; transform: rotate(-6deg); }
+      .hero-row.is-done { gap: 22px; }
+      .hero-row.is-done .cta { flex: none; align-items: center; text-align: center; }
+      .hero-row.is-done .closed-msg { font-size: 21px; }
+      .hero-row.is-done .closed-more a { padding-inline: 4px; }
     }
     @media (max-width: 560px) {
       .brp { padding-top: 92px; }

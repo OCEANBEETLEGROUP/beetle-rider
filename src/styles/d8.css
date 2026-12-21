@@ -370,7 +370,8 @@ body.t-paper #contactFloat { display: none !important; }
   .d8-flow__day { margin: 10px 0 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
   html[lang="ja"] .d8-flow__day { line-height: 1.8; }
   /* 小さい実物（aria-hidden。字は 13px 以上・色は予約の画面と同じ: 紙の上の白い面・墨・1px の線・角 0〜2px） */
-  .d8-fm-date, .d8-fm-name, .d8-fm-pay { display: grid; gap: 8px; }
+  .d8-fm-date, .d8-fm-name, .d8-fm-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }   /* 直す回9: 欄が狭い幅で面の外へ出ないよう minmax(0) */
+  .d8-flow__m, .d8-fm-in { min-width: 0; }
   .d8-fm-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .d8-fm-day { position: relative; display: flex; align-items: center; justify-content: center; height: 38px; padding-bottom: 6px; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 18px; line-height: 1; color: var(--d8-ink); font-variant-numeric: tabular-nums; }
   .d8-fm-day::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }   /* 空きあり（予約の画面の点） */
@@ -392,6 +393,61 @@ body.t-paper #contactFloat { display: none !important; }
   .d8-fm-ok { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 8px 14px; background: var(--d8-ink); color: #fff; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1.05; letter-spacing: 0; text-transform: uppercase; }
   .d8-fm-ok.d8-jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 17px; letter-spacing: .04em; text-transform: none; }
   .d8-flow__btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  /* 直す回9（REVIEW4 A・B・E）: 名前の欄の縦の線（caret）は外した（.d8-fm-caret は残すが出さない）。スマホの名前の欄はラベルの字を欄の中に（.d8-fm-ph2） */
+  .d8-fm-caret, .d8-fm-ph2 { display: none; }
+  /* 面ごと予約が開くリンク（.d8-flow__go を3つの実物の面に重ねる）。押せる印: 指の形・乗せると欄とカードが墨の 2px・フォーカスの輪 */
+  .d8-flow__steps { position: relative; }
+  .d8-flow__go { position: absolute; inset: -8px; z-index: 1; border-radius: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .d8-flow__go:focus-visible { outline: 3px solid var(--d8-ink); outline-offset: 2px; }
+  .d8-flow__steps:has(.d8-flow__go:active) .d8-fm-ok--go { transform: translateY(4px); box-shadow: none; }
+  /* ボタンの無い面（ホーム）: 墨の帯を本物のボタンの形に（赤い面・下に 4px の濃い段・右に「空いてる日を見る →」） */
+  .d8-fm-ok { gap: 4px 10px; }
+  .d8-fm-ok--go { flex-wrap: wrap; justify-content: space-between; min-height: 52px; margin-bottom: 4px; background: var(--d8-red); box-shadow: 0 4px 0 var(--d8-red-low); }
+  .d8-fm-ok--go.d8-fm-ok--pink { background: var(--d8-pink); box-shadow: 0 4px 0 var(--d8-pink-low); }
+  .d8-fm-ok__go { display: inline-flex; align-items: center; gap: 10px; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 18px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .d8-fm-ok__go .d8-jp { font-family: var(--d8-font-jp); font-style: normal; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: none; }
+  .d8-fm-ok__ar { font-family: var(--d8-font-b); font-style: normal; font-weight: 400; font-size: 20px; transition: transform .15s ease; }
+  /* 1023px まで（スマホ・タブレット）: 各段を「番号と題（左）｜小さい実物（右）」の1行に詰める。墨の帯は幅いっぱいに1本。目あて 480px 以内 */
+  @media (max-width: 1023px) {
+    .d8-flow { gap: 16px; padding: 20px var(--d8-pad); }
+    .d8-flow__day { margin-top: 4px; }
+    html[lang="ja"] .d8-flow__day { line-height: 1.6; }
+    .d8-flow__ol { gap: 0; border-top: 2px solid var(--d8-ink); }
+    .d8-flow__s { grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 10px 0; border-bottom: 1px solid var(--d8-line); }
+    .d8-flow__s:last-child { padding-bottom: 0; border-bottom: 0; }
+    .d8-flow__row { display: grid; gap: 4px; padding: 0; border-bottom: 0; }
+    .d8-flow__n { font-size: 24px; }
+    .d8-flow__t { font-size: 17px; line-height: 1.05; }
+    html[lang="ja"] .d8-flow__t.d8-jp .d8-flow__tt { font-size: 15px; letter-spacing: 0; line-height: 1.3; }
+    .d8-flow__m { margin-top: 0; max-width: 440px; }
+    .d8-flow__s:last-child :is(.d8-flow__m, .d8-fm-pay) { display: contents; }
+    .d8-flow__s:last-child .d8-fm-ok { grid-column: 1 / -1; }
+    .d8-fm-date { gap: 6px; }
+    .d8-fm-day { height: 28px; padding-bottom: 5px; font-size: 15px; }
+    .d8-fm-day::after { bottom: 4px; width: 3px; height: 3px; margin-left: -1.5px; }
+    .d8-fm-bikes { gap: 6px; }
+    .d8-fm-bike { gap: 3px; min-width: 0; padding: 6px 8px; }
+    .d8-fm-bike b { font-size: 14px; white-space: nowrap; }
+    .d8-fm-bike i { font-size: 13px; white-space: nowrap; }
+    .d8-fm-lbl, .d8-fm-ph { display: none; }
+    .d8-fm-ph2 { display: block; min-width: 0; overflow: hidden; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.2; color: var(--d8-ink3); white-space: nowrap; text-overflow: ellipsis; }
+    .d8-fm-ph2.d8-jp { font-family: var(--d8-font-jp); }
+    .d8-fm-in { gap: 8px; height: 38px; padding: 0 10px; }
+    .d8-fm-card b { font-size: 15px; }
+    .d8-fm-card span { font-size: 13px; letter-spacing: .02em; }
+    .d8-fm-ok { min-height: 44px; padding: 8px 14px; font-size: 18px; }
+    .d8-fm-ok.d8-jp { font-size: 16px; }
+    .d8-fm-ok--go { min-height: 52px; padding-inline: 12px; }
+  }
+  @media (max-width: 359px) {
+    .d8-flow__s { grid-template-columns: 84px minmax(0, 1fr); gap: 10px 8px; }
+    .d8-fm-bike { padding: 6px; }
+    .d8-fm-bike b { font-size: 13px; }
+    .d8-fm-pre { display: none; }   /* 英語のホームの「FROM」は 320px では外す（値段だけ） */
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .d8-flow__s { grid-template-columns: 180px minmax(0, 440px); }
+  }
 
   /* ---- 2-14. 締めの予約の帯（D8Cta）: 上に 2px の墨の線・左に題と1行・右に大きいボタン ---- */
   .d8-cta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; padding-top: 32px; border-top: 2px solid var(--d8-rule); }
@@ -466,7 +522,7 @@ body.t-paper #contactFloat { display: none !important; }
     .d8-deep .d8-step { border-top-color: #fff; }
     /* 予約の流れ（直す回3）: 上の段＝左に題と当日の1行・右に予約のボタン（下ぞろえ・右端は線の右端）。下の段＝3つの段を面の幅いっぱいに。
        各段は「番号 56px＋言葉 32px」を1行・その下に墨の線（3つの段を通して1本）・線の下に1行 17px */
-    .d8-flow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hd btns" "steps steps"; gap: 40px 48px; padding: 48px; }
+    .d8-flow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hd btns" "steps steps"; gap: 32px 48px; padding: 40px 48px 44px; }   /* 直す回9: 48 → 40・40 → 32 で詰めた */
     .d8-flow--nobtn { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hd" "steps"; }
     .d8-flow__hd { grid-area: hd; align-self: end; }
     .d8-flow__steps { grid-area: steps; }
@@ -481,9 +537,9 @@ body.t-paper #contactFloat { display: none !important; }
     .d8-flow__n { font-size: 56px; }
     .d8-flow__t { font-size: 32px; }
     html[lang="ja"] .d8-flow__t.d8-jp .d8-flow__tt { font-size: 28px; line-height: 1.1; }
-    .d8-flow__m { margin-top: 20px; padding-right: 32px; max-width: none; }
+    .d8-flow__m { margin-top: 16px; padding-right: 32px; max-width: none; }
     .d8-flow__s:last-child .d8-flow__m { padding-right: 0; }
-    .d8-fm-day { height: 44px; font-size: 21px; }
+    .d8-fm-day { height: 40px; font-size: 21px; }
     .d8-fm-bike { padding: 12px 14px; }
     .d8-fm-bike b { font-size: 20px; }
     .d8-fm-bike i { font-size: 16px; }
@@ -502,6 +558,11 @@ body.t-paper #contactFloat { display: none !important; }
     .d8-btn:hover { background: var(--d8-ink); color: #fff; }
     .d8-btn--light:hover, .d8-deep .d8-btn:not(.d8-btn--ink):hover { background: #fff; color: var(--d8-ink); }
     .d8-btn:hover .d8-btn__go { transform: translateX(4px); }
+    /* 直す回9: 予約の流れの面に乗せると、実物の欄とカードが墨の 2px・帯の矢印が右へ */
+    .d8-flow__steps:has(.d8-flow__go:hover) :is(.d8-fm-in, .d8-fm-bike) { box-shadow: inset 0 0 0 2px var(--d8-ink); }
+    .d8-flow__steps:has(.d8-flow__go:hover) .d8-fm-ok__ar { transform: translateX(4px); }
+    .d8-flow__steps:has(.d8-flow__go:hover) .d8-fm-ok--go { background: var(--d8-red-hot); }
+    .d8-flow__steps:has(.d8-flow__go:hover) .d8-fm-ok--go.d8-fm-ok--pink { background: var(--d8-pink-hot); }
     .d8-link:hover { text-decoration-thickness: 2px; }
     .d8-rowlink:hover::after { transform: translateX(4px); }
     .d8-det > summary:hover { color: var(--d8-red); }

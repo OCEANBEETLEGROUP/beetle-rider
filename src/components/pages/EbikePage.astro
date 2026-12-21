@@ -32,8 +32,6 @@ import D8Details from '../d8/D8Details.astro';
 import D8BookFlow from '../d8/D8BookFlow.astro';
 import D8Cta from '../d8/D8Cta.astro';
 import { anchors } from '../../data/d4copy';
-import { d8BookFlow } from '../../data/bookingSteps';
-import { travelTimes } from '../../data/travelTimes';
 import { ebikePlans, emopedPlans, extras, yen, hoursLabel } from '../../data/prices';
 import { ebikeSpots } from '../../data/spots';
 import { noDash } from '../text/noDash';
@@ -101,11 +99,12 @@ const D = '/assets/ebike/d8/';
 // 直す回3（REVIEW2_home_ebike N1）: 元の写真（Drive ebike切り抜き用 0001_1・0002_1）から切り抜き直した透明の2枚に替えた（作り方は NOTES「直す回3 E-BIKE と SPOTS」）。
 //   上＝前から見たハンドルとライト（シートとバッテリーが写らない向き）・下＝前の太いタイヤとフェンダー（ナンバーの見えない向き）。
 //   枠の中に全部入れる（object-fit: contain・枠は帯の色）＝枠で切れない。写真の実寸より大きく出さない（PC の枠は約 336px）
+// 直す回9（REVIEW4 D）: 寄りの2枚は元の写真から切り抜きを作り直した detail-1b・detail-4b（縁がくっきり・実寸 1036x1295・引き伸ばしなし）。前の detail-1・detail-4 は消していない
 // 直す回7（REVIEW3 7①）: 切り抜いて浮かせた2枚（detail-bar・detail-tire。ハンドルの下が切れ、タイヤが宙に浮いて見えた）をやめ、
 //   銀の車体の寄りの2枚（detail-1＝ハンドルと画面とライト・detail-4＝後ろ。どちらも枠の端まで車体が続く寄りの切り方）を枠いっぱいに。実寸 900x1125 より大きく出さない
 const details = [
-  { n: 'detail-1', alt: en ? 'Handlebar, display and headlight' : 'ハンドルと画面とライト' },
-  { n: 'detail-4', alt: en ? 'Rear light and fat rear tire' : '後ろのライトと太いタイヤ' },
+  { n: 'detail-1b', alt: en ? 'Handlebar, display and headlight' : 'ハンドルと画面とライト' },
+  { n: 'detail-4b', alt: en ? 'Rear light and fat rear tire' : '後ろのライトと太いタイヤ' },
 ];
 
 // ---- 5. EXPLORE（6つ）: 写真・名前・時間・何時間から・1行。江ノ島は /spots/ と同じ江ノ島の写真。
@@ -156,7 +155,8 @@ const steps = en
 const ctaLine = en ? `From ${yen(fromYenE)} / 2H. ${freeCancel}.` : `2時間 ${yen(fromYenE)} から。${freeCancel}。`;
 // 直す回3（N14）: 区画の下の免許と年齢の注は外した（THE BIKE の事実の行「免許」に同じ事がある）。01 の文は言い訳の形をやめ事実だけ（決まりの中身は同じ）
 // 直す回3（N5）: 予約の流れの当日の1行は「10分前」をやめ（FIRST TIME の 01 と2回になる）、キャンセルと駅からの道に。面の外の1行は外した
-const flowDay = `${freeCancel}${en ? '. ' : '。'}${(en ? d8BookFlow.en : d8BookFlow.ja).day.walk(travelTimes.walk.min)}`;
+// 直す回9（REVIEW4 F）: 駅からの徒歩は外した（ほかの2ページと同じく予約の事実だけ）。徒歩は下の店の面（鎌倉駅 東口から徒歩◯分）にある
+const flowDay = `${freeCancel}${en ? '.' : '。'}`;
 
 // ---- 10. RULES & FAQ（今の 10 の問い）。種類は字のタブで絞る ----
 const FAQ_SHORT = 4;
@@ -296,7 +296,7 @@ const ebikeSchema = [
       <ul class="eb8-gal">
         <li class="eb8-gal__ride"><img src={`${D}ride-1.webp`} srcset={`${D}ride-1-800.webp 800w, ${D}ride-1.webp 1600w`} sizes="(min-width: 1024px) 588px, 100vw" alt={en ? 'Riding the e-bike across a red bridge in Kamakura' : '鎌倉の赤い橋を E-BIKE で渡る'} width="1600" height="900" loading="lazy" decoding="async" /></li>
         {details.map((d) => (
-          <li><img src={`${D}${d.n}-800.webp`} srcset={`${D}${d.n}-800.webp 640w, ${D}${d.n}.webp 900w`} sizes="(min-width: 1024px) 288px, 50vw" alt={d.alt} width="900" height="1125" loading="lazy" decoding="async" /></li>
+          <li><img src={`${D}${d.n}-800.webp`} srcset={`${D}${d.n}-800.webp 640w, ${D}${d.n}.webp 1036w`} sizes="(min-width: 1024px) 288px, 50vw" alt={d.alt} width="1036" height="1295" loading="lazy" decoding="async" /></li>
         ))}
       </ul>
 
@@ -478,7 +478,8 @@ const ebikeSchema = [
   .eb8-plan:active .eb8-plan__btn { background: var(--d8-pink-low); }
 
   /* 込みと追加の2行（直す回7・REVIEW3 6①）と「くわしく」 */
-  .eb8-fees { margin-top: 24px; }
+  /* 直す回9（REVIEW4 G）: カードの下 32px・予約の流れの白い面の上 64px。「くわしく」はどの幅でも2行の下に全幅（PC で右に置くと高さがずれた） */
+  .eb8-fees { margin-top: 32px; }
   .eb8-fees__l { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .eb8-fees__l li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 12px; align-items: baseline; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.5; }
   :global(html[lang="ja"]) .eb8-fees__l li { font-size: 15px; word-break: auto-phrase; }
@@ -489,7 +490,7 @@ const ebikeSchema = [
   .eb8-det :global(.app-fees__r:last-child) { border-bottom: 0; }
   .eb8-det :global(.app-fees__k) { font-family: var(--d8-font-d); font-size: 14px; letter-spacing: .06em; color: var(--d8-ink); }
   .eb8-det :global(.app-fees__v) { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
-  .eb8-how { margin-top: 28px; }
+  .eb8-how { margin-top: 64px; }
 
   /* ---- 4. THE BIKE（直す回7・REVIEW3 7）---- */
   /* 台は帯の色・透明の白抜きを置く（継ぎ目なし）。影はタイヤの下に1つだけ（REVIEW1_ebike H1 の例外のまま） */
@@ -572,9 +573,8 @@ const ebikeSchema = [
     .eb8-plan__d { margin-top: 12px; }
     .eb8-plan__btn { height: 52px; margin-top: 24px; font-size: 22px; }
     .eb8-plan__btn.d8-jp { font-size: 17px; }
-    .eb8-fees { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--d8-gap-card); align-items: start; margin-top: 28px; }
-    .eb8-det { margin-top: -14px; }   /* 開く行の上の線を2行の1行目の高さに */
-    .eb8-how { margin-top: 32px; }
+    .eb8-fees { margin-top: 32px; }
+    .eb8-how { margin-top: 64px; }
     .eb8-how :global(.d5-book) { width: auto; }
     .eb8-stage { --pb: 40px; padding: 24px 24px var(--pb); }
     .eb8-moped { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px 32px; align-items: center; }
