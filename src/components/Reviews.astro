@@ -11,6 +11,7 @@
  *   <Reviews lang={lang} product="all" tone="band" id="reviews" />
  * props: lang／product（'ebike'|'chopper'|'all'・既定 all。all＝E-BIKE 2件＋チョッパー 1件）／tone（'paper'|'band'|'white'・既定 paper）／
  *        id（区画の id・既定 reviews）／countries・codes（国の数と旗を替えたいときだけ）／theme（前の props・使わない）
+ *        fold（直す回10・/chopper/ だけ）: スマホ（767px まで）は送りの代わりに、最初の1件を見せ、残りを開く行「ほかのレビュー（N）」に畳む。PC は送りのまま。点数・件数・旗・Google のリンクは見えたまま・文は変えない
  */
 import type { Lang } from '../i18n/config';
 import { REVIEWS, GOOGLE_RATING, GOOGLE_MAPS_URL, GOOGLE_REVIEW_LABEL, REVIEWS_ARE_REAL } from '../data/reviews';
@@ -26,8 +27,10 @@ interface Props {
   codes?: string[];
   /** 前の props（d8 では使わない） */
   theme?: 'dark' | 'pink';
+  /** スマホで最初の1件＋開く行に畳む（直す回10） */
+  fold?: boolean;
 }
-const { lang, product = 'all', tone = 'paper', id = 'reviews', countries, codes } = Astro.props;
+const { lang, product = 'all', tone = 'paper', id = 'reviews', countries, codes, fold = false } = Astro.props;
 const en = lang === 'en';
 
 const ebike = REVIEWS.filter((r) => r.product === 'ebike');
@@ -50,7 +53,7 @@ const countryLine = en ? `${rideEn} from ${nCountries} countries and regions so 
 const toneClass = tone === 'band' ? 'd8-sec--band' : tone === 'white' ? 'd8-sec--white' : '';
 ---
 
-<section class:list={['d8-sec rv', toneClass]} id={id} aria-labelledby={`${id}-t`}>
+<section class:list={['d8-sec rv', toneClass, fold && 'is-fold']} id={id} aria-labelledby={`${id}-t`}>
   <div class="d8-wrap d8-rv">
     <div class="d8-rv__side">
       <h2 class="d8-h2" id={`${id}-t`}><span class="rv-score">{GOOGLE_RATING.toFixed(1)} <span class="rv-star" aria-hidden="true">★</span><span class="app-vh">{en ? 'stars' : 'つ星'}</span> ON GOOGLE.</span></h2>
@@ -86,6 +89,27 @@ const toneClass = tone === 'band' ? 'd8-sec--band' : tone === 'white' ? 'd8-sec-
         )}
       </div>
     )}
+    {fold && shown.length > 1 && (
+      <div class="d8-rv__stack">
+        {shown.slice(0, 1).map((r) => (
+          <figure class="d8-rv__fig">
+            <div class="d8-rv__stars" role="img" aria-label={en ? `${r.rating} stars` : `星${r.rating}つ`}>{Array.from({ length: r.rating }).map(() => <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" /></svg>)}</div>
+            <blockquote class="d8-rv__text">“{parts(quote(r)).map((x, k) => (k % 2 ? <span class="hm-nw">{x}</span> : x))}”</blockquote>
+            <figcaption class="d8-rv__by"><b>{r.author}</b><small>{en ? `${r.source} review` : `${r.source}のレビュー・翻訳`}</small></figcaption>
+          </figure>
+        ))}
+        <details class="d8-det d8-rv__fold">
+          <summary><span>{en ? `${shown.length - 1} more reviews` : `ほかのレビュー（${shown.length - 1}）`}</span><span class="d8-plus" aria-hidden="true"></span></summary>
+          {shown.slice(1).map((r) => (
+            <figure class="d8-rv__fig">
+              <div class="d8-rv__stars" role="img" aria-label={en ? `${r.rating} stars` : `星${r.rating}つ`}>{Array.from({ length: r.rating }).map(() => <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star" /></svg>)}</div>
+              <blockquote class="d8-rv__text">“{parts(quote(r)).map((x, k) => (k % 2 ? <span class="hm-nw">{x}</span> : x))}”</blockquote>
+              <figcaption class="d8-rv__by"><b>{r.author}</b><small>{en ? `${r.source} review` : `${r.source}のレビュー・翻訳`}</small></figcaption>
+            </figure>
+          ))}
+        </details>
+      </div>
+    )}
     {!REVIEWS_ARE_REAL && <p class="d8-note">SAMPLE DATA：公開前に実レビューへ差し替え</p>}
   </div>
 </section>
@@ -93,6 +117,16 @@ const toneClass = tone === 'band' ? 'd8-sec--band' : tone === 'white' ? 'd8-sec-
 <style>
   .rv :global(.rv-score) { white-space: nowrap; }
   .rv :global(.rv-star) { color: var(--d8-red); font-style: normal; }
+  /* 直す回10: fold（/chopper/）のスマホは、最初の1件＋開く行。PC は送り（.d8-rv__main）のまま */
+  .d8-rv__stack { display: none; }
+  .d8-rv__fig { margin: 0; }
+  .d8-rv__fold { margin-top: 24px; border-top: 1px solid var(--d8-line); }
+  .d8-rv__fold > .d8-rv__fig { padding: 8px 0 24px; }
+  .d8-rv__fold > .d8-rv__fig + .d8-rv__fig { padding-top: 24px; border-top: 1px solid var(--d8-line); }
+  @media (max-width: 767px) {
+    .rv.is-fold .d8-rv__main { display: none; }
+    .rv.is-fold .d8-rv__stack { display: block; }
+  }
 </style>
 
 <script>

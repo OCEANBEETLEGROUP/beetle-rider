@@ -7,6 +7,7 @@
  *   前の RideRules（車両のページが使う）は残した
  *   直す回2（REVIEW1_chopper 低1）: links を渡すと、左の題の下に字のリンク2つ（ライドガイド・Instagram の DM）。/chopper/ はこれで下の ASK の白い箱を出さない（id="ask" はこの行に）
  *   直す回5（スマホの長さ）: スマホ（767px まで）は「すべて」のとき最初の SHORT 個だけ見せ、残りは開く行「ほかの質問（N）」の下。種類のタブを押す・#faq-◯◯ で飛んで来る・開く行を押すと全部出る。問いと答えは消していない（PC は前のまま全部）
+ *   直す回10（スマホの /chopper/ の長さ）: SHORT を 4 → 3 にし、PC も同じ短い形（最初の3つ＋「ほかの質問（8）」）。スマホは短い形のあいだ種類のタブも畳む（開く行を押すと出る）。問いと答えは消していない
  * props: lang／id（既定 faq）／links（左の字のリンク2つを出す）
  */
 import { t } from '../../i18n/index';
@@ -27,12 +28,12 @@ const paras = (html: string) => html.split(BR2).map(trimBr).filter(Boolean);
 const CAT: Record<string, string> = { weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money' };
 const KEYS = ['weather', 'checkin', 'equipment', 'clothing', 'fuel', 'toll', 'insurance', 'tandem', 'luggage', 'extension', 'cancel'];
 const rows = KEYS.map((k) => ({ k, c: CAT[k], q: tx(`chopper.faq.${k}.title`), a: paras(tx(`chopper.faq.${k}.content`)) }));
-const SHORT = 4;
+const SHORT = 3;
 const cats = en
   ? [['all', 'ALL'], ['day', 'ON THE DAY'], ['gear', 'GEAR'], ['road', 'ON THE ROAD'], ['money', 'MONEY']]
   : [['all', 'すべて'], ['day', '当日のこと'], ['gear', '装備'], ['road', '走る'], ['money', 'お金']];
 ---
-<div class="faq8 is-short" id={id}>
+<div class="faq8 is-short" id={id} data-faq8-short={SHORT}>
   <div class="faq8__h">
     <h2 class="d8-h2" id={`${id}-t`}>FAQ.</h2>
     {ja && <p class="d8-lead faq8__sub">よくある質問</p>}
@@ -68,7 +69,8 @@ const cats = en
     const items = Array.from(box.querySelectorAll<HTMLDetailsElement>('details[data-c]'));
     const more = box.querySelector<HTMLButtonElement>('[data-faq8-more]');
     const unshort = () => box.classList.remove('is-short');
-    more?.addEventListener('click', () => { unshort(); items[4]?.querySelector('summary')?.focus(); });
+    const short = Number(box.dataset.faq8Short || 3);
+    more?.addEventListener('click', () => { unshort(); items[short]?.querySelector('summary')?.focus(); });
     btns.forEach((b) => b.addEventListener('click', () => {
       unshort();
       const c = b.dataset.faq8Cat || 'all';
@@ -103,12 +105,14 @@ const cats = en
   .faq8 :global(.d8-det__a p) { margin: 0 0 12px; }
   .faq8 :global(.d8-det__a p:last-child) { margin-bottom: 0; }
   .faq8 :global(.d8-det__a strong) { color: var(--d8-ink); }
-  /* 直す回5: スマホの短い形（「すべて」のときだけ・最初の4つ＋開く行） */
+  /* 直す回5→10: 短い形（「すべて」のときだけ・最初の3つ＋開く行）。直す回10 から PC も同じ。スマホは短い形のあいだ種類のタブも畳む */
   .faq8__more { display: none; }
+  .faq8.is-short .faq8__list > details:nth-child(n+4) { display: none; }
+  .faq8.is-short .faq8__more { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 60px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--d8-line); background: none; color: var(--d8-ink); font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left; cursor: pointer; }
+  .faq8__more:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .faq8__more:hover { color: var(--d8-red); } }
   @media (max-width: 767px) {
-    .faq8.is-short .faq8__list > details:nth-child(n+5) { display: none; }
-    .faq8.is-short .faq8__more { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 60px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--d8-line); background: none; color: var(--d8-ink); font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left; cursor: pointer; }
-    .faq8__more:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+    .faq8.is-short .faq8__cats { display: none; }
   }
   @media (min-width: 1024px) {
     .faq8 { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 72px; align-items: start; }
