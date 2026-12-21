@@ -1,43 +1,12 @@
-{/* Page Loader: OCEANBEETLE corporate logo on deep red */}
-<div id="page-loader" class="fixed inset-0 z-[200] bg-deep-red flex items-center justify-center transition-opacity duration-500">
-  <img
-    src="/assets/logo/OB_CORPORATE.svg"
-    alt="OCEANBEETLE"
-    class="h-16"
-  />
-</div>
-{/* JS が無いときは幕を消す手段が無い＝最初から出さない（12/10 操作の点検。前から本番も同じだった） */}
-<noscript><style>#page-loader{display:none}</style></noscript>
-
+{/* 読み込みの幕（OCEANBEETLE のロゴを深い赤の上に出す幕）は 遅さ2（2026-12-22）で外した。
+    なぜ: 幕が DOMContentLoaded＋0.35 秒＋0.5 秒のフェードのあいだ最初の絵を隠し、Lighthouse（スマホ）の LCP の 3〜4 秒が描くまでの待ちだった
+    （~/brdesign_work/1221night/NOTES.md の「### 速さ」「### 遅さ2」）。
+    幕が上がる合図（<html> の .br-ready）は BaseLayout の head が最初から付ける。ここは 'br:ready' を待つ部品のために、合図を1回だけ送る
+    （サイトの中から来たとき＝ページの移り変わりのときは、head がもう送っている）。 */}
 <script>
-  // 重いメディア(hero動画等)のload完了を待たず、DOM構築後すぐ開く。
-  // 旧実装はwindow.load依存で、低速回線だとローダーが数秒残っていた。
-  let hidden = false;
-  const hide = () => {
-    if (hidden) return;
-    hidden = true;
-    // 幕を上げ始めた合図（2026-12-01）。トップの大きい題が床の下から上がる動き（skin.css の 10b）は、ここから始まる。
-    // 2026-12-02: 同じ時に document へ 'br:ready' を送る（SkinRuntime の動きの部品＝読み込んだときに見えている区画の題・数が増える、がここから動く）
-    // 6回目（2026-12-08 夜）: サイトの中から来たときは、BaseLayout の head が先に .br-ready と 'br:ready' を済ませている＝合図を2回送らない
-    const was = document.documentElement.classList.contains('br-ready');
-    document.documentElement.classList.add('br-ready');
-    if (!was) document.dispatchEvent(new CustomEvent('br:ready'));
-    const loader = document.getElementById('page-loader');
-    if (loader) {
-      loader.style.opacity = '0';
-      setTimeout(() => {
-        loader.style.display = 'none';
-      }, 500);
-    }
-  };
-  // 6回目（2026-12-08 夜）: ページの移り変わり（src/styles/app.css の @view-transition）でサイトの中から来たときは、幕を出さない。
-  //   BaseLayout の head が、最初に描く直前（pagereveal）に <html data-insite> と .br-ready を付け、'br:ready' を送る。幕は app.css が消す
-  //   （html[data-insite] #page-loader）。ここでは待たずに片づけるだけ（外から来た・読み込み直したときは、今までどおり 350ms 後に幕を上げる）
-  const insite = () => document.documentElement.hasAttribute('data-insite');
-  const schedule = () => setTimeout(hide, insite() ? 0 : 350);
-  if (insite()) hide();
-  else if (document.readyState !== 'loading') schedule();
-  else document.addEventListener('DOMContentLoaded', schedule);
-  window.addEventListener('load', hide);
-  setTimeout(hide, 2500); // セーフティ
+  const root = document.documentElement;
+  if (!root.hasAttribute('data-insite')) {
+    root.classList.add('br-ready');
+    document.dispatchEvent(new CustomEvent('br:ready'));
+  }
 </script>

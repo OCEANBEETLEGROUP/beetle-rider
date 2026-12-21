@@ -1,4 +1,6 @@
 ---
+// 遅さ2（12/22）: 題と英字の本文の字体（Barlow Condensed・League Gothic・Libre Franklin）は自分で配る。中身は Google と同じ（ファイルの頭に理由）
+import '../styles/fonts-gf.css';
 import '../styles/global.css';
 import '../styles/skin.css';
 import '../styles/r4.css';
@@ -196,6 +198,13 @@ const websiteLd = {
       d.setAttribute('data-motion', m);
       if (m === '2' || m === '3') d.setAttribute('data-mo2', '');
       if (m === '3') d.setAttribute('data-mo3', '');
+      // 遅さ2（2026-12-22）: 読み込みの幕（PageLoader）を外した＝最初の描画からページが見える。幕が上がる合図だった .br-ready は、ここで最初から付ける
+      //   （CSS の題が上がる動きは最初の描画で始まる。'br:ready' を待つ部品は .br-ready を見てすぐ動く。合図は PageLoader の所でも1回送る）
+      d.classList.add('br-ready');
+      // 遅さ2: 下のバー（.app-bar）は、本文を読み終えた所（body の終わりの小さいスクリプト）で出すか引っこめるかを決めるまで隠しておく
+      //   （幕が無いと、JS の前に一瞬出てから引っこむのが見える）。決められなかったときも DOMContentLoaded で必ず外す
+      d.classList.add('br-bar-wait');
+      document.addEventListener('DOMContentLoaded', function () { d.classList.remove('br-bar-wait'); });
       // ページの移り変わり（6回目・2026-12-08 夜・src/styles/app.css の @view-transition）でサイトの中から来たときは、読み込みの幕を出さない:
       //   新しいページが最初に描かれる直前（pagereveal）に、移り変わりの途中かどうかが分かる。途中なら <html data-insite> と .br-ready を付け、
       //   'br:ready' を送る（幕は app.css が消す。題が上がる動き・数え上がり・棚・帯が幕の分だけ待たないように）。
@@ -215,6 +224,7 @@ const websiteLd = {
       } catch (e) {}
     })();
   </script>
+  <style is:inline>html.br-bar-wait .app-bar { transform: translateY(105%); transition: none; }</style>
   <title>{title}</title>
   <meta name="description" content={description}>
   {noindex && <meta name="robots" content="noindex">}
@@ -255,7 +265,10 @@ const websiteLd = {
   {/* ⚠️ is:inline 必須: Astroは通常の<script>をモジュールとしてバンドル・スコープ化するため、
        is:inlineが無いと function gtag(){} がグローバル(window.gtag)にならず、
        別スクリプトからの gtag('event','conversion',...) が発火しない（Site_BookNow_Click 30日発火0の真因） */}
-  <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-7BY8Q8C33D"></script>
+  {/* 遅さ2（2026-12-22）: gtag の本体（gtag/js・約 180KB＋Google 広告の分 約 170KB）を読む時刻だけ後ろにずらす。
+       dataLayer に積む所（下の gtag('js')・config 3つ・ページの gtag('event'…)）は今のまま＝本体が読まれたときに積んだ順に送られる。
+       読む時: ページの load のあと手が空いたとき（requestIdleCallback・最長 2 秒待つ）／最初の操作（指・キー・スクロール）／どれも無くても 4 秒後。
+       予約のボタンを本体より先に押されたときは、下の Site_BookNow_Click の所が本体を読んで送ってから予約へ進む（window.__brGtag） */}
   <script is:inline>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -264,6 +277,23 @@ const websiteLd = {
     gtag('config', 'G-7BY8Q8C33D');
     gtag('config', 'GT-P3JXZPBB');
     gtag('config', 'AW-17694685527');
+    (function () {
+      var G = window.__brGtag = { asked: false, load: load };
+      function load() {
+        if (G.asked) return;
+        G.asked = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-7BY8Q8C33D';
+        document.head.appendChild(s);
+      }
+      var evs = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+      function first() { evs.forEach(function (n) { removeEventListener(n, first, true); }); load(); }
+      evs.forEach(function (n) { addEventListener(n, first, { capture: true, passive: true }); });
+      function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(load, { timeout: 2000 }); }
+      if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+      setTimeout(load, 4000);
+    })();
   </script>
 
   {/* Phase 2 Attribution: gclid/fbclid persistence + Bokun bridge (2026-06-01) */}
@@ -291,10 +321,14 @@ const websiteLd = {
        手書きの字体とかすれた英字の字体は 4回目（2026-12-04）に読み込みを外した（BEETLE RUN の特設ページとその帯は、自分の中で字体を読む）。
        日本語の本文は端末のゴシック（Hiragino など）＝読み込まない。家族の名前は src/styles/skin.css の変数と合わせる */}
   {/* 5回目（2026-12-08）: 地図の地名の字体 League Gothic を足した（EC の地図と同じ字。TAKE「フォントも合わせて」。変数は global.css の --font-map） */}
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=League+Gothic&display=block">
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet"></noscript>
+  {/* 遅さ2（2026-12-22）: Barlow Condensed・League Gothic・Libre Franklin は自分で配る（src/styles/fonts-gf.css・同じ字体・同じ font-display）。
+       前の <link rel="stylesheet" href="…Barlow+Condensed…&display=block"> は描くのを止める別のドメインの CSS だった＝外した。
+       最初の画面で使う3つのファイル（Barlow 700・800 斜体・Libre Franklin。どれも latin）を先に読む。日本語の字体は今までどおり Google から（描くのを止めない読み方） */}
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gf/barlowcondensed_v13_HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrf3fmu4kGQLhExw.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gf/barlowcondensed_v13_HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3bWuYMBYro.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gf/librefranklin_v20_jizDREVItHgc8qDIbSTKq4XkRiUf2zcZiVbJ.woff2">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet"></noscript>
   {/* ページだけで使う head 要素（特設ページの字体など） */}
   <slot name="head" />
 </head>
@@ -329,6 +363,33 @@ const websiteLd = {
     </div>
   )}
 
+  {/* 遅さ2（2026-12-22）: 読み込みの幕を外したので、下のバー（.app-bar）が JS の前に一瞬出てから引っこむのが見えるようになった
+       （遅い回線の /chopper/ で 1.7 秒ほど）。バーは head の html.br-bar-wait で隠しておき、本文を読み終えたここで決める:
+       予約の区画（[data-bar-away]）がもう見えていれば引っこめたまま・見えていなければそのまま出す（滑らせない）。
+       決め方は AppRuntime の 9 と同じ（25% 以上見えている）。そのあとの出し入れは AppRuntime のまま */}
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, bar = document.querySelector('.app-bar');
+      if (bar && 'IntersectionObserver' in window) {
+        var vh = window.innerHeight, vw = window.innerWidth;
+        var els = document.querySelectorAll('[data-bar-away]');
+        for (var i = 0; i < els.length; i++) {
+          var r = els[i].getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          var h = Math.min(r.bottom, vh) - Math.max(r.top, 0), w = Math.min(r.right, vw) - Math.max(r.left, 0);
+          if (h > 0 && w > 0 && (h * w) / (r.width * r.height) >= 0.25) { bar.classList.add('is-away'); break; }
+        }
+        // 出すときも、下から滑って出ない（前は幕の下で決まっていた＝最初から出ていた）
+        bar.style.transition = 'none';
+        d.classList.remove('br-bar-wait');
+        void bar.offsetHeight;
+        bar.style.transition = '';
+      } else {
+        d.classList.remove('br-bar-wait');
+      }
+    })();
+  </script>
+
   {/* スクロールで出る動き・指に連動する仕掛け・DEV の切り替え（EC とそろえた決まり） */}
   <SkinRuntime />
   {/* 4回目（2026-12-04）: アプリの部品（棚・切り替え・板・帯・灯る行）の動き。見た目は src/styles/r4.css */}
@@ -338,22 +399,74 @@ const websiteLd = {
 
   {/* Google Ads Conversion: Site_BookNow_Click を全ページ・全予約ボタン(.bokunButton=E-BIKE/Chopper共通)で発火 */}
   {/* P-MAXの最適化信号の本体。イベント委譲で遅延描画ボタンも捕捉。重複発火防止のためここに一元化 */}
+  {/* 遅さ2（2026-12-22）: gtag の本体を後から読むので、本体がまだ来ていないうちに押されたときだけ、本体を読んで送ってから予約へ進む
+       （前と同じ送り: Google 広告の conversion と、GA4 が外へのリンクで送る click。送る中身・名前・ID は前と同じ）。
+       ・本体（GA4 と Google 広告の両方）がもう来ていれば、前とまったく同じ（何も止めない・送るだけ）
+       ・来ていなければ: リンクへ進むのを止める → 本体を読む → conversion を積む（本体が両方来て送りが出たら進む・最長 2.5 秒で進む）。
+         GA4 の click（外へのリンクの印・前は本体が自分で送っていた）は、本体が押したときにまだ居ないので、同じ名前と中身でここから積む
+       ・新しいタブで開く押し方（Ctrl・Cmd・中のボタン・target=_blank）はこのページが残る＝止めずに積むだけ */}
   <script>
     (function () {
       var SEND_TO = 'AW-17694685527/CUJHCP_b_aMcENfyvfVB';
+      var w = window as any;
+      var ready = (id: string) => !!(w.google_tag_manager && w.google_tag_manager[id]);
+      // 本体がまだのときに押された分（最後の受け手 window で、進むのを止めるか決めてから積む）
+      var pending: { ev: Event; params: any; a: HTMLAnchorElement | null; newTab: boolean; done: boolean } | null = null;
+      var flush = (p: NonNullable<typeof pending>, hold: boolean) => {
+        if (p.done) return;
+        p.done = true;
+        w.gtag('event', 'conversion', p.params);
+        if (hold && p.a) {
+          // 進むのは、GA4 と Google 広告の本体が両方来て、積んだ送りが出たあと（来てから 0.2 秒）。来なくても 2.5 秒で進む。
+          // （gtag の event_callback は Google 広告の本体が来る前に呼ばれることがある＝使わない。送る中身は前と同じ）
+          var a = p.a, went = false;
+          var go = function () { if (went) return; went = true; location.href = a.href; };
+          var wait = function () { if (went) return; if (ready('G-7BY8Q8C33D') && ready('AW-17694685527')) setTimeout(go, 200); else setTimeout(wait, 50); };
+          wait();
+          setTimeout(go, 2500);
+        }
+      };
       document.addEventListener('click', function (e) {
-        var btn = (e.target as HTMLElement)?.closest?.('.bokunButton');
+        var btn = (e.target as HTMLElement)?.closest?.('.bokunButton') as HTMLElement | null;
         if (!btn) return;
-        if (!(window as any).gtag) { console.warn('[GAds CV] gtag not loaded'); return; }
-        var value = parseFloat((btn as HTMLElement).dataset.cvValue || '15000');
-        (window as any).gtag('event', 'conversion', {
+        if (!w.gtag) { console.warn('[GAds CV] gtag not loaded'); return; }
+        var value = parseFloat(btn.dataset.cvValue || '15000');
+        var params: any = {
           send_to: SEND_TO,
           value: value,
           currency: 'JPY',
           transaction_id: '',
-        });
-        console.log('[GAds CV] Site_BookNow_Click sent:', (btn as HTMLElement).dataset.cvPlan || 'chopper/site', 'value=¥' + value);
-      }, { passive: true, capture: true });
+        };
+        var gaReady = ready('G-7BY8Q8C33D'), awReady = ready('AW-17694685527');
+        if (gaReady && awReady) {
+          w.gtag('event', 'conversion', params);   // 前とまったく同じ
+        } else {
+          if (w.__brGtag) w.__brGtag.load();
+          var a = btn.closest('a[href]') as HTMLAnchorElement | null;
+          // GA4 の外へのリンクの click（本体が居れば本体が自分で送る＝ここでは積まない）
+          if (!gaReady && a) {
+            try {
+              var u = new URL(a.href, location.href);
+              if (u.hostname !== location.hostname) {
+                w.gtag('event', 'click', { send_to: 'G-7BY8Q8C33D', link_id: a.id || '', link_classes: a.getAttribute('class') || '', link_url: a.href, link_domain: u.hostname, outbound: true });
+              }
+            } catch (err) {}
+          }
+          var me = e as MouseEvent;
+          var newTab = !a || !/^https?:/.test(a.href) || (!!a.target && a.target !== '_self') || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey || me.button !== 0;
+          var p = pending = { ev: e, params: params, a: a, newTab: newTab, done: false };
+          setTimeout(() => flush(p, false), 0);   // 途中で止められて window まで来なかったときも、積むのは必ず
+        }
+        console.log('[GAds CV] Site_BookNow_Click sent:', btn.dataset.cvPlan || 'chopper/site', 'value=¥' + value + (gaReady && awReady ? '' : '（本体を読んでから送る）'));
+      }, { capture: true });
+      // 最後の受け手: ほかの部品が進むのを止めていなければ（棚をずらした・別の画面を開いた などでなければ）、ここで止めて、送れてから進む
+      window.addEventListener('click', function (e) {
+        var p = pending;
+        if (!p || p.ev !== e || p.done) return;
+        var hold = !p.newTab && !e.defaultPrevented;
+        if (hold) e.preventDefault();
+        flush(p, hold);
+      });
     })();
   </script>
 </body>
