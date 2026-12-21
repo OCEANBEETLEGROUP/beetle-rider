@@ -8,18 +8,23 @@
  *   strong の行（CHOPPER の 8 HOURS だけ・M18）は墨の面に白い字（白い面の内側の余白まで面を広げる）。「人気」「おすすめ」と書かない。
  * 値段は必ず src/data/prices.ts から（yen() で字にする）。新しい額を書かない。
  * props: rows（label・note?・price・pre?（値段の前の小さい字 FROM など）・strong?）／size（l|m・既定 l＝値段 48px。m＝30px）／
+ *        行の target（BookingTarget）を付けると行ごと予約へのリンク（右の端に →・行の全体が押せる・BookButton＝bokunButton で数える）。go（読み上げの字）・at（data-book-at）も行ごと
+ *        直す回13（REVIEW6_flow_top 高2）: CHOPPER の 4・6・8 HOURS の行を押せるように（E-BIKE のカードと同じ考え。行き先はその料金のボタンと同じ）
  *        stack（PC でも2段の組み）／tall（行の高さ 80px＝E-BIKE のカードを CHOPPER のカードと同じ高さにそろえる時）／labelStyle（'d'＝斜め・既定／'label'＝立った 18px）／class
  */
-interface Row { label: string; note?: string; price: string; pre?: string; strong?: boolean; }
+import BookButton from '../BookButton.astro';
+import type { BookingTarget } from '../../lib/booking';
+interface Row { label: string; note?: string; price: string; pre?: string; strong?: boolean; target?: BookingTarget; go?: string; at?: string; }
 interface Props { rows: Row[]; size?: 'l' | 'm'; stack?: boolean; tall?: boolean; labelStyle?: 'd' | 'label'; class?: string; }
 const { rows, size = 'l', stack, tall, labelStyle = 'd', class: klass } = Astro.props;
 ---
 <ul class:list={['d8-prices', size === 'm' && 'd8-prices--md', stack && 'd8-prices--stack', tall && 'd8-prices--tall', klass]}>
   {rows.map((r) => (
-    <li class:list={['d8-prices__r', r.strong && 'is-strong']}>
+    <li class:list={['d8-prices__r', r.strong && 'is-strong', r.target && 'd8-prices__r--go']}>
       <p class:list={['d8-prices__k', labelStyle === 'label' && 'd8-prices__k--label']}>{r.label}</p>
       {r.note && <p class="d8-prices__n" set:html={r.note} />}
       <p class="d8-prices__p">{r.pre && <small>{r.pre}</small>}{r.price}</p>
+      {r.target && <BookButton target={r.target} class="d8-prices__go" data-book-at={r.at} aria-label={`${r.label} ${r.price}${r.go ? `: ${r.go}` : ''}`}><span aria-hidden="true">→</span></BookButton>}
     </li>
   ))}
 </ul>

@@ -886,3 +886,39 @@ html[lang="ja"] body .br-footer .br-visit__a { font-family: var(--d8-font-jp); f
 @media (min-width: 1024px) {
   .br-footer .br-visit { min-height: 420px; padding-top: 64px; padding-bottom: 64px; }
 }
+
+/* ---- 直す回13（REVIEW6_flow_top 高1・高2）---- */
+/* 高1: スマホでもタブの行の右の端に値段を止めて出す（AppTabs の pin・/chopper/・/ebike/）。タブはその下を横に流れる・値段の左に紙の地の影。
+   予約のボタン（slot）はスマホでは出さない（下のバーが同じ役）。タブの高さ 48px は変えない */
+@media (max-width: 1023px) {
+  .app-tabs--pin .app-tabs__in { position: relative; }
+  .app-tabs--pin .app-tabs__rail::after { content: ""; flex: none; width: 112px; }   /* 最後のタブも値段の左まで送れる */
+  .app-tabs--pin .app-tabs__cta { display: flex; align-items: center; position: absolute; top: 0; bottom: 1px; right: 0; padding: 0 var(--app-pad-x) 0 6px; background: var(--d8-paper); }
+  .app-tabs--pin .app-tabs__cta::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 28px; background: linear-gradient(to right, rgba(250, 248, 245, 0), var(--d8-paper)); }
+  .app-tabs--pin .app-tabs__cta > :not(.app-tabs__price) { display: none; }
+  .t-paper .app-tabs--pin .app-tabs__price { display: inline; font-size: 19px; }
+  .t-paper .app-tabs--pin .app-tabs__price small { font-size: 12px; }
+}
+/* 高2: CHOPPER の 4・6・8 HOURS の行は行ごと予約へのリンク（D8PriceRows の行の target）。右の端に →・行の全体が押せる（a の ::after を行に広げる） */
+.d8-prices__r--go { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "k p g" "n n g"; transition: background-color .18s ease; }
+.d8-prices__go { grid-area: g; align-self: center; display: grid; place-items: center; width: 28px; min-height: 44px; color: var(--d8-ink); font-family: var(--d8-font-d); font-weight: 800; font-size: 24px; line-height: 1; text-decoration: none; transition: transform .2s ease; }
+.d8-prices__go::after { content: ""; position: absolute; inset: 0; }
+.d8-prices__r--go.is-strong .d8-prices__go { color: #fff; }
+.d8-prices__go:focus-visible { outline: none; }
+.d8-prices__r--go:has(.d8-prices__go:focus-visible) { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .d8-prices__r--go:hover { background: #F6F3EF; }
+  .d8-prices__r--go.is-strong:hover { background: #2A2522; }
+  .d8-prices__r--go:hover .d8-prices__go { transform: translateX(4px); }
+  .d8-prices__r--go:hover .d8-prices__k { color: var(--d8-red); }
+  .d8-prices__r--go.is-strong:hover .d8-prices__k { color: #fff; }
+}
+@media (min-width: 1024px) {
+  .d8-prices__r--go { grid-template-columns: 150px minmax(0, 1fr) auto auto; grid-template-areas: "k n p g"; }
+  .d8-prices--stack .d8-prices__r--go { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "k p g" "n n g"; }
+}
+/* 中3: 名前の欄の見本「名前（免許証かパスポートと同じ）」はスマホの狭い欄で切れる＝スマホだけ2行まで折る（欄の高さは字に合わせる） */
+@media (max-width: 767px) {
+  .d8-fm-name .d8-fm-in { height: auto; min-height: 38px; padding-block: 6px; }
+  .d8-fm-name .d8-fm-ph { white-space: normal; line-height: 1.35; word-break: auto-phrase; }
+}

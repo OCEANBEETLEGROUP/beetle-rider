@@ -34,6 +34,9 @@
  *     buttons は product="both" で targets があるときだけ効く（前の2つのボタン）。01 の題は選ぶ物に合わせる（t0）・日にちの帯に曜日・22 は斜線。
  *     名前の欄は字を欄の中に（予約の画面と同じ言葉）・カードの欄は「カード番号」と MM / YY の薄い字（試しの番号とブランドは出さない）。
  *     CHOPPER（product="chopper"）は 01 の実物の上に「免許を確かめてから日にちへ」（予約の画面は日にちの前に免許の確認。lic={false} で出さない）
+ *   直す回13（REVIEW6_flow_top 4・6・9）: 免許の1行は実物の上から外し、題の下の1行の後ろに1文「はじめに免許の国を選びます。」（3列の頭がそろう・lic={false} で出さない）。
+ *     日にちの帯は決め打ちをやめ、組み立てた日（東京の日付）から7日・開いた時に見た人の今日から7日に入れ直す（今日＝斜線・4日目＝選んだ形・曜日はその日の曜日）。
+ *     スクリプトが動かなくても組み立てた日の7日が残る。03 の下のボタンには data-bar-away（画面に入っている間はスマホの下のバーを下げる＝ボタンは画面に1本）
  */
 import AppBook from '../app/AppBook.astro';
 import BookButton from '../BookButton.astro';
@@ -54,7 +57,10 @@ const c = en ? d8BookFlow.en : d8BookFlow.ja;
 const dayOver = Astro.props.day ?? Astro.props.note ?? Astro.props.line ?? Astro.props.closeLine;
 // 直す回7: 既定は予約の事実（無料キャンセル）だけ。arrive を付けると前の「当日は◯分前・駅から徒歩◯分」
 const arriveLine = `${c.arrive[product]}${en ? ' ' : ''}${c.day.walk(travelTimes.walk.min)}`;
-const day = dayOver === false || dayOver === '' ? '' : (dayOver ?? (Astro.props.arrive ? arriveLine : c.day[product]));
+const showLic = product === 'chopper' && Astro.props.lic !== false;
+const day0 = dayOver === false || dayOver === '' ? '' : (dayOver ?? (Astro.props.arrive ? arriveLine : c.day[product]));
+// 直す回13（REVIEW6 9）: CHOPPER は題の下の1行の後ろに「はじめに免許の国を選びます。」（前は 01 の実物の上の 13px の1行）
+const day = showLic ? (day0 ? `${day0} ${c.mock.lic}`.replace(/。 /g, '。') : c.mock.lic) : day0;
 // 直す回4（採点の崩れ 12 の続き）: 日本語は「。」で切った1文ずつを inline-block に＝文の途中（「鎌倉駅から／徒歩5分。」）で折らない。HTML が入った day はそのまま
 const dayHtml = day && !en && !/[<>]/.test(day) ? day.replace(/[^。]+。?/g, (m) => `<span class="d8-sent">${m}</span>`) : day;
 const surface = Astro.props.surface ?? (product === 'both' ? 'white' : 'band');
@@ -67,8 +73,10 @@ const btnTone = tone ?? (product === 'ebike' ? 'pink' : 'red');
 const pad = (n: number) => String(n).padStart(2, '0');
 const last = c.steps.length - 1;
 // 小さい実物の中身（字は予約の画面と同じ。値段は prices.ts）
-const days = [22, 23, 24, 25, 26, 27, 28];   // 2026-12-22 は火曜（曜日は c.mock.wd）
-const dayOn = 25, dayOff = 22;
+// 直す回13（REVIEW6 4）: 組み立てた日（東京）から7日。開いた時は下のスクリプトが見た人の今日から入れ直す。曜日は c.mock.wd（日曜から）
+const tk = new Date(Date.now() + 9 * 3600 * 1000);   // 東京の日付（UTC の値で読む）
+const days = Array.from({ length: 7 }, (_, k) => { const x = new Date(Date.UTC(tk.getUTCFullYear(), tk.getUTCMonth(), tk.getUTCDate() + k)); return { d: x.getUTCDate(), w: x.getUTCDay() }; });
+const OFF = 0, ON = 3;   // 今日＝斜線・4日目＝選んだ形
 // 01 の選ぶ物（直す回9 REVIEW4 E）: 1つの車両のページは、その車両の時間を2つ（値段は prices.ts）。ホームは車両2つの「〜から」
 const pick = (rows: { hours: number; yen: number }[], hs: number[], on: number) =>
   hs.map((h) => { const r = rows.find((x) => x.hours === h)!; return { n: hoursLabel(h), p: yen(r.yen), on: h === on }; });
@@ -84,7 +92,6 @@ const goTarget = product !== 'both' ? target : undefined;
 const goTone = btnTone;
 // 01 の題（直す回11 N5）: 「|」で2つに割って、スマホの左の列でそこだけで折る
 const t0 = (c.t0?.[product] ?? c.steps[0].t).split('|');
-const showLic = product === 'chopper' && Astro.props.lic !== false;
 ---
 <div class:list={['d8-flow', `d8-flow--${surface}`, !showBtns && 'd8-flow--nobtn', !day && 'd8-flow--noday', klass]}>
   <div class="d8-flow__hd">
@@ -102,8 +109,7 @@ const showLic = product === 'chopper' && Astro.props.lic !== false;
           <div class="d8-flow__m">
             {i === 0 && (
               <div class="d8-fm-date" aria-hidden="true">
-                {showLic && <span class:list={['d8-fm-lic', !en && 'd8-jp']}>{c.mock.lic}</span>}
-                <span class="d8-fm-days">{days.map((d, k) => <span class:list={['d8-fm-day', d === dayOn && 'is-on', d === dayOff && 'is-off']}><small class:list={['d8-fm-wd', !en && 'd8-jp']}>{c.mock.wd[k]}</small><span class="d8-fm-dn">{d}</span></span>)}</span>
+                <span class="d8-fm-days" data-fm-days data-wd={c.mock.wd.join(',')}>{days.map((x, k) => <span class:list={['d8-fm-day', k === ON && 'is-on', k === OFF && 'is-off']}><small class:list={['d8-fm-wd', !en && 'd8-jp']}>{c.mock.wd[x.w]}</small><span class="d8-fm-dn">{x.d}</span></span>)}</span>
                 <span class="d8-fm-bikes">{bikes.map((b) => <span class:list={['d8-fm-bike', b.on && 'is-on']}><b>{b.n}</b><i>{'pre' in b && b.pre && <span class="d8-fm-pre">{b.pre}</span>}{b.p}</i></span>)}</span>
               </div>
             )}
@@ -129,12 +135,12 @@ const showLic = product === 'chopper' && Astro.props.lic !== false;
     )}
     {/* 直す回11（REVIEW5 N2）: 予約のボタンはこれ1本（どのページも同じ形）。03 の「その場で確定。」と行き先の字を1つのボタンに */}
     {goTarget ? (
-      <BookButton target={goTarget} class={`d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}`} data-book-at={at}>
+      <BookButton target={goTarget} class={`d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}`} data-book-at={at} data-bar-away>
         <span class:list={['d8-fm-ok__t', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</span>
         <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{one}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
       </BookButton>
     ) : (
-      <a class={`${BOOKING_USES_BOKUN ? '' : 'bokunButton '}d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}`} href={bookingHomeUrl(lang)} data-book-plan="home" data-book-at={at}>
+      <a class={`${BOOKING_USES_BOKUN ? '' : 'bokunButton '}d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}`} href={bookingHomeUrl(lang)} data-book-plan="home" data-book-at={at} data-bar-away>
         <span class:list={['d8-fm-ok__t', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</span>
         <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{one}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
       </a>
@@ -147,3 +153,17 @@ const showLic = product === 'chopper' && Astro.props.lic !== false;
     </div>
   )}
 </div>
+
+<script>
+  // 直す回13（REVIEW6 4）: 日にちの帯を見た人の今日から7日に（組み立てた日の7日を入れ直すだけ。印の位置＝今日・4日目は同じ）
+  document.querySelectorAll<HTMLElement>('[data-fm-days]').forEach((box) => {
+    const wd = (box.dataset.wd || '').split(',');
+    const t = new Date();
+    box.querySelectorAll<HTMLElement>('.d8-fm-day').forEach((el, k) => {
+      const x = new Date(t.getFullYear(), t.getMonth(), t.getDate() + k);
+      const n = el.querySelector('.d8-fm-dn'), w = el.querySelector('.d8-fm-wd');
+      if (n) n.textContent = String(x.getDate());
+      if (w && wd.length === 7) w.textContent = wd[x.getDay()];
+    });
+  });
+</script>

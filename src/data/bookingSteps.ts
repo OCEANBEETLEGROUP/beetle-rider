@@ -29,7 +29,9 @@ export const d8BookFlow = {
     t0: { both: '日にちと|車両を選ぶ', chopper: '日にちと|時間を選ぶ', ebike: '日にちと|時間を選ぶ' },
     // 直す回11（REVIEW5 N1・N4・N6・N7）: name は予約の画面（guest-ui/guest.js の name）と同じ言葉。予約の画面が変えたら、ここも合わせる。
     //   card・exp はカードの欄の薄い字（試しの番号やブランドは出さない）。wd は日にちの帯の曜日（12/22〜28）。lic は CHOPPER の 01 の上の1行（予約の画面は日にちの前に免許の確認）
-    mock: { name: '名前（パスポートと同じ）', card: 'カード番号', exp: 'MM / YY', wd: ['火', '水', '木', '金', '土', '日', '月'], lic: '免許を確かめてから日にちへ', from: (y: string) => `${y}〜` },
+    // 直す回13（REVIEW6_flow_top 3・4・9）: name は予約の画面が「日本の免許＝免許証と同じ・ほか＝パスポートと同じ」になったので、両方に合う言い方。
+    //   wd は日曜から土曜の7つ（日にちの帯は開いた日から7日・曜日はその日の曜日）。lic は実物の上から外し、題の下の1行の後ろに足す1文
+    mock: { name: '名前（免許証かパスポートと同じ）', card: 'カード番号', exp: 'MM / YY', wd: ['日', '月', '火', '水', '木', '金', '土'], lic: 'はじめに免許の国を選びます。', from: (y: string) => `${y}〜` },
   },
   en: {
     title: 'HOW TO BOOK.',
@@ -43,7 +45,7 @@ export const d8BookFlow = {
     day: { chopper: 'Free cancellation 5 or more days before.', both: '', ebike: 'Free cancellation up to 24 hours before.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
     arrive: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.' },
     t0: { both: 'PICK A DATE|& BIKE', chopper: 'PICK A DATE|& HOURS', ebike: 'PICK A DATE|& HOURS' },
-    mock: { name: 'Full name (as on passport)', card: 'Card number', exp: 'MM / YY', wd: ['TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', 'MON'], lic: 'License check, then dates', from: (y: string) => `FROM ${y}` },
+    mock: { name: 'Full name (as on passport)', card: 'Card number', exp: 'MM / YY', wd: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], lic: 'You pick your license country first.', from: (y: string) => `FROM ${y}` },
   },
 } as const;
 

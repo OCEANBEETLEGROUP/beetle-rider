@@ -8,6 +8,9 @@
  *   前の写真つきのカード4枚（4H・6H・8H・2 DAYS）はやめた（同じような写真で、2 DAYS が4枚目に並ぶとプランが4つで終わりに見えた）
  *   値段は prices.ts から。新しい額・約束は書かない。
  *   直す回5（スマホの長さ）: スマホは「足すとき」を開く行1つ（題の下に中身の1行・中に同じ表と「くわしく」の文）
+ *   直す回13（REVIEW6_flow_top 高2・7・8）: 4・6・8 HOURS の3行を行ごと予約へのリンクに（右の端に →・行き先は下のボタンと同じ chopper-day。8 HOURS の墨は #63 の答え待ちで残す）。
+ *     キャンセルの1行は PC も出さない（すぐ下の HOW TO BOOK の題の下・ボタンの「その場で確定。」・FAQ にある）。
+ *     PC の「料金に込み」はスマホと同じ1行（左に小さい題）にして2枚の面の下に通しで置き、「足すとき」はその下に幅いっぱいの表と「くわしく」
  * props: lang／bikes（車両の数。無ければ 8）
  */
 import D8Head from '../d8/D8Head.astro';
@@ -30,7 +33,8 @@ const notes: Record<number, string> = {
   6: L('海沿いをもっと先まで', 'Further down the coast'),
   8: L('箱根まで日帰り', 'Hakone and back'),
 };
-const dayRows = chopperDay.map((p) => ({ label: hoursLabel(p.hours), note: notes[p.hours], price: yen(p.yen), strong: p.hours === 8 }));
+const book0 = L('空いてる日を見る', 'CHECK OPEN DATES');
+const dayRows = chopperDay.map((p) => ({ label: hoursLabel(p.hours), note: notes[p.hours], price: yen(p.yen), strong: p.hours === 8, target: { cls: 'chopper' as const, plan: 'chopper-day', lang }, go: book0, at: `chopper-price-${p.hours}h` }));
 
 // 連泊（2〜7日は見せる・8〜14日は開く行）
 const dl = (d: number) => (en ? daysLabel(d) : daysJa(d));
@@ -46,8 +50,7 @@ const restSpanSp = restSp.length ? `${restSp[0].days}〜${restSp[restSp.length -
 const spanTitle = (span: string) => L(`${span}日の料金`, `${span.replace('〜', ' TO ')} DAYS`);
 
 const book = L('空いてる日を見る', 'CHECK OPEN DATES');
-// 直す回1（CHECK1 の 18）: キャンセルの1行は面の外に離さず、各面のボタンのすぐ下に（今の文のまま）
-const cancel = L('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.');
+// 直す回13（REVIEW6 7）: 面の下のキャンセルの1行（前の直す回1 CHECK1 の 18）は PC でも出さない＝同じ事実はすぐ下の HOW TO BOOK の題の下（5日以上前は無料キャンセル。）とボタン（その場で確定。）・FAQ のキャンセルの答え
 // 直す回3（REVIEW2_chopper_info 中13）: 左右の面とも同じ1行（車両のページと同じ。前の右だけの短い版はやめた）
 const extrasRows = en
   ? [
@@ -62,7 +65,6 @@ const extrasRows = en
       ['返すときガソリンが9割に届かない', yen(extras.chopperFuelFlat)],
       ['高速の料金とガソリン代', '実費'],
     ];
-const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'] : ['ヘルメット', 'グローブ', '対人対物の保険', '出発前のレクチャー'];
 ---
 <div class="cpp8">
   <D8Head title="PRICE." sub={L(`${bikes}台とも同じ料金。税込みです。`, `${bikes} bikes. One price. Tax included.`)} id="price-t" />
@@ -72,8 +74,7 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
       <p class="d8-panel__h"><span class="d8-label">DAY RIDE</span><small>{L('その日のうちに返す', 'Back the same day')}</small></p>
       <D8PriceRows rows={dayRows} tall class="cpp8__day" />
       <div class="cpp8__btn">
-        <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} lang={lang} block data-book-at="chopper-price-day">{book}</AppBook>
-        <p class="cpp8__cx">{cancel}</p>
+        <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} lang={lang} block data-book-at="chopper-price-day" data-bar-away>{book}</AppBook>
       </div>
     </div>
     <div class="d8-panel cpp8__p" id="multi">
@@ -96,22 +97,23 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
       </div>
       <p class="cpp8__go">{L('箱根・富士・東京の夜。泊まりで走ります。', 'Stay over for Hakone, Mt. Fuji or Tokyo by night.')}</p>
       <div class="cpp8__btn">
-        <AppBook target={{ cls: 'chopper', plan: 'chopper-multiday', lang }} lang={lang} block data-book-at="chopper-price-multi">{book}</AppBook>
-        <p class="cpp8__cx">{cancel}</p>
+        <AppBook target={{ cls: 'chopper', plan: 'chopper-multiday', lang }} lang={lang} block data-book-at="chopper-price-multi" data-bar-away>{book}</AppBook>
       </div>
     </div>
   </div>
 
-  <div class="d8-split d8-split--gap d8-split--top d8-block cpp8__more">
+  <div class="d8-block cpp8__more">
     <div>
-      <p class="d8-panel__h cpp8__inch"><span class="d8-label">{L('料金に込み', 'INCLUDED')}</span></p>
-      <ul class="d8-list cpp8__inc">{inc.map((s) => <li>{s}</li>)}</ul>
-      {/* 直す回12: スマホは題の行（線つき）をやめ、左に小さい題・右に中身の1つの行（同じ4つ） */}
+      {/* 直す回12: スマホは題の行（線つき）をやめ、左に小さい題・右に中身の1つの行（同じ4つ）。直す回13（REVIEW6 8）: PC も同じ1行（前の1語1行の4行はやめた） */}
       <p class="cpp8__inc1"><b class:list={['d8-label', !en && 'd8-jp']}>{L('料金に込み', 'INCLUDED')}</b><span>{L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャー', 'Helmet, gloves, liability insurance and a pre-ride briefing.')}</span></p>
     </div>
     <div class="cpp8__expc">
       <p class="d8-panel__h"><span class="d8-label">{L('足すとき', 'EXTRAS')}</span></p>
-      <D8Table align={['l', 'r']} strong={[true, false]} rows={extrasRows} class="cpp8__ex" />
+      {/* 直す回13（REVIEW6 8）: 幅いっぱいの表は値段が遠いので、PC は2つの表を横に2列（4行を2行ずつ・同じ行と同じ字）。768〜1023px は縦に続く */}
+      <div class="d8-split d8-split--gap cpp8__ex2">
+        <D8Table align={['l', 'r']} strong={[true, false]} rows={extrasRows.slice(0, 2)} class="cpp8__ex" />
+        <D8Table align={['l', 'r']} strong={[true, false]} rows={extrasRows.slice(2)} class="cpp8__ex" />
+      </div>
       <D8Details title={L('くわしく', 'Details')} id="price-details">
         <AppFees kind="chopper" lang={lang} only={['gas', 'tandem', 'waiver']} class="cpp8__fees" />
       </D8Details>
@@ -142,12 +144,11 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
   .cpp8 :global(.cpp8__p .d8-det > summary) { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
   :global(html[lang="ja"]) .cpp8 :global(.cpp8__p .d8-det > summary) { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; }
   .cpp8__go { margin: 20px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.5; color: var(--d8-ink); }
-  .cpp8__cx { margin: 12px 0 0; font-family: var(--d8-font-b); font-size: 14px; line-height: 1.5; color: var(--d8-ink2); }
   /* 直す回1（CHECK1 の 17）: PC で2枚を同じ高さにすると DAY RIDE の 8 HOURS の下が約 200px 空いた。
      3行を面の高さいっぱいに等分して伸ばし（行は「時間と値段」を1段目・行ける所を2段目）、空きを作らない。スマホ（縦に積む）は今のまま */
   @media (min-width: 1024px) {
     .cpp8 :global(.cpp8__day) { flex: 1 1 auto; display: flex; flex-direction: column; }
-    .cpp8 :global(.cpp8__day .d8-prices__r) { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k p" "n n"; align-content: center; gap: 10px 16px; }
+    .cpp8 :global(.cpp8__day .d8-prices__r) { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "k p g" "n n g"; align-content: center; gap: 10px 16px; }
     .cpp8 :global(.cpp8__day .d8-prices__k) { font-size: 34px; }
     .cpp8 :global(.cpp8__day .d8-prices__n) { font-size: 16px; }
     .cpp8 :global(.cpp8__day .d8-prices__p) { font-size: 52px; }
@@ -155,10 +156,6 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
   /* 込み・足すとき */
   .cpp8__more :global(.d8-panel__h) { border-bottom-width: 2px; margin-bottom: 0; }
   .cpp8 :global(.cpp8__ex td) { padding-block: 16px; }
-  /* 直す回5: 左の「料金に込み」の行（50px）を右の「足すとき」の行（61px）と同じ高さに＝左右の線の位置がそろう */
-  @media (min-width: 768px) {
-    .cpp8 :global(.cpp8__inc > li) { display: flex; align-items: center; min-height: 61px; box-sizing: border-box; }
-  }
   .cpp8 :global(.cpp8__ex td small) { margin-left: 6px; font-weight: 400; font-size: 14px; color: var(--d8-ink2); }
   .cpp8 :global(.cpp8__ex td.is-r) { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
   :global(html[lang="ja"]) .cpp8 :global(.cpp8__ex td.is-r) { font-size: 20px; }
@@ -173,31 +170,28 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
     .cpp8__two { gap: 16px; }
   }
   /* 直す回2（REVIEW1 中2）: スマホは連泊の表を 2〜4日・込みは1つの文 */
-  .cpp8__sp, .cpp8__inc1, .cpp8__exsp { display: none; }
+  .cpp8__sp, .cpp8__exsp { display: none; }
   .cpp8 :global(.cpp8__exdet > summary > span:first-child) { display: grid; gap: 2px; }
   .cpp8 :global(.cpp8__exdet > summary small) { font-weight: 400; font-size: 14px; line-height: 1.5; color: var(--d8-ink2); }
   .cpp8 :global(.cpp8__exdet .cpp8__ex) { margin-bottom: 8px; }
   .cpp8 :global(.cpp8__exdet > .d8-det__a) { padding-right: 0; }
-  .cpp8__inc1 { margin: 16px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--d8-ink); }
+  /* 直す回13（REVIEW6 8）: 込みは PC も1行（左に小さい題・右に4つ）。「足すとき」はその下に幅いっぱい */
+  .cpp8__inc1 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: baseline; margin: 0; padding: 18px 0; border-bottom: 1px solid var(--d8-line); font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--d8-ink); }
+  .cpp8__inc1 > b { font-size: 15px; white-space: nowrap; }
+  .cpp8__expc { margin-top: 32px; }
+  .cpp8__ex2 { row-gap: 0; }
+  .cpp8 :global(.cpp8__ex2 .cpp8__ex) { margin: 0; }
   @media (max-width: 767px) {
-    .cpp8__pc, .cpp8 :global(.cpp8__inc), .cpp8__expc { display: none; }
+    .cpp8__pc, .cpp8__expc { display: none; }
     .cpp8__exsp { display: block; }
-    .cpp8__more { gap: 24px; }
     .cpp8__sp { display: block; }
-    .cpp8__inc1 { display: block; }
-    /* 直す回6（スマホの長さ）: 連泊の面のキャンセルの1行は、すぐ上の1日の面と同じ文＝スマホは1日の面の方だけ（連泊の予約のボタンは残す） */
-    #multi .cpp8__cx { display: none; }
     /* 直す回12（W45 トップの次の区画を短く）: 1日の3行 84 → 72px・ボタンの上 28 → 20px・連泊の「箱根・富士・東京の夜」の1行は外す（行き先は THE ROAD の地図とカードにある）。
        込みは題の行をやめて1つの行（左に題）。値段・キャンセルの文は全部そのまま */
     .cpp8 :global(.d8-prices__r) { min-height: 64px; }
     .cpp8__btn { padding-top: 20px; }
-    /* キャンセルの1行はスマホでは出さない＝すぐ下の HOW TO BOOK の題の下「5日以上前は無料キャンセル。」とボタンの「その場で確定。」が同じ事実（PC は今のまま） */
-    .cpp8__cx { display: none; }
     .cpp8__more { margin-top: 24px; }
     .cpp8__go { display: none; }
-    .cpp8__inch { display: none; }
-    .cpp8__inc1 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: baseline; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--d8-line); font-size: 15px; }
-    .cpp8__inc1 > b { font-size: 13px; white-space: nowrap; }
-    .cpp8__more { gap: 0; }
+    .cpp8__inc1 { gap: 12px; padding: 14px 0; font-size: 15px; }
+    .cpp8__inc1 > b { font-size: 13px; }
   }
 </style>

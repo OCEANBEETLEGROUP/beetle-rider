@@ -9,17 +9,20 @@
  *   今いる区画は下に 2px の赤い線（白い面の札にしない）。見た目は src/styles/d8.css の 3-3。前の地のページ（t-deep）は前の見た目のまま
  * 直す回2（REVIEW1_home H2・REVIEW1_ebike M11）: 右の予約のボタン（slot）は既定で出さない。ヘッダーの BOOK がいつも上に張り付いていて、
  *   その真下に同じ赤いボタンがもう1つ並んでいた。ページの係が slot に入れたままでも出ない（前の使い方のまま壊れない）。出したいときだけ book を付ける。値段の字（price）は出す
+ * 直す回13（REVIEW6_flow_top 高1）: pin を付けると、スマホ（1023px まで）でもタブの行の右の端に値段（price）だけを止めて出す（タブはその下を横に流れる・値段の左に紙の地の影）。
+ *   予約のボタン（slot）はスマホでは出さない（下のバーが同じ役）。英語の "FROM ¥28,000" は FROM を小さい字に。今は /chopper/・/ebike/ だけ
  * 🔴 張り付く位置（top: --br-head-h）・スマホでヘッダーを引っこめる動き・飛んだ先の止まる位置（scroll-padding-top）は土台が決める＝係は上書きしない。
  *    区切りの側は id を付けるだけでよい（scroll-margin-top を書かない）。1ページに1つ。
  */
-interface Props { items: { label: string; href: string }[]; label: string; price?: string; book?: boolean; class?: string; id?: string; }
-const { items, label, price, book = false, class: klass, id } = Astro.props;
+interface Props { items: { label: string; href: string }[]; label: string; price?: string; book?: boolean; pin?: boolean; class?: string; id?: string; }
+const { items, label, price, book = false, pin = false, class: klass, id } = Astro.props;
 const showBook = book && Astro.slots.has('default');
 const hasCta = showBook || !!price;
+const pm = pin && price ? price.match(/^(FROM )(.+)$/) : null;
 ---
-<nav class:list={['app-tabs', klass]} id={id} aria-label={label}>
+<nav class:list={['app-tabs', pin && price && 'app-tabs--pin', klass]} id={id} aria-label={label}>
   <div class="app-wrap app-tabs__in">
     <div class="app-tabs__rail">{items.map((it, i) => <a class="app-tabs__t" href={it.href} aria-current={i === 0 ? 'true' : undefined}>{it.label}</a>)}</div>
-    {hasCta && <div class="app-tabs__cta">{price && <span class="app-tabs__price">{price}</span>}{showBook && <slot />}</div>}
+    {hasCta && <div class="app-tabs__cta">{price && <span class="app-tabs__price">{pm ? <><small>{pm[1].trim()}</small> {pm[2]}</> : price}</span>}{showBook && <slot />}</div>}
   </div>
 </nav>
