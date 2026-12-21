@@ -40,14 +40,14 @@ export const d8BookFlow = {
     steps: [
       { t: 'PICK A DATE', d: '' },
       { t: 'ADD RIDER|NAMES', d: '' },   // 直す回15: 予約の段 Riders
-      { t: 'PAY BY CARD', d: '' },
+      { t: 'PAY', d: '' },   // 英語のそろえ（12/22）: 予約の段 Payment・日本語「支払う」と同じ（カードは段の下の小さい実物で分かる）
     ],
     done: 'CONFIRMED ON THE SPOT.',
     doneLine: 'Confirmed on the spot.',
     homeGo: 'START BOOKING',
     day: { chopper: 'Free cancellation 5 or more days before.', both: '', ebike: 'Free cancellation up to 24 hours before.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
     arrive: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.' },
-    t0: { both: 'PICK A DATE|& BIKE', chopper: 'PICK A DATE|& BIKE', ebike: 'PICK A DATE|& HOURS' },
+    t0: { both: 'PICK A DATE|& BIKE', chopper: 'PICK A DATE|& BIKE', ebike: 'PICK A DATE|& TIME' },   // 英語のそろえ（12/22）: E-BIKE は予約の段 Dates & time・日本語「日にちと時間を選ぶ」と同じ
     mock: { name: 'Full name (as on passport)', card: 'Card number', exp: 'MM / YY', wd: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], lic: 'You pick your license country first.', from: (y: string) => `FROM ${y}` },
   },
 } as const;
