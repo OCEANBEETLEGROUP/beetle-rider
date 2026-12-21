@@ -268,7 +268,8 @@ const websiteLd = {
   {/* 遅さ2（2026-12-22）: gtag の本体（gtag/js・約 180KB＋Google 広告の分 約 170KB）を読む時刻だけ後ろにずらす。
        dataLayer に積む所（下の gtag('js')・config 3つ・ページの gtag('event'…)）は今のまま＝本体が読まれたときに積んだ順に送られる。
        読む時: ページの load のあと手が空いたとき（requestIdleCallback・最長 2 秒待つ）／最初の操作（指・キー・スクロール）／どれも無くても 4 秒後。
-       予約のボタンを本体より先に押されたときは、下の Site_BookNow_Click の所が本体を読んで送ってから予約へ進む（window.__brGtag） */}
+       予約のボタン（.bokunButton）にマウスが乗った時も読み始める（押すまでの間に来やすくする。指で押す時は最初の操作の pointerdown・touchstart で読み始める）。
+       予約のボタンは待たずにすぐ進む（2026-12-22 予約のボタンはすぐ進む）＝本体が来る前に押された分は積むだけで、ページが離れる前に本体が来なければ消える（予約の画面の側の数え方は下の Site_BookNow_Click の注） */}
   <script is:inline>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -290,6 +291,7 @@ const websiteLd = {
       var evs = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
       function first() { evs.forEach(function (n) { removeEventListener(n, first, true); }); load(); }
       evs.forEach(function (n) { addEventListener(n, first, { capture: true, passive: true }); });
+      addEventListener('pointerover', function (e) { var t = e.target; if (!G.asked && t && t.closest && t.closest('.bokunButton')) load(); }, { capture: true, passive: true });
       function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(load, { timeout: 2000 }); }
       if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
       setTimeout(load, 4000);
@@ -399,33 +401,17 @@ const websiteLd = {
 
   {/* Google Ads Conversion: Site_BookNow_Click を全ページ・全予約ボタン(.bokunButton=E-BIKE/Chopper共通)で発火 */}
   {/* P-MAXの最適化信号の本体。イベント委譲で遅延描画ボタンも捕捉。重複発火防止のためここに一元化 */}
-  {/* 遅さ2（2026-12-22）: gtag の本体を後から読むので、本体がまだ来ていないうちに押されたときだけ、本体を読んで送ってから予約へ進む
-       （前と同じ送り: Google 広告の conversion と、GA4 が外へのリンクで送る click。送る中身・名前・ID は前と同じ）。
-       ・本体（GA4 と Google 広告の両方）がもう来ていれば、前とまったく同じ（何も止めない・送るだけ）
-       ・来ていなければ: リンクへ進むのを止める → 本体を読む → conversion を積む（本体が両方来て送りが出たら進む・最長 2.5 秒で進む）。
-         GA4 の click（外へのリンクの印・前は本体が自分で送っていた）は、本体が押したときにまだ居ないので、同じ名前と中身でここから積む
-       ・新しいタブで開く押し方（Ctrl・Cmd・中のボタン・target=_blank）はこのページが残る＝止めずに積むだけ */}
+  {/* 予約のボタンはすぐ進む（2026-12-22）: 押したら待たずに予約へ進む（前の「本体を読んでから最長 2.5 秒で進む」はやめた）。送る中身・名前・ID は前と同じ。
+       ・本体（GA4 と Google 広告）が来ていれば: 前と同じく conversion を送るだけ（送りっぱなし）。GA4 の click は本体が自分で送る（GA4 の本体は beacon で送る＝ページが離れても届く）
+       ・本体がまだなら: 待たない。conversion と GA4 の click（外へのリンクの印・本体が居れば本体が送る分を同じ名前と中身で）を dataLayer に積み、本体を読み始めて進む。
+         ページが離れる前に本体が来れば送られ、来なければ消える。手作りの送り方（Measurement Protocol など）はしない
+       ・消えた分は予約の画面の側で数える: 予約の画面（beetle-rider-booking の guest-ui）には gtag は無い。utm-tracker.js が付けた印（utm・gclid・fbclid・fbc・fbp など）を予約に残し、
+         予約が確定したらサーバーから Google 広告（uploadClickConversions）と Meta CAPI（Purchase）に送る＝「押した数」ではなく「確定した予約」を数える */}
   <script>
     (function () {
       var SEND_TO = 'AW-17694685527/CUJHCP_b_aMcENfyvfVB';
       var w = window as any;
       var ready = (id: string) => !!(w.google_tag_manager && w.google_tag_manager[id]);
-      // 本体がまだのときに押された分（最後の受け手 window で、進むのを止めるか決めてから積む）
-      var pending: { ev: Event; params: any; a: HTMLAnchorElement | null; newTab: boolean; done: boolean } | null = null;
-      var flush = (p: NonNullable<typeof pending>, hold: boolean) => {
-        if (p.done) return;
-        p.done = true;
-        w.gtag('event', 'conversion', p.params);
-        if (hold && p.a) {
-          // 進むのは、GA4 と Google 広告の本体が両方来て、積んだ送りが出たあと（来てから 0.2 秒）。来なくても 2.5 秒で進む。
-          // （gtag の event_callback は Google 広告の本体が来る前に呼ばれることがある＝使わない。送る中身は前と同じ）
-          var a = p.a, went = false;
-          var go = function () { if (went) return; went = true; location.href = a.href; };
-          var wait = function () { if (went) return; if (ready('G-7BY8Q8C33D') && ready('AW-17694685527')) setTimeout(go, 200); else setTimeout(wait, 50); };
-          wait();
-          setTimeout(go, 2500);
-        }
-      };
       document.addEventListener('click', function (e) {
         var btn = (e.target as HTMLElement)?.closest?.('.bokunButton') as HTMLElement | null;
         if (!btn) return;
@@ -436,14 +422,12 @@ const websiteLd = {
           value: value,
           currency: 'JPY',
           transaction_id: '',
+          // transport_type: 'beacon' は付けない: Google 広告の送りでは送り方は変わらず、中身（data=event=conversion;transport_type=beacon）に足されてしまう（12/22 手元で確かめた）
         };
         var gaReady = ready('G-7BY8Q8C33D'), awReady = ready('AW-17694685527');
-        if (gaReady && awReady) {
-          w.gtag('event', 'conversion', params);   // 前とまったく同じ
-        } else {
+        if (!gaReady || !awReady) {
           if (w.__brGtag) w.__brGtag.load();
           var a = btn.closest('a[href]') as HTMLAnchorElement | null;
-          // GA4 の外へのリンクの click（本体が居れば本体が自分で送る＝ここでは積まない）
           if (!gaReady && a) {
             try {
               var u = new URL(a.href, location.href);
@@ -452,21 +436,10 @@ const websiteLd = {
               }
             } catch (err) {}
           }
-          var me = e as MouseEvent;
-          var newTab = !a || !/^https?:/.test(a.href) || (!!a.target && a.target !== '_self') || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey || me.button !== 0;
-          var p = pending = { ev: e, params: params, a: a, newTab: newTab, done: false };
-          setTimeout(() => flush(p, false), 0);   // 途中で止められて window まで来なかったときも、積むのは必ず
         }
-        console.log('[GAds CV] Site_BookNow_Click sent:', btn.dataset.cvPlan || 'chopper/site', 'value=¥' + value + (gaReady && awReady ? '' : '（本体を読んでから送る）'));
+        w.gtag('event', 'conversion', params);
+        console.log('[GAds CV] Site_BookNow_Click sent:', btn.dataset.cvPlan || 'chopper/site', 'value=¥' + value + (gaReady && awReady ? '' : '（本体がまだ＝積んだだけ）'));
       }, { capture: true });
-      // 最後の受け手: ほかの部品が進むのを止めていなければ（棚をずらした・別の画面を開いた などでなければ）、ここで止めて、送れてから進む
-      window.addEventListener('click', function (e) {
-        var p = pending;
-        if (!p || p.ev !== e || p.done) return;
-        var hold = !p.newTab && !e.defaultPrevented;
-        if (hold) e.preventDefault();
-        flush(p, hold);
-      });
     })();
   </script>
 </body>

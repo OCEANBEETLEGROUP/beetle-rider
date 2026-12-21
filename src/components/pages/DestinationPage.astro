@@ -267,7 +267,8 @@ const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
     </div>
   </section>
 
-  <AppTabs label={en ? 'On this page' : 'このページの中'} items={destTabs} price={fromDest}>
+  {/* そろえる C（12/22）: /chopper/ と同じ pin book＝PC は値段の右に小さい予約・スマホはタブの行の右に値段を止める（ボタンは下のバー） */}
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={destTabs} price={fromDest} pin book>
     <AppBook target={bookFirst} lang={lang} small data-book-at="dest-tabs">{book8}</AppBook>
   </AppTabs>
 
@@ -333,7 +334,8 @@ const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
   </D8Section>
 
   {/* 7. PICK YOUR RIDE: 車両の棚（/chopper/ と同じ FleetTile）。見えている間はスマホの下のバーを出さない */}
-  <D8Section id="pick" labelledby="pick-t" class="dp8-pick" data-bar-away>
+  {/* そろえる C: ON THE ROAD（紙）の下 120＋ここの上 120 の重なりをやめ、空きは 120（/chopper/ の区画の間と同じ） */}
+  <D8Section id="pick" labelledby="pick-t" class="dp8-pick" flush="top" data-bar-away>
     <D8Head title="PICK YOUR RIDE." sub={L.planNote} id="pick-t">
       <div slot="aside" class="dp8-pick__ctl">
         <span class="dp8-pick__n" data-shelf-count="dpBikes" aria-hidden="true"><b>1</b> <span>/ {vehicles.length}</span></span>
@@ -358,9 +360,10 @@ const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
   </D8Section>
 
   {/* 10. 予約の流れと締め */}
-  <D8Section id="how" flush="top" labelledby="how-t">
+  {/* そろえる C: 題を面の外（/chopper/・/ebike/ と同じ headOut・左の線 x=120）。面の外に題を出すので flush="top" は外した（免許の帯の下 120 の紙の上に題） */}
+  <D8Section id="how" labelledby="how-t">
     {/* 直す回2（REVIEW1 高1）: すぐ下の締めの帯 D8Cta（同じ赤いボタン）は外し、予約の帯はこれ1つ。締めの1行（値段とキャンセル）は帯の当日の1行の所へ（D8BookFlow の day） */}
-    <D8BookFlow lang={lang} product="chopper" target={bookFirst} at="dest-how" id="how-t" day={closeLine} />
+    <D8BookFlow lang={lang} product="chopper" target={bookFirst} at="dest-how" id="how-t" day={closeLine} headOut />
     {/* 直す回3（REVIEW2_chopper_info 中9）: GOOD TO KNOW（免許・キャンセルの開く行）と ASK の白い面は外した。免許は上の区画、キャンセルは料金と予約の帯の1行。
          DM は字のリンク1つ（/chopper/ の FAQ の左と同じ形）・ライドガイドは ON THE ROAD の各行から */}
     <p class="dp8-ask" id="ask">
@@ -377,8 +380,8 @@ const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
   <style is:global>
     /* ===== 行き先のページ（d8・12/21 夜・紙の地）。部品の形は src/styles/d8.css と d8/*。ここは並べ方だけ（.dp8-*）。
        is:global: 予約のボタンに data-astro-cid-… を足さないため ===== */
-    .dp8-crumb .d5-crumb { padding: 16px 0 16px; }
-    .dp8-crumb .d5-crumb a { color: var(--d8-ink2); }
+    .dp8-crumb .d5-crumb { padding: 2px 0; }   /* そろえる C: リンクを 44px にしたぶん上下を詰めた（前の 16px＋字 17px とほぼ同じ高さ） */
+    .dp8-crumb .d5-crumb a { color: var(--d8-ink2); display: inline-flex; align-items: center; min-height: 44px; }   /* そろえる C（12/22）: 押せる所 44px（/spots/ と同じ） */
     .dp8-crumb .d5-crumb a:hover { color: var(--d8-ink); }
     .dp8-crumb .d5-crumb [aria-current="page"] { color: var(--d8-ink); }
 
@@ -471,7 +474,7 @@ const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
       .dp8-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
     }
     @media (min-width: 1024px) {
-      .dp8-crumb .d5-crumb { padding: 20px 0; }
+      .dp8-crumb .d5-crumb { padding: 6px 0; }
       .dp8-top { height: min(78vh, 720px); min-height: 560px; }
       .dp8-top__in { padding-bottom: 64px; }
       .dp8-top__s { font-size: 19px; }

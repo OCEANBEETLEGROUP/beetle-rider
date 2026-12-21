@@ -128,7 +128,9 @@ const navLabel = (k: string) => {
      規約のページの並べ方（色・字体・線は global.css の変数、部品は skin.css の .br-*。ここは並べ方と大きさだけ）
      =========================================================================== */
   /* r6（2026-12-08）: 列 760 → 840px（FAQ と同じ）・章の間を広く・1行の長さは 40em まで（英語が 90 字を超えない） */
-  .lg { max-width: calc(840px + 2 * var(--d8-pad-x)); }   /* 読み物は真ん中の1列（PC は下で目次の列と本文の列に広げる） */
+  /* そろえる D（12/22）: 真ん中の1列（840px）をやめ、ほかのページと同じ d8-wrap の左の線（1440 で x=120）にそろえる。
+     1023px までは本文の列だけ 760px まで（1行の長さ） */
+  @media (max-width: 1023px) { .lg-body { max-width: 760px; } }
 
   /* ---- ページの上の題: 3つの規約で高さをそろえる（2026-12-02 の点検 R2-R2-13） ----
      題の長さが3つで違う（「IMPORTANT INFORMATION」だけ長い）。前は長い題のページだけ明朝が次の行に落ち、
@@ -146,7 +148,7 @@ const navLabel = (k: string) => {
   }
   @media (min-width: 1024px) {
     .lg-sec { padding-top: 72px; }
-    .lg-h1__en { font-size: 80px; }
+    /* そろえる D（12/22）: 題はホーム・CHOPPER・E-BIKE・FAQ と同じ h1 の大きさ（前は 80px。いちばん長い IMPORTANT INFORMATION も 1200px に1行で入る＝3つで同じ高さのまま） */
     .lg-h1 { margin-bottom: 36px; }
   }
   /* ---- 3つの規約の切り替え: 字のタブ（今のページは下に 2px の赤い線） ---- */
@@ -176,16 +178,18 @@ const navLabel = (k: string) => {
   .lg-toc__a { display: flex; align-items: center; min-height: 48px; box-sizing: border-box; margin: 0; padding: 10px 0; font-family: var(--d8-font-b); font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--d8-ink); text-decoration: none; }
   .lg-toc__a:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
   @media (hover: hover) { .lg-toc__a:hover { color: var(--d8-red); } }
+  /* そろえる D（12/22）: 電話・メールの字のリンクは見た目はそのまま、押せる高さを 44px に（上下 12px 足して同じだけ引く） */
+  .lg-parts :global(a[href^="tel:"]), .lg-parts :global(a[href^="mailto:"]), .lg-parts :global(a[href^="http"]) { display: inline-block; padding-block: 12px; margin-block: -12px; }
   .lg-part__h { margin: 0 0 24px; padding-top: 16px; border-top: 2px solid var(--d8-rule); }
   /* ---- 区画 ---- */
   .lg-part { margin-top: var(--d8-gap-block); scroll-margin-top: calc(var(--br-head-h) + 14px); }
   .lg-parts > .lg-part:first-child { margin-top: 48px; }
 
   @media (min-width: 1024px) {
-    .lg { max-width: calc(1200px + 2 * var(--d8-pad-x)); }
-    .lg-intro { max-width: 840px; }
-    /* 本文の列を広げた（直す回2・REVIEW1_book 18）: 目次 240px の右に本文（残りの幅いっぱい・約 890px）。本文の字は PC 16px・行間 1.9 */
-    .lg-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 72px; align-items: start; margin-top: 56px; }
+    /* 本文の列（直す回2・REVIEW1_book 18）: 本文の字は PC 16px・行間 1.9。
+       そろえる D（12/22）: FAQ と同じ 4:8 の割り（目次＝左4列・本文＝右8列 約 750px）。前の 240px＋約 890px は日本語で1行 55 字になっていた（DESIGN_BRIEF 4-3 は 34 字・62ch まで）。
+       切り替えのタブの線は FAQ と同じ全幅 */
+    .lg-body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 72px; align-items: start; margin-top: 56px; }
     .lg-parts { --d8-fs-body: 16px; --d8-lh-body: 1.9; }
     .lg-toc { position: sticky; top: calc(var(--br-head-h) + 24px); border-bottom: 0; }
     .lg-toc__list > li:last-child .lg-toc__a { border-bottom: 1px solid var(--d8-line); }

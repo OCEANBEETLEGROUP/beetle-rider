@@ -180,7 +180,8 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
         <section class="rl-sec rl-end">
           <p class:list={['rl-say rl-say--end', !en && 'rl-say--jp']}>{L.oneLine}</p>
           <div class="rl-cta">
-            <AppBook target={ebT} tone="pink" block data-book-at="rules-end">{L.cta}</AppBook>
+            {/* そろえる D（12/22）: 予約の入口の字はほかのページと同じ「空いてる日を見る／CHECK OPEN DATES」（前は rulesCopy の cta「ルールOK？ E-BIKEを予約する」。rulesCopy は変えていない・行き先も同じ） */}
+            <AppBook target={ebT} tone="pink" block data-book-at="rules-end">{bookLabel}</AppBook>
             <D8Btn href={localePath('/faq', lang) + '#ebike'} jp={!en}>{L.faqLink}</D8Btn>
           </div>
         </section>
@@ -202,9 +203,13 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
   /* ===========================================================================
      E-BIKE の交通ルールのページ（d8・紙の地）。読み物＝真ん中の1列 760px。絵だけピンクの面の上
      =========================================================================== */
-  .rl-col { max-width: 760px; margin-inline: auto; }
+  /* そろえる D（12/22）: 真ん中の1列（760px）をやめ、ほかのページと同じ左の線（d8-wrap・1440 で x=120）に置く。
+     1023px までは1列 760px まで（左ぞろえ）。1024px からは 12 列: ルールごとに 絵＝左7列・行＝右5列（DESIGN_BRIEF 4-4 の 7:5） */
+  .rl-col { max-width: 760px; margin-inline: 0; }
   .rl-top { padding-bottom: 32px; }
   .rl8 :global(.d5-crumb a) { color: var(--d8-ink2); }
+  /* パンくずの字のリンク: 見た目はそのまま、押せる高さを 44px に */
+  .rl8 :global(.d5-crumb a) { display: inline-block; padding-block: 14px; margin-block: -14px; }
   .rl8 :global(.d5-crumb a:hover) { color: var(--d8-ink); }
   .rl8 :global(.d5-crumb [aria-current="page"]) { color: var(--d8-ink); }
   .rl-top .rl-col { padding-top: 32px; }
@@ -279,7 +284,18 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
   }
   @media (min-width: 1024px) {
     .rl-sec { padding-block: 72px; }
-    .rl8 :global(.app-tabs__in) { max-width: calc(760px + var(--d8-pad-x) * 2); }
+    /* タブの行はほかのページと同じ全幅（前は 760px に絞っていた） */
+    .rl-col { max-width: none; }
+    .rl-idea > * { max-width: calc((100% - 72px) * 7 / 12); }
+    .rl-sec[id^="rule-"]:not(#rule-small) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; column-gap: 72px; align-items: start; }
+    .rl-sec[id^="rule-"]:not(#rule-small) > .rl-h { grid-column: 1 / -1; }
+    .rl-sec[id^="rule-"]:not(#rule-small) > .rl-artbox { grid-column: 1; grid-row: 2 / span 2; }
+    .rl-sec[id^="rule-"]:not(#rule-small) > .rl-list { grid-column: 2; grid-row: 2; margin-top: 0; }
+    .rl-sec[id^="rule-"]:not(#rule-small) > .rl-note { grid-column: 2; grid-row: 3; }
+    .rl-safety { max-width: 62ch; }
+    /* 一行まとめ（左7列）と予約・FAQ のボタン（右5列・縦に2つ） */
+    .rl-end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; align-items: center; }
+    .rl-end .rl-cta { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
     .rl-li { grid-template-columns: 36px minmax(0, 1fr); gap: 16px; }
     .rl-mark { width: 36px; height: 36px; }
     .rl-mark svg { width: 22px; height: 22px; }
