@@ -60,6 +60,8 @@ const D_E: DoorMedia = { poster: V + 'ebike-hero.webp', posterSet: `${V}ebike-he
 const D_C: DoorMedia = { poster: V + 'chopper-hero.webp', posterSet: `${V}chopper-hero-800.webp 800w, ${V}chopper-hero.webp 1600w`, posterSp: V + 'chopper-hero-45.webp', video: V + 'chopper-hero.mp4', videoSp: V + 'chopper-hero-45.mp4' };
 
 // 1 扉の1行（W45: 値段と免許をこの1行に入れる。値段は prices.ts）
+// 直す回18（REVIEW10 2）: 扉の写真の下絵（20px のぼかし・data URI）。写真が読み終わるまで扉の地に出す（前は黒い面）
+const lq = (k: 'ebike' | 'chopper') => `--lq:${heroLqip[k].img};--lq-sp:${heroLqip[k === 'ebike' ? 'ebikeSp' : 'chopperSp'].img}`;
 const doors = [
   {
     key: 'e', k: 'ebike', name: 'E-BIKE', href: localePath('/ebike', lang) + '/',
@@ -87,6 +89,7 @@ const homeTabs = [
 const bookC = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 import { rs } from '../../lib/rs';
+import { heroLqip } from '../../data/heroLqip';
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
@@ -96,7 +99,7 @@ import { rs } from '../../lib/rs';
   {/* 1 最初の画面: 同じ大きさの扉2つ（E-BIKE が先）。押す → 手応え → 押した扉が広がる → ページ（AppRuntime の 2）。扉の全体が1つのリンク */}
   <section class="app-doors hm-doors" aria-label={L('乗り物を選ぶ', 'Choose your ride')}>
     {doors.map((d) => (
-      <a class:list={['app-door', 'hm-door', `hm-door--${d.key}`]} href={d.href} data-k={d.k} data-vt={d.k}>
+      <a class:list={['app-door', 'hm-door', `hm-door--${d.key}`]} href={d.href} data-k={d.k} data-vt={d.k} style={lq(d.k as 'ebike' | 'chopper')}>
         {/* 直す回1（CHECK1 の 8）: 動画は幅で選ぶ（下のスクリプトが src を入れる）。止め絵は picture で動画の上に重ね、動画が実際に進むまで消さない＝読み込み中も暗い面にならない */}
         <video muted loop playsinline preload="none" data-src={d.video} data-src-sp={d.videoSp} aria-label={d.aria}></video>
         <picture class="hm-door__poster">
@@ -198,6 +201,9 @@ import { rs } from '../../lib/rs';
   /* ---- 1 扉（下地は app.css の 16）。高さ: スマホ＝2つで画面の 9 割強・PC＝min(78vh, 720px)。幕は下半分だけ（4-7） ---- */
   .hm-doors { --app-doors-h: clamp(560px, calc(var(--br-svh, 100svh) * .92 - var(--br-head-h)), 760px); max-height: none; }
   .hm-door__poster > img { transition: opacity .5s ease; }
+  /* 直す回18（REVIEW10 2）: 待つ間の地は3ページとも深い赤茶（ヘッダーの色）＋写真の下絵（ぼかした 20px の絵・写真と同じ切り方＝真ん中で cover） */
+  .hm-door { background: var(--d8-deep) var(--lq, none) 50% 50% / cover no-repeat; }
+  @media (max-width: 767px) { .hm-door { background-image: var(--lq-sp, var(--lq, none)); } }
   .hm-door__poster.is-off > img { opacity: 0; }
   /* 直す回14（REVIEW7 A1）: 2つの扉の幕を同じ濃さに（E-BIKE は砂浜の明るい絵で、同じ幕でも薄く見えた）。下から 70% → 45% で 0。E-BIKE だけ絵の明るさのぶん中ほどを足す */
   .hm-door::after { background: linear-gradient(to top, rgba(10, 10, 10, .7) 0%, rgba(10, 10, 10, .52) 22%, rgba(10, 10, 10, 0) 48%); }

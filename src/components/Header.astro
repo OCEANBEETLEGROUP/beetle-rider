@@ -68,7 +68,11 @@ const bookTarget = bikeSlug && bikeSlug !== 'ride-guide'
   : activePage === 'ebike' ? { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang }
   : undefined;
 const bookTone = activePage === 'ebike' ? 'pink' : 'red';
-const bookLabel = en ? 'BOOK' : '予約';   // d8（5-0）: 字は BOOK／「予約」
+// d8（5-0）: 字は BOOK／「予約」。直す回18（REVIEW10 1・入口の言葉）: 1280px〜は「空いてる日を見る／CHECK OPEN DATES」（ほかの予約の入口と同じ言葉）。
+//   1024〜1279px はナビと並ぶと幅が足りない（1024 で右にはみ出す）ので短い字のまま。出し分けは d8.css の 3-2（.br-hd__bk-l／.br-hd__bk-s）
+const bookLabel = en
+  ? '<span class="br-hd__bk-l">CHECK OPEN DATES</span><span class="br-hd__bk-s">BOOK</span>'
+  : '<span class="br-hd__bk-l">空いてる日を見る</span><span class="br-hd__bk-s">予約</span>';
 const groupName = t('footer.group') as string;   // 「OCEANBEETLE GROUP」（フッターの列の題と同じ）
 const groupSub = en ? 'Store / Motorcycle Sales / Parts' : 'ストア・バイク販売・パーツ';   // スマホのメニューの行の下の一言（12/11 BRIEF12b C2 の字）
 
@@ -129,7 +133,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
       ? <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={jpUrl} lang="ja" aria-label="日本語 (Japanese page)">JP</a>
       : <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={enUrl} lang="en" aria-label="English（英語のページへ）">EN</a>}
     <div class="br-hd__cta">
-      <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} small data-book-at="header">{bookLabel}</AppBook>
+      <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} small data-book-at="header"><Fragment set:html={bookLabel} /></AppBook>
     </div>
     <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__dm" href={dmUrl} target="_blank" rel="noopener" aria-label={dmLabel}><AppIc name="dm" /></a>
     <button id="hamburger" class="app-ibtn app-ibtn--sunk app-ibtn--s br-burger" type="button" aria-label={en ? 'Menu' : 'メニュー'} aria-controls="mobile-menu" aria-expanded="false">

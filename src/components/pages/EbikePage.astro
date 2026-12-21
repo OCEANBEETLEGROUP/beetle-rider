@@ -77,7 +77,8 @@ const planLine: Record<string, string> = en
   : { quick: '鶴岡八幡宮と由比ヶ浜へ。', cruise: '大仏・長谷寺・由比ヶ浜・江ノ島へ。', allday: '鎌倉と湘南を、まる一日。' };
 const widget: Record<string, string> = { quick: EBIKE_WIDGETS.quickRide, cruise: EBIKE_WIDGETS.cruise, allday: EBIKE_WIDGETS.allDay };
 // 直す回7（REVIEW3 5）: カードの下の端の帯のボタンの字
-const planBtn = (h: number) => (en ? `BOOK ${h} HOURS` : 'この時間で予約');
+// 直す回18（入口の言葉）: カードの下の帯の字も予約の入口の字「空いてる日を見る／CHECK OPEN DATES」（前は この時間で予約／BOOK n HOURS。時間はカードの頭にある・行き先の hours は前のまま）
+const planBtn = (_h: number) => bookLabel;
 const plans = ebikePlans.map((p) => ({
   ...p,
   name: t(lang, `ebike.plans.${p.key}.name` as any) as string,
@@ -202,6 +203,7 @@ const ebikeSchema = [
   },
 ];
 import { rs } from '../../lib/rs';
+import { heroLqip } from '../../data/heroLqip';
 ---
 
 <BaseLayout title={t(lang, 'meta.ebike.title') as string} description={t(lang, 'meta.ebike.desc') as string} activePage="ebike" headerLogo="ebike" schema={ebikeSchema} theme="paper">
@@ -209,7 +211,8 @@ import { rs } from '../../lib/rs';
 
     {/* 1. トップ（直す回1 の 26）: 止め絵（picture）を下に敷き、動画は再生が始まってから重ねる＝読み込むまで止め絵が必ず見える。幕は下半分だけ。右上に縦の「鎌倉散策」（明朝はここだけ） */}
     <section class="eb8-top" data-vt="ebike" aria-labelledby="eb8-top-t" data-bar-away>
-      <picture class="eb8-top__ph">
+      {/* 直す回18（REVIEW10 2）: 写真の下絵（20px のぼかし）を picture の地に（写真と同じ切り方） */}
+      <picture class="eb8-top__ph" style={`--lq:${heroLqip.ebike.img};--lq-sp:${heroLqip.ebikeSp.img}`}>
         {HERO.posterSp && <source media="(max-width: 767px)" srcset={HERO.posterSp} />}
         <img src={HERO.poster} srcset={HERO.posterSet} sizes="100vw" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
       </picture>
@@ -435,7 +438,10 @@ import { rs } from '../../lib/rs';
      =========================================================================== */
 
   /* ---- 1. トップ ---- */
-  .eb8-top { position: relative; height: max(460px, 76svh); overflow: hidden; background: var(--d8-ink); color: #fff; }
+  /* 直す回18（REVIEW10 2）: 待つ間の地は3ページとも深い赤茶（前は PC だけ黒 #0A0A0A） */
+  .eb8-top { position: relative; height: max(460px, 76svh); overflow: hidden; background: var(--d8-deep); color: #fff; }
+  .eb8-top__ph { background: var(--d8-deep) var(--lq, none) 50% 50% / cover no-repeat; }
+  @media (max-width: 767px) { .eb8-top__ph { background-image: var(--lq-sp, var(--lq, none)); background-position: 50% -31.25vw; } }
   .eb8-top__ph, .eb8-top__ph img, .eb8-top__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .eb8-top__ph img { display: block; }
   .eb8-top__v { transition: opacity .4s ease; }
@@ -501,7 +507,11 @@ import { rs } from '../../lib/rs';
   .eb8-det :global(.app-fees__r:last-child) { border-bottom: 0; }
   .eb8-det :global(.app-fees__k) { font-family: var(--d8-font-d); font-size: 14px; letter-spacing: .06em; color: var(--d8-ink); }
   .eb8-det :global(.app-fees__v) { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
-  .eb8-how { margin-top: 64px; }
+  /* 直す回18（REVIEW10 4）: 題 HOW TO BOOK. は帯の中でも、ほかの区画の題と同じく上の「くわしく」から PC 120px・スマホ 72px（前は 64px で料金にくっついて見えた）。帯の地は残す */
+  .eb8-how { margin-top: 72px; }
+  @media (min-width: 1024px) { .eb8-how { margin-top: 120px; } }
+  /* 直す回18（REVIEW10 5）: EXPLORE と同じ地のレビューの区画は上の余白 0（ホームと同じ形）＝EXPLORE の下の余白だけ空く（PC 120・スマホ 72。前は 240／144） */
+  :global(.d8-sec#routes + .d8-sec.rv) { padding-top: 0; }
 
   /* ---- 4. THE BIKE（直す回7・REVIEW3 7）---- */
   /* 台は帯の色・透明の白抜きを置く（継ぎ目なし）。影はタイヤの下に1つだけ（REVIEW1_ebike H1 の例外のまま） */
@@ -584,7 +594,11 @@ import { rs } from '../../lib/rs';
     .eb8-plan__btn { height: 52px; margin-top: 24px; font-size: 22px; }
     .eb8-plan__btn.d8-jp { font-size: 17px; }
     .eb8-fees { margin-top: 32px; }
-    .eb8-how { margin-top: 64px; }
+    /* 直す回18（REVIEW10 4）: 題 HOW TO BOOK. は帯の中でも、ほかの区画の題と同じく上の「くわしく」から PC 120px・スマホ 72px（前は 64px で料金にくっついて見えた）。帯の地は残す */
+  .eb8-how { margin-top: 72px; }
+  @media (min-width: 1024px) { .eb8-how { margin-top: 120px; } }
+  /* 直す回18（REVIEW10 5）: EXPLORE と同じ地のレビューの区画は上の余白 0（ホームと同じ形）＝EXPLORE の下の余白だけ空く（PC 120・スマホ 72。前は 240／144） */
+  :global(.d8-sec#routes + .d8-sec.rv) { padding-top: 0; }
     .eb8-how :global(.d5-book) { width: auto; }
     .eb8-stage { --pb: 40px; padding: 24px 24px var(--pb); }
     .eb8-moped { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px 32px; align-items: center; }

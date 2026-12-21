@@ -107,6 +107,7 @@ const L = (o: { ja: string; en: string }) => o[lang];
 // 直す回1（CHECK1 の 21）: 逗子・葉山（ヤシの夕景＝借り物に見えた）と富士（暗い）は、写真の係が作った home/d8/zushi・fuji2 があればそれに（無ければ前のまま）
 import fs from 'node:fs';
 import path from 'node:path';
+import { heroLqip } from '../../data/heroLqip';
 const has = (rel: string) => { try { return fs.existsSync(path.join(process.cwd(), 'public', rel)); } catch { return false; } };
 const swap: Record<string, string> = {};
 if (has('assets/home/d8/zushi.webp')) swap.zushi = 'zushi';
@@ -170,7 +171,8 @@ const chopperSchema = [
   {/* 1. トップ（W45）: 題・1行・ボタン1つ・字のリンク1つだけ。札は外した。動画とポスターは今のまま。幕は下半分だけ。見えている間はスマホの下のバーを出さない */}
   <section class="cp8-top" id="hero" aria-label="CHOPPER" data-vt="chopper" data-bar-away>
     {/* 直す回1（CHECK1 の 16）: 止め絵は <picture> で先に出し、動画は流れ始めてから重ねる（読み込むまで・自動再生が止められても止め絵が必ず見える） */}
-    <picture class="cp8-top__po">
+    {/* 直す回18（REVIEW10 2）: 写真の下絵（20px のぼかし）を picture の地に。写真が読み終わるまで黒や赤茶の面でなく、ぼけた同じ絵が見える（d8 の止め絵のときだけ） */}
+    <picture class="cp8-top__po" style={hero.poster === '/assets/video/d8/chopper-hero.webp' ? `--lq:${heroLqip.chopper.img};--lq-sp:${heroLqip.chopperSp.img}` : undefined}>
       {hero.poster45 && <source media="(max-width: 767px)" srcset={hero.poster45} />}
       <img src={hero.poster} srcset={hero.posterSet} sizes="100vw" alt="" fetchpriority="high" decoding="async" />
     </picture>
@@ -195,8 +197,8 @@ const chopperSchema = [
   <AfterRunBanner lang={lang} />
 
   {/* 2. ページの中のタブ（5-0）。右に値段と小さい予約 */}
-  {/* 直す回17（REVIEW9 2）: book を付けて PC（1024px〜）だけ値段の右に小さい赤いボタン（スマホは下のバーが同じ役なので AppTabs が出さない） */}
-  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} price={fromPrice} pin book>
+  {/* 直す回17（REVIEW9 2）で book を付けたが、直す回18（REVIEW10 1）で外した: ヘッダーの赤い予約の真下に同じ行き先の赤いボタンが2段に並んでいた。値段の字だけ（/ebike/ と同じ形）。slot は出ない（AppTabs が book の無いときは出さない） */}
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} price={fromPrice} pin>
     <AppBook target={bookTarget} lang={lang} small data-book-at="chopper-tabs">{book}</AppBook>
   </AppTabs>
 
@@ -309,6 +311,8 @@ const chopperSchema = [
     .cp8-top { position: relative; display: flex; align-items: flex-end; height: 76vh; height: 76svh; min-height: 480px; overflow: hidden; background: var(--d8-deep); color: #fff; }
     .cp8-top__po, .cp8-top__po > img, .cp8-top > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cp8-top__po > img { display: block; }
+    .cp8-top__po { background: var(--d8-deep) var(--lq, none) 50% 50% / cover no-repeat; }   /* 直す回18（REVIEW10 2）: 待つ間の地＋下絵 */
+    @media (max-width: 767px) { .cp8-top__po { background-image: var(--lq-sp, var(--lq, none)); } }
     /* 動画は流れ始めるまで透明（下の止め絵が見えている）。流れたら 0.4 秒で重ねる */
     .cp8-top > video { opacity: 0; transition: opacity .4s ease; }
     .cp8-top > video.is-on { opacity: 1; }
