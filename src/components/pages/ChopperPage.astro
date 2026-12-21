@@ -168,9 +168,10 @@ const chopperSchema = [
       {hero.poster45 && <source media="(max-width: 767px)" srcset={hero.poster45} />}
       <img src={hero.poster} srcset={hero.posterSet} sizes="100vw" alt="" fetchpriority="high" decoding="async" />
     </picture>
-    <video autoplay muted playsinline preload="metadata" poster={hero.poster} id="heroVideo" class="cp8-top__v" loop aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
-      {hero.video45 && <source src={hero.video45} type="video/mp4" media="(max-width: 767px)" />}
-      <source src={hero.video} type="video/mp4">
+    {/* 速さの係（12/21 夜）: 動画はページの読み込みが済んでから読む（source の data-src を下のスクリプトが src に）。止め絵は上の picture だけ（動画は流れるまで透明なので poster は見えていなかった） */}
+    <video autoplay muted playsinline preload="metadata" id="heroVideo" class="cp8-top__v" loop aria-label={en ? 'Choppers riding through Kamakura' : '鎌倉を走るチョッパー'}>
+      {hero.video45 && <source data-src={hero.video45} type="video/mp4" media="(max-width: 767px)" />}
+      <source data-src={hero.video} type="video/mp4">
     </video>
     <div class="cp8-top__in d8-wrap">
       <p class="d8-kicker cp8-top__k">CHOPPER ORGASM</p>
@@ -477,7 +478,11 @@ const chopperSchema = [
       const on = () => { if (!vv.paused && vv.currentTime > 0) vv.classList.add('is-on'); };
       vv.addEventListener('playing', () => requestAnimationFrame(on));
       vv.addEventListener('timeupdate', on);
-      vv.play().catch(() => {});
+      const go = () => {
+        vv.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((s) => { s.src = s.dataset.src || ''; s.removeAttribute('data-src'); });
+        vv.load(); vv.play().catch(() => {});
+      };
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
     });
   </script>
 

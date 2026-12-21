@@ -16,16 +16,20 @@
 interface Props {
   href?: string; src: string; srcset?: string; sizes?: string; alt?: string; ratio?: string; title?: string; size?: 's' | 'm' | 'l'; jp?: boolean;
   kicker?: string; sub?: string; meta?: string; price?: string; tag?: string; tagTone?: 'ink' | 'line' | 'pink'; row?: boolean; over?: boolean; eager?: boolean;
-  objectPosition?: string; width?: number; height?: number; class?: string; [key: string]: any;
+  objectPosition?: string; width?: number; height?: number; class?: string; fit?: number; [key: string]: any;
 }
-const { href, src, srcset, sizes, alt = '', ratio = '4/5', title, size = 'm', jp, kicker, sub, meta, price, tag, tagTone = 'ink', row, over, eager, objectPosition, width, height, class: klass, ...rest } = Astro.props;
+import { rs } from '../../lib/rs';
+const { href, src, srcset, sizes, fit, alt = '', ratio = '4/5', title, size = 'm', jp, kicker, sub, meta, price, tag, tagTone = 'ink', row, over, eager, objectPosition, width, height, class: klass, ...rest } = Astro.props;
 const Tag = href ? 'a' : 'div';
 const ratioCss = ratio.replace(/\s*\/\s*/, ' / ');
+// 速さの係（12/21 夜）: 小さい写しを srcset に足す（rs-map.json にある写真だけ）。箱はページで 1:1 に替わることがあるので、細い方（ratio と 1 の小さい方）で数える
+const [rw, rh] = ratio.split('/').map((x) => parseFloat(x));
+const srcsetR = rs(src, srcset, fit ?? Math.min(rw && rh ? rw / rh : 0.8, 1));
 const hasSlot = Astro.slots.has('default');
 ---
 <Tag class:list={['d8-card', row && 'd8-card--row', over && 'd8-card--over', klass]} href={href} {...rest}>
   <span class="d8-card__ph" style={`--d8-ratio:${ratioCss}`}>
-    <img src={src} srcset={srcset} sizes={sizes} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" style={objectPosition ? `object-position:${objectPosition}` : undefined} />
+    <img src={src} srcset={srcsetR} sizes={sizes} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" style={objectPosition ? `object-position:${objectPosition}` : undefined} />
     {tag && <span class:list={['d8-tag d8-card__on', tagTone === 'ink' && 'd8-tag--ink', tagTone === 'pink' && 'd8-tag--pink', tagTone === 'line' && 'd8-tag--light']}>{tag}</span>}
   </span>
   {(title || kicker || sub || meta || price || hasSlot) && (

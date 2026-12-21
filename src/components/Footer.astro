@@ -20,6 +20,7 @@ import CmsImage from './CmsImage.astro';
 import AppIc from './app/AppIc.astro';
 import { travelTimes } from '../data/travelTimes';
 import { photo } from './home/photos';
+import { rs } from '../lib/rs';
 
 interface Props {
   activePage: 'home' | 'chopper' | 'ebike' | 'access' | 'faq' | 'touring' | 'journal' | 'legal' | 'spots';
@@ -157,7 +158,7 @@ const legal: Link[] = [
               </div>
               <ul class="d8-follow__ph" style={`--d8-ig-n:${followPhotos(acc.key).length}`}>
                 {followPhotos(acc.key).map((photo) => (
-                  <li><a href={acc.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><CmsImage src={photo.src} width={800} naturalWidth={photo.w} naturalHeight={photo.h} alt="" loading="lazy" /></a></li>
+                  <li><a href={acc.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{photo.src.startsWith('/assets/') && rs(photo.src.split('?')[0]) ? <img src={photo.src.split('?')[0]} srcset={rs(photo.src.split('?')[0])} sizes="(min-width: 1024px) 392px, 34vw" alt="" loading="lazy" decoding="async" width={photo.w ?? 800} height={photo.h ?? 1000} /> : <CmsImage src={photo.src} width={800} naturalWidth={photo.w} naturalHeight={photo.h} alt="" loading="lazy" />}</a></li>
                 ))}
               </ul>
             </div>
