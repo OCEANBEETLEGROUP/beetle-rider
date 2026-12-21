@@ -80,12 +80,13 @@ const igAccounts = [
 if (activePage === 'ebike') igAccounts.reverse();
 // d8（5-0 の FOLLOW）: 紙の地では、ホームは2つの段・CHOPPER と E-BIKE のページは自分の段だけ。写真は PC 6枚・スマホ 3枚（縦長 4:5）
 const IG_MAX_D8 = 6;
-const followRows = (activePage === 'chopper' || activePage === 'touring') ? [igAccounts.find((a) => a.key === 'chopper')!]
+// 直す回3（12/21 21:4x・microCMS が止まった）: 写真の無いアカウントの段は出さない（全部無ければ FOLLOW ごと出さない）
+const followRows = ((activePage === 'chopper' || activePage === 'touring') ? [igAccounts.find((a) => a.key === 'chopper')!]
   : activePage === 'ebike' ? [igAccounts.find((a) => a.key === 'ebike')!]
-  : igAccounts;
+  : igAccounts).filter((a) => (a.key === 'chopper' ? chopperPhotos : ebikePhotos).length > 0);
 // 直す回2（REVIEW1_book 18・25）: 規約のページ（/important/・/privacy/・/tokushoho/・404）には FOLLOW を出さない。
 //   情報のページ（ACCESS・FAQ・JOURNAL・SPOTS）は2つのアカウントを横に1段（各3枚）＝本文より長くならない。ホームと乗り物のページは今のまま
-const showFollow = activePage !== 'legal';
+const showFollow = activePage !== 'legal' && followRows.length > 0;
 const followCompact = ['access', 'faq', 'journal', 'spots'].includes(activePage);
 const followPhotos = (key: string) => (key === 'chopper' ? chopperPhotos : ebikePhotos).slice(0, followCompact ? IG_MAX : IG_MAX_D8);
 

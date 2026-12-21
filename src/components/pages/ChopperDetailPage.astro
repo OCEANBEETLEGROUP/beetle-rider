@@ -124,15 +124,16 @@ const specs = [
 
 // Gallery: hero (thumbnail) + gallery images
 // 写真の説明（alt）は日本語のページなら日本語（2026-12-02 点検の直し R3-R3-09）
-const allImages = [
-  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height, alt: en ? `${vehicle.name}: main photo` : `${vehicle.name}：写真 1` },
-  ...(vehicle.gallery || []).map((img, i) => ({
-    url: img.url,
-    w: img.width,
-    h: img.height,
-    alt: en ? `${vehicle.name}: photo ${i + 2}` : `${vehicle.name}：写真 ${i + 2}`,
-  })),
+// 直す回3（REVIEW2_chopper_info 中3）: O.N.E だけ1枚目がタンクの寄りで車両が分からない＝車体の全体が写る gallery の頭を1枚目に（順だけ替える・写真は消さない。一覧のカードと同じ写真）
+const rawImages = [
+  { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height },
+  ...(vehicle.gallery || []).map((img) => ({ url: img.url, w: img.width, h: img.height })),
 ];
+if (vehicle.slug === 'one' && rawImages.length > 1) rawImages.splice(0, 2, rawImages[1], rawImages[0]);
+const allImages = rawImages.map((img, i) => ({
+  ...img,
+  alt: i === 0 ? (en ? `${vehicle.name}: main photo` : `${vehicle.name}：写真 1`) : (en ? `${vehicle.name}: photo ${i + 1}` : `${vehicle.name}：写真 ${i + 1}`),
+}));
 // 写真送りのボタン・点の読み上げの名前（日本語のページは日本語）。点の名前はスクリプトが「写真 1」…と付ける
 // group＝スライダーの箱の名前（2026-12-04: 矢印キーを、フォーカスがこの箱の中にあるときだけ動かすために、箱をフォーカスできるようにした）
 const slideLabel = en ? { prev: 'Previous', next: 'Next', dot: 'Photo', group: `${vehicle.name}: photos` } : { prev: '前の写真', next: '次の写真', dot: '写真', group: `${vehicle.name}の写真` };
@@ -184,6 +185,10 @@ const mHead = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lan
 const mFirst = chopperMulti.filter((m) => m.days <= 7);
 const mRest = chopperMulti.filter((m) => m.days > 7);
 const mSpan = mRest.length ? `${mRest[0].days}〜${mRest[mRest.length - 1].days}` : '';
+// 直す回3（REVIEW2_chopper_info 中1・/chopper/ の PRICE と同じ）: スマホ（767px まで）は 2〜4日だけ表に出し、5〜14日は開く行の中へ・込みは1つの文
+const mFirstSp = chopperMulti.filter((m) => m.days <= 4);
+const mRestSp = chopperMulti.filter((m) => m.days > 4);
+const mSpanSp = mRestSp.length ? `${mRestSp[0].days}〜${mRestSp[mRestSp.length - 1].days}` : '';
 // 込み・足すとき（/chopper/ の PRICE. と同じ字。タンデムの行はこの車両が二人乗りできるときだけ）
 const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'] : ['ヘルメット', 'グローブ', '対人対物の保険', '出発前のレクチャー'];
 const extrasRows = [
@@ -303,13 +308,24 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
         </div>
         <div class="d8-panel cd8-p" id="multi">
           <p class="d8-panel__h"><span class="d8-label">{t('detail.multiday.name')}</span><small>{L2('2〜14日', '2 to 14 days')}</small></p>
-          <D8Table head={mHead} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mFirst.map(mRow)} class="cd8-tbl" />
-          {mRest.length > 0 && (
-            <D8Details title={L2(`${mSpan}日の料金`, `${mSpan.replace('〜', ' TO ')} DAYS`)} id="multi-more">
-              <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mRest.map(mRow)} class="cd8-tbl" />
-              <p class="cd8-p__long">{L2('15日以上は Instagram の DM で相談してください。', '15 days or longer? DM us on Instagram.')}</p>
-            </D8Details>
-          )}
+          <div class="cd8-pc">
+            <D8Table head={mHead} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mFirst.map(mRow)} class="cd8-tbl" />
+            {mRest.length > 0 && (
+              <D8Details title={L2(`${mSpan}日の料金`, `${mSpan.replace('〜', ' TO ')} DAYS`)} id="multi-more">
+                <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mRest.map(mRow)} class="cd8-tbl" />
+                <p class="cd8-p__long">{L2('15日以上は Instagram の DM で相談してください。', '15 days or longer? DM us on Instagram.')}</p>
+              </D8Details>
+            )}
+          </div>
+          <div class="cd8-sp">
+            <D8Table head={mHead} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mFirstSp.map(mRow)} class="cd8-tbl" />
+            {mRestSp.length > 0 && (
+              <D8Details title={L2(`${mSpanSp}日の料金`, `${mSpanSp.replace('〜', ' TO ')} DAYS`)} id="multi-more-sp">
+                <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mRestSp.map(mRow)} class="cd8-tbl" />
+                <p class="cd8-p__long">{L2('15日以上は Instagram の DM で相談してください。', '15 days or longer? DM us on Instagram.')}</p>
+              </D8Details>
+            )}
+          </div>
           <p class="cd8-p__go">{L2('箱根・富士・東京の夜。泊まりで走ります。', 'Stay over for Hakone, Mt. Fuji or Tokyo by night.')}</p>
           <div class="cd8-p__btn">
             {isMaintenance ? (
@@ -336,7 +352,8 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
       <div class="d8-split d8-split--gap d8-split--top d8-block cd8-more">
         <div>
           <p class="d8-panel__h"><span class="d8-label">{L2('料金に込み', 'INCLUDED')}</span></p>
-          <ul class="d8-list">{inc.map((s) => <li>{s}</li>)}</ul>
+          <ul class="d8-list cd8-inc">{inc.map((s) => <li>{s}</li>)}</ul>
+          <p class="cd8-inc1">{L2('ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。', 'Helmet, gloves, liability insurance and a pre-ride briefing.')}</p>
         </div>
         <div>
           <p class="d8-panel__h"><span class="d8-label">{L2('足すとき', 'EXTRAS')}</span></p>
@@ -373,7 +390,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
 
   {/* 6. BEFORE YOU RIDE（W52・/chopper/ と同じ深い帯） */}
   <D8Section id="beforeYouRide" tone="deep" labelledby="byr-t">
-    <ByrBand lang={lang} />
+    <ByrBand lang={lang} short stock={stockFrame ? vehicle.name : undefined} />
   </D8Section>
 
   {/* 7. 予約の流れ（この車両を選んだ状態で予約へ） */}
@@ -656,7 +673,12 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
   .cd8-others .fl-card { border-radius: 0; outline: 0; }
   html[lang="ja"] .cd8-others .d8-h2.d8-jp { font-size: 30px; }
 
+  /* 直す回3（REVIEW2 中1）: スマホは連泊の表を 2〜4日・込みは1つの文 */
+  .cd8-sp, .cd8-inc1 { display: none; }
+  .cd8-inc1 { margin: 16px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--d8-ink); }
   @media (max-width: 767px) {
+    .cd8-pc, .cd8-more .cd8-inc { display: none; }
+    .cd8-sp, .cd8-inc1 { display: block; }
     .cd8-dots:not(.hidden) { display: flex; }
     .cd8-thumbs { display: none; }
     .cd8-others__n, .cd8-others .cd8-others__arr { display: none; }

@@ -16,6 +16,10 @@
  *        buttons（予約のボタンを出すか。既定は product が both のとき false・ほかは true。別名 noButtons）
  *   直す回2（REVIEW1_home H5・M3／REVIEW1_chopper 高1・中6／REVIEW1_ebike H3）: 黒い札「その場で確定」をやめ 03 の文へ・線は 03 の右で止める・当日の1行を PC は題の下へ・
  *     day と buttons を足した・ボタンの字をそろえた。前の props はそのまま使える
+ *   直す回3（REVIEW2_home_ebike N2・N5）: 3つの言葉を一目で。段の題を斜めの h3（PC 32px・スマホ 26px・日本語は立てた太字）にして番号と横に並べ（01 日程と車両）、
+ *     その下に 2px の墨の線を3つの段を通して1本・線の下に1行 17px。「その場で確定。」は 03 の題の横に墨の太字。
+ *     PC は上の段に「題と当日の1行（左）・予約のボタン（右・線の右端にそろう）」、下の段に3つの段を面の幅いっぱい（下半分の空きを無くした）。
+ *     day={false} か day="" で当日の1行を出さない。surface（white|band）で面の色。既定は product="both"（ホーム）が白・ほかは帯の色
  */
 import AppBook from '../app/AppBook.astro';
 import { d8BookFlow } from '../../data/bookingSteps';
@@ -24,13 +28,15 @@ import type { BookingTarget } from '../../lib/booking';
 interface Props {
   lang: string; product?: 'chopper' | 'ebike' | 'both'; target?: BookingTarget; targets?: { chopper: BookingTarget; ebike: BookingTarget };
   tone?: 'red' | 'pink'; labels?: { one?: string; chopper?: string; ebike?: string }; at?: string; title?: string; id?: string; class?: string;
-  day?: string; note?: string; line?: string; closeLine?: string; buttons?: boolean; noButtons?: boolean;
+  day?: string | false; note?: string | false; line?: string | false; closeLine?: string | false; buttons?: boolean; noButtons?: boolean;
+  surface?: 'white' | 'band';
 }
 const { lang, product = 'chopper', target, targets, tone, labels = {}, at = 'how', title, id = 'how-t', class: klass } = Astro.props;
 const en = lang === 'en';
 const c = en ? d8BookFlow.en : d8BookFlow.ja;
 const dayOver = Astro.props.day ?? Astro.props.note ?? Astro.props.line ?? Astro.props.closeLine;
-const day = dayOver ?? `${c.day[product]}${en ? ' ' : ''}${c.day.walk(travelTimes.walk.min)}`;
+const day = dayOver === false || dayOver === '' ? '' : (dayOver ?? `${c.day[product]}${en ? ' ' : ''}${c.day.walk(travelTimes.walk.min)}`);
+const surface = Astro.props.surface ?? (product === 'both' ? 'white' : 'band');
 const showBtns = Astro.props.noButtons ? false : (Astro.props.buttons ?? product !== 'both');
 const one = labels.one ?? (en ? 'CHECK OPEN DATES' : '空いてる日を見る');
 const lblC = labels.chopper ?? (en ? 'CHOPPER: CHECK OPEN DATES' : 'CHOPPER の空いてる日を見る');
@@ -38,21 +44,21 @@ const lblE = labels.ebike ?? (en ? 'E-BIKE: CHECK OPEN DATES' : 'E-BIKE の空�
 const btnTone = tone ?? (product === 'ebike' ? 'pink' : 'red');
 const pad = (n: number) => String(n).padStart(2, '0');
 const last = c.steps.length - 1;
-// 03 の1行の後ろに「その場で確定。」（日本語は「。」でつなぐ）
-const stepText = (d: string, i: number) => i !== last ? d : `${d}${en ? ' ' : '。'}`;
 ---
-<div class:list={['d8-flow', !showBtns && 'd8-flow--nobtn', klass]}>
+<div class:list={['d8-flow', `d8-flow--${surface}`, !showBtns && 'd8-flow--nobtn', !day && 'd8-flow--noday', klass]}>
   <div class="d8-flow__hd">
     <h2 class="d8-h2 d8-flow__h" id={id}>{title ?? c.title}</h2>
-    <p class="d8-flow__day" set:html={day} />
+    {day && <p class="d8-flow__day" set:html={day} />}
   </div>
   <div class="d8-flow__steps">
     <ol class="d8-flow__ol">
       {c.steps.map((s, i) => (
         <li class="d8-flow__s">
-          <span class="d8-flow__n" aria-hidden="true">{pad(i + 1)}</span>
-          <p class:list={['d8-flow__t', !en && 'd8-jp']}><span class="app-vh">{i + 1}. </span>{s.t}</p>
-          <p class="d8-flow__d">{stepText(s.d, i)}{i === last && <b class="d8-flow__ok">{c.doneLine}</b>}</p>
+          <div class="d8-flow__row">
+            <span class="d8-flow__n" aria-hidden="true">{pad(i + 1)}</span>
+            <p class:list={['d8-flow__t', !en && 'd8-jp']}><span class="app-vh">{i + 1}. </span><span class="d8-flow__tt">{s.t}</span>{i === last && <>{' '}<b class="d8-flow__ok">{c.doneLine}</b></>}</p>
+          </div>
+          <p class="d8-flow__d">{s.d}</p>
         </li>
       ))}
     </ol>

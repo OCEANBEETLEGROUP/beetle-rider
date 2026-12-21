@@ -133,8 +133,9 @@ export const chopperSpots: Spot[] = [
     name: { ja: '箱根', en: 'Hakone' },
     time: { ja: '鎌倉から90分', en: '90 min from Kamakura' },
     text: { ja: 'ターンパイクを上り、芦ノ湖へ。タトゥーがあっても入れる温泉もあります。', en: 'Up the Turnpike to Lake Ashi. There is a tattoo-friendly onsen too.' },
-    img: '/assets/route/HAKONE.webp', pos: '50% 50%',
-    alt: { ja: '箱根・芦ノ湖の鳥居', en: 'The torii gate on Lake Ashi, Hakone' },
+    // 直す回3（REVIEW2_home_ebike N4）: 借り物の鳥居（route/HAKONE.webp）をやめ、ホームと同じ自社の写真（BEETLE RUN の箱根の森の道を走る列）に
+    img: '/assets/after-run/d8/run-05.webp', pos: '12% 50%',
+    alt: { ja: '箱根の森の道を走るチョッパーの列', en: 'Choppers riding a forest road in Hakone' },
     tags: [cd(2)],
     page: '/hakone',
   },
@@ -143,8 +144,9 @@ export const chopperSpots: Spot[] = [
     name: { ja: '富士山', en: 'Mt. Fuji' },
     time: { ja: '鎌倉から2時間', en: '2 hours from Kamakura' },
     text: { ja: '箱根を越えて富士五湖へ。泊まりで行きます。', en: 'Past Hakone to the Fuji Five Lakes. An overnight trip.' },
-    img: '/assets/route/MT FUJI VIEW.webp', pos: '50% 50%',
-    alt: { ja: '湖の向こうの富士山', en: 'Mt. Fuji across the lake' },
+    // 直す回3（N4）: 暗い湖の写真（route/MT FUJI VIEW.webp）が小さいカードで黒い板に見えた＝ホームと同じ明るい富士（自社・湘南の海と江ノ島の向こう）に
+    img: '/assets/home/d8/fuji2.webp', pos: '62% 50%',
+    alt: { ja: '江ノ島と海の向こうの富士山', en: 'Mt. Fuji beyond Enoshima and the sea' },
     tags: [c2],
     page: '/fuji',
   },
@@ -153,8 +155,9 @@ export const chopperSpots: Spot[] = [
     name: { ja: '東京の夜（首都高）', en: 'Tokyo Night Run' },
     time: { ja: '鎌倉から70分', en: '70 min from Kamakura' },
     text: { ja: 'ベイブリッジを渡って、夜の首都高へ。泊まりで行きます。タンデムでは C1 を走れません。', en: 'Over the Bay Bridge onto the Tokyo expressways at night. An overnight trip. No passengers on the C1 loop.' },
-    img: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', pos: '50% 50%',
-    alt: { ja: '夜の東京の街', en: 'Tokyo streets at night from above' },   // 直しの回（review_A 12）: 写真どおり
+    // 直す回3（N4）: 借り物に見えたビルの空撮（chopper/promo/SHUTOKO_NIGHT.webp）をやめ、ホームと同じ自社の夜の走り（CHOPPER の動画のこま・576x720）に
+    img: '/assets/home/d8/night-run.webp', pos: '50% 30%',
+    alt: { ja: '夜の道をチョッパーで走る', en: 'Riding a chopper on the road at night' },
     tags: [c2],
     page: '/night-run',
   },

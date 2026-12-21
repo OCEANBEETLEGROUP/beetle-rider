@@ -56,6 +56,9 @@ const run = {
   date: '2026.12.08', lang: en ? '' : '英語', pos: '50% 45%',
 };
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// 直す回3（REVIEW2_home_ebike N9）: 日本語の大きい題は 700 24px でも、英語の斜めの題（800 italic 32px）や右の記事の題より弱く見えた。
+//   「BEETLE RUN」は英語と同じ斜めの字のまま（jp を付けない）、後ろの「鎌倉から箱根へ」だけ和文の太い字（Hiragino Sans W8）で並べる
+const runTitle = en ? esc(run.title) : '<span class="hj-run-l">BEETLE RUN</span> <span class="hj-run-j">鎌倉から箱根へ</span>';
 ---
 <D8Section id="journal" labelledby="hj-t" class="hj">
   <D8Head title="FROM THE ROAD." sub={L('走って確かめた、ルートとガイドとTips。', 'Routes, guides and tips we rode and checked ourselves.')} id="hj-t">
@@ -67,7 +70,7 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
   <div class="hj-grid">
     <div class="hj-feat">
       <D8PhotoCard href={run.href} src={run.src} srcset={run.srcset} sizes="(min-width: 1248px) 690px, (min-width: 1024px) 56vw, 100vw" alt={run.alt} ratio="3/2" size="l"
-        title={esc(run.title)} jp={!en} kicker={run.kicker} meta={run.date} objectPosition={run.pos}>
+        title={runTitle} kicker={run.kicker} meta={run.date} objectPosition={run.pos}>
         {run.lang && <span class="d8-label hj-lang">{run.lang}</span>}
       </D8PhotoCard>
     </div>
@@ -92,8 +95,8 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
   .hj-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .hj :global(.hj-feat .d8-card__meta .d8-label) { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
   .hj :global(.hj-feat .d8-card__k) { color: var(--d8-ink2); }
-  /* 直す回2（REVIEW1_home M10）: 日本語の大きい写真の題は 700・24px（右の記事の題 700 より弱かった） */
-  html[lang="ja"] .hj :global(.hj-feat .d8-card__t.d8-jp) { font-weight: 700; font-size: 24px; line-height: 1.4; }
+  /* 直す回3（REVIEW2_home_ebike N9）: 日本語の題は「BEETLE RUN」を斜めの字のまま、後ろだけ和文の太い字（W8）。大きさは斜めの字の見た目の高さに合わせる */
+  .hj :global(.hj-run-j) { font-family: 'Hiragino Sans', var(--d8-font-jp); font-style: normal; font-weight: 800; font-size: .8em; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
   .hj-lang { display: inline-block; justify-self: start; align-self: flex-start; width: fit-content; margin-top: 8px; padding: 4px 8px; border-radius: var(--d8-r); background: var(--d8-band); color: var(--d8-ink2); font-size: 13px; }
   .hj-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--d8-rule); }
   .hj-list > li { border-bottom: 1px solid var(--d8-line); }

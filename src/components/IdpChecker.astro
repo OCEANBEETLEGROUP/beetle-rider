@@ -60,6 +60,13 @@ const all = [
   ...BOTH.map(([c, n]) => ({ c, n, b: 'both' })),
   ...NG.map(([c, n]) => ({ c, n, b: 'ng' })),
 ].sort((a, b2) => a.n.localeCompare(b2.n));
+// 直す回3（REVIEW2_chopper_info 高1）: 日本の免許の答え（jp）を足した。中身は今の FAQ（chopper.faq.license）・重要事項説明の事実だけ
+//   ＝大型二輪免許が要る・普通二輪では乗れない・当日に免許証を確かめる。日本語のページは国の一覧の頭に置く（英語のページは ABC 順の中）
+const JP = { c: 'JP', n: 'Japan', b: 'jp' };
+const opts = en ? [...all, JP].sort((a, b2) => a.n.localeCompare(b2.n)) : [JP, ...all];
+const jpAns = en
+  ? { v: 'JAPANESE LICENSE: 大型二輪 ONLY.', n: 'You need a full motorcycle license (大型二輪) with no engine-size limit. A 普通二輪 license is not enough. We check it on the day.' }
+  : { v: '日本の免許なら、大型二輪免許。', n: '普通二輪では乗れません。当日、免許証を確認します。' };
 ---
 
 {/* 見た目は EC とそろえた決まり（2026-11-29・12-01 仕上げ）: 薄い線の丸い箱をやめた。題は共通の部品 <SectionTitle>（太い線＋英字の斜体＋横に明朝・脇役の大きさ）、
@@ -67,27 +74,32 @@ const all = [
      判定の中身・国の一覧・id・data-verdict・結果の文・スクリプトは変えていない（ボタンの後ろの矢印「→」だけ外した）。
      色・字体・線の値は src/styles/global.css の変数、札とボタンの形は src/styles/skin.css の .br-* */}
 {variant === 'd8' ? (
-<div class="idp idp--d8" id="idpChecker">
+<div class:list={['idp idp--d8', en ? 'idp--en' : 'idp--ja']} id="idpChecker">
   <div class="idp8__panel">
     <div class="idp8__q">
       <slot name="q" />
       <div class="idp__field idp8__field">
         <select id="idpSelect" class="idp__select" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
           <option value="">{en ? 'Select your country' : '国を選択（国名は英語です）'}</option>
-          {all.map((o) => <option value={o.b}>{o.n}</option>)}
+          {opts.map((o) => <option value={o.b}>{o.n}</option>)}
           <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
         </select>
       </div>
     </div>
     <div class="idp8__a">
-      {/* 直す回1（CHECK1 の 19）: 選ぶ前は、左と同じ文の薄い1行をやめ、答えが出る所の薄い見本（題の行と「持ってくる物」の3つの枠）にした。スマホ（縦に積む幅）は出さない
-           直す回2（REVIEW1_chopper 中1）: 灰色の棒（読み込み中の骨組みに見えた）は外した。題（24px）・「持ってくる物」の頭・1 2 3 の数字と上の線だけ */}
-      <div class="idp8__wait" aria-hidden="true">
-        <p class="idp8__v idp8__ghost">{en ? 'YOUR ANSWER SHOWS HERE.' : 'ここに答えが出ます。'}</p>
-        <p class="idp8__k idp8__ghost-k">{en ? 'WHAT TO BRING' : '持ってくる物'}</p>
-        <ol class="idp8__items idp8__ghost-items"><li></li><li></li><li></li></ol>
-      </div>
+      {/* 直す回3（REVIEW2_chopper_info 高1）: 選ぶ前の灰色の見本（「ここに答えが出ます。」と 1 2 3）は外した。
+           日本語のページ: 選ぶ前から日本の免許の答えを同じ形で出す（国を選ぶと、その国の答えに替わる）。英語のページ: 選ぶ前は右の列を出さない（面は1列） */}
+      {!en && (
+        <div class="idp8__wait">
+          <p class="idp8__v">{jpAns.v}</p>
+          <p class="idp8__n">{jpAns.n}</p>
+        </div>
+      )}
       <div id="idpResult" class="idp__result hidden" aria-live="polite">
+        <div data-verdict="jp" class="idp__verdict hidden">
+          <p class="idp8__v">{jpAns.v}</p>
+          <p class="idp8__n">{jpAns.n}</p>
+        </div>
         <div data-verdict="ok" class="idp__verdict hidden">
           <p class="idp8__v">{en ? 'YES. YOU CAN RIDE.' : '乗れます。'}</p>
           <p class="idp8__k">{en ? 'BRING THESE 3' : '持ってくる物 3つ'}</p>
@@ -132,9 +144,9 @@ const all = [
         <div data-verdict="ng" class="idp__verdict hidden">
           <p class="idp8__v idp8__v--no">{en ? 'NOT ON A CHOPPER.' : 'チョッパーには乗れません。'}</p>
           <p class="idp8__t">{en
-            ? 'Japan does not accept IDPs or licenses issued by this country (it is not part of the 1949 Geneva Convention system Japan recognizes). But your Kamakura ride isn’t over:'
-            : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。でも、鎌倉の旅はここで終わりません：'}</p>
-          <a href={localePath('/ebike', lang)} class="d8-btn idp8__cta"><span>{en ? 'RIDE THE E-BIKE: NO LICENSE NEEDED' : 'E-BIKEなら免許不要'}</span><span class="d8-btn__go" aria-hidden="true">→</span></a>
+            ? 'Japan does not accept IDPs or licenses issued by this country (it is not part of the 1949 Geneva Convention system Japan recognizes). The e-bike needs no license at all.'
+            : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。E-BIKE なら免許なしで乗れます。'}</p>
+          <a href={localePath('/ebike', lang)} class="d8-btn idp8__cta"><span>{en ? 'SEE THE E-BIKE' : 'E-BIKE を見る'}</span><span class="d8-btn__go" aria-hidden="true">→</span></a>
         </div>
         <div data-verdict="other" class="idp__verdict hidden">
           <p class="idp8__v">{en ? 'LET US CHECK.' : '確かめます。'}</p>
@@ -150,7 +162,7 @@ const all = [
     </div>
   </div>
   <div class="idp8__notes">
-    <p>{en
+    <p class="idp8__jaf">{en
       ? 'License + official Japanese translation (JAF): Germany, Switzerland, Taiwan, Monaco, Estonia, Slovenia. France & Belgium may use either an IDP or a translation.'
       : '翻訳文（JAF発行）で運転可: ドイツ・スイス・台湾・モナコ・エストニア・スロベニア。フランス・ベルギーはIDP／翻訳文のどちらでも可。'}</p>
     <p>{en
@@ -176,7 +188,7 @@ const all = [
   <div class="idp__field">
     <select id="idpSelect" class="idp__select" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
       <option value="">{en ? 'Select your country' : '国を選択（国名は英語です）'}</option>
-      {all.map((o) => <option value={o.b}>{o.n}</option>)}
+      {opts.map((o) => <option value={o.b}>{o.n}</option>)}
       <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
     </select>
   </div>
@@ -193,6 +205,10 @@ const all = [
   </p>
 
   <div id="idpResult" class="idp__result hidden" aria-live="polite">
+    <div data-verdict="jp" class="idp__verdict hidden">
+      <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '大型二輪 LICENSE' : '大型二輪免許'}</span></p>
+      <p class="idp__text">{jpAns.n}</p>
+    </div>
     <div data-verdict="ok" class="idp__verdict hidden">
       <p class="idp__status"><span class="br-chip br-chip--white idp__chip">{en ? '✓ YOU CAN RIDE' : '✓ 乗れます'}</span></p>
       <p class="idp__text" set:html={en
@@ -214,8 +230,8 @@ const all = [
     <div data-verdict="ng" class="idp__verdict hidden">
       <p class="idp__status"><span class="br-chip idp__chip">{en ? '✕ CHOPPER NOT AVAILABLE' : '✕ チョッパーは不可'}</span></p>
       <p class="idp__text">{en
-        ? 'Japan does not accept IDPs or licenses issued by this country (it is not part of the 1949 Geneva Convention system Japan recognizes). But your Kamakura ride isn’t over:'
-        : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。でも、鎌倉の旅はここで終わりません：'}</p>
+        ? 'Japan does not accept IDPs or licenses issued by this country (it is not part of the 1949 Geneva Convention system Japan recognizes). The e-bike needs no license at all.'
+        : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。E-BIKE なら免許なしで乗れます。'}</p>
       <a href={localePath('/ebike', lang)} class="br-btn br-btn--ebike idp__cta">
         {en ? 'RIDE THE E-BIKE: NO LICENSE NEEDED' : 'E-BIKEなら免許不要'}
       </a>
@@ -310,15 +326,13 @@ const all = [
   .idp--d8 .idp__select { min-height: 56px; padding: 14px 52px 13px 16px; border: 1px solid var(--d8-line2); border-radius: var(--d8-r); background: var(--d8-white); color: var(--d8-ink); font-family: var(--d8-font-b); font-size: 17px; font-weight: 600; }
   .idp--d8 .idp__select:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
   .idp--d8 .idp__select option { background: #fff; color: var(--d8-ink); }
+  /* 直す回3（REVIEW2_chopper_info 高1）: 選ぶ前の右＝日本語のページは日本の免許の答え（スマホでも出す）・英語のページは右の列なし。
+     国を選んだら答えに替わる。面の下の注のうち翻訳文の国の1行は、国を選んだら出さない（答えの中に同じ事がある）。在日米軍の1行は答えに無いので残す */
   .idp8__wait { margin: 0; }
-  .idp8__wait .idp8__v.idp8__ghost, .idp8__wait .idp8__k.idp8__ghost-k { color: var(--d8-ink3); }
-  .idp8__wait .idp8__ghost-items > li::before { color: #C9C4BE; }
-  .idp8__wait .idp8__ghost-items > li { border-top-color: #C9C4BE !important; }
-  @container idp8 (max-width: 879px) {
-    .idp8__wait { display: none; }
-    .idp8__a:not(:has(.idp__result:not(.hidden))) { display: none; }
-  }
   .idp8__a:has(.idp__result:not(.hidden)) .idp8__wait { display: none; }
+  .idp--en .idp8__a:not(:has(.idp__result:not(.hidden))) { display: none; }
+  .idp--d8:has(.idp__result:not(.hidden)) .idp8__jaf { display: none; }
+  .idp__result:has([data-verdict="jp"]:not(.hidden)) .idp8__last { display: none; }   /* 日本の免許の答えに IDP の注は要らない */
   .idp--d8 .idp__result { margin: 0; padding: 0; border: 0; }
   .idp8__v { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 40px; line-height: .95; text-transform: uppercase; color: var(--d8-ink); padding-right: .06em; }
   .idp8__v--no { color: var(--d8-red); }
@@ -351,11 +365,16 @@ const all = [
     .idp8__v { font-size: 48px; }
     :global(html[lang="ja"]) .idp8__v { font-size: 40px; }   /* 直す回2（REVIEW1_chopper 高3）: 英語の 48px と並ぶ重さに（前 32px） */
     .idp8__a { padding-top: 4px; border-left: 1px solid var(--d8-line); padding-left: 48px; margin-left: -24px; }
+    /* 英語のページの選ぶ前: 面は1列。問い（題・1行・よく選ばれる国）を左、選ぶ欄を右の下に横に並べる。選んだら上の2列に開く */
+    .idp--en:not(:has(.idp__result:not(.hidden))) .idp8__panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .idp--en:not(:has(.idp__result:not(.hidden))) .idp8__q { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: end; }
+    .idp--en:not(:has(.idp__result:not(.hidden))) .idp8__field { margin-top: 0; }
+  }
+  @container idp8 (max-width: 879px) {
+    :global(html[lang="ja"]) .idp8__wait .idp8__v { font-size: 24px; line-height: 1.35; }
+    .idp8__wait .idp8__n { margin-top: 10px; }
   }
   @media (max-width: 767px) {
     .idp--d8 .idp__select { font-size: 16px; }
   }
-  /* 直す回2（REVIEW1_chopper 中1）: 選ぶ前の見本の題は 24px（答えの題より小さく・色は --d8-ink3 のまま）。下の container の 48px／40px より強くする */
-  .idp8__wait p.idp8__v.idp8__ghost { font-size: 24px; line-height: 1.2; }
-  :global(html[lang="ja"]) .idp8__wait p.idp8__v.idp8__ghost { font-size: 24px; line-height: 1.3; }
 </style>

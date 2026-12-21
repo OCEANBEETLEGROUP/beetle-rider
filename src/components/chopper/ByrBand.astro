@@ -13,58 +13,76 @@
  *   ・RILEY だけ純正のフレームの1行（前の RideRules の直しの回 review_A 22）は残した
  *   直す回1（CHECK1 の 7・点検の所見「PC が単調」）: 題の上の小さい頭 BEFORE YOU RIDE を外した（ページの中のタブに同じ字がある）。
  *     左の列の一言の下の空き（PC で約 360px）に、リジッドフレームの後ろの写真（chopper/promo/674A8760・幕なし・角 0）を置いた＝1つ目の言い切りの絵
- * props: lang
+ *   直す回3（REVIEW2_chopper_info 高2）: 字を減らした。言い切りの下は1行（2つ目・3つ目は短い1行に切った・中身は i18n の文の一部だけ）。
+ *     決まり2つは題と1行（FAQ の答えの事実だけ）。RILEY の1行は /chopper/ では出さず、RILEY の車両のページだけ（stock）。
+ *     写真は左の列いっぱい・4:3。日本語の言い切りの題は PC 28px・スマホ 24px。
+ *     車両のページは short＝言い切り4つの題だけ＋「乗る前に読む」の字のリンク1つ（文と決まりは /chopper/ に任せる）
+ * props: lang／short（車両のページ）／stock（純正のフレームの車両の名前＝RILEY のページだけ渡す）
  */
 import { t } from '../../i18n/index';
 import { noDash } from '../text/noDash';
 import { nwText, nwHtml } from './nw';
+import { localePath } from '../../i18n/config';
 
-interface Props { lang: 'ja' | 'en' }
-const { lang } = Astro.props;
+interface Props { lang: 'ja' | 'en'; short?: boolean; stock?: string }
+const { lang, short = false, stock } = Astro.props;
 const en = lang === 'en';
 const ja = !en;
 const tx = (k: string) => noDash(t(lang, k as any) as string, lang);
 
 const lead = tx('chopper.byr.lead');
-const CARDS = [1, 2, 3, 4].map((n) => ({ n, t: tx(`chopper.byr.c${n}.t`), d: tx(`chopper.byr.c${n}.d`) }));
-const first = (html: string) => html.split(/<br\s*\/?>\s*<br\s*\/?>/i)[0].replace(/(?:\s|<br\s*\/?>)+$/i, '');
-const RULES = ['license', 'alcohol'].map((k) => ({ k, title: tx(`chopper.faq.${k}.title`), lead: first(tx(`chopper.faq.${k}.content`)) }));
+// 直す回3: 言い切りの下は1行。2つ目・3つ目は i18n の文から1行ぶんだけ（言葉は前の文のまま・足していない）
+const SHORT_D: Record<number, string> = en
+  ? { 2: 'You start it yourself. We teach you at the pre-ride briefing.', 3: 'The tools are on the bike. If you can\'t fix it, call the shop.' }
+  : { 2: 'エンジンは自分でかける。出発前に教える。', 3: '工具は車両に付いてる。直らなければ店に連絡しろ。' };
+const CARDS = [1, 2, 3, 4].map((n) => ({ n, t: tx(`chopper.byr.c${n}.t`), d: SHORT_D[n] ?? tx(`chopper.byr.c${n}.d`) }));
+// 決まり2つ: 題（i18n）と1行（FAQ の答えの事実だけ）
+const RULES = [
+  { k: 'license', title: tx('chopper.faq.license.title'), lead: en ? 'A full motorcycle license with no engine-size limit. We check it on the day.' : '普通二輪では乗れません。当日、免許証を確認します。' },
+  { k: 'alcohol', title: tx('chopper.faq.alcohol.title'), lead: en ? 'If alcohol is detected, your ride is cancelled. Cancellation fees apply.' : '理由を問わず乗車を断ります。キャンセル料がかかります。' },
+];
+const readHref = localePath('/chopper', lang) + '/#beforeYouRide';
 ---
-<div class="byr8">
+<div class:list={['byr8', short && 'byr8--short']}>
   <div class="byr8__top">
     <div class="byr8__h">
       <h2 class="d8-h2 byr8__t" id="byr-t"><span>THINK YOU CAN</span> <em>HANDLE THIS?</em></h2>
       <p class:list={['byr8__lead', ja && 'byr8__lead--jp']} set:html={nwText(lead, ja)} />
-      <figure class="byr8__ph">
-        <img src="/assets/chopper/promo/674A8760.webp" width="1920" height="1280" loading="lazy" decoding="async" alt={ja ? 'リジッドフレームのチョッパーの後ろ。リアサスが無い' : 'The rear of a rigid-frame chopper: no rear suspension'} />
-      </figure>
+      {short && <p class="byr8__more"><a class="d8-link" href={readHref}>{en ? 'Read before you ride' : '乗る前に読む'}</a></p>}
+      {!short && (
+        <figure class="byr8__ph">
+          <img src="/assets/chopper/promo/674A8760.webp" width="1920" height="1280" loading="lazy" decoding="async" alt={ja ? 'リジッドフレームのチョッパーの後ろ。リアサスが無い' : 'The rear of a rigid-frame chopper: no rear suspension'} />
+        </figure>
+      )}
     </div>
     <ul class="byr8__list">
       {CARDS.map((c) => (
         <li class="byr8__i">
           <h3 class:list={['byr8__it', ja && 'byr8__it--jp']} set:html={nwText(c.t, ja)} />
-          <p class="byr8__id" set:html={nwText(c.d, ja)} />
-          {c.n === 1 && <p class="byr8__ix">{ja ? 'RILEY だけは純正のフレーム（リアサスあり）。' : 'RILEY alone has a stock frame with rear suspension.'}</p>}
+          {!short && <p class="byr8__id" set:html={nwText(c.d, ja)} />}
+          {c.n === 1 && stock && <p class="byr8__ix">{ja ? `${stock} は純正のフレーム（リアサスあり）。` : `${stock} has a stock frame with rear suspension.`}</p>}
         </li>
       ))}
     </ul>
   </div>
-  <div class="byr8__rules">
-    {RULES.map((r) => (
-      <div class="byr8__r">
-        <h3 class:list={['byr8__rt', ja && 'byr8__rt--jp']} set:html={nwText(r.title, ja)} />
-        <p class="byr8__rd" set:html={nwHtml(r.lead, ja)} />
-        {r.k === 'license' && <p class="byr8__rl"><a class="d8-link" href="#licenseCheck">{en ? 'Riders with a foreign license: check yours' : '海外の免許の方は、ここで確かめる'}</a></p>}
-      </div>
-    ))}
-  </div>
+  {!short && (
+    <div class="byr8__rules">
+      {RULES.map((r) => (
+        <div class="byr8__r">
+          <h3 class:list={['byr8__rt', ja && 'byr8__rt--jp']} set:html={nwText(r.title, ja)} />
+          <p class="byr8__rd" set:html={nwHtml(r.lead, ja)} />
+          {r.k === 'license' && <p class="byr8__rl"><a class="d8-link" href="#licenseCheck">{en ? 'Riders with a foreign license: check yours' : '海外の免許の方は、ここで確かめる'}</a></p>}
+        </div>
+      ))}
+    </div>
+  )}
 </div>
 
 <style>
   .byr8 { color: #fff; }
   .byr8__top { display: grid; gap: 40px; }
   .byr8__ph { margin: 36px 0 0; }
-  .byr8__ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .byr8__ph img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
   .byr8__t { font-size: clamp(52px, 5.2vw, 76px); line-height: .9; }
   .byr8__t span { white-space: nowrap; }
   .byr8__t span, .byr8__t em { display: block; }
@@ -73,7 +91,7 @@ const RULES = ['license', 'alcohol'].map((k) => ({ k, title: tx(`chopper.faq.${k
   .byr8__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid #FFFFFF33; }
   .byr8__i { padding: 24px 0; border-bottom: 1px solid #FFFFFF33; }
   .byr8__it { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
-  .byr8__it--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 21px; line-height: 1.4; }
+  .byr8__it--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 24px; line-height: 1.4; }
   .byr8__id { margin: 10px 0 0; max-width: 40em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: #E7DEDC; }
   :global(html[lang="ja"]) .byr8__id { font-size: 15px; line-height: 1.9; }
   .byr8__ix { margin: 8px 0 0; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.5; color: var(--d8-on-deep2); }
@@ -83,13 +101,24 @@ const RULES = ['license', 'alcohol'].map((k) => ({ k, title: tx(`chopper.faq.${k
   .byr8__rd { margin: 10px 0 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: #fff; }
   :global(html[lang="ja"]) .byr8__rd { font-size: 15px; line-height: 1.9; }
   .byr8__rl { margin: 12px 0 0; font-size: 15px; }
-  /* 直す回2（REVIEW1 中2）: スマホは写真を出さない（約 260px 縮む） */
-  @media (max-width: 767px) { .byr8__ph { display: none; } }
+  .byr8__id { text-wrap: pretty; }
+  /* 車両のページの短い形: 言い切りの題だけ（行は低く）・下に字のリンク1つ */
+  .byr8--short .byr8__i { padding: 18px 0; }
+  .byr8__more { margin: 28px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
+  .byr8__more .d8-link { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+  /* 直す回2（REVIEW1 中2）: スマホは写真を出さない（約 260px 縮む）。直す回3（REVIEW2 中2）: 行の上下と決まりの上を詰める */
+  @media (max-width: 767px) {
+    .byr8__ph { display: none; }
+    .byr8__top { gap: 28px; }
+    .byr8__i { padding: 18px 0; }
+    .byr8__id { margin-top: 6px; }
+    .byr8__rules { gap: 24px; margin-top: 36px; padding-top: 24px; }
+  }
   @media (min-width: 1024px) {
     .byr8__top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
     .byr8__ph { margin-top: 48px; }
     .byr8__it { font-size: 32px; }
-    .byr8__it--jp { font-size: 24px; }
+    .byr8__it--jp { font-size: 28px; }
     .byr8__id { font-size: 17px; }
     .byr8__i { padding: 28px 0; }
     .byr8__rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px; margin-top: 72px; padding-top: 36px; }

@@ -134,16 +134,20 @@ const both = prod !== 'ebike' && prod !== 'chopper';
         <div class="jp-cta">
           {entry.data.product !== 'ebike' && (
             <div class="jp-cta__item">
-              <p class="jp-cta__k">{both && <b>CHOPPER</b>}{en ? 'Motorcycle license needed' : '大型二輪免許'}</p>
-              <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="journal-end-chopper">{bookLabel}</AppBook>
-              <D8Btn href={localePath('/chopper', lang) + '/'} block jp={!en}>{en ? 'See the chopper page' : 'CHOPPER のページを見る'}</D8Btn>
+              <p class="jp-cta__k">{both && <b>CHOPPER</b>}{en ? 'A motorcycle license is required.' : '大型二輪免許が必要です。'}</p>
+              <div class="jp-cta__btns">
+                <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="journal-end-chopper">{bookLabel}</AppBook>
+                <D8Btn href={localePath('/chopper', lang) + '/'} block jp={!en}>{en ? 'See the chopper page' : 'CHOPPER のページを見る'}</D8Btn>
+              </div>
             </div>
           )}
           {entry.data.product !== 'chopper' && (
             <div class="jp-cta__item">
-              <p class="jp-cta__k">{both && <b>E-BIKE</b>}{en ? 'No license · Ages 16+' : '免許不要・16歳から'}</p>
-              <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" block data-book-at="journal-end-ebike">{bookLabel}</AppBook>
-              <D8Btn href={localePath('/ebike', lang) + '/'} block jp={!en}>{en ? 'See the e-bike page' : 'E-BIKE のページを見る'}</D8Btn>
+              <p class="jp-cta__k">{both && <b>E-BIKE</b>}{en ? 'No license needed. Ages 16 and up.' : '免許はいりません。16歳から乗れます。'}</p>
+              <div class="jp-cta__btns">
+                <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" block data-book-at="journal-end-ebike">{bookLabel}</AppBook>
+                <D8Btn href={localePath('/ebike', lang) + '/'} block jp={!en}>{en ? 'See the e-bike page' : 'E-BIKE のページを見る'}</D8Btn>
+              </div>
             </div>
           )}
         </div>
@@ -256,7 +260,7 @@ const both = prod !== 'ebike' && prod !== 'chopper';
       .jp-main--toc { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; }
       .jp-main--toc > .jp-col { grid-column: 1; margin: 0; }
       .jp-toc { display: block; grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--br-head-h) + 28px); width: 100%; max-width: 320px; justify-self: end; padding-top: 12px; border-top: 2px solid var(--d8-rule); }
-      .jp-main--toc > .jp-end { grid-row: 2; }
+      .jp-main--toc > .jp-end { grid-row: 2; margin-top: 56px; }
     }
     .jp-toc__k { margin: 0 0 6px; font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; color: var(--d8-ink); }
     .jp-toc__list { list-style: none; margin: 0; padding: 0; }
@@ -266,9 +270,12 @@ const both = prod !== 'ebike' && prod !== 'chopper';
 
     /* ---- 記事の終わりのボタン ---- */
     .jp-end { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--d8-rule); }
-    .jp-cta { display: grid; gap: 32px; }
-    .jp-cta__item { display: grid; gap: 12px; }
-    .jp-cta__k { margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
+    /* 記事の終わり（REVIEW2 中10）: 事実は文で 16px・ボタンは PC で横に（赤・線の順）。乗り物が2つの記事は行を縦に2つ */
+    .jp-cta { display: grid; gap: 36px; }
+    .jp-cta__item { display: grid; gap: 16px; }
+    .jp-cta__k { margin: 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink); }
+    :global(html[lang="ja"]) .jp-cta__k { font-family: var(--d8-font-jp); }
+    .jp-cta__btns { display: grid; gap: 12px; }
     .jp-cta__k b { margin-right: 10px; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; text-transform: uppercase; color: var(--d8-ink); }
 
     /* ---- ほかの記事（写真の下に字・一覧のカードと同じ形） ---- */
@@ -294,7 +301,8 @@ const both = prod !== 'ebike' && prod !== 'chopper';
 
     @media (min-width: 768px) {
       .jp-cover__photo { aspect-ratio: 2 / 1; }
-      .jp-cta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+      .jp-cta__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+      .jp-cta__btns > :global(.app-btn), .jp-cta__btns > :global(.d8-btn) { width: auto; }
       .jp-more__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 0; }
       .jp-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0; border-bottom: 0; }
     }
@@ -305,7 +313,7 @@ const both = prod !== 'ebike' && prod !== 'chopper';
       .jp-body--ja > :global(p:first-child) { font-size: 19px; }
       .jp-cover { margin-top: 36px; }
       .jp-main { margin-top: 64px; }
-      .jp-end { margin-top: 72px; }
+      .jp-end { margin-top: 56px; }
     }
   </style>
   <script>

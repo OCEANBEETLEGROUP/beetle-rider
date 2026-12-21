@@ -1,12 +1,33 @@
 import { chopperDay, chopperMulti } from '../data/prices'; // sys-prices
 import { createClient } from 'microcms-js-sdk';
 import type { MicroCMSImage, MicroCMSListContent, MicroCMSObjectContent } from 'microcms-js-sdk';
+import { cmsSnapshot } from '../data/cmsSnapshot';
 
 // microCMS client
 export const client = createClient({
   serviceDomain: import.meta.env.MICROCMS_SERVICE_DOMAIN,
   apiKey: import.meta.env.MICROCMS_API_KEY,
 });
+
+/**
+ * 2026-12-21 21:4x（d8 直す回3・土台）: microCMS の beetlerider が「API is stopped … Please upgrade your plan.」（HTTP 400）を返し始め、
+ * dev もビルドも止まった（BaseLayout が毎回 getSiteConfig・getInstagramPosts を呼ぶ）。
+ * microCMS がエラーを返したら例外を投げず、手元の控え src/data/cmsSnapshot.ts（今の本番と同じ中身）を使う。dev でもビルドでも同じ。
+ * 控えを使ったときはログに1行出す（ビルドのログで分かるように）。CMS が戻れば CMS の答えを使う。
+ */
+const warned = new Set<string>();
+const withSnapshot = async <T>(what: string, run: () => Promise<T>, snapshot: () => T): Promise<T> => {
+  try {
+    return await run();
+  } catch (e) {
+    if (!warned.has(what)) {
+      warned.add(what);
+      console.warn(`[microcms] ${what} が取れないので控え（src/data/cmsSnapshot.ts）を使う: ${String((e as Error)?.message ?? e).split('\n')[0]}`);
+    }
+    return snapshot();
+  }
+};
+const listOf = <T>(contents: T[]) => ({ contents, totalCount: contents.length, offset: 0, limit: contents.length });
 
 // ---------- Types ----------
 
@@ -70,10 +91,10 @@ export type SiteConfig = {
 
 /** All vehicles sorted by order */
 export async function getVehicles() {
-  const r = await client.getList<Vehicle>({
+  const r = await withSnapshot('vehicles', () => client.getList<Vehicle>({
     endpoint: 'vehicles',
     queries: { orders: 'order', limit: 10 },
-  });
+  }), () => cmsSnapshot.vehicles as any);
   // sys-prices（2026-12-18）: 値段は予約システムが正。microCMS の dayRidePrice・multiDayPrice は使わず、src/data/prices.ts の値で上書きする
   //   （8 台とも同じ値段・予約の値段とサイトの値段をずらさない）
   return { ...r, contents: r.contents.map((v) => ({ ...v, dayRidePrice: chopperDay[0].yen, multiDayPrice: chopperMulti[0].yen })) };
@@ -83,24 +104,25 @@ export async function getVehicles() {
 export async function getDestinations(category?: 'chopper' | 'ebike' | 'both') {
   // Note: microCMS select field values have trailing space
   const filters = category ? `category[contains]${category} ` : undefined;
-  return await client.getList<Destination>({
+  // 控えなし（どのページも今は使っていない）＝空の一覧
+  return await withSnapshot('destinations', () => client.getList<Destination>({
     endpoint: 'destinations',
     queries: { filters, orders: 'createdAt', limit: 50 },
-  });
+  }), () => listOf([]) as any);
 }
 
 /** Instagram gallery posts */
 export async function getInstagramPosts(account?: 'chopper' | 'ebike') {
   const filters = account ? `account[contains]${account}` : undefined;
-  return await client.getList<InstagramPost>({
+  return await withSnapshot('instagram', () => client.getList<InstagramPost>({
     endpoint: 'instagram',
     queries: { filters, orders: 'order', limit: 50 },
-  });
+  }), () => listOf(cmsSnapshot.instagram.filter((p) => !account || p.account === account)) as any);
 }
 
 /** Site config (object type) */
 export async function getSiteConfig() {
-  return await client.getObject<SiteConfig>({
+  return await withSnapshot('site-config', () => client.getObject<SiteConfig>({
     endpoint: 'site-config',
-  });
+  }), () => cmsSnapshot.siteConfig as any);
 }

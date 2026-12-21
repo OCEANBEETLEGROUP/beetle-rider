@@ -342,27 +342,32 @@ body.t-paper #contactFloat { display: none !important; }
   .t-paper :is(.d8-deep, .br-header, .br-foot) .d5-crumb a { color: #FFFFFFB8; }
   .t-paper :is(.d8-deep, .br-header, .br-foot) .d5-crumb [aria-current="page"] { color: #fff; }
 
-  /* ---- 2-13. 予約の流れ（D8BookFlow）: 帯の色の面・大きい番号3つを太い線でつなぐ。03 の文の後ろに「その場で確定。」
-     直す回2（REVIEW1_home M3・REVIEW1_chopper 中6）: 黒い札をやめた・線は 03 の右で止める・当日の1行は PC で題の下（左の列の空きを埋める） ---- */
-  .d8-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px var(--d8-pad); background: var(--d8-band); color: var(--d8-ink); }
+  /* ---- 2-13. 予約の流れ（D8BookFlow）: 3つの段を「番号＋言葉」で横に並べ、その下を 2px の墨の線1本でつなぐ。03 の題の横に「その場で確定。」
+     直す回2（REVIEW1_home M3・REVIEW1_chopper 中6）: 黒い札をやめた
+     直す回3（REVIEW2_home_ebike N2・N5）: 段の題を斜めの h3（PC 32px・スマホ 26px）に・文は1行 17px・PC は題とボタンを上の段・3つの段を下の段に面の幅いっぱい。
+     面の色: .d8-flow--band（帯の色・CHOPPER など）／.d8-flow--white（白・ホーム。料金のカードと地続き） ---- */
+  .d8-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 28px var(--d8-pad); background: var(--d8-band); color: var(--d8-ink); }
+  .d8-flow--white { background: var(--d8-white); }
   .d8-flow__hd { display: contents; }   /* スマホ: 題 → 段 → 当日の1行 → ボタン（order で並べる） */
   .d8-flow__h { order: 0; margin: 0; }
   .d8-flow__steps { order: 1; }
   .d8-flow__day { order: 2; }
   .d8-flow__btns { order: 3; }
   .d8-flow__ol { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-  /* スマホ: 縦に3行。番号の列に縦の線（最後の段の下には引かない） */
-  .d8-flow__s { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; padding-bottom: 20px; }
+  /* スマホ: 縦に3行。左に番号（その下を縦の線で次の番号へ）・右に言葉と1行 */
+  .d8-flow__s { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; padding-bottom: 24px; }
   .d8-flow__s:last-child { padding-bottom: 0; }
-  .d8-flow__s::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 4px; width: 2px; background: var(--d8-ink); }
+  .d8-flow__s::before { content: ""; position: absolute; left: 15px; top: 44px; bottom: 6px; width: 2px; background: var(--d8-ink); }
   .d8-flow__s:last-child::before { display: none; }
-  .d8-flow__n { grid-row: 1 / span 2; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 44px; line-height: .9; color: var(--d8-red); font-variant-numeric: tabular-nums; }
-  .d8-flow__t { margin: 2px 0 0; font-family: var(--d8-font-d); font-weight: 700; font-style: normal; font-size: 20px; letter-spacing: .04em; line-height: 1.1; text-transform: uppercase; }
-  html[lang="ja"] .d8-flow__t.d8-jp { font-family: var(--d8-font-jp); font-weight: 800; font-size: 19px; letter-spacing: .02em; line-height: 1.3; text-transform: none; }
-  .d8-flow__d { margin: 6px 0 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.5; color: var(--d8-ink); }   /* CHECK1 の 2: 段の文は 16px・墨 */
-  html[lang="ja"] .d8-flow__d { font-size: 16px; line-height: 1.7; }
-  .d8-flow__ok { font-weight: 700; white-space: nowrap; }
-  .d8-flow__day { margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink); }
+  .d8-flow__row { display: contents; }
+  .d8-flow__n { grid-column: 1; grid-row: 1 / span 2; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 40px; line-height: .9; color: var(--d8-red); font-variant-numeric: tabular-nums; }
+  .d8-flow__t { grid-column: 2; margin: 2px 0 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; letter-spacing: 0; line-height: 1.05; text-transform: uppercase; }
+  html[lang="ja"] .d8-flow__t.d8-jp .d8-flow__tt { font-family: var(--d8-font-jp); font-weight: 800; font-style: normal; font-size: 22px; letter-spacing: .02em; line-height: 1.2; text-transform: none; }
+  .d8-flow__ok { font-family: var(--d8-font-b); font-weight: 700; font-style: normal; font-size: 16px; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--d8-ink); }
+  html[lang="ja"] .d8-flow__ok { margin-left: 4px; }
+  .d8-flow__d { grid-column: 2; margin: 6px 0 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.5; color: var(--d8-ink); }
+  html[lang="ja"] .d8-flow__d { font-size: 15px; line-height: 1.7; }
+  .d8-flow__day { margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
   html[lang="ja"] .d8-flow__day { line-height: 1.8; }
   .d8-flow__btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
@@ -383,8 +388,13 @@ body.t-paper #contactFloat { display: none !important; }
   .d8-rv__facts li + li { margin-top: 4px; }
   /* 直す回2（REVIEW1_home M4）: 区画の下は 72px（引用のあとに 240px 空いていた）・旗は高さ 24px・間 10px・送りは字だけ */
   .d8-sec.rv { padding-bottom: min(var(--d8-sec-y), 72px); }
-  .d8-rv__flags { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
-  .d8-rv__flags img { display: block; width: 36px; height: 24px; object-fit: cover; box-shadow: 0 0 0 1px var(--d8-line); }
+  /* 直す回3（REVIEW2_home_ebike N6・REVIEW2_chopper_info 中2）: スマホは旗 32x21・間 8px（8つで 312px＝350px に1行で入る）。768px〜 は 36x24・間 10px */
+  .d8-rv__flags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .d8-rv__flags img { display: block; width: 32px; height: 21px; object-fit: cover; box-shadow: 0 0 0 1px var(--d8-line); }
+  @media (min-width: 768px) {
+    .d8-rv__flags { gap: 10px; }
+    .d8-rv__flags img { width: 36px; height: 24px; }
+  }
   .d8-rv__more { margin-top: 20px; }
   .d8-rv__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0; padding: 0; list-style: none; }
   .d8-rv__track::-webkit-scrollbar { display: none; }
@@ -432,21 +442,27 @@ body.t-paper #contactFloat { display: none !important; }
     .d8-step__n { margin-bottom: 16px; }
     .d8-step__t { font-size: 26px; }
     .d8-deep .d8-step { border-top-color: #fff; }
-    /* 予約の流れ: 左3列に題と当日の1行・右9列に3つの段を横に。段の間を 2px の墨の線でつなぎ、線は 03 の右（段の右の空きの手前）で止める。ボタンは右下 */
-    .d8-flow { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); grid-template-areas: "hd steps" "hd btns"; gap: 32px 48px; padding: 48px; }
-    .d8-flow--nobtn { grid-template-areas: "hd steps"; }
-    .d8-flow__hd { display: block; grid-area: hd; }
-    .d8-flow__steps { grid-area: steps; position: relative; }
+    /* 予約の流れ（直す回3）: 上の段＝左に題と当日の1行・右に予約のボタン（下ぞろえ・右端は線の右端）。下の段＝3つの段を面の幅いっぱいに。
+       各段は「番号 56px＋言葉 32px」を1行・その下に墨の線（3つの段を通して1本）・線の下に1行 17px */
+    .d8-flow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hd btns" "steps steps"; gap: 40px 48px; padding: 48px; }
+    .d8-flow--nobtn { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hd" "steps"; }
+    .d8-flow__hd { display: block; grid-area: hd; align-self: end; }
+    .d8-flow__steps { grid-area: steps; }
     .d8-flow__btns { grid-area: btns; display: flex; flex-wrap: wrap; justify-content: flex-end; align-self: end; gap: 12px 16px; }
-    .d8-flow__day { margin-top: 20px; max-width: 32ch; font-size: 15px; }
-    html[lang="ja"] .d8-flow__day { max-width: 17em; }
-    .d8-flow__steps::before { content: ""; position: absolute; left: 0; right: 32px; top: 71px; height: 2px; background: var(--d8-ink); }
-    .d8-flow__ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .d8-flow__s { display: block; padding: 0 32px 0 0; }
+    .d8-flow__day { margin-top: 12px; max-width: 62ch; font-size: 17px; }
+    html[lang="ja"] .d8-flow__day { max-width: 40em; font-size: 16px; }
+    /* 3つの段の「番号＋言葉」の行を同じ高さに（subgrid）。言葉が2行に折れた段があっても、行は下ぞろえで線は1本につながる */
+    .d8-flow__ol { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: 0; }
+    .d8-flow__s { display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); column-gap: 0; padding: 0; }
     .d8-flow__s::before { display: none; }
-    .d8-flow__n { display: block; font-size: 56px; }
-    .d8-flow__t { margin-top: 44px; }
-    .d8-flow--side .d8-flow__h { grid-row: auto; }
+    .d8-flow__row { display: flex; align-self: end; align-items: baseline; gap: 14px; padding: 0 24px 18px 0; border-bottom: 2px solid var(--d8-ink); }
+    .d8-flow__s:last-child .d8-flow__row { padding-right: 0; }
+    .d8-flow__n { font-size: 56px; line-height: .85; }
+    .d8-flow__t { margin: 0; font-size: 32px; line-height: 1; }
+    html[lang="ja"] .d8-flow__t.d8-jp .d8-flow__tt { font-size: 28px; line-height: 1.1; }
+    .d8-flow__ok { font-size: 17px; margin-left: 6px; }
+    .d8-flow__d { grid-column: 1; margin: 16px 0 0; padding-right: 32px; font-size: 17px; }
+    html[lang="ja"] .d8-flow__d { font-size: 17px; line-height: 1.6; }
     /* 締めの帯 */
     .d8-cta { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; padding-top: 48px; }
     .d8-cta__b { min-width: 360px; }
@@ -552,7 +568,10 @@ html[lang="ja"] :is(.d5-book.d5-book--s, .br-hd__cta .d5-book.app-btn, .app-tabs
 .d8-dr__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px var(--d8-pad-x); }
 .d8-dr__title { font-family: var(--d8-font-d); font-weight: 700; font-style: normal; font-size: 14px; letter-spacing: .12em; color: var(--d8-on-deep2); }
 .d8-dr__x { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--d8-r); background: transparent; color: #fff; cursor: pointer; }
-.d8-dr__x:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+/* 直す回3（REVIEW2_home_ebike N12）: メニューを開くと閉じるにフォーカスが移り、44px の白い線の四角が出て右端が行の線より 12px 外に出ていた。
+   四角は出さず、キーボードのときだけ「×」の下に 2px の線（押せる所は 44px のまま・「×」の右端は行の線の右端 x=370 にそろう） */
+.d8-dr__x:focus-visible { outline: none; }
+.d8-dr__x:focus-visible svg { box-shadow: 0 2px 0 #fff; }
 .br-drawer__inner.d8-dr__inner { gap: 0; padding: 0 var(--d8-pad-x) calc(20px + env(safe-area-inset-bottom, 0px)); }
 .d8-dr__rides, .d8-dr__rows { margin: 0; padding: 0; list-style: none; }
 .d8-dr__rides { border-top: 1px solid rgba(255, 255, 255, .16); }
@@ -628,18 +647,21 @@ html[lang="ja"] .t-paper .app-bar .d5-book.app-btn:not(.d5-book--en) { font-size
 .t-paper .app-ask .app-row { min-height: 60px; padding-inline: 0; border-radius: 0; background: transparent; color: var(--d8-ink); font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; border-bottom: 1px solid var(--d8-line); }
 .t-paper .app-ask .app-list > * + * { border-top: 0; }
 .t-paper .app-ask .app-row__go { background: transparent; color: var(--d8-ink); box-shadow: none; }
+/* 直す回3（REVIEW2_home_ebike N3・REVIEW2_chopper_info 中4）: 字と矢印を真ん中に寄せる（間 12px）・「…」で切らない・幅は中身なり（最小 240px）。
+   2つのときは同じ幅で横に（inline-grid の 1fr＝長い方の幅にそろう）。スマホは幅いっぱいで縦 */
 .app-ask__dm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.app-ask .app-ask__b { justify-content: space-between; min-height: 52px; padding: 0 20px; white-space: nowrap; }
-.app-ask .app-ask__l { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.app-ask .app-ask__b { justify-content: center; gap: 12px; min-height: 52px; padding: 0 24px; white-space: nowrap; }
+.app-ask .app-ask__l { display: block; }
 @media (min-width: 768px) {
-  .app-ask__dm--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-ask__dm { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); grid-template-columns: none; justify-self: start; justify-content: start; }
+  .app-ask__dm:not(.app-ask__dm--2) { grid-auto-columns: minmax(240px, max-content); }
+  .app-ask .app-ask__b { min-width: 240px; }
 }
 @media (min-width: 1024px) {
   .t-paper .app-ask { grid-template-rows: auto auto; align-content: center; }
   .t-paper .app-ask > .app-head { align-self: end; }
   .t-paper .app-ask__dm { align-self: start; }
   .t-paper .app-ask__rows { align-self: center; }
-  .app-ask .app-ask__b { padding: 0 16px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .t-paper .app-ask .app-row:hover { background: transparent; color: var(--d8-red); }
@@ -694,6 +716,9 @@ html:has(.app-bar) .br-footer::after { background: var(--d8-deep); }
 }
 /* 店の写真: 全面にかけていた地の色の幕（20%）をやめ、写真は明るいまま。PC は右の端（字の面へのつなぎ）だけ横に溶かす。スマホは下（字へのつなぎ）だけ */
 .br-footer .br-visit__ph::after { display: none; }
+/* 直す回3（REVIEW2_home_ebike N13）: 店の写真が曇りの日で暗く眠い。晴れた日の店の写真は public/assets に無い（BR_SHOP_FRONT の1枚だけ）＝
+   書き出し直しの代わりに、露出とコントラストを少し上げて出す（色の重ね・幕ではなく写真そのものの明るさの補正） */
+.br-footer .br-visit__ph img { filter: brightness(1.14) contrast(1.1) saturate(1.12); }
 @media (min-width: 1024px) {
   .br-footer .br-visit__ph {
     -webkit-mask-image: linear-gradient(to right, #000 0%, #000 55%, #0000 100%); -webkit-mask-composite: source-over;
