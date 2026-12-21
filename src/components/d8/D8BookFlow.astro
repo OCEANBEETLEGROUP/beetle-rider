@@ -37,6 +37,9 @@
  *   直す回13（REVIEW6_flow_top 4・6・9）: 免許の1行は実物の上から外し、題の下の1行の後ろに1文「はじめに免許の国を選びます。」（3列の頭がそろう・lic={false} で出さない）。
  *     日にちの帯は決め打ちをやめ、組み立てた日（東京の日付）から7日・開いた時に見た人の今日から7日に入れ直す（今日＝斜線・4日目＝選んだ形・曜日はその日の曜日）。
  *     スクリプトが動かなくても組み立てた日の7日が残る。03 の下のボタンには data-bar-away（画面に入っている間はスマホの下のバーを下げる＝ボタンは画面に1本）
+ *   直す回14（REVIEW7 A2・A3・ホームだけ）: headOut で題を白い面の外（紙の上・ほかの区画の題と同じ左の線と大きさ）に出し、面は3つの段とボタンだけ（面の上の余白 PC 32px）。
+ *     product="both"（ホーム）のボタンは 03 の列の幅で、字は1かたまり左ぞろえ「その場で確定。予約へ進む →」（EN CONFIRMED ON THE SPOT. START BOOKING →）。
+ *     料金のカードの「空いてる日を見る」と同じ言葉が1画面に3本並んでいたため。CHOPPER・E-BIKE ほかのページの形は変えない
  */
 import AppBook from '../app/AppBook.astro';
 import BookButton from '../BookButton.astro';
@@ -49,7 +52,7 @@ interface Props {
   lang: string; product?: 'chopper' | 'ebike' | 'both'; target?: BookingTarget; targets?: { chopper: BookingTarget; ebike: BookingTarget };
   tone?: 'red' | 'pink'; labels?: { one?: string; chopper?: string; ebike?: string }; at?: string; title?: string; id?: string; class?: string;
   day?: string | false; note?: string | false; line?: string | false; closeLine?: string | false; buttons?: boolean; noButtons?: boolean;
-  surface?: 'white' | 'band'; arrive?: boolean; lic?: boolean;
+  surface?: 'white' | 'band'; arrive?: boolean; lic?: boolean; headOut?: boolean;
 }
 const { lang, product = 'chopper', target, targets, tone, labels = {}, at = 'how', title, id = 'how-t', class: klass } = Astro.props;
 const en = lang === 'en';
@@ -92,12 +95,25 @@ const goTarget = product !== 'both' ? target : undefined;
 const goTone = btnTone;
 // 01 の題（直す回11 N5）: 「|」で2つに割って、スマホの左の列でそこだけで折る
 const t0 = (c.t0?.[product] ?? c.steps[0].t).split('|');
+// 直す回14（REVIEW7 A2・A3）: 題を面の外に出すか・ホームのボタン（1かたまりの字）か
+const headOut = Astro.props.headOut === true;
+const homeGo = product === 'both' && !goTarget;
 ---
-<div class:list={['d8-flow', `d8-flow--${surface}`, !showBtns && 'd8-flow--nobtn', !day && 'd8-flow--noday', klass]}>
-  <div class="d8-flow__hd">
-    <h2 class="d8-h2 d8-flow__h" id={id}>{title ?? c.title}</h2>
-    {day && <p class="d8-flow__day" set:html={dayHtml} />}
+{headOut && (
+  <div class="d8-head d8-flow-out__hd">
+    <div class="d8-head__t">
+      <h2 class="d8-h2 d8-flow__h" id={id}>{title ?? c.title}</h2>
+      {day && <p class="d8-lead d8-flow__day" set:html={dayHtml} />}
+    </div>
   </div>
+)}
+<div class:list={['d8-flow', `d8-flow--${surface}`, !showBtns && 'd8-flow--nobtn', !day && 'd8-flow--noday', headOut && 'd8-flow--headout', homeGo && 'd8-flow--homego', klass]}>
+  {!headOut && (
+    <div class="d8-flow__hd">
+      <h2 class="d8-h2 d8-flow__h" id={id}>{title ?? c.title}</h2>
+      {day && <p class="d8-flow__day" set:html={dayHtml} />}
+    </div>
+  )}
   <div class="d8-flow__steps">
     <ol class="d8-flow__ol">
       {c.steps.map((s, i) => (
@@ -140,9 +156,15 @@ const t0 = (c.t0?.[product] ?? c.steps[0].t).split('|');
         <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{one}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
       </BookButton>
     ) : (
-      <a class={`${BOOKING_USES_BOKUN ? '' : 'bokunButton '}d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}`} href={bookingHomeUrl(lang)} data-book-plan="home" data-book-at={at} data-bar-away>
-        <span class:list={['d8-fm-ok__t', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</span>
-        <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{one}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
+      <a class={`${BOOKING_USES_BOKUN ? '' : 'bokunButton '}d8-fm-ok d8-fm-ok--go d8-fm-ok--${goTone}${homeGo ? ' d8-fm-ok--home' : ''}`} href={bookingHomeUrl(lang)} data-book-plan="home" data-book-at={at} data-bar-away>
+        {homeGo ? (
+          <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{en ? `${c.done} ${c.homeGo}` : `${c.doneLine}${c.homeGo}`}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
+        ) : (
+          <>
+            <span class:list={['d8-fm-ok__t', !en && 'd8-jp']}>{en ? c.done : c.doneLine}</span>
+            <span class="d8-fm-ok__go"><span class:list={[!en && 'd8-jp']}>{one}</span><span class="d8-fm-ok__ar" aria-hidden="true">→</span></span>
+          </>
+        )}
       </a>
     )}
   </div>

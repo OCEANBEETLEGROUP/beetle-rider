@@ -23,6 +23,7 @@ export const d8BookFlow = {
     ],
     done: 'その場で確定',
     doneLine: 'その場で確定。',
+    homeGo: '予約へ進む',   // 直す回14（REVIEW7 A3）: ホーム（product="both"）のボタンは1かたまり「その場で確定。予約へ進む →」
     day: { chopper: '5日以上前は無料キャンセル。', both: '', ebike: '24時間前まで無料キャンセル。', walk: (m: number) => `鎌倉駅から徒歩${m}分。` },
     arrive: { chopper: '当日は15分前に来てください。', both: '当日は CHOPPER は15分前、E-BIKE は10分前に。', ebike: '当日は10分前に来てください。' },
     // 直す回11（REVIEW5 N5）: 01 の題は選ぶ物に合わせる。「|」はスマホの左の列で折る所（字は出ない）
@@ -42,6 +43,7 @@ export const d8BookFlow = {
     ],
     done: 'CONFIRMED ON THE SPOT.',
     doneLine: 'Confirmed on the spot.',
+    homeGo: 'START BOOKING',
     day: { chopper: 'Free cancellation 5 or more days before.', both: '', ebike: 'Free cancellation up to 24 hours before.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
     arrive: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.' },
     t0: { both: 'PICK A DATE|& BIKE', chopper: 'PICK A DATE|& HOURS', ebike: 'PICK A DATE|& HOURS' },

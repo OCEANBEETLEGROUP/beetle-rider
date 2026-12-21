@@ -51,10 +51,11 @@ const cards = posts.map((p) => {
 // 直す回2（REVIEW1_home M10）: 日本語の注「・英語のページ」は言い訳に見える＝日付の横の「英語」の札1つに（下の lang）
 // 直す回7（REVIEW3・TAKE「前回の画像の Google ドライブを入れておく」）: 動画から抜いた run-02 → 12/8 当日の実写 run-p01（箱根の霧の中の全員の集合・3:2 のまま切らない）
 const run = {
-  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-p01.webp', srcset: '/assets/after-run/d8/run-p01-800.webp 800w, /assets/after-run/d8/run-p01.webp 1600w',
-  alt: L('箱根の霧の中で集まった BEETLE RUN の全員', 'Everyone on the BEETLE RUN together in the Hakone fog'),
+  // 直す回14（REVIEW7 A7）: 霧の集合（p01・灰色で人が小さい）→ 海沿いの道で笑う2人乗り（p06・同じ日の実写）。縦の写真を 3:2 に切るので顔の高さに合わせる。霧の集合は BEETLE RUN のページの1枚目に残る
+  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-p06.webp', srcset: '/assets/after-run/d8/run-p06-800.webp 533w, /assets/after-run/d8/run-p06.webp 1067w',
+  alt: L('海沿いの道で、1台のチョッパーに2人で乗って笑う', 'Two riders laughing on one chopper by the sea'),
   title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: KAMAKURA TO HAKONE'), kicker: L('過去の企画', 'PAST RIDE'),
-  date: '2026.12.08', lang: en ? '' : '英語', pos: '50% 50%',
+  date: '2026.12.08', lang: en ? '' : '英語', pos: '50% 24%',
 };
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // 直す回3（REVIEW2_home_ebike N9）: 日本語の大きい題は 700 24px でも、英語の斜めの題（800 italic 32px）や右の記事の題より弱く見えた。
@@ -71,13 +72,14 @@ const runTitle = en ? esc(run.title) : '<span class="hj-run-l">BEETLE RUN</span>
   <div class="hj-grid">
     <div class="hj-feat">
       <D8PhotoCard href={run.href} src={run.src} srcset={run.srcset} sizes="(min-width: 1248px) 690px, (min-width: 1024px) 56vw, 100vw" alt={run.alt} ratio="3/2" size="l"
-        title={runTitle} kicker={run.kicker} meta={run.date} objectPosition={run.pos}>
-        {run.lang && <span class="d8-label hj-lang">{run.lang}</span>}
+        title={runTitle} kicker={run.kicker} objectPosition={run.pos}>
+        {/* 直す回14（REVIEW7 A7）: 札「英語」は日付の右の同じ行に（縦3段 → 2段） */}
+        <span class="hj-meta"><span class="d8-label hj-date">{run.date}</span>{run.lang && <span class="d8-label hj-lang">{run.lang}</span>}</span>
       </D8PhotoCard>
     </div>
     <ul class="hj-list">
-      {cards.map((c) => (
-        <li>
+      {cards.map((c, i) => (
+        <li class:list={[i >= 2 && 'hj-li--3']}>
           <a class="hj-row" href={c.href}>
             <span class="hj-row__ph"><img src={c.src} srcset={c.srcset} sizes="112px" alt={c.alt} loading="lazy" decoding="async" style={c.pos ? `object-position:${c.pos}` : undefined} /></span>
             <span class="hj-row__b">
@@ -98,7 +100,13 @@ const runTitle = en ? esc(run.title) : '<span class="hj-run-l">BEETLE RUN</span>
   .hj :global(.hj-feat .d8-card__k) { color: var(--d8-ink2); }
   /* 直す回3（REVIEW2_home_ebike N9）: 日本語の題は「BEETLE RUN」を斜めの字のまま、後ろだけ和文の太い字（W8）。大きさは斜めの字の見た目の高さに合わせる */
   .hj :global(.hj-run-j) { font-family: 'Hiragino Sans', var(--d8-font-jp); font-style: normal; font-weight: 800; font-size: .8em; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
-  .hj-lang { display: inline-block; justify-self: start; align-self: flex-start; width: fit-content; margin-top: 8px; padding: 4px 8px; border-radius: var(--d8-r); background: var(--d8-band); color: var(--d8-ink2); font-size: 13px; }
+  .hj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .hj-date { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
+  .hj-lang { display: inline-block; width: fit-content; padding: 4px 8px; border-radius: var(--d8-r); background: var(--d8-band); color: var(--d8-ink2); font-size: 13px; }
+  /* 直す回14（REVIEW7 A10）: スマホは記事の行を2つに（3つ目は「読みものをすべて見る」に任せる） */
+  @media (max-width: 767px) {
+    .hj-li--3 { display: none; }
+  }
   .hj-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--d8-rule); }
   .hj-list > li { border-bottom: 1px solid var(--d8-line); }
   .hj-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 16px 0; color: var(--d8-ink); text-decoration: none; }

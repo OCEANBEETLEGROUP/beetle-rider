@@ -2,7 +2,7 @@
 /**
  * home/HomePlaces：トップの PLACES TO RIDE.（#places）。d8（12/21 夜・DESIGN_BRIEF 5-1 の区画 5・台帳 W42）
  *   TAKE 12/21「場所の提案：E-Bike ばかりなので、ちゃんと E-Bike とチョッパーで分けるか、うまい見せ方を考えてほしい」
- *   2段に分ける: 上「BY CHOPPER」4枚・下「BY E-BIKE」4枚。段の頭は 左に斜めの h3・右に1行（値段と免許）と字のリンク（そのページ）。
+ *   2段に分ける: 上「BY CHOPPER」4枚・下「BY E-BIKE」4枚。段の頭は 左に斜めの h3・右に字のリンク（そのページ）。直す回14（REVIEW7 A5）で値段と免許の1行は外した（料金の区画にある）
  *   カード: 写真 4:5・名前・時間（立ったラベル）。説明の文はホームでは出さない（/spots/ に同じ文がある）。PC 4列・768〜 4列・スマホ 2列。
  *   名前・時間・写真・行き先は src/data/spots.ts（文と時間を新しく作らない）。踏切だけ時間が無い＝spots.ts の文の事実「江ノ島へ行く途中」を出す。
  *   富士の写真は明るくした版 home/d8/fuji.webp（写真の係）。由比ヶ浜は CC BY の写真＝出典をカードの下に 13px で出す（消さない）。
@@ -13,7 +13,6 @@ import D8Head from '../d8/D8Head.astro';
 import D8PhotoCard from '../d8/D8PhotoCard.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { ebikeSpots, chopperSpots, st, type Spot } from '../../data/spots';
-import { fromYen, yen } from '../../data/prices';
 import { photo } from './photos';
 
 interface Props { lang: Lang }
@@ -50,13 +49,11 @@ const hrefOf = (s: Spot) => (s.page ? localePath(s.page, lang) + '/' : localePat
 const tiers = [
   {
     key: 'chopper', title: 'BY CHOPPER',
-    line: L(`${yen(fromYen.chopper)}から。大型二輪免許が要ります。`, `From ${yen(fromYen.chopper)}. Motorcycle license needed.`),
     link: L('CHOPPER を見る', 'See chopper'), href: localePath('/chopper', lang) + '/',
     spots: [c('eno'), c('hak'), c('fuji'), c('c1')],
   },
   {
     key: 'ebike', title: 'BY E-BIKE',
-    line: L(`${yen(fromYen.ebike)}から。免許は要りません。`, `From ${yen(fromYen.ebike)}. No license needed.`),
     link: L('E-BIKE を見る', 'See e-bike'), href: localePath('/ebike', lang) + '/',
     // 直す回1（CHECK1 の 11）: 由比ヶ浜は CC の写真＋出典の行で、E-BIKE のページ（自社の KAMAKURA_BEACH1＝七里ヶ浜に見える）とも写真が違った。
     //   ホームは由比ヶ浜をやめ長谷寺に（出典の行が無い写真）。江ノ島は上の CHOPPER の段にあり、富士の新しい写真（fuji2）にも江ノ島が写るので、ここには入れない
@@ -74,7 +71,8 @@ const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), 
     <div class:list={['hpl-tier', ti > 0 && 'd8-block']} aria-labelledby={`hpl-${t.key}`}>
       <div class="hpl-head">
         <h3 class="d8-h3" id={`hpl-${t.key}`}>{t.title}</h3>
-        <p class="hpl-line">{t.line} <a class="d8-link" href={t.href}>{t.link}</a></p>
+        {/* 直す回14（REVIEW7 A5）: 値段と免許の1行は外した（料金の区画のカードに同じ値段と免許がある・W45）。右は字のリンクだけ */}
+        <p class="hpl-line"><a class="d8-link" href={t.href}>{t.link}</a></p>
       </div>
       <ul class="d8-cards hpl-cards" style="--d8-cols:4;--d8-cols-md:4;--d8-cols-sp:2">
         {t.spots.map((s) => {
@@ -103,7 +101,9 @@ const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), 
   .hpl :global(.hpl-cards .d8-label) { color: var(--d8-ink2); }
   .hpl-credit { font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
   @media (max-width: 767px) {
-    .hpl-head { flex-direction: column; align-items: flex-start; }
+    /* 直す回14（REVIEW7 A10）: スマホは写真 4:5 → 1:1（8枚で約 300px 短く・中身は同じ）。段の頭は題と字のリンクを1行に */
+    .hpl :global(.hpl-cards .d8-card__ph) { aspect-ratio: 1 / 1; }
+    .hpl-head { flex-direction: row; align-items: baseline; }
     .hpl :global(.hpl-cards .d8-card__t) { font-size: 20px; }
     html[lang="ja"] .hpl :global(.hpl-cards .d8-card__t.d8-jp) { font-size: 17px; }
   }

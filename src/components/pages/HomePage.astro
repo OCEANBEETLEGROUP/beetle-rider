@@ -11,8 +11,9 @@
  *     6 PLACES TO RIDE.（#places・../home/HomePlaces.astro）CHOPPER 4枚・E-BIKE 4枚の2段
  *     7 60 MIN FROM TOKYO.（#access・../home/HomeAccess.astro）地図は触らない
  *     8 FROM THE ROAD.（#journal・../home/HomeJournal.astro）記事3つ＋BEETLE RUN
- *     9 TWO ROADS. ONE OBSESSION.（締め・帯の色）予約のボタン2つ
- *     10 STILL NOT SURE? DM US.（#ask・app/AppAsk）→ FOLLOW THE RIDE とフッター（Footer）
+ *     9 STILL NOT SURE? DM US.（#ask・app/AppAsk）
+ *     10 TWO ROADS. ONE OBSESSION.（締め・帯の色）予約のボタン2つ → FOLLOW THE RIDE とフッター（Footer）
+ *   直す回14（REVIEW7 A8）: 9 と 10 を入れ替えた（前は TWO ROADS の 130px 下に ASK の「空いている日」の行が2つ並び、同じ行き先が上下に2回ずつ出ていた）
  *   外した物: 上の黒い細い帯（土台）・国旗の流れる帯（レビューの1行へ）・小さい予約の流れ（AppProgress）・扉の札・TWO ROADS の写真のカードと法律の文
  *   #price・#how・#ask はインスタのプロフィール・固定の投稿・DM の答えから直に飛ばす決まった行き先（W7）。id を変えない
  *   ページの見出し（h1）は今のまま画面に出さない（meta.home.title の字）
@@ -122,7 +123,8 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   {/* 4 HOW TO BOOK.（#how・W41・W43）: 料金のすぐ下。予約の画面と同じ言葉の3つの段＋その場で確定。
        直す回2（REVIEW1_home H5）: ホームは中のボタン2つを出さない（500px 上の料金のカードに同じボタンがある）＝D8BookFlow の既定（product="both" はボタンなし・土台の係） */}
   <D8Section id={anchors.how} flush="top" class="hm-how">
-    <D8BookFlow lang={lang} product="both" targets={{ chopper: bookC, ebike: bookE }} at="home-how" />
+    {/* 直す回14（REVIEW7 A2・A3）: 題は白い面の外（紙の上・x=120 のほかの題と同じ線）。ボタンは 03 の列の幅で「その場で確定。予約へ進む →」 */}
+    <D8BookFlow lang={lang} product="both" targets={{ chopper: bookC, ebike: bookE }} at="home-how" headOut />
   </D8Section>
 
   {/* 5 レビュー（41 の国と地域の1行もここ） */}
@@ -137,7 +139,12 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   {/* 8 FROM THE ROAD.（#journal） */}
   <HomeJournal lang={lang} />
 
-  {/* 9 締め: TWO ROADS. ONE OBSESSION.（題は今のまま）＋予約のボタン2つ。写真のカードと法律の文は外した */}
+  {/* 9 STILL NOT SURE? DM US.（#ask）: 直す回14（REVIEW7 A8）で TWO ROADS の前へ（分からない事を先に片づけ、中身の最後を赤いボタン2本で締める）。 DM（2つのアカウント）と、先に見る行（値段・免許・空き・行き方） */}
+  <D8Section id={anchors.ask} class="hm-ask">
+    <AppAsk links={{ price: '#' + anchors.price, license: localePath('/chopper/', lang) + '#' + anchors.license, avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
+  </D8Section>
+
+  {/* 10 締め: TWO ROADS. ONE OBSESSION.（題は今のまま）＋予約のボタン2つ。写真のカードと法律の文は外した */}
   {/* 直す回2（REVIEW1_home M8・M11）: 締めのボタンが見えている間はスマホの下のバーを引っこめる（data-bar-away）。注は値段だけ（キャンセルは料金のカードにある） */}
   <D8Section tone="band" labelledby="hm-two-t" class="hm-two" data-bar-away>
     <div class="hm-two__in">
@@ -153,11 +160,6 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
         </div>
       </div>
     </div>
-  </D8Section>
-
-  {/* 10 STILL NOT SURE? DM US.（#ask）: DM（2つのアカウント）と、先に見る行（値段・免許・空き・行き方） */}
-  <D8Section id={anchors.ask} class="hm-ask">
-    <AppAsk links={{ price: '#' + anchors.price, license: localePath('/chopper/', lang) + '#' + anchors.license, avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
   </D8Section>
 
   {/* スマホの下のバー（1023px まで・5-0）: 左に「E-BIKE · CHOPPER」と「FROM ¥3,500」、右に予約のボタン（クラスを選ぶ画面）。
@@ -195,15 +197,18 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   .hm-doors { --app-doors-h: clamp(560px, calc(var(--br-svh, 100svh) * .92 - var(--br-head-h)), 760px); max-height: none; }
   .hm-door__poster > img { transition: opacity .5s ease; }
   .hm-door__poster.is-off > img { opacity: 0; }
-  .hm-door::after { background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); }
+  /* 直す回14（REVIEW7 A1）: 2つの扉の幕を同じ濃さに（E-BIKE は砂浜の明るい絵で、同じ幕でも薄く見えた）。下から 70% → 45% で 0。E-BIKE だけ絵の明るさのぶん中ほどを足す */
+  .hm-door::after { background: linear-gradient(to top, rgba(10, 10, 10, .7) 0%, rgba(10, 10, 10, .52) 22%, rgba(10, 10, 10, 0) 48%); }
+  .hm-door--e::after { background: linear-gradient(to top, rgba(10, 10, 10, .78) 0%, rgba(10, 10, 10, .62) 24%, rgba(10, 10, 10, 0) 50%); }
   .hm-door__in { width: 100%; padding: 20px var(--app-edge) 24px; color: #fff; }
   .hm-door__t { color: #fff; font-size: 52px; }
   .hm-door__s { margin: 8px 0 16px; max-width: 34em; font-family: var(--d8-font-b); font-weight: 500; font-size: 16px; line-height: 1.45; color: #fff; text-wrap: pretty; }
   html[lang="ja"] .hm-door__s { font-size: 14px; line-height: 1.7; word-break: auto-phrase; }
-  .hm-door__b { min-height: 48px; padding: 0 18px; font-size: 16px; pointer-events: none; }
+  /* 直す回14（REVIEW7 A1）: 線だけのボタンは映像に沈んだ＝白い面に墨の字（高さは今のまま）。乗せたら墨の面に白い字 */
+  .hm-door__b { min-height: 48px; padding: 0 18px; border-color: #fff; background: #fff; color: var(--d8-ink); font-size: 16px; pointer-events: none; }
   .hm-door__b.d8-jp { font-size: 14px; }
   @media (hover: hover) and (pointer: fine) {
-    .hm-door:hover .hm-door__b { background: #fff; color: var(--d8-ink); }
+    .hm-door:hover .hm-door__b { border-color: var(--d8-ink); background: var(--d8-ink); color: #fff; }
     .hm-door:hover .hm-door__b .d8-btn__go { transform: translateX(4px); }
   }
   /* 直す回2（REVIEW1_home H3）: スマホは止め絵の上が白い空で白い題が読めなかった＝幕を下から 70% まで強め、題と1行に薄い影（止め絵のこまは E-BIKE の係が作り直すかもしれないので、ページ側は幕だけ） */
@@ -234,7 +239,10 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
     .hm-how :global(.d8-flow__day) { flex: 1 1 100%; max-width: none; }
   }
 
-  /* ---- 9 締め: 帯の色。左に題・右にボタン2つ（スマホは縦） ---- */
+  /* ---- 5 レビュー（直す回14・REVIEW7 A4）: HOW TO BOOK の面の下の 120 とレビューの上の 120 が足されて 240px の穴になっていた＝レビューの上は 0・下は 72 → 48px ---- */
+  .hm-how + :global(.rv) { padding-top: 0; padding-bottom: 48px; }
+
+  /* ---- 10 締め: 帯の色。左に題・右にボタン2つ（スマホは縦） ---- */
   .hm-two__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; }
   .hm-two__btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .hm-two__btns :global(.d8-book-note) { margin-top: 10px; }
@@ -249,8 +257,9 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
     .hm-br { display: inline; }
   }
 
-  /* ---- 10 ASK（直す回2・REVIEW1_home M7・ホームだけ）: 区画の上下を 72px に。DM の2つを横に並べて1行の字に（@ は外す）、左の列は面の縦の中央に ---- */
-  .hm-ask { padding-block: 72px; }
+  /* ---- 9 ASK（直す回2・REVIEW1_home M7・ホームだけ）: 区画の上下を 72px に。DM の2つを横に並べて1行の字に（@ は外す）、左の列は面の縦の中央に ---- */
+  /* 直す回14（REVIEW7 A8）: TWO ROADS の前へ移した。上は FROM THE ROAD の下の余白（120）だけ＝足し算にしない。下は帯（TWO ROADS）まで 72px */
+  .hm-ask { padding-block: 0 72px; }
   .hm-ask :global(.app-ask__id) { display: none; }
   .hm-ask :global(.app-ask__l > span) { display: block; }
   @media (min-width: 768px) {
