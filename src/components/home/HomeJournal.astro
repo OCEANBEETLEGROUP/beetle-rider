@@ -47,11 +47,13 @@ const cards = posts.map((p) => {
   const ph = ov ? { src: ov.src, srcset: ov.srcset } : photo(p.data.cover);
   return { href: localePath('/journal/' + slugOf(p.id), lang), src: ph.src, srcset: ph.srcset, alt: ov ? L(ov.alt.ja, ov.alt.en) : tt.main, title: tt.main, kicker: `${prod(p.data.product)} · ${p.data.category}`, date: fmt(p.data.date), pos: ov ? ov.pos : posOf(p.data.cover) };
 });
+// 直す回2: 海沿いの列（run-04）は料金の CHOPPER のカードへ移した（REVIEW1_home M1）＝ここは晴れた道の2台（run-02・ライトが点いた正面）
+// 直す回2（REVIEW1_home M10）: 日本語の注「・英語のページ」は言い訳に見える＝日付の横の「英語」の札1つに（下の lang）
 const run = {
-  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-04.webp', srcset: '/assets/after-run/d8/run-04-800.webp 800w, /assets/after-run/d8/run-04.webp 1600w',
-  alt: L('海沿いの道を走るチョッパーの列', 'A line of choppers on the coast road'),
+  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-02.webp', srcset: '/assets/after-run/d8/run-02-800.webp 800w, /assets/after-run/d8/run-02.webp 1600w',
+  alt: L('晴れた道でライトを点けて走る2台のチョッパー', 'Two riders on choppers, headlights on, on a sunny road'),
   title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: KAMAKURA TO HAKONE'), kicker: L('過去の企画', 'PAST RIDE'),
-  date: L('2026.12.08・英語のページ', '2026.12.08'), pos: '50% 50%',
+  date: '2026.12.08', lang: en ? '' : '英語', pos: '50% 45%',
 };
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
@@ -65,7 +67,9 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
   <div class="hj-grid">
     <div class="hj-feat">
       <D8PhotoCard href={run.href} src={run.src} srcset={run.srcset} sizes="(min-width: 1248px) 690px, (min-width: 1024px) 56vw, 100vw" alt={run.alt} ratio="3/2" size="l"
-        title={esc(run.title)} jp={!en} kicker={run.kicker} meta={run.date} objectPosition={run.pos} />
+        title={esc(run.title)} jp={!en} kicker={run.kicker} meta={run.date} objectPosition={run.pos}>
+        {run.lang && <span class="d8-label hj-lang">{run.lang}</span>}
+      </D8PhotoCard>
     </div>
     <ul class="hj-list">
       {cards.map((c) => (
@@ -88,7 +92,9 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
   .hj-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .hj :global(.hj-feat .d8-card__meta .d8-label) { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
   .hj :global(.hj-feat .d8-card__k) { color: var(--d8-ink2); }
-  html[lang="ja"] .hj :global(.hj-feat .d8-card__t.d8-jp) { font-size: 22px; line-height: 1.4; }
+  /* 直す回2（REVIEW1_home M10）: 日本語の大きい写真の題は 700・24px（右の記事の題 700 より弱かった） */
+  html[lang="ja"] .hj :global(.hj-feat .d8-card__t.d8-jp) { font-weight: 700; font-size: 24px; line-height: 1.4; }
+  .hj-lang { display: inline-block; justify-self: start; align-self: flex-start; width: fit-content; margin-top: 8px; padding: 4px 8px; border-radius: var(--d8-r); background: var(--d8-band); color: var(--d8-ink2); font-size: 13px; }
   .hj-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--d8-rule); }
   .hj-list > li { border-bottom: 1px solid var(--d8-line); }
   .hj-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 16px 0; color: var(--d8-ink); text-decoration: none; }

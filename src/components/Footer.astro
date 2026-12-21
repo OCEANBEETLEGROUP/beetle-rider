@@ -17,7 +17,6 @@ import type { Lang } from '../i18n/config';
 import { localePath, alternateUrl } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import CmsImage from './CmsImage.astro';
-import AppHead from './app/AppHead.astro';
 import AppIc from './app/AppIc.astro';
 import { travelTimes } from '../data/travelTimes';
 import { photo } from './home/photos';
@@ -46,7 +45,7 @@ interface Props {
 }
 
 const { activePage, lang, siteConfig, theme = 'deep' } = Astro.props;
-const paper = theme === 'paper';
+// theme は前の props（直す回2 から FOLLOW とフッターの形はどの地でも同じ）
 const t = useTranslations(lang);
 const en = lang === 'en';
 
@@ -84,7 +83,11 @@ const IG_MAX_D8 = 6;
 const followRows = (activePage === 'chopper' || activePage === 'touring') ? [igAccounts.find((a) => a.key === 'chopper')!]
   : activePage === 'ebike' ? [igAccounts.find((a) => a.key === 'ebike')!]
   : igAccounts;
-const followPhotos = (key: string) => (key === 'chopper' ? chopperPhotos : ebikePhotos).slice(0, IG_MAX_D8);
+// 直す回2（REVIEW1_book 18・25）: 規約のページ（/important/・/privacy/・/tokushoho/・404）には FOLLOW を出さない。
+//   情報のページ（ACCESS・FAQ・JOURNAL・SPOTS）は2つのアカウントを横に1段（各3枚）＝本文より長くならない。ホームと乗り物のページは今のまま
+const showFollow = activePage !== 'legal';
+const followCompact = ['access', 'faq', 'journal', 'spots'].includes(activePage);
+const followPhotos = (key: string) => (key === 'chopper' ? chopperPhotos : ebikePhotos).slice(0, followCompact ? IG_MAX : IG_MAX_D8);
 
 // 店に行くための面（サイトにある事実だけ: 住所と郵便番号＝ACCESS のページ・構造化データ／駅から・東京駅から＝src/data/travelTimes.ts）。
 // 営業時間の書き方は上の帯（Header.astro）・ACCESS と同じ「10:00〜18:00」「10:00 to 18:00」。見出しの言葉（所在地・営業時間・電話・Google マップで開く）は ACCESS のページの言い方
@@ -138,49 +141,29 @@ const legal: Link[] = [
 ---
 
 <footer class="br-footer">
-  {paper ? (
-    /* d8（12/21 夜・5-0）: 題 FOLLOW THE RIDE. と字のリンク。写真は縦長 4:5 のまま PC 6枚・スマホ 3枚。色の帯は外した */
-    <section class="d8-sec br-follow" aria-labelledby="br-follow-t">
+  {/* d8（12/21 夜・5-0）: 題 FOLLOW THE RIDE. と字のリンク。写真は縦長 4:5 のまま PC 6枚・スマホ 3枚。色の帯は外した
+      直す回2（REVIEW1_ebike M3）: 前の地のページ（BEETLE RUN）も同じ形に（前は色の札のカード2つ＝ページで形が違った）。地は紙の色 */}
+  {showFollow && (
+    <section class:list={['d8-sec br-follow d8-follow', followCompact && 'd8-follow--compact']} aria-labelledby="br-follow-t">
       <div class="d8-wrap">
         <div class="d8-head"><div class="d8-head__t"><h2 class="d8-h2" id="br-follow-t">FOLLOW THE RIDE.</h2><p class="d8-lead">{en ? 'Rider photos, on Instagram.' : 'お客さんの写真は Instagram に。'}</p></div></div>
-        {followRows.map((acc) => (
-          <div class="d8-follow__row">
-            <div class="d8-follow__h">
-              <p class="d8-label">{acc.name}</p>
-              <a class="d8-link d8-link--s" href={acc.href} target="_blank" rel="noopener" aria-label={igLabel(acc)}>{acc.handle}</a>
+        <div class="d8-follow__rows">
+          {followRows.map((acc) => (
+            <div class="d8-follow__row">
+              <div class="d8-follow__h">
+                <h3 class="d8-h3 d8-follow__n">{acc.name}</h3>
+                <a class="d8-link d8-link--s" href={acc.href} target="_blank" rel="noopener" aria-label={igLabel(acc)}>{acc.handle}</a>
+              </div>
+              <ul class="d8-follow__ph" style={`--d8-ig-n:${followPhotos(acc.key).length}`}>
+                {followPhotos(acc.key).map((photo) => (
+                  <li><a href={acc.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><CmsImage src={photo.src} width={800} naturalWidth={photo.w} naturalHeight={photo.h} alt="" loading="lazy" /></a></li>
+                ))}
+              </ul>
             </div>
-            <ul class="d8-follow__ph" style={`--d8-ig-n:${followPhotos(acc.key).length}`}>
-              {followPhotos(acc.key).map((photo) => (
-                <li><a href={acc.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><CmsImage src={photo.src} width={800} naturalWidth={photo.w} naturalHeight={photo.h} alt="" loading="lazy" /></a></li>
-              ))}
-            </ul>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
-  ) : (
-  /* FOLLOW THE RIDE.（インスタの2つのアカウント）。どの幅でも左右に2枚（いつも同時に見える）＝前の地のページ */
-  <section class="app-sec br-follow" aria-labelledby="br-follow-t">
-    <div class="app-wrap">
-      <AppHead title="Follow the Ride." sub={en ? 'Rider photos, on Instagram.' : 'お客さんの写真は Instagram に。'} id="br-follow-t" />
-      <div class="app-follow">
-        {igAccounts.map((acc, i) => (
-          <a href={acc.href} target="_blank" rel="noopener" class:list={['app-ig', `app-ig--${acc.key}`, 'app-in']} style={`--app-i:${i}`} aria-label={igLabel(acc)}>
-            <span class="app-ig__h">
-              <span class="app-ig__n"><b>{acc.name}</b><small>{acc.handle}</small></span>
-              <span class="app-ibtn app-ibtn--s" aria-hidden="true"><AppIc name="ig" /></span>
-            </span>
-            <span class="app-ig__ph">
-              {acc.photos.map((photo) => (
-                <CmsImage src={photo.src} width={400} naturalWidth={photo.w} naturalHeight={photo.h} alt={igAlt[acc.key]} loading="lazy" />
-              ))}
-            </span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
   )}
 
   <div class="br-foot">
@@ -219,28 +202,23 @@ const legal: Link[] = [
         <nav class="br-foot__links" aria-label={en ? 'Site links' : 'サイトの案内'}>
           {links.map((l, i) => <>{i === 5 && <span class="br-foot__br" aria-hidden="true"></span>}<a href={l.href}>{l.label}</a></>)}
         </nav>
-        {paper ? (
-          /* d8（5-0）: Instagram の2つは字のリンク（色の面のボタンにしない） */
-          <div class="br-foot__ig">
-            <a href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}>Instagram: Chopper</a>
-            <a href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}>Instagram: E-Bike</a>
-          </div>
-        ) : (
-          <div class="br-foot__sns">
-            <a class="app-btn app-btn--red" href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}><AppIc name="ig" size="s" />Chopper</a>
-            <a class="app-btn app-btn--pink" href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}><AppIc name="ig" size="s" />E-Bike</a>
-          </div>
-        )}
+        {/* d8（5-0）: Instagram の2つは字のリンク（色の面のボタンにしない）。直す回2（REVIEW1_ebike M3）: どの地のページでも同じ */}
+        <div class="br-foot__ig">
+          <a href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}>Instagram: Chopper</a>
+          <a href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}>Instagram: E-Bike</a>
+        </div>
       </div>
 
       {/* 最後の行: 言語の切り替え・お問い合わせ・規約（サイトの中）・会社名 */}
       <div class="br-foot__end">
-        <div class="app-seg app-seg--s" role="group" aria-label={en ? 'Language' : '言語'}>
-          <a class="app-seg__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a>
-          <a class="app-seg__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
+        {/* 直す回2（REVIEW1_home M12 ④・L2）: JP / EN は字だけ・1行目に。お問い合わせと規約の4つは1つのまとまり（スマホは2列×2行） */}
+        <div class="d8-lang br-foot__lang" role="group" aria-label={en ? 'Language' : '言語'}>
+          <a class="d8-lang__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a><span class="d8-lang__s" aria-hidden="true">/</span><a class="d8-lang__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
         </div>
-        <a href={contactDm} target="_blank" rel="noopener">{t('footer.contact')} (Instagram DM)</a>
-        {legal.map((l) => <a href={l.href}>{l.label}</a>)}
+        <div class="br-foot__legal">
+          <a href={contactDm} target="_blank" rel="noopener">{t('footer.contact')} (Instagram DM)</a>
+          {legal.map((l) => <a href={l.href}>{l.label}</a>)}
+        </div>
         <small class="br-foot__copy">{t('footer.copyright')}</small>
       </div>
     </div>

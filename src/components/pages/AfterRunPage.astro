@@ -78,12 +78,14 @@ const know = [
 // 写真は動画から抜いた 16:9 の10場面（run-01〜10）から9枚（run-05 は動画の止め絵と同じ場面なので外した）。どれも 16:9 のまま置き、大きい枠も 16:9 に近い形にして顔を切らない。
 const RIDE_IG = 'https://www.instagram.com/reel/Dg9PlqOT9CD/';
 const RIDE_DIR = '/assets/after-run/d8/';
+// 直す回2（REVIEW1_ebike L5）: 1枚目の大きい枠は明るい海沿いの列（run-04）、2つ目の大きい枠は晴れた道の2台（run-02）。夜の駐車場の集合（run-01）は暗いので小さい枠へ。
+//   大きい枠は3つのまま（小さい枠が6枚＝スマホの2列で1枚だけ余らない）。並びの形（PC の 3 列で大きい枠が左・右・左）は前と同じ
 const ridePhotos = [
-  { f: 'run-01', big: true, alt: 'The whole crew with their choppers in the shop parking lot, seen from above' },
-  { f: 'run-02', alt: 'Two riders on choppers, headlight on, on a sunny street' },
+  { f: 'run-04', big: true, alt: 'The pack riding along the coast road by Sagami Bay' },
   { f: 'run-03', alt: 'Three choppers riding side by side on the road' },
   { f: 'run-08', alt: 'Two riders holding up burgers at lunch' },
-  { f: 'run-04', big: true, alt: 'The pack riding along the coast road by Sagami Bay' },
+  { f: 'run-01', alt: 'The whole crew with their choppers in the shop parking lot, seen from above' },
+  { f: 'run-02', big: true, alt: 'Two riders on choppers, headlight on, on a sunny street' },
   { f: 'run-10', alt: 'Two riders in helmets shaking hands at the gas station' },
   { f: 'run-06', big: true, alt: 'Everyone with their choppers in the fog in Hakone' },
   { f: 'run-07', alt: 'Two riders in the fog, one making a peace sign' },
@@ -188,11 +190,13 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
             ></video>
             {/* 直す回1（CHECK1 の 34）: 止め絵は img でも重ねる。動画が実際に進む（currentTime が動く）まで消さない＝読み込み中・再生できない環境で黒い面にならない */}
             <img class="ride-poster" src="/assets/video/BEETLE_RUN_poster.webp" alt="" width="1280" height="720" aria-hidden="true" />
-            <button class="ride-toggle" type="button" aria-pressed="false" hidden>Pause</button>
+            {/* 直す回2（REVIEW1_ebike H7）: 止まっている間は動画の真ん中に大きい紙の札「Play」（動画と分かるように）。流れ始めたら右下の小さい「Pause」へ（.ride-frame.is-paused で切り替え） */}
+            <button class="ride-toggle" type="button" aria-pressed="false" hidden><svg class="ride-tri" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2.5 C 3 2, 3.6 1.7, 4.1 2 L 18 10.4 C 18.6 10.8, 18.6 11.4, 18 11.8 L 4 20.1 C 3.5 20.4, 2.9 20.1, 2.9 19.6 Z" /></svg><span class="ride-tl">Pause</span></button>
           </div>
+          {/* 直す回2（REVIEW1_ebike H7）: 動画の下の行は左ぞろえで1行（長さ・音が無いこと・音ありは Instagram で） */}
           <figcaption class="ride-cap">
-            <span>With sound:</span>
-            <a class="inline-link ride-ig" href={RIDE_IG} target="_blank" rel="noopener">Watch on Instagram</a>
+            <span>3 min 45 s · no sound here.</span>
+            <a class="inline-link ride-ig" href={RIDE_IG} target="_blank" rel="noopener">Watch with sound on Instagram</a>
           </figcaption>
         </figure>
 
@@ -415,10 +419,13 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var userPaused = reduce;
       function load() { if (!v.getAttribute('src')) { v.setAttribute('src', v.getAttribute('data-src')); } }
+      var frame = v.closest('.ride-frame');
+      var label = btn.querySelector('.ride-tl');
       function setBtn() {
         var playing = !v.paused;
-        btn.textContent = playing ? 'Pause' : 'Play';
+        label.textContent = playing ? 'Pause' : 'Play';
         btn.setAttribute('aria-pressed', playing ? 'false' : 'true');
+        if (frame) frame.classList.toggle('is-paused', !playing);
       }
       function play() { load(); var p = v.play(); if (p && p.catch) p.catch(function () { setBtn(); }); }
       btn.hidden = false;
@@ -553,7 +560,14 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .ride-toggle { z-index: 1; position: absolute; right: 22px; bottom: 22px; min-width: 72px; min-height: 44px; padding: 8px 14px 6px; background: rgba(26, 17, 16, 0.82); color: #FBF6EA; border: 2px solid #FBF6EA; border-radius: 2px; font-family: var(--hand); font-size: 17px; letter-spacing: 0.05em; line-height: 1; cursor: pointer; }
     .ride-toggle:hover { background: var(--red); }
     .ride-toggle:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
-    .ride-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 0; margin-top: 14px; font-family: var(--type); font-size: 15px; line-height: 1.5; }
+    /* 直す回2（REVIEW1_ebike H7）: 止まっている間＝真ん中の大きい紙の札（120×56・少し傾ける）。流れている間＝右下の小さい形（前のまま） */
+    .ride-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .2s ease; }
+    .ride-toggle[hidden] { display: none; }
+    .ride-tri { display: none; width: 18px; height: 20px; fill: currentColor; }
+    .ride-frame.is-paused .ride-toggle { right: auto; bottom: auto; left: 50%; top: 50%; width: 132px; min-height: 60px; padding: 8px 16px 6px; transform: translate(-50%, -50%) rotate(-2deg); background: #FBF6EA; color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 5px 0 var(--ink); font-size: 26px; }
+    .ride-frame.is-paused .ride-tri { display: block; }
+    .ride-frame.is-paused .ride-toggle:hover { background: var(--red); color: #FBF6EA; }
+    .ride-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 0; margin-top: 14px; font-family: var(--type); font-size: 15px; line-height: 1.5; }
     .ride-cap .inline-link { font-size: 18px; }
     .ride-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; }
     .ride-ph { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: rgba(26, 17, 16, 0.12); }
@@ -638,6 +652,8 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .know-row dd { margin: 0; font-family: var(--type); font-size: 16px; line-height: 1.65; }
     .inline-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; vertical-align: middle; margin-left: 10px; font-family: var(--hand); font-size: 16px; color: var(--red); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }   /* 直す回1（CHECK1 の 35）: 高さ 44px（上下は負の余白で行の高さを変えない） */
     .ride-cap .inline-link { margin-block: 0; }
+    .ride-cap { column-gap: 10px; }
+    .ride-cap .ride-ig { margin-left: 0; }
 
     /* ===== 6. 最後 ===== */
     .sec-final { padding-bottom: 70px; }
@@ -713,6 +729,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .ride-frame { padding: 6px; transform: none; }
       .ride-poster { left: 6px; top: 6px; width: calc(100% - 12px); }
       .ride-toggle { right: 14px; bottom: 14px; }
+      .ride-frame.is-paused .ride-toggle { width: 112px; min-height: 50px; font-size: 22px; }
       .ride-cap { justify-content: flex-start; }
       .after-out { flex-direction: column; align-items: stretch; gap: 20px; margin-top: 32px; padding: 0 4px; }
       .after-out :global(.d8-btn) { width: 100%; }

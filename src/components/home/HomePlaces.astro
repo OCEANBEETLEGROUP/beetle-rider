@@ -6,11 +6,10 @@
  *   カード: 写真 4:5・名前・時間（立ったラベル）。説明の文はホームでは出さない（/spots/ に同じ文がある）。PC 4列・768〜 4列・スマホ 2列。
  *   名前・時間・写真・行き先は src/data/spots.ts（文と時間を新しく作らない）。踏切だけ時間が無い＝spots.ts の文の事実「江ノ島へ行く途中」を出す。
  *   富士の写真は明るくした版 home/d8/fuji.webp（写真の係）。由比ヶ浜は CC BY の写真＝出典をカードの下に 13px で出す（消さない）。
- *   右下に 2番目のボタン「ALL PLACES →」（/spots/）
+ *   題の行の右に字のリンク「All places」（/spots/）。直す回2 で右下の線の箱のボタンから替えた
  */
 import D8Section from '../d8/D8Section.astro';
 import D8Head from '../d8/D8Head.astro';
-import D8Btn from '../d8/D8Btn.astro';
 import D8PhotoCard from '../d8/D8PhotoCard.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { ebikeSpots, chopperSpots, st, type Spot } from '../../data/spots';
@@ -26,12 +25,24 @@ const e = (id: string) => ebikeSpots.find((s) => s.id === id)!;
 const c = (id: string) => chopperSpots.find((s) => s.id === id)!;
 // 写真を替える所（写真の係の明るくした富士）
 // 直す回1（CHECK1 の 12）: 富士は暗い灰緑だった＝写真2の係の明るい昼の富士（海と江ノ島の向こう）fuji2 に
-const imgOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2.webp' };
-const posOver: Record<string, string> = { fuji: '62% 50%' };
-const srcsetOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2-800.webp 800w, /assets/home/d8/fuji2.webp 1600w' };
+// 直す回2（REVIEW1_home M6）: 箱根（鳥居の長時間露光）と TOKYO NIGHT RUN（ビルの空撮）は借り物に見え、バイクが写っていなかった＝自社の写真に。
+//   箱根＝BEETLE RUN の箱根の山の道を走る列（run-05）。東京の夜＝CHOPPER の動画（video/CHOPPER.mp4 の 44 秒）の夜の道を走るこま（home/d8/night-run.webp・576x720）
+//   /spots/ と CHOPPER のページの写真は替えていない（ホームだけ）
+const imgOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2.webp', hak: '/assets/after-run/d8/run-05.webp', c1: '/assets/home/d8/night-run.webp' };
+const posOver: Record<string, string> = { fuji: '62% 50%', hak: '12% 50%', c1: '50% 50%' };
+const srcsetOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2-800.webp 800w, /assets/home/d8/fuji2.webp 1600w', hak: '/assets/after-run/d8/run-05-800.webp 800w, /assets/after-run/d8/run-05.webp 1600w', c1: '/assets/home/d8/night-run.webp 576w' };
+const altOver: Record<string, { ja: string; en: string }> = {
+  hak: { ja: '箱根の山の道をチョッパーで走る列', en: 'Choppers riding a mountain road in Hakone' },
+  c1: { ja: '夜の道をチョッパーで走る人', en: 'A rider on a chopper on the road at night' },
+};
 // 時間の無い場所（踏切）は spots.ts の文の事実
 // 長谷寺も時間が無い＝spots.ts の文の事実「大仏のすぐ近く」
 const timeOver: Record<string, { ja: string; en: string }> = { crossing: { ja: '江ノ島へ行く途中', en: 'On the way to Enoshima' }, hasedera: { ja: '大仏のすぐ近く', en: 'Next to the Great Buddha' } };
+// 直す回2（REVIEW1_home L5）: E-BIKE の段の時間は「E-BIKE で約◯分」の形に（数は spots.ts の「店から約◯分」のまま。数が無い長谷寺・踏切は今のまま）
+for (const s of ebikeSpots) {
+  const m = s.time ? /約(\d+)分/.exec(s.time.ja) : null;
+  if (m && !timeOver[s.id]) timeOver[s.id] = { ja: `E-BIKE で約${m[1]}分`, en: `About ${m[1]} min by e-bike` };
+}
 
 const hrefOf = (s: Spot) => (s.page ? localePath(s.page, lang) + '/' : localePath('/spots', lang) + '/#' + s.id);
 const tiers = [
@@ -53,7 +64,10 @@ const tiers = [
 const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), calc(50vw - 26px)';
 ---
 <D8Section id="places" labelledby="places-t" class="hpl">
-  <D8Head title="PLACES TO RIDE." sub={L('鎌倉の寺と海。その先に、箱根と富士。', 'Temples and the sea in Kamakura. Hakone and Mt. Fuji beyond.')} id="places-t" />
+  {/* 直す回2（REVIEW1_home M5）: 右下にぽつんと離れていた線の箱「ALL PLACES」をやめ、題の行の右の字のリンクに（FROM THE ROAD の All stories と同じ形・同じ位置） */}
+  <D8Head title="PLACES TO RIDE." sub={L('鎌倉の寺と海。その先に、箱根と富士。', 'Temples and the sea in Kamakura. Hakone and Mt. Fuji beyond.')} id="places-t">
+    <Fragment slot="aside"><a class="d8-link" href={localePath('/spots', lang) + '/'}>{L('すべての場所を見る', 'All places')}</a></Fragment>
+  </D8Head>
   {tiers.map((t, ti) => (
     <div class:list={['hpl-tier', ti > 0 && 'd8-block']} aria-labelledby={`hpl-${t.key}`}>
       <div class="hpl-head">
@@ -67,7 +81,7 @@ const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), 
           const time = timeOver[s.id] ?? s.time;
           return (
             <li>
-              <D8PhotoCard href={hrefOf(s)} src={p.src} srcset={p.srcset} sizes={p.srcset ? sizes : undefined} alt={s.alt ? st(s.alt, lang) : ''} ratio="4/5"
+              <D8PhotoCard href={hrefOf(s)} src={p.src} srcset={p.srcset} sizes={p.srcset ? sizes : undefined} alt={altOver[s.id] ? st(altOver[s.id], lang) : s.alt ? st(s.alt, lang) : ''} ratio="4/5"
                 title={st(s.name, lang)} jp={!en} meta={time ? st(time, lang) : undefined} objectPosition={posOver[s.id] ?? s.pos}>
                 {s.credit && <span class="hpl-credit">Photo: {s.credit.name} / {s.credit.license}</span>}
               </D8PhotoCard>
@@ -77,7 +91,6 @@ const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), 
       </ul>
     </div>
   ))}
-  <div class="hpl-all"><D8Btn href={localePath('/spots', lang) + '/'} jp={!en}>{L('すべての場所', 'ALL PLACES')}</D8Btn></div>
 </D8Section>
 
 <style>
@@ -87,12 +100,9 @@ const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), 
   .hpl-line .d8-link { padding-block: 11px; margin-block: -11px; color: var(--d8-ink); white-space: nowrap; }
   .hpl :global(.hpl-cards .d8-label) { color: var(--d8-ink2); }
   .hpl-credit { font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
-  .hpl-all { display: flex; justify-content: flex-end; margin-top: var(--d8-gap-block); }
   @media (max-width: 767px) {
     .hpl-head { flex-direction: column; align-items: flex-start; }
     .hpl :global(.hpl-cards .d8-card__t) { font-size: 20px; }
     html[lang="ja"] .hpl :global(.hpl-cards .d8-card__t.d8-jp) { font-size: 17px; }
-    .hpl-all { justify-content: stretch; }
-    .hpl-all :global(.d8-btn) { width: 100%; }
   }
 </style>

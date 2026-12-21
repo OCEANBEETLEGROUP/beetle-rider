@@ -103,7 +103,7 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
     <header class="d8-wrap rl-top">
       <AppCrumb items={[{ label: 'E-BIKE', href: localePath('/ebike', lang) + '/' }, { label: 'RIDE RULES' }]} class="rl-crumb" />
       <div class="rl-col">
-        <p class="d8-kicker">{L.label}</p>
+        {/* 直す回2 M14: 題の上の小さい「RIDE RULES」は外した（パンくずと同じ言葉） */}
         <h1 class="d8-h1" set:html={L.heading} />
         <p class="d8-lead">{lead}</p>
       </div>
@@ -118,7 +118,7 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
       <div class="rl-col">
 
         <section class="rl-sec rl-idea">
-          <p class="d8-kicker">{L.bigIdea}</p>
+          {/* 直す回2 M14: 頭の細いラベル「THE BIG IDEA」は外した（4-9 の 9） */}
           <h2 class:list={['d8-h2', !en && 'd8-jp']}>{L.bigIdeaTitle}</h2>
           <p class="d8-body rl-body">{brk(L.bigIdeaBody, { en: ', ' }).map((x, i) => <>{i > 0 && <br />}{x.split(NW_RE).map((p) => (NW_WORDS.includes(p) ? <span class="hm-nw">{p}</span> : p))}</>)}</p>
           <p class:list={['rl-say', !en && 'rl-say--jp']}>“{L.bigIdeaQuote}”</p>
@@ -135,7 +135,7 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
           <p class="d8-note rl-note">{brk(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</>)}</p>
         </section>
 
-        {/* ルール2・3: 左側通行＋左端。行の ✓ は絵と同じ緑・× は絵と同じ白い輪（絵の面の色の上で見える形は下の CSS） */}
+        {/* ルール2・3: 左側通行＋左端。直す回2 M13: 行の印はほかのルールと同じ（良い＝墨の四角に白いチェック・だめ＝赤の四角に白い ×）。緑は絵の中だけ */}
         <section class="rl-sec" id="rule-2">
           <h2 class="rl-h">{r2.no && <span class:list={['d8-tag d8-tag--ink', !en && 'd8-jp']}>{r2.no}</span>}<span class:list={['rl-h__t', !en && 'rl-h__t--jp']}>{r2.title}</span></h2>
           <div class="rl-artbox">
@@ -147,8 +147,8 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
             </div>
           </div>
           <ul class="rl-list">
-            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--go" role="img" aria-label="OK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
-            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--ghost" role="img" aria-label="NG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
         </section>
 
@@ -253,9 +253,6 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
   .rl-mark--do { background: var(--d8-ink); color: #fff; }
   .rl-mark--dont { background: var(--d8-red); color: #fff; }
   .rl-mark--n { background: var(--d8-white); color: var(--d8-ink); box-shadow: inset 0 0 0 2px var(--d8-ink); }
-  .rl-mark--go { background: #2FB67C; color: #fff; }        /* 走る位置の絵の緑のチェックと同じ（絵は変えない） */
-  .rl-mark--ghost { background: transparent; color: var(--d8-ink); box-shadow: inset 0 0 0 2px var(--d8-ink); }
-  .rl-mark--ghost svg { stroke-width: 2.6; }
   .rl-note { margin-top: 16px; font-size: 14px; }
 
   /* ---- 小さなルール ---- */

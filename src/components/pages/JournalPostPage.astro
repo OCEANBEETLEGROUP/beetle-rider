@@ -8,6 +8,8 @@
  *   ・記事の終わり: 予約のボタンは AppBook（字は「空いてる日を見る／CHECK OPEN DATES」）。下の線のボタンで乗り物のページへ
  *   ・ほかの記事: 写真の上の暗い幕と白い字をやめ、写真の下に字（一覧のカードと同じ形）。一覧への入口は D8Btn
  *   ・スマホの下のバー: ホームと同じ形（乗り物の名前と値段＋予約のボタン）
+ * 直す回2（12/21 夜・REVIEW1_book 15・26）: パンくずの下 32px（scoped が子の部品に効いていなかった）。題・札・日付・本文を写真の左の線にそろえ、
+ *   目次は右の列（7:5）へ。本文は PC 17px・行間 1.9・日本語 34 字。記事の終わりの黒い札をやめ、ボタンの上は事実の1行（免許）だけ
  */
 import { chopperDay } from '../../data/prices';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -81,6 +83,8 @@ const minDayPrice = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'ac
 const prod = entry.data.product;
 const barEbike = prod !== 'chopper';
 const barChopper = prod !== 'ebike' && minDayPrice > 0;
+// 記事の終わりに予約のボタンが2つ並ぶ（ALL RIDERS の記事）ときだけ、ボタンの上の1行に乗り物の名前を付ける
+const both = prod !== 'ebike' && prod !== 'chopper';
 ---
 
 <BaseLayout title={`${pageTitle}｜BEETLE RIDER JOURNAL`} description={entry.data.description} activePage="journal" headerLogo="chopper" schema={[articleLd]} theme="paper">
@@ -130,14 +134,14 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
         <div class="jp-cta">
           {entry.data.product !== 'ebike' && (
             <div class="jp-cta__item">
-              <p class="jp-cta__k"><span class="d8-tag d8-tag--ink">CHOPPER</span></p>
+              <p class="jp-cta__k">{both && <b>CHOPPER</b>}{en ? 'Motorcycle license needed' : '大型二輪免許'}</p>
               <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="journal-end-chopper">{bookLabel}</AppBook>
               <D8Btn href={localePath('/chopper', lang) + '/'} block jp={!en}>{en ? 'See the chopper page' : 'CHOPPER のページを見る'}</D8Btn>
             </div>
           )}
           {entry.data.product !== 'chopper' && (
             <div class="jp-cta__item">
-              <p class="jp-cta__k"><span class="d8-tag d8-tag--pink">E-BIKE</span><span class="jp-cta__note">NO LICENSE</span></p>
+              <p class="jp-cta__k">{both && <b>E-BIKE</b>}{en ? 'No license · Ages 16+' : '免許不要・16歳から'}</p>
               <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" block data-book-at="journal-end-ebike">{bookLabel}</AppBook>
               <D8Btn href={localePath('/ebike', lang) + '/'} block jp={!en}>{en ? 'See the e-bike page' : 'E-BIKE のページを見る'}</D8Btn>
             </div>
@@ -188,17 +192,19 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
   )}
 
   <style>
-    .jp-crumb { margin-bottom: 32px; }
+    .jp :global(.jp-crumb) { margin-bottom: 32px; }
     .jp :global(.d5-crumb a) { color: var(--d8-ink2); }
     .jp :global(.d5-crumb a:hover), .jp :global(.d5-crumb [aria-current="page"]) { color: var(--d8-ink); }
     .jp { padding: 26px 0 72px; color: var(--d8-ink); }
     /* 読む幅（題・本文・最後のボタンは同じ左の端）。写真だけ外の幅いっぱい。600px の1列＝日本語 35 字前後 */
-    .jp-col { width: 100%; max-width: 600px; margin-inline: auto; }
+    /* 直す回2（REVIEW1_book 15）: 題・札・日付・本文は写真と同じ左の線（ページの左）から。本文は日本語 34 字・英語 62 字まで */
+    .jp-col { width: 100%; max-width: 580px; margin-inline: 0; }
+    .jp-head .jp-col { max-width: 880px; }
 
     /* ---- 題 ---- */
     .jp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
     .jp-meta__k { font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; color: var(--d8-ink2); }
-    .jp-meta__date { margin-left: auto; }
+    .jp-meta__date::before { content: "·"; margin-right: 12px; }
     .jp-title { margin: 18px 0 0; font-family: var(--d8-font-jp); font-size: 28px; font-weight: 700; font-style: normal; line-height: 1.4; letter-spacing: .01em; text-transform: none; color: var(--d8-ink); line-break: strict; word-break: auto-phrase; }
     .jp-title:lang(en), :global(html[lang="en"]) .jp-title { font-family: var(--d8-font-b); font-weight: 700; line-height: 1.25; }
     .jp-title__sub { display: block; margin-top: 8px; font-family: var(--d8-font-b); font-size: 17px; font-weight: 600; line-height: 1.5; color: var(--d8-ink2); }
@@ -245,10 +251,11 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
 
     /* ---- 目次（PC の広い画面だけ。本文の左に付いてくる。今読んでいる小見出しは墨・ほかは ink3） ---- */
     .jp-toc { display: none; }
+    /* 目次は右の列（7:5 の 5 の側）に付いてくる。本文は左の列（写真の左の線から） */
     @media (min-width: 1200px) {
-      .jp-main--toc { display: grid; grid-template-columns: minmax(0, 1fr) 600px minmax(0, 1fr); column-gap: 48px; }
-      .jp-main--toc > .jp-col { grid-column: 2; max-width: none; margin: 0; }
-      .jp-toc { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--br-head-h) + 28px); width: 100%; max-width: 260px; justify-self: start; padding-top: 12px; border-top: 2px solid var(--d8-rule); }
+      .jp-main--toc { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; }
+      .jp-main--toc > .jp-col { grid-column: 1; margin: 0; }
+      .jp-toc { display: block; grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--br-head-h) + 28px); width: 100%; max-width: 320px; justify-self: end; padding-top: 12px; border-top: 2px solid var(--d8-rule); }
       .jp-main--toc > .jp-end { grid-row: 2; }
     }
     .jp-toc__k { margin: 0 0 6px; font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; color: var(--d8-ink); }
@@ -261,15 +268,15 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
     .jp-end { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--d8-rule); }
     .jp-cta { display: grid; gap: 32px; }
     .jp-cta__item { display: grid; gap: 12px; }
-    .jp-cta__k { display: flex; align-items: center; gap: 10px; margin: 0; }
-    .jp-cta__note { font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; color: var(--d8-ink2); }
+    .jp-cta__k { margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
+    .jp-cta__k b { margin-right: 10px; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; text-transform: uppercase; color: var(--d8-ink); }
 
     /* ---- ほかの記事（写真の下に字・一覧のカードと同じ形） ---- */
     .jp-more { background: var(--d8-band); }
     .jp-more__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
     .jp-more__head .d8-h2 { margin: 0; }
     .jp-more__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--d8-line); }
-    .jp-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; padding: 20px 0; border-bottom: 1px solid var(--d8-line); color: var(--d8-ink); text-decoration: none; }
+    .jp-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; align-content: start; min-width: 0; padding: 20px 0; border-bottom: 1px solid var(--d8-line); color: var(--d8-ink); text-decoration: none; }
     .jp-card:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 3px; }
     .jp-card__photo { display: block; overflow: hidden; aspect-ratio: 4 / 5; background: var(--d8-paper); }
     .jp-card__photo > img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
@@ -289,11 +296,13 @@ const barChopper = prod !== 'ebike' && minDayPrice > 0;
       .jp-cover__photo { aspect-ratio: 2 / 1; }
       .jp-cta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
       .jp-more__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 0; }
-      .jp-card { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; border-bottom: 0; }
+      .jp-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0; border-bottom: 0; }
     }
     @media (min-width: 1024px) {
       .jp { padding-top: 48px; padding-bottom: 96px; }
       .jp-title { font-size: 40px; }
+      .jp-body { font-size: 17px; }
+      .jp-body--ja > :global(p:first-child) { font-size: 19px; }
       .jp-cover { margin-top: 36px; }
       .jp-main { margin-top: 64px; }
       .jp-end { margin-top: 72px; }

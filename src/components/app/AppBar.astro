@@ -14,7 +14,9 @@
  * ・🔴 今の予約の帯（ui/Dock.astro）を置いているページでは、帯かバーのどちらか1つにする（2つ重ねない）
  */
 interface Props { label: string; name?: string; price?: string; pink?: boolean; class?: string; id?: string; [key: string]: any; }
-const { label, name, price, pink, class: klass, id, ...rest } = Astro.props;
+const { label, name: nameIn, price, pink, class: klass, id, ...rest } = Astro.props;
+// 直す回2（REVIEW1_home M8）: 2つの乗り物の名前はヘッダー・メニューと同じ順（CHOPPER が先）にそろえる
+const name = nameIn && /^E-BIKE\s*·\s*CHOPPER$/i.test(nameIn.trim()) ? 'CHOPPER · E-BIKE' : nameIn;
 ---
 <aside class:list={['app-bar', pink && 'app-bar--pink', klass]} id={id} aria-label={label} {...rest}>
   {(name || price) && <p class="d8-bar__t">{name && <span>{name}</span>}{price && <b>{price}</b>}</p>}

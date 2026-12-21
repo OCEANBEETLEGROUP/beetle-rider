@@ -11,6 +11,8 @@
  *   ・写真の上の暗い幕と白い字をやめた。写真（角 0）の下に 札＋種類・日付 → 題 → 副題 → 説明（墨の字）
  *   ・スマホは「左に写真・右に字」の行（カードが大きすぎた 40）。768〜 2列・1024〜 3列・1280〜 4列の写真のカード（写真 4:5）
  *   ・絞り込みは字のタブ（選んだ方に 3px の赤い線）。class の並びはスクリプトが書き戻すので残した
+ *   直す回2（12/21 夜・REVIEW1_book 16）: リードは題の下の左へ。コラム｜過去の企画は大きい字のタブ（2px の墨の線）・絞り込みは小さい立った字（2px の赤い線）で段を分けた。
+ *     カードは副題を外し（記事のページには出る）、写真の下の札の行の空きを 16px に固定（中身の少ないカードの写真の段が伸びて札が下がっていた＝align-content: start）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
@@ -80,7 +82,6 @@ import AppEvent from '../app/AppEvent.astro';
                 <span class="ji-card__cat">{p.data.category}<span aria-hidden="true">{en ? ' · ' : ' ・ '}</span>{fmt(p.data.date)}</span>
               </span>
               <span class="ji-card__title" lang={lang}>{C.length > 1 ? C.map((c) => <span class="ji-t">{c}</span>) : T.main}</span>
-              {T.sub && <span class="ji-card__sub">{T.sub}</span>}
               <span class="ji-card__desc">{nd(p.data.description)}</span>
             </span>
           </a>
@@ -112,11 +113,16 @@ import AppEvent from '../app/AppEvent.astro';
     .ji-head { margin-bottom: 28px; }
     .ji-lead { margin: 12px 0 0; max-width: 40em; }
 
-    /* 上の切り替え（コラム｜過去の企画）は土台の切り替え。紙の上で角を 2px に */
-    .ji :global(.ji-seg) { --app-r-ctl: 2px; --app-r-tag: 2px; max-width: 520px; margin-bottom: 28px; background: var(--d8-band); box-shadow: inset 0 0 0 1px var(--d8-line); }
-    .ji :global(.ji-seg .app-seg__b) { color: var(--d8-ink2); }
-    .ji :global(.ji-seg .app-seg__b[aria-pressed="true"]) { color: var(--d8-ink); }
-    .ji :global(.ji-seg .app-seg__knob) { background: var(--d8-white); box-shadow: 0 0 0 1px var(--d8-line); }
+    /* 上の切り替え（コラム｜過去の企画）＝ページのタブ（直す回2・REVIEW1_book 16）: 箱とつまみをやめ、大きい字のタブ（選んだ側の下に 2px の墨の線）。
+       下の絞り込み（ALL／CHOPPER／E-BIKE）は小さい立った字＋赤い線で、段と大きさを分ける。切り替えの動き（AppRuntime）はそのまま */
+    .ji :global(.ji-seg) { display: flex; gap: 0 32px; max-width: none; margin-bottom: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--d8-line); }
+    .ji :global(.ji-seg .app-seg__knob) { display: none; }
+    .ji :global(.ji-seg .app-seg__b) { flex: 0 0 auto; min-height: 56px; margin-bottom: -1px; padding: 0; border-radius: 0; background: none !important; color: var(--d8-ink2); font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 28px; letter-spacing: .01em; text-transform: uppercase; box-shadow: inset 0 -2px 0 transparent; }
+    :global(html[lang="ja"]) .ji :global(.ji-seg .app-seg__b) { font-family: var(--d8-font-jp); font-style: normal; font-weight: 700; font-size: 20px; letter-spacing: .02em; }
+    .ji :global(.ji-seg .app-seg__b[aria-pressed="true"]) { color: var(--d8-ink); box-shadow: inset 0 -2px 0 var(--d8-ink); }
+    .ji :global(.ji-seg .app-seg__b:not([aria-pressed="true"]):hover) { color: var(--d8-ink); }
+    .ji :global(.ji-seg .app-seg__b:focus-visible) { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+    [data-pane="events"] { margin-top: 32px; }
     /* 過去の企画（AppEvent は共通の部品＝触らない）: 紙の上で線の角丸の箱をやめ、白い字を墨に（このページの中だけ） */
     .ji :global(.d5-event) { padding: 0; border-radius: 0; box-shadow: none; background: var(--d8-white); }
     .ji :global(.d5-event__ph) { border-radius: 0; }
@@ -130,16 +136,16 @@ import AppEvent from '../app/AppEvent.astro';
 
     /* 絞り込み: 字のタブ。スクリプトが class を書き戻しても効くように button.jf-tab で書く。
        選んでいる方（class に text-white/60 が無い方）＝墨の字＋下に 3px の赤い線／ほか＝ink2 の字 */
-    .ji-tools { margin-bottom: 28px; border-bottom: 1px solid var(--d8-line); }
-    .ji-filter { display: flex; flex-wrap: wrap; gap: 0 28px; }
-    button.jf-tab { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 48px; margin: 0 0 -1px; padding: 0; border: 0; border-bottom: 3px solid var(--d8-red); border-radius: 0; background: none; color: var(--d8-ink); font-family: var(--d8-font-d); font-weight: 700; font-style: normal; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+    .ji-tools { margin: 20px 0 28px; }
+    .ji-filter { display: flex; flex-wrap: wrap; gap: 0 24px; }
+    button.jf-tab { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; margin: 0; padding: 0; border: 0; border-bottom: 2px solid var(--d8-red); border-radius: 0; background: none; color: var(--d8-ink); font-family: var(--d8-font-d); font-weight: 700; font-style: normal; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
     button.jf-tab[class~="text-white/60"] { border-bottom-color: transparent; color: var(--d8-ink2); }
     button.jf-tab[class~="text-white/60"]:hover { color: var(--d8-ink); }
     button.jf-tab:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 3px; }
 
     /* 記事: スマホは行（左に写真・右に字）。768〜 は写真のカード */
     .ji-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--d8-line); }
-    .ji-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; padding: 20px 0; border-bottom: 1px solid var(--d8-line); color: var(--d8-ink); text-decoration: none; }
+    .ji-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; align-content: start; min-width: 0; padding: 20px 0; border-bottom: 1px solid var(--d8-line); color: var(--d8-ink); text-decoration: none; }
     .ji-card:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 3px; }
     .ji-card__photo { display: block; overflow: hidden; aspect-ratio: 4 / 5; background: var(--d8-band); }
     .ji-card__photo > img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
@@ -160,14 +166,13 @@ import AppEvent from '../app/AppEvent.astro';
 
     @media (min-width: 768px) {
       .ji-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 20px; border-top: 0; }
-      .ji-card { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; border-bottom: 0; }
+      .ji-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0; border-bottom: 0; }
       .ji-card__desc { -webkit-line-clamp: 3; line-clamp: 3; }
     }
     @media (min-width: 1024px) {
       .ji { padding-top: 48px; padding-bottom: 96px; }
-      .ji-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; margin-bottom: 32px; }
-      .ji-lead { margin: 0 0 8px; }
-      .ji-tools { margin-bottom: 40px; }
+      .ji-head { margin-bottom: 48px; }
+      .ji-tools { margin: 24px 0 40px; }
       .ji-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 24px; }
     }
     @media (min-width: 1280px) {

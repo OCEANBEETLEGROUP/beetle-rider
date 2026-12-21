@@ -237,4 +237,30 @@ const body = nw(noDash(t('home.access.body') as string, lang));
     .hm-band .app-band__side.hm-acc { align-self: center; display: block; padding-top: var(--d8-sec-y); }
     .hm-acc__go { margin-top: 28px; }
   }
+
+  /* ==========================================================================
+     直す回2（REVIEW1_home H1・12/21 夜）: TAKE が唯一「良い」と言った地図が、紙の地で海がページの色になり「切れたベージュの面」に見えていた。
+     地図の面だけ海を深い赤茶（--d8-deep・d7 と同じ）に戻す。絵（home-map.svg・線・字・動き）は触らない＝svg の地に色を敷くだけ。
+     svg は clip-path で切っているので、敷いた色も同じ形で切れる（面の形＝前と同じ）。海の上の字は白（d7 と同じ・--map-on-sea）。
+     面の下の空き（陸も字も無い所）は切る: 1199px まで＝絵の箱の下の辺で切る（clip-path の下）・1200px から＝区画の下の余白を 0 にして面を区画の下の辺で止める。
+     右の列は紙の地のまま（面の 40px 手前で縦に切る今の形）
+     ========================================================================== */
+  .hm-band { --map-on-sea: #fff; --map-on-sea-sub: #fff; }
+  .hm-band :global(.app-mapsvg--band) { background: var(--d8-deep); }
+  @media (max-width: 1199px) {
+    /* 絵の箱（.app-map--band）の下の辺より下の絵を切る＝下に 150px はみ出していた陸のかけらを出さない。地図の字の下 24px ほどで止まる高さに */
+    .app-bandsec.hm-band { --bh: 520; }
+    .hm-band :global(.app-mapsvg--band) { clip-path: inset(0 0 calc(var(--pu) * (1000 - var(--by) - var(--bh))) 0); }
+    .hm-band .app-band__side { margin-top: 36px; }
+  }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .app-bandsec.hm-band { --bh: 570; }
+  }
+  @media (min-width: 1200px) {
+    /* 面＝区画の高さいっぱい（上も下も区画の辺まで）。題は面の上から 88px。右の列は面の縦の真ん中 */
+    .hm-band { padding-bottom: 0; }
+    .hm-band .app-map--band { height: calc(var(--pu) * 445); }
+    .hm-band .app-band__head { padding-top: 88px; }
+    .hm-band .app-band__side.hm-acc { padding-block: 48px; }
+  }
 </style>

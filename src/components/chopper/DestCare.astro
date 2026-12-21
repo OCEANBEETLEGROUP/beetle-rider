@@ -8,6 +8,8 @@
  *   ・PC は左に題（5）・右にステップ（7）
  *   ・d8（12/21 夜・DESIGN_BRIEF 5-5 の 2）: 紙の地の部品に替えた＝題は D8Head・手順は D8Steps（PC は横一列・スマホは縦の行）。よくあるミスは赤い1行（D8Steps の warn）。文は前のまま
  *     このファイルを使うのは行き先のページ（DestinationPage）だけ
+ *   直す回2（REVIEW1_chopper 中8）: 順番の無い注意なので番号は出さない（D8Steps の numbered={false}）。
+ *     赤い文は /chopper/ の手順と同じ1行に（上の文と同じ事を言わないよう、してはいけない側だけ）。長い方（紫のレーンに入ってしまったら・レギュラーと軽油）はリンク先のライドガイド（#toll・#fuel）に同じ事実がある
  * props: lang／dest
  */
 import D8Head from '../d8/D8Head.astro';
@@ -20,11 +22,11 @@ const en = lang === 'en';
 const guide = localePath('/chopper/ride-guide', lang) + '/';
 
 const toll = en
-  ? { t: 'Tolls', d: 'The bike has <strong>no ETC</strong>. Take the GREEN 一般 (General) lane and pay by cash or card.', warn: { k: 'Common mistake', d: 'Riding into the PURPLE ETC lane. Already in? Do not reverse. Stop at the サポート (SUPPORT) lane and follow the staff.' }, more: { href: guide + '#toll', label: 'Toll gates, step by step' } }
-  : { t: '料金所を通る', d: '車両に <strong>ETC は付いていません</strong>。緑の「一般」のレーンに入り、現金かカードで払ってください。', warn: { k: 'よくあるミス', d: '紫の ETC のレーンに入ってしまう。入ってしまったら、バックせずに「サポート」のレーンで止まり、係員の指示に従ってください。' }, more: { href: guide + '#toll', label: '料金所の通り方' } };
+  ? { t: 'Tolls', d: 'The bike has <strong>no ETC</strong>. Take the GREEN 一般 (General) lane and pay by cash or card.', warn: 'Never the PURPLE ETC lane.', more: { href: guide + '#toll', label: 'Toll gates, step by step' } }
+  : { t: '料金所を通る', d: '車両に <strong>ETC は付いていません</strong>。緑の「一般」のレーンに入り、現金かカードで払ってください。', warn: '紫の ETC のレーンには入らない。', more: { href: guide + '#toll', label: '料金所の通り方' } };
 const fuel = en
-  ? { t: 'Fuel up', d: 'Small tank (6 to 8.5 L). Check your fuel often. High-octane only: the <strong>YELLOW nozzle</strong>.', warn: { k: 'Common mistake', d: 'Regular (RED) or diesel (GREEN) in the tank. Never put either in.' }, more: { href: guide + '#fuel', label: 'Fuel, step by step' } }
-  : { t: 'ガソリンを入れる', d: 'タンクは6〜8.5Lと小さめです。こまめに残りを確かめてください。ガソリンは<strong>ハイオク（黄色のノズル）</strong>だけです。', warn: { k: 'よくあるミス', d: 'レギュラー（赤）や軽油（緑）を入れてしまう。どちらも入れないでください。' }, more: { href: guide + '#fuel', label: 'ガソリンの入れ方' } };
+  ? { t: 'Fuel up', d: 'Small tank (6 to 8.5 L). Check your fuel often. High-octane only: the <strong>YELLOW nozzle</strong>.', warn: 'Never regular (RED) or diesel (GREEN).', more: { href: guide + '#fuel', label: 'Fuel, step by step' } }
+  : { t: 'ガソリンを入れる', d: 'タンクは6〜8.5Lと小さめです。こまめに残りを確かめてください。ガソリンは<strong>ハイオク（黄色のノズル）</strong>だけです。', warn: 'レギュラー（赤）と軽油（緑）は入れない。', more: { href: guide + '#fuel', label: 'ガソリンの入れ方' } };
 // 箱根と富士: 現金だけの料金所・施設がある（FAQ の toll・このページの要点の行）
 // d5（一覧の 33）: 富士のページは「箱根・富士方面」
 const cash = en
@@ -35,11 +37,11 @@ const T = en ? { title: 'ON THE ROAD.', sub: 'What to watch for on this road.' }
 const items = steps.map((st: any) => ({
   title: st.t,
   text: st.d,
-  warn: st.warn ? `${st.warn.k}${en ? ': ' : '：'}${st.warn.d}` : undefined,
+  warn: st.warn,
   link: st.more ? { href: st.more.href, label: st.more.label } : undefined,
 }));
 ---
 <div class="dc8">
   <D8Head title={T.title} sub={T.sub} id="care-t" />
-  <D8Steps steps={items} jp={!en} />
+  <D8Steps steps={items} jp={!en} numbered={false} />
 </div>

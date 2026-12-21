@@ -37,8 +37,10 @@ interface Props {
   no?: string;
   /** 写真の中の値段の字（d5・FOUNDATION 2-5）。無ければ 日「¥28,000〜」EN「FROM ¥28,000」 */
   priceLabel?: string;
+  /** 直す回2（REVIEW1_chopper 中5）: false で値段を出さない（/chopper/ の棚＝題の下に「8台とも同じ料金」がある）。行き先と「ほかの車両」は今のまま */
+  price?: boolean;
 }
-const { v, lang, shelf = 'br', priceLabel } = Astro.props;
+const { v, lang, shelf = 'br', priceLabel, price: showPrice = true } = Astro.props;
 const en = lang === 'en';
 const more = t(lang, 'chopper.fleet.viewDetails') as string;
 const soon = v.status === 'hidden';
@@ -63,7 +65,7 @@ const stock = v.kind === 'Stock';
         <span class="fl-in">
           <h3 class="fl-n">{v.name}</h3>
           <span class="fl-s">{v.base}</span>
-          {!soon && price && <span class="fl-p">{price}</span>}
+          {!soon && showPrice && price && <span class="fl-p">{price}</span>}
         </span>
         {!soon && <span class="fl-go" aria-hidden="true"><svg class="app-ic app-ic--s" aria-hidden="true"><use href="#i-arrow" /></svg></span>}
       </Tag>

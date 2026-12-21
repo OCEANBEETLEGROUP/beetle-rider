@@ -67,7 +67,8 @@ const doors = [
   },
   {
     key: 'c', k: 'chopper', name: 'CHOPPER', href: localePath('/chopper', lang) + '/',
-    line: L(`鎌倉の海沿いを、チョッパーで。${pC}から。大型二輪免許が要ります。`, `Ride the Kamakura coast. From ${pC}. Motorcycle license needed.`),
+    // 直す回2（REVIEW1_home M9）: 免許の言葉は外して1行に収める（免許は料金のカードの札にある・W45 書きすぎ）。左右の題の高さがそろう
+    line: L(`鎌倉の海沿いを、チョッパーで。${pC}から。`, `Ride the Kamakura coast. From ${pC}.`),
     btn: L('CHOPPER を見る', 'SEE CHOPPER'),
     ...D_C, aria: L('鎌倉を走るチョッパー', 'Choppers riding through Kamakura'),
   },
@@ -111,15 +112,14 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   {/* アフターラン（12/8）の入口。満員で外した（AfterRunBanner の FULL）。部品はそのまま置いておく */}
   <AfterRunBanner lang={lang} />
 
-  {/* 2 ページの中のタブ。右に予約のボタン（クラスを選ぶ画面） */}
-  <AppTabs label={L('このページの中', 'On this page')} items={homeTabs}>
-    <AppBook home lang={lang} small data-book-at="home-tabs">{L('予約', 'BOOK')}</AppBook>
-  </AppTabs>
+  {/* 2 ページの中のタブ。直す回2（REVIEW1_home H2）: 右の予約のボタンは外した（ヘッダーの BOOK がいつも張り付いていて、真下に同じ赤い BOOK が2つ並んでいた） */}
+  <AppTabs label={L('このページの中', 'On this page')} items={homeTabs} />
 
   {/* 3 PRICE.（#price） */}
   <HomePrice lang={lang} />
 
-  {/* 4 HOW TO BOOK.（#how・W41・W43）: 料金のすぐ下。予約の画面と同じ言葉の3つの段＋その場で確定・ボタン2つ */}
+  {/* 4 HOW TO BOOK.（#how・W41・W43）: 料金のすぐ下。予約の画面と同じ言葉の3つの段＋その場で確定。
+       直す回2（REVIEW1_home H5）: ホームは中のボタン2つを出さない（500px 上の料金のカードに同じボタンがある）＝D8BookFlow の既定（product="both" はボタンなし・土台の係） */}
   <D8Section id={anchors.how} flush="top" class="hm-how">
     <D8BookFlow lang={lang} product="both" targets={{ chopper: bookC, ebike: bookE }} at="home-how" />
   </D8Section>
@@ -137,17 +137,18 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   <HomeJournal lang={lang} />
 
   {/* 9 締め: TWO ROADS. ONE OBSESSION.（題は今のまま）＋予約のボタン2つ。写真のカードと法律の文は外した */}
-  <D8Section tone="band" labelledby="hm-two-t" class="hm-two">
+  {/* 直す回2（REVIEW1_home M8・M11）: 締めのボタンが見えている間はスマホの下のバーを引っこめる（data-bar-away）。注は値段だけ（キャンセルは料金のカードにある） */}
+  <D8Section tone="band" labelledby="hm-two-t" class="hm-two" data-bar-away>
     <div class="hm-two__in">
       <h2 class="d8-h2" id="hm-two-t">TWO ROADS.<br class="hm-br"> ONE OBSESSION.</h2>
       <div class="hm-two__btns">
         <div>
-          <AppBook target={bookC} lang={lang} block data-book-at="home-two-chopper">{L('CHOPPER の空いてる日', 'CHOPPER: CHECK OPEN DATES')}</AppBook>
-          <p class="d8-book-note">{L(`${pC} / 4H から。5日以上前は無料でキャンセルできます。`, `From ${pC} / 4H. Free cancellation 5 or more days before.`)}</p>
+          <AppBook target={bookC} lang={lang} block data-book-at="home-two-chopper">{L('CHOPPER の空いてる日を見る', 'CHOPPER: CHECK OPEN DATES')}</AppBook>
+          <p class="d8-book-note">{L(`${pC} / 4H から`, `From ${pC} / 4H`)}</p>
         </div>
         <div>
-          <AppBook target={bookE} lang={lang} tone="pink" block data-book-at="home-two-ebike">{L('E-BIKE の空いてる日', 'E-BIKE: CHECK OPEN DATES')}</AppBook>
-          <p class="d8-book-note">{L(`${pE} / 2H から。24時間前まで無料でキャンセルできます。`, `From ${pE} / 2H. Free cancellation up to 24 hours before.`)}</p>
+          <AppBook target={bookE} lang={lang} tone="pink" block data-book-at="home-two-ebike">{L('E-BIKE の空いてる日を見る', 'E-BIKE: CHECK OPEN DATES')}</AppBook>
+          <p class="d8-book-note">{L(`${pE} / 2H から`, `From ${pE} / 2H`)}</p>
         </div>
       </div>
     </div>
@@ -160,7 +161,7 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 
   {/* スマホの下のバー（1023px まで・5-0）: 左に「E-BIKE · CHOPPER」と「FROM ¥3,500」、右に予約のボタン（クラスを選ぶ画面）。
        前の「乗り物のページへの色の面2つ＋ACCESS の印」は、赤い面を予約のボタンだけにする決まり（4-2）で替えた（ACCESS はタブとメニューにある） */}
-  <AppBar label={L('予約', 'Book')} name={chopperOpen ? 'E-BIKE · CHOPPER' : 'E-BIKE'} price={`FROM ${pE}`}>
+  <AppBar label={L('予約', 'Book')} name={chopperOpen ? 'CHOPPER · E-BIKE' : 'E-BIKE'} price={`FROM ${pE}`}>
     <AppBook home lang={lang} data-book-at="home-bar">{L('空いてる日を見る', 'CHECK OPEN DATES')}</AppBook>
   </AppBar>
 
@@ -204,6 +205,11 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
     .hm-door:hover .hm-door__b { background: #fff; color: var(--d8-ink); }
     .hm-door:hover .hm-door__b .d8-btn__go { transform: translateX(4px); }
   }
+  /* 直す回2（REVIEW1_home H3）: スマホは止め絵の上が白い空で白い題が読めなかった＝幕を下から 70% まで強め、題と1行に薄い影（止め絵のこまは E-BIKE の係が作り直すかもしれないので、ページ側は幕だけ） */
+  @media (max-width: 767px) {
+    .hm-door::after { background: linear-gradient(to top, rgba(10, 10, 10, .82) 0%, rgba(10, 10, 10, .5) 38%, rgba(10, 10, 10, 0) 70%); }
+    .hm-door__t, .hm-door__s { text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
+  }
   @media (min-width: 768px) {
     .hm-door__in { padding: 32px 32px 40px; }
     .hm-door--e .hm-door__in { padding-left: var(--app-edge); }
@@ -232,11 +238,28 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   .hm-two__btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .hm-two__btns :global(.d8-book-note) { margin-top: 10px; }
   .hm-br { display: none; }
+  html[lang="ja"] .hm-two__btns :global(.d5-book__l) { font-size: 17px; }
   @media (min-width: 768px) {
     .hm-two__btns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   }
   @media (min-width: 1024px) {
-    .hm-two__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+    /* 直す回2（REVIEW1_home H5）: ボタンの言葉を「◯◯ の空いてる日を見る」にそろえたので、ボタンの列を 8 列に広げる（日本語が枠からはみ出さない） */
+    .hm-two__in { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; }
     .hm-br { display: inline; }
+  }
+
+  /* ---- 10 ASK（直す回2・REVIEW1_home M7・ホームだけ）: 区画の上下を 72px に。DM の2つを横に並べて1行の字に（@ は外す）、左の列は面の縦の中央に ---- */
+  .hm-ask { padding-block: 72px; }
+  .hm-ask :global(.app-ask__id) { display: none; }
+  .hm-ask :global(.app-ask__l > span) { display: block; }
+  @media (min-width: 768px) {
+    .hm-ask :global(.app-ask__dm) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .hm-ask :global(.app-ask__dm .app-btn) { min-height: 52px; white-space: nowrap; }
+  }
+  @media (min-width: 1024px) {
+    /* 左の2段（題・DM）は右の行の高さの中で上下の真ん中に寄せる（増えた高さは2段に半分ずつ配られる＝題は下ぞろえ・DM は上ぞろえ） */
+    .hm-ask :global(.app-ask) { grid-template-rows: auto auto; }
+    .hm-ask :global(.app-ask > .app-head) { align-self: end; }
+    .hm-ask :global(.app-ask__dm) { align-self: start; }
   }
 </style>

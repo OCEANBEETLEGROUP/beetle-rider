@@ -30,8 +30,9 @@ const book = L('空いてる日を見る', 'CHECK OPEN DATES');
 const cards = [
   {
     key: 'chopper', name: 'CHOPPER', lic: L('大型二輪免許', 'MOTORCYCLE LICENSE'),
-    img: '/assets/chopper/promo/2512080004.webp', w: 1920, h: 1280, pos: '50% 40%',
-    alt: L('鎌倉の道をチョッパーで走るお客さん', 'Riders on choppers on a Kamakura road'),
+    // 直す回2（REVIEW1_home M1）: 前の写真は後ろがガソリンスタンドと駐車場だった＝海沿いの道を走る列（BEETLE RUN の自社の写真 run-04）に
+    img: '/assets/after-run/d8/run-04.webp', srcset: '/assets/after-run/d8/run-04-800.webp 800w, /assets/after-run/d8/run-04.webp 1600w', w: 1600, h: 900, pos: '50% 55%',
+    alt: L('海沿いの道をチョッパーで走る列', 'A line of choppers on the coast road'),
     page: localePath('/chopper', lang) + '/', rows: cRows, tall: false,
     inc: L('ヘルメット・グローブ・保険こみ。', 'Helmet, gloves and insurance included.'),
     target: { cls: 'chopper' as const, plan: 'chopper-day', lang }, tone: 'red' as const,
@@ -42,16 +43,18 @@ const cards = [
     key: 'ebike', name: 'E-BIKE', lic: L('免許不要・16歳から', 'NO LICENSE · AGES 16+'),
     img: '/assets/ebike/d8/ride-1.webp', srcset: '/assets/ebike/d8/ride-1-800.webp 800w, /assets/ebike/d8/ride-1.webp 1600w', w: 1600, h: 900, pos: '50% 50%',
     alt: L('赤い橋の上で E-BIKE に乗るお客さん', 'A rider on an e-bike on a red bridge'),
-    page: localePath('/ebike', lang) + '/', rows: eRows, tall: true,
+    // 直す回2（REVIEW1_home M2）: 行を引き伸ばさない（左右とも 64px）。3行のあとは余白で受け、ボタンは下ぞろえ
+    page: localePath('/ebike', lang) + '/', rows: eRows, tall: false,
     inc: L('ヘルメット・保険こみ。', 'Helmet and insurance included.'),
     target: { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang }, tone: 'pink' as const,
     cancel: L('24時間前まで無料でキャンセルできます。', 'Free cancellation up to 24 hours before.'),
     more: L('E-BIKE・追加の料金・細かい決まり', 'The bike, extras and details'), moreHref: localePath('/ebike', lang) + '/#price',
   },
 ];
-const sizes = '(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 60px), calc(100vw - 40px)';
+const sizes = '(min-width: 1248px) 588px, (min-width: 768px) calc(50vw - 60px), calc(100vw - 40px)';
 ---
-<D8Section id="price" labelledby="price-t" class="hp8">
+{/* 直す回2（REVIEW1_home M8）: 料金の赤いボタンが見えている間はスマホの下のバーを引っこめる（data-bar-away・CHOPPER と E-BIKE のページと同じ） */}
+<D8Section id="price" labelledby="price-t" class="hp8" data-bar-away>
   <D8Head title="PRICE." sub={L('料金は税込みです。', 'All prices include tax.')} id="price-t" />
   <div class="hp8-cards">
     {cards.map((c) => (
@@ -89,6 +92,7 @@ const sizes = '(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 60px),
   /* 値段の行: 時間（立った字）と値段（斜めの大きい字）。行の間は 1px の線 */
   .hp8 :global(.hp8-rows .d8-prices__p) { font-size: 34px; }
   .hp8 :global(.hp8-rows .d8-prices__k--label) { font-size: 17px; }
+  .hp8 :global(.hp8-rows .d8-prices__r) { height: 64px; min-height: 64px; padding-block: 0; }
   .hp8-inc { margin: 16px 0 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
   .hp8-go { margin-top: auto; padding-top: 24px; }
   .hp8-go :global(.d8-book-note) { margin-top: 12px; }
@@ -97,12 +101,14 @@ const sizes = '(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 60px),
   @media (hover: hover) and (pointer: fine) {
     .hp8-card:has(.hp8-ph:hover, .hp8-name a:hover) .hp8-ph img { transform: scale(1.03); }
   }
+  /* 直す回2（REVIEW1_home L1）: 768 から2列（768〜1023 は値段 32px）。前は 1023px まで1列で、写真が2枚続いて料金が 1,200px 下まで伸びた */
   @media (min-width: 768px) {
-    .hp8 :global(.hp8-rows .d8-prices__p) { font-size: 38px; }
+    .hp8-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .hp8 :global(.hp8-rows .d8-prices__r) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k p"; }
+    .hp8 :global(.hp8-rows .d8-prices__p) { font-size: 32px; }
   }
   @media (min-width: 1024px) {
-    .hp8-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--d8-gap-card); }
-    .hp8 :global(.hp8-rows .d8-prices__r) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k p"; }
+    .hp8-cards { gap: var(--d8-gap-card); }
     .hp8 :global(.hp8-rows .d8-prices__p) { font-size: 40px; }
     .hp8 :global(.hp8-rows .d8-prices__k--label) { font-size: 18px; }
   }

@@ -135,8 +135,8 @@ export const askRows = {
   avail: { ja: '空いている日', en: 'Open dates' },
   access: { ja: '店までの行き方', en: 'How to get here' },
   first: { ja: '先に、ここを見てください', en: 'Check these first' },
-  dmChopper: { ja: 'CHOPPER を DM で聞く', en: 'DM us about choppers' },
-  dmEbike: { ja: 'E-BIKE を DM で聞く', en: 'DM us about e-bikes' },
+  dmChopper: { ja: 'CHOPPER を DM で聞く', en: 'DM: CHOPPER' },   // 直す回2（REVIEW1_home M7）: 英語は1行の短い字
+  dmEbike: { ja: 'E-BIKE を DM で聞く', en: 'DM: E-BIKE' },
   /** 選ぶ帯の答えの右の列のボタン（押すと車両の棚・料金のカードへ） */
   chooseMachine: { ja: 'この長さで車両を選ぶ', en: 'Pick a machine for this' },
   chooseEbike: { ja: 'この長さで予約する', en: 'Book this one' },

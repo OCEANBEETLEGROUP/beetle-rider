@@ -8,22 +8,25 @@
  *     { title: 'FUEL UP', text: 'Return it full.', warn: 'YELLOW nozzle only.' },
  *     { title: 'LEARN THE 3 RULES', text: 'Car signals. Keep left. Two-step right turns.', link: { href: '/ebike-rules/', label: 'Riding rules' } },
  *   ]} />
+ *   <D8Steps steps={…} numbered={false} />   順番の無い並び（行き先の ON THE ROAD の注意など）: 番号を出さない（4-9 の 10「番号は手順だけ」）
  * 削った文は、ライドガイド・FAQ・重要事項に同じ事実があるか確かめる（無ければ消さずに D8Details へ）。
- * props: steps（title・text・warn?・link?{href,label}）／start（最初の番号・既定 1）／jp（題が日本語）／class
+ * props: steps（title・text・warn?・link?{href,label}）／start（最初の番号・既定 1）／numbered（既定 true・false で番号なし＝ol ではなく ul）／jp（題が日本語）／class
+ *   直す回2（REVIEW1_chopper 中8）: numbered を足した（前の props はそのまま）
  */
 interface Step { title: string; text: string; warn?: string; link?: { href: string; label: string; out?: boolean } }
-interface Props { steps: Step[]; start?: number; jp?: boolean; class?: string; }
-const { steps, start = 1, jp, class: klass } = Astro.props;
+interface Props { steps: Step[]; start?: number; numbered?: boolean; jp?: boolean; class?: string; }
+const { steps, start = 1, numbered = true, jp, class: klass } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
+const Tag = numbered ? 'ol' : 'ul';
 ---
-<ol class:list={['d8-steps', klass]} style={`--d8-steps:${steps.length}`}>
+<Tag class:list={['d8-steps', !numbered && 'd8-steps--plain', klass]} style={`--d8-steps:${steps.length}`}>
   {steps.map((s, i) => (
     <li class="d8-step">
-      <span class="d8-step__n" aria-hidden="true">{pad(start + i)}</span>
+      {numbered && <span class="d8-step__n" aria-hidden="true">{pad(start + i)}</span>}
       <h3 class:list={['d8-step__t', jp && 'd8-jp']} set:html={s.title} />
       <p class="d8-step__d" set:html={s.text} />
       {s.warn && <p class="d8-step__w" set:html={s.warn} />}
       {s.link && <p class="d8-step__l"><a class="d8-link" href={s.link.href} target={s.link.out ? '_blank' : undefined} rel={s.link.out ? 'noopener' : undefined}>{s.link.label}</a></p>}
     </li>
   ))}
-</ol>
+</Tag>

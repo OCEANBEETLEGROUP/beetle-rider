@@ -172,7 +172,7 @@ const book = L2('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予�
 const per4 = `¥${dayPriceFormatted} / 4H`;
 const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
 // 直す回1（CHECK1 の 17・18・/chopper/ と同じ）: キャンセルの1行は各面のボタンのすぐ下・PC は DAY RIDE の3行を面の高さいっぱいに伸ばす
-const cancelShort = L2('キャンセル: 5日以上前は無料。', 'Cancellation: free 5 or more days before.');   // MULTI-DAY の面は下の注に「その場で確定」があるので短い方
+// 直す回2（REVIEW1 中3）: 左右の面とも同じ1行（前の MULTI-DAY の短い版と「2〜14日は…」の注は外し、15日以上の相談は 8〜14日の開く行の中へ）
 const cancelTx = L2('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.');
 // DAY RIDE の3行（行ける所の1行は /chopper/ の PRICE. と同じ字）。8 HOURS だけ墨の面（M18）
 const dayNotes: Record<number, string> = { 4: L2('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama'), 6: L2('海沿いをもっと先まで', 'Further down the coast'), 8: L2('箱根まで日帰り', 'Hakone and back') };
@@ -248,10 +248,12 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
 
         <div class="cd8-top__buy">
           <p class="cd8-one">{oneLine}</p>
-          <p class="cd8-tags">
-            <span class:list={['d8-tag', isMaintenance ? 'd8-tag--ink' : '', !en && 'd8-jp']}>{isMaintenance ? 'MAINTENANCE' : t('detail.available')}</span>
-            {tandem && <span class:list={['d8-tag', !en && 'd8-jp']}>{en ? 'PASSENGER OK' : 'タンデム OK'}</span>}
-          </p>
+          {(isMaintenance || tandem) && (
+            <p class="cd8-tags">
+              {isMaintenance && <span class="d8-tag d8-tag--ink">MAINTENANCE</span>}
+              {tandem && <span class:list={['d8-tag', !en && 'd8-jp']}>{en ? 'PASSENGER OK' : 'タンデム OK'}</span>}
+            </p>
+          )}
           <p class="cd8-price"><span class="cd8-price__n">¥{dayPriceFormatted}</span><span class="cd8-price__per">/ 4 HOURS</span></p>
           <p class="cd8-price__more">{en ? <>6 and 8 hours, or 2 to 14 days. <a class="d8-link" href="#plans">All prices</a></> : <>6時間・8時間、2〜14日もあります。<a class="d8-link" href="#plans">料金を見る</a></>}</p>
           <div class="cd8-top__btn">
@@ -286,9 +288,8 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
       <D8Head title="PRICE." sub={L2(`${nBikes}台とも同じ料金。税込みです。`, `${nBikes} bikes. One price. Tax included.`)} id="price-t" />
       <div class="d8-split cd8-two">
         <div class="d8-panel cd8-p">
-          <p class="d8-panel__h"><span class="d8-label">{t('detail.dayride.name')}</span><small>{L2('その日のうちに返す', 'Back the same day')}</small></p>
+          <p class="d8-panel__h"><span class="d8-label">{t('detail.dayride.name')}</span><small>{L2('その日のうちに返す・店は 10:00〜18:00', 'Back the same day. Open 10:00 to 18:00')}</small></p>
           <D8PriceRows rows={dayRows} tall class="cd8-day" />
-          <p class="d8-note cd8-p__n">{L2('借りる時間は予約のときに選べます。店は 10:00〜18:00 です。', 'Choose your hours when you book. The shop is open 10:00 to 18:00.')}</p>
           <div class="cd8-p__btn">
             {isMaintenance ? (
               <button class="app-btn app-btn--block cd8-off" disabled><span>MAINTENANCE</span></button>
@@ -306,6 +307,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
           {mRest.length > 0 && (
             <D8Details title={L2(`${mSpan}日の料金`, `${mSpan.replace('〜', ' TO ')} DAYS`)} id="multi-more">
               <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mRest.map(mRow)} class="cd8-tbl" />
+              <p class="cd8-p__long">{L2('15日以上は Instagram の DM で相談してください。', '15 days or longer? DM us on Instagram.')}</p>
             </D8Details>
           )}
           <p class="cd8-p__go">{L2('箱根・富士・東京の夜。泊まりで走ります。', 'Stay over for Hakone, Mt. Fuji or Tokyo by night.')}</p>
@@ -317,8 +319,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
             ) : (
               <button class="app-btn app-btn--block cd8-off" disabled><span>{t('common.comingSoon')}</span></button>
             )}
-            <p class="cd8-cx">{cancelShort}</p>
-            <p class="d8-book-note">{noDash(t('detail.multiday.note') as string, lang)}</p>
+            <p class="cd8-cx">{cancelTx}</p>
           </div>
         </div>
       </div>
@@ -365,8 +366,8 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
     <LicenseCard
       lang={lang}
       variant="d8"
-      heading={en ? 'CAN YOU RIDE?' : 'あなたの免許で乗れる？'}
-      sub={en ? 'Pick the country that issued your license. We’ll tell you what to bring.' : '免許を発行した国を選ぶと、持ってくる物がわかります。'}
+      heading="CAN YOU RIDE?"
+      sub={en ? 'Pick the country that issued your license. We’ll tell you what to bring.' : 'あなたの免許で乗れる？ 発行した国を選ぶと、持ってくる物がわかります。'}
     />
   </D8Section>
 
@@ -385,7 +386,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
   {/* 8. ほかの車両の棚（/chopper/ の棚と同じ FleetTile・送りは土台の .app-shelf） */}
   {others.length > 0 && (
     <D8Section id="otherMachines" labelledby="others-t" class="cd8-others" flush={(!isMaintenance && bookingAvailable(bookDay)) ? 'top' : undefined}>
-      <D8Head title={en ? 'MORE MACHINES.' : 'ほかの車両'} jp={!en} sub={L2('どれも同じ料金です。', 'Same price for every bike.')} id="others-t">
+      <D8Head title="MORE MACHINES." sub={L2('どれも同じ料金です。', 'Same price for every bike.')} id="others-t">
         <div slot="aside" class="cd8-others__ctl">
           <span class="cd8-others__n" data-shelf-count="others" aria-hidden="true"><b>1</b> <span>/ {others.length}</span></span>
           <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} data-prev="others" class="cd8-others__arr" />
@@ -570,12 +571,12 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
   .cd8-dots .cd-dot::before { content: ""; position: absolute; inset: -18px -3px; }
   .cd8-dots .cd-dot.is-on { width: 24px; background: var(--d8-ink); }
   /* 小さい写真の列 */
-  .cd8-thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 12px calc(var(--d8-pad-x) * -1) 0; padding: 2px var(--d8-pad-x); }
+  .cd8-thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 12px calc(var(--d8-pad-x) * -1) 0; padding: 2px var(--d8-pad-x) 6px; }
   .cd8-thumbs::-webkit-scrollbar { display: none; }
   .cd-thumb { position: relative; flex: none; width: 64px; height: 48px; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--d8-band); cursor: pointer; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s; }
-  .cd-thumb img { opacity: .55; transition: opacity .2s; }
-  .cd-thumb:hover img, .cd-thumb.is-on img { opacity: 1; }
-  .cd-thumb.is-on { outline-color: var(--d8-ink); }
+  .cd-thumb { outline: 0; transition: box-shadow .2s; }
+  .cd-thumb.is-on { box-shadow: 0 6px 0 -4px var(--d8-ink); }   /* 直す回2（REVIEW1 低3）: 薄くするのをやめ、選んだ1枚の下に 2px の墨の線だけ */
+  .cd-thumb:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
 
   /* 右の列: 1行 → 札 → 値段 → 予約 → 免許 */
   .cd8-one { margin: 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
@@ -607,6 +608,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
   .cd8-p .d8-det .cd8-tbl { margin-top: 0; }
   .cd8-p .d8-det > summary { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
   html[lang="ja"] .cd8-p .d8-det > summary { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; }
+  .cd8-p__long { margin: 12px 0 4px; font-family: var(--d8-font-b); font-size: 14px; line-height: 1.5; color: var(--d8-ink2); }
   .cd8-cx { margin: 12px 0 0; font-family: var(--d8-font-b); font-size: 14px; line-height: 1.5; color: var(--d8-ink2); }
   @media (min-width: 1024px) {
     .cd8-p .cd8-day { flex: 1 1 auto; display: flex; flex-direction: column; }

@@ -5,15 +5,18 @@
  *   問いと答えは前の RideRules の FAQ と同じ 11 個・同じ文（i18n の chopper.faq.*）。種類の分け方（CAT）も同じ
  *   タンデムの答え（id="faq-tandem"）の下に、条件の文（chopper/TandemRules＝前の TandemPanel の文のまま）を足した＝タンデムの帯の「Conditions」の行き先
  *   前の RideRules（車両のページが使う）は残した
- * props: lang／id（既定 faq）
+ *   直す回2（REVIEW1_chopper 低1）: links を渡すと、左の題の下に字のリンク2つ（ライドガイド・Instagram の DM）。/chopper/ はこれで下の ASK の白い箱を出さない（id="ask" はこの行に）
+ * props: lang／id（既定 faq）／links（左の字のリンク2つを出す）
  */
 import { t } from '../../i18n/index';
 import { noDash } from '../text/noDash';
 import { nwText, nwHtml } from './nw';
 import TandemRules from './TandemRules.astro';
+import { localePath } from '../../i18n/config';
+import { dm } from '../../data/d4copy';
 
-interface Props { lang: 'ja' | 'en'; id?: string }
-const { lang, id = 'faq' } = Astro.props;
+interface Props { lang: 'ja' | 'en'; id?: string; links?: boolean }
+const { lang, id = 'faq', links } = Astro.props;
 const en = lang === 'en';
 const ja = !en;
 const tx = (k: string) => noDash(t(lang, k as any) as string, lang);
@@ -31,6 +34,12 @@ const cats = en
   <div class="faq8__h">
     <h2 class="d8-h2" id={`${id}-t`}>FAQ.</h2>
     {ja && <p class="d8-lead faq8__sub">よくある質問</p>}
+    {links && (
+      <p class="faq8__links" id="ask">
+        <a class="d8-link" href={localePath('/chopper/ride-guide', lang) + '/'}>{en ? 'Read the ride guide' : 'ライドガイドを読む'}</a>
+        <a class="d8-link" href={dm.chopper.url} target="_blank" rel="noopener">{en ? 'Ask by Instagram DM' : 'Instagram の DM で聞く'}</a>
+      </p>
+    )}
   </div>
   <div class="faq8__b">
     <div class="faq8__cats" role="group" aria-label={en ? 'Question type' : '質問の種類'}>
@@ -75,6 +84,8 @@ const cats = en
 <style>
   .faq8 { display: grid; gap: var(--d8-gap-head); scroll-margin-top: calc(var(--br-head-h) + var(--app-tabs-h, 56px) + 8px); }
   .faq8__sub { margin-top: var(--d8-gap-sub); }
+  .faq8__links { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 24px 0 0; }
+  .faq8__links .d8-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
   .faq8__cats { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 12px; }
   .faq8__cat { min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: var(--d8-ink2); font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
   .faq8__cat--jp { font-family: var(--d8-font-jp); font-size: 14px; letter-spacing: .02em; }

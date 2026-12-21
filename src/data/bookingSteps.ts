@@ -20,6 +20,8 @@ export const d8BookFlow = {
       { t: '支払い', d: 'カードで払う' },
     ],
     done: 'その場で確定',
+    /** 直す回2（REVIEW1_chopper 中6・REVIEW1_home M3）: 札をやめ、03 の文の後ろに続ける1文 */
+    doneLine: 'その場で確定。',
     day: { chopper: '当日は15分前に来てください。', both: '当日は CHOPPER は15分前、E-BIKE は10分前に。', ebike: '当日は10分前に来てください。', walk: (m: number) => `鎌倉駅から徒歩${m}分。` },
   },
   en: {
@@ -30,6 +32,7 @@ export const d8BookFlow = {
       { t: 'PAYMENT', d: 'Pay online by card.' },
     ],
     done: 'CONFIRMED ON THE SPOT.',
+    doneLine: 'Confirmed on the spot.',
     day: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
   },
 } as const;

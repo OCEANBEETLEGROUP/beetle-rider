@@ -38,10 +38,17 @@ const head = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang
 const first = chopperMulti.filter((m) => m.days <= 7);
 const rest = chopperMulti.filter((m) => m.days > 7);
 const restSpan = rest.length ? `${rest[0].days}〜${rest[rest.length - 1].days}` : '';
+// 直す回2（REVIEW1 中2）: スマホ（767px まで）は 2〜4日だけ表に出し、5〜14日は開く行の中へ（PC は今のまま 2〜7日＋8〜14日）
+const firstSp = chopperMulti.filter((m) => m.days <= 4);
+const restSp = chopperMulti.filter((m) => m.days > 4);
+const restSpanSp = restSp.length ? `${restSp[0].days}〜${restSp[restSp.length - 1].days}` : '';
+const spanTitle = (span: string) => L(`${span}日の料金`, `${span.replace('〜', ' TO ')} DAYS`);
 
 const book = L('空いてる日を見る', 'CHECK OPEN DATES');
 // 直す回1（CHECK1 の 18）: キャンセルの1行は面の外に離さず、各面のボタンのすぐ下に（今の文のまま）
 const cancel = L('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.');
+// 直す回2（REVIEW1 低4）: 右の面は同じ文をくり返さず短く
+const cancelShort = L('キャンセル: 5日以上前は無料。', 'Cancellation: free 5 or more days before.');
 const extrasRows = en
   ? [
       ['Two-up riding <small>5 bikes</small>', `+${yen(extras.chopperTandem)}`],
@@ -71,16 +78,26 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
     </div>
     <div class="d8-panel cpp8__p" id="multi">
       <p class="d8-panel__h"><span class="d8-label">MULTI-DAY</span><small>{L('2〜14日', '2 to 14 days')}</small></p>
-      <D8Table head={head} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={first.map(mRow)} class="cpp8__tbl" />
-      {rest.length > 0 && (
-        <D8Details title={L(`${restSpan}日の料金`, `${restSpan.replace('〜', ' TO ')} DAYS`)} id="multi-more">
-          <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={rest.map(mRow)} class="cpp8__tbl" />
-        </D8Details>
-      )}
+      <div class="cpp8__pc">
+        <D8Table head={head} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={first.map(mRow)} class="cpp8__tbl" />
+        {rest.length > 0 && (
+          <D8Details title={spanTitle(restSpan)} id="multi-more">
+            <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={rest.map(mRow)} class="cpp8__tbl" />
+          </D8Details>
+        )}
+      </div>
+      <div class="cpp8__sp">
+        <D8Table head={head} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={firstSp.map(mRow)} class="cpp8__tbl" />
+        {restSp.length > 0 && (
+          <D8Details title={spanTitle(restSpanSp)} id="multi-more-sp">
+            <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={restSp.map(mRow)} class="cpp8__tbl" />
+          </D8Details>
+        )}
+      </div>
       <p class="cpp8__go">{L('箱根・富士・東京の夜。泊まりで走ります。', 'Stay over for Hakone, Mt. Fuji or Tokyo by night.')}</p>
       <div class="cpp8__btn">
         <AppBook target={{ cls: 'chopper', plan: 'chopper-multiday', lang }} lang={lang} block data-book-at="chopper-price-multi">{book}</AppBook>
-        <p class="cpp8__cx">{cancel}</p>
+        <p class="cpp8__cx">{cancelShort}</p>
       </div>
     </div>
   </div>
@@ -88,7 +105,8 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
   <div class="d8-split d8-split--gap d8-split--top d8-block cpp8__more">
     <div>
       <p class="d8-panel__h"><span class="d8-label">{L('料金に込み', 'INCLUDED')}</span></p>
-      <ul class="d8-list">{inc.map((s) => <li>{s}</li>)}</ul>
+      <ul class="d8-list cpp8__inc">{inc.map((s) => <li>{s}</li>)}</ul>
+      <p class="cpp8__inc1">{L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。', 'Helmet, gloves, liability insurance and a pre-ride briefing.')}</p>
     </div>
     <div>
       <p class="d8-panel__h"><span class="d8-label">{L('足すとき', 'EXTRAS')}</span></p>
@@ -141,5 +159,13 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
   .cpp8 :global(.cpp8__fees .app-fees__v) { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
   @media (max-width: 1023px) {
     .cpp8__two { gap: 16px; }
+  }
+  /* 直す回2（REVIEW1 中2）: スマホは連泊の表を 2〜4日・込みは1つの文 */
+  .cpp8__sp, .cpp8__inc1 { display: none; }
+  .cpp8__inc1 { margin: 16px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--d8-ink); }
+  @media (max-width: 767px) {
+    .cpp8__pc, .cpp8 :global(.cpp8__inc) { display: none; }
+    .cpp8__sp { display: block; }
+    .cpp8__inc1 { display: block; }
   }
 </style>

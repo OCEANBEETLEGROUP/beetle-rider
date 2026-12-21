@@ -21,6 +21,7 @@ import { groupSites } from './groupSites';
 import { groupBadges } from './groupBadges';
 import AppIc from './app/AppIc.astro';
 import AppBook from './app/AppBook.astro';
+import { fromYen, yen } from '../data/prices';
 
 interface Props {
   /** 'legal'＝規約の3ページ（どれも赤くしない） */
@@ -43,9 +44,11 @@ const logoSrc = {
 // メニューの並び（PC とスマホで同じ）。行の下の一言はスマホのメニューだけ（どれもサイトにある言葉）
 // d7（decide_c C1・仮）: PC もスマホも CHOPPER を先に
 const rides = [
-  { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Rigid-frame Sportsters' : 'チョッパーレンタル' },
-  { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license needed' : 'E-BIKE レンタル・免許不要' },
+  { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Rigid-frame Sportsters' : 'チョッパーレンタル', price: fromYen.chopper },
+  { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license needed' : 'E-BIKE レンタル・免許不要', price: fromYen.ebike },
 ];
+// 直す回2（REVIEW1_home H6）: メニューの乗り物の行の右の値段（prices.ts から）
+const fromTxt = (n: number) => (en ? `FROM ${yen(n)}` : `${yen(n)}〜`);
 // d8（12/21 夜・5-0）: 並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL
 const infos = [
   { href: localePath('/spots', lang), label: 'Spots', key: 'spots', sub: en ? 'Places to ride' : '行く場所' },
@@ -53,7 +56,9 @@ const infos = [
   { href: localePath('/faq', lang), label: t('nav.faq') as string, key: 'faq', sub: en ? 'Before you ride' : 'よくある質問' },
   { href: localePath('/journal', lang), label: 'Journal', key: 'journal', sub: en ? 'Kamakura routes & rider guides' : '鎌倉ルート＆ライダーガイド' },
 ];
-const navActive = (key: string) => activePage === key || (key === 'chopper' && activePage === 'touring');
+// 直す回2（REVIEW1_ebike L6）: BEETLE RUN（/beetle-run/・過去の催しのページ）は CHOPPER のページではない＝メニューの印を付けない
+const isRunPage = /^\/(en\/)?beetle-run(\/|$)/.test(Astro.url.pathname);
+const navActive = (key: string) => !isRunPage && (activePage === key || (key === 'chopper' && activePage === 'touring'));
 // d5（FOUNDATION 3-1・一覧の 20）: 右の予約のボタン1つ。CHOPPER のページ群＝chopper の予約／E-BIKE のページ群＝ebike の予約／ほか＝クラスを選ぶ画面。車両のページはその車両
 const pathNoLang = Astro.url.pathname.replace(/^\/en(?=\/)/, '');
 const bikeSlug = (pathNoLang.match(/^\/chopper\/([a-z0-9-]+)\/?$/) || [])[1];
@@ -114,9 +119,9 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
   <div class="br-header__tools">
     {/* JP／EN の切り替え（1280px〜）。行き先は今のまま（?lang= でクッキーを書く） */}
-    <div class="app-seg app-seg--s br-hd__lang" role="group" aria-label={en ? 'Language' : '言語'}>
-      <a class="app-seg__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a>
-      <a class="app-seg__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
+    {/* 直す回2（REVIEW1_home L2）: 箱とピルをやめ字だけ「JP / EN」（今の言語は白・もう一方は薄い字） */}
+    <div class="d8-lang br-hd__lang" role="group" aria-label={en ? 'Language' : '言語'}>
+      <a class="d8-lang__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a><span class="d8-lang__s" aria-hidden="true">/</span><a class="d8-lang__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
     </div>
     {/* 言語の丸（1279px まで）: 押すともう一方の言語のページへ */}
     {en
@@ -132,69 +137,59 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </div>
 </header>
 
-{/* スマホのメニュー（下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト */}
-<div id="mobile-menu" class="br-drawer" role="dialog" aria-modal="true" aria-label={en ? 'Menu' : 'メニュー'} aria-hidden="true" tabindex="-1">
-  <span class="br-drawer__grip" aria-hidden="true"></span>
-  <div class="br-drawer__head">
-    <b class="app-en br-drawer__title">MENU</b>
-    <button class="app-ibtn app-ibtn--sunk app-ibtn--s br-drawer__close" type="button" aria-label={en ? 'Close menu' : 'メニューを閉じる'} data-menu-close><AppIc name="x" /></button>
+{/* スマホのメニュー（下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト
+    直す回2（REVIEW1_home H6・DESIGN_BRIEF 4-9）: 前のアプリの形（角丸の色のカード・箱で囲んだ一覧・四角の印・色の面の Instagram）をやめ、d8 の形に:
+    地は深い赤茶・角 0。CHOPPER・E-BIKE は斜めの字 40px の行（右に値段）→ Spots・Access・FAQ・Journal・DM の行（20px 600・高さ 56px）→ OCEANBEETLE GROUP（開く行）
+    → 予約のボタン（幅いっぱい）→ JP / EN と Instagram の字のリンク。行き先・言葉はどれも前と同じ */}
+<div id="mobile-menu" class="br-drawer d8-dr" role="dialog" aria-modal="true" aria-label={en ? 'Menu' : 'メニュー'} aria-hidden="true" tabindex="-1">
+  <div class="br-drawer__head d8-dr__head">
+    <b class="d8-dr__title">MENU</b>
+    <button class="br-drawer__close d8-dr__x" type="button" aria-label={en ? 'Close menu' : 'メニューを閉じる'} data-menu-close><AppIc name="x" /></button>
   </div>
 
-  <nav class="br-drawer__inner" aria-label={en ? 'Menu' : 'メニュー'}>
-    {/* d5: 一番上に予約のボタン（幅いっぱい・行き先はヘッダーと同じ） */}
-    <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
-    {/* 乗り物の2つ（大きいボタン。今いるページは白い縁） */}
-    <div class="br-mrides">
+  <nav class="br-drawer__inner d8-dr__inner" aria-label={en ? 'Menu' : 'メニュー'}>
+    <ul class="d8-dr__rides">
       {rides.map((item) => (
-        <a href={item.href} class:list={['br-mride', `br-mride--${item.key}`, navActive(item.key) && 'is-cur']} aria-current={navActive(item.key) ? 'page' : undefined}>
-          <b class="app-h3">{item.label}</b>
-          <small>{item.sub}</small>
-          <span class="br-mride__go" aria-hidden="true"><AppIc name="arrow" size="s" /></span>
-        </a>
+        <li><a href={item.href} class:list={['d8-dr__ride', `d8-dr__ride--${item.key}`]} aria-current={navActive(item.key) ? 'page' : undefined}>
+          <b>{item.label}</b><span>{fromTxt(item.price)}</span>
+        </a></li>
       ))}
-    </div>
+    </ul>
 
-    <div class="app-list">
+    <ul class="d8-dr__rows">
       {infos.map((item) => (
-        <a href={item.href} class:list={['app-row', navActive(item.key) && 'is-on']} aria-current={navActive(item.key) ? 'page' : undefined}>
-          <span class="app-row__v">{item.label}<small>{item.sub}</small></span>
-          <span class="app-row__go"><AppIc name="chev" /></span>
-        </a>
+        <li><a href={item.href} class="d8-dr__row" aria-current={navActive(item.key) ? 'page' : undefined}><span>{item.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
       ))}
-      {/* DMで質問（LEAD.md M: 字のある行。字は今の左下のボタンと同じ） */}
-      <a href={dmUrl} target="_blank" rel="noopener" class="app-row app-row--dm">
-        <span class="app-row__ic"><AppIc name="dm" /></span>
-        <span class="app-row__v">{en ? 'DM us' : 'DMで質問'}</span>
-        <span class="app-row__go"><AppIc name="out" /></span>
-      </a>
-      {/* OCEANBEETLE GROUP（12回目 12/11・BRIEF12b C2・TAKE「Journal などと一緒の枠組みにプルダウンで」）: 同じ枠の最後の行。押すと枠の中でその下に3つのリンクが開く。
-          初めは閉じている・メニューを閉じたら閉じた形に戻す（下のスクリプト）。開け閉めの動きは skin.css 6 章の .br-mgrp */}
-      <div class="br-mgrp" data-mgrp>
-        <button type="button" class="app-row br-mgrp__btn" aria-expanded="false" aria-controls="br-mgrp-list">
-          <span class="app-row__v">{groupName}<small>{groupSub}</small></span>
-          <span class="app-row__go br-mgrp__chev"><AppIc name="down" /></span>
+      <li><a href={dmUrl} target="_blank" rel="noopener" class="d8-dr__row"><span>{en ? 'DM us on Instagram' : 'InstagramでDMする'}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>
+      {/* OCEANBEETLE GROUP（12/11 BRIEF12b C2）: 押すと下に3つのリンクが開く。初めは閉じている・メニューを閉じたら閉じた形に戻す（下のスクリプト） */}
+      <li class="br-mgrp d8-dr__grp" data-mgrp>
+        <button type="button" class="br-mgrp__btn d8-dr__row" aria-expanded="false" aria-controls="br-mgrp-list">
+          <span>{groupName}</span>
+          <span class="br-mgrp__chev d8-dr__go" aria-hidden="true"><AppIc name="down" size="s" /></span>
         </button>
         <div class="br-mgrp__panel" id="br-mgrp-list">
           <div class="br-mgrp__in">
             {groupSites.map((g) => (
-              <a href={g.href} target="_blank" rel="noopener" class="app-row br-mgrp__a">
-                <span class="app-row__v">{g.label}{groupBadges[g.label] && <span class="app-tag">{groupBadges[g.label]}</span>}<small>{en ? g.en : g.jp}</small></span>
-                <span class="app-row__go"><AppIc name="out" /></span>
+              <a href={g.href} target="_blank" rel="noopener" class="d8-dr__sub">
+                <span>{g.label}{groupBadges[g.label] && <small class="d8-dr__badge">{groupBadges[g.label]}</small>}</span>
+                <span class="d8-dr__go" aria-hidden="true">↗</span>
               </a>
             ))}
           </div>
         </div>
-      </div>
-    </div>
+      </li>
+    </ul>
 
-    <div class="br-drawer__foot">
-      <div class="app-seg app-seg--s" role="group" aria-label={en ? 'Language' : '言語'}>
-        <a class="app-seg__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a>
-        <a class="app-seg__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
-      </div>
-      <div class="br-drawer__ig">
-        <a href={igChopper} target="_blank" rel="noopener" class="app-btn app-btn--red"><AppIc name="ig" size="s" />Chopper</a>
-        <a href={igEbike} target="_blank" rel="noopener" class="app-btn app-btn--pink"><AppIc name="ig" size="s" />E-Bike</a>
+    <div class="br-drawer__foot d8-dr__foot">
+      <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
+      <div class="d8-dr__meta">
+        <div class="d8-lang" role="group" aria-label={en ? 'Language' : '言語'}>
+          <a class="d8-lang__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a><span class="d8-lang__s" aria-hidden="true">/</span><a class="d8-lang__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
+        </div>
+        <div class="d8-dr__ig">
+          <a href={igChopper} target="_blank" rel="noopener">Instagram: Chopper</a>
+          <a href={igEbike} target="_blank" rel="noopener">Instagram: E-Bike</a>
+        </div>
       </div>
     </div>
   </nav>

@@ -8,12 +8,11 @@
  *        links（price・license・avail・access の行き先。無い行は出さない。access の既定は /access/）／title・sub（替えたいときだけ。既定は d4copy の heads.ask）／class
  * d8（12/21 夜・5-0）: 紙の地のページでは白い面1枚（線・影・角なし）。左に題 STILL NOT SURE? DM US.・1行・DM のボタン（墨の 2px の線の2番目のボタン）、右に4つの行（開く行と同じ形）。
  *   「CHECK THESE FIRST」の小さい頭は出さない。DM はページのアカウントだけ（product）・ホームは2つ。見た目は src/styles/d8.css の 3-5
+ * 直す回2（REVIEW1_home M7・REVIEW1_chopper 低6）: DM のボタンを 2番目のボタン（.d8-btn）にした（紙飛行機の印・2行の @ をやめ1行の字）。2つのときは横に2つ（768px〜）。props は前のまま
  * 🔴 しない: 電話・メール・WhatsApp・LINE・フォームのボタンを足す／スマホで DM のボタンを「先にここを」の行より上に置く／返事の早さなどの約束を書く。
  */
 import AppList from './AppList.astro';
 import AppRow from './AppRow.astro';
-import AppBtn from './AppBtn.astro';
-import AppIc from './AppIc.astro';
 import AppHead from './AppHead.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { heads, askRows, dm, tx } from '../../data/d4copy';
@@ -42,11 +41,13 @@ const dms = [
       {rows.map((r) => <AppRow href={r.href} go>{r.label}</AppRow>)}
     </AppList>
   </div>
-  <div class="app-ask__dm">
+  <div class:list={['app-ask__dm', dms.length > 1 && 'app-ask__dm--2']}>
+    {/* 直す回2（REVIEW1_home M7・REVIEW1_chopper 低6）: DM は 2番目のボタン（D8Btn と同じ形・高さ 52px・字は1行・@ は読み上げだけ）。2つのときは横に並べる */}
     {dms.map((d) => (
-      <AppBtn tone="line" jp={jp} href={d.url} target="_blank" rel="noopener" go="out" data-ask-dm={d.handle}>
-        <span class="app-ask__l"><AppIc name="dm" /><span>{d.label}<span class="app-ask__id">{d.handle}</span></span></span>
-      </AppBtn>
+      <a class:list={['d8-btn app-ask__b', jp && 'd8-jp']} href={d.url} target="_blank" rel="noopener" data-ask-dm={d.handle}>
+        <span class="app-ask__l">{d.label}<span class="app-vh"> {d.handle}</span></span>
+        <span class="d8-btn__go" aria-hidden="true">↗</span>
+      </a>
     ))}
   </div>
 </div>

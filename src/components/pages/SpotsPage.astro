@@ -8,6 +8,8 @@
  *   ・写真のカードの格子の中に混ざっていた字だけの予約の箱をやめ、区画の頭の右に予約を置いた（38）
  *   ・場所の中身は src/data/spots.ts のまま（トップ・/chopper/・/ebike/ のカードと同じデータ）。CC BY の出典はカードの下に13pxで残した（写真の上には載せない）
  *   ・スマホのカードは横の行（左に写真・右に字）
+ *   ・直す回2（REVIEW1_ebike M10〜M12・L7）: タブの右の予約を外した・CHOPPER の5枚を「4時間で」（上2枚）と「1日・泊まりで」（下3枚）の小さい頭で分け、題は5枚とも 26px・
+ *     富士は明るくした home/d8/fuji.webp（説明が富士五湖なので、湘南の海から見た fuji2 ではなく湖の写真の明るい版）・TWO ROADS の添え字を日本語に（値段は prices.ts）
  *   ・予約のボタンの data-book-at は前のまま（spots-tabs・spots-chopper・spots-ebike・spots-two-chopper・spots-two-ebike）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -44,9 +46,20 @@ const card = (sp: Spot, spotsImg = false) => {
   const credit = spotsImg && sp.imgSpots ? undefined : sp.credit;
   return { id: sp.id, src, alt, pos: sp.pos, name: st(sp.name, lang), time: sp.time ? st(sp.time, lang) : undefined, text: st(sp.text, lang), tag: sp.tags[0] ? st(sp.tags[0], lang) : '', credit, href: sp.page ? pageHref(sp.page) : undefined };
 };
-const chopperCards = withPhoto(chopperSpots).map((sp) => card(sp));
+// 富士の写真（直す回2 M10）: 前の写真は暗く、小さいカードで黒い板に見えた。写真の係が明るくした版（同じ河口湖の写真）に
+const imgSwap: Record<string, string> = { fuji: '/assets/home/d8/fuji.webp' };
+const chopperCards = withPhoto(chopperSpots).map((sp) => card(sp)).map((c) => (imgSwap[c.id] ? { ...c, src: imgSwap[c.id] } : c));
+// 直す回2 M12: 上の2枚（4時間のプランで行ける所）と下の3枚（1日・泊まり）を小さい頭で分ける。分け目は spots.ts の札（4時間かどうか）
+const isShort = (id: string) => { const sp = chopperSpots.find((x) => x.id === id); return !!sp && sp.tags[0]?.ja.startsWith('4時間'); };
+const chopperGroups = [
+  { key: 'short', label: L('4時間で', 'IN 4 HOURS'), cards: chopperCards.filter((c) => isShort(c.id)) },
+  { key: 'long', label: L('1日・泊まりで', 'A DAY OR OVERNIGHT'), cards: chopperCards.filter((c) => !isShort(c.id)) },
+];
 const ebikeCards = photosFirst(ebikeSpots).filter((s) => s.img).map((sp) => card(sp, true));
 const fromC = en ? `From ${yen(fromYen.chopper)}. Motorcycle license needed.` : `${yen(fromYen.chopper)}から。大型二輪の免許が要ります。`;
+// TWO ROADS の添え字（直す回2 L7）: 日本語のページは日本語で。英語は前のまま
+const twoC = en ? '1 of 1. Your Machine Awaits.' : `大型二輪の免許で。${yen(fromYen.chopper)} から`;
+const twoE = en ? 'No License. Just Ride.' : `免許なしで。${yen(fromYen.ebike)} から`;
 const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and up.` : `${yen(fromYen.ebike)}から。免許不要・16歳から。`;
 ---
 <BaseLayout title={title} description={desc} activePage="spots" headerLogo="chopper" theme="paper">
@@ -59,9 +72,8 @@ const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and u
     </div>
   </section>
 
-  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs}>
-    <AppBook home lang={lang} small data-book-at="spots-tabs">{book}</AppBook>
-  </AppTabs>
+  {/* 直す回2 M11: タブの右の予約のボタンは外した（ヘッダーの予約と区画の右のボタンで足りる） */}
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} />
 
   {/* BY CHOPPER: 頭（墨の札・題・1行・右に予約）→ 写真のカード5枚 → 出発の店の1行 */}
   <D8Section id="chopper" labelledby="sp-c-t" class="sp8-sec">
@@ -69,17 +81,22 @@ const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and u
     <D8Head title="BY CHOPPER." sub={`${fromC} ${L('時間は鎌倉からチョッパーで走る片道の目安です。', 'Times are one way from Kamakura.')}`} id="sp-c-t">
       <div slot="aside" class="sp8-book"><AppBook target={bookC} lang={lang} data-book-at="spots-chopper">{book}</AppBook></div>
     </D8Head>
-    <ul class="sp8-grid sp8-grid--c">
-      {chopperCards.map((c) => (
-        <li id={c.id}>
-          <D8PhotoCard href={c.href} src={c.src} alt={c.alt} ratio="3/2" title={c.name} jp={!en} sub={c.time} objectPosition={c.pos} sizes="(min-width: 1024px) 560px, 112px" row>
-            <span class="sp8-text">{c.text}</span>
-            {c.tag && <span class="d8-label sp8-meta">{c.tag}</span>}
-            {c.href && <span class="sp8-more">{en ? 'See the route' : 'ルートを見る'}</span>}
-          </D8PhotoCard>
-        </li>
-      ))}
-    </ul>
+    {chopperGroups.map((g) => g.cards.length > 0 && (
+      <div class:list={['sp8-grp', `sp8-grp--${g.key}`]}>
+        <p class:list={['d8-label sp8-grp__h', !en && 'd8-jp']}>{g.label}</p>
+        <ul class:list={['sp8-grid sp8-grid--c', `sp8-grid--${g.key}`]}>
+          {g.cards.map((c) => (
+            <li id={c.id}>
+              <D8PhotoCard href={c.href} src={c.src} alt={c.alt} ratio="3/2" title={c.name} jp={!en} sub={c.time} objectPosition={c.pos} sizes={g.key === 'short' ? '(min-width: 1024px) 560px, 112px' : '(min-width: 1024px) 384px, 112px'} row>
+                <span class="sp8-text">{c.text}</span>
+                {c.tag && <span class="d8-label sp8-meta">{c.tag}</span>}
+                {c.href && <span class="sp8-more">{en ? 'See the route' : 'ルートを見る'}</span>}
+              </D8PhotoCard>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
     <p class="sp8-shop" id="shops">{L('出発は鎌倉の店から。鎌倉駅から歩いて5分です。', 'Every ride starts at our shop in Kamakura, 5 minutes on foot from Kamakura Station.')} <a class="d8-link" href={pageHref('/access')}>{L('行き方', 'How to get here')}</a></p>
   </D8Section>
 
@@ -111,11 +128,11 @@ const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and u
     <D8Head title="TWO ROADS. ONE OBSESSION." id="sp-two-t" />
     <div class="d8-split sp8-two__g">
       <div class="sp8-two__i">
-        <D8PhotoCard href={pageHref('/chopper')} src="/assets/chopper/promo/R0006459.webp" alt={L('チョッパーとお客さん', 'A rider with a chopper')} ratio="16/9" title="CHOPPER" size="l" sub="1 of 1. Your Machine Awaits." objectPosition="50% 60%" />
+        <D8PhotoCard href={pageHref('/chopper')} src="/assets/chopper/promo/R0006459.webp" alt={L('チョッパーとお客さん', 'A rider with a chopper')} ratio="16/9" title="CHOPPER" size="l" sub={twoC} objectPosition="50% 60%" />
         <AppBook target={bookC} lang={lang} block data-book-at="spots-two-chopper">{book}</AppBook>
       </div>
       <div class="sp8-two__i">
-        <D8PhotoCard href={pageHref('/ebike')} src="/assets/ebike/ebike0035.webp" alt={L('鎌倉で E-BIKE に乗るお客さん', 'Riders with e-bikes in Kamakura')} ratio="16/9" title="E-BIKE" size="l" sub="No License. Just Ride." objectPosition="50% 60%" />
+        <D8PhotoCard href={pageHref('/ebike')} src="/assets/ebike/ebike0035.webp" alt={L('鎌倉で E-BIKE に乗るお客さん', 'Riders with e-bikes in Kamakura')} ratio="16/9" title="E-BIKE" size="l" sub={twoE} objectPosition="50% 60%" />
         <AppBook target={bookE} lang={lang} tone="pink" block data-book-at="spots-two-ebike">{book}</AppBook>
       </div>
     </div>
@@ -157,6 +174,10 @@ const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and u
   .sp8-len__t td:first-child { white-space: nowrap; font-family: var(--d8-font-d); font-style: italic; font-weight: 800; font-size: 20px; }
   .sp8-two__i { display: flex; flex-direction: column; gap: 20px; }
   .sp8-two__i .d8-card__sub { font-family: var(--d8-font-d); font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; color: var(--d8-ink2); }
+  html[lang="ja"] .sp8-two__i .d8-card__sub { font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; letter-spacing: 0; text-transform: none; }
+  /* 直す回2 M12: CHOPPER の2つのまとまり（小さい頭 → カード） */
+  .sp8-grp + .sp8-grp { margin-top: var(--d8-gap-block); }
+  .sp8-grp__h { margin: 0 0 var(--d8-gap-label); }
 
   @media (max-width: 767px) {
     .sp8-head .d8-head__aside, .sp8-sec .d8-head__aside { width: 100%; }
@@ -180,8 +201,8 @@ const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and u
     /* CHOPPER: 6 列の格子に 上2枚（3列ずつ）・下3枚（2列ずつ） */
     .sp8-grid--c { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .sp8-grid--c > li { grid-column: span 2; }
-    .sp8-grid--c > li:nth-child(-n+2) { grid-column: span 3; }
-    .sp8-grid--c > li:nth-child(-n+2) .d8-card__t { font-size: var(--d8-fs-h3); }
+    .sp8-grid--short > li { grid-column: span 3; }
+    .sp8-grid--c .d8-card__t, html[lang="ja"] .sp8-grid--c .d8-card__t.d8-jp { font-size: 26px; }   /* 直す回2 M12: 5枚とも 26px */
     .sp8-grid--e { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .sp8-text { font-size: 16px; }
     html[lang="ja"] .sp8-text { font-size: 15px; }

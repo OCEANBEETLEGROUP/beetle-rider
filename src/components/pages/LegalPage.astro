@@ -19,6 +19,8 @@
  * d8（12/21 夜・第2波 B）: 紙の地（theme="paper"・読みやすさが先）。文（docs.ts）と区画の順は前のまま
  *   ・題は D8 の斜めの h1（日本語のページは下に日本語の題）・3つの規約の切り替えは字のタブ（今のページは下に 2px の赤い線・丸い切り替えはやめた）
  *   ・目次は角 0 の白い面（PC は左の列に付いてくる・スマホは閉じた開く行）・区画の題は上に 2px の墨の線＋斜めの h3（日本語はゴシック）
+ *   直す回2（12/21 夜・REVIEW1_book 18）: 目次は白い面をやめて線の列。PC の本文の列を目次の右の幅いっぱい（約 890px）に広げ、本文 16px・行間 1.9。
+ *     規約の下のインスタの段を出さない件は Footer.astro（共通＝土台の係）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LegalBlocks from '../legal/LegalBlocks.astro';
@@ -160,18 +162,18 @@ const navLabel = (k: string) => {
   .lg-meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 20px 0 0; font-family: var(--d8-font-b); font-size: 14px; line-height: 1.7; color: var(--d8-ink2); }
   /* ---- はじめの1文 ---- */
   .lg-lead { max-width: 40em; margin: 24px 0 0; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink); }
-  /* ---- 目次: 白い面（角 0）。スマホは閉じた開く行・PC は左の列に開いたまま付いてくる ---- */
+  /* ---- 目次: 線の列（直す回2・REVIEW1_book 18: 白い面をやめた）。上に 2px の墨の線・行の間は 1px の線。スマホは閉じた開く行・PC は左の列に開いたまま付いてくる ---- */
   .lg-body { margin-top: 40px; }
-  .lg-toc { background: var(--d8-white); }
-  .lg-toc__s { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 20px; list-style: none; cursor: pointer; }
+  .lg-toc { border-top: 2px solid var(--d8-rule); border-bottom: 1px solid var(--d8-line); }
+  .lg-toc__s { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 0; list-style: none; cursor: pointer; }
   .lg-toc__s::-webkit-details-marker { display: none; }
   .lg-toc__s:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: -2px; }
   .lg-toc[open] .lg-toc__x::after { transform: translate(-50%, -50%) rotate(0deg); }
   .lg-toc__h { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--d8-ink); }
   .lg-toc__h--ja { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; text-transform: none; }
-  .lg-toc__list { list-style: none; margin: 0; padding: 0 0 8px; }
+  .lg-toc__list { list-style: none; margin: 0; padding: 0; }
   .lg-toc__list > li .lg-toc__a { border-top: 1px solid var(--d8-line); }
-  .lg-toc__a { display: flex; align-items: center; min-height: 48px; box-sizing: border-box; margin: 0 20px; padding: 10px 0; font-family: var(--d8-font-b); font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--d8-ink); text-decoration: none; }
+  .lg-toc__a { display: flex; align-items: center; min-height: 48px; box-sizing: border-box; margin: 0; padding: 10px 0; font-family: var(--d8-font-b); font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--d8-ink); text-decoration: none; }
   .lg-toc__a:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
   @media (hover: hover) { .lg-toc__a:hover { color: var(--d8-red); } }
   .lg-part__h { margin: 0 0 24px; padding-top: 16px; border-top: 2px solid var(--d8-rule); }
@@ -182,8 +184,11 @@ const navLabel = (k: string) => {
   @media (min-width: 1024px) {
     .lg { max-width: calc(1200px + 2 * var(--d8-pad-x)); }
     .lg-intro { max-width: 840px; }
-    .lg-body { display: grid; grid-template-columns: 260px minmax(0, 760px); justify-content: space-between; gap: 56px; align-items: start; margin-top: 56px; }
-    .lg-toc { position: sticky; top: calc(var(--br-head-h) + 24px); }
+    /* 本文の列を広げた（直す回2・REVIEW1_book 18）: 目次 240px の右に本文（残りの幅いっぱい・約 890px）。本文の字は PC 16px・行間 1.9 */
+    .lg-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 72px; align-items: start; margin-top: 56px; }
+    .lg-parts { --d8-fs-body: 16px; --d8-lh-body: 1.9; }
+    .lg-toc { position: sticky; top: calc(var(--br-head-h) + 24px); border-bottom: 0; }
+    .lg-toc__list > li:last-child .lg-toc__a { border-bottom: 1px solid var(--d8-line); }
     .lg-toc__s { pointer-events: none; }
     .lg-toc__x { display: none; }
     .lg-parts > .lg-part:first-child { margin-top: 0; }

@@ -6,7 +6,8 @@
  *   上から: パンくず → 1 トップ（写真の上に 鎌倉からの時間・行き先の名前・札の1行・予約。幕は下半分だけ）→ 2 タブ（6つ・右に値段と小さい予約）→
  *   3 ABOUT #route（7:5＝左に語り・右に要点の行）→ 4 PRICE #price（帯の色・白い面2枚・込みと足すとき・Details）→ 5 THE SPOTS #spots（4つの字の列）→
  *   6 ON THE ROAD #care（D8Steps＝chopper/DestCare）→ 7 PICK YOUR RIDE #pick（車両の棚）→ 8 免許 #licenseCheck（帯の色・LicenseCard variant="d8"）→
- *   9 GOOD TO KNOW（開く行2つ）→ 10 予約の流れと締め（D8BookFlow＋D8Cta）→ 11 DM #ask → 下のバー
+ *   9 GOOD TO KNOW（開く行2つ）→ 10 予約の流れ（D8BookFlow）と締めの1行 → 11 DM #ask → 下のバー
+ *   直す回2（REVIEW1_chopper 高1・高2・中7）: D8Cta を外した／THE RIDE は左に走りの写真・右に文と事実（7:5）／THE SPOTS の字を大きく／富士のトップは fuji2
  *   ・変えていないもの: DATA の文と数（語り・場所・要点の行・planNote）・<title> と説明・行き先ごとの値段の長さ（plansD5）と予約の行き先（箱根は 8時間を選んだ状態）・車両の棚の FleetTile
  *   ・外した物: 写真の右上の縦書きの明朝の看板（箱根・富士・首都高。飾り。明朝は E-BIKE の「鎌倉散策」だけ＝4-3）・距離の数が増える動き（4-9 の 8）・AppProgress（D8BookFlow に）・AppClose（D8Cta に）
  *   ・富士のトップの写真は明るくした版（home/d8/fuji・写真の係）。OGP は前の写真のまま
@@ -28,7 +29,6 @@ import D8Table from '../../components/d8/D8Table.astro';
 import D8Details from '../../components/d8/D8Details.astro';
 import D8Btn from '../../components/d8/D8Btn.astro';
 import D8BookFlow from '../../components/d8/D8BookFlow.astro';
-import D8Cta from '../../components/d8/D8Cta.astro';
 import { bookingUrl } from '../../lib/booking';
 import { chopperDay, chopperMulti, fromYen, yen as yenP, yen, extras, perDay } from '../../data/prices';
 import { getVehicles } from '../../lib/microcms';
@@ -245,7 +245,13 @@ const noDash = (s: string) => noDashFor(s, lang);
 // ---- d8（12/21 夜）: ここから下で使う物 ----
 const LL = (ja: string, e: string) => (en ? e : ja);
 const book8 = LL('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
-const heroImg = dest === 'fuji' ? '/assets/home/d8/fuji.webp' : L.hero;
+const heroImg = dest === 'fuji' ? '/assets/home/d8/fuji2.webp' : L.hero;   // 直す回2（REVIEW1 中7）: 富士は明るい fuji2（青い海と雪の富士・/chopper/ のカードと同じ）
+// 直す回2（REVIEW1 高2）: THE RIDE の左に走っている自社の写真1枚（public/assets/chopper/promo/ の今ある物から。トップと同じ写真は使わない）
+const RIDE_PH = {
+  hakone: { src: '/assets/chopper/promo/674A3883.webp', w: 1920, h: 1280, pos: '50% 50%', alt: { ja: '海沿いの道をチョッパーで走る2人', en: 'Two riders on choppers along the coast road' } },
+  fuji: { src: '/assets/chopper/promo/2512080008.webp', w: 4500, h: 3000, pos: '50% 40%', alt: { ja: '江ノ島と富士山を背に並んだチョッパー', en: 'Choppers lined up with Enoshima and Mt. Fuji behind' } },
+  nightrun: { src: '/assets/chopper/promo/IMG_9513_1.webp', w: 1920, h: 1280, pos: '50% 60%', alt: { ja: '海沿いの道を列になって走るチョッパー', en: 'A line of choppers on the coast road' } },
+}[dest];
 const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
 const inc8 = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'] : ['ヘルメット', 'グローブ', '対人対物の保険', '出発前のレクチャー'];
 const extras8 = en
@@ -289,10 +295,12 @@ const extras8 = en
   {/* 3. ABOUT: 7:5＝左に語り（本文の字）・右に要点の行（DATA の facts のまま） */}
   <D8Section id="route" labelledby="route-t">
     <div class="d8-split d8-split--75 d8-split--top dp8-about">
-      <div>
+      <figure class="dp8-about__ph">
+        <img src={RIDE_PH.src} width={RIDE_PH.w} height={RIDE_PH.h} alt={en ? RIDE_PH.alt.en : RIDE_PH.alt.ja} loading="lazy" decoding="async" style={`object-position:${RIDE_PH.pos}`} />
+      </figure>
+      <div class="dp8-about__r">
         <h2 class="d8-label dp8-about__h" id="route-t">THE RIDE</h2>
         <p class="dp8-about__text">{L.intro}</p>
-      </div>
       <dl class="dp8-kv">
         {L.facts.map((f, i) => (
           <div class="dp8-kv__r">
@@ -301,6 +309,7 @@ const extras8 = en
           </div>
         ))}
       </dl>
+      </div>
     </div>
   </D8Section>
 
@@ -375,8 +384,8 @@ const extras8 = en
     <LicenseCard
       lang={lang}
       variant="d8"
-      heading={en ? 'CAN YOU RIDE?' : 'あなたの免許で乗れる？'}
-      sub={en ? 'Pick the country that issued your license. We’ll tell you what to bring.' : '免許を発行した国を選ぶと、持ってくる物がわかります。'}
+      heading="CAN YOU RIDE?"
+      sub={en ? 'Pick the country that issued your license. We’ll tell you what to bring.' : 'あなたの免許で乗れる？ 発行した国を選ぶと、持ってくる物がわかります。'}
     />
   </D8Section>
 
@@ -400,10 +409,8 @@ const extras8 = en
 
   {/* 10. 予約の流れと締め */}
   <D8Section id="how" flush="top" labelledby="how-t">
-    <D8BookFlow lang={lang} product="chopper" target={bookFirst} at="dest-how" id="how-t" />
-    <div class="d8-block">
-      <D8Cta lang={lang} target={bookFirst} text={closeLine} at="dest-cta" />
-    </div>
+    {/* 直す回2（REVIEW1 高1）: すぐ下の締めの帯 D8Cta（同じ赤いボタン）は外し、予約の帯はこれ1つ。締めの1行（値段とキャンセル）は帯の当日の1行の所へ（D8BookFlow の day） */}
+    <D8BookFlow lang={lang} product="chopper" target={bookFirst} at="dest-how" id="how-t" day={closeLine} />
   </D8Section>
 
   {/* 11. DM（CHOPPER のアカウント） */}
@@ -437,7 +444,10 @@ const extras8 = en
     .dp8-top__l { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
     .dp8-top__l:focus-visible { outline-color: #fff; }
 
-    /* ---- 3. ABOUT ---- */
+    /* ---- 3. ABOUT（直す回2: 左7列に写真 16:9・角 0・幕なし／右5列に文と事実。スマホは写真 → 文 → 事実） ---- */
+    .dp8-about__ph { margin: 0; }
+    .dp8-about__ph img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+    .dp8-about__r .dp8-kv { margin-top: 28px; }
     .dp8-about__h { margin: 0 0 20px; }
     .dp8-about__text { margin: 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 19px; line-height: 1.7; color: var(--d8-ink); }
     html[lang="ja"] .dp8-about__text { font-size: 18px; line-height: 2; line-break: strict; word-break: auto-phrase; }
@@ -470,11 +480,13 @@ const extras8 = en
 
     /* ---- 5. THE SPOTS: 字の列（上に 2px の線・箱なし） ---- */
     .dp8-spots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
-    .dp8-spot { padding: 20px 0 24px; border-top: 2px solid var(--d8-rule); }
-    .dp8-spot__t { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
-    .dp8-spot__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 20px; line-height: 1.4; text-transform: none; }
+    /* 直す回2（REVIEW1 高2 の 2）: 題と説明を1段大きく・行の下を広く（写真は4つそろう行き先が無いので字のまま） */
+    .dp8-spot { padding: 20px 0 28px; border-top: 2px solid var(--d8-rule); }
+    .dp8-spot__t { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 28px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
+    .dp8-spot__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 22px; line-height: 1.4; text-transform: none; }
     .dp8-spot__d { margin: 10px 0 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
-    html[lang="ja"] .dp8-spot__d { font-size: 15px; line-height: 1.9; }
+    html[lang="ja"] .dp8-spot__d { font-size: 16px; line-height: 1.9; }
+
 
 
     /* ---- 7. PICK YOUR RIDE（/chopper/ の棚と同じ形） ---- */
@@ -514,9 +526,11 @@ const extras8 = en
       .dp8-about__h { margin-bottom: 24px; }
       .dp8-plan__yen { font-size: 56px; }
       .dp8-spots { gap: 0 48px; }
-      .dp8-spot { padding: 24px 0 32px; }
-      .dp8-spot__t { font-size: 30px; }
-      .dp8-spot__t--jp { font-size: 22px; }
+      .dp8-spot { padding: 24px 0 40px; }
+      .dp8-spot__t { font-size: 32px; }
+      .dp8-spot__t--jp { font-size: 26px; }
+      .dp8-about__r .dp8-kv { margin-top: 32px; }
+
       .dp8-pick__sh { gap: 14px; }
       .dp8-pick__sh > * { width: calc((100% - 14px * 3) / 3.4); }
       .dp8-pick__bar { display: block; }
