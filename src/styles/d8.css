@@ -749,3 +749,55 @@ html[lang="ja"] body .br-footer .br-visit__a { font-family: var(--d8-font-jp); f
   html body .br-footer .br-visit__acts { grid-template-columns: auto auto; justify-content: start; }
   html body .br-footer .br-visit__b { width: auto; min-width: 260px; }
 }
+
+/* ---- 3-8. 直す回6（12/21 夜）: フッターを短く（全ページ共通）。情報（店の写真・住所・時間・電話・駅から・地図・IG・規約・会社名）は全部残す ----
+   スマホ（〜767px）: FOLLOW の上下 72 → 48px／店の写真の帯 16:11 → 2:1／「店舗」と「BEETLE RIDER」を1行に／事実の行 56 → 44px・営業時間と電話を横に2つ／
+   地図のボタンとアクセスのリンクを横に／JP / EN をロゴの行の右へ（.app-wrap を grid にし、下の段と最後の行の中身を同じ grid に並べる）
+   PC（1024px〜）: 店の面の上下 88 → 64px・高さの下限 480 → 420px */
+.br-foot__links a { position: relative; }
+.br-foot__links a::before { content: ""; position: absolute; inset: 0 calc(min(0px, (100% - 44px) / 2)); }   /* 「FAQ」など幅 44px 未満の字のリンクの押せる所（見た目と並びは同じ） */
+@media (max-width: 767px) {
+  .br-follow.d8-sec { padding-top: 48px; padding-bottom: 48px; }
+  .br-follow .d8-head { margin-bottom: 20px; }
+  .d8-follow__row + .d8-follow__row { margin-top: 28px; }
+  .d8-follow__h { margin-bottom: 12px; }
+
+  html:has(.app-bar) body .br-foot { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }   /* 下のバーの無いページ（BEETLE RUN・規約）は前の 48px（左下の DM の丸の分） */
+  .br-foot > .app-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px;
+    grid-template-areas: "visit visit" "brand lang" "links links" "ig ig" "legal legal" "copy copy"; }
+  .br-foot > .app-wrap > .br-visit { grid-area: visit; }
+  .br-foot .br-foot__low, .br-foot .br-foot__end { display: contents; }
+
+  .br-footer .br-visit { gap: 18px; padding-bottom: 24px; }
+  .br-footer .br-visit__ph { aspect-ratio: 2 / 1; }
+  .br-footer .br-visit__info { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; }
+  .br-footer .br-visit__k { grid-column: 1; grid-row: 1; margin: 0; }
+  .br-footer .br-visit__t { grid-column: 2; grid-row: 1; }
+  .br-footer .br-visit__dl { grid-column: 1 / -1; margin-top: 14px; grid-template-columns: auto minmax(0, 1fr); column-gap: 0; }
+  .br-footer .br-visit__dl > div { grid-column: 1 / -1; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; min-height: 44px; padding: 6px 0; }
+  .br-footer .br-visit__dl > div:nth-child(2), .br-footer .br-visit__dl > div:nth-child(3) { grid-column: auto; }
+  .br-footer .br-visit__dl > div:nth-child(3) { padding-left: 20px; }
+  .br-footer .br-visit__dl > div:nth-child(2) dd, .br-footer .br-visit__dl > div:nth-child(3) dd { white-space: nowrap; }
+  html body .br-footer .br-visit__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  html body .br-footer .br-visit__acts { column-gap: 16px; }
+  html body .br-footer .br-visit__b { width: auto; padding-inline: 14px; }
+
+  .br-foot .br-foot__brand { grid-area: brand; margin-top: 24px; }
+  .br-foot .br-foot__end .br-foot__lang { grid-area: lang; align-self: center; margin: 24px -6px 0 0; }
+  .br-foot .br-foot__links { grid-area: links; margin-top: 12px; }
+  .br-foot .br-foot__ig { grid-area: ig; }
+  .br-foot .br-foot__ig a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; }
+  .br-foot .br-foot__legal { grid-area: legal; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--app-hair); }
+  .br-foot .br-foot__copy { grid-area: copy; padding-top: 8px; }
+}
+/* 389px まで（iPhone SE・小さい Android）: 営業時間と電話を横に並べると入らない＝前の縦の行に戻す */
+@media (max-width: 389px) {
+  .br-footer .br-visit__dl > div:nth-child(2), .br-footer .br-visit__dl > div:nth-child(3) { grid-column: 1 / -1; }
+  .br-footer .br-visit__dl > div:nth-child(3) { padding-left: 0; }
+  /* ロゴの行の右に JP / EN を置くと「OCEANBEETLE.」が入らない＝JP / EN は次の行へ */
+  .br-foot > .app-wrap { grid-template-areas: "visit visit" "brand brand" "lang lang" "links links" "ig ig" "legal legal" "copy copy"; }
+  .br-foot .br-foot__end .br-foot__lang { justify-self: start; margin: 8px 0 0 -6px; }
+}
+@media (min-width: 1024px) {
+  .br-footer .br-visit { min-height: 420px; padding-top: 64px; padding-bottom: 64px; }
+}
