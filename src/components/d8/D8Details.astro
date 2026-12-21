@@ -1,0 +1,29 @@
+---
+/**
+ * D8Details：開く行（FAQ・Details・8〜14日の表など）。d8（12/21 夜・DESIGN_BRIEF 4-5）: 上下 1px の線・右に「＋」（線の四角で囲まない）・字 17px 600。
+ *   <D8Details title="Details"><p>免責補償の今の文…</p></D8Details>
+ *   <div class="d8-dets">                                 ← 何行も並べるときは .d8-dets で包む（上の線を1本にそろえる）
+ *     <D8Details title="Is two-up riding available?" id="faq-tandem">…</D8Details>
+ *     <D8Details title="…">…</D8Details>
+ *   </div>
+ * 中身は slot（HTML のまま。文を短くしたときに消える事実は、ここへ同じ文のまま移す）。
+ * props: title（HTML 可）／open／id（行き先のアンカー。#id で飛んで来たら開く）／name（同じ name の行は1つだけ開く＝ブラウザの details name）／class
+ */
+interface Props { title: string; open?: boolean; id?: string; name?: string; class?: string; }
+const { title, open, id, name, class: klass } = Astro.props;
+---
+<details class:list={['d8-det', klass]} open={open} id={id} name={name} data-d8det>
+  <summary><span set:html={title} /><span class="d8-plus" aria-hidden="true"></span></summary>
+  <div class="d8-det__a"><slot /></div>
+</details>
+<script>
+  // #id で飛んで来たら、その開く行を開く（FAQ のタンデムへのリンクなど）
+  const openHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!h) return;
+    const el = document.getElementById(h);
+    if (el instanceof HTMLDetailsElement && el.matches('[data-d8det]')) el.open = true;
+  };
+  openHash();
+  window.addEventListener('hashchange', openHash);
+</script>

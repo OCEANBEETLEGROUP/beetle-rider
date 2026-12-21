@@ -1,0 +1,27 @@
+---
+/**
+ * D8Table：表（頭の下に 2px の墨の線・行の間は 1px の線・数字は右ぞろえの等幅）。d8（12/21 夜・DESIGN_BRIEF 4-5）
+ *   import { chopperMulti, perDay, yen, daysLabel } from '../../data/prices';
+ *   <D8Table head={['DAYS', 'TOTAL', 'PER DAY']} align={['l', 'r', 'r']} num={[false, true, false]}
+ *     rows={chopperMulti.filter((m) => m.days <= 7).map((m) => [daysLabel(m.days), yen(m.yen), yen(perDay(m))])} />
+ *   <D8Table head={['EXTRAS', '']} align={['l', 'r']} rows={[['Two-up riding', '+¥10,000'], …]} strong={[true, false]} />
+ * props: head（頭の字。空の配列なら頭の行を出さない）／rows（セルの字の配列。HTML 可）／align（'l'|'r' を列ごと・既定 左）／
+ *        num（列ごと。true＝斜めの大きい数字 22px）／strong（列ごと。true＝600）／hl（目立たせる行の番号・帯の色）／caption（読み上げ・上に出す字）／
+ *        jpHead（頭の字が日本語）／class
+ * 値段のセルは必ず src/data/prices.ts から作る。
+ */
+interface Props { head?: string[]; rows: (string | number)[][]; align?: ('l' | 'r')[]; num?: boolean[]; strong?: boolean[]; hl?: number[]; caption?: string; jpHead?: boolean; class?: string; }
+const { head = [], rows, align = [], num = [], strong = [], hl = [], caption, jpHead, class: klass } = Astro.props;
+const cellCls = (i: number) => [align[i] === 'r' && 'is-r', num[i] && 'is-num', strong[i] && 'is-strong'].filter(Boolean).join(' ') || undefined;
+---
+<table class:list={['d8-table', klass]}>
+  {caption && <caption class="d8-label">{caption}</caption>}
+  {head.length > 0 && (
+    <thead><tr>{head.map((h, i) => <th scope="col" class:list={[align[i] === 'r' && 'is-r', jpHead && 'd8-jp']} set:html={h} />)}</tr></thead>
+  )}
+  <tbody>
+    {rows.map((r, ri) => (
+      <tr class:list={[hl.includes(ri) && 'is-hl']}>{r.map((c, i) => <td class={cellCls(i)} set:html={String(c)} />)}</tr>
+    ))}
+  </tbody>
+</table>

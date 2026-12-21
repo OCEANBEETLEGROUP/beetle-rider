@@ -1,0 +1,63 @@
+---
+/**
+ * D8BookFlow：予約の流れ（HOW TO BOOK.）。d8（12/21 夜・DESIGN_BRIEF 5-0「予約の流れ」・W44・W52）
+ *   帯の色 #F0EDE8 の面。PC: 左3列に題・右9列に3つの段（赤い斜めの番号 56px・立った題 20px・1行 15px）を 2px の墨の線でつなぎ、線の右端に墨の札「その場で確定」。
+ *   下に当日の1行（何分前・駅から徒歩何分）、右下に予約のボタン（ホームは2つ並べる・各ページは1つ）。
+ *   スマホ: 縦に3行（番号の列に縦の線）→ 確定の札 → 当日の1行 → 幅いっぱいのボタン。
+ *   <D8BookFlow lang={lang} product="chopper" target={{ cls: 'chopper', plan: 'chopper-day', lang }} at="how" />
+ *   <D8BookFlow lang={lang} product="both" targets={{ chopper: {…}, ebike: {…} }} at="how" />            ホーム（CHOPPER・E-BIKE の2つ）
+ *   <D8BookFlow lang={lang} product="ebike" target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" at="how" />
+ * 字は src/data/bookingSteps.ts の d8BookFlow（日英）。徒歩の分は src/data/travelTimes.ts。予約のボタンは AppBook（data-book-at={at}）。
+ * 区画の中に置く: <D8Section id="how" flush="top">…</D8Section> など（この部品は面だけ。区画の上下の余白は持たない）
+ * props: lang／product（chopper|ebike|both）／target（1つのとき）／targets（both のとき chopper・ebike）／tone（1つのときのボタンの色・既定は product から）／
+ *        labels（ボタンの字を替えたいとき。既定は CHECK OPEN DATES／空いてる日を見る・both は CHOPPER・E-BIKE の名前を付ける）／at（data-book-at の値・既定 how）／
+ *        title（題を替えたいとき）／id（題の id・既定 how-t）／class
+ */
+import AppBook from '../app/AppBook.astro';
+import { d8BookFlow } from '../../data/bookingSteps';
+import { travelTimes } from '../../data/travelTimes';
+import type { BookingTarget } from '../../lib/booking';
+interface Props {
+  lang: string; product?: 'chopper' | 'ebike' | 'both'; target?: BookingTarget; targets?: { chopper: BookingTarget; ebike: BookingTarget };
+  tone?: 'red' | 'pink'; labels?: { one?: string; chopper?: string; ebike?: string }; at?: string; title?: string; id?: string; class?: string;
+}
+const { lang, product = 'chopper', target, targets, tone, labels = {}, at = 'how', title, id = 'how-t', class: klass } = Astro.props;
+const en = lang === 'en';
+const c = en ? d8BookFlow.en : d8BookFlow.ja;
+const day = `${c.day[product]}${en ? ' ' : ''}${c.day.walk(travelTimes.walk.min)}`;
+const one = labels.one ?? (en ? 'CHECK OPEN DATES' : '空いてる日を見る');
+const lblC = labels.chopper ?? (en ? 'CHOPPER: OPEN DATES' : 'CHOPPER の空き');
+const lblE = labels.ebike ?? (en ? 'E-BIKE: OPEN DATES' : 'E-BIKE の空き');
+const btnTone = tone ?? (product === 'ebike' ? 'pink' : 'red');
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<div class:list={['d8-flow', klass]}>
+  <h2 class="d8-h2 d8-flow__h" id={id}>{title ?? c.title}</h2>
+  <div class="d8-flow__steps">
+    <ol class="d8-flow__ol">
+      {c.steps.map((s, i) => (
+        <li class="d8-flow__s">
+          <span class="d8-flow__n" aria-hidden="true">{pad(i + 1)}</span>
+          <p class:list={['d8-flow__t', !en && 'd8-jp']}><span class="app-vh">{i + 1}. </span>{s.t}</p>
+          <p class="d8-flow__d">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="d8-flow__done"><b class:list={[!en && 'd8-jp']}>{c.done}</b></p>
+  </div>
+  <div class="d8-flow__foot">
+    <p class="d8-flow__day">{day}</p>
+    <div class="d8-flow__btns">
+      {product === 'both' && targets ? (
+        <>
+          <AppBook target={targets.chopper} lang={lang} tone="red" data-book-at={at}>{lblC}</AppBook>
+          <AppBook target={targets.ebike} lang={lang} tone="pink" data-book-at={at}>{lblE}</AppBook>
+        </>
+      ) : target ? (
+        <AppBook target={target} lang={lang} tone={btnTone} data-book-at={at}>{one}</AppBook>
+      ) : (
+        <AppBook home lang={lang} tone={btnTone} data-book-at={at}>{one}</AppBook>
+      )}
+    </div>
+  </div>
+</div>

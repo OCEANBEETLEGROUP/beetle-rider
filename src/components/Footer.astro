@@ -10,6 +10,8 @@
  *     外した物: 列「Chopper Destinations」（箱根・富士山・東京の夜のリンク）と列「OCEANBEETLE GROUP」（groupSites）。地図の絵・iframe は入れない。字は ACCESS のページの言い方
  *   ・お問い合わせの DM: E-BIKE のページ（/ebike/・/ebike-rules/）は E-BIKE のアカウント・ほかは CHOPPER のアカウント（今のまま）
  *   見た目は src/styles/skin.css（7）
+ *   d8（12/21 夜・DESIGN_BRIEF 5-0）: 紙の地のページ（theme="paper"）では、FOLLOW THE RIDE を紙の地の新しい組み（ホームは2段・各ページは自分の段だけ・PC 6枚／スマホ 3枚・縦長）に、
+ *     下の段の地を深い赤茶 #2D0A0A に、ページのリンクを PC で1段・左ぞろえに、Instagram の2つを字のリンクにした（見た目は src/styles/d8.css の 3-6）。前の地のページは前のまま
  */
 import type { Lang } from '../i18n/config';
 import { localePath, alternateUrl } from '../i18n/config';
@@ -39,9 +41,12 @@ interface Props {
     ebike: { src: string; alt: string; w?: number; h?: number }[];
     chopper: { src: string; alt: string; w?: number; h?: number }[];
   };
+  /** d8（12/21 夜）: ページの地（BaseLayout が渡す）。'paper' のとき FOLLOW THE RIDE を新しい組み（5-0）にする */
+  theme?: 'paper' | 'deep';
 }
 
-const { activePage, lang, siteConfig } = Astro.props;
+const { activePage, lang, siteConfig, theme = 'deep' } = Astro.props;
+const paper = theme === 'paper';
 const t = useTranslations(lang);
 const en = lang === 'en';
 
@@ -74,6 +79,12 @@ const igAccounts = [
   { key: 'ebike', name: 'E-Bike', nameJa: 'E-BIKE', href: igEbike, handle: '@beetlerider_ebike', photos: ebikePhotos.slice(0, IG_MAX) },
 ];
 if (activePage === 'ebike') igAccounts.reverse();
+// d8（5-0 の FOLLOW）: 紙の地では、ホームは2つの段・CHOPPER と E-BIKE のページは自分の段だけ。写真は PC 6枚・スマホ 3枚（縦長 4:5）
+const IG_MAX_D8 = 6;
+const followRows = (activePage === 'chopper' || activePage === 'touring') ? [igAccounts.find((a) => a.key === 'chopper')!]
+  : activePage === 'ebike' ? [igAccounts.find((a) => a.key === 'ebike')!]
+  : igAccounts;
+const followPhotos = (key: string) => (key === 'chopper' ? chopperPhotos : ebikePhotos).slice(0, IG_MAX_D8);
 
 // 店に行くための面（サイトにある事実だけ: 住所と郵便番号＝ACCESS のページ・構造化データ／駅から・東京駅から＝src/data/travelTimes.ts）。
 // 営業時間の書き方は上の帯（Header.astro）・ACCESS と同じ「10:00〜18:00」「10:00 to 18:00」。見出しの言葉（所在地・営業時間・電話・Google マップで開く）は ACCESS のページの言い方
@@ -127,7 +138,28 @@ const legal: Link[] = [
 ---
 
 <footer class="br-footer">
-  {/* FOLLOW THE RIDE.（インスタの2つのアカウント）。どの幅でも左右に2枚（いつも同時に見える） */}
+  {paper ? (
+    /* d8（12/21 夜・5-0）: 題 FOLLOW THE RIDE. と字のリンク。写真は縦長 4:5 のまま PC 6枚・スマホ 3枚。色の帯は外した */
+    <section class="d8-sec br-follow" aria-labelledby="br-follow-t">
+      <div class="d8-wrap">
+        <div class="d8-head"><div class="d8-head__t"><h2 class="d8-h2" id="br-follow-t">FOLLOW THE RIDE.</h2><p class="d8-lead">{en ? 'Rider photos, on Instagram.' : 'お客さんの写真は Instagram に。'}</p></div></div>
+        {followRows.map((acc) => (
+          <div class="d8-follow__row">
+            <div class="d8-follow__h">
+              <p class="d8-label">{acc.name}</p>
+              <a class="d8-link d8-link--s" href={acc.href} target="_blank" rel="noopener" aria-label={igLabel(acc)}>{acc.handle}</a>
+            </div>
+            <ul class="d8-follow__ph">
+              {followPhotos(acc.key).map((photo) => (
+                <li><a href={acc.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><CmsImage src={photo.src} width={400} naturalWidth={photo.w} naturalHeight={photo.h} alt="" loading="lazy" /></a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  ) : (
+  /* FOLLOW THE RIDE.（インスタの2つのアカウント）。どの幅でも左右に2枚（いつも同時に見える）＝前の地のページ */
   <section class="app-sec br-follow" aria-labelledby="br-follow-t">
     <div class="app-wrap">
       <AppHead title="Follow the Ride." sub={en ? 'Rider photos, on Instagram.' : 'お客さんの写真は Instagram に。'} id="br-follow-t" />
@@ -148,6 +180,8 @@ const legal: Link[] = [
       </div>
     </div>
   </section>
+
+  )}
 
   <div class="br-foot">
     <div class="app-wrap">
@@ -184,10 +218,18 @@ const legal: Link[] = [
         <nav class="br-foot__links" aria-label={en ? 'Site links' : 'サイトの案内'}>
           {links.map((l, i) => <>{i === 5 && <span class="br-foot__br" aria-hidden="true"></span>}<a href={l.href}>{l.label}</a></>)}
         </nav>
-        <div class="br-foot__sns">
-          <a class="app-btn app-btn--red" href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}><AppIc name="ig" size="s" />Chopper</a>
-          <a class="app-btn app-btn--pink" href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}><AppIc name="ig" size="s" />E-Bike</a>
-        </div>
+        {paper ? (
+          /* d8（5-0）: Instagram の2つは字のリンク（色の面のボタンにしない） */
+          <div class="br-foot__ig">
+            <a href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}>Instagram: Chopper</a>
+            <a href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}>Instagram: E-Bike</a>
+          </div>
+        ) : (
+          <div class="br-foot__sns">
+            <a class="app-btn app-btn--red" href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}><AppIc name="ig" size="s" />Chopper</a>
+            <a class="app-btn app-btn--pink" href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}><AppIc name="ig" size="s" />E-Bike</a>
+          </div>
+        )}
       </div>
 
       {/* 最後の行: 言語の切り替え・お問い合わせ・規約（サイトの中）・会社名 */}

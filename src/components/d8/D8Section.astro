@@ -1,0 +1,17 @@
+---
+/**
+ * D8Section：区画（上下の余白と中身の幅）。d8（12/21 夜・DESIGN_BRIEF 4-4）
+ *   <D8Section id="price" labelledby="price-t">…</D8Section>                       紙の地（既定）
+ *   <D8Section id="how" tone="band">…</D8Section>                                   帯の色 #F0EDE8（1ページに2つまで）
+ *   <D8Section id="beforeYouRide" tone="deep">…</D8Section>                         深い赤茶の帯（CHOPPER の BEFORE YOU RIDE だけ）。中の .d8-* は白い字に替わる
+ *   <D8Section flush="top">…</D8Section>                                            上の余白なし（前の区画の続き）
+ * 余白: 上下 PC 120px・768〜1023 88px・スマホ 72px。中身の幅 1200px・左右 PC 48／32／20px。
+ * props: id／tone（paper|band|white|deep）／labelledby（題の id）／flush（'top'|'bottom'）／tight（上下を 6 割に）／wide（中身の幅の入れ物を付けない＝自分で .d8-wrap を置く）／
+ *        as（既定 section）／class／wrapClass（.d8-wrap に足す class）／ほかの属性（data-bar-away など）はそのまま付く
+ */
+interface Props { id?: string; tone?: 'paper' | 'band' | 'white' | 'deep'; labelledby?: string; flush?: 'top' | 'bottom'; tight?: boolean; wide?: boolean; as?: string; class?: string; wrapClass?: string; [key: string]: any; }
+const { id, tone = 'paper', labelledby, flush, tight, wide, as: Tag = 'section', class: klass, wrapClass, ...rest } = Astro.props;
+---
+<Tag class:list={['d8-sec', `d8-sec--${tone}`, tone === 'deep' && 'd8-deep', flush && `d8-sec--flush-${flush}`, tight && 'd8-sec--tight', klass]} id={id} aria-labelledby={labelledby} {...rest}>
+  {wide ? <slot /> : <div class:list={['d8-wrap', wrapClass]}><slot /></div>}
+</Tag>

@@ -1,0 +1,29 @@
+---
+/**
+ * D8Steps：手順（CHOPPER の FIRST RIDE 5つ・E-BIKE の FIRST TIME 4つ）。d8（12/21 夜・DESIGN_BRIEF 5-0・W53）
+ *   PC: 同じ幅の列を横一列。列の上に 2px の墨の線・番号（斜め 40px）・題（斜め 26px・3語まで）・1行（16px・12語まで）・赤い1行（あれば）・字のリンク（あれば）。箱なし。
+ *   スマホ: 縦の行（左に番号 32px・右に題と1行）・行の間は 1px の線。張り付き・横に送る形はやめた（W53）
+ *   <D8Steps steps={[
+ *     { title: 'GET TO THE SHOP', text: '15 minutes early. Bring your license.' },
+ *     { title: 'FUEL UP', text: 'Return it full.', warn: 'YELLOW nozzle only.' },
+ *     { title: 'LEARN THE 3 RULES', text: 'Car signals. Keep left. Two-step right turns.', link: { href: '/ebike-rules/', label: 'Riding rules' } },
+ *   ]} />
+ * 削った文は、ライドガイド・FAQ・重要事項に同じ事実があるか確かめる（無ければ消さずに D8Details へ）。
+ * props: steps（title・text・warn?・link?{href,label}）／start（最初の番号・既定 1）／jp（題が日本語）／class
+ */
+interface Step { title: string; text: string; warn?: string; link?: { href: string; label: string; out?: boolean } }
+interface Props { steps: Step[]; start?: number; jp?: boolean; class?: string; }
+const { steps, start = 1, jp, class: klass } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<ol class:list={['d8-steps', klass]} style={`--d8-steps:${steps.length}`}>
+  {steps.map((s, i) => (
+    <li class="d8-step">
+      <span class="d8-step__n" aria-hidden="true">{pad(start + i)}</span>
+      <h3 class:list={['d8-step__t', jp && 'd8-jp']} set:html={s.title} />
+      <p class="d8-step__d" set:html={s.text} />
+      {s.warn && <p class="d8-step__w" set:html={s.warn} />}
+      {s.link && <p class="d8-step__l"><a class="d8-link" href={s.link.href} target={s.link.out ? '_blank' : undefined} rel={s.link.out ? 'noopener' : undefined}>{s.link.label}</a></p>}
+    </li>
+  ))}
+</ol>

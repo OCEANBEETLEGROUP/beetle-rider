@@ -1,20 +1,22 @@
 ---
 /**
- * ページの中のタブ（CHOPPER・E-BIKE など長いページ）。ヘッダーのすぐ下に張り付き、今いる区切りが白くなる（AppRuntime の 7）。
- *   <AppTabs label="このページの中" items={[{ label: 'Machines', href: '#fleet' }, { label: 'The Road', href: '#road' }, { label: 'FAQ', href: '#faq' }]}>
- *     <span class="app-tabs__price">¥28,000 <small>〜 / DAY</small></span><AppBtn tone="red" …>BOOK EXPERIENCE</AppBtn>   ← PC（1024px〜）だけ右に出る（スマホは下のバーが同じ役）
+ * ページの中のタブ（CHOPPER・E-BIKE など長いページ）。ヘッダーのすぐ下に張り付き、今いる区切りの印が付く（AppRuntime の 7）。
+ *   <AppTabs label="このページの中" items={[{ label: 'Price', href: '#price' }, { label: 'Machines', href: '#gallery' }]} price="FROM ¥28,000">
+ *     <AppBook target={…} small lang={lang} data-book-at="tabs">CHECK OPEN DATES</AppBook>   ← PC（1024px〜）だけ右に出る（スマホは下のバーが同じ役）
  *   </AppTabs>
- * props: items（label・href="#区切りの id"）／label（読み上げる名前）／class／id
+ * props: items（label・href="#区切りの id"）／label（読み上げる名前）／price（d8・右に出す値段の字。例 "FROM ¥28,000"・prices.ts の fromYen から作る）／class／id
+ * d8（12/21 夜・5-0）: 紙の地のページでは、地は紙・下に 1px の線・高さ PC 56px／スマホ 48px・字は立った Barlow Condensed 700 の 15px・墨。
+ *   今いる区画は下に 2px の赤い線（白い面の札にしない）。見た目は src/styles/d8.css の 3-3。前の地のページ（t-deep）は前の見た目のまま
  * 🔴 張り付く位置（top: --br-head-h）・スマホでヘッダーを引っこめる動き・飛んだ先の止まる位置（scroll-padding-top）は土台が決める＝係は上書きしない。
  *    区切りの側は id を付けるだけでよい（scroll-margin-top を書かない）。1ページに1つ。
  */
-interface Props { items: { label: string; href: string }[]; label: string; class?: string; id?: string; }
-const { items, label, class: klass, id } = Astro.props;
-const hasCta = Astro.slots.has('default');
+interface Props { items: { label: string; href: string }[]; label: string; price?: string; class?: string; id?: string; }
+const { items, label, price, class: klass, id } = Astro.props;
+const hasCta = Astro.slots.has('default') || !!price;
 ---
 <nav class:list={['app-tabs', klass]} id={id} aria-label={label}>
   <div class="app-wrap app-tabs__in">
     <div class="app-tabs__rail">{items.map((it, i) => <a class="app-tabs__t" href={it.href} aria-current={i === 0 ? 'true' : undefined}>{it.label}</a>)}</div>
-    {hasCta && <div class="app-tabs__cta"><slot /></div>}
+    {hasCta && <div class="app-tabs__cta">{price && <span class="app-tabs__price">{price}</span>}<slot /></div>}
   </div>
 </nav>

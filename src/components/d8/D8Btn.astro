@@ -1,0 +1,21 @@
+---
+/**
+ * D8Btn：2番目のボタン（線）と字のリンク。d8（12/21 夜・DESIGN_BRIEF 4-6 の 2・3）。予約へ行くボタンは app/AppBook（この部品で作らない）。
+ *   <D8Btn href="/spots/">ALL PLACES</D8Btn>                       2番目のボタン: 高さ 52px・角 2px・墨の 2px の線・右に「→」。乗せると墨の面に白い字
+ *   <D8Btn href="/chopper/" light>SEE CHOPPER</D8Btn>              暗い帯・写真の上（白い線と白い字）。.d8-deep の中では light を付けなくても白になる
+ *   <D8Btn href="/chopper/ride-guide/" block>READ THE RIDE GUIDE</D8Btn>
+ *   <D8Btn href="#faq-tandem" text>Conditions</D8Btn>              字のリンク: 本文の字 600・下線 1px（下へ 4px）・矢印なし
+ *   <D8Btn href="https://ig.me/m/…" out>DM US</D8Btn>             別のタブで開く（target=_blank・rel=noopener）
+ * 1つの区画に2番目のボタンは1つまで。日本語の字は jp（大文字にしない・ゴシック 15px）
+ * props: href（無ければ button）／text（字のリンク）／light／block／jp／out／arrow（既定 true・2番目のボタンの右の「→」）／class／ほかの属性
+ */
+interface Props { href?: string; text?: boolean; light?: boolean; block?: boolean; jp?: boolean; out?: boolean; arrow?: boolean; class?: string; [key: string]: any; }
+const { href, text, light, block, jp, out, arrow = true, class: klass, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const ext = out ? { target: '_blank', rel: 'noopener' } : {};
+---
+{text ? (
+  <Tag class:list={['d8-link', klass]} href={href} type={Tag === 'button' ? 'button' : undefined} {...ext} {...rest}><slot /></Tag>
+) : (
+  <Tag class:list={['d8-btn', light && 'd8-btn--light', block && 'd8-btn--block', jp && 'd8-jp', klass]} href={href} type={Tag === 'button' ? 'button' : undefined} {...ext} {...rest}><span><slot /></span>{arrow && <span class="d8-btn__go" aria-hidden="true">→</span>}</Tag>
+)}

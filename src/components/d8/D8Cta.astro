@@ -1,0 +1,31 @@
+---
+/**
+ * D8Cta：締めの予約の帯（各ページのいちばん下・FOLLOW の前）。d8（12/21 夜・DESIGN_BRIEF 5-0「締めの予約の帯」・W52）
+ *   紙の地・上に 2px の墨の線・左に題（SEE OPEN DATES.）と1行、右に大きい予約のボタン。箱で囲まない。
+ *   <D8Cta lang={lang} target={{ cls: 'chopper', plan: 'chopper-day', lang }} text="From ¥28,000 / 4H. Free cancellation 5 or more days before." at="cta" />
+ *   <D8Cta lang={lang} target={…} tone="pink" text=… />
+ *   値段の字は prices.ts から作って渡す（例 `From ${yen(fromYen.chopper)} / 4H.`）。キャンセルの決まりは今のサイトの文のまま。
+ * 区画の中に置く: <D8Section>…<D8Cta …/></D8Section>
+ * props: lang／target（無ければクラスを決めない入口＝home）／tone（red|pink）／title（既定 SEE OPEN DATES.）／text（1行）／label（ボタンの字・既定 CHECK OPEN DATES／空いてる日を見る）／
+ *        note（ボタンの下の 13px の1行・あれば）／at（data-book-at・既定 cta）／id（題の id・既定 cta-t）／class／slot（ボタンの下に足す物）
+ */
+import AppBook from '../app/AppBook.astro';
+import type { BookingTarget } from '../../lib/booking';
+interface Props { lang: string; target?: BookingTarget; tone?: 'red' | 'pink'; title?: string; text?: string; label?: string; note?: string; at?: string; id?: string; class?: string; }
+const { lang, target, tone = 'red', title = 'SEE OPEN DATES.', text, label, note, at = 'cta', id = 'cta-t', class: klass } = Astro.props;
+const en = lang === 'en';
+const lbl = label ?? (en ? 'CHECK OPEN DATES' : '空いてる日を見る');
+---
+<div class:list={['d8-cta', klass]}>
+  <div class="d8-cta__t">
+    <h2 class="d8-h2" id={id} set:html={title} />
+    {text && <p class="d8-lead" set:html={text} />}
+  </div>
+  <div class="d8-cta__b">
+    {target
+      ? <AppBook target={target} lang={lang} tone={tone} block data-book-at={at}>{lbl}</AppBook>
+      : <AppBook home lang={lang} tone={tone} block data-book-at={at}>{lbl}</AppBook>}
+    {note && <p class="d8-book-note">{note}</p>}
+    <slot />
+  </div>
+</div>

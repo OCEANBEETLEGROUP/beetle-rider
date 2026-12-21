@@ -6,6 +6,8 @@ import '../styles/app.css';
 import '../styles/d4.css';
 import '../styles/d5.css';
 import '../styles/d6.css';
+// d8（12/21 夜・作り直し）: 新しい変数と部品・前の部品の読み替え。いちばん後ろ＝同じ強さなら勝つ。設計の正は ~/brdesign_work/1221night/DESIGN_BRIEF.md
+import '../styles/d8.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageLoader from '../components/PageLoader.astro';
@@ -44,6 +46,12 @@ interface Props {
   ogImage?: string;
   /** true = 検索に出さない（期間限定の特設ページなど。サイトマップは astro.config.mjs の filter で外す） */
   noindex?: boolean;
+  /**
+   * d8（12/21 夜）: ページの地。'paper'＝紙の地 #FAF8F5（body.t-paper）／'deep'＝前の深い赤茶の地（body.t-deep・前の見た目のまま）。
+   * 省略したときは下の PAPER_PATHS で道から決める（主の3ページと見本は紙・ほかは前の地）。
+   * 第2波の係がページを紙の地に組み直したら、そのページで theme="paper" を渡す（ここの表に足してもよい）。BEETLE RUN は 'deep' のまま
+   */
+  theme?: 'paper' | 'deep';
 }
 
 const {
@@ -55,7 +63,14 @@ const {
   schema = [],
   ogImage,
   noindex = false,
+  theme: themeProp,
 } = Astro.props;
+
+// d8: 紙の地のページ（言語の /en を外した道）。ここに無いページは前の深い赤茶の地（t-deep）
+const PAPER_PATHS = ['/', '/chopper/', '/ebike/', '/d8-kit/'];
+const pathNoLang = (Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/').replace(/\/?$/, '/');
+const theme: 'paper' | 'deep' = themeProp ?? (PAPER_PATHS.includes(pathNoLang) ? 'paper' : 'deep');
+const themeClass = theme === 'paper' ? 't-paper' : 't-deep';
 
 const altUrl = alternateUrl(Astro.url);
 const altLang = lang === 'ja' ? 'en' : 'ja';
@@ -283,7 +298,7 @@ const websiteLd = {
   {/* ページだけで使う head 要素（特設ページの字体など） */}
   <slot name="head" />
 </head>
-<body class={bodyClass}>
+<body class:list={[bodyClass, themeClass]}>
   <AppIcons />
   <PageLoader />
   <Header activePage={activePage} logo={headerLogo} lang={lang} siteConfig={siteConfig} />
@@ -292,7 +307,7 @@ const websiteLd = {
     <slot />
   </main>
 
-  <Footer activePage={activePage} siteConfig={siteConfig} igPhotos={igPhotos} lang={lang} />
+  <Footer activePage={activePage} siteConfig={siteConfig} igPhotos={igPhotos} lang={lang} theme={theme} />
 
   <ContactFloat lang={lang} phone={siteConfig?.phone} igUrl={activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'https://ig.me/m/beetlerider_japan'} />
 

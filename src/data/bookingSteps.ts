@@ -7,6 +7,33 @@ export const bookingSteps = {
   en: ['Dates & bike', 'Riders', 'Payment', 'Done'],
 } as const;
 
+/**
+ * d8（12/21 夜・DESIGN_BRIEF 5-0「D8BookFlow」・W41・W43）: 予約の流れは3つの段＋「その場で確定」。部品は src/components/d8/D8BookFlow.astro。
+ * 段の題は予約の画面の段と同じ言葉（上の bookingSteps の1〜3）。文は1つ6語まで。
+ */
+export const d8BookFlow = {
+  ja: {
+    title: 'HOW TO BOOK.',
+    steps: [
+      { t: '日程と車両', d: '空いている日と車両を選ぶ' },
+      { t: '乗る人', d: '名前と連絡先を入れる' },
+      { t: '支払い', d: 'カードで払う' },
+    ],
+    done: 'その場で確定',
+    day: { chopper: '当日は15分前に来てください。', both: '当日は CHOPPER は15分前、E-BIKE は10分前に。', ebike: '当日は10分前に来てください。', walk: (m: number) => `鎌倉駅から徒歩${m}分。` },
+  },
+  en: {
+    title: 'HOW TO BOOK.',
+    steps: [
+      { t: 'DATES & BIKE', d: 'Pick an open date and your bike.' },
+      { t: 'RIDERS', d: "Add each rider's name." },
+      { t: 'PAYMENT', d: 'Pay online by card.' },
+    ],
+    done: 'CONFIRMED ON THE SPOT.',
+    day: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
+  },
+} as const;
+
 /** トップの How to Book. の4つ（題は上と同じ言葉） */
 export const bookingStepText = {
   ja: ['カレンダーで空いている日を選び、車両を決めます。', '乗る人の名前と連絡先を入れます。', 'オンラインで支払います。', '予約が確定します。'],

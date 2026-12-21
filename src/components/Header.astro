@@ -11,6 +11,8 @@
  *   ・残したもの: #site-header・#hamburger・#mobile-menu・[data-gm]・#br-gm-list・ブラウザの上の色の script・上の帯の字・外の箱 .br-header（張り付く・高さは --br-head-h だけ）
  *   ・メニューの中のリンクを押すと、メニューを閉じてから次のページへ（移り変わりの絵に開いたメニューが写らない）
  *   見た目は src/styles/skin.css（5・6）
+ *   d8（12/21 夜・DESIGN_BRIEF 5-0）: 上の黒い細い帯を外した・並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL・DM の印は出さない（メニューとフッターに残る）・
+ *     右の予約のボタンは 48px（字は BOOK／予約）・高さは --br-head-h（スマホ 60px・PC 72px）。見た目の上書きは src/styles/d8.css の 3-2
  */
 import { localePath, alternateUrl } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
@@ -44,11 +46,12 @@ const rides = [
   { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Rigid-frame Sportsters' : 'チョッパーレンタル' },
   { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license needed' : 'E-BIKE レンタル・免許不要' },
 ];
+// d8（12/21 夜・5-0）: 並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL
 const infos = [
   { href: localePath('/spots', lang), label: 'Spots', key: 'spots', sub: en ? 'Places to ride' : '行く場所' },
-  { href: localePath('/journal', lang), label: 'Journal', key: 'journal', sub: en ? 'Kamakura routes & rider guides' : '鎌倉ルート＆ライダーガイド' },
   { href: localePath('/access', lang), label: t('nav.access') as string, key: 'access', sub: en ? '5 min walk from Kamakura Station' : '鎌倉駅から徒歩5分' },
   { href: localePath('/faq', lang), label: t('nav.faq') as string, key: 'faq', sub: en ? 'Before you ride' : 'よくある質問' },
+  { href: localePath('/journal', lang), label: 'Journal', key: 'journal', sub: en ? 'Kamakura routes & rider guides' : '鎌倉ルート＆ライダーガイド' },
 ];
 const navActive = (key: string) => activePage === key || (key === 'chopper' && activePage === 'touring');
 // d5（FOUNDATION 3-1・一覧の 20）: 右の予約のボタン1つ。CHOPPER のページ群＝chopper の予約／E-BIKE のページ群＝ebike の予約／ほか＝クラスを選ぶ画面。車両のページはその車両
@@ -60,7 +63,7 @@ const bookTarget = bikeSlug && bikeSlug !== 'ride-guide'
   : activePage === 'ebike' ? { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang }
   : undefined;
 const bookTone = activePage === 'ebike' ? 'pink' : 'red';
-const bookLabel = en ? 'BOOK' : '予約する';
+const bookLabel = en ? 'BOOK' : '予約';   // d8（5-0）: 字は BOOK／「予約」
 const groupName = t('footer.group') as string;   // 「OCEANBEETLE GROUP」（フッターの列の題と同じ）
 const groupSub = en ? 'Store / Motorcycle Sales / Parts' : 'ストア・バイク販売・パーツ';   // スマホのメニューの行の下の一言（12/11 BRIEF12b C2 の字）
 
@@ -78,17 +81,7 @@ const dmUrl = activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'ht
 const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 ---
 
-{/* iPhone の Safari（iOS 26 から theme-color を読まない）で、時計の所（画面のいちばん上）も上の帯と同じ黒にするための帯。
-     上の帯の真後ろに同じ高さで置き、ページのいちばん上にいる間だけ出す（下の「ブラウザの上の色」のスクリプト）。見た目は上の帯と重なるので変わらない */}
-<div class="br-topbar-tint" aria-hidden="true"></div>
-
-{/* 上の帯（1行・黒い地に白い字＝8回目 12/10。スクロールすると流れて消える） */}
-<div class="br-topbar">
-  <span>Kamakura, Japan</span><span class="br-topbar__sep" aria-hidden="true">{en ? '/' : '／'}</span>
-  <span>Chopper &amp; E-Bike Rental</span><span class="br-topbar__sep br-topbar__opt" aria-hidden="true">{en ? '/' : '／'}</span>
-  <span class="br-topbar__opt">{en ? `Open ${hours}` : `営業時間 ${hours}`}</span>
-</div>
-
+{/* d8（12/21 夜・DESIGN_BRIEF 5-0）: 上の黒い細い帯（Kamakura, Japan / … / Open）は外した。営業時間はフッターと ACCESS にある */}
 <header id="site-header" class="br-header">
   <a href={localePath('/', lang)} class="br-header__logo" aria-label="BEETLE RIDER">
     <img src={logoSrc} alt="BEETLE RIDER" />
@@ -149,7 +142,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
   <nav class="br-drawer__inner" aria-label={en ? 'Menu' : 'メニュー'}>
     {/* d5: 一番上に予約のボタン（幅いっぱい・行き先はヘッダーと同じ） */}
-    <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+    <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
     {/* 乗り物の2つ（大きいボタン。今いるページは白い縁） */}
     <div class="br-mrides">
       {rides.map((item) => (
@@ -210,6 +203,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
 <script>
   // ---------- ブラウザの上の色（meta theme-color・2026-12-02） ----------
+  //   d8（12/21 夜）: 上の黒い帯は外した＝.br-topbar が無いので、下の処理は何もしない（theme-color は BaseLayout の #2D0A0A のまま＝ヘッダーと同じ色）
   //   上の帯（.br-topbar・8回目 12/10 から黒）が見えている間は黒、スクロールで帯が消えてヘッダー（深い赤）だけが上に残ったら深い赤。
   //   読み込みの幕（深い赤）が上がるまでは深い赤のまま（BaseLayout の既定）。幕が上がる合図は PageLoader の 'br:ready'（html に br-ready）
   //   iPhone の Safari（iOS 26〜）は theme-color を読まないので、上の帯が全部見えている間（ページのいちばん上）だけ

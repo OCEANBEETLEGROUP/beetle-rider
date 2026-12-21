@@ -1,0 +1,25 @@
+---
+/**
+ * D8PriceRows：値段の行（左に時間・中に行ける所の1行・右に大きい値段）。d8（12/21 夜・DESIGN_BRIEF 5-1 区画 2・5-2 区画 3）
+ *   import { chopperDay, yen, hoursLabel } from '../../data/prices';
+ *   <D8PriceRows rows={chopperDay.map((p) => ({ label: hoursLabel(p.hours), note: notes[p.key], price: yen(p.yen), strong: p.hours === 8 }))} />
+ *   <D8PriceRows rows={[…, { label: '2 TO 14 DAYS', price: yen(fromYen.chopperMulti), pre: 'FROM' }]} stack />     ホームのカードの中（PC でも「時間と値段」を1段目・1行を2段目）
+ * 行: PC＝左 150px に時間（斜め 30px）・真ん中に1行（16px・--d8-ink2）・右に値段（斜め 48px）。スマホ＝1段目に時間と値段・2段目に1行。
+ *   strong の行（CHOPPER の 8 HOURS だけ・M18）は墨の面に白い字（白い面の内側の余白まで面を広げる）。「人気」「おすすめ」と書かない。
+ * 値段は必ず src/data/prices.ts から（yen() で字にする）。新しい額を書かない。
+ * props: rows（label・note?・price・pre?（値段の前の小さい字 FROM など）・strong?）／size（l|m・既定 l＝値段 48px。m＝30px）／
+ *        stack（PC でも2段の組み）／tall（行の高さ 80px＝E-BIKE のカードを CHOPPER のカードと同じ高さにそろえる時）／labelStyle（'d'＝斜め・既定／'label'＝立った 18px）／class
+ */
+interface Row { label: string; note?: string; price: string; pre?: string; strong?: boolean; }
+interface Props { rows: Row[]; size?: 'l' | 'm'; stack?: boolean; tall?: boolean; labelStyle?: 'd' | 'label'; class?: string; }
+const { rows, size = 'l', stack, tall, labelStyle = 'd', class: klass } = Astro.props;
+---
+<ul class:list={['d8-prices', size === 'm' && 'd8-prices--md', stack && 'd8-prices--stack', tall && 'd8-prices--tall', klass]}>
+  {rows.map((r) => (
+    <li class:list={['d8-prices__r', r.strong && 'is-strong']}>
+      <p class:list={['d8-prices__k', labelStyle === 'label' && 'd8-prices__k--label']}>{r.label}</p>
+      {r.note && <p class="d8-prices__n" set:html={r.note} />}
+      <p class="d8-prices__p">{r.pre && <small>{r.pre}</small>}{r.price}</p>
+    </li>
+  ))}
+</ul>

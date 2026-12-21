@@ -1,0 +1,40 @@
+---
+/**
+ * D8PhotoCard：写真のカード（写真は角 0・下に字・箱で囲まない）。d8（12/21 夜・DESIGN_BRIEF 4-5 の 1・4-7）
+ *   <D8PhotoCard href="/hakone/" src="/assets/route/HAKONE.webp" alt="…" ratio="4/5" title="HAKONE" meta="90 MIN FROM KAMAKURA" />
+ *   <D8PhotoCard src=… ratio="16/9" title="CHOPPER" size="l" sub="Ride the Kamakura coast." />
+ *   <D8PhotoCard href=… src=… ratio="4/5" kicker="JOURNAL" title="How to ride to Enoshima" size="s" meta="DEC 2026" />    記事（題は本文の字 600 18px）
+ *   <D8PhotoCard href=… src=… ratio="4/5" title="COKE" sub="'99 XLH883" price="¥28,000" tag="PASSENGER OK" />           車両
+ *   <D8PhotoCard row href=… src=… title="HAKONE" meta="90 MIN" />          スマホは左に 96px の写真・右に字の行（PC は普通のカード）。並べるときは <ul class="d8-cards d8-cards--rows">
+ *   <D8PhotoCard over href=… src=… title=… />                              写真の上に字（下半分だけ幕）。トップと地図の行き先だけで使う
+ * 並べ方: <ul class="d8-cards" style="--d8-cols:4;--d8-cols-md:2;--d8-cols-sp:2"><li><D8PhotoCard …/></li>…</ul>（列の数は PC・768〜・スマホの順）
+ * 乗せると写真だけ 1.03 倍・0.3 秒。カードの全体が押せる（href がある時は a）。写真の上の赤い小さい矢印の四角は付けない（4-9）。
+ * props: href／src／srcset／sizes／alt（既定 ""）／ratio（"16/9"|"4/5"|"4/3"|"3/2"|"1/1"・既定 4/5）／title（HTML 可）／size（s|m|l・既定 m）／jp（日本語の題）／
+ *        kicker（題の上の立ったラベル）／sub（1行）／meta（立ったラベル。時間・日付）／price（斜めの値段）／tag（写真の左上の札・1つ）／tagTone（ink|line|pink）／
+ *        row／over／eager（最初の画面の写真だけ）／objectPosition／width・height／class／ほかの属性（data-cv など）／slot（字の下に足す物）
+ */
+interface Props {
+  href?: string; src: string; srcset?: string; sizes?: string; alt?: string; ratio?: string; title?: string; size?: 's' | 'm' | 'l'; jp?: boolean;
+  kicker?: string; sub?: string; meta?: string; price?: string; tag?: string; tagTone?: 'ink' | 'line' | 'pink'; row?: boolean; over?: boolean; eager?: boolean;
+  objectPosition?: string; width?: number; height?: number; class?: string; [key: string]: any;
+}
+const { href, src, srcset, sizes, alt = '', ratio = '4/5', title, size = 'm', jp, kicker, sub, meta, price, tag, tagTone = 'ink', row, over, eager, objectPosition, width, height, class: klass, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const ratioCss = ratio.replace(/\s*\/\s*/, ' / ');
+const hasSlot = Astro.slots.has('default');
+---
+<Tag class:list={['d8-card', row && 'd8-card--row', over && 'd8-card--over', klass]} href={href} {...rest}>
+  <span class="d8-card__ph" style={`--d8-ratio:${ratioCss}`}>
+    <img src={src} srcset={srcset} sizes={sizes} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" style={objectPosition ? `object-position:${objectPosition}` : undefined} />
+    {tag && <span class:list={['d8-tag d8-card__on', tagTone === 'ink' && 'd8-tag--ink', tagTone === 'pink' && 'd8-tag--pink', tagTone === 'line' && 'd8-tag--light']}>{tag}</span>}
+  </span>
+  {(title || kicker || sub || meta || price || hasSlot) && (
+    <span class="d8-card__b">
+      {title && <span class:list={['d8-card__t', size === 'l' && 'd8-card__t--l', size === 's' && 'd8-card__t--s', jp && 'd8-jp']} set:html={title} />}
+      {kicker && <span class="d8-label d8-card__k">{kicker}</span>}
+      {sub && <span class="d8-card__sub" set:html={sub} />}
+      {(meta || price) && <span class="d8-card__meta">{meta && <span class="d8-label">{meta}</span>}{price && <span class="d8-card__price">{price}</span>}</span>}
+      <slot />
+    </span>
+  )}
+</Tag>

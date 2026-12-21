@@ -21,48 +21,27 @@ import type { Lang } from '../i18n/config';
 interface Props {
   lang: Lang;
   theme?: 'brand' | 'ebike';
-  count: number;            // 国・地域の数
+  count?: number;           // 国・地域の数（無ければ src/data/countries.ts の ride の数）
   /** d5 直し（別の目 4）: 何の数か（chopper＝チョッパーの客・ebike＝E-BIKE の客・無し＝両方の合計） */
   ride?: 'chopper' | 'ebike';
   regions?: boolean;        // true=「の国と地域」/ COUNTRIES & REGIONS 表記（グアム・台湾・香港を含むため全ページ既定）
   codes?: string[];         // 表示する国旗コード（/assets/flags/{code}.svg）
+  /**
+   * d8（12/21 夜・DESIGN_BRIEF 2 章の 1・2 と W45）: 'line'＝流さない1行（字＋止めた旗 8つまで・帯にしない）。紙の地のページの国の話はこれか、Reviews の中の1行で出す。
+   * 既定 'marquee'＝前の流れる帯（前の地のページのため残す）
+   */
+  variant?: 'marquee' | 'line';
+  /** variant="line" の旗の数（既定 8） */
+  max?: number;
 }
 
-const NAMES: Record<string, string> = {
-  us: 'USA', au: 'Australia', de: 'Germany', gu: 'Guam', gb: 'UK', fr: 'France',
-  ca: 'Canada', nz: 'New Zealand', ch: 'Switzerland', be: 'Belgium', no: 'Norway',
-  pl: 'Poland', cz: 'Czechia', ru: 'Russia', cl: 'Chile', ar: 'Argentina',
-  tw: 'Taiwan', kr: 'South Korea', th: 'Thailand', sg: 'Singapore', my: 'Malaysia',
-  ph: 'Philippines', kh: 'Cambodia', in: 'India', tr: 'Türkiye', ma: 'Morocco',
-  jp: 'Japan', id: 'Indonesia', mt: 'Malta', nl: 'Netherlands', hk: 'Hong Kong',
-  it: 'Italy', at: 'Austria', cn: 'China', br: 'Brazil', eg: 'Egypt', rs: 'Serbia',
-  gr: 'Greece', ae: 'UAE', fi: 'Finland', ro: 'Romania', kz: 'Kazakhstan', cu: 'Cuba',
-  hu: 'Hungary', sc: 'Seychelles', se: 'Sweden', pk: 'Pakistan', mm: 'Myanmar',
-  ir: 'Iran', mx: 'Mexico', bg: 'Bulgaria',
-};
-// 日本語のページの旗の読み上げ（alt）用の名前（2026-12-02 まとめ直し・点検 R3-R3-09。前は日本語のページでも「USA flag」と英語で読んでいた）。
-// 旗の横に見えている字（NAMES の英語）は変えていない
-const NAMES_JA: Record<string, string> = {
-  us: 'アメリカ', au: 'オーストラリア', de: 'ドイツ', gu: 'グアム', gb: 'イギリス', fr: 'フランス',
-  ca: 'カナダ', nz: 'ニュージーランド', ch: 'スイス', be: 'ベルギー', no: 'ノルウェー',
-  pl: 'ポーランド', cz: 'チェコ', ru: 'ロシア', cl: 'チリ', ar: 'アルゼンチン',
-  tw: '台湾', kr: '韓国', th: 'タイ', sg: 'シンガポール', my: 'マレーシア',
-  ph: 'フィリピン', kh: 'カンボジア', in: 'インド', tr: 'トルコ', ma: 'モロッコ',
-  jp: '日本', id: 'インドネシア', mt: 'マルタ', nl: 'オランダ', hk: '香港',
-  it: 'イタリア', at: 'オーストリア', cn: '中国', br: 'ブラジル', eg: 'エジプト', rs: 'セルビア',
-  gr: 'ギリシャ', ae: 'アラブ首長国連邦', fi: 'フィンランド', ro: 'ルーマニア', kz: 'カザフスタン', cu: 'キューバ',
-  hu: 'ハンガリー', sc: 'セーシェル', se: 'スウェーデン', pk: 'パキスタン', mm: 'ミャンマー',
-  ir: 'イラン', mx: 'メキシコ', bg: 'ブルガリア',
-};
+import { COUNTRY_NAMES as NAMES, COUNTRY_NAMES_JA as NAMES_JA, COUNTRY_CODES, COUNTRY_COUNT } from '../data/countries';
+// 名前と旗の並びは src/data/countries.ts（12/21 夜・d8 で外へ出した。中身は前のまま）
+const DEFAULT_CODES = COUNTRY_CODES.all;
 
-// 全社実績41（E-BIKE 37＋チョッパーだけの4）・2026-12-04 更新
-const DEFAULT_CODES = [
-  'us', 'au', 'de', 'ca', 'kr', 'nl', 'gb', 'ru', 'sg', 'in', 'hk', 'fr', 'it', 'pl', 'tw', 'gu', 'my',
-  'ph', 'cn', 'be', 'ar', 'ch', 'br', 'rs', 'cz', 'gr', 'ae', 'fi', 'mt', 'tr', 'kz', 'ma', 'kh', 'mx',
-  'cl', 'nz', 'bg', 'no', 'id', 'th', 'jp',
-];
-
-const { lang, theme = 'brand', count, regions = true, codes = DEFAULT_CODES, ride } = Astro.props;
+const { lang, theme = 'brand', count: countProp, regions = true, codes: codesProp, ride, variant = 'marquee', max = 8 } = Astro.props;
+const count = countProp ?? COUNTRY_COUNT[ride ?? 'all'];
+const codes = codesProp ?? (ride ? COUNTRY_CODES[ride] : DEFAULT_CODES);
 const rideEn = ride === 'chopper' ? 'CHOPPER ' : ride === 'ebike' ? 'E-BIKE ' : '';
 const rideJa = ride === 'chopper' ? 'チョッパーには' : ride === 'ebike' ? 'E-BIKE には' : '';
 const en = lang === 'en';
@@ -73,6 +52,16 @@ const pink = theme === 'ebike';
      旗の札は面を付けない（旗と国の名前だけ。押せるチップと同じ形にしない）。両の端をぼかす膜はやめた（飾りのグラデーションを使わない決まり）。
      数・字・旗・読み上げ（alt）・流れる動き（50 秒で一回り・乗せると止まる・段 0 と「視差効果を減らす」では流さない）は今のまま。
      字の行は句の塊（「…の国と地域から」「ライダーが来ています」）で折る＝スマホで「来ています」だけが次の行に落ちない（言葉は同じ） */}
+{variant === 'line' ? (
+  <p class="d8-cline">
+    <span>{en
+      ? `${ride === 'chopper' ? 'Chopper riders' : ride === 'ebike' ? 'E-bike riders' : 'Riders'} from ${count} ${regions ? 'countries and regions' : 'countries'} so far`
+      : `これまで${ride === 'chopper' ? 'チョッパーには' : ride === 'ebike' ? 'E-BIKE には' : ''}${count}${regions ? 'の国と地域' : 'カ国'}から乗りに来ています`}</span>
+    <span class="d8-cline__flags" role="list">
+      {codes.slice(0, max).map((code) => <span role="listitem"><img src={`/assets/flags/${code}.svg`} width="27" height="18" alt={en ? `${NAMES[code] ?? code} flag` : `${NAMES_JA[code] ?? NAMES[code] ?? code}の国旗`} loading="lazy" /></span>)}
+    </span>
+  </p>
+) : (
 <div class:list={['cb', pink && 'bg-ebike']}>
   <p class:list={['cb-label', en && 'cb-label--en']}>
     <span class:list={['cb-dot', pink && 'cb-dot--pink']} aria-hidden="true"></span>
@@ -98,6 +87,7 @@ const pink = theme === 'ebike';
     </div>
   </div>
 </div>
+)}
 <style>
   .cb { padding-block: 18px 20px; overflow: hidden; }
   .cb-label { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding-inline: var(--app-pad-x); font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-14); line-height: 1.4; color: #fff; }
