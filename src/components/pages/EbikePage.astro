@@ -63,10 +63,11 @@ const HERO = {
   posterSet: `${V}ebike-hero-800.webp 800w, ${V}ebike-hero.webp 1600w`,
   posterSp: `${V}ebike-hero-45.webp`,
 };
-// 直す回4（採点の崩れ 12）: 値段のかたまり（「2時間 ¥3,500 から。」）は1行の中で折らない＝3つに分けて真ん中を .d8-nw で包む
+// 直す回12（W45 トップは書きすぎ）: 1行から値段（「2時間 ¥3,500 から。」）を外した＝同じ値段はすぐ下のタブの右・PRICE の1枚目・下のバーにある。
+//   前の直す回4 の3つに分ける形は残し、真ん中を空に（折らない包みは中身が無ければ出さない）
 const heroLine: [string, string, string] = en
-  ? ['Temples and the sea in Kamakura. ', `From ${yen(fromYenE)}.`, ' Book today, ride today.']
-  : ['免許なしで、鎌倉の寺と海へ。', `2時間 ${yen(fromYenE)} から。`, '当日の予約もできます。'];
+  ? ['Temples and the sea in Kamakura. ', '', 'Book today, ride today.']
+  : ['免許なしで、鎌倉の寺と海へ。', '', '当日の予約もできます。'];
 
 // ---- 3. 料金（3枚・今の中身） ----
 const planLine: Record<string, string> = en
@@ -215,7 +216,7 @@ const ebikeSchema = [
       <span class="eb8-top__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
       <div class="d8-wrap eb8-top__in">
         <h1 class="d8-h1 eb8-top__t" id="eb8-top-t">{heroLines.map((ln, i) => <>{i > 0 && ' '}<span>{ln}</span></>)}</h1>
-        <p class="eb8-top__l">{heroLine[0]}<span class="d8-nw">{heroLine[1]}</span>{heroLine[2]}</p>
+        <p class="eb8-top__l">{heroLine[0]}{heroLine[1] && <span class="d8-nw">{heroLine[1]}</span>}<span class="d8-nw">{heroLine[2]}</span></p>
         <div class="eb8-top__b"><AppBook target={bookTargetE} lang={lang} tone="pink" data-book-at="ebike-hero">{bookLabel}</AppBook></div>
       </div>
     </section>
@@ -234,7 +235,7 @@ const ebikeSchema = [
     {/* 3. 料金（帯の色の地）: 白い面3枚（下の端に帯のボタン）→ 込みと追加の2行と「くわしく」→ 予約の流れ。中の入れ物に前の id「plans」・カードの並びに「planCards」を残した */}
     <D8Section id="price" tone="band" labelledby="price-t">
       <div id="plans">
-        <D8Head title="PRICE." sub={en ? '2, 4 or 8 hours. All prices include tax.' : '2時間・4時間・8時間。料金は税込みです。'} id="price-t" />
+        <D8Head title="PRICE." sub={en ? 'All prices include tax.' : '料金は税込みです。'} id="price-t" />
         {/* 直す回7（REVIEW3 5）: カードの全体が押せる面のまま、下の端に幅いっぱいのピンクの帯のボタン（隅の矢印は外した）。予約の属性（ebike-cv-btn・data-testid・data-cv-*・data-book-at）は前のまま面の a に。
              POPULAR は墨の頭の札（カードの上に出る）＝3枚の中の1枚が先に目に入る */}
         <ul class="eb8-plans" id="planCards">

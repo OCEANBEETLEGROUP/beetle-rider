@@ -104,9 +104,10 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
 
   <div class="d8-split d8-split--gap d8-split--top d8-block cpp8__more">
     <div>
-      <p class="d8-panel__h"><span class="d8-label">{L('料金に込み', 'INCLUDED')}</span></p>
+      <p class="d8-panel__h cpp8__inch"><span class="d8-label">{L('料金に込み', 'INCLUDED')}</span></p>
       <ul class="d8-list cpp8__inc">{inc.map((s) => <li>{s}</li>)}</ul>
-      <p class="cpp8__inc1">{L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。', 'Helmet, gloves, liability insurance and a pre-ride briefing.')}</p>
+      {/* 直す回12: スマホは題の行（線つき）をやめ、左に小さい題・右に中身の1つの行（同じ4つ） */}
+      <p class="cpp8__inc1"><b class:list={['d8-label', !en && 'd8-jp']}>{L('料金に込み', 'INCLUDED')}</b><span>{L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャー', 'Helmet, gloves, liability insurance and a pre-ride briefing.')}</span></p>
     </div>
     <div class="cpp8__expc">
       <p class="d8-panel__h"><span class="d8-label">{L('足すとき', 'EXTRAS')}</span></p>
@@ -186,5 +187,17 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
     .cpp8__inc1 { display: block; }
     /* 直す回6（スマホの長さ）: 連泊の面のキャンセルの1行は、すぐ上の1日の面と同じ文＝スマホは1日の面の方だけ（連泊の予約のボタンは残す） */
     #multi .cpp8__cx { display: none; }
+    /* 直す回12（W45 トップの次の区画を短く）: 1日の3行 84 → 72px・ボタンの上 28 → 20px・連泊の「箱根・富士・東京の夜」の1行は外す（行き先は THE ROAD の地図とカードにある）。
+       込みは題の行をやめて1つの行（左に題）。値段・キャンセルの文は全部そのまま */
+    .cpp8 :global(.d8-prices__r) { min-height: 64px; }
+    .cpp8__btn { padding-top: 20px; }
+    /* キャンセルの1行はスマホでは出さない＝すぐ下の HOW TO BOOK の題の下「5日以上前は無料キャンセル。」とボタンの「その場で確定。」が同じ事実（PC は今のまま） */
+    .cpp8__cx { display: none; }
+    .cpp8__more { margin-top: 24px; }
+    .cpp8__go { display: none; }
+    .cpp8__inch { display: none; }
+    .cpp8__inc1 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: baseline; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--d8-line); font-size: 15px; }
+    .cpp8__inc1 > b { font-size: 13px; white-space: nowrap; }
+    .cpp8__more { gap: 0; }
   }
 </style>
