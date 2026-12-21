@@ -17,7 +17,7 @@ export const d8BookFlow = {
   ja: {
     title: 'HOW TO BOOK.',
     steps: [
-      { t: '日にちを選ぶ', d: '' },
+      { t: '日にちを選ぶ', d: '' },   // 01 の題はページで替わる（t0）。ここは t0 が無いときの予備
       { t: '名前を入れる', d: '' },
       { t: 'カードで払う', d: '' },
     ],
@@ -25,7 +25,11 @@ export const d8BookFlow = {
     doneLine: 'その場で確定。',
     day: { chopper: '5日以上前は無料キャンセル。', both: '', ebike: '24時間前まで無料キャンセル。', walk: (m: number) => `鎌倉駅から徒歩${m}分。` },
     arrive: { chopper: '当日は15分前に来てください。', both: '当日は CHOPPER は15分前、E-BIKE は10分前に。', ebike: '当日は10分前に来てください。' },
-    mock: { name: '名前（パスポートと同じ）', namePh: 'YOUR NAME', from: (y: string) => `${y}〜` },
+    // 直す回11（REVIEW5 N5）: 01 の題は選ぶ物に合わせる。「|」はスマホの左の列で折る所（字は出ない）
+    t0: { both: '日にちと|車両を選ぶ', chopper: '日にちと|時間を選ぶ', ebike: '日にちと|時間を選ぶ' },
+    // 直す回11（REVIEW5 N1・N4・N6・N7）: name は予約の画面（guest-ui/guest.js の name）と同じ言葉。予約の画面が変えたら、ここも合わせる。
+    //   card・exp はカードの欄の薄い字（試しの番号やブランドは出さない）。wd は日にちの帯の曜日（12/22〜28）。lic は CHOPPER の 01 の上の1行（予約の画面は日にちの前に免許の確認）
+    mock: { name: '名前（パスポートと同じ）', card: 'カード番号', exp: 'MM / YY', wd: ['火', '水', '木', '金', '土', '日', '月'], lic: '免許を確かめてから日にちへ', from: (y: string) => `${y}〜` },
   },
   en: {
     title: 'HOW TO BOOK.',
@@ -38,7 +42,8 @@ export const d8BookFlow = {
     doneLine: 'Confirmed on the spot.',
     day: { chopper: 'Free cancellation 5 or more days before.', both: '', ebike: 'Free cancellation up to 24 hours before.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
     arrive: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.' },
-    mock: { name: 'Name (as on your passport)', namePh: 'YOUR NAME', from: (y: string) => `FROM ${y}` },
+    t0: { both: 'PICK A DATE|& BIKE', chopper: 'PICK A DATE|& HOURS', ebike: 'PICK A DATE|& HOURS' },
+    mock: { name: 'Full name (as on passport)', card: 'Card number', exp: 'MM / YY', wd: ['TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', 'MON'], lic: 'License check, then dates', from: (y: string) => `FROM ${y}` },
   },
 } as const;
 
