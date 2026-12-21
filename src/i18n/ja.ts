@@ -103,7 +103,7 @@ export default {
   'ebike.faq.weather.title': '雨天時の対応について',
   'ebike.faq.weather.content': '鎌倉市に大雨・暴風などの警報が出た日と、店が荒天と判断した日は、当日でも無料で日を変えるか、全額返金で取り消せます。店が中止にした場合も全額返金します。',
   'ebike.faq.insurance.title': '保険と免責補償',
-  'ebike.faq.insurance.content': `対人・対物の賠償保険は料金に含まれています。免責補償（1台 +${yen(extras.ebikeWaiver)}）は予約のときに付けられます。付けると、修理代とパンクの負担は ¥0、盗難のときの負担は ${yen(extras.ebikeTheftMax)} までです（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。付けない場合、修理代も盗難も実費でご負担いただきます。`,
+  'ebike.faq.insurance.content': `対人・対物の賠償保険は料金に含まれています。免責補償（1台 +${yen(extras.ebikeWaiver)}）は予約のときに付けられます。付けると、修理代とパンクの負担は ¥0、盗難のときの負担は ${yen(extras.ebikeTheftMax)} までです（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。当日に店頭で付けることもできます（QR コードでお支払い）。付けない場合、修理代も盗難も実費でご負担いただきます。`,
   'ebike.faq.checkin.title': '集合について',
   'ebike.faq.checkin.content': '開始10分前にチェックインしてください。遅刻の場合、ご利用時間が短くなる場合があります。',
   'ebike.faq.luggage.title': '手荷物の預かりについて',
@@ -149,7 +149,7 @@ export default {
 
   // === CHOPPER Accordion ===
   'chopper.faq.license.title': '大型二輪免許が必要です',
-  'chopper.faq.license.content': '普通二輪免許では乗れません。大型自動二輪免許（排気量制限なし）が必要です。当日、免許証の確認を行います。忘れた場合、乗車をお断りします。例外はありません。<br><br><strong class="text-white/70">海外の免許の方：</strong>以下の書類が必要です。<br>① IDP（国際運転免許証）：大型二輪にあたる「Category A」の記載が必要<br>② 母国の運転免許証（原本）<br>③ パスポート<br>※ IDP に Category A の記載がない場合、乗車はできません。<br><br><strong class="text-white/70">翻訳文で運転できる国・地域：</strong>ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国免許（原本）＋公式日本語翻訳文（JAF発行）」で乗車できます。フランス・ベルギーはIDP／翻訳文のどちらでも可。',
+  'chopper.faq.license.content': '普通二輪免許では乗れません。大型自動二輪免許（排気量制限なし）が必要です。当日、免許証の確認を行います。忘れた場合、乗車をお断りします。例外はありません。<br><br><strong class="text-white/70">海外の免許の方：</strong>以下の書類が必要です。<br>① IDP（国際運転免許証）：大型二輪にあたる「Category A」の記載が必要<br>② 母国の運転免許証（原本）<br>③ パスポート<br>※ IDP に Category A の記載がない場合、乗車はできません。<br><br><strong class="text-white/70">翻訳文で運転できる国・地域：</strong>ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国免許（原本）＋公式日本語翻訳文（JAF発行）」で乗車できます。フランス・ベルギーはIDP／翻訳文のどちらでも可。<br><br><strong class="text-white/70">在日米軍の方：</strong>米軍の運転許可証（USFJ Form 4EJ）でも乗車できます（二輪の区分があるもの）。',
   'chopper.faq.alcohol.title': '飲酒後の乗車は厳禁です',
   'chopper.faq.alcohol.content': '飲酒が確認された場合、理由を問わず乗車をお断りします。キャンセル料が発生します。',
   'chopper.faq.weather.title': '雨天時の対応について',
@@ -167,7 +167,7 @@ export default {
   'chopper.faq.toll.title': '高速道路の料金・ETCについて',
   'chopper.faq.toll.content': '江ノ島・逗子・葉山は、海沿いの一般道（134号線）だけで行けます。料金所は通りません。箱根（ターンパイクなど）や東京（首都高）へ行くときに通ります。<br><br>車両に<strong class="text-white/80">ETC は付いていません</strong>。<strong class="text-white/80">緑の「一般」のレーン</strong>に入り、現金かカードで払ってください。箱根方面はカードが使えない料金所もあるので、現金も持っていってください。',
   'chopper.faq.insurance.title': '保険と免責補償',
-  'chopper.faq.insurance.content': `対人・対物賠償保険に加入しています（料金に含まれます）。<br>免責補償（1日 ${yen(extras.chopperWaiverPerDay)}・連泊は7日分まで）を予約のときに付けられます。付けると、車両の修理代の負担は ¥0 です（1回 ${yen(extras.chopperWaiverCap)} まで。超えた分はお客様のご負担）。盗難は補償の外です。付けない場合、車両の破損・修理代も盗難も実費でお客様のご負担となります。飲酒・違反・借りた方以外の運転のときは補償しません。`,
+  'chopper.faq.insurance.content': `対人・対物賠償保険に加入しています（料金に含まれます）。<br>免責補償（1日 ${yen(extras.chopperWaiverPerDay)}・連泊は7日分まで）を予約のときに付けられます。付けると、車両の修理代の負担は ¥0 です（1回 ${yen(extras.chopperWaiverCap)} まで。超えた分はお客様のご負担）。盗難は補償の外です。当日に店頭で付けることもできます（QR コードでお支払い）。付けない場合、車両の破損・修理代も盗難も実費でお客様のご負担となります。飲酒・違反・借りた方以外の運転のときは補償しません。`,
   'chopper.faq.luggage.title': '手荷物の預かりについて',
   'chopper.faq.luggage.content': 'ライド中の手荷物は店舗でお預かりいたします。貴重品の管理はご自身でお願いいたします。',
   'chopper.faq.extension.title': '延長料金について',

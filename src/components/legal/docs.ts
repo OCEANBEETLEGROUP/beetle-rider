@@ -54,11 +54,12 @@ export interface LegalDoc {
 export const LEGAL_ORDER: LegalKey[] = ['privacy', 'tokushoho', 'important'];
 export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokushoho: '/tokushoho', important: '/important' };
 /** 最終更新日（規約ごと・YYYY-MM-DD）。
- *  2026-12-18（d5・sloppy_list 17）: 特商法の料金の表を直した日に、3つとも替えた（12/17 に特商法の支払いの行と重要事項の装備品の文を直していたのに 2026-04-01 のままだった） */
+ *  2026-12-18（d5・sloppy_list 17）: 特商法の料金の表を直した日に、3つとも替えた（12/17 に特商法の支払いの行と重要事項の装備品の文を直していたのに 2026-04-01 のままだった）
+ *  2026-12-21（台帳 W27「規約は任せるよ」）: 特商法と重要事項を版1（d6 の書き直しの案＋I9・M50 の2行）の日に。プライバシーは変えていないので 12-18 のまま */
 export const LEGAL_UPDATED: Record<LegalKey, string> = {
   privacy: '2026-12-18',
-  tokushoho: '2026-12-18',
-  important: '2026-12-18',
+  tokushoho: '2026-12-21',
+  important: '2026-12-21',
 };
 
 // ---- どのページにも出る事実（元の3ページで同じ値） -------------------------------------------
@@ -81,12 +82,14 @@ const CONTACT_EN: Row[] = [
 ];
 
 // d6 直しの回（2026-12-18・書き直しの案＝TAKE が OK するまで DEV だけ）: 価格設計 5-5 が「重要事項に書く」と決めた物。前と後は ~/brdesign_work/d6/legal_before_after.md
+// 2026-12-21 TAKE「規約は任せるよ」（台帳 W27・決めること #24 #27 #56）: この案のまま版1に確定（#27 の残り4つも案のまま）。本番に出すのは公開の日
 const W = extras;
 const WAIVER_JA: Item[] = [
   { html: '<strong>免責補償</strong>（予約のときに付けられます）', sub: [
     `チョッパー：<span class="nw">1日 ${yen(W.chopperWaiverPerDay)}</span>（連泊は${W.chopperWaiverMaxDays}日分まで）。付けると、車両の修理代の負担は <span class="nw">¥0</span> です（<span class="nw">1回 ${yen(W.chopperWaiverCap)} まで</span>。超えた分はお客様のご負担）。盗難は補償の外です。`,
     `E-BIKE・E-MOPED：<span class="nw">1台 ${yen(W.ebikeWaiver)}</span>。付けると、修理代とパンクの負担は <span class="nw">¥0</span>、盗難のときの負担は <span class="nw">${yen(W.ebikeTheftMax)} まで</span>です（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。`,
   ] },
+  '免責補償は、当日に店頭で付けることもできます（QR コードでお支払い）。',   // 2026-12-21 台帳 M50「当日払いで免責だけ追加できるようにしよう」
   '免責補償を付けない場合、車両の修理代も盗難も実費でお客様のご負担となります。',
 ];
 const WAIVER_EN: Item[] = [
@@ -94,6 +97,7 @@ const WAIVER_EN: Item[] = [
     `Chopper: <span class="nw">${yen(W.chopperWaiverPerDay)} a day</span> (multi-day rentals: charged for up to ${W.chopperWaiverMaxDays} days). With it, you pay <span class="nw">¥0</span> for repairs (we cover up to <span class="nw">${yen(W.chopperWaiverCap)}</span> per incident; anything above that is yours). Theft is not covered.`,
     `E-BIKE and E-MOPED: <span class="nw">${yen(W.ebikeWaiver)} per bike</span>. With it, repairs and flat tires cost you <span class="nw">¥0</span>, and theft costs you no more than <span class="nw">${yen(W.ebikeTheftMax)}</span> (if the bike was locked, you can return the key and you reported it to the police).`,
   ] },
+  'You can also add the damage waiver at the shop on the day (pay by QR code).',   // 2026-12-21 台帳 M50
   'Without the damage waiver, repairs and theft are charged at cost.',
 ];
 const FUEL_JA = `チョッパーはガソリンを<strong>9割まで入れて</strong>返却してください（満タンまで入れるとあふれるため）。9割に届いていないときは<strong>一律 ${yen(W.chopperFuelFlat)}</strong>をいただきます。`;
@@ -101,6 +105,9 @@ const FUEL_EN = `Choppers must be returned with the tank <strong>refilled to abo
 const TANDEM_JA = `チョッパーの2人乗り（タンデム）：<strong>+${yen(W.chopperTandem)}</strong>（タンデムできる車両は ${tandemNames}）`;
 const TANDEM_EN = `Two-up riding (tandem) on a chopper: <strong>+${yen(W.chopperTandem)}</strong> (tandem bikes: ${tandemNamesEn})`;
 const JAF_JA = 'ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国の運転免許証（原本）＋JAF発行の日本語翻訳文」で乗車できます。フランス・ベルギーの方は、IDPと翻訳文のどちらでも乗車できます。';
+// 2026-12-21 台帳 I9「免許に米軍の免許もいけるよね？それもいれといて」: 在日米軍の運転許可証。チョッパーは二輪の区分があるものだけ
+const USFJ_JA = '在日米軍の方は、米軍の運転許可証（USFJ Form 4EJ）でも乗車できます（二輪の区分があるもの）。';
+const USFJ_EN = 'US Forces Japan personnel can also ride with a US Forces Japan driving permit (USFJ Form 4EJ) that covers motorcycles.';
 const JAF_EN = 'Riders from Germany, Switzerland, Taiwan, Monaco, Estonia and Slovenia can ride with their home license (original) plus an official Japanese translation issued by JAF instead of an IDP. Riders from France and Belgium may use either an IDP or a translation.';
 const CHOPPER_HOURS_JA = chopperDay.map((d) => `${d.hours}時間`);
 const CHOPPER_HOURS_EN = chopperDay.map((d) => `${d.hours} hours`);
@@ -383,6 +390,7 @@ const importantJa: LegalDoc = {
         { html: '外国人の方は、次の3点が必要です。', num: true, sub: ['① 母国の運転免許証（原本）', '② IDP（国際運転免許証・大型二輪にあたる「Category A」の記載が必要）', '③ パスポート'] },
         'IDPに「Category A」の記載がない場合、乗車はできません。',
         JAF_JA,
+        USFJ_JA,
       ] }] },
       { k: 'E-BIKE', blocks: [{ t: 'list', items: [
         '16歳以上であれば免許不要です（特定小型原動機付自転車に該当）。',
@@ -439,6 +447,7 @@ const importantEn: LegalDoc = {
         { html: 'International visitors must present:', num: true, sub: ['① Home country driver\'s license (original)', '② IDP (International Driving Permit) with “Category A” endorsement', '③ Passport'] },
         'Without Category A on your IDP, you cannot ride.',
         JAF_EN,
+        USFJ_EN,
       ] }] },
       { k: 'E-BIKE', blocks: [{ t: 'list', items: [
         'No license required for riders aged 16 and over.',
