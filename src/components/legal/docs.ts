@@ -85,19 +85,17 @@ const CONTACT_EN: Row[] = [
 // 2026-12-21 TAKE「規約は任せるよ」（台帳 W27・決めること #24 #27 #56）: この案のまま版1に確定（#27 の残り4つも案のまま）。本番に出すのは公開の日
 const W = extras;
 const WAIVER_JA: Item[] = [
-  { html: '<strong>免責補償</strong>（予約のときに付けられます）', sub: [
+  { html: '<strong>免責補償</strong>（予約のときに付けられます。貸し出しの前なら、乗る日の当日に店で付けることもできます。当日に付けるときは、その場で店頭のQR コードでお支払いください）', sub: [   // 2026-12-21 M50・予約システムの版1（seeds/launch/0102_terms_v1.sql）と同じ文
     `チョッパー：<span class="nw">1日 ${yen(W.chopperWaiverPerDay)}</span>（連泊は${W.chopperWaiverMaxDays}日分まで）。付けると、車両の修理代の負担は <span class="nw">¥0</span> です（<span class="nw">1回 ${yen(W.chopperWaiverCap)} まで</span>。超えた分はお客様のご負担）。盗難は補償の外です。`,
     `E-BIKE・E-MOPED：<span class="nw">1台 ${yen(W.ebikeWaiver)}</span>。付けると、修理代とパンクの負担は <span class="nw">¥0</span>、盗難のときの負担は <span class="nw">${yen(W.ebikeTheftMax)} まで</span>です（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。`,
   ] },
-  '免責補償は、当日に店頭で付けることもできます（QR コードでお支払い）。',   // 2026-12-21 台帳 M50「当日払いで免責だけ追加できるようにしよう」
   '免責補償を付けない場合、車両の修理代も盗難も実費でお客様のご負担となります。',
 ];
 const WAIVER_EN: Item[] = [
-  { html: '<strong>Damage waiver</strong> (add it when you book)', sub: [
+  { html: '<strong>Damage waiver</strong> (add it when you book, or at the shop on the day of your ride before pickup; on the day, you pay right away by QR code at the counter)', sub: [   // 2026-12-21 M50・版1 と同じ文
     `Chopper: <span class="nw">${yen(W.chopperWaiverPerDay)} a day</span> (multi-day rentals: charged for up to ${W.chopperWaiverMaxDays} days). With it, you pay <span class="nw">¥0</span> for repairs (we cover up to <span class="nw">${yen(W.chopperWaiverCap)}</span> per incident; anything above that is yours). Theft is not covered.`,
     `E-BIKE and E-MOPED: <span class="nw">${yen(W.ebikeWaiver)} per bike</span>. With it, repairs and flat tires cost you <span class="nw">¥0</span>, and theft costs you no more than <span class="nw">${yen(W.ebikeTheftMax)}</span> (if the bike was locked, you can return the key and you reported it to the police).`,
   ] },
-  'You can also add the damage waiver at the shop on the day (pay by QR code).',   // 2026-12-21 台帳 M50
   'Without the damage waiver, repairs and theft are charged at cost.',
 ];
 const FUEL_JA = `チョッパーはガソリンを<strong>9割まで入れて</strong>返却してください（満タンまで入れるとあふれるため）。9割に届いていないときは<strong>一律 ${yen(W.chopperFuelFlat)}</strong>をいただきます。`;
@@ -106,21 +104,21 @@ const TANDEM_JA = `チョッパーの2人乗り（タンデム）：<strong>+${y
 const TANDEM_EN = `Two-up riding (tandem) on a chopper: <strong>+${yen(W.chopperTandem)}</strong> (tandem bikes: ${tandemNamesEn})`;
 const JAF_JA = 'ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国の運転免許証（原本）＋JAF発行の日本語翻訳文」で乗車できます。フランス・ベルギーの方は、IDPと翻訳文のどちらでも乗車できます。';
 // 2026-12-21 台帳 I9「免許に米軍の免許もいけるよね？それもいれといて」: 在日米軍の運転許可証。チョッパーは二輪の区分があるものだけ
-const USFJ_JA = '在日米軍の方は、米軍の運転許可証（USFJ Form 4EJ）でも乗車できます（二輪の区分があるもの）。';
-const USFJ_EN = 'US Forces Japan personnel can also ride with a US Forces Japan driving permit (USFJ Form 4EJ) that covers motorcycles.';
+const USFJ_JA = '在日米軍の方は、米軍の運転許可証（USFJ Form 4EJ）でも乗車できます。二輪（大型のバイク）の区分があるものに限ります（店でカードの区分を確かめます）。';
+const USFJ_EN = 'US Forces Japan personnel can also ride with a US Forces Japan driving permit (USFJ Form 4EJ), only if it includes a motorcycle class (we check the class on your card at the shop).';
 const JAF_EN = 'Riders from Germany, Switzerland, Taiwan, Monaco, Estonia and Slovenia can ride with their home license (original) plus an official Japanese translation issued by JAF instead of an IDP. Riders from France and Belgium may use either an IDP or a translation.';
 const CHOPPER_HOURS_JA = chopperDay.map((d) => `${d.hours}時間`);
 const CHOPPER_HOURS_EN = chopperDay.map((d) => `${d.hours} hours`);
 
 // キャンセルポリシー（特商法と重要事項説明で同じ。表の名前だけ元のページの書き方のまま: 特商法＝CHOPPER・重要事項説明＝チョッパー）
-const CANCEL_EBIKE_JA: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['タイミング', 'キャンセル料'], rows: [['24時間以上前', '無料'], ['24時間を切ってから', '料金の100%']] };
-const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: ['タイミング', 'キャンセル料'], rows: [['5日以上前', '無料'], ['5日前〜3日前', '料金の50%'], ['3日前〜1日前', '料金の70%'], ['24時間を切ってから', '料金の100%']] });
+const CANCEL_EBIKE_JA: Table = { cap: 'E-BIKE・E-MOPED', kind: 'ebike', head: ['タイミング', 'キャンセル料'], rows: [['24時間以上前', '無料'], ['24時間を切ってから', '料金の100%']] };
+const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: ['タイミング', 'キャンセル料'], rows: [['5日より前<span class="nw">（120時間以上前）</span>', '無料'], ['5〜4日前<span class="nw">（120〜72時間前）</span>', '料金の50%'], ['3〜2日前<span class="nw">（72〜24時間前）</span>', '料金の70%'], ['24時間を切ってから', '料金の100%']] });   // 2026-12-21 W27: 予約システムの段の名前（版1・決めること #31）
 // 荒天（2026-12-17 site-copy）: 台帳 3 章の 18（TAKE 12/16 OK）と P19。予約システムは鎌倉市に警報・特別警報が出た日（気象庁）と店が付けた日に「荒天の印」を付け、
 // その日にかかる予約は当日でも日の変更が無料・取り消しは全額返金（予約システム cancellation.ts・change.ts・weather.ts）。店の中止（weather）も全額返金
 const WEATHER_JA = '<strong>荒天時：</strong>鎌倉市に大雨・暴風などの警報が出た日、または当店が荒天と判断した日のご予約は、当日でも無料で日にちを変更するか、<span class="nw">全額返金</span>でキャンセルできます。当店の判断で催行を中止した場合も<span class="nw">全額返金</span>いたします。';
 // 英語は重要事項説明の英語の文（元のページ）。「5 と 3 days」の間のダッシュだけ「5 to 3 days」に
-const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE', kind: 'ebike', head: ['Timing', 'Cancellation Fee'], rows: [['Up to 24 hours before', 'Free'], ['Within 24 hours', '100% of fare']] };
-const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['Timing', 'Cancellation Fee'], rows: [['5 or more days before', 'Free'], ['5 to 3 days before', '50% of fare'], ['3 to 1 days before', '70% of fare'], ['Within 24 hours', '100% of fare']] };
+const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE and E-MOPED', kind: 'ebike', head: ['Timing', 'Cancellation Fee'], rows: [['Up to 24 hours before', 'Free'], ['Within 24 hours', '100% of fare']] };
+const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['Timing', 'Cancellation Fee'], rows: [['More than 5 days before <span class="nw">(120 h or more)</span>', 'Free'], ['5 to 4 days before <span class="nw">(120 to 72 h)</span>', '50% of fare'], ['3 to 2 days before <span class="nw">(72 to 24 h)</span>', '70% of fare'], ['Within 24 hours', '100% of fare']] };   // 2026-12-21 W27: 版1
 const WEATHER_EN = '<strong>Bad weather:</strong> If a weather warning (heavy rain, storm and so on) is issued for Kamakura, or we judge the weather too bad to ride, bookings on that day can be moved to another date for free or cancelled for a full refund, even on the day. If we cancel a ride at our discretion, a full refund will be provided.';
 
 // =====================================================================================
@@ -396,6 +394,9 @@ const importantJa: LegalDoc = {
         '16歳以上であれば免許不要です（特定小型原動機付自転車に該当）。',
         '最高速度は20km/hに制限されています。',
       ] }] },
+      { k: 'E-MOPED（原付）', blocks: [{ t: 'list', items: [   // 2026-12-21 W27: 版1 と同じ文
+        '16歳以上で、原付を運転できる免許が必要です（日本の原付・普通自動車・普通二輪・大型二輪の免許、国際運転免許証、または原付を運転できる区分がある米軍の運転許可証（USFJ Form 4EJ））。国際運転免許証の方は、母国の運転免許証（原本）とパスポートもお持ちください。',
+      ] }] },
       { k: '共通の禁止行為', blocks: [{ t: 'list', items: [
         '飲酒運転・薬物使用下での運転は厳禁です。発覚した場合、理由を問わず乗車をお断りし、キャンセル料が発生します。',
         '契約者以外の運転は禁止です。',
@@ -409,9 +410,9 @@ const importantJa: LegalDoc = {
       '飲酒運転・無免許運転・規約違反・契約者以外の運転のときは、保険と免責補償が適用されません。',
     ] }] },
     { id: 'fees', title: '3. 料金・延長・返却', blocks: [{ t: 'rows', rows: [
-      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：<strong>15分あたり ${yen(W.chopperLatePer15min)}</strong>`, `E-BIKE：<strong>15分あたり ${yen(W.ebikeLatePer15min)}</strong>`] }] },
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：<strong>15分あたり ${yen(W.chopperLatePer15min)}</strong>`, `E-BIKE・E-MOPED：<strong>15分あたり ${yen(W.ebikeLatePer15min)}</strong>`] }] },
       { k: 'タンデム', blocks: [{ t: 'list', items: [TANDEM_JA] }] },
-      { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKEは充電不要で返却可能です。'] }] },
+      { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKE・E-MOPEDは充電不要で返却可能です。'] }] },
       { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品の破損・紛失時は実費をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
       { k: '手荷物', v: 'ライド中の手荷物は店舗でお預かりします。貴重品の管理はご自身でお願いします。' },
     ] }] },
@@ -453,6 +454,9 @@ const importantEn: LegalDoc = {
         'No license required for riders aged 16 and over.',
         'Maximum speed is limited to 20 km/h.',
       ] }] },
+      { k: 'E-MOPED (moped)', blocks: [{ t: 'list', items: [   // 2026-12-21 W27: 版1 と同じ文
+        'Riders aged 16 and over with a license that covers mopeds: a Japanese moped, car or motorcycle license, an International Driving Permit, or a US Forces Japan driving permit (USFJ Form 4EJ) with a class that covers mopeds. With an IDP, please also bring your home license (original) and passport.',
+      ] }] },
       { k: 'Prohibited for all vehicles', blocks: [{ t: 'list', items: [
         'Riding under the influence of alcohol or drugs is strictly prohibited. Violation results in immediate ride cancellation with no refund.',
         'Only the registered renter may operate the vehicle.',
@@ -466,9 +470,9 @@ const importantEn: LegalDoc = {
       'Insurance and the damage waiver do not apply in cases of drunk riding, unlicensed riding, violation of rental terms, or anyone other than the renter riding.',
     ] }] },
     { id: 'fees', title: '3. Fees, Extensions &amp; Returns', blocks: [{ t: 'rows', rows: [
-      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: <strong>${yen(W.chopperLatePer15min)} per 15 minutes</strong>`, `E-BIKE: <strong>${yen(W.ebikeLatePer15min)} per 15 minutes</strong>`] }] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: <strong>${yen(W.chopperLatePer15min)} per 15 minutes</strong>`, `E-BIKE and E-MOPED: <strong>${yen(W.ebikeLatePer15min)} per 15 minutes</strong>`] }] },
       { k: 'Tandem', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
-      { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'E-BIKES do not need to be recharged upon return.'] }] },
+      { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'E-BIKES and E-MOPEDS do not need to be recharged upon return.'] }] },
       { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'Damaged or lost rental equipment will be charged at replacement cost.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
       { k: 'Luggage', v: 'We can store your luggage at our shop during your ride. Please keep your valuables with you.' },
     ] }] },

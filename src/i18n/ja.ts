@@ -149,7 +149,7 @@ export default {
 
   // === CHOPPER Accordion ===
   'chopper.faq.license.title': '大型二輪免許が必要です',
-  'chopper.faq.license.content': '普通二輪免許では乗れません。大型自動二輪免許（排気量制限なし）が必要です。当日、免許証の確認を行います。忘れた場合、乗車をお断りします。例外はありません。<br><br><strong class="text-white/70">海外の免許の方：</strong>以下の書類が必要です。<br>① IDP（国際運転免許証）：大型二輪にあたる「Category A」の記載が必要<br>② 母国の運転免許証（原本）<br>③ パスポート<br>※ IDP に Category A の記載がない場合、乗車はできません。<br><br><strong class="text-white/70">翻訳文で運転できる国・地域：</strong>ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国免許（原本）＋公式日本語翻訳文（JAF発行）」で乗車できます。フランス・ベルギーはIDP／翻訳文のどちらでも可。<br><br><strong class="text-white/70">在日米軍の方：</strong>米軍の運転許可証（USFJ Form 4EJ）でも乗車できます（二輪の区分があるもの）。',
+  'chopper.faq.license.content': '普通二輪免許では乗れません。大型自動二輪免許（排気量制限なし）が必要です。当日、免許証の確認を行います。忘れた場合、乗車をお断りします。例外はありません。<br><br><strong class="text-white/70">海外の免許の方：</strong>以下の書類が必要です。<br>① IDP（国際運転免許証）：大型二輪にあたる「Category A」の記載が必要<br>② 母国の運転免許証（原本）<br>③ パスポート<br>※ IDP に Category A の記載がない場合、乗車はできません。<br><br><strong class="text-white/70">翻訳文で運転できる国・地域：</strong>ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国免許（原本）＋公式日本語翻訳文（JAF発行）」で乗車できます。フランス・ベルギーはIDP／翻訳文のどちらでも可。<br><br><strong class="text-white/70">在日米軍の方：</strong>米軍の運転許可証（USFJ Form 4EJ）でも乗車できます。二輪（大型のバイク）の区分があるものに限ります（店でカードの区分を確かめます）。',
   'chopper.faq.alcohol.title': '飲酒後の乗車は厳禁です',
   'chopper.faq.alcohol.content': '飲酒が確認された場合、理由を問わず乗車をお断りします。キャンセル料が発生します。',
   'chopper.faq.weather.title': '雨天時の対応について',
