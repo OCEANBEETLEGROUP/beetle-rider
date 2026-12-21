@@ -1,30 +1,35 @@
 ---
 /**
- * 行く場所（/spots/・/en/spots/）d5・2026-12-18・FOUNDATION 4-4・台帳 W17・W18・一覧の 52。
- *   頭（h1・一言・横いっぱいの写真）→ タブ（BY E-BIKE・BY CHOPPER・OUR SHOPS・右に予約）→ By E-Bike.（6つ＋回り方＋予約）→ By Chopper.（7つ＋予約）
- *   → Our Shops.（鎌倉の店。茅ヶ崎店と BREAKFAST CLUB は営業時間などが確かめられていない＝出さない）→ 締めの2枚 → DM
- *   場所の中身は src/data/spots.ts（トップ・/chopper/・/ebike/ の場所のカードと同じデータ）。写真のある場所を先に並べる（写真なしの行は後ろ）
+ * 行く場所（/spots/・/en/spots/）
+ * 2026-12-21 夜（d8・DESIGN_BRIEF 5-5 の 2・2 章の 37・38・紙の地）: 区画の順は前のまま、地と部品を d8 に替えた。前の歴史（d5・d7）は git の履歴に。
+ *   上から: パンくず → 頭（h1・1行・横いっぱいの写真）→ タブ（BY CHOPPER・BY E-BIKE・右に予約）→ BY CHOPPER #chopper（写真のカード5枚＝PC は上2枚・下3枚）→ 出発の店の1行 →
+ *   BY E-BIKE #ebike（帯の色。写真のカード6枚＝PC は3列×2・長さごとの回り方の表・ピンクの予約）→ TWO ROADS（写真のカード2枚と予約）→ DM
+ *   ・E-BIKE の区画だけピンクの地に替わっていたのをやめ、頭の札（墨の CHOPPER・ピンクの E-BIKE）と帯の色で分けた（37）
+ *   ・写真のカードの格子の中に混ざっていた字だけの予約の箱をやめ、区画の頭の右に予約を置いた（38）
+ *   ・場所の中身は src/data/spots.ts のまま（トップ・/chopper/・/ebike/ のカードと同じデータ）。CC BY の出典はカードの下に13pxで残した（写真の上には載せない）
+ *   ・スマホのカードは横の行（左に写真・右に字）
+ *   ・予約のボタンの data-book-at は前のまま（spots-tabs・spots-chopper・spots-ebike・spots-two-chopper・spots-two-ebike）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AppHead from '../app/AppHead.astro';
 import AppTabs from '../app/AppTabs.astro';
 import AppBook from '../app/AppBook.astro';
-import AppSpot from '../app/AppSpot.astro';
-import AppTag from '../app/AppTag.astro';
-import AppBtn from '../app/AppBtn.astro';
 import AppAsk from '../app/AppAsk.astro';
-import AppPhoto from '../app/AppPhoto.astro';
 import AppCrumb from '../app/AppCrumb.astro';
+import D8Section from '../d8/D8Section.astro';
+import D8Head from '../d8/D8Head.astro';
+import D8PhotoCard from '../d8/D8PhotoCard.astro';
+import D8Table from '../d8/D8Table.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
-import { ebikeSpots, chopperSpots, ebikeByLength, photosFirst, withPhoto } from '../../data/spots';
+import { ebikeSpots, chopperSpots, ebikeByLength, photosFirst, withPhoto, st, type Spot } from '../../data/spots';
 import { bookingUrl } from '../../lib/booking';
+import { fromYen, yen } from '../../data/prices';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
 const bookC = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
-const book = L('空きを見て予約', 'CHECK DATES & BOOK');
+const book = L('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
 const title = L('行く場所｜鎌倉・江ノ島・箱根・富士｜BEETLE RIDER', 'Places to Ride: Kamakura, Enoshima, Hakone, Mt. Fuji｜BEETLE RIDER');
 const desc = L('BEETLE RIDER の E-BIKE とチョッパーで行ける場所。鶴岡八幡宮・鎌倉大仏・長谷寺・由比ヶ浜・鎌倉高校前の踏切・江ノ島、箱根・富士・東京の夜。', 'Where to ride from BEETLE RIDER in Kamakura: Tsurugaoka Hachimangu, the Great Buddha, Hasedera, Yuigahama, Enoshima by e-bike. Hakone, Mt. Fuji and Tokyo by chopper.');
 const tabs = [
@@ -32,106 +37,155 @@ const tabs = [
   { label: 'BY E-BIKE', href: '#ebike' },
 ];
 const pageHref = (p: string) => localePath(p, lang) + '/';
+// カード1枚の中身（写真・名前・時間・文・札・出典）。/spots/ だけの写真（E-BIKE の江ノ島）は imgSpots
+const card = (sp: Spot, spotsImg = false) => {
+  const src = spotsImg && sp.imgSpots ? sp.imgSpots.src : sp.img!;
+  const alt = spotsImg && sp.imgSpots ? st(sp.imgSpots.alt, lang) : sp.alt ? st(sp.alt, lang) : st(sp.name, lang);
+  const credit = spotsImg && sp.imgSpots ? undefined : sp.credit;
+  return { id: sp.id, src, alt, pos: sp.pos, name: st(sp.name, lang), time: sp.time ? st(sp.time, lang) : undefined, text: st(sp.text, lang), tag: sp.tags[0] ? st(sp.tags[0], lang) : '', credit, href: sp.page ? pageHref(sp.page) : undefined };
+};
+const chopperCards = withPhoto(chopperSpots).map((sp) => card(sp));
+const ebikeCards = photosFirst(ebikeSpots).filter((s) => s.img).map((sp) => card(sp, true));
+const fromC = en ? `From ${yen(fromYen.chopper)}. Motorcycle license needed.` : `${yen(fromYen.chopper)}から。大型二輪の免許が要ります。`;
+const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and up.` : `${yen(fromYen.ebike)}から。免許不要・16歳から。`;
 ---
-<BaseLayout title={title} description={desc} activePage="spots" headerLogo="chopper">
-  <section class="app-sec sp-top" data-room="head">
-    <div class="app-wrap">
-      <AppCrumb items={[{ label: 'HOME', href: localePath('/', lang) }, { label: 'SPOTS' }]} />
-      <div class="app-head sp-head">
-        <div class="app-head__t"><h1 class="app-h1">Places to Ride.</h1><p class="app-sub">{L('鎌倉の寺と海。その先の箱根・富士・東京。', 'Temples and the sea in Kamakura. Then Hakone, Mt. Fuji and Tokyo.')}</p></div>
-      </div>
-      <div class="sp-hero"><img src="/assets/chopper/promo/2512080008.webp" alt={L('海沿いに並ぶチョッパー。奥に江ノ島と富士山', 'Choppers lined up by the sea, with Enoshima and Mt. Fuji behind')} width="1600" height="686" decoding="async" /></div>
+<BaseLayout title={title} description={desc} activePage="spots" headerLogo="chopper" theme="paper">
+  {/* 頭: パンくず → h1・1行 → 横いっぱいの写真（角 0） */}
+  <section class="sp8-top">
+    <div class="d8-wrap">
+      <AppCrumb items={[{ label: 'HOME', href: localePath('/', lang) }, { label: 'SPOTS' }]} class="sp8-crumb" />
+      <D8Head as="h1" title="PLACES TO RIDE." sub={L('鎌倉の寺と海。その先の箱根・富士・東京。', 'Temples and the sea in Kamakura. Then Hakone, Mt. Fuji and Tokyo.')} class="sp8-head" />
+      <div class="sp8-hero"><img src="/assets/chopper/promo/2512080008.webp" alt={L('海沿いに並ぶチョッパー。奥に江ノ島と富士山', 'Choppers lined up by the sea, with Enoshima and Mt. Fuji behind')} width="1600" height="686" decoding="async" /></div>
     </div>
   </section>
 
   <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs}>
-    <AppBook home lang={lang} small data-book-at="spots-tabs">{en ? 'BOOK' : '予約する'}</AppBook>
+    <AppBook home lang={lang} small data-book-at="spots-tabs">{book}</AppBook>
   </AppTabs>
 
-  <section class="app-sec sp-sec" id="chopper" aria-labelledby="sp-c-t">
-    <div class="app-wrap">
-      <AppHead title="By Chopper." sub={L('鎌倉からの時間は、チョッパーで走る片道の目安です。', 'Times are one way from Kamakura by chopper.')} id="sp-c-t" />
-      <div class="d5-spots">
-        {withPhoto(chopperSpots).map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} idAttr href={sp.page ? pageHref(sp.page) : undefined} />)}
-        {/* d7（score2「片側が空くカード」）: 5枚で3列目の2段目が空いていた＝下にあった予約のボタンを、空いたマスの「予約のカード」に移す（ボタンの行き先・計測の名前は前と同じ） */}
-        <div class="sp-cta app-in" style={`--app-i:${withPhoto(chopperSpots).length}`}>
-          <h3 class="sp-cta__t">{L('チョッパーで走る', 'Ride a chopper')}</h3>
-          <AppBook target={bookC} block data-book-at="spots-chopper">{book}</AppBook>
-        </div>
+  {/* BY CHOPPER: 頭（墨の札・題・1行・右に予約）→ 写真のカード5枚 → 出発の店の1行 */}
+  <D8Section id="chopper" labelledby="sp-c-t" class="sp8-sec">
+    <p class="sp8-tag"><span class="d8-tag d8-tag--ink">CHOPPER</span></p>
+    <D8Head title="BY CHOPPER." sub={`${fromC} ${L('時間は鎌倉からチョッパーで走る片道の目安です。', 'Times are one way from Kamakura.')}`} id="sp-c-t">
+      <div slot="aside" class="sp8-book"><AppBook target={bookC} lang={lang} data-book-at="spots-chopper">{book}</AppBook></div>
+    </D8Head>
+    <ul class="sp8-grid sp8-grid--c">
+      {chopperCards.map((c) => (
+        <li id={c.id}>
+          <D8PhotoCard href={c.href} src={c.src} alt={c.alt} ratio="3/2" title={c.name} jp={!en} sub={c.time} objectPosition={c.pos} sizes="(min-width: 1024px) 560px, 112px" row>
+            <span class="sp8-text">{c.text}</span>
+            {c.tag && <span class="d8-label sp8-meta">{c.tag}</span>}
+            {c.href && <span class="sp8-more">{en ? 'See the route' : 'ルートを見る'}</span>}
+          </D8PhotoCard>
+        </li>
+      ))}
+    </ul>
+    <p class="sp8-shop" id="shops">{L('出発は鎌倉の店から。鎌倉駅から歩いて5分です。', 'Every ride starts at our shop in Kamakura, 5 minutes on foot from Kamakura Station.')} <a class="d8-link" href={pageHref('/access')}>{L('行き方', 'How to get here')}</a></p>
+  </D8Section>
+
+  {/* BY E-BIKE: 帯の色（ピンクの地はやめた）。頭（ピンクの札・題・1行・右にピンクの予約）→ 写真のカード6枚 → 長さごとの回り方の表 */}
+  <D8Section id="ebike" tone="band" labelledby="sp-e-t" class="sp8-sec">
+    <p class="sp8-tag"><span class="d8-tag d8-tag--pink">E-BIKE</span></p>
+    <D8Head title="BY E-BIKE." sub={`${fromE} ${L('鎌倉の中の6つ。', 'Six places in Kamakura.')}`} id="sp-e-t">
+      <div slot="aside" class="sp8-book"><AppBook target={bookE} lang={lang} tone="pink" data-book-at="spots-ebike">{book}</AppBook></div>
+    </D8Head>
+    <ul class="sp8-grid sp8-grid--e">
+      {ebikeCards.map((c) => (
+        <li id={c.id}>
+          <D8PhotoCard src={c.src} alt={c.alt} ratio="3/2" title={c.name} jp={!en} sub={c.time} objectPosition={c.pos} sizes="(min-width: 1024px) 380px, 112px" row>
+            <span class="sp8-text">{c.text}</span>
+            {c.tag && <span class="d8-label sp8-meta">{c.tag}</span>}
+            {c.credit && <span class="sp8-cr">Photo: <a href={c.credit.src} target="_blank" rel="noopener">{c.credit.name}</a> / <a href={c.credit.licUrl} target="_blank" rel="noopener">{c.credit.license}</a>{en ? ' (cropped)' : '（切り抜き）'}</span>}
+          </D8PhotoCard>
+        </li>
+      ))}
+    </ul>
+    <div class="d8-block sp8-len">
+      <h3 class:list={['d8-h3', !en && 'd8-jp']}>{L('時間ごとの回り方', 'HOW FAR IN YOUR TIME')}</h3>
+      <D8Table head={[L('時間', 'TIME'), L('回れる所', 'WHERE')]} jpHead={!en} rows={ebikeByLength.map((r) => [r.k, en ? r.en : r.ja])} strong={[true, false]} class="sp8-len__t" />
+    </div>
+  </D8Section>
+
+  {/* TWO ROADS: 写真のカード2枚（字は写真の下）と予約。CHOPPER が先 */}
+  <D8Section labelledby="sp-two-t" class="sp8-two">
+    <D8Head title="TWO ROADS. ONE OBSESSION." id="sp-two-t" />
+    <div class="d8-split sp8-two__g">
+      <div class="sp8-two__i">
+        <D8PhotoCard href={pageHref('/chopper')} src="/assets/chopper/promo/R0006459.webp" alt={L('チョッパーとお客さん', 'A rider with a chopper')} ratio="16/9" title="CHOPPER" size="l" sub="1 of 1. Your Machine Awaits." objectPosition="50% 60%" />
+        <AppBook target={bookC} lang={lang} block data-book-at="spots-two-chopper">{book}</AppBook>
       </div>
-      {/* d5 最後の直し（final_judge 7）: 店の区切りは外し、出発の店への1行だけ */}
-      <p class="sp-shop" id="shops">{L('出発は鎌倉の店から。鎌倉駅から歩いて5分です。', 'Every ride starts at our shop in Kamakura, 5 minutes on foot from Kamakura Station.')} <a href={pageHref('/access')}>{L('行き方', 'How to get here')}<span aria-hidden="true"> ›</span></a></p>
-    </div>
-  </section>
-
-  <section class="app-sec app-pink sp-sec" id="ebike" aria-labelledby="sp-e-t">
-    <div class="app-wrap">
-      <AppHead title="By E-Bike." sub={L('免許なしで行ける、鎌倉の中の6つ。', 'Six places in Kamakura. No license needed.')} id="sp-e-t" />
-      <div class="d5-spots">
-        {photosFirst(ebikeSpots).map((sp, i) => <AppSpot spot={sp} lang={lang} i={i} spotsImg idAttr />)}
-      </div>
-      <p class="d5-len__h">{L('長さごとの回り方', 'WHAT FITS IN YOUR TIME')}</p>
-      <ul class="d5-len">
-        {ebikeByLength.map((r) => <li><AppTag tone="line">{r.k}</AppTag><span>{en ? r.en : r.ja}</span></li>)}
-      </ul>
-      <div class="d5-more sp-book"><AppBook target={bookE} tone="pink" data-book-at="spots-ebike">{book}</AppBook></div>
-    </div>
-  </section>
-
-
-  <section class="app-sec sp-two" aria-labelledby="sp-two-t">
-    <div class="app-wrap">
-      <AppHead title="Two Roads. One Obsession." id="sp-two-t" />
-      <div class="app-two">
-        <AppPhoto class="app-in sp-two__e">
-          <img src="/assets/ebike/ebike0035.webp" alt={L('鎌倉で E-BIKE に乗るお客さん', 'Riders with e-bikes in Kamakura')} loading="lazy" decoding="async" />
-          <a class="sp-two__lnk" href={pageHref('/ebike')} aria-label={L('E-BIKE のページ', 'E-BIKE page')}></a>
-          <Fragment slot="in">
-            <AppTag tone="pink">E-BIKE</AppTag>
-            <b class="app-h3">No License. Just Ride.</b>
-            <AppBook target={bookE} tone="pink" block data-book-at="spots-two-ebike">{book}</AppBook>
-          </Fragment>
-        </AppPhoto>
-        <AppPhoto class="app-in sp-two__c" style="--app-i:1">
-          <img src="/assets/chopper/promo/R0006459.webp" alt={L('チョッパーとお客さん', 'A rider with a chopper')} loading="lazy" decoding="async" />
-          <a class="sp-two__lnk" href={pageHref('/chopper')} aria-label={L('CHOPPER のページ', 'CHOPPER page')}></a>
-          <Fragment slot="in">
-            <AppTag>CHOPPER</AppTag>
-            <b class="app-h3">1 of 1. Your Machine Awaits.</b>
-            <AppBook target={bookC} block data-book-at="spots-two-chopper">{book}</AppBook>
-          </Fragment>
-        </AppPhoto>
+      <div class="sp8-two__i">
+        <D8PhotoCard href={pageHref('/ebike')} src="/assets/ebike/ebike0035.webp" alt={L('鎌倉で E-BIKE に乗るお客さん', 'Riders with e-bikes in Kamakura')} ratio="16/9" title="E-BIKE" size="l" sub="No License. Just Ride." objectPosition="50% 60%" />
+        <AppBook target={bookE} lang={lang} tone="pink" block data-book-at="spots-two-ebike">{book}</AppBook>
       </div>
     </div>
-  </section>
+  </D8Section>
 
-  <section class="app-sec" id="ask">
-    <div class="app-wrap">
-      <AppAsk links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper', lang) + '/#licenseCheck', avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
-    </div>
-  </section>
+  <D8Section id="ask" flush="top">
+    <AppAsk links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper', lang) + '/#licenseCheck', avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
+  </D8Section>
 </BaseLayout>
 
-<style>
-  .sp-top { padding-top: 0; }
-  .sp-shop { margin: 32px 0 0; padding: 14px 0; border-block: var(--app-line-w) solid var(--app-line); font-size: var(--app-fs-15); line-height: 1.6; }
-  .sp-shop a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  .sp-head { margin-top: 22px; }
-  .sp-hero { margin-top: 32px; aspect-ratio: 21 / 9; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); }
-  .sp-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
-  .sp-book { justify-content: flex-start; }
-  /* d7: 予約のカード（場所のカードの写真と同じ高さの枠・下にボタン） */
-  .sp-cta { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 0; padding: 24px; border-radius: var(--app-r-card); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); }
-  .sp-cta__t { margin: 0; font-family: var(--font-heading-jp); font-weight: 700; font-size: 20px; line-height: 1.35; }
-  :global(html[lang="en"]) .sp-cta__t { font-family: var(--app-font-head); font-weight: 800; font-style: italic; text-transform: uppercase; }
-  @media (min-width: 768px) { .sp-cta { aspect-ratio: 3 / 2; } }
-  .sp-book :global(.d5-book) { min-width: 320px; }
-  .sp-two :global(.app-photo) { aspect-ratio: 4 / 3; }
-  .sp-two :global(.app-photo > img) { object-position: 50% 60%; }
-  .sp-two__lnk { position: absolute; inset: 0; z-index: 1; }
-  :global(.sp-two__c) { order: -1; }
-  .sp-two :global(.app-photo__in) { z-index: 2; pointer-events: none; }
-  .sp-two :global(.app-photo__in .d5-book) { pointer-events: auto; }
-  .sp-two :global(.app-photo__in .app-h3) { margin: 6px 0 10px; }
-  @media (max-width: 767px) { .sp-book :global(.d5-book) { min-width: 0; width: 100%; } }
+<style is:global>
+  /* ===== 行く場所（d8・12/21 夜・紙の地）。部品の形は src/styles/d8.css と d8/*。ここは並べ方だけ（.sp8-*）。
+     is:global: 予約のボタンに data-astro-cid-… を足さないため ===== */
+  .sp8-top { padding: 16px 0 0; }
+  .sp8-crumb.d5-crumb { padding-top: 0; }
+  .sp8-crumb a { color: var(--d8-ink2); }
+  .sp8-crumb a:hover { color: var(--d8-ink); }
+  .sp8-crumb [aria-current="page"] { color: var(--d8-ink); }
+  .sp8-head { margin: 28px 0 0; }
+  .sp8-hero { margin: 28px calc(var(--d8-pad-x) * -1) 0; aspect-ratio: 16 / 9; overflow: hidden; background: var(--d8-band); }
+  .sp8-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+
+  .sp8-tag { margin: 0 0 16px; }
+  .sp8-book .d5-book { white-space: nowrap; }
+  /* カード（スマホは横の行・PC は写真が上） */
+  .sp8-grid { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--d8-line); }
+  .sp8-grid > li { min-width: 0; scroll-margin-top: calc(var(--br-head-h) + 64px); }
+  .sp8-grid .d8-card--row { align-items: flex-start; padding-block: 16px; }
+  .sp8-grid .d8-card--row .d8-card__ph { width: 112px; aspect-ratio: 1 / 1; }
+  .sp8-text { display: block; margin-top: 6px; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink); }
+  html[lang="ja"] .sp8-text { font-size: 14px; line-height: 1.8; line-break: strict; word-break: auto-phrase; }
+  .sp8-meta { display: block; margin-top: 10px; }
+  .sp8-more { display: inline-block; margin-top: 10px; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .sp8-cr { display: block; margin-top: 8px; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.5; color: var(--d8-ink3); }
+  .sp8-cr a { color: inherit; text-decoration: underline; text-underline-offset: 2px; position: relative; z-index: 1; }
+  .sp8-shop { margin: 32px 0 0; padding-top: 20px; border-top: 2px solid var(--d8-rule); font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; }
+  .sp8-shop .d8-link { display: inline-flex; align-items: center; min-height: 44px; margin-left: 8px; }
+  .sp8-len__t { margin-top: 20px; }
+  .sp8-len__t td:first-child { white-space: nowrap; font-family: var(--d8-font-d); font-style: italic; font-weight: 800; font-size: 20px; }
+  .sp8-two__i { display: flex; flex-direction: column; gap: 20px; }
+  .sp8-two__i .d8-card__sub { font-family: var(--d8-font-d); font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; color: var(--d8-ink2); }
+
+  @media (max-width: 767px) {
+    .sp8-head .d8-head__aside, .sp8-sec .d8-head__aside { width: 100%; }
+    .sp8-book, .sp8-book .d5-book { width: 100%; }
+  }
+  @media (min-width: 768px) {
+    .sp8-hero { margin-inline: 0; aspect-ratio: 21 / 9; }
+    .sp8-grid { border-top: 0; gap: 44px 24px; }
+    .sp8-grid .d8-card--row { flex-direction: column; align-items: stretch; gap: 0; padding-block: 0; border-bottom: 0; }
+    .sp8-grid .d8-card--row .d8-card__ph { width: 100%; aspect-ratio: 3 / 2; }
+    .sp8-grid .d8-card--row .d8-card__b { padding-top: var(--d8-gap-ph); }
+    .sp8-grid--c, .sp8-grid--e { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sp8-two__g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .sp8-len { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; align-items: start; }
+    .sp8-len__t { margin-top: 0; }
+  }
+  @media (min-width: 1024px) {
+    .sp8-top { padding-top: 20px; }
+    .sp8-head { margin-top: 36px; }
+    .sp8-hero { margin-top: 40px; }
+    /* CHOPPER: 6 列の格子に 上2枚（3列ずつ）・下3枚（2列ずつ） */
+    .sp8-grid--c { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .sp8-grid--c > li { grid-column: span 2; }
+    .sp8-grid--c > li:nth-child(-n+2) { grid-column: span 3; }
+    .sp8-grid--c > li:nth-child(-n+2) .d8-card__t { font-size: var(--d8-fs-h3); }
+    .sp8-grid--e { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sp8-text { font-size: 16px; }
+    html[lang="ja"] .sp8-text { font-size: 15px; }
+    .sp8-grid > li { max-width: none; }
+    .sp8-grid .sp8-text { max-width: 34em; }
+  }
 </style>

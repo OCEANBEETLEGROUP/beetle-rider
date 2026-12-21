@@ -29,20 +29,22 @@
  * 2026-12-15 夜（段 4・方向を決める回・係 C・紙 ~/brdesign_work/d4/DIRECTION.md の 2-3）: 足したのは2つだけ（ピンクの地・絵・ルールの文は変えていない）。
  *   ・（12/16 直し: 頭の「このページの順番」（In This Order）は外した。すぐ上のタブ＝ルール1・ルール2・3・ルール4・小さなルール4つ と同じ選択の二重だったため。TAKE 12/11「同じ選択を小さくもう1つ置かない」。タブの札がもう番号付き）
  *   ・終わりに「料金を見る」（/ebike/#price）のボタンと、DM への入口（AppAsk・E-BIKE のアカウント）
+ * d8（12/21 夜・第2波 B・DESIGN_BRIEF 4・5-5）: 紙の地（theme="paper"）。区画の順・ルールの文（rulesCopy）・絵（illust/*）は変えていない
+ *   ・ピンクの地をやめた（4-1）。絵は透過で白い線と墨の面＝紙の上では白が溶けるので、絵だけをピンクの面（12/07 に TAKE が決めた地の色・#B42550）に置いた。
+ *     ピンクの面は絵の箱だけ（ページの地にはしない）。走る位置の絵の自転車の道のピンクも前と同じに見える
+ *   ・題は D8 の斜めの h1・ルールの番号は墨の札・○×の行は線で区切った行（箱にしない）・小さなルールも同じ行
+ *   ・予約のボタンは AppBook（ピンク・「空いてる日を見る／CHECK OPEN DATES」）。終わりの FAQ へは線のボタン
+ *   ・題の下の一言から「3分で読めます」を外した（4-9 の 4）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
 import AppBook from '../../components/app/AppBook.astro';
 import { bookingUrl } from '../../lib/booking';
 import AppCrumb from '../../components/app/AppCrumb.astro';
 import AppBar from '../../components/app/AppBar.astro';
-import AppBtn from '../../components/app/AppBtn.astro';
-import AppTag from '../../components/app/AppTag.astro';
-import AppIbtn from '../../components/app/AppIbtn.astro';
 import AppAsk from '../../components/app/AppAsk.astro';
-import AppIc from '../../components/app/AppIc.astro';
-import BookButton from '../BookButton.astro';
+import D8Section from '../d8/D8Section.astro';
+import D8Btn from '../d8/D8Btn.astro';
 import { t } from '../../i18n/index';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { rulesCopy, splitRule, lines } from '../../components/ebike/rulesCopy';
@@ -90,100 +92,99 @@ const plansHref = localePath('/ebike', lang) + '#plans';
 // 段 4: DM の行き先（終わりの「料金を見る」は d5 sloppy_list 43 で外した＝予約のボタンと同じ所へ行っていた）
 const priceHref = localePath('/ebike/', lang) + '#price';
 // d5 sloppy_list 44: 題の下の一言（rulesCopy の sub は変えず、このページで替える。「海はあなたのものです」の飾りを外し、ルールの数をタブの区切りに合わせた）
-const lead = en ? 'Four big rules and four small ones. A 3-minute read.' : '大きなルールが4つ、小さなルールが4つ。3分で読めます。';
+const lead = en ? 'Four big rules and four small ones.' : '大きなルールが4つ、小さなルールが4つ。';
+const bookLabel = en ? 'CHECK OPEN DATES' : '空いてる日を見る';
+const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
 ---
 
-<BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="ebike" headerLogo="ebike">
-  {/* 地は E-BIKE のピンク（TAKE 12/07）。読み物のページなので、PC でも真ん中の1列（.rl-col） */}
-  <div class="app-pink rl">
-
-    {/* ページの題 */}
-    <header class="app-wrap rl-top">
+<BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="ebike" headerLogo="ebike" theme="paper">
+  <div class="rl8">
+    {/* ページの題（読み物のページ＝PC でも真ん中の1列 .rl-col） */}
+    <header class="d8-wrap rl-top">
       <AppCrumb items={[{ label: 'E-BIKE', href: localePath('/ebike', lang) + '/' }, { label: 'RIDE RULES' }]} class="rl-crumb" />
       <div class="rl-col">
-        <SectionTitle size="page" as="h1" rule={false} reveal={false} label={L.label} heading={L.heading} />
-        <p class:list={['rl-lead', !en && 'br-mt']}>{lead}</p>
+        <p class="d8-kicker">{L.label}</p>
+        <h1 class="d8-h1" set:html={L.heading} />
+        <p class="d8-lead">{lead}</p>
       </div>
     </header>
 
-    {/* ページの中のタブ（ルールの番号と「小さなルール4つ」＝前の目次の言葉）。今読んでいるルールのタブが白くなる（土台の AppRuntime の 7） */}
-    <AppTabs label={en ? 'On this page' : 'このページの中'} items={toc.map((x) => ({ label: x.no || x.title, href: x.href }))}>
-      <span class="app-tabs__price">{en ? `FROM ${fromPrice}` : `${fromPrice}〜`}</span>
-      <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" small data-book-at="rules-tabs">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+    {/* ページの中のタブ（ルールの番号と「小さなルール4つ」）。PC は右に値段と予約 */}
+    <AppTabs label={en ? 'On this page' : 'このページの中'} items={toc.map((x) => ({ label: x.no || x.title, href: x.href }))} price={en ? `FROM ${fromPrice}` : `${fromPrice}〜`}>
+      <AppBook target={ebT} tone="pink" small data-book-at="rules-tabs">{bookLabel}</AppBook>
     </AppTabs>
 
-    <div class="app-wrap">
+    <div class="d8-wrap">
       <div class="rl-col">
 
-        <section class="rl-sec rl-idea" data-prose>
-          <SectionTitle size="sub" label={L.bigIdea} heading={L.bigIdeaTitle} />
-          <p class:list={['rl-body', !en && 'br-mt']}>{brk(L.bigIdeaBody, { en: ', ' }).map((x, i) => <>{i > 0 && <br />}{x.split(NW_RE).map((p) => (NW_WORDS.includes(p) ? <span class="hm-nw">{p}</span> : p))}</>)}</p>
-          <p class:list={['rl-say', !en && 'br-m']}>“{L.bigIdeaQuote}”</p>
+        <section class="rl-sec rl-idea">
+          <p class="d8-kicker">{L.bigIdea}</p>
+          <h2 class:list={['d8-h2', !en && 'd8-jp']}>{L.bigIdeaTitle}</h2>
+          <p class="d8-body rl-body">{brk(L.bigIdeaBody, { en: ', ' }).map((x, i) => <>{i > 0 && <br />}{x.split(NW_RE).map((p) => (NW_WORDS.includes(p) ? <span class="hm-nw">{p}</span> : p))}</>)}</p>
+          <p class:list={['rl-say', !en && 'rl-say--jp']}>“{L.bigIdeaQuote}”</p>
         </section>
 
         {/* ルール1: 信号 */}
         <section class="rl-sec" id="rule-1">
-          <h2 class="rl-h">{r1.no && <AppTag tone="white" jp={!en}>{r1.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r1.title}</span></h2>
-          <RuleSignal label={L.imgAltSignal} class="rl-art" />
-          <ul class="app-list rl-list">
-            {L.r1do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
-            {L.r1dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+          <h2 class="rl-h">{r1.no && <span class:list={['d8-tag d8-tag--ink', !en && 'd8-jp']}>{r1.no}</span>}<span class:list={['rl-h__t', !en && 'rl-h__t--jp']}>{r1.title}</span></h2>
+          <div class="rl-artbox"><RuleSignal label={L.imgAltSignal} class="rl-art" /></div>
+          <ul class="rl-list">
+            {L.r1do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--do" role="img" aria-label="OK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r1dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
-          <p class="rl-note">{brk(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</>)}</p>
+          <p class="d8-note rl-note">{brk(L.r1note).map((x, i) => <>{i > 0 && <br />}{x.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</>)}</p>
         </section>
 
-        {/* ルール2・3: 左側通行＋左端。絵は 道路＝墨・歩道＝グレー・正しい走り方＝緑の矢印とチェック（8回目・TAKE 12/10「正解の車道黒は分かりずらい」）。
-             だめな所は前のまま白い細い線。行の ✓ は絵と同じ緑（.rl-mark--go）・× は絵と同じ白い輪（.rl-mark--ghost） */}
+        {/* ルール2・3: 左側通行＋左端。行の ✓ は絵と同じ緑・× は絵と同じ白い輪（絵の面の色の上で見える形は下の CSS） */}
         <section class="rl-sec" id="rule-2">
-          <h2 class="rl-h">{r2.no && <AppTag tone="white" jp={!en}>{r2.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r2.title}</span></h2>
-          {/* レーンの名前（前の図に字で書いてあった3つ。言葉は前の図のまま）: 絵の上に HTML で置き、短い線でレーンを指す。読み上げは絵の alt の文があるので重ねない */}
-          <div class="rl-pos">
-            <div class="rl-lanes" aria-hidden="true" lang={en ? 'en' : 'ja'}>
-              {lanes.map((l) => <span class="rl-lane" style={`--x:${l.x}%`}>{en ? l.en : l.name}</span>)}
+          <h2 class="rl-h">{r2.no && <span class:list={['d8-tag d8-tag--ink', !en && 'd8-jp']}>{r2.no}</span>}<span class:list={['rl-h__t', !en && 'rl-h__t--jp']}>{r2.title}</span></h2>
+          <div class="rl-artbox">
+            <div class="rl-pos">
+              <div class="rl-lanes" aria-hidden="true" lang={en ? 'en' : 'ja'}>
+                {lanes.map((l) => <span class="rl-lane" style={`--x:${l.x}%`}>{en ? l.en : l.name}</span>)}
+              </div>
+              <RulePosition label={altPosition} class="rl-art" />
             </div>
-            <RulePosition label={altPosition} class="rl-art" />
           </div>
-          <ul class="app-list rl-list">
-            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--go" role="img" aria-label="OK"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
-            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--ghost" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+          <ul class="rl-list">
+            {L.r2do.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--go" role="img" aria-label="OK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
+            {L.r2dont.map((x) => <li class="rl-li"><span class="rl-mark rl-mark--ghost" role="img" aria-label="NG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" /></svg></span><span>{brk(x).map((s, i) => <>{i > 0 && <br />}{s}</>)}</span></li>)}
           </ul>
         </section>
 
-        {/* ルール4: 二段階右折（今の動く絵。下の 1｜2 は .app-seg） */}
+        {/* ルール4: 二段階右折（今の動く絵。下の 1｜2 の切り替えは絵の部品のまま） */}
         <section class="rl-sec" id="rule-4">
-          <h2 class="rl-h">{r4.no && <AppTag tone="white" jp={!en}>{r4.no}</AppTag>}<span class:list={['rl-h__t', !en && 'br-m']}>{r4.title}</span></h2>
-          <RuleTwoStep label={altTwoStep} segLabel={r4.title} lang={lang} class="rl-art" />
-          <ol class="app-list rl-list">
+          <h2 class="rl-h">{r4.no && <span class:list={['d8-tag d8-tag--ink', !en && 'd8-jp']}>{r4.no}</span>}<span class:list={['rl-h__t', !en && 'rl-h__t--jp']}>{r4.title}</span></h2>
+          <div class="rl-artbox rl-artbox--two"><RuleTwoStep label={altTwoStep} segLabel={r4.title} lang={lang} class="rl-art" /></div>
+          <ol class="rl-list">
             {L.r4steps.map((x, i) => <li class="rl-li"><span class="rl-mark rl-mark--n">{i + 1}</span><span>{x}</span></li>)}
-            <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg class="br-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{L.r4dont.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</span></li>
+            <li class="rl-li"><span class="rl-mark rl-mark--dont" role="img" aria-label="NG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg></span><span>{L.r4dont.split('E-BIKE').map((p, j) => <>{j > 0 && <span class="hm-nw">E-BIKE</span>}{p}</>)}</span></li>
           </ol>
         </section>
 
-        {/* 小さなルール4つ（行のまとまり: 頭に小さな絵・名前・説明） */}
+        {/* 小さなルール4つ（行: 頭に小さな絵・名前・説明。小さな絵は墨の四角の面の上） */}
         <section class="rl-sec" id="rule-small">
-          <h2 class="rl-h"><span class:list={['rl-h__t', !en && 'br-m']}>{L.smallTitle}</span></h2>
-          <dl class="app-list rl-small">
+          <h2 class="rl-h"><span class:list={['rl-h__t', !en && 'rl-h__t--jp']}>{L.smallTitle}</span></h2>
+          <dl class="rl-small">
             {L.small.map(([title, body], i) => (
               <div class="rl-small__row">
-                <dt><RuleIcon name={smallIcons[i]} class="rl-small__ic" />{title}</dt>
+                <dt><span class="rl-small__icbox"><RuleIcon name={smallIcons[i]} class="rl-small__ic" /></span>{title}</dt>
                 <dd>{body}</dd>
               </div>
             ))}
           </dl>
-          <p class="rl-safety"><strong>{L.safetyTitle}:</strong> {L.safety}</p>
+          <p class="d8-body rl-safety"><strong>{L.safetyTitle}:</strong> {L.safety}</p>
         </section>
 
         {/* 一行まとめ ＋ 予約へ ＋ FAQ へ */}
         <section class="rl-sec rl-end">
-          <p class:list={['rl-say rl-say--end', !en && 'br-m']}>{L.oneLine}</p>
+          <p class:list={['rl-say rl-say--end', !en && 'rl-say--jp']}>{L.oneLine}</p>
           <div class="rl-cta">
-            {/* d5 sloppy_list 43: 予約のボタンは予約の画面へ（BookButton・E-BIKE のクラス）。字は今のまま */}
-            <BookButton target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} class={`app-btn app-btn--lg app-btn--block${en ? '' : ' app-btn--jp'} rl-cta__btn`}>{L.cta}<span class="app-btn__go"><AppIc name="cal" size="s" /></span></BookButton>
-            <AppBtn tone="line" jp={!en} href={localePath('/faq', lang) + '#ebike'}>{L.faqLink}</AppBtn>
+            <AppBook target={ebT} tone="pink" block data-book-at="rules-end">{L.cta}</AppBook>
+            <D8Btn href={localePath('/faq', lang) + '#ebike'} jp={!en}>{L.faqLink}</D8Btn>
           </div>
         </section>
 
-        {/* 段 4: DM への入口（E-BIKE のアカウント・W10）。先に見る行は値段・空いている日・行き方 */}
         <section class="rl-sec rl-ask" id="ask">
           <AppAsk product="ebike" links={{ price: priceHref, avail: bookingUrl({ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }) }} />
         </section>
@@ -192,100 +193,97 @@ const lead = en ? 'Four big rules and four small ones. A 3-minute read.' : '大�
     </div>
   </div>
 
-  {/* スマホの下のバー（1023px まで）: E-BIKE の値段・DM の丸（前の左下の DM の浮きボタンと同じ行き先 beetlerider_ebike。バーのあるページは浮きボタンが出ない）・予約（E-BIKE のページの料金のカードへ）。終わりのボタンが画面にある間は引っこむ */}
-  <AppBar pink label={en ? 'Booking' : '予約'}>
-    <p class="app-bar__t">E-BIKE<b>{en ? `FROM ${fromPrice}` : `${fromPrice}〜`}</b></p>
-    <AppIbtn icon="dm" label={en ? 'Message us on Instagram' : 'InstagramでDMする'} href="https://ig.me/m/beetlerider_ebike" target="_blank" rel="noopener" />
-    <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" data-book-at="rules-bar">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+  <AppBar pink label={en ? 'Booking' : '予約'} name="E-BIKE" price={en ? `FROM ${fromPrice}` : `${fromPrice}〜`}>
+    <AppBook target={ebT} tone="pink" data-book-at="rules-bar">{bookLabel}</AppBook>
   </AppBar>
 </BaseLayout>
 
 <style>
   /* ===========================================================================
-     E-BIKE の交通ルールのページ（7回目・2026-12-09・KIT.md 4-2）。土台の部品（src/styles/app.css）の上に、このページの組みだけ書く。
-     字の大きさは土台の段（--app-fs-*）。地はピンク（.app-pink）。絵は透過のまま、枠も面も付けずに置く
+     E-BIKE の交通ルールのページ（d8・紙の地）。読み物＝真ん中の1列 760px。絵だけピンクの面の上
      =========================================================================== */
-  .rl { padding-bottom: 0; }
   .rl-col { max-width: 760px; margin-inline: auto; }
-  .rl-top { padding-top: var(--app-sec-y); padding-bottom: 0; }
-  /* 区切りの上と下は同じ広さ（土台の --app-sec-y・LEAD.md N）。区切りの間はその2倍 */
-  .rl-sec { padding-block: var(--app-sec-y); }
-  .rl-lead { max-width: 42em; margin-top: -4px; font-size: var(--app-fs-15); line-height: var(--app-lh); color: #fff; }
-  .rl-lead.br-mt { font-size: var(--app-fs-17); line-height: 2.05; text-wrap: pretty; }
+  .rl-top { padding-bottom: 32px; }
+  .rl8 :global(.d5-crumb a) { color: var(--d8-ink2); }
+  .rl8 :global(.d5-crumb a:hover) { color: var(--d8-ink); }
+  .rl8 :global(.d5-crumb [aria-current="page"]) { color: var(--d8-ink); }
+  .rl-top .rl-col { padding-top: 32px; }
+  .rl-sec { padding-block: 56px; }
+  .rl-sec + .rl-sec { border-top: 1px solid var(--d8-line); }
+  .rl-idea { padding-top: 48px; }
+  .rl-idea .d8-h2 { margin-top: 0; }
+  .rl-body { margin-top: 20px; text-wrap: pretty; }
+  .rl-say { margin: 24px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 19px; line-height: 1.6; color: var(--d8-ink); }
+  .rl-say--jp { font-family: var(--d8-font-jp); font-weight: 700; font-size: 18px; line-height: 1.8; }
 
-  /* ---- ルールの題: 番号の白い札（読める大きさ）＋題 ---- */
-  .rl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 18px; font-family: var(--app-font-head); font-weight: 800; font-size: var(--app-fs-22); line-height: 1.4; color: #fff; }
-  .rl-h :global(.app-tag) { flex: none; min-height: 34px; padding-inline: 14px; font-size: var(--app-fs-15); }
-  .rl-h__t.br-m { font-size: var(--app-fs-22); }
-  .rl-h__t:not(.br-m) { font-style: italic; text-transform: uppercase; font-size: var(--app-fs-26); line-height: 1.1; }
+  /* ---- ルールの題: 墨の札（番号）＋題 ---- */
+  .rl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 24px; }
+  .rl-h .d8-tag { min-height: 32px; padding-inline: 12px; font-size: 15px; }
+  .rl-h__t { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: var(--d8-fs-h3); line-height: 1.05; text-transform: uppercase; color: var(--d8-ink); }
+  .rl-h__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 22px; line-height: 1.45; text-transform: none; }
 
-  /* ---- 大原則 ---- */
-  .rl-idea :global(.br-sec-head--sub .br-title__jp) { font-size: var(--app-fs-26); line-height: 1.4; }
-  .rl-body { max-width: 42em; font-size: var(--app-fs-15); line-height: var(--app-lh); color: #fff; text-wrap: pretty; }
-  .rl-body:not(.br-mt) { font-weight: 500; max-width: 34em; }
-  .rl-body.br-mt { font-size: var(--app-fs-16); line-height: 2.05; }
-  .rl-say { margin-top: 24px; font-size: var(--app-fs-sub); font-weight: 700; line-height: 1.6; color: #fff; }   /* 語りの一言（THE BIG IDEA の引用・最後の一言）。8回目の追加 12/10: スマホ 22・PC 26 → 19 */
-  .rl-say.br-m { font-size: var(--app-fs-sub); line-height: 1.8; }
-
-  /* ---- 絵（透過・1列の幅いっぱい） ---- */
-  /* 絵は 600px まで・真ん中（3つの絵を同じ幅に。走る位置の絵と同じ） */
-  .rl :global(.rl-art) { max-width: 600px; margin: 4px auto 0; }
-  .rl-pos { max-width: 600px; margin: 4px auto 0; }
+  /* ---- 絵: 白い線と墨の面の透過の絵なので、ピンクの面（12/07 の TAKE の地の色）の上に置く。角 0 ---- */
+  .rl-artbox { padding: 28px 20px; background: var(--d8-pink); }
+  .rl-artbox--two { padding-bottom: 16px; }
+  .rl8 :global(.rl-art) { max-width: 600px; margin: 0 auto; }
+  .rl-pos { max-width: 600px; margin: 0 auto; }
   .rl-pos :global(.rl-art) { margin-top: 0; }
   .rl-lanes { position: relative; height: 26px; margin-bottom: -1.4%; }
-  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-size: var(--app-fs-13); font-weight: 700; line-height: 1; color: #fff; white-space: nowrap; }
+  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-family: var(--d8-font-d); font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 1; color: #fff; white-space: nowrap; }
+  .rl-lane:lang(ja) { font-family: var(--d8-font-jp); letter-spacing: 0; }
   .rl-lane::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: #fff; }
   @media (max-width: 399px) {
-    .rl-lane { font-size: var(--app-fs-12); }
     .rl-lane:nth-child(1) { translate: calc(-50% - 4px) 0; }
     .rl-lane:nth-child(1)::after { margin-left: 3px; }
     .rl-lane:nth-child(2) { translate: calc(-50% + 4px) 0; }
     .rl-lane:nth-child(2)::after { margin-left: -5px; }
   }
-  .rl :global(.il--position) { max-width: 600px; margin-inline: auto; }
+  /* 二段階右折の 1｜2 と「もう一度」（絵の部品の土台の切り替え）: ピンクの面の上で白い字のまま */
+  .rl-artbox--two :global(.il-two__ctl) { margin-top: 16px; }
+  .rl-artbox--two { --app-sunk: var(--d8-pink-low); --app-line: #FFFFFF59; --app-fg: #fff; --app-r-ctl: 2px; --app-r-tag: 2px; }
+  .rl-artbox--two :global(.app-seg__b[aria-pressed="true"]) { color: var(--d8-ink); }
+  .rl-artbox--two :global(.il-two__replay) { color: #fff; }
 
-  /* ---- ○× の行（行のまとまり .app-list）。行の頭の印は絵の中の印と同じ形 ---- */
-  .rl-list { margin-top: 20px; }
-  .rl-li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 18px; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.8; color: #fff; }
-  .rl-li > span:last-child { padding-top: 2px; }
-  .rl-mark { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border-radius: var(--app-r-pill); font-family: var(--app-font-head); font-weight: 800; font-style: normal; font-size: var(--app-fs-19); line-height: 1; }
+  /* ---- ○× の行（線で区切る・箱にしない）。行の頭の印は絵の中の印と同じ意味 ---- */
+  .rl-list { margin: 20px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--d8-line); }
+  .rl-li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--d8-line); font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink); }
+  .rl-li > span:last-child { padding-top: 3px; }
+  .rl-mark { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border-radius: var(--d8-r); font-family: var(--d8-font-d); font-weight: 800; font-size: 19px; line-height: 1; }
   .rl-mark svg { width: 20px; height: 20px; stroke-width: 3; }
-  /* 正しい＝白に墨のチェック。だめ（ルール1・4）＝赤に白い ×・墨の縁（絵と同じ）。番号＝白の四角。8回目（12/10・TAKE「角丸多すぎます」）に丸をやめて角 0 に、9回目（12/10・TAKE「若干角丸にしてほしい」）から印は四角に少しだけ角（--app-r-pill） */
-  .rl-mark--do { background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); }
-  .rl-mark--dont { background: var(--color-brand); color: #fff; box-shadow: inset 0 0 0 2px var(--color-ink); }
-  .rl-mark--n { border-radius: var(--app-r-ctl); background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); padding-bottom: 1px; }
-  /* 正しい（ルール2・3）＝緑に白いチェック・白い縁（走る位置の絵のチェックと同じ。8回目 12/10） */
-  .rl-mark--go { background: #2FB67C; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
-  /* だめ（ルール2・3）＝白い細い輪に白い ×（走る位置の絵の × と同じ。12/09） */
-  .rl-mark--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+  .rl-mark--do { background: var(--d8-ink); color: #fff; }
+  .rl-mark--dont { background: var(--d8-red); color: #fff; }
+  .rl-mark--n { background: var(--d8-white); color: var(--d8-ink); box-shadow: inset 0 0 0 2px var(--d8-ink); }
+  .rl-mark--go { background: #2FB67C; color: #fff; }        /* 走る位置の絵の緑のチェックと同じ（絵は変えない） */
+  .rl-mark--ghost { background: transparent; color: var(--d8-ink); box-shadow: inset 0 0 0 2px var(--d8-ink); }
   .rl-mark--ghost svg { stroke-width: 2.6; }
-  .rl-note { max-width: 42em; margin-top: 16px; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.85; color: #fff; }
+  .rl-note { margin-top: 16px; font-size: 14px; }
 
   /* ---- 小さなルール ---- */
-  .rl-small { margin: 0; }
-  .rl-small__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 18px; color: #fff; }
-  .rl-small__row > dt { display: flex; align-items: center; gap: 12px; font-family: var(--app-font-head); font-weight: 800; font-size: var(--app-fs-19); line-height: 1.25; }
-  .rl-small :global(.rl-small__ic) { flex: none; width: 36px; height: 36px; }
-  .rl-small__row > dd { margin: 0; font-size: var(--app-fs-15); line-height: 1.8; }
-  .rl-safety { max-width: 42em; margin-top: 18px; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.85; color: #fff; }
+  .rl-small { margin: 0; border-top: 1px solid var(--d8-line); }
+  .rl-small__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); color: var(--d8-ink); }
+  .rl-small__row > dt { display: flex; align-items: center; gap: 14px; font-family: var(--d8-font-b); font-weight: 700; font-size: 17px; line-height: 1.35; }
+  .rl-small__icbox { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--d8-pink); }
+  .rl-small :global(.rl-small__ic) { width: 32px; height: 32px; }
+  .rl-small__row > dd { margin: 0; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink2); }
+  .rl-safety { margin-top: 20px; }
   .rl-safety strong { font-weight: 700; }
 
   /* ---- 一行まとめと予約のボタン ---- */
   .rl-say--end { margin-top: 0; }
-  .rl-cta { display: grid; gap: 14px; justify-items: start; margin-top: 24px; }
-  .rl-cta :global(.rl-cta__btn) { white-space: normal; text-align: center; line-height: 1.2; }
+  .rl-cta { display: grid; gap: 16px; justify-items: start; margin-top: 28px; }
+  .rl-cta > :global(*) { width: 100%; }
+  .rl-ask { padding-top: 0; }
+  .rl-end + .rl-ask { border-top: 0; }
 
   @media (min-width: 768px) {
-    .rl-h { font-size: var(--app-fs-26); }
-    .rl-h__t.br-m { font-size: var(--app-fs-26); }
     .rl-small__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 6px 24px; }
-    /* d5（43）: ボタンは2つ＝予約を1行目いっぱい、FAQ を2行目（「料金を見る」は外した） */
+    .rl-artbox { padding: 36px 40px; }
+    .rl-cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   }
   @media (min-width: 1024px) {
-    /* ページの中のタブの行（PC）を、題と中身の列（.rl-col・760px・真ん中）にそろえる（12/10 別の目）。止まる位置と高さは土台のまま・横の幅だけ */
-    .rl :global(.app-tabs__in) { max-width: calc(760px + var(--app-pad-x) * 2); }
-    /* 印（数字・○×）は PC で 36px（LEAD.md D） */
-    .rl-li { grid-template-columns: 36px minmax(0, 1fr); gap: 16px; padding: 18px 22px; font-size: var(--app-fs-16); }
+    .rl-sec { padding-block: 72px; }
+    .rl8 :global(.app-tabs__in) { max-width: calc(760px + var(--d8-pad-x) * 2); }
+    .rl-li { grid-template-columns: 36px minmax(0, 1fr); gap: 16px; }
     .rl-mark { width: 36px; height: 36px; }
     .rl-mark svg { width: 22px; height: 22px; }
   }

@@ -1,34 +1,46 @@
 ---
+/**
+ * 車両1台のページ（/chopper/<名前>/・/en/chopper/<名前>/）
+ * 2026-12-21 夜（d8・DESIGN_BRIEF 5-5 の 1・紙の地）: 区画の順と形を組み直した。前の歴史（r7・d5・d7）は git の履歴に。
+ *   上から: 1 トップ（パンくず → PC は 7:5＝左に写真のスライダーと小さい写真の列／右に名前・1行・札・値段・予約・免許への字のリンク）→ 2 タブ（4つ・右に値段と小さい予約）→
+ *   3 PRICE #plans（帯の色の上に白い面2枚 DAY RIDE／MULTI-DAY・その下にタンデムの1行・INCLUDED／EXTRAS・Details）→ 4 SPECIFICATIONS #specs（表）→
+ *   5 免許 #licenseCheck（帯の色・LicenseCard variant="d8"）→ 6 BEFORE YOU RIDE #beforeYouRide（深い帯・chopper/ByrBand＝/chopper/ と同じ）→
+ *   7 予約の流れ（D8BookFlow・この車両を選んだ状態で予約へ）→ 8 ほかの車両の棚 #otherMachines → 下のバー
+ *   ・変えていないもの: スライダーの id とスクリプト（slider・sliderTrack・sliderPrev・sliderNext・sliderCurrent・sliderTotal・sliderDots・thumbStrip）・
+ *     #plans・#planCards・#floatingCta・予約のボタンの属性（data-testid="widget-book-button"・data-book-at・行き先は src/lib/booking.ts）・メンテナンスと COMING SOON の止め方・
+ *     値段（prices.ts）・車両の情報（CMS の名前・写真・ベース・型・仕様・BUILD・PAINT）・SEO の題と説明・OGP の画像
+ *   ・タンデムの条件の文（前の TandemPanel）は /chopper/#faq-tandem（FAQ のタンデムの答えの下）にある＝ここは1行と字のリンク（W49）
+ *   ・前の RideRules（数える板・問い）は /chopper/ と同じ ByrBand に替えた（RideRules の部品は消していない）
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getImage } from 'astro:assets';
 import CmsImage from '../../components/CmsImage.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
 import AppBar from '../../components/app/AppBar.astro';
-import AppBtn from '../../components/app/AppBtn.astro';
 import AppIbtn from '../../components/app/AppIbtn.astro';
 import AppIc from '../../components/app/AppIc.astro';
-import AppList from '../../components/app/AppList.astro';
-import AppRow from '../../components/app/AppRow.astro';
-import Shelf from '../../components/ui/Shelf.astro';
+import AppCrumb from '../../components/app/AppCrumb.astro';
+import AppBook from '../../components/app/AppBook.astro';
+import AppFees from '../../components/app/AppFees.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
-import { getVehicles } from '../../lib/microcms';
-import BookButton from '../../components/BookButton.astro';
-import BokunLoader from '../../components/BokunLoader.astro';
-import { bookingAvailable } from '../../lib/booking';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
-import RideRules from '../../components/chopper/RideRules.astro';
+import ByrBand from '../../components/chopper/ByrBand.astro';
+import BokunLoader from '../../components/BokunLoader.astro';
+import D8Section from '../../components/d8/D8Section.astro';
+import D8Head from '../../components/d8/D8Head.astro';
+import D8PriceRows from '../../components/d8/D8PriceRows.astro';
+import D8Table from '../../components/d8/D8Table.astro';
+import D8Details from '../../components/d8/D8Details.astro';
+import D8BookFlow from '../../components/d8/D8BookFlow.astro';
+import { getVehicles } from '../../lib/microcms';
+import { bookingAvailable } from '../../lib/booking';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import type { Vehicle } from '../../lib/microcms';
 import { noDash } from '../text/noDash';
-import AppCrumb from '../../components/app/AppCrumb.astro';
-import AppBook from '../../components/app/AppBook.astro';
-import AppProgress from '../../components/app/AppProgress.astro';
-import AppTag from '../../components/app/AppTag.astro';
-import TandemPanel from '../../components/chopper/TandemPanel.astro';
 import { isTandem } from '../../data/tandem';
-import { extras, yen as yenD5, chopperDay, chopperMulti } from '../../data/prices';
+import { multiCols } from '../../data/d4copy';
+import { extras, yen as yenD5, chopperDay, chopperMulti, perDay, daysLabel, daysJa, hoursLabel } from '../../data/prices';
 
 interface Props {
   vehicle: Vehicle;
@@ -154,7 +166,32 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   status: v.status?.[0] || 'active',
 }));
 
-// 約束ごと（chopper.faq.*）・語り・THINK YOU CAN HANDLE THIS? は共通の部品 chopper/RideRules（CHOPPER の一覧と同じ・2026-12-02 点検の直し）
+// ---- d8（12/21 夜）: ここから下で使う物 ----
+const L2 = (ja: string, e: string) => (en ? e : ja);
+const book = L2('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
+const per4 = `¥${dayPriceFormatted} / 4H`;
+const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
+// DAY RIDE の3行（行ける所の1行は /chopper/ の PRICE. と同じ字）。8 HOURS だけ墨の面（M18）
+const dayNotes: Record<number, string> = { 4: L2('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama'), 6: L2('海沿いをもっと先まで', 'Further down the coast'), 8: L2('箱根まで日帰り', 'Hakone and back') };
+const dayRows = chopperDay.map((p) => ({ label: hoursLabel(p.hours), note: dayNotes[p.hours], price: yenD5(p.yen), strong: p.hours === 8 }));
+// MULTI-DAY の表（2〜7日は見せる・8〜14日は開く行）
+const dl = (d: number) => (en ? daysLabel(d) : daysJa(d));
+const mRow = (m: { days: number; yen: number }) => [dl(m.days), yenD5(m.yen), yenD5(perDay(m))];
+const mHead = [multiCols.days[lang], multiCols.total[lang], multiCols.perDay[lang]];
+const mFirst = chopperMulti.filter((m) => m.days <= 7);
+const mRest = chopperMulti.filter((m) => m.days > 7);
+const mSpan = mRest.length ? `${mRest[0].days}〜${mRest[mRest.length - 1].days}` : '';
+// 込み・足すとき（/chopper/ の PRICE. と同じ字。タンデムの行はこの車両が二人乗りできるときだけ）
+const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'] : ['ヘルメット', 'グローブ', '対人対物の保険', '出発前のレクチャー'];
+const extrasRows = [
+  ...(tandem ? [[L2('タンデム', 'Two-up riding'), `+${tandemFee}`]] : []),
+  [L2('免責補償', 'Damage waiver'), en ? `${yenD5(extras.chopperWaiverPerDay)} a day` : `1日 ${yenD5(extras.chopperWaiverPerDay)}`],
+  [L2('返すときガソリンが9割に届かない', 'Fuel below 90% on return'), yenD5(extras.chopperFuelFlat)],
+  [L2('高速の料金とガソリン代', 'Tolls and gas'), L2('実費', 'Pay as you go')],
+];
+const feeKeys = (tandem ? ['gas', 'tandem', 'waiver'] : ['gas', 'waiver']) as any;
+// 写真の下の数（1 / 5）の読み上げ
+const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
 ---
 
 {isHidden ? (
@@ -166,260 +203,205 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
     <body></body>
   </html>
 ) : (
-<BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src}>
+<BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src} theme="paper">
 
-  {/* 2026-12-09（r7・6回目・TAKE 12/08 夜「もっとアプリライクなレイアウトというかデザイン、アニメーションに」）: アプリの部品で組み直した（KIT.md 4-2）。
-       上: 戻る・名前・状態の点・写真のスライダー（id は今のまま。数は .app-count・点は .app-dots の形・小さい写真の列は .app-roster の形）
-       → ページの中のタブ（PLANS・LICENSE・SPECIFICATIONS・BEFORE YOU RIDE。PC は右に値段と予約への入口）
-       → 料金のカード2枚（.app-price の形・白い面）→ LICENSE CHECK → SPECIFICATIONS（.app-list の行・BUILD と PAINT は押せる行）→ BEFORE YOU RIDE → ほかの車両の棚（PC は4枚）
-       → スマホの下のバー（車両の名前・値段・#floatingCta・DM）。料金のカードが見えている間は引っこむ（data-bar-away）。
-       🔴 予約（Bokun）のボタン2つの class・data-src・data-testid・disabled・言葉は1文字も変えていない（置く場所だけ）。字も今のまま（題・値段・説明・含まれる物・注記） */}
-
-  {/* Section 1: 車両の名前・写真 */}
-  <section class="cd-hero" data-room="head">
-    <div class="app-wrap">
-      {/* d5（W23・一覧の 51・93）: BACK TO FLEET の代わりにパンくず */}
-      <AppCrumb items={[{ label: 'CHOPPER', href: localePath('/chopper', lang) + '/' }, { label: vehicle.name }]} class="cd-crumb" />
-
-      {/* 名前（ページの題）・番号・ベース車両・状態（点は丸・緑＝走れる／黄＝メンテナンス） */}
-      <div class="cd-head app-in" style="--app-i:0">
-        <h1 class="br-d cd-title">{vehicle.name}</h1>
-        <div class="cd-info">
-          <p class="br-l cd-meta">
-            NO. {vehicleNo} <span class="cd-sep" aria-hidden="true">/</span> {vehicle.base} <span class="cd-sep" aria-hidden="true">/</span> {vehicle.style || 'Chopper'}
-          </p>
-          <p class:list={['cd-status', isMaintenance && 'cd-status--mt']}>
-            <i class="cd-status__dot" aria-hidden="true"></i>
-            <span>{isMaintenance ? 'MAINTENANCE' : t('detail.available')}</span>
-          </p>
-          {tandem && <AppTag tone="white" jp={!en} class="cd-tandem-tag">{en ? 'PASSENGER OK' : 'タンデム OK'}</AppTag>}
+  {/* 1. トップ: パンくず → PC は 7:5（左に写真・右に名前と値段と予約）。スマホは 名前 → 写真 → 値段と予約。この区画が見えている間は下のバーを出さない */}
+  <section class="cd8-top" data-bar-away>
+    <div class="d8-wrap">
+      <AppCrumb items={[{ label: 'CHOPPER', href: localePath('/chopper', lang) + '/' }, { label: vehicle.name }]} class="cd8-crumb" />
+      <div class="cd8-top__g">
+        <div class="cd8-top__name">
+          <h1 class="d8-h1 cd8-title">{vehicle.name}</h1>
         </div>
-      </div>
 
-      {/* 写真のスライダー（角丸の面。前へ・次へは丸いボタン。スワイプ・矢印キーは今のスクリプト） */}
-      <div class="cd-slider app-in" style="--app-i:1" id="slider" tabindex="0" role="group" aria-label={slideLabel.group}>
-        <div class="cd-slider__view">
-          <div class="cd-slider__track" id="sliderTrack" style={`width: ${allImages.length * 100}%`}>
-            {allImages.map((img, i) => (
-              <div class="cd-slider__slide" style={`width: ${100 / allImages.length}%`}>
-                <CmsImage
-                  src={img.url}
-                  width={1600}
-                  naturalWidth={img.w}
-                  naturalHeight={img.h}
-                  alt={img.alt}
-                  class="w-full h-full object-cover"
-                  loading={i === 0 ? "eager" : "lazy"}
-                />
+        <div class="cd8-top__ph">
+          {/* 写真のスライダー（id・スワイプ・矢印キーは前のスクリプトのまま）。角 0 */}
+          <div class="cd8-slider" id="slider" tabindex="0" role="group" aria-label={slideLabel.group}>
+            <div class="cd8-slider__view">
+              <div class="cd8-slider__track" id="sliderTrack" style={`width: ${allImages.length * 100}%`}>
+                {allImages.map((img, i) => (
+                  <div class="cd8-slider__slide" style={`width: ${100 / allImages.length}%`}>
+                    <CmsImage src={img.url} width={1600} naturalWidth={img.w} naturalHeight={img.h} alt={img.alt} class="w-full h-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+            <button type="button" class="hidden slider-nav cd8-nav cd8-nav--prev" id="sliderPrev" aria-label={slideLabel.prev}><AppIc name="left" /></button>
+            <button type="button" class="hidden slider-nav cd8-nav cd8-nav--next" id="sliderNext" aria-label={slideLabel.next}><AppIc name="chev" /></button>
+            <p class="cd8-count" aria-hidden="true"><b id="sliderCurrent">1</b> / <span id="sliderTotal">{allImages.length}</span></p>
           </div>
+          {/* 点はスクリプトが作る（スマホだけ見せる）・小さい写真の列（PC・スマホとも） */}
+          <div class="hidden cd8-dots" id="sliderDots" data-label={slideLabel.dot}></div>
+          {allImages.length > 1 && (
+            <div class="cd8-thumbs" id="thumbStrip">
+              {allImages.map((img, i) => (
+                <button type="button" class:list={['cd-thumb', i === 0 && 'is-on']} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={img.alt} data-thumb-index={i}>
+                  <CmsImage src={img.url} width={200} naturalWidth={img.w} naturalHeight={img.h} quality={60} alt="" class="w-full h-full object-cover" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Slider Nav（スクリプトが hidden を外す） */}
-        <button type="button" class="hidden slider-nav cd-nav cd-nav--prev" id="sliderPrev" aria-label={slideLabel.prev}>
-          <AppIc name="left" />
-        </button>
-        <button type="button" class="hidden slider-nav cd-nav cd-nav--next" id="sliderNext" aria-label={slideLabel.next}>
-          <AppIc name="chev" />
-        </button>
-      </div>
-
-      {/* d5（一覧の 108）: 写真のすぐ下に1行（今ある事実から組む） */}
-      <p class="cd-oneline">{oneLine}</p>
-
-      {/* 写真の下: 数（1 / 5）と点（今の1つが横に伸びる）・小さい写真の列（押すとその写真へ。今の1枚は少し縮んで明るい） */}
-      <div class="cd-under">
-        <div class="cd-under__row">
-          <p class="app-count cd-count">
-            <b id="sliderCurrent">1</b><span aria-hidden="true"> / </span><span id="sliderTotal">{allImages.length}</span>
+        <div class="cd8-top__buy">
+          <p class="cd8-one">{oneLine}</p>
+          <p class="cd8-tags">
+            <span class:list={['d8-tag', isMaintenance ? 'd8-tag--ink' : '', !en && 'd8-jp']}>{isMaintenance ? 'MAINTENANCE' : t('detail.available')}</span>
+            {tandem && <span class:list={['d8-tag', !en && 'd8-jp']}>{en ? 'PASSENGER OK' : 'タンデム OK'}</span>}
           </p>
-          {/* 点はスクリプトが作る（読み上げの名前の頭は data-label） */}
-          <div class="hidden app-dots cd-dots" id="sliderDots" data-label={slideLabel.dot}>
+          <p class="cd8-price"><span class="cd8-price__n">¥{dayPriceFormatted}</span><span class="cd8-price__per">/ 4 HOURS</span></p>
+          <p class="cd8-price__more">{en ? <>6 and 8 hours, or 2 to 14 days. <a class="d8-link" href="#plans">All prices</a></> : <>6時間・8時間、2〜14日もあります。<a class="d8-link" href="#plans">料金を見る</a></>}</p>
+          <div class="cd8-top__btn">
+            {isMaintenance ? (
+              <button class="app-btn app-btn--block cd8-off" disabled><span>MAINTENANCE</span></button>
+            ) : bookingAvailable(bookDay) ? (
+              <AppBook target={bookDay} lang={lang} block data-book-at="detail-hero">{book}</AppBook>
+            ) : (
+              <button class="app-btn app-btn--block cd8-off" disabled><span>{t('common.comingSoon')}</span></button>
+            )}
+            <p class="d8-book-note">{t('common.freeCancelChopper')}</p>
           </div>
+          <a class="d8-link cd8-lic" href="#licenseCheck">{en ? 'Can I ride with my license?' : '自分の免許で乗れる？'}</a>
         </div>
-        {allImages.length > 1 && (
-          <div class="app-roster cd-thumbs" id="thumbStrip">
-            {allImages.map((img, i) => (
-              <button
-                type="button"
-                class:list={['cd-thumb', i === 0 && 'is-on']}
-                aria-pressed={i === 0 ? 'true' : 'false'}
-                aria-label={img.alt}
-                data-thumb-index={i}
-              >
-                <CmsImage src={img.url} width={200} naturalWidth={img.w} naturalHeight={img.h} quality={60} alt="" class="w-full h-full object-cover" loading="lazy" />
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   </section>
 
-  {/* ページの中のタブ（ヘッダーの下に張り付く・今いる区切りが白くなる）。字は TEXT7.md 6-3・6-4 の英字と、今の区切りの題（SPECIFICATIONS）。
-       PC（1024px〜）は右に値段と「BOOK THIS MACHINE」（料金のカードへ）。スマホは下のバーが同じ役 */}
+  {/* 2. タブ（右に値段と小さい予約） */}
   <AppTabs label={en ? 'On this page' : 'このページの中'} items={[
-    { label: 'PLANS', href: '#plans' },
+    { label: 'PRICE', href: '#plans' },
+    { label: 'SPECS', href: '#specs' },
     { label: 'LICENSE', href: '#licenseCheck' },
-    { label: t('detail.specs.label') as string, href: '#specs' },
     { label: 'BEFORE YOU RIDE', href: '#beforeYouRide' },
-  ]}>
-    <span class="app-tabs__price">¥{dayPriceFormatted} <small>/ 4H</small></span>
-    {isMaintenance ? <AppBtn tone="red" go href="#planCards">{t('common.bookMachine')}</AppBtn> : <AppBook target={{ cls: 'chopper', plan: 'chopper-day', bike: vehicle.slug, lang }} small data-book-at="detail-tabs">{t('common.bookMachine')}</AppBook>}
+  ]} price={per4}>
+    {!isMaintenance && <AppBook target={bookDay} lang={lang} small data-book-at="detail-tabs">{book}</AppBook>}
   </AppTabs>
 
-  {/* Section 2: Plans & Booking。料金のカード2枚（.app-price の形・白い面＝予約のボタンの赤と墨がそのまま見える）。
-       並び: 名前（と Most Popular の札）→ 値段 → 説明 → 含まれる物（✓の行）→ 予約のボタン → 注記。無料キャンセルの1行はカードの下に1回。
-       ・Most Popular の札は今のまま（墨の線の札・名前の横。足さない・外さない＝LEAD.md O-3）。札はカードの角から 22px 以上内側（カードの中の余白の内）
-       ・予約のボタン（.bokunButton）は BookButton（2026-12-17〜・行き先は src/lib/booking.ts）。data-testid・disabled・言葉・クラスは前のまま
-       ・data-bar-away: この区切りが見えている間、スマホの下のバーは引っこむ */}
-  <section class="app-sec cd-sec cd-book" id="plans" data-bar-away>
-    {/* id="planCards" は下のバーの「BOOK THIS MACHINE」と、BEFORE YOU RIDE の BOOK THIS MACHINE が連れてくる場所。止まる位置はヘッダーとタブの下（土台の scroll-padding-top） */}
-    <div class="app-wrap" id="planCards">
-      <SectionTitle
-        label={t('detail.plans.label') as string}
-        heading={t('detail.plans.heading') as string}
-      />
-
-      <ul class="app-prices cd-plans">
-        {/* DAY RIDE */}
-        <li class="app-price cd-plan app-in" style="--app-i:0">
-          <div class="app-price__h cd-plan__head">
-            <h3 class="app-price__n cd-plan__name">{t('detail.dayride.name')}</h3>
-          </div>
-          <p class="cd-plan__yen">
-            <span class="cd-plan__n">&yen;{dayPriceFormatted}</span><span class="cd-plan__per">{t('common.per4h')}</span>{/* 2026-12-17 site-copy: ¥22,000 は 4時間の値（台帳 3 章の 12/11「¥22,000 / DAY を直す」・予約システムの値段の表も 〜4時間） */}
-          </p>
-          <p class="cd-plan__desc">
-            {(en ? (dayDesc.match(/[^/.]+(?:\s\/\s|\.\s?|$)/g) ?? [dayDesc]) : (dayDesc.match(/[^。、・]+[。、・]?/g) ?? [dayDesc])).map((x) => <><span class="cd-s">{en ? x.trim() : x}</span>{en ? ' ' : ''}</>)}{/* d6: 「8時間 ¥34,000」を途中で折らない（値段ごとの塊） */}
-          </p>
-          <p class="cd-plan__tandem">{tandem ? (en ? <>Passenger: <span class="cd-nw">+{tandemFee}</span>. Add it when you book.</> : <>タンデム（二人乗り）<span class="cd-nw">+{tandemFee}</span>。予約のときに選べます。</>) : (en ? 'Solo only.' : 'この車両は1人乗りです。')}</p>
-          <ul class="cd-plan__items">
-            {(t('detail.dayride.items') as string[]).filter((item) => !/ルートマップ|route map/i.test(item)).map((item) => (
-              <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span>{item}</span></li>
-            ))}
-          </ul>
-          {/* 直しの回（review_A 6）: 足されるお金の2行。値段は prices.ts から */}
-          <dl class="cd-plan__adds">
-            <div><dt>{en ? 'DAMAGE WAIVER' : '免責補償'}</dt><dd>{en ? <>{yenD5(extras.chopperWaiverPerDay)} a day. Repairs cost you ¥0 (up to <span class="cd-nw">{yenD5(extras.chopperWaiverCap)}</span> per incident).</> : <>1日 {yenD5(extras.chopperWaiverPerDay)}（付けると修理代の負担 ¥0・1回 <span class="cd-nw">{yenD5(extras.chopperWaiverCap)}</span> まで）。</>}</dd></div>
-            <div><dt>{en ? 'GAS' : 'ガソリン'}</dt><dd>{en ? <>Return it full (about 90% of the tank). Otherwise a flat <span class="cd-nw">{yenD5(extras.chopperFuelFlat)}</span>. Tolls not included.</> : <>満タン（タンクの9割）で返す。届かなければ一律 <span class="cd-nw">{yenD5(extras.chopperFuelFlat)}</span>。高速の料金は別。</>}</dd></div>
-          </dl>
-          <div class="cd-plan__cta">
+  {/* 3. PRICE（W46・W47 と同じ形）: 帯の色の上に白い面2枚。予約のボタン2つの data-testid・data-book-at・止め方は前のまま */}
+  <D8Section id="plans" tone="band" labelledby="price-t" wide data-bar-away>
+    <div class="d8-wrap" id="planCards">
+      <D8Head title="PRICE." sub={L2(`${nBikes}台とも同じ料金。税込みです。`, `${nBikes} bikes. One price. Tax included.`)} id="price-t" />
+      <div class="d8-split cd8-two">
+        <div class="d8-panel cd8-p">
+          <p class="d8-panel__h"><span class="d8-label">{t('detail.dayride.name')}</span><small>{L2('その日のうちに返す', 'Back the same day')}</small></p>
+          <D8PriceRows rows={dayRows} tall />
+          <p class="d8-note cd8-p__n">{L2('借りる時間は予約のときに選べます。店は 10:00〜18:00 です。', 'Choose your hours when you book. The shop is open 10:00 to 18:00.')}</p>
+          <div class="cd8-p__btn">
             {isMaintenance ? (
-              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
+              <button class="app-btn app-btn--block cd8-off" disabled><span>MAINTENANCE</span></button>
             ) : bookingAvailable(bookDay) ? (
-              <AppBook target={bookDay} block data-testid="widget-book-button" data-book-at="detail-day">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+              <AppBook target={bookDay} lang={lang} block data-testid="widget-book-button" data-book-at="detail-day">{book}</AppBook>
             ) : (
-              <button class="br-btn br-btn--lg br-btn--block" disabled>
-                <span>{t('common.comingSoon')}</span>
-              </button>
+              <button class="app-btn app-btn--block cd8-off" disabled><span>{t('common.comingSoon')}</span></button>
             )}
           </div>
-        </li>
-
-        {/* MULTI-DAY */}
-        <li class="app-price cd-plan app-in" style="--app-i:1">
-          <div class="app-price__h cd-plan__head">
-            <h3 class="app-price__n cd-plan__name">{t('detail.multiday.name')}</h3>
-          </div>
-          <p class="cd-plan__yen">
-            <span class="cd-plan__n">&yen;{multiPriceFormatted}</span><span class="cd-plan__per">/ 2 DAYS</span>
-          </p>
-          <p class="cd-plan__desc">
-            {jaChunks(noDash(t('detail.multiday.desc') as string, lang)).map((x) => <span class="cd-s">{x}</span>)}
-          </p>
-          <ul class="cd-plan__items">
-            {(t('detail.multiday.items') as string[]).map((item) => (
-              <li><i aria-hidden="true"><AppIc name="check" size="s" /></i><span set:html={item.replace(/([（(][^）)]+[）)])$/, '<span class="d5-nw">$1</span>')} /></li>
-            ))}
-          </ul>
-          {/* d7（score2「片側が空くカード」）: 左の DAY RIDE より中身が短く、真ん中が大きく空いていた＝日数ごとの料金（2〜7日）を足す。値段は prices.ts（予約システムの表）から。8日から先は /chopper/ の表 */}
-          <dl class="cd-plan__days">
-            {chopperMulti.filter((m) => m.days <= 7).map((m) => (
-              <div><dt>{en ? `${m.days} DAYS` : `${m.days}日`}</dt><dd>{yenD5(m.yen)}</dd></div>
-            ))}
-          </dl>
-          <p class="cd-plan__more"><a href={localePath('/chopper', lang) + '/#multi'}>{en ? 'Prices for 8 to 14 days' : '8〜14日の料金'}<span aria-hidden="true"> ›</span></a></p>
-          <div class="cd-plan__cta">
+        </div>
+        <div class="d8-panel cd8-p" id="multi">
+          <p class="d8-panel__h"><span class="d8-label">{t('detail.multiday.name')}</span><small>{L2('2〜14日', '2 to 14 days')}</small></p>
+          <D8Table head={mHead} jpHead={!en} align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mFirst.map(mRow)} class="cd8-tbl" />
+          {mRest.length > 0 && (
+            <D8Details title={L2(`${mSpan}日の料金`, `${mSpan.replace('〜', ' TO ')} DAYS`)} id="multi-more">
+              <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mRest.map(mRow)} class="cd8-tbl" />
+            </D8Details>
+          )}
+          <p class="cd8-p__go">{L2('箱根・富士・東京の夜。泊まりで走ります。', 'Hakone, Mt. Fuji, Tokyo by night. Stay over.')}</p>
+          <div class="cd8-p__btn">
             {isMaintenance ? (
-              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>MAINTENANCE</button>
+              <button class="app-btn app-btn--block cd8-off" disabled><span>MAINTENANCE</span></button>
             ) : bookingAvailable(bookMulti) ? (
-              <AppBook target={bookMulti} block data-testid="widget-book-button" data-book-at="detail-multi">{en ? 'CHECK DATES & BOOK' : '空きを見て予約'}</AppBook>
+              <AppBook target={bookMulti} lang={lang} block data-testid="widget-book-button" data-book-at="detail-multi">{book}</AppBook>
             ) : (
-              <button class="br-btn br-btn--line br-btn--lg br-btn--block" disabled>
-                <span>{t('common.comingSoon')}</span>
-              </button>
+              <button class="app-btn app-btn--block cd8-off" disabled><span>{t('common.comingSoon')}</span></button>
             )}
+            <p class="d8-book-note">{noDash(t('detail.multiday.note') as string, lang)}</p>
           </div>
-          <p class="cd-plan__note" set:html={noDash(t('detail.multiday.note') as string, lang).replace(/(15日以上はDMで相談|Longer\? DM us)/, '<span class="d5-nw">$1</span>')} />
-        </li>
-      </ul>
+        </div>
+      </div>
+      <p class="d8-book-note cd8-cancel">{L2('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.')}</p>
 
-      {/* 無料キャンセルの1行（カードの下に1回） */}
-      <p class="cd-book__foot"><AppIc name="check" size="s" /><span>{t('common.freeCancelChopper')}</span></p>
-      <AppProgress lang={lang} />
-      {tandem && <TandemPanel lang={lang} id="tandem" />}
+      {/* タンデム（W49）: 1行だけ。条件の文は /chopper/ の FAQ のタンデムの答え */}
+      <div class="cd8-twoup" id="tandem">
+        <p class="cd8-twoup__t">{tandem ? (en ? 'RIDING TWO-UP?' : 'タンデム（二人乗り）') : (en ? 'SOLO ONLY.' : '1人乗り')}</p>
+        <p class="cd8-twoup__d">{tandem
+          ? (en ? `${vehicle.name} takes a passenger. +${tandemFee}. Add it when you book.` : `${vehicle.name} は二人乗りができます（+${tandemFee}）。予約のときに選べます。`)
+          : (en ? `${vehicle.name} is for one rider.` : `${vehicle.name} は1人乗りの車両です。`)}</p>
+        <a class="d8-link cd8-twoup__l" href={localePath('/chopper', lang) + '/#faq-tandem'}>{tandem ? L2('条件', 'Conditions') : L2('二人乗りできる車両', 'Bikes that take a passenger')}</a>
+      </div>
+
+      <div class="d8-split d8-split--gap d8-split--top d8-block cd8-more">
+        <div>
+          <p class="d8-panel__h"><span class="d8-label">{L2('料金に込み', 'INCLUDED')}</span></p>
+          <ul class="d8-list">{inc.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div>
+          <p class="d8-panel__h"><span class="d8-label">{L2('足すとき', 'EXTRAS')}</span></p>
+          <D8Table align={['l', 'r']} strong={[true, false]} rows={extrasRows} class="cd8-ex" />
+          <D8Details title={L2('くわしく', 'Details')} id="price-details">
+            <AppFees kind="chopper" lang={lang} only={feeKeys} class="cd8-fees" />
+          </D8Details>
+        </div>
+      </div>
     </div>
-  </section>
+  </D8Section>
 
-  {/* Section 2.5: License Check（予約のすぐ後）。カードは CHOPPER の一覧と同じ部品 chopper/LicenseCard（形は chopper の係）。題の言葉は今までどおり detail.license.* */}
-  <section class="app-sec cd-sec" id="licenseCheck">
-    <div class="app-wrap">
-      <LicenseCard lang={lang} heading={t('detail.license.heading') as string} sub={noDash(t('detail.license.sub') as string, lang)} />
-    </div>
-  </section>
+  {/* 4. SPECIFICATIONS（表・PC は2列）。BUILD と PAINT はインスタへ */}
+  <D8Section id="specs" labelledby="specs-t">
+    <D8Head title="SPECIFICATIONS." id="specs-t" />
+    <dl class="cd8-specs">
+      {specs.map((spec) => (
+        <div class="cd8-specs__r"><dt class="d8-label">{spec.label}</dt><dd>{spec.value}</dd></div>
+      ))}
+      <div class="cd8-specs__r"><dt class="d8-label">{t('detail.specs.build')}</dt><dd>{builderIg ? <a class="cd8-specs__a" href={builderIg.url} target="_blank" rel="noopener noreferrer">{igParts(builderIg.handle).map((part) => <>{part}<wbr /></>)}<span aria-hidden="true"> ↗</span></a> : (vehicle.builder || NONE)}</dd></div>
+      <div class="cd8-specs__r"><dt class="d8-label">{t('detail.specs.painter')}</dt><dd>{painterIg ? <a class="cd8-specs__a" href={painterIg.url} target="_blank" rel="noopener noreferrer">{igParts(painterIg.handle).map((part) => <>{part}<wbr /></>)}<span aria-hidden="true"> ↗</span></a> : (vehicle.painter || NONE)}</dd></div>
+    </dl>
+  </D8Section>
 
-  {/* Section 3: Specs（.app-list の行。左に小さい見出し・右に値。BUILD と PAINT はインスタへ押せる行。PC は2列の1枚） */}
-  <section class="app-sec cd-sec" id="specs">
-    <div class="app-wrap">
-      <SectionTitle heading={t('detail.specs.label') as string} />
-      <AppList class="cd-specs">
-        {specs.map((spec) => (
-          <AppRow k={spec.label}>{spec.value}</AppRow>
-        ))}
-        {builderIg ? (
-          <AppRow k={t('detail.specs.build') as string} href={builderIg.url} go="out" target="_blank" rel="noopener noreferrer">{igParts(builderIg.handle).map((part) => <>{part}<wbr /></>)}</AppRow>
-        ) : (
-          <AppRow k={t('detail.specs.build') as string}>{vehicle.builder || NONE}</AppRow>
-        )}
-        {painterIg ? (
-          <AppRow k={t('detail.specs.painter') as string} href={painterIg.url} go="out" target="_blank" rel="noopener noreferrer">{igParts(painterIg.handle).map((part) => <>{part}<wbr /></>)}</AppRow>
-        ) : (
-          <AppRow k={t('detail.specs.painter') as string}>{vehicle.painter || NONE}</AppRow>
-        )}
-      </AppList>
-    </div>
-  </section>
+  {/* 5. 免許（W51・/chopper/ と同じ白い面） */}
+  <D8Section id="licenseCheck" tone="band" labelledby="lic-t">
+    <LicenseCard
+      lang={lang}
+      variant="d8"
+      heading={en ? 'CAN YOU RIDE?' : 'あなたの免許で乗れる？'}
+      sub={en ? 'Pick the country that issued your license. We’ll tell you what to bring.' : '免許を発行した国を選ぶと、持ってくる物がわかります。'}
+    />
+  </D8Section>
 
-  {/* Section 4: Before You Ride（問い・数える板・2つの決まり・ライドガイド・約束ごと）。部品 chopper/RideRules（形と字は chopper の係・TEXT7.md 4 章）。
-       detail＝車両のページの形（数える板の答えのボタンは料金のカード #planCards へ）／rigid＝リジッドフレームの車両だけ問い 1 を出す（RILEY は STYLE が Stock＝出さない） */}
-  <section class="app-sec cd-sec" id="beforeYouRide">
-    <div class="app-wrap">
-      <RideRules label={t('detail.protocol.label') as string} heading={t('detail.protocol.heading') as string} sub={t('chopper.protocol.body1') as string} dare={t('detail.protocol.thinkYouCan') as string} detail rigid={vehicle.style !== 'Stock'} />
-    </div>
-  </section>
+  {/* 6. BEFORE YOU RIDE（W52・/chopper/ と同じ深い帯） */}
+  <D8Section id="beforeYouRide" tone="deep" labelledby="byr-t">
+    <ByrBand lang={lang} />
+  </D8Section>
 
-  {/* Section 5: ほかの車両の棚（部品 ui/Shelf・kind fleet・カードは chopper/FleetTile）。今見ている車両は除く。PC は4枚見える（下の style） */}
-  {others.length > 0 && (
-    <section class="app-sec cd-sec cd-others" id="otherMachines">
-      <Shelf kind="fleet" title={t('chopper.fleet.heading') as string} total={others.length}
-             label={en ? 'Fleet' : '車両の一覧'} prevLabel={en ? 'Previous' : '前へ'} nextLabel={en ? 'Next' : '次へ'}>
-        {others.map((v) => <FleetTile v={v} lang={lang} />)}
-      </Shelf>
-    </section>
+  {/* 7. 予約の流れ（この車両を選んだ状態で予約へ） */}
+  {!isMaintenance && bookingAvailable(bookDay) && (
+    <D8Section id="how" labelledby="how-t">
+      <D8BookFlow lang={lang} product="chopper" target={bookDay} at="detail-how" id="how-t" />
+    </D8Section>
   )}
 
-  {/* スマホの下のバー（1023px まで・部品 app/AppBar。前の予約の帯 ui/Dock の代わり＝1ページに1つ）。
-       左は車両の名前と DAY RIDE の値段、まん中は「BOOK THIS MACHINE」（id は今のまま・押すと料金のカードへ）、右は DM（行き先は今のまま）。
-       料金のカードが見えている間は引っこむ（上の #plans の data-bar-away）。読み上げの名前は前の帯と同じ字 */}
-  <AppBar label={en ? 'Booking' : '予約'}>
-    <p class="app-bar__t cd-bar__t">{vehicle.name}<b>¥{dayPriceFormatted} <small>/ 4H</small></b></p>
-    {isMaintenance ? <button type="button" class="app-btn app-btn--red cd-bar__book" id="floatingCta"><span>{t('common.bookMachine')}</span></button> : <AppBook target={{ cls: 'chopper', plan: 'chopper-day', bike: vehicle.slug, lang }} class="cd-bar__book" id="floatingCta" data-book-at="detail-bar">{t('common.bookMachine')}</AppBook>}
-    <AppIbtn icon="dm" label={en ? 'Message us on Instagram' : 'InstagramでDMする'} href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" />
+  {/* 8. ほかの車両の棚（/chopper/ の棚と同じ FleetTile・送りは土台の .app-shelf） */}
+  {others.length > 0 && (
+    <D8Section id="otherMachines" labelledby="others-t" class="cd8-others" flush={(!isMaintenance && bookingAvailable(bookDay)) ? 'top' : undefined}>
+      <D8Head title={en ? 'MORE MACHINES.' : 'ほかの車両'} jp={!en} sub={L2('どれも同じ料金です。', 'Same price for every bike.')} id="others-t">
+        <div slot="aside" class="cd8-others__ctl">
+          <span class="cd8-others__n" data-shelf-count="others" aria-hidden="true"><b>1</b> <span>/ {others.length}</span></span>
+          <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} data-prev="others" class="cd8-others__arr" />
+          <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} data-next="others" class="cd8-others__arr" />
+        </div>
+      </D8Head>
+      <ul class="app-shelf cd8-others__sh" data-shelf="others" aria-label={en ? 'Fleet' : '車両の一覧'} tabindex="0">
+        {others.map((v) => <FleetTile v={v} lang={lang} shelf="app" />)}
+      </ul>
+    </D8Section>
+  )}
+
+  {/* スマホの下のバー（1023px まで）: 左に車両の名前と値段・右に予約（#floatingCta は前のまま） */}
+  <AppBar label={en ? 'Booking' : '予約'} name={vehicle.name} price={per4}>
+    {isMaintenance
+      ? <button type="button" class="app-btn app-btn--red" id="floatingCta"><span>{en ? 'SEE PRICES' : '料金を見る'}</span></button>
+      : <AppBook target={bookDay} lang={lang} id="floatingCta" data-book-at="detail-bar">{book}</AppBook>}
   </AppBar>
 
-  {/* Slider Scripts */}
+{/* Slider Scripts */}
   <script>
     // 下のバーの予約のボタン（id は今のまま）: 押すと料金のカードへ。
     // 2026-12-09: 止まる位置はページの中のタブと同じ（土台の scroll-padding-top＝ヘッダー＋タブの下）。前は「上の端の 100px 上」で、タブに題が隠れた
@@ -547,154 +529,150 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
 )}
 
 <style is:global>
-  /* ===== 車両のページの形（2026-12-09・r7＝6回目・アプリの部品で組み直した。KIT.md 4-2）。値は app.css の --app-* の変数・部品は src/components/app =====
-     is:global（2026-12-01 から）: ページの中だけの style（scoped）にすると、予約のボタン（.bokunButton）にも data-astro-cid-… が足される＝予約のボタンの
-     属性を変えない決まりに外れる。クラスはどれも「.cd-」で始まり、ほかのページとぶつからない。
-     スクリプトが付け外しする印: 小さい写真の「今の1枚」＝ .is-on と aria-pressed ／ 点の「今の1つ」＝ .is-on と aria-current（2026-12-09 に Tailwind の字から替えた） */
+  /* ===== 車両のページ（d8・12/21 夜・紙の地）。部品の形は src/styles/d8.css と d8/*。ここはこのページの並べ方だけ（.cd8-*・.cd-thumb・.cd-dot はスクリプトが付け外し）
+     is:global: ページの中だけの style（scoped）にすると、予約のボタン（.bokunButton）にも data-astro-cid-… が足される＝予約のボタンの属性を変えない決まりに外れる ===== */
+  .cd8-top, .cd8-two, .cd8-specs { line-break: strict; }
 
-  /* 日本語の行の頭に「ッ」「ー」などが来ないように */
-  .cd-hero, .cd-sec { line-break: strict; }
+  /* ---- 1. トップ ---- */
+  .cd8-top { padding: 16px 0 48px; background: var(--d8-paper); color: var(--d8-ink); }
+  .cd8-top .d5-crumb { margin: 0; padding-top: 0; }
+  /* パンくず: 前の白い字（d5.css）を紙の地の字に（土台へも REQ_foundation に書いた） */
+  .cd8-top .d5-crumb a { color: var(--d8-ink2); }
+  .cd8-top .d5-crumb a:hover { color: var(--d8-ink); }
+  .cd8-top .d5-crumb [aria-current="page"] { color: var(--d8-ink); }
+  .cd8-top__g { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "ph" "buy"; margin-top: 20px; }
+  .cd8-top__name { grid-area: name; margin-bottom: 20px; }
+  .cd8-top__ph { grid-area: ph; min-width: 0; }
+  .cd8-top__buy { grid-area: buy; min-width: 0; margin-top: 24px; }
+  .cd8-kicker { margin-bottom: 10px; color: var(--d8-ink2); text-transform: none; letter-spacing: .04em; }
+  .cd8-title { font-size: 56px; line-height: .88; }
 
-  /* ---- 上: 戻る・名前（ページの題）・番号・ベース車両・状態 ---- */
-  .cd-hero { padding: 14px 0 40px; }
-  .cd-back { margin-left: -2px; }
-  .cd-back > i { transition: transform .25s var(--app-spring); }
-  .cd-back:is(:hover, :focus-visible) > i { transform: translateX(-4px); }
-  .cd-back:active { transform: scale(var(--app-press)); }
-  .cd-head { margin: 10px 0 20px; }
-  .cd-title { margin: 0; padding-right: .06em; font-size: var(--app-fs-h1); line-height: .9; }
-  .cd-info { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
-  .cd-meta { margin: 0; font-size: var(--app-fs-17); line-height: 1.25; color: #fff; }
-  .cd-sep { margin: 0 .25em; }
-  .cd-status { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 32px; margin: 0; padding: 0 14px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
-  .cd-status__dot { width: 8px; height: 8px; flex: none; border-radius: var(--app-r-pill); background: #FFFFFFB8; }   /* d5 直し（別の目 6）: 緑は予約のカレンダーの「空き」と重なる＝白 */
-  .cd-status--mt .cd-status__dot { background: #EAB308; }
-
-  /* ---- 写真（スライダー）: 角丸の面。前へ・次へは白い丸 ---- */
-  .cd-slider { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 4 / 3; border-radius: var(--app-r-card); background: var(--app-ink); }
-  .cd-slider:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }   /* 矢印キーで写真を送れる箱 */
-  .cd-slider__view { position: absolute; inset: 0; }
-  .cd-slider__track { display: flex; height: 100%; transition: transform .55s var(--app-ease); }
-  .cd-slider__slide { position: relative; height: 100%; }
-  .cd-nav { position: absolute; top: 50%; z-index: 5; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: var(--app-r-pill); background: #fff; color: var(--color-ink); cursor: pointer; transition: transform var(--app-t1) var(--app-ease), background-color .18s, color .18s; }
-  .cd-nav:not(.hidden) { display: grid; place-items: center; }
-  .cd-nav:is(:hover, :focus-visible) { background: var(--color-brand); color: #fff; }
-  .cd-nav:active { transform: scale(var(--app-press)); }
-  .cd-nav--prev { left: 12px; }
-  .cd-nav--next { right: 12px; }
-
-  /* ---- 写真の下: 数と点・小さい写真の列 ---- */
-  .cd-under { margin-top: 14px; }
-  .cd-under__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .cd-count { margin: 0; }
-  .cd-dots { align-items: center; gap: 6px; }
-  .cd-dots .cd-dot { position: relative; flex: none; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #FFFFFF4D; cursor: pointer; transition: width .3s var(--app-spring), background-color .2s; }
-  /* 進みの点は丸のまま（BRIEF8 3-1 の残す物。土台の --app-r-pill は 0 になる＝ここは数で書く） */
-  .cd-dots .cd-dot::before { content: ""; position: absolute; inset: -18px -3px; }   /* 押せる高さ 44px（見た目は 8px の点） */
-  .cd-dots .cd-dot:hover { background: #FFFFFFB3; }
-  .cd-dots .cd-dot.is-on { width: 26px; background: #fff; }
-  .cd-thumbs { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px calc(var(--app-pad-x) * -1) 0; padding: 4px var(--app-pad-x); scroll-padding-inline: var(--app-pad-x); }
-  .cd-thumbs::-webkit-scrollbar { display: none; }
-  .cd-thumb { position: relative; flex: none; width: 68px; height: 68px; padding: 0; border: 0; border-radius: var(--app-r-ctl); overflow: hidden; background: var(--app-ink); cursor: pointer; transition: transform .2s var(--app-spring), outline-color .2s; outline: 2px solid transparent; outline-offset: 2px; }
-  .cd-thumb img { opacity: .5; transition: opacity .2s; }
+  /* 写真: スマホは左右いっぱい・角 0 */
+  .cd8-slider { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 4 / 3; margin-inline: calc(var(--d8-pad-x) * -1); background: var(--d8-band); }
+  .cd8-slider:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 3px; }
+  .cd8-slider__view { position: absolute; inset: 0; }
+  .cd8-slider__track { display: flex; height: 100%; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+  .cd8-slider__slide { position: relative; height: 100%; }
+  .cd8-nav { position: absolute; top: 50%; z-index: 5; width: 48px; height: 48px; margin-top: -24px; padding: 0; border: 0; border-radius: var(--d8-r); background: #fff; color: var(--d8-ink); cursor: pointer; transition: background-color .18s, color .18s; }
+  .cd8-nav:not(.hidden) { display: grid; place-items: center; }
+  .cd8-nav:is(:hover, :focus-visible) { background: var(--d8-ink); color: #fff; }
+  .cd8-nav--prev { left: 12px; }
+  .cd8-nav--next { right: 12px; }
+  .cd8-count { position: absolute; right: 12px; bottom: 12px; z-index: 5; margin: 0; padding: 6px 10px; background: rgba(10, 10, 10, .72); color: #fff; font-family: var(--d8-font-d); font-weight: 700; font-size: 14px; letter-spacing: .06em; line-height: 1; }
+  .cd8-count b { font-weight: 800; }
+  /* 点（スマホだけ）: 今の1つが横に伸びる */
+  .cd8-dots { display: none; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; }
+  .cd8-dots .cd-dot { position: relative; flex: none; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--d8-line2); cursor: pointer; transition: width .3s, background-color .2s; }
+  .cd8-dots .cd-dot::before { content: ""; position: absolute; inset: -18px -3px; }
+  .cd8-dots .cd-dot.is-on { width: 24px; background: var(--d8-ink); }
+  /* 小さい写真の列 */
+  .cd8-thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 12px calc(var(--d8-pad-x) * -1) 0; padding: 2px var(--d8-pad-x); }
+  .cd8-thumbs::-webkit-scrollbar { display: none; }
+  .cd-thumb { position: relative; flex: none; width: 64px; height: 48px; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--d8-band); cursor: pointer; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s; }
+  .cd-thumb img { opacity: .55; transition: opacity .2s; }
   .cd-thumb:hover img, .cd-thumb.is-on img { opacity: 1; }
-  .cd-thumb.is-on { transform: scale(.94); outline-color: #fff; }
-  .cd-thumb:active { transform: scale(.9); }
+  .cd-thumb.is-on { outline-color: var(--d8-ink); }
 
-  /* ---- 料金: 2枚のカード（.app-price の形・白い面・角丸）。中の並び: 名前（と札）→ 値段 → 説明 → 含まれる物 → 予約のボタン → 注記 ---- */
-  .cd-plans { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--app-gap); margin: 0; padding: 0; }
-  .cd-plan { position: relative; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; padding: 22px 20px 18px; border-radius: var(--app-r-card); background: #fff; color: var(--color-ink); }
-  .cd-plan__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 34px; }
-  .cd-plan__name { margin: 0; padding-right: .06em; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-30); line-height: 1; text-transform: uppercase; }
-  .cd-plan__chip { flex: none; color: var(--color-ink); }
-  .cd-plan__yen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 18px 0 0; white-space: nowrap; }
-  .cd-plan__n { font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-num); line-height: .86; letter-spacing: -.005em; }
-  /* 値段の「〜」: 題の字体に無い字なので、日本語の太い字で小さく・数字の高さの真ん中に */
-  .cd-plan__from { display: inline-block; margin: 0 0 0 -.02em; font-family: var(--font-heading-jp); font-weight: 700; font-size: var(--app-fs-22); line-height: 1; transform: translateY(-.34em); -webkit-text-stroke: .06em currentColor; }
-  .cd-plan__per { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-16); letter-spacing: .06em; text-transform: uppercase; }
-  .cd-plan__desc { margin: 16px 0 0; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.75; color: var(--color-ink); word-break: auto-phrase; }
-  .cd-plan__desc .cd-s { display: inline-block; }
-  /* 含まれる物: 墨の丸に白い ✓ の行。伸びて、2枚のボタンを同じ高さに */
-  .cd-plan__items { flex: 1; display: grid; align-content: start; gap: 10px; list-style: none; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid #0A0A0A1F; }
-  .cd-plan__items li { word-break: auto-phrase; display: flex; align-items: flex-start; gap: 10px; font-size: var(--app-fs-15); font-weight: 600; line-height: 1.5; }
-  .cd-plan__items li > i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: var(--app-r-tag); background: var(--app-ink); color: #fff; }
-  .cd-plan__cta { margin-top: 22px; }
-  .cd-plan__cta .br-btn { border-radius: var(--app-r-ctl); }
-  .cd-plan__cta .br-btn { min-width: 0; min-height: 54px; }
-  .cd-plan__cta .br-btn[disabled] { pointer-events: none; }   /* 予約できない車両: 乗せても色を変えない */
-  .cd-plan .br-btn--line { color: var(--color-ink); }          /* 白いカードの上の線のボタン（MAINTENANCE・COMING SOON）は墨の線 */
-  .cd-oneline { margin: 14px 0 0; font-size: var(--app-fs-15); line-height: 1.6; color: var(--app-soft); }
-  .cd-plan__adds { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #0A0A0A1F; display: grid; gap: 8px; }
-  .cd-plan__adds div { display: grid; gap: 2px; }
-  .cd-plan__adds dt { font-size: var(--app-fs-12, 12px); font-weight: 700; letter-spacing: .06em; color: var(--color-ink); }
-  .cd-plan__adds dd { margin: 0; font-size: var(--app-fs-14); line-height: 1.6; color: var(--color-ink); }
-  .cd-nw { white-space: nowrap; }
-  /* d7: MULTI-DAY の日数ごとの料金（2列 × 3段・線 1px） */
-  .cd-plan__days { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; margin: 14px 0 0; padding: 4px 0 0; border-top: 1px solid #0A0A0A1F; }
-  .cd-plan__days div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid #0A0A0A1F; }
-  .cd-plan__days dt { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .04em; }
-  .cd-plan__days dd { margin: 0; font-family: var(--app-font-head); font-weight: 800; font-style: italic; font-size: var(--app-fs-16); white-space: nowrap; }
-  .cd-plan__items:has(+ .cd-plan__days) { flex: none; }   /* 空きは表の下（ボタンの上）に回す */
-  .cd-plan__more { flex: 1; margin: 10px 0 0; font-size: var(--app-fs-14); }
-  .cd-plan__more a { display: inline-block; padding-block: 12px; margin-block: -12px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  .cd-plan__tandem { margin: 10px 0 0; font-size: var(--app-fs-14); font-weight: 700; line-height: 1.6; color: var(--color-ink); }
-  .cd-info :global(.cd-tandem-tag) { min-height: 32px; }
-  .cd-plan__note { margin: 10px 0 0; text-align: center; font-size: var(--app-fs-13); font-weight: 600; line-height: 1.6; color: var(--br-mute-ink); }
-  /* 料金のカードへ跳ぶとき（下のバー・タブの横・BEFORE YOU RIDE の BOOK THIS MACHINE）: 題「BOOK YOUR RIDE.」がヘッダーとタブに隠れないように。
-     スマホでヘッダーが引っこんでいる間は、土台の scroll-padding-top がタブの分（68px）だけになる。下（BEFORE YOU RIDE など）から上へ跳ぶと、
-     途中でヘッダーが戻って題がヘッダーとタブの下に隠れていた（12/09 23:50 に 390px で測った: 題の上 68px＝ヘッダーの下の端）。引っこんでいる間だけ、ヘッダーの高さを足す */
-  @media (max-width: 1023px) {
-    html.app-hd-away #planCards { scroll-margin-top: var(--br-head-h); }
-  }
-  /* 無料キャンセルの1行（カードの下・地の上） */
-  .cd-book__foot { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: var(--app-fs-15); font-weight: 700; line-height: 1.6; color: #fff; }
+  /* 右の列: 1行 → 札 → 値段 → 予約 → 免許 */
+  .cd8-one { margin: 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
+  .cd8-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .cd8-price { display: flex; align-items: baseline; gap: 10px; margin: 28px 0 0; padding-top: 20px; border-top: 2px solid var(--d8-rule); }
+  .cd8-price__n { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 48px; line-height: 1; padding-right: .06em; }
+  .cd8-price__per { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--d8-ink2); }
+  .cd8-price__more { margin: 8px 0 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
+  .cd8-price__more .d8-link { display: inline-block; margin-left: 4px; padding-block: 12px; margin-block: -12px; }
+  .cd8-top__btn { margin-top: 24px; }
+  .cd8-top__btn .d8-book-note { margin-top: 12px; }
+  .cd8-lic { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
+  /* 予約できない車両（MAINTENANCE・COMING SOON）: 押せない線のボタン */
+  .cd8-off { width: 100%; min-height: var(--d8-btn-h); justify-content: center; border-radius: var(--d8-r); background: transparent; box-shadow: inset 0 0 0 2px var(--d8-line2); color: var(--d8-ink3); font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 20px; text-transform: uppercase; pointer-events: none; }
 
-  /* ---- 仕様: .app-list の行（左の見出しは長い英字＝TRANSMISSION が1行に入る幅） ---- */
-  .cd-specs .app-row__k { width: 122px; }
-  .cd-specs .app-row__v { overflow-wrap: anywhere; }
+  /* ---- 3. PRICE: 2枚の白い面は同じ高さ・ボタンは面のいちばん下 ---- */
+  .cd8-p { display: flex; flex-direction: column; }
+  .cd8-p .d8-panel__h { margin-bottom: 4px; }
+  .cd8-p .d8-prices__r { min-height: 84px; }
+  .cd8-p .d8-prices__r:last-child { border-bottom: 0; }
+  .cd8-p__n { margin-top: 16px; font-size: 14px; color: var(--d8-ink2); }
+  .cd8-p__btn { margin-top: auto; padding-top: 28px; }
+  .cd8-p__btn .d8-book-note { margin-top: 12px; }
+  .cd8-p__go { margin: 20px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.5; }
+  .cd8-tbl { margin-top: 8px; }
+  .cd8-tbl td { padding-block: 12px; }
+  .cd8-tbl td:last-child { color: var(--d8-ink2); }
+  .cd8-p .d8-det { margin-top: 0; border-top: 0; }
+  .cd8-p .d8-det .cd8-tbl { margin-top: 0; }
+  .cd8-p .d8-det > summary { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+  html[lang="ja"] .cd8-p .d8-det > summary { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; }
+  .cd8-cancel { margin-top: 20px; }
+  /* タンデムの1行（/chopper/ の帯と同じ形） */
+  .cd8-twoup { display: grid; gap: 6px; margin-top: 44px; padding: 16px 0; border-block: 1px solid var(--d8-line); }
+  .cd8-twoup__t { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 24px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
+  html[lang="ja"] .cd8-twoup__t { font-family: var(--d8-font-jp); font-style: normal; font-size: 18px; line-height: 1.4; }
+  .cd8-twoup__d { margin: 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.5; color: var(--d8-ink2); }
+  .cd8-twoup__l { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; }
+  /* 込み・足すとき */
+  .cd8-more .d8-panel__h { border-bottom-width: 2px; margin-bottom: 0; }
+  .cd8-ex td { padding-block: 16px; }
+  .cd8-ex td.is-r { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
+  html[lang="ja"] .cd8-ex td.is-r { font-size: 20px; }
+  .cd8-more .d8-det { border-top: 0; }
+  .cd8-fees { margin: 0; max-width: none; border-top: 0; }
+  .cd8-fees .app-fees__r { grid-template-columns: 1fr; gap: 2px 0; padding: 10px 0; border-bottom: 1px solid var(--d8-line); }
+  .cd8-fees .app-fees__r:last-child { border-bottom: 0; }
+  .cd8-fees .app-fees__k { font-family: var(--d8-font-d); font-size: 14px; color: var(--d8-ink); }
+  .cd8-fees .app-fees__v { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
+  /* 料金へ跳ぶとき（下のバー・タブ）: スマホでヘッダーが引っこんでいる間は、題がヘッダーに隠れないように */
+  @media (max-width: 1023px) { html.app-hd-away #planCards { scroll-margin-top: var(--br-head-h); } }
+
+  /* ---- 4. SPECIFICATIONS: 頭に 2px の墨の線・行の間は 1px ---- */
+  .cd8-specs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; border-top: 2px solid var(--d8-rule); }
+  .cd8-specs__r { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: baseline; gap: 16px; min-height: 56px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); box-sizing: border-box; }
+  .cd8-specs__r dt { color: var(--d8-ink2); }
+  .cd8-specs__r dd { margin: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+  .cd8-specs__a { display: inline-block; padding-block: 11px; margin-block: -11px; color: var(--d8-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+  /* ---- 8. ほかの車両の棚（/chopper/ の棚と同じ形） ---- */
+  .cd8-others__ctl { display: flex; align-items: center; gap: 8px; }
+  .cd8-others__n { margin-right: 8px; font-family: var(--d8-font-d); font-weight: 700; font-size: 18px; letter-spacing: .04em; color: var(--d8-ink2); }
+  .cd8-others__n b { color: var(--d8-ink); font-weight: 800; }
+  .cd8-others .cd8-others__arr { width: 48px; height: 48px; border-radius: var(--d8-r); background: transparent; color: var(--d8-ink); box-shadow: inset 0 0 0 1px var(--d8-ink); }
+  .cd8-others .cd8-others__arr[disabled] { opacity: .3; }
+  @media (hover: hover) and (pointer: fine) { .cd8-others .cd8-others__arr:not([disabled]):hover { background: var(--d8-ink); color: #fff; } }
+  .cd8-others__sh { margin-block: 0; }
+  .cd8-others .fl-go { display: none; }
+  .cd8-others .fl-card { border-radius: 0; outline: 0; }
+  html[lang="ja"] .cd8-others .d8-h2.d8-jp { font-size: 30px; }
+
   @media (max-width: 767px) {
-    .cd-specs .app-row__k { width: 96px; font-size: var(--app-fs-14); }
-    .cd-specs a.app-row .app-row__v { font-size: var(--app-fs-13); overflow-wrap: normal; white-space: nowrap; }   /* インスタの名前（@oceanbeetle_motorcycle）を1行に（直しの回 review_A 25: 390 で途中で折れていた＝折らない・1段小さく） */
+    .cd8-dots:not(.hidden) { display: flex; }
+    .cd8-thumbs { display: none; }
+    .cd8-others__n, .cd8-others .cd8-others__arr { display: none; }
+    .cd8-specs__r { grid-template-columns: 104px minmax(0, 1fr); }
+    .cd8-specs__r dd { font-size: 16px; }
   }
-
-  /* ---- ほかの車両の棚: PC は4枚見える ---- */
   @media (min-width: 768px) {
-    .cd-hero { padding-bottom: 56px; }
-    .cd-slider { aspect-ratio: 16 / 9; }
-    .cd-nav { width: 52px; height: 52px; margin-top: -26px; }
-    .cd-nav--prev { left: 18px; }
-    .cd-nav--next { right: 18px; }
-    .cd-thumb { width: 92px; height: 76px; }
-    .cd-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cd8-slider { margin-inline: 0; }
+    .cd8-thumbs { margin-inline: 0; padding-inline: 2px; }
+    .cd-thumb { width: 88px; height: 66px; }
+    .cd8-title { font-size: 72px; }
+    .cd8-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .cd8-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
   }
   @media (min-width: 1024px) {
-    .cd-hero { padding-top: 22px; }
-    .cd-thumbs { margin-inline: 0; padding-inline: 4px; }
-    .cd-plan { padding: 24px; }   /* d5（FOUNDATION 4-7 の 4・2-2）: 白いカードの内側は 24px（AppPlan と同じ） */
-    /* 仕様: 2列の1枚（間は細い線） */
-    .cd-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .cd-specs > * + * { border-top: 0; }
-    .cd-specs > :nth-child(n+3) { border-top: 1px solid var(--app-hair); }
-    .cd-specs > :nth-child(even) { border-left: 1px solid var(--app-hair); }
-    .cd-specs > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* 行が奇数のとき、最後の行は2列ぶん（右に空いた升を残さない） */
-    .cd-specs .app-row { padding-inline: 22px; }
-    .cd-others .br-shelf--fleet .br-shelf__item { width: calc((100cqw - var(--br-shelf-pad) - var(--br-shelf-gap) * 4) / 4.3); }
+    .cd8-top { padding: 24px 0 88px; }
+    /* PC: 7:5。左に写真（名前の行の高さから下まで）・右に名前と値段 */
+    .cd8-top__g { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; grid-template-areas: "ph name" "ph buy"; column-gap: 56px; margin-top: 24px; }
+    .cd8-top__name { margin: 0; padding-top: 4px; }
+    .cd8-top__buy { margin-top: 20px; }
+    .cd8-title { font-size: clamp(72px, 6.4vw, 96px); }
+    .cd8-price { margin-top: 32px; padding-top: 24px; }
+    .cd8-price__n { font-size: 56px; }
+    .cd8-nav--prev { left: 16px; }
+    .cd8-nav--next { right: 16px; }
+    .cd8-twoup { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 32px; min-height: 72px; padding: 0; margin-top: 56px; }
+    .cd8-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+    .cd8-specs__r { grid-template-columns: 140px minmax(0, 1fr); }
+    .cd8-others__sh { gap: 14px; }
+    .cd8-others__sh > * { width: calc((100% - 14px * 3) / 3.4); }
   }
-  /* 11回目（12/10・全部の幅の確かめ W2）: 768〜1199px でカードが 206〜216px になり、値段と VIEW DETAILS が1行に入らずボタンの右が 8〜18px 切れていた。
-     カードの幅の下限を 250px に（値段 約95px＋間 8px＋ボタン 約107px＋左右の余白 16px×2 が入る幅）。1200px からは今の 4.3 枚のまま（下限に当たらない） */
-  @media (min-width: 768px) {
-    .cd-others .br-shelf--fleet .br-shelf__item { min-width: 250px; }
-  }
-  /* 下のバー: 予約のボタンの字が3語＝スマホでは少し小さく */
-  .cd-bar__book { padding: 0 14px; font-size: var(--app-fs-16); }
-  /* 374px 以下（360 の機種）: 値段の字を1段下げ、ボタンとの間を 8px 以上あける（12/10 別の目「¥22,000〜 / DAY がボタンに触れる」） */
-  @media (max-width: 374px) {
-    .cd-bar__t { padding-left: 6px; }
-    .cd-bar__t b { font-size: var(--app-fs-19); }
-    .cd-bar__t b small { font-size: var(--app-fs-12); }
-    .cd-bar__book { padding: 0 10px; }
-  }
-  /* ほかの車両の棚: 題と最初のカードの左の端を、ページの溝（.app-wrap の左＝390 で 20px・1440 で 100px）にそろえる。
-     棚の部品（ui/Shelf）の中は触らず、置き場所で棚の物差し（幅と左右の余白）をページの物差しに渡す（12/10 別の目） */
-  .cd-others { --br-pad-x: var(--app-pad-x); --br-maxw: calc(var(--app-maxw) + var(--app-pad-x) * 2); }
 </style>

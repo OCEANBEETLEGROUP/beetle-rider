@@ -6,10 +6,12 @@
  *   ・文は今のサイトの事実だけ: FAQ（chopper.faq.toll・fuel）・ライドガイド（RideGuidePage.astro）・このページの要点の行（DATA の facts）。料金所やガソリンの金額は書かない
  *   ・各ステップからライドガイド（/chopper/ride-guide/ の #toll・#fuel）へ
  *   ・PC は左に題（5）・右にステップ（7）
+ *   ・d8（12/21 夜・DESIGN_BRIEF 5-5 の 2）: 紙の地の部品に替えた＝題は D8Head・手順は D8Steps（PC は横一列・スマホは縦の行）。よくあるミスは赤い1行（D8Steps の warn）。文は前のまま
+ *     このファイルを使うのは行き先のページ（DestinationPage）だけ
  * props: lang／dest
  */
-import AppHead from '../app/AppHead.astro';
-import AppSteps from '../app/AppSteps.astro';
+import D8Head from '../d8/D8Head.astro';
+import D8Steps from '../d8/D8Steps.astro';
 import { localePath } from '../../i18n/config';
 
 interface Props { lang: 'ja' | 'en'; dest: 'hakone' | 'fuji' | 'nightrun' }
@@ -29,19 +31,15 @@ const cash = en
   ? { t: 'Carry cash', d: dest === 'fuji' ? 'Around Hakone and Mt. Fuji, some toll gates and shops are cash-only. Carry both cash and a card.' : 'Around Hakone, some toll gates and shops are cash-only. Carry both cash and a card.' }
   : { t: '現金を持つ', d: dest === 'fuji' ? '箱根・富士方面は、カードが使えない料金所や店があります。現金とカードの両方を持っていってください。' : '箱根方面は、カードが使えない料金所や店があります。現金とカードの両方を持っていってください。' };
 const steps = dest === 'nightrun' ? [toll, fuel] : [toll, fuel, cash];
-// d5（FOUNDATION 2-8）: 各ステップの題の上に「1 / 3」
-const stepsD5 = steps;   // d5 直し（別の目 23）: 番号の二重をやめた
-const T = en ? { title: 'On The Road.', sub: 'What to watch for on this road.' } : { title: 'On The Road.', sub: 'この道で気をつけること。' };
+const T = en ? { title: 'ON THE ROAD.', sub: 'What to watch for on this road.' } : { title: 'ON THE ROAD.', sub: 'この道で気をつけること。' };
+const items = steps.map((st: any) => ({
+  title: st.t,
+  text: st.d,
+  warn: st.warn ? `${st.warn.k}${en ? ': ' : '：'}${st.warn.d}` : undefined,
+  link: st.more ? { href: st.more.href, label: st.more.label } : undefined,
+}));
 ---
-<div class="dc">
-  <AppHead title={T.title} sub={T.sub} id="care-t" class="dc-h" />
-  <AppSteps row jp={!en} items={stepsD5} />
+<div class="dc8">
+  <D8Head title={T.title} sub={T.sub} id="care-t" />
+  <D8Steps steps={items} jp={!en} />
 </div>
-
-<style>
-  /* d4.css の縦のステップは PC と順路の決まりが :last-child の 0 より強く、最後のステップの下に 36px・22px が残る（区切りの下が 80px より広くなる）＝ここだけ 0 に戻す。土台に直しを頼んだ（REPORT） */
-  .dc :global(.app-steps > .app-steps__i:last-child) { padding-bottom: 0; }
-  .dc { display: grid; gap: 8px; }
-  .dc > * { min-width: 0; }
-  /* d5（一覧の 28）: 左の列を題だけにしない＝題の下に横に並ぶステップ（AppSteps row） */
-</style>

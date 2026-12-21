@@ -1,49 +1,36 @@
 ---
 /**
- * DestinationPage — 行き先別LP（箱根/富士/首都高ナイトラン）
- * /touring を廃止し、行き先ごとに魅力を伝える専用ページに分割（TAKE指示 2026-07-07）。
- * 車両セクションは microCMS getVehicles() 由来 = CMSに車両を追加すれば自動で増える。
- * 2026-12-02（3回目・DEV）: 遊び心 1 で完成して見えるように整え、動きを足した（TAKE G1・G5・G6）。
- *   ・段 2 以上: 写真がスクロールより少しゆっくり動く（data-par）・距離の数が増える（data-count）・場所／車両／出発前の行が順に出る（data-stagger）・
- *     開いた答えがその場で薄く出る。開く・閉じるは高さを動かさない（すぐ出る）
- *   ・文の中のダッシュ（——・—）は句点や「:」「,」に替えた（手引きの「入れないもの」）。言葉と数は変えていない。ページの題と説明（meta）は前のまま
- *   ・出発前の欄の下に、CHOPPER のライドガイド（/chopper/ride-guide/・料金所・ガソリンの決まり）への入口
- *   ・2026-12-02（3回目の点検の直しのまとめ直し）: 免許のチェックを CHOPPER の一覧・車両のページと同じカード（chopper/LicenseCard・R2-R2-05）に。
- *   ・2026-12-04（4回目）: 道の絵の色を地図の決まりに（白い下地の上に赤・店は赤い丸に白い縁）。線の上を走る点（遊び心 2）を外した。LicenseCard の形は乗る前の係
- *     右上の看板（縦書きの明朝）の字の影をやめ、写真の上の膜を看板の所だけ少し濃くした（R2-R2-16「影で浮かせない」）
- *   ・2026-12-15（段 4・方向を決める回・係 B・~/brdesign_work/d4/DIRECTION.md 2-2 の下の表・台帳 W2・W3・W6・W10）: 3つの行き先とも同じ組みで足した。
- *     要点の行・語り・道の絵（今のまま）→ How Much.（#price・chopper/DestFare: この行き先に合う長さの値段の帯）→
- *     THE SPOTS を順路の形に（AppSteps route・鎌倉の店が1つ目・場所の名前と説明は DATA のまま）→ On The Road.（#care・chopper/DestCare: 料金所・ガソリン・（箱根と富士）現金）→
- *     車両の棚・免許・FAQ（今のまま）→ Still Not Sure? DM Us.（#ask・AppAsk）→ 下のバー（今のまま）。ページの題（<title>）と DATA の文は変えていない
+ * DestinationPage：行き先のページ（/hakone/・/fuji/・/night-run/ と英語）
+ * /touring を廃止し、行き先ごとに魅力を伝える専用ページに分割（TAKE指示 2026-07-07）。車両の棚は microCMS getVehicles() 由来。
+ * 2026-12-21 夜（d8・DESIGN_BRIEF 5-5 の 2・紙の地）: 区画の順は前のまま、地と部品を d8 に替えた。前の歴史（r7・段 4・d5・d7）は git の履歴に。
+ *   上から: パンくず → 1 トップ（写真の上に 鎌倉からの時間・行き先の名前・札の1行・予約。幕は下半分だけ）→ 2 タブ（6つ・右に値段と小さい予約）→
+ *   3 ABOUT #route（7:5＝左に語り・右に要点の行）→ 4 PRICE #price（帯の色・白い面2枚・込みと足すとき・Details）→ 5 THE SPOTS #spots（4つの字の列）→
+ *   6 ON THE ROAD #care（D8Steps＝chopper/DestCare）→ 7 PICK YOUR RIDE #pick（車両の棚）→ 8 免許 #licenseCheck（帯の色・LicenseCard variant="d8"）→
+ *   9 GOOD TO KNOW（開く行2つ）→ 10 予約の流れと締め（D8BookFlow＋D8Cta）→ 11 DM #ask → 下のバー
+ *   ・変えていないもの: DATA の文と数（語り・場所・要点の行・planNote）・<title> と説明・行き先ごとの値段の長さ（plansD5）と予約の行き先（箱根は 8時間を選んだ状態）・車両の棚の FleetTile
+ *   ・外した物: 写真の右上の縦書きの明朝の看板（箱根・富士・首都高。飾り。明朝は E-BIKE の「鎌倉散策」だけ＝4-3）・距離の数が増える動き（4-9 の 8）・AppProgress（D8BookFlow に）・AppClose（D8Cta に）
+ *   ・富士のトップの写真は明るくした版（home/d8/fuji・写真の係）。OGP は前の写真のまま
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CmsImage from '../../components/CmsImage.astro';
 import LicenseCard from '../../components/chopper/LicenseCard.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
-import AppShelf from '../../components/app/AppShelf.astro';
 import AppIbtn from '../../components/app/AppIbtn.astro';
-import AppHead from '../../components/app/AppHead.astro';
-import AppPhoto from '../../components/app/AppPhoto.astro';
-import AppIc from '../../components/app/AppIc.astro';
-import AppMore from '../../components/app/AppMore.astro';
 import AppBar from '../../components/app/AppBar.astro';
-import AppBtn from '../../components/app/AppBtn.astro';
-import AppSteps from '../../components/app/AppSteps.astro';
 import AppAsk from '../../components/app/AppAsk.astro';
 import AppCrumb from '../../components/app/AppCrumb.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
 import AppBook from '../../components/app/AppBook.astro';
-import AppPlan from '../../components/app/AppPlan.astro';
-import AppProgress from '../../components/app/AppProgress.astro';
-import AppSpot from '../../components/app/AppSpot.astro';
-import AppClose from '../../components/app/AppClose.astro';
 import AppFees from '../../components/app/AppFees.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
+import DestCare from '../../components/chopper/DestCare.astro';
+import D8Section from '../../components/d8/D8Section.astro';
+import D8Head from '../../components/d8/D8Head.astro';
+import D8Table from '../../components/d8/D8Table.astro';
+import D8Details from '../../components/d8/D8Details.astro';
+import D8Btn from '../../components/d8/D8Btn.astro';
+import D8BookFlow from '../../components/d8/D8BookFlow.astro';
+import D8Cta from '../../components/d8/D8Cta.astro';
 import { bookingUrl } from '../../lib/booking';
 import { chopperDay, chopperMulti, fromYen, yen as yenP, yen, extras, perDay } from '../../data/prices';
-import DestFare from '../../components/chopper/DestFare.astro';
-import DestCare from '../../components/chopper/DestCare.astro';
-import { travelTimes } from '../../data/travelTimes';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
@@ -252,268 +239,294 @@ const keepWords = (s: string) => esc(s).replace(/\b([A-Za-z0-9]+-[A-Za-z0-9]+)\b
   // 12/10 直しの2回目（別の目・LEAD E）: 日本語の区切りの記号を行末に残さない＝「約45km・90分」「約100km・2時間〜」「現金/カード」「（1泊2日〜）」「1泊2日」を1つの塊に（字は同じ）
   .replace(/(約\d+km・\d+(?:分|時間〜))/g, '<span class="dp-nw">$1</span>')
   .replace(/(現金\/カード)/g, '<span class="dp-nw">$1</span>')
-  .replace(/(（1泊2日〜）|1泊2日(?!〜))/g, '<span class="dp-nw">$1</span>')
-  .replace(/(\d+)(km)/g, '<span data-count>$1</span>$2');   // 距離の数（段 2 以上で数が増える。HTML は最後の数）
+  .replace(/(（1泊2日〜）|1泊2日(?!〜))/g, '<span class="dp-nw">$1</span>');   // d8: 距離の数が増える動きは外した（4-9 の 8）
 // FAQ の答え（i18n）のダッシュは、出すときだけ外す（共通の部品 ../text/noDash: 数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「: 」か「, 」・日本語は「：」）
 const noDash = (s: string) => noDashFor(s, lang);
+// ---- d8（12/21 夜）: ここから下で使う物 ----
+const LL = (ja: string, e: string) => (en ? e : ja);
+const book8 = LL('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
+const heroImg = dest === 'fuji' ? '/assets/home/d8/fuji.webp' : L.hero;
+const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
+const inc8 = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'] : ['ヘルメット', 'グローブ', '対人対物の保険', '出発前のレクチャー'];
+const extras8 = en
+  ? [
+      ['Two-up riding <small>5 bikes</small>', `+${yen(extras.chopperTandem)}`],
+      ['Damage waiver', `${yen(extras.chopperWaiverPerDay)} a day`],
+      ['Fuel below 90% on return', yen(extras.chopperFuelFlat)],
+      ['Tolls and gas', 'Pay as you go'],
+    ]
+  : [
+      ['タンデム <small>5台</small>', `+${yen(extras.chopperTandem)}`],
+      ['免責補償', `1日 ${yen(extras.chopperWaiverPerDay)}`],
+      ['返すときガソリンが9割に届かない', yen(extras.chopperFuelFlat)],
+      ['高速の料金とガソリン代', '実費'],
+    ];
 ---
 
-<BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="chopper" headerLogo="chopper" ogImage={L.hero}>
-  {/* 2026-12-09（r7・6回目・TAKE 12/08 夜「もっとアプリライクなレイアウトというかデザイン、アニメーションに」）: アプリの部品で組み直した（KIT.md 4-2）。
-       上の写真（角丸の面）と題・札 → 要点の行（上の DATA の facts＝時間・距離・泊まり。1行に1つの言い切り）→ 語りと道の絵（白と赤の絵を地に直接・data-scrub はそのまま）
-       → THE SPOTS（行き先のカード。スマホは棚・PC はマス）→ PICK YOUR RIDE（車両の写真のカードの棚。CmsImage 400 のまま）→ LICENSE CHECK
-       → GOOD TO KNOW（開く行。開く・閉じるは今のスクリプト）→ スマホの下のバー（CHOPPER の値段と「マシンを選ぶ」）。
-       🔴 DATA の文・数・写真は1つも変えていない（時間は「鎌倉から」の出どころ付きのまま）。並べ方と形だけ */}
+<BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="chopper" headerLogo="chopper" ogImage={L.hero} theme="paper">
 
-  {/* Hero: 角丸の面いっぱいの写真。左下に行き先の名前と札、右上に縦書きの明朝の看板 */}
-  <div class="app-wrap"><AppCrumb items={[{ label: 'SPOTS', href: localePath('/spots', lang) + '/#chopper' }, { label: crumbName }]} /></div>
-  <section class="app-hero dp-hero" aria-labelledby="dpTitle">
-    <div class="dp-hero__media" data-par="0.1">
-      <img src={L.hero} alt={dest === 'nightrun' ? (en ? 'Tokyo streets at night from above' : '夜の東京の街') : L.title} loading="eager" />
-    </div>
-    <span class="br-kanji dp-hero__kanji" lang="ja" aria-hidden="true">{SIGN}</span>
-    <div class="app-hero__in dp-hero__in">
-      <h1 class="br-d dp-hero__title" id="dpTitle">{L.title}</h1>
-      <p class="dp-hero__tags"><span class:list={['app-tag', 'dp-tag', !en && 'dp-tag--jp']}>{L.tag}</span><span class:list={['app-tag app-tag--white', 'dp-tag', !en && 'dp-tag--jp']}>{TIME_TAG}</span></p>
-      <div class="dp-hero__book"><AppBook target={bookFirst} data-book-at="dest-hero">{bookLabel}</AppBook></div>
+  {/* パンくず（紙の地） */}
+  <div class="d8-wrap dp8-crumb"><AppCrumb items={[{ label: 'SPOTS', href: localePath('/spots', lang) + '/#chopper' }, { label: crumbName }]} /></div>
+
+  {/* 1. トップ: 写真の上に字（左下）。幕は下半分だけ。見えている間はスマホの下のバーを出さない */}
+  <section class="dp8-top" aria-labelledby="dpTitle" data-bar-away>
+    <img class="dp8-top__img" src={heroImg} alt={dest === 'nightrun' ? (en ? 'Tokyo streets at night from above' : '夜の東京の街') : L.title} loading="eager" style={`object-position:${heroPos}`} />
+    <div class="d8-wrap dp8-top__in">
+      <p class="d8-kicker dp8-top__k">{TIME_TAG}</p>
+      <h1 class="d8-h1 dp8-top__t" id="dpTitle">{L.title}</h1>
+      <p class="dp8-top__s">{L.tag}</p>
+      <div class="dp8-top__go">
+        <AppBook target={bookFirst} lang={lang} data-book-at="dest-hero">{book8}</AppBook>
+        <a class="d8-link dp8-top__l" href="#price">{en ? 'Prices for this trip' : 'この行き先の料金'}</a>
+      </div>
     </div>
   </section>
 
-  <AppTabs label={en ? 'On this page' : 'このページの中'} items={destTabs}>
-    <span class="app-tabs__price">{fromDest}</span>
-    <AppBook target={bookFirst} small data-book-at="dest-tabs">{bookLabel}</AppBook>
+  <AppTabs label={en ? 'On this page' : 'このページの中'} items={destTabs} price={fromDest}>
+    <AppBook target={bookFirst} lang={lang} small data-book-at="dest-tabs">{book8}</AppBook>
   </AppTabs>
 
-  {/* 要点の行（時間・距離・泊まり＝DATA の facts をそのまま）＋ 語りの文（日本語は細い明朝）＋ 鎌倉から行き先までの道の絵 */}
-  <section class="app-sec dp-sec" id="route">
-    {/* d5（FOUNDATION 4-5 の 3・一覧の 31）: 2列 7:5＝左に語り・右に要点の行。波の線は外した */}
-    <div class="app-wrap d5-2col d5-2col--75 dp-intro dp-intro--d5">
-      <p class:list={['dp-intro__text app-in', !en && 'br-mt']} style="--app-i:0">{L.intro}</p>
-      <ul class="app-kv dp-kv app-in" style="--app-i:1">
+  {/* 3. ABOUT: 7:5＝左に語り（本文の字）・右に要点の行（DATA の facts のまま） */}
+  <D8Section id="route" labelledby="route-t">
+    <div class="d8-split d8-split--75 d8-split--top dp8-about">
+      <div>
+        <h2 class="d8-label dp8-about__h" id="route-t">THE RIDE</h2>
+        <p class="dp8-about__text">{L.intro}</p>
+      </div>
+      <dl class="dp8-kv">
         {L.facts.map((f, i) => (
-          <li class="app-kv__r dp-kv__r">
-            <span class="dp-kv__k">{FACT_LABELS[i]}</span>
-            <span class="app-kv__t dp-kv__t" set:html={keepWords(f)} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  {/* 段 4（W2・W3・U1）: この行き先に合う長さの値段の帯（chopper/DestFare）。マスの値段は prices.ts */}
-  <section class="app-sec dp-sec" id="price" aria-labelledby="price-t">
-    <div class="app-wrap">
-      <AppHead title="Price." sub={en ? 'The lengths that fit this trip.' : 'この行き先に合う長さです。'} id="price-t">
-        <p class="d5-price-aside"><a href={localePath('/chopper', lang) + '/#price'}>{en ? 'See all prices' : 'すべての料金を見る'}</a></p>
-      </AppHead>
-      <div class="d5-plans d5-plans--2 dp-plans">
-        {plansD5.map((p, i) => <AppPlan i={i} name={p.name} price={p.price} text={p.text} target={p.target} label={bookLabel} data-book-at={`dest-price-${i}`} />)}
-      </div>
-      <AppFees kind="chopper" lang={lang} extra={dest === 'nightrun' ? [[en ? 'C1 LOOP' : 'C1 の環状線', en ? 'No passengers on the C1 loop.' : 'C1 の環状線は二人乗りができません。']] : []} />
-      <AppProgress lang={lang} />
-    </div>
-  </section>
-
-  {/* Spots: 行き先のカード（上がった面・角丸）。名前（日本語は太い明朝・英語は斜体）＋ 説明（日本語は細い明朝）。スマホは横の棚・PC は 2×2 のマス */}
-  <section class="app-sec dp-sec" id="spots">
-    {/* d5（FOUNDATION 4-5 の 5・一覧の 29・30・90）: 場所の4つ（写真は素材の係の物に無い＝写真なしの行）。「01 BEETLE RIDER」は外した */}
-    <div class="app-wrap">
-      <AppHead title="The Spots." sub={en ? 'You start from our shop in Kamakura.' : '鎌倉の店から出発します。'} id="spots-t" />
-      <div class="d5-spots d5-spots--2">
-        {L.spots.map((sp, i) => <AppSpot i={i} lang={lang} spot={{ id: `${dest}-${i}`, ride: 'chopper', name: { ja: sp.name, en: sp.name }, time: null, text: { ja: sp.desc, en: sp.desc }, img: null, tags: [] }} />)}
-      </div>
-      {/* 直しの回（check_ops 🟠「部品なしの区切り」）: 写真の無い4つの下に、場所の一覧（写真のカード）へのボタン */}
-      <div class="d5-more"><AppBtn tone="line" jp={!en} href={localePath('/spots', lang) + '/#chopper'} go>{en ? 'SEE ALL PLACES' : 'すべての場所を見る'}</AppBtn></div>
-    </div>
-  </section>
-
-  {/* 段 4（W6）: この道で気をつけること（chopper/DestCare）。料金所・ガソリンは FAQ とライドガイドの字 */}
-  <section class="app-sec dp-sec" id="care" aria-labelledby="care-t">
-    <div class="app-wrap">
-      <DestCare lang={lang} dest={dest} />
-    </div>
-  </section>
-
-  {/* Machines (microCMS自動): 車両の写真のカードの棚（押すと車両のページ）。写真は今のまま CmsImage 400。MAINTENANCE の札は角から内側へ（ピルの札） */}
-  <section class="app-sec dp-sec" id="pick" data-bar-away>
-    <div class="app-wrap">
-      {/* d7（review_A 26）: 同じ「車両を横に送る」部品を /chopper/ の形にそろえる＝「1 / 8」と矢印は題の右上・棚の下に進みの線（前は点と矢印が棚の下） */}
-      <AppHead title="Pick Your Ride." sub={L.planNote} id="pick-t" class="dp-pick__head">
-        <div class="dp-pick__ctl">
-          <span class="app-count" data-shelf-count="dpBikes" aria-hidden="true"></span>
-          <span class="app-arrows">
-            <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} small data-prev="dpBikes" />
-            <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} small data-next="dpBikes" />
-          </span>
-        </div>
-      </AppHead>
-      <AppShelf id="dpBikes" label="Pick Your Ride." class="dp-bikes">
-        {vehicles.map((v) => <FleetTile v={{ ...v, price: v.day }} lang={lang} shelf="app" priceLabel={fleetPrice} />)}
-      </AppShelf>
-      <div class="dp-pick__bar" aria-hidden="true"><i></i></div>
-    </div>
-  </section>
-
-  {/* License。CHOPPER の一覧と車両のページと同じカード（部品 chopper/LicenseCard・形は chopper の係）。題と題の下の1行は今のまま */}
-  <section class="app-sec dp-sec" id="licenseCheck">
-    <div class="app-wrap">
-      <LicenseCard
-        lang={lang}
-        heading={en ? 'Can You Ride in Japan?' : 'あなたの免許で乗れる？'}
-        sub={en
-          ? 'Select the country that issued your license. We’ll tell you what documents you need to ride a chopper in Japan.'
-          : '免許を発行した国を選ぶと、日本でチョッパーに乗るために必要な書類がわかります。'}
-      />
-    </div>
-  </section>
-
-  {/* FAQ subset: 開く行のまとまり（上がった面・角丸）。開く・閉じるは今までのスクリプト（.active を付け外し） */}
-  <section class="app-sec dp-sec dp-faqsec">
-    <div class="app-wrap">
-      <SectionTitle label="Good to Know" heading={en ? 'Good to Know' : '出発前に'} />
-      <div class="app-list dp-faq">
-        {faqItems.map((item, i) => (
-          <div class="dp-faq__item" data-dfaq-item>
-            <button type="button" class="dp-faq__q" data-dfaq-trigger aria-expanded="false" aria-controls={`dfa-${i}`}>
-              <span>{item.title}</span>
-              <span class="dp-faq__icon" aria-hidden="true" data-dfaq-icon><AppIc name="down" size="s" /></span>
-            </button>
-            <div class="dp-faq__a" id={`dfa-${i}`} data-dfaq-body>
-              <div class="dp-faq__text" set:html={noDash(item.content)}></div>
-            </div>
+          <div class="dp8-kv__r">
+            <dt class="d8-label">{FACT_LABELS[i]}</dt>
+            <dd set:html={keepWords(f)} />
           </div>
         ))}
+      </dl>
+    </div>
+  </D8Section>
+
+  {/* 4. PRICE: 帯の色の上に白い面2枚（この行き先に合う長さ・値段は prices.ts）→ 込み・足すとき・Details */}
+  <D8Section id="price" tone="band" labelledby="price-t">
+    <D8Head title="PRICE." sub={en ? 'The lengths that fit this trip. Tax included.' : 'この行き先に合う長さです。税込みです。'} id="price-t">
+      <a slot="aside" class="d8-link dp8-aside" href={localePath('/chopper', lang) + '/#price'}>{en ? 'All prices' : 'すべての料金'}</a>
+    </D8Head>
+    <div class="d8-split dp8-plans">
+      {plansD5.map((p, i) => (
+        <div class="d8-panel dp8-plan">
+          <p class="d8-panel__h"><span class="d8-label">{p.name}</span><small>{i === 0 && dest === 'hakone' ? LL('日帰り', 'Day trip') : LL('泊まり', 'Overnight')}</small></p>
+          <p class="dp8-plan__yen">{p.price}</p>
+          <p class="dp8-plan__d">{p.text}</p>
+          <div class="dp8-plan__btn"><AppBook target={p.target} lang={lang} block data-book-at={`dest-price-${i}`}>{book8}</AppBook></div>
+        </div>
+      ))}
+    </div>
+    <p class="d8-book-note dp8-cancel">{LL('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.')}</p>
+    <div class="d8-split d8-split--gap d8-split--top d8-block dp8-more">
+      <div>
+        <p class="d8-panel__h"><span class="d8-label">{LL('料金に込み', 'INCLUDED')}</span></p>
+        <ul class="d8-list">{inc8.map((s) => <li>{s}</li>)}</ul>
       </div>
-      <p class="dp-faq__more">
-        <AppMore href={localePath('/chopper/ride-guide', lang)}>CHOPPER RIDE GUIDE</AppMore>
-        <AppMore href={localePath('/faq', lang)}>{en ? 'FULL FAQ' : 'FAQをすべて見る'}</AppMore>
-      </p>
+      <div>
+        <p class="d8-panel__h"><span class="d8-label">{LL('足すとき', 'EXTRAS')}</span></p>
+        <D8Table align={['l', 'r']} strong={[true, false]} rows={extras8} class="dp8-ex" />
+        <D8Details title={LL('くわしく', 'Details')} id="price-details" open={dest === 'nightrun'}>
+          <AppFees kind="chopper" lang={lang} only={['gas', 'tandem', 'waiver']} extra={dest === 'nightrun' ? [[en ? 'C1 LOOP' : 'C1 の環状線', en ? 'No passengers on the C1 loop.' : 'C1 の環状線は二人乗りができません。']] : []} class="dp8-fees" />
+        </D8Details>
+      </div>
     </div>
-  </section>
+  </D8Section>
 
-  <AppClose kind="chopper" lang={lang} line={closeLine} target={bookFirst} />
+  {/* 5. THE SPOTS: 4つ（DATA の名前と説明のまま・写真は無い）。PC は2列・上に 2px の線 */}
+  <D8Section id="spots" labelledby="spots-t">
+    <D8Head title="THE SPOTS." sub={en ? 'You start from our shop in Kamakura.' : '鎌倉の店から出発します。'} id="spots-t">
+      <a slot="aside" class="d8-link dp8-aside" href={localePath('/spots', lang) + '/#chopper'}>{en ? 'All places' : 'すべての場所'}</a>
+    </D8Head>
+    <ul class="dp8-spots">
+      {L.spots.map((sp) => (
+        <li class="dp8-spot">
+          <h3 class:list={['dp8-spot__t', !en && 'dp8-spot__t--jp']}>{sp.name}</h3>
+          <p class="dp8-spot__d">{sp.desc}</p>
+        </li>
+      ))}
+    </ul>
+  </D8Section>
 
-  {/* 段 4（W10）: Still Not Sure? DM Us.（CHOPPER のアカウント）。先に見る行は、このページの値段・免許・車両の棚・行き方 */}
-  <section class="app-sec dp-sec" id="ask">
-    <div class="app-wrap">
-      <AppAsk product="chopper" links={{ price: '#price', license: '#licenseCheck', avail: bookingUrl(bookFirst) }} />
+  {/* 6. ON THE ROAD（chopper/DestCare＝D8Steps） */}
+  <D8Section id="care" tone="paper" labelledby="care-t" flush="top">
+    <DestCare lang={lang} dest={dest} />
+  </D8Section>
+
+  {/* 7. PICK YOUR RIDE: 車両の棚（/chopper/ と同じ FleetTile）。見えている間はスマホの下のバーを出さない */}
+  <D8Section id="pick" labelledby="pick-t" class="dp8-pick" data-bar-away>
+    <D8Head title="PICK YOUR RIDE." sub={L.planNote} id="pick-t">
+      <div slot="aside" class="dp8-pick__ctl">
+        <span class="dp8-pick__n" data-shelf-count="dpBikes" aria-hidden="true"><b>1</b> <span>/ {vehicles.length}</span></span>
+        <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} data-prev="dpBikes" class="dp8-pick__arr" />
+        <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} data-next="dpBikes" class="dp8-pick__arr" />
+      </div>
+    </D8Head>
+    <ul class="app-shelf dp8-pick__sh" data-shelf="dpBikes" aria-label="Pick Your Ride." tabindex="0">
+      {vehicles.map((v) => <FleetTile v={{ ...v, price: v.day }} lang={lang} shelf="app" priceLabel={fleetPrice} />)}
+    </ul>
+    <div class="dp8-pick__bar" aria-hidden="true"><i></i></div>
+  </D8Section>
+
+  {/* 8. 免許（/chopper/ と同じ白い面） */}
+  <D8Section id="licenseCheck" tone="band" labelledby="lic-t">
+    <LicenseCard
+      lang={lang}
+      variant="d8"
+      heading={en ? 'CAN YOU RIDE?' : 'あなたの免許で乗れる？'}
+      sub={en ? 'Pick the country that issued your license. We’ll tell you what to bring.' : '免許を発行した国を選ぶと、持ってくる物がわかります。'}
+    />
+  </D8Section>
+
+  {/* 9. GOOD TO KNOW: 免許とキャンセルの2つ（i18n の文のまま）。料金所とガソリンは ON THE ROAD */}
+  <D8Section labelledby="gtk-t" class="dp8-gtk">
+    <div class="d8-split d8-split--48 d8-split--top">
+      <div>
+        <D8Head title="GOOD TO KNOW." id="gtk-t" noMargin />
+        <p class="dp8-gtk__links">
+          <a class="d8-link" href={localePath('/chopper/ride-guide', lang) + '/'}>{en ? 'Chopper ride guide' : 'チョッパーのライドガイド'}</a>
+          <a class="d8-link" href={localePath('/faq', lang) + '/'}>{en ? 'All FAQ' : 'FAQ をすべて見る'}</a>
+        </p>
+      </div>
+      <div class="d8-dets">
+        {faqItems.map((item) => (
+          <D8Details title={item.title}><div set:html={noDash(item.content)} /></D8Details>
+        ))}
+      </div>
     </div>
-  </section>
+  </D8Section>
 
-  {/* スマホの下のバー（1023px まで）: CHOPPER の値段（車両のいちばん安い DAY RIDE）と「マシンを選ぶ」（上の車両の棚へ・TEXT7.md 4-3 の字）。
-       車両の棚が見えている間は引っこむ（#pick の data-bar-away） */}
-  <AppBar label="Pick Your Ride.">
-    <p class="app-bar__t">Chopper<b>{fromDest}</b></p>
-    <AppBook target={bookFirst} data-book-at="dest-bar">{bookLabel}</AppBook>
+  {/* 10. 予約の流れと締め */}
+  <D8Section id="how" flush="top" labelledby="how-t">
+    <D8BookFlow lang={lang} product="chopper" target={bookFirst} at="dest-how" id="how-t" />
+    <div class="d8-block">
+      <D8Cta lang={lang} target={bookFirst} text={closeLine} at="dest-cta" />
+    </div>
+  </D8Section>
+
+  {/* 11. DM（CHOPPER のアカウント） */}
+  <D8Section id="ask" flush="top">
+    <AppAsk product="chopper" links={{ price: '#price', license: '#licenseCheck', avail: bookingUrl(bookFirst) }} />
+  </D8Section>
+
+  {/* スマホの下のバー（1023px まで） */}
+  <AppBar label={en ? 'Booking' : '予約'} name="CHOPPER" price={fromDest}>
+    <AppBook target={bookFirst} lang={lang} data-book-at="dest-bar">{book8}</AppBook>
   </AppBar>
 
-  <style>
-    /* ---- d5 ---- */
-    .dp-hero__book { margin-top: 22px; max-width: 320px; }
-    .dp-intro--d5 .dp-intro__text { margin: 0; }
-    /* d6（roomcheck 390: 上 56／下 94）: d5 で道の絵を外したので、空の「route」の段と gap 28px が下に残っていた＝段を2つに */
-    @media (max-width: 767px) { .dp-intro.dp-intro--d5 { grid-template-areas: "kv" "text"; } }
-    .dp-plans__side { align-self: center; margin: 0; font-size: var(--app-fs-15); line-height: 1.7; color: var(--app-soft); }
-    /* スマホ: 最後の中身（棚の数の字・「FAQをすべて見る」の行）が押せる高さのぶん下に空きを持つ＝区切りの下を 8px 詰めて、見える上下をそろえる（12/10 別の目・roomcheck の 64〜65px） */
-    @media (max-width: 767px) { #pick, .dp-faqsec { padding-bottom: calc(var(--app-sec-y) - 8px); } }
-    /* ===== 行き先のページの形（dp-）。2026-12-09（r7・6回目）: アプリの部品で組み直した。値は app.css の --app-* の変数・部品は src/components/app ===== */
+  <style is:global>
+    /* ===== 行き先のページ（d8・12/21 夜・紙の地）。部品の形は src/styles/d8.css と d8/*。ここは並べ方だけ（.dp8-*）。
+       is:global: 予約のボタンに data-astro-cid-… を足さないため ===== */
+    .dp8-crumb .d5-crumb { padding: 16px 0 16px; }
+    .dp8-crumb .d5-crumb a { color: var(--d8-ink2); }
+    .dp8-crumb .d5-crumb a:hover { color: var(--d8-ink); }
+    .dp8-crumb .d5-crumb [aria-current="page"] { color: var(--d8-ink); }
 
-    /* ---- Hero: 角丸の面いっぱいの写真（土台の .app-hero の下地）。右上の看板（縦書きの明朝）の所だけ少し濃くする＝字に影を付けずに読ませる ---- */
-    .dp-hero { --app-hero-h: min(620px, calc(100svh - var(--br-head-h) - 120px)); min-height: max(420px, var(--app-hero-h)); }
-    .dp-hero__media { position: absolute; inset: 0; z-index: -2; }
-    .dp-hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .dp-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 34% 62% at 90% 0%, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 100%); pointer-events: none; }   /* 看板の字を読むための暗がり（飾りではない） */
-    .dp-hero__kanji { position: absolute; top: 20px; right: 18px; z-index: 1; font-size: clamp(38px, 5.2vw, 72px); color: #fff; }
-    .dp-hero__title { margin: 0; font-size: var(--app-fs-h1); line-height: .9; }
-    .dp-hero__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
-    .dp-tag { min-height: 30px; padding: 0 12px; font-size: var(--app-fs-14); white-space: normal; text-align: left; line-height: 1.2; }
-    .dp-tag--jp { font-family: var(--font-heading-jp); font-size: var(--app-fs-13); letter-spacing: .02em; text-transform: none; }
+    /* ---- 1. トップ ---- */
+    .dp8-top { position: relative; display: flex; align-items: flex-end; height: 72svh; min-height: 460px; max-height: 720px; overflow: hidden; background: var(--d8-deep); color: #fff; }
+    .dp8-top__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .dp8-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); pointer-events: none; }
+    .dp8-top__in { position: relative; z-index: 1; padding-bottom: 32px; }
+    .dp8-top__k { color: #fff; }
+    .dp8-top__t { color: #fff; }
+    .dp8-top__s { margin: 14px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.5; color: #fff; }
+    .dp8-top__go { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 24px; }
+    .dp8-top__go .d5-book.app-btn { width: 100%; }
+    .dp8-top__l { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
+    .dp8-top__l:focus-visible { outline-color: #fff; }
 
-    /* ---- 要点の行（時間・距離・泊まり）・語りの文・道の絵 ---- */
-    .dp-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; grid-template-areas: "kv" "text" "route"; align-items: start; }
-    .dp-kv { grid-area: kv; }
-    .dp-kv__r { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 68px; padding: 12px 20px; }
-    /* 左上の英字（DISTANCE・TOLLS・PLAN）は今のページにある字＝残す。LEAD C（小さい灰色の見出しにしない）に合わせ、白・字間を詰めて値の言い切りの頭に付ける */
-    .dp-kv__k { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-14); letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; color: #fff; }
-    .dp-kv__t { flex: none; width: 100%; font-family: var(--font-heading-jp); font-weight: 700; font-style: normal; font-size: var(--app-fs-kv); line-height: 1.4; letter-spacing: .01em; text-transform: none; word-break: auto-phrase; }
-    .dp-kv__t :global(.dp-nw) { white-space: nowrap; }   /* MULTI-DAY・cash-only・2-day をハイフンで折らない */
-    .dp-intro__text { grid-area: text; margin: 0; max-width: 36em; font-size: var(--app-fs-17); font-weight: 500; line-height: 1.95; color: #fff; }
-    /* 日本語は細い明朝（.br-mt）。細い字は小さいと読めない＝17px 以上 */
-    .dp-intro__text.br-mt { font-size: var(--app-fs-17); line-height: 2.1; }
+    /* ---- 3. ABOUT ---- */
+    .dp8-about__h { margin: 0 0 20px; }
+    .dp8-about__text { margin: 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 19px; line-height: 1.7; color: var(--d8-ink); }
+    html[lang="ja"] .dp8-about__text { font-size: 18px; line-height: 2; line-break: strict; word-break: auto-phrase; }
+    html[lang="en"] .dp8-about__text { max-width: 36em; }
+    .dp8-kv { margin: 0; border-top: 2px solid var(--d8-rule); }
+    .dp8-kv__r { display: grid; gap: 6px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); }
+    .dp8-kv__r dt { color: var(--d8-ink2); }
+    .dp8-kv__r dd { margin: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.5; word-break: auto-phrase; }
+    .dp8-kv__r dd .dp-nw { white-space: nowrap; }
 
-    /* 鎌倉から行き先までの線。地は透過（深い赤の上に直接）。色は地図の決まり（設計書 4-1）: 下の道＝白・主役の道＝白い下地の上に赤・
-       店（鎌倉）＝赤い丸に白い縁・行き先＝白い丸。太さは --mu（SkinRuntime が実際の幅から入れ直す。下の値はスクリプトが動かないとき） */
-    .dp-route { grid-area: route; margin: 0; }
-    .dp-route svg { display: block; width: 100%; height: auto; overflow: visible; --mu: 1.45; }
-    .dp-route svg .m-road { fill: none; stroke: #FFFFFFB3; stroke-width: calc(2px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
-    .dp-route svg .m-main-u { fill: none; stroke: #fff; stroke-width: calc(7px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-    .dp-route svg .m-main { fill: none; stroke: var(--color-brand); stroke-width: calc(4px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 1)); }
-    .dp-route svg .m-pin { fill: #fff; stroke: none; r: calc(5.5px * var(--mu)); }
-    .dp-route svg .m-home { fill: var(--color-brand); stroke: #fff; stroke-width: calc(2.5px * var(--mu)); r: calc(8.5px * var(--mu)); }
-    .dp-route__ends { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; }
+    /* ---- 4. PRICE ---- */
+    .dp8-aside { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
+    .dp8-plan { display: flex; flex-direction: column; }
+    .dp8-plan .d8-panel__h { margin-bottom: 20px; }
+    .dp8-plan__yen { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 48px; line-height: 1; padding-right: .06em; }
+    .dp8-plan__d { margin: 10px 0 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
+    .dp8-plan__btn { margin-top: auto; padding-top: 28px; }
+    .dp8-cancel { margin-top: 20px; }
+    .dp8-more .d8-panel__h { border-bottom-width: 2px; margin-bottom: 0; }
+    .dp8-ex td { padding-block: 16px; }
+    .dp8-ex td small { margin-left: 6px; font-weight: 400; font-size: 14px; color: var(--d8-ink2); }
+    .dp8-ex td.is-r { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
+    html[lang="ja"] .dp8-ex td.is-r { font-size: 20px; }
+    .dp8-more .d8-det { border-top: 0; }
+    .dp8-fees { margin: 0; max-width: none; border-top: 0; }
+    .dp8-fees .app-fees__r { grid-template-columns: 1fr; gap: 2px 0; padding: 10px 0; border-bottom: 1px solid var(--d8-line); }
+    .dp8-fees .app-fees__r:last-child { border-bottom: 0; }
+    .dp8-fees .app-fees__k { font-family: var(--d8-font-d); font-size: 14px; color: var(--d8-ink); }
+    .dp8-fees .app-fees__v { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
 
-    /* ---- Spots: 順路の形（段 4）。PC は左に題（5）・右に順路（7） ---- */
-    .dp-two { display: grid; gap: 8px; }
-    .dp-two > * { min-width: 0; }
-    /* d4.css の縦のステップは PC と順路の決まりが :last-child の 0 より強く、最後のステップの下に 36px・22px が残る（区切りの下が 80px より広くなる）＝ここだけ 0 に戻す。土台に直しを頼んだ（REPORT） */
-    .dp-two :global(.app-steps > .app-steps__i:last-child) { padding-bottom: 0; }
+    /* ---- 5. THE SPOTS: 字の列（上に 2px の線・箱なし） ---- */
+    .dp8-spots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+    .dp8-spot { padding: 20px 0 24px; border-top: 2px solid var(--d8-rule); }
+    .dp8-spot__t { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
+    .dp8-spot__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 20px; line-height: 1.4; text-transform: none; }
+    .dp8-spot__d { margin: 10px 0 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
+    html[lang="ja"] .dp8-spot__d { font-size: 15px; line-height: 1.9; }
 
-    /* ---- Machines: 車両の写真のカードの棚 ---- */
-    .dp-bike { position: relative; }
-    :global(.dp-bike__photo) { aspect-ratio: 4 / 5; }
-    .dp-bike__chip { position: absolute; top: 12px; left: 12px; z-index: 2; }   /* 角の札は角から 12px 内側（ピルの札） */
-    .dp-bike__name { display: block; font-size: var(--app-fs-30); line-height: .95; }
-    .dp-bike__base { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dp-bike__price { display: block; margin-top: 2px; font-size: var(--app-fs-15); font-weight: 700; line-height: 1.4; }
-    .dp-bike__price span { font-weight: 500; color: #FFFFFFE6; }
 
-    /* ---- FAQ（開く・閉じるは今までのスクリプト: .active を付け外し）。行のまとまり（上がった面・角丸） ---- */
-    .dp-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; margin: 0; padding: 14px 16px 14px 20px; border: 0; background: none; color: #fff; font-family: var(--font-body); font-size: var(--app-fs-16); font-weight: 700; line-height: 1.6; letter-spacing: 0.02em; text-align: left; cursor: pointer; transition: background-color var(--app-t1); }
-    .dp-faq__q:is(:hover, :focus-visible) { background: #FFFFFF0F; }
-    .dp-faq__q:active { background: var(--app-sel); }
-    .dp-faq__icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--app-r-tag); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #fff; transition: transform .3s var(--app-spring), background-color .2s, color .2s; }
-    [data-dfaq-item].active .dp-faq__icon { transform: rotate(180deg); background: #fff; box-shadow: none; color: var(--color-ink); }
-    .dp-faq__a { display: none; padding: 0 20px 22px; }
-    [data-dfaq-item].active .dp-faq__a { display: block; }
-    .dp-faq__text { max-width: 40em; font-size: var(--app-fs-15); font-weight: 500; line-height: 1.85; color: #FFFFFFE6; }
-    .dp-faq__text :global(a) { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-    .dp-faq__text :global(strong) { font-weight: 700; color: #fff; }
-    .dp-faq__more { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 28px; margin: 18px 0 0; }
-    /* 開いた答えがその場で薄く出る（高さは動かさない） */
-    [data-dfaq-item].active .dp-faq__a { animation: br-mo-fade 0.35s ease-out; }
+    /* ---- 7. PICK YOUR RIDE（/chopper/ の棚と同じ形） ---- */
+    .dp8-pick__ctl { display: flex; align-items: center; gap: 8px; }
+    .dp8-pick__n { margin-right: 8px; font-family: var(--d8-font-d); font-weight: 700; font-size: 18px; letter-spacing: .04em; color: var(--d8-ink2); }
+    .dp8-pick__n b { color: var(--d8-ink); font-weight: 800; }
+    .dp8-pick .dp8-pick__arr { width: 48px; height: 48px; border-radius: var(--d8-r); background: transparent; color: var(--d8-ink); box-shadow: inset 0 0 0 1px var(--d8-ink); }
+    .dp8-pick .dp8-pick__arr[disabled] { opacity: .3; }
+    @media (hover: hover) and (pointer: fine) { .dp8-pick .dp8-pick__arr:not([disabled]):hover { background: var(--d8-ink); color: #fff; } }
+    .dp8-pick__sh { margin-block: 0; }
+    .dp8-pick .fl-go { display: none; }
+    .dp8-pick .fl-card { border-radius: 0; outline: 0; }
+    .dp8-pick .d8-lead .hm-nw { white-space: nowrap; }
+    .dp8-pick__bar { display: none; position: relative; height: 2px; margin-top: 24px; background: var(--d8-line); overflow: hidden; }
+    .dp8-pick__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--seen, .3) * 100%); background: var(--d8-ink); transform: translateX(calc(var(--at, 0) * (100% / var(--seen, .3) - 100%))); }
 
+    /* ---- 9. GOOD TO KNOW ---- */
+    .dp8-gtk__links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 20px 0 0; }
+    .dp8-gtk__links .d8-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
+
+    @media (max-width: 767px) {
+      .dp8-pick__n, .dp8-pick .dp8-pick__arr { display: none; }
+      .dp8-gtk .d8-dets { margin-top: 28px; }
+    }
     @media (min-width: 768px) {
-      .dp-intro { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); grid-template-areas: "text kv" "route kv"; grid-template-rows: auto 1fr; gap: 32px clamp(36px, 6vw, 88px); }   /* 道の線は語りの下（左の列）＝左の下に空きを作らない（12/10 別の目） */
-      .dp-route svg { --mu: 0.9; }
-      .dp-hero__kanji { top: 28px; right: 30px; }
-      .dp-hero .app-hero__in { padding: 32px 34px; }
-      .dp-faq__more { justify-content: flex-end; }
+      .dp8-top__go { flex-direction: row; align-items: center; gap: 28px; }
+      .dp8-top__go .d5-book.app-btn { width: auto; }
+      .dp8-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+      .dp8-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+      .dp8-spots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 1024px) {
-      .dp-route svg { --mu: 1.1; }
-      .dp-kv__r { min-height: 72px; padding: 14px 24px; }
-      .dp-two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
-      .dp-two > :global(:first-child) { position: sticky; top: calc(var(--br-head-h) + 32px); margin-bottom: 0; }   /* 題は読み進めても見える */
-      /* PC の車両の棚: 4枚がちょうど中身の幅に入る（5枚目を右の余白で半端に切らない。先は矢印と点で送る） */
-      :global(.dp-bikes) { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
-      :global(.dp-bikes) > * { width: calc((100% - 36px) / 4); }
-      .dp-hero .app-hero__in { padding: 40px 44px; }
-    }
-    /* d7（review_A 26）: 車両の棚の頭と進みの線（/chopper/ の cp-fleet と同じ形） */
-    .dp-pick__head { align-items: flex-end; }
-    .dp-pick__ctl { display: flex; align-items: center; gap: 14px; flex: none; }
-    .dp-pick__bar { position: relative; height: 2px; margin-top: 24px; background: var(--app-sunk); overflow: hidden; }
-    .dp-pick__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--seen, .3) * 100%); background: #fff; transform: translateX(calc(var(--at, 0) * (100% / var(--seen, .3) - 100%))); }
-    @media (prefers-reduced-motion: reduce) {
-      [data-dfaq-item].active .dp-faq__a { animation: none; }
-      .dp-faq__icon { transition: none; }
+      .dp8-crumb .d5-crumb { padding: 20px 0; }
+      .dp8-top { height: min(78vh, 720px); min-height: 560px; }
+      .dp8-top__in { padding-bottom: 64px; }
+      .dp8-top__s { font-size: 19px; }
+      .dp8-about__h { margin-bottom: 24px; }
+      .dp8-plan__yen { font-size: 56px; }
+      .dp8-spots { gap: 0 48px; }
+      .dp8-spot { padding: 24px 0 32px; }
+      .dp8-spot__t { font-size: 30px; }
+      .dp8-spot__t--jp { font-size: 22px; }
+      .dp8-pick__sh { gap: 14px; }
+      .dp8-pick__sh > * { width: calc((100% - 14px * 3) / 3.4); }
+      .dp8-pick__bar { display: block; }
     }
   </style>
   <script>
-    /* d7（review_A 26）: 車両の棚の進みの線（/chopper/ と同じ。見えている幅の割合の長さで、送った分だけ右へ） */
+    /* 車両の棚の進みの線（/chopper/ と同じ。見えている幅の割合の長さで、送った分だけ右へ） */
     (() => {
       const sh = document.querySelector<HTMLElement>('[data-shelf="dpBikes"]');
-      const bar = document.querySelector<HTMLElement>('.dp-pick__bar');
+      const bar = document.querySelector<HTMLElement>('.dp8-pick__bar');
       if (!sh || !bar) return;
       const paint = () => {
         const max = sh.scrollWidth - sh.clientWidth;
@@ -525,22 +538,5 @@ const noDash = (s: string) => noDashFor(s, lang);
       window.addEventListener('load', paint);
       paint();
     })();
-  </script>
-  <script>
-    document.querySelectorAll('[data-dfaq-trigger]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const item = trigger.closest('[data-dfaq-item]');
-        if (!item) return;
-        const wasActive = item.classList.contains('active');
-        document.querySelectorAll('[data-dfaq-item]').forEach((el) => {
-          el.classList.remove('active');
-          el.querySelector('[data-dfaq-trigger]')?.setAttribute('aria-expanded', 'false');
-        });
-        if (!wasActive) {
-          item.classList.add('active');
-          trigger.setAttribute('aria-expanded', 'true');
-        }
-      });
-    });
   </script>
 </BaseLayout>

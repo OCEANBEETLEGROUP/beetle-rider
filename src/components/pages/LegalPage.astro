@@ -16,11 +16,12 @@
  *   ・目次はスマホでは閉じた開く行（<details> 1つ・押すと開く）。PC（1024px から）は左の列に開いたまま付いてくる（本文は右の列 760px まで）
  *   ・目次の行は線で区切った押せる行（角丸の面の中）。区画の上の空きは区切りの段の数（--app-sec-y2）
  *   ・ページの題は FAQ・JOURNAL と同じ（.app-h1＋下に明朝 .app-sub・区切りは data-room="head"）。英字は3つの規約で同じ大きさ（いちばん長い題が1行に入る大きさ）＝切り替えが上下に跳ばない
+ * d8（12/21 夜・第2波 B）: 紙の地（theme="paper"・読みやすさが先）。文（docs.ts）と区画の順は前のまま
+ *   ・題は D8 の斜めの h1（日本語のページは下に日本語の題）・3つの規約の切り替えは字のタブ（今のページは下に 2px の赤い線・丸い切り替えはやめた）
+ *   ・目次は角 0 の白い面（PC は左の列に付いてくる・スマホは閉じた開く行）・区画の題は上に 2px の墨の線＋斜めの h3（日本語はゴシック）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionTitle from '../../components/SectionTitle.astro';
 import LegalBlocks from '../legal/LegalBlocks.astro';
-import Seg from '../ui/Seg.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { LEGAL, LEGAL_ORDER, LEGAL_PATH, LEGAL_UPDATED, type LegalKey } from '../legal/docs';
 
@@ -47,26 +48,25 @@ const navLabel = (k: string) => {
 };
 ---
 
-<BaseLayout title={d.metaTitle} description={d.metaDesc} activePage="legal" headerLogo="chopper">
+<BaseLayout title={d.metaTitle} description={d.metaDesc} activePage="legal" headerLogo="chopper" theme="paper">
   {/* ページのいちばん上の区切り（題がヘッダーのすぐ下に付く＝FAQ・JOURNAL と同じ data-room="head"） */}
-  <section class="app-sec lg-sec" data-room="head" aria-labelledby="lg-t">
-    <div class="app-wrap lg">
+  <section class="d8-sec lg-sec" data-room="head" aria-labelledby="lg-t">
+    <div class="d8-wrap lg">
       {/* 題（r7）: 英字の大きい斜体（.app-h1）＋日本語は下の明朝（.app-sub）。字は前のまま（日本語のページ＝英字 d.label と日本語 d.title・英語のページ＝d.title） */}
       <h1 class="lg-h1" id="lg-t">
-        <span class="app-h1 lg-h1__en">{en ? d.title : d.label}</span>
-        {!en && <span class="app-sub lg-h1__jp">{d.title}</span>}
+        <span class="d8-h1 lg-h1__en">{en ? d.title : d.label}</span>
+        {!en && <span class="d8-lead lg-h1__jp">{d.title}</span>}
       </h1>
 
       <div class="lg-intro">
         {/* 3つの規約の切り替え＝土台の切り替え（Seg の nav・今のページに aria-current="page"）。r4 2026-12-04 から。
              名前が2行になっても3つのボタンは同じ高さ（grid の行で伸びる）。短い呼び名は作らない（新しい言葉になる） */}
         <div class="lg-docs" style="--i:0">
-          <Seg
-            mode="nav"
-            label={en ? 'Policies' : '規約'}
-            class="br-seg--wide"
-            items={LEGAL_ORDER.map((k) => ({ label: navLabel(k), href: localePath(LEGAL_PATH[k], lang), current: k === doc }))}
-          />
+          <nav class="lg-tabs" aria-label={en ? 'Policies' : '規約'}>
+            {LEGAL_ORDER.map((k) => (
+              <a class:list={['lg-tab', !en && 'lg-tab--jp']} href={localePath(LEGAL_PATH[k], lang)} aria-current={k === doc ? 'page' : undefined} set:html={navLabel(k)} />
+            ))}
+          </nav>
         </div>
 
         {/* 最終更新日（元のページの日付）と運営会社 */}
@@ -81,10 +81,10 @@ const navLabel = (k: string) => {
 
       <div class="lg-body">
         {/* 目次（ページの中へ飛ぶ）: スマホは閉じた開く行・PC は左の列に開いたまま付いてくる（下の script が開く） */}
-        <details class="app-acc lg-toc" data-lg-toc>
-          <summary class="app-row lg-toc__s">
-            <span class:list={['app-acc__q lg-toc__h', !en && 'lg-toc__h--ja']} id="lg-toc-h">{en ? 'Contents' : '目次'}</span>
-            <span class="app-acc__x" aria-hidden="true"></span>
+        <details class="lg-toc" data-lg-toc>
+          <summary class="lg-toc__s">
+            <span class:list={['lg-toc__h', !en && 'lg-toc__h--ja']} id="lg-toc-h">{en ? 'CONTENTS' : '目次'}</span>
+            <span class="d8-plus lg-toc__x" aria-hidden="true"></span>
           </summary>
           <nav aria-labelledby="lg-toc-h">
             <ol class="lg-toc__list">
@@ -98,7 +98,7 @@ const navLabel = (k: string) => {
         <div class="lg-parts" data-prose>
           {d.sections.map((s) => (
             <section class="lg-part" id={s.id}>
-              <SectionTitle size="sub" heading={s.title} />
+              <h2 class:list={['d8-h3 lg-part__h', !en && 'd8-jp']} set:html={s.title} />
               <LegalBlocks blocks={s.blocks} ja={!en} />
             </section>
           ))}
@@ -126,7 +126,7 @@ const navLabel = (k: string) => {
      規約のページの並べ方（色・字体・線は global.css の変数、部品は skin.css の .br-*。ここは並べ方と大きさだけ）
      =========================================================================== */
   /* r6（2026-12-08）: 列 760 → 840px（FAQ と同じ）・章の間を広く・1行の長さは 40em まで（英語が 90 字を超えない） */
-  .lg { max-width: calc(840px + 2 * var(--app-pad-x)); }   /* 読み物は真ん中の1列（PC は下で目次の列と本文の列に広げる） */
+  .lg { max-width: calc(840px + 2 * var(--d8-pad-x)); }   /* 読み物は真ん中の1列（PC は下で目次の列と本文の列に広げる） */
 
   /* ---- ページの上の題: 3つの規約で高さをそろえる（2026-12-02 の点検 R2-R2-13） ----
      題の長さが3つで違う（「IMPORTANT INFORMATION」だけ長い）。前は長い題のページだけ明朝が次の行に落ち、
@@ -134,57 +134,58 @@ const navLabel = (k: string) => {
      ・日本語のページの明朝は、いつも英字の下の行に置く（3つとも同じ2段の組み）
      ・スマホは英字の大きさを、いちばん長い題が1行に入る大きさまで下げる（「IMPORTANT INFORMATION」の幅は字の大きさの約 9.1 倍。
        9.4 で割って少し余らせる）。3つとも同じ大きさ＝同じ高さ。PC とタブレットは今までと同じ大きさ（min の左が勝つ） */
-  .lg-sec { padding-top: 26px; }
-  .lg-h1 { display: grid; gap: 12px; margin: 0 0 22px; font: inherit; }
+  .lg-sec { padding-top: 44px; }
+  .lg-h1 { display: grid; gap: 12px; margin: 0 0 28px; font: inherit; }
   .lg-h1__en { display: block; }
   .lg-h1__jp { display: block; margin: 0; }
-  @media (max-width: 767px) {
-    /* スマホ: 英字は「IMPORTANT INFORMATION」が1行に入る大きさまで下げる（字の幅は大きさの約 9.1 倍・9.4 で割って少し余らせる）。3つとも同じ大きさ */
-    .lg-h1__en { font-size: min(var(--app-fs-h1), calc((100vw - 2 * var(--app-pad-x)) / 9.4)); }
-  }
-  @media (min-width: 768px) and (max-width: 1023px) {
-    .lg-h1__en { font-size: min(var(--app-fs-h1), calc((100vw - 2 * var(--app-pad-x)) / 9.4)); }
+  @media (max-width: 1023px) {
+    /* 「IMPORTANT INFORMATION」が1行に入る大きさ（3つとも同じ大きさ＝切り替えが上下に跳ばない） */
+    .lg-h1__en { font-size: min(var(--d8-fs-h1), calc((100vw - 2 * var(--d8-pad-x)) / 9.4)); }
   }
   @media (min-width: 1024px) {
-    .lg-sec { padding-top: 48px; }
-    .lg-h1 { margin-bottom: 30px; }
+    .lg-sec { padding-top: 72px; }
+    .lg-h1__en { font-size: 80px; }
+    .lg-h1 { margin-bottom: 36px; }
   }
-  /* ---- 3つの規約の切り替え（土台の .br-seg--nav・r4 から）: 今のページのボタンは押しても動かない見た目 ---- */
-  .lg-docs :global(.br-seg__b[aria-current="page"]) { cursor: default; }
-  .lg-docs :global(.br-seg) { max-width: none; }
+  /* ---- 3つの規約の切り替え: 字のタブ（今のページは下に 2px の赤い線） ---- */
+  .lg-tabs { display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid var(--d8-line); }
+  .lg-tab { display: inline-flex; align-items: center; min-height: 48px; color: var(--d8-ink2); font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; box-shadow: inset 0 -2px 0 transparent; }
+  .lg-tab--jp { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; }
+  .lg-tab[aria-current="page"] { color: var(--d8-ink); box-shadow: inset 0 -2px 0 var(--d8-red); cursor: default; }
+  .lg-tab:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .lg-tab:not([aria-current="page"]):hover { color: var(--d8-red); } }
   .lg-docs :global(.lg-nav-s) { display: none; }
-  @media (max-width: 767px) { .lg-docs :global(.lg-nav-l) { display: none; } .lg-docs :global(.lg-nav-s) { display: inline; } }   /* 列（760px）の幅いっぱい＝下の目次と左右の端をそろえる */
-
+  @media (max-width: 767px) { .lg-tabs { gap: 0 20px; } .lg-docs :global(.lg-nav-l) { display: none; } .lg-docs :global(.lg-nav-s) { display: inline; } }
   /* ---- 最終更新日・運営会社 ---- */
-  .lg-meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 24px 0 0; font-size: 13px; font-weight: 500; line-height: 1.7; color: #FFFFFFE6; }
-
+  .lg-meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 20px 0 0; font-family: var(--d8-font-b); font-size: 14px; line-height: 1.7; color: var(--d8-ink2); }
   /* ---- はじめの1文 ---- */
-  .lg-lead { max-width: 40em; margin: 26px 0 0; font-size: var(--br-fs-body); font-weight: 500; line-height: 1.95; color: #fff; }
-
-  /* ---- 目次（r7）: スマホは閉じた開く行（角丸の面）・PC は左の列に開いたまま付いてくる ---- */
+  .lg-lead { max-width: 40em; margin: 24px 0 0; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink); }
+  /* ---- 目次: 白い面（角 0）。スマホは閉じた開く行・PC は左の列に開いたまま付いてくる ---- */
   .lg-body { margin-top: 40px; }
-  .lg-toc { border-radius: var(--app-r-card); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); overflow: hidden; }
-  .lg-toc__s { min-height: 60px; }
-  .lg-toc__h { font-family: var(--app-font-head); font-weight: 700; font-size: var(--app-fs-17); letter-spacing: .05em; text-transform: uppercase; }
-  .lg-toc__h--ja { font-family: var(--font-heading-jp); font-size: var(--app-fs-16); letter-spacing: .04em; text-transform: none; }
-  .lg-toc__list { list-style: none; margin: 0; padding: 0 0 6px; }
-  .lg-toc__list > li + li .lg-toc__a { border-top: 1px solid var(--app-hair); }
-  .lg-toc__a { display: flex; align-items: center; min-height: 48px; box-sizing: border-box; margin: 0 18px; padding: 10px 0; font-size: var(--app-fs-15); font-weight: 600; line-height: 1.5; color: #fff; text-decoration: none; transition: color .15s; }
-  .lg-toc__a:active { color: var(--app-mute); }
-  .lg-toc__a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  @media (hover: hover) { .lg-toc__a:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
-
+  .lg-toc { background: var(--d8-white); }
+  .lg-toc__s { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 20px; list-style: none; cursor: pointer; }
+  .lg-toc__s::-webkit-details-marker { display: none; }
+  .lg-toc__s:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: -2px; }
+  .lg-toc[open] .lg-toc__x::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .lg-toc__h { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--d8-ink); }
+  .lg-toc__h--ja { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; text-transform: none; }
+  .lg-toc__list { list-style: none; margin: 0; padding: 0 0 8px; }
+  .lg-toc__list > li .lg-toc__a { border-top: 1px solid var(--d8-line); }
+  .lg-toc__a { display: flex; align-items: center; min-height: 48px; box-sizing: border-box; margin: 0 20px; padding: 10px 0; font-family: var(--d8-font-b); font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--d8-ink); text-decoration: none; }
+  .lg-toc__a:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  @media (hover: hover) { .lg-toc__a:hover { color: var(--d8-red); } }
+  .lg-part__h { margin: 0 0 24px; padding-top: 16px; border-top: 2px solid var(--d8-rule); }
   /* ---- 区画 ---- */
-  .lg-part { margin-top: var(--app-sec-y2, 48px); scroll-margin-top: calc(var(--br-head-h) + 14px); }
+  .lg-part { margin-top: var(--d8-gap-block); scroll-margin-top: calc(var(--br-head-h) + 14px); }
   .lg-parts > .lg-part:first-child { margin-top: 48px; }
 
   @media (min-width: 1024px) {
-    .lg { max-width: calc(1100px + 2 * var(--app-pad-x)); }
+    .lg { max-width: calc(1200px + 2 * var(--d8-pad-x)); }
     .lg-intro { max-width: 840px; }
     .lg-body { display: grid; grid-template-columns: 260px minmax(0, 760px); justify-content: space-between; gap: 56px; align-items: start; margin-top: 56px; }
     .lg-toc { position: sticky; top: calc(var(--br-head-h) + 24px); }
-    .lg-toc__s, .lg-toc[open] > .lg-toc__s { pointer-events: none; background: none; }   /* PC は開いたままの見出し＝選んでいる色にしない */
-    .lg-toc__s .app-acc__x { display: none; }
+    .lg-toc__s { pointer-events: none; }
+    .lg-toc__x { display: none; }
     .lg-parts > .lg-part:first-child { margin-top: 0; }
   }
 
