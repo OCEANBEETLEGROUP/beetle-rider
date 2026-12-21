@@ -36,6 +36,8 @@ const en = lang === 'en';
 const c = en ? d8BookFlow.en : d8BookFlow.ja;
 const dayOver = Astro.props.day ?? Astro.props.note ?? Astro.props.line ?? Astro.props.closeLine;
 const day = dayOver === false || dayOver === '' ? '' : (dayOver ?? `${c.day[product]}${en ? ' ' : ''}${c.day.walk(travelTimes.walk.min)}`);
+// 直す回4（採点の崩れ 12 の続き）: 日本語は「。」で切った1文ずつを inline-block に＝文の途中（「鎌倉駅から／徒歩5分。」）で折らない。HTML が入った day はそのまま
+const dayHtml = day && !en && !/[<>]/.test(day) ? day.replace(/[^。]+。?/g, (m) => `<span class="d8-sent">${m}</span>`) : day;
 const surface = Astro.props.surface ?? (product === 'both' ? 'white' : 'band');
 const showBtns = Astro.props.noButtons ? false : (Astro.props.buttons ?? product !== 'both');
 const one = labels.one ?? (en ? 'CHECK OPEN DATES' : '空いてる日を見る');
@@ -48,7 +50,7 @@ const last = c.steps.length - 1;
 <div class:list={['d8-flow', `d8-flow--${surface}`, !showBtns && 'd8-flow--nobtn', !day && 'd8-flow--noday', klass]}>
   <div class="d8-flow__hd">
     <h2 class="d8-h2 d8-flow__h" id={id}>{title ?? c.title}</h2>
-    {day && <p class="d8-flow__day" set:html={day} />}
+    {day && <p class="d8-flow__day" set:html={dayHtml} />}
   </div>
   <div class="d8-flow__steps">
     <ol class="d8-flow__ol">

@@ -64,9 +64,10 @@ const HERO = {
   posterSet: `${V}ebike-hero-800.webp 800w, ${V}ebike-hero.webp 1600w`,
   posterSp: `${V}ebike-hero-45.webp`,
 };
-const heroLine = en
-  ? `Temples and the sea in Kamakura. From ${yen(fromYenE)}. Book today, ride today.`
-  : `免許なしで、鎌倉の寺と海へ。2時間 ${yen(fromYenE)} から。当日の予約もできます。`;
+// 直す回4（採点の崩れ 12）: 値段のかたまり（「2時間 ¥3,500 から。」）は1行の中で折らない＝3つに分けて真ん中を .d8-nw で包む
+const heroLine: [string, string, string] = en
+  ? ['Temples and the sea in Kamakura. ', `From ${yen(fromYenE)}.`, ' Book today, ride today.']
+  : ['免許なしで、鎌倉の寺と海へ。', `2時間 ${yen(fromYenE)} から。`, '当日の予約もできます。'];
 
 // ---- 3. 料金（3枚・今の中身） ----
 const planLine: Record<string, string> = en
@@ -204,7 +205,7 @@ const ebikeSchema = [
       <span class="eb8-top__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
       <div class="d8-wrap eb8-top__in">
         <h1 class="d8-h1 eb8-top__t" id="eb8-top-t">{heroLines.map((ln, i) => <>{i > 0 && ' '}<span>{ln}</span></>)}</h1>
-        <p class="eb8-top__l">{heroLine}</p>
+        <p class="eb8-top__l">{heroLine[0]}<span class="d8-nw">{heroLine[1]}</span>{heroLine[2]}</p>
         <div class="eb8-top__b"><AppBook target={bookTargetE} lang={lang} tone="pink" data-book-at="ebike-hero">{bookLabel}</AppBook></div>
       </div>
     </section>
@@ -226,15 +227,15 @@ const ebikeSchema = [
         <D8Head title="PRICE." sub={en ? '2, 4 or 8 hours. All prices include tax.' : '2時間・4時間・8時間。料金は税込みです。'} id="price-t" />
         {/* 直す回1 の 27: カードの全体が押せる面（ボタンは外した）。予約の属性（ebike-cv-btn・data-testid・data-cv-*・data-book-at）は面の a に付けた。
              3枚の下に大きいボタンを1つとキャンセルの1行 */}
-        <ul class="eb8-plans" id="planCards" data-bar-away>
+        <ul class="eb8-plans" id="planCards">
           {plans.map((p) => (
             <li>
               <BookButton target={bookEb(p.hours, widget[p.key])} class="d8-panel eb8-plan ebike-cv-btn" data-testid="widget-book-button" data-cv-plan={p.key} data-cv-value={String(p.yen)} data-book-at={`ebike-price-${p.hours}h`} aria-label={`${p.name} ${hoursLabel(p.hours)} ${yen(p.yen)}: ${bookLabel}`}>
                 <span class="eb8-plan__h">
                   <span class="eb8-plan__n">{p.name}</span>
-                  {p.badge && <span class="d8-tag d8-tag--ink">{p.badge}</span>}
                 </span>
-                <span class="d8-label eb8-plan__k">{hoursLabel(p.hours)}</span>
+                {/* 直す回4（採点の AI っぽさ 2）: POPULAR の黒い札をやめ、時間の行に同じ字で続けた（中身はそのまま・札の箱を1つ減らす） */}
+                <span class="d8-label eb8-plan__k">{hoursLabel(p.hours)}{p.badge && <span class="eb8-plan__pop"> · {p.badge}</span>}</span>
                 <span class="eb8-plan__p">{yen(p.yen)}</span>
                 <span class="eb8-plan__d">{p.line}</span>
                 <span class="eb8-plan__go" aria-hidden="true">→</span>
@@ -246,7 +247,7 @@ const ebikeSchema = [
 
       {/* 直す回2 H3: 予約の流れ（HOW TO BOOK）を料金の3枚のすぐ下へ。前の単独のボタンは外し、流れの中のピンクのボタンが代わり。
            id「how」は前のまま。流れの面は白（帯の色の区画の中なので）。無料キャンセルの1行は流れのすぐ下 */}
-      <div id="how" class="eb8-how" data-bar-away>
+      <div id="how" class="eb8-how">
         <D8BookFlow lang={lang} product="ebike" target={bookTargetE} tone="pink" at="ebike-how" day={flowDay} surface="white" />
       </div>
 
@@ -375,7 +376,7 @@ const ebikeSchema = [
 
   </div>
 
-  {/* スマホの下のバー: 左に E-BIKE と値段・右に予約のボタン（id floating-cta は前のまま）。料金のカードが見えている間は引っこむ */}
+  {/* スマホの下のバー: 左に E-BIKE と値段・右に予約のボタン（id floating-cta は前のまま）。引っこむのはトップと締め（どちらも大きい予約のボタンがある）の間だけ＝CHOPPER と同じ。直す回4: 前は料金のカードと予約の流れでも引っこんでいて、スマホの2画面目にバーが無かった */}
   <AppBar pink label={en ? 'Booking' : '予約'} name="E-BIKE" price={fromPrice}>
     <AppBook target={bookTargetE} lang={lang} tone="pink" id="floating-cta" data-book-at="ebike-bar">{bookLabel}</AppBook>
   </AppBar>
@@ -418,7 +419,14 @@ const ebikeSchema = [
   .eb8-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); pointer-events: none; }
   .eb8-top__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding-bottom: 32px; }
   .eb8-top__t { color: #fff; font-size: 44px; }   /* 直す回3 N18: スマホは 44px で字の面を下に収め、人と車体を見せる */
-  .eb8-top__ph, .eb8-top__v { bottom: 200px; height: auto; }   /* 直す回3 N18: スマホは写真を字の上に置き、字は下の黒い面に（車体を字で隠さない） */
+  /* 直す回4（採点の崩れ 11）: スマホは写真の段（上）と字の段（下・黒い面）を grid の2段に分ける。前は写真の下の端を「下から 200px」で決めていて、
+     字の段が 200px より高いと、題の下の1行が写真と黒い面の境目で割れていた。今は写真の段の下の端＝字の段の上の端（字の高さが変わっても割れない） */
+  @media (max-width: 767px) {
+    .eb8-top { display: grid; grid-template-rows: minmax(260px, 1fr) auto; height: auto; min-height: max(460px, 76svh); }
+    .eb8-top__ph, .eb8-top__v { grid-row: 1 / 2; grid-column: 1 / 2; inset: 0; height: 100%; }   /* 絶対配置の子は終わりの線も書く（auto だと区画の下の端まで伸びる） */
+    .eb8-top::after { grid-row: 1 / 2; grid-column: 1 / 2; background: linear-gradient(to top, rgba(10, 10, 10, 1), rgba(10, 10, 10, 0) 28%); }   /* 写真の下を黒い面へなじませる（線の境目を作らない） */
+    .eb8-top__in { position: relative; grid-row: 2; grid-column: 1; padding-top: 4px; }
+  }
   .eb8-top__ph img, .eb8-top__v { object-position: 50% 100%; }
   .eb8-top__t > span { display: block; }
   .eb8-top__l { margin: 12px 0 0; max-width: 34ch; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.5; color: #fff; text-shadow: 0 1px 2px rgba(10, 10, 10, .5); }   /* 直す回2 L1 */
@@ -431,7 +439,7 @@ const ebikeSchema = [
   .eb8-plans { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
   .eb8-plans > li { display: flex; }
   /* 押せる面（a）。ボタンの見た目は付けない: 白い面・右下にピンクの矢印・乗せる／押すとピンクの 2px の縁 */
-  .eb8-plan { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h p" "k k" "d go"; gap: 0 16px; align-items: center; color: var(--d8-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: box-shadow .2s ease; }
+  .eb8-plan { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h p" "k k" "d d"; gap: 0 16px; align-items: center; color: var(--d8-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: box-shadow .2s ease; }
   .eb8-plan:hover { box-shadow: inset 0 0 0 2px var(--d8-pink); }
   .eb8-plan:active { box-shadow: inset 0 0 0 2px var(--d8-pink-low); }
   .eb8-plan:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
@@ -441,8 +449,10 @@ const ebikeSchema = [
   .eb8-plan__n { display: block; margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; }
   .eb8-plan__r { display: contents; }
   .eb8-plan__k { grid-area: k; display: block; margin-top: 8px; font-size: 13px; }
+  .eb8-plan__pop { color: var(--d8-pink); }   /* 字の色だけ（E-BIKE の札の色・面は作らない） */
   .eb8-plan__p { grid-area: p; display: block; margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .eb8-plan__d { grid-area: d; display: block; margin: 8px 0 0; padding-right: 32px; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }   /* 直す回2 L2: 矢印は面の右下の角に固定（字は矢印の手前で折る） */
+  .eb8-plan__d { grid-area: d; display: block; margin: 8px 0 0; padding-right: 32px; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }   /* 直す回2 L2: 矢印は面の右下の角に固定（字は矢印の手前で折る）。直す回4: スマホは説明を左右いっぱいに（前は値段の列のぶん狭く「まる／一日。」と折れた） */
+  :global(html[lang="ja"]) .eb8-plan__d, :global(html[lang="ja"]) .eb8-top__l { word-break: auto-phrase; line-break: strict; }
   /* 直す回2 H3: 予約の流れ（料金の3枚のすぐ下）。帯の色の区画の中なので面は白 */
   .eb8-how { margin-top: 24px; }
   .eb8-fees { margin-top: var(--d8-gap-block); }
@@ -528,7 +538,7 @@ const ebikeSchema = [
     .eb8-top__b :global(.d5-book) { width: auto; }
     .eb8-top__kanji { top: 40px; font-size: 60px; }
     .eb8-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--d8-gap-card); }
-    .eb8-plan { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h h" "k k" "p p" "d go"; grid-template-rows: auto auto auto 1fr; align-items: start; gap: 0 16px; }
+    .eb8-plan { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h h" "k k" "p p" "d d"; grid-template-rows: auto auto auto 1fr; align-items: start; gap: 0 16px; }
     .eb8-plan__h { min-height: 26px; }
     .eb8-plan__k { grid-area: k; margin-top: 24px; font-size: 14px; }
     .eb8-plan__p { grid-area: p; margin-top: 8px; font-size: 48px; }
