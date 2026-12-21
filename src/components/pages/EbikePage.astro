@@ -3,7 +3,8 @@
  * E-BIKE のページ（/ebike/・/en/ebike/）。
  * d8（2026-12-21 夜・DESIGN_BRIEF 3-4・5-3・W55・W56・2 章の 31〜36）で組み直した。地は紙（#FAF8F5）、ピンクは予約のボタンと札だけ。
  *   並び: トップ → タブ → 料金（3枚・こみと追加・E-MOPED の帯）→ THE BIKE（新しい銀の車体の写真）→ EXPLORE（6つ）→ レビュー
- *        → RIDE RIGHT（交通ルールへの入口・絵は前のまま）→ FIRST TIME（D8Steps 4つ）→ 予約の流れと締め → RULES & FAQ → ASK
+ *        → RIDE RIGHT（交通ルールへの入口・絵は前のまま）→ FIRST TIME（D8Steps 4つ）→ 予約の流れ → RULES & FAQ → ASK
+ *   直す回1（12/21 夜・CHECK1 の 1・25〜29・31〜33）: 料金のカードを押せる面に・THE BIKE を台と細部と事実の横1列に・区画の間に明るい走りの1枚・EXPLORE の下の段を横長に・締めの帯を外した
  *   変えていないもの: 値段（prices.ts）・保証金と規約と交通ルールの中身・FAQ の問いと答え・予約のボタンの属性（class ebike-cv-btn・data-testid・data-cv-*）・
  *     id（price・plans・planCards・specs・routes・destinations・spots・ride-rules・firstRide・rules・accordion・e-<key>・ask・floating-cta）
  *   消した文の移し先は ~/brdesign_work/1221night/NOTES.md の「### E-BIKE の係」
@@ -15,6 +16,7 @@ import AppTabs from '../../components/app/AppTabs.astro';
 import AppBar from '../../components/app/AppBar.astro';
 import AppAsk from '../../components/app/AppAsk.astro';
 import AppBook from '../app/AppBook.astro';
+import BookButton from '../BookButton.astro';
 import AppFees from '../../components/app/AppFees.astro';
 import BokunLoader from '../../components/BokunLoader.astro';
 import D8Section from '../d8/D8Section.astro';
@@ -25,7 +27,6 @@ import D8Table from '../d8/D8Table.astro';
 import D8Details from '../d8/D8Details.astro';
 import D8Steps from '../d8/D8Steps.astro';
 import D8BookFlow from '../d8/D8BookFlow.astro';
-import D8Cta from '../d8/D8Cta.astro';
 import { anchors } from '../../data/d4copy';
 import { ebikePlans, emopedPlans, extras, yen, hoursLabel } from '../../data/prices';
 import { ebikeSpots } from '../../data/spots';
@@ -50,6 +51,15 @@ const freeCancel = t(lang, 'common.freeCancelEbike') as string;
 
 // ---- 1. トップ（W55・5-3 の 1）: 題・1行・ピンクのボタンだけ。札（値段・免許）は1行の中へ入れた ----
 const heroLines = (t(lang, 'ebike.hero.heading') as string).split('\n');
+// トップの動画と止め絵（直す回1 の 26）: 写真2 の係が作った明るい場面（134号線の海沿い・坂・浜の階段を走る）。スマホは縦 4:5 の動画と止め絵
+const V = '/assets/video/d8/';
+const HERO = {
+  video: `${V}ebike-hero.mp4`,
+  videoSp: `${V}ebike-hero-45.mp4`,
+  poster: `${V}ebike-hero.webp`,
+  posterSet: `${V}ebike-hero-800.webp 800w, ${V}ebike-hero.webp 1600w`,
+  posterSp: `${V}ebike-hero-45.webp`,
+};
 const heroLine = en
   ? `Temples and the sea in Kamakura. From ${yen(fromYenE)}. Book today, ride today.`
   : `免許なしで、鎌倉の寺と海へ。2時間 ${yen(fromYenE)} から。当日の予約もできます。`;
@@ -79,16 +89,16 @@ const bikeFacts = en
   : [['免許', '要りません。16歳から乗れます。'], ['速さ', '最高 20km/h'], ['走れる距離', '30〜40km'], ['ヘルメット', '無料で貸し出します'], ['人数', '1台に1人']];
 const D = '/assets/ebike/d8/';
 const details = [
-  { n: 'detail-1', w: 640, alt: en ? 'Handlebar, display and headlight' : 'ハンドルと画面とライト' },
-  { n: 'detail-2', w: 640, alt: en ? 'Seat and battery box' : 'シートと電池の箱' },
-  { n: 'detail-3', w: 640, alt: en ? 'Front fat tire and fork' : '前の太いタイヤとフォーク' },
-  { n: 'detail-4', w: 640, alt: en ? 'Rear light and rear tire' : '後ろのライトとタイヤ' },
+  { n: 'detail-1', w: 900, alt: en ? 'Handlebar, display and headlight' : 'ハンドルと画面とライト' },
+  { n: 'detail-2', w: 900, alt: en ? 'Seat and battery box' : 'シートと電池の箱' },
+  { n: 'detail-3', w: 900, alt: en ? 'Front fat tire and fork' : '前の太いタイヤとフォーク' },
+  { n: 'detail-4', w: 900, alt: en ? 'Rear light and rear tire' : '後ろのライトとタイヤ' },
 ];
 
-// ---- 5. EXPLORE（6つ）: 写真・名前・時間・何時間から・1行。由比ヶ浜は自社の写真（CC の写真を外す・8 章）、江ノ島は /spots/ と同じ江ノ島の写真 ----
+// ---- 5. EXPLORE（6つ）: 写真・名前・時間・何時間から・1行。江ノ島は /spots/ と同じ江ノ島の写真。
+//   由比ヶ浜（直す回1 の 29）: 自社の KAMAKURA_BEACH1 は富士と江ノ島が写り七里ヶ浜に見えたので、/spots/ と同じ由比ヶ浜の写真（CC）に戻した。出典は写真の上ではなく字の下に 13px で ----
 const firstSentence = (s: string) => (s.match(/^.+?(?:。|\.(?=\s|$))/) || [s])[0];
 const spotImg: Record<string, { src: string; alt?: { ja: string; en: string } }> = {
-  yuigahama: { src: '/assets/route/KAMAKURA_BEACH1.webp', alt: { ja: '海沿いの浜と富士山', en: 'The beach and Mt. Fuji' } },
   enoshima: { src: '/assets/route/ENOSHIMA2.webp' },
 };
 const spots = ebikeSpots.map((s) => {
@@ -104,6 +114,7 @@ const spots = ebikeSpots.map((s) => {
     time: s.time ? s.time[lang] : '',
     tag: s.tags[0] ? s.tags[0][lang] : '',
     line: noDash(firstSentence(s.text[lang]), lang),
+    credit: s.credit ? `${en ? 'Photo' : '写真'}: ${s.credit.name} (${s.credit.license})` : '',
   };
 });
 
@@ -171,10 +182,15 @@ const ebikeSchema = [
 <BaseLayout title={t(lang, 'meta.ebike.title') as string} description={t(lang, 'meta.ebike.desc') as string} activePage="ebike" headerLogo="ebike" schema={ebikeSchema} theme="paper">
   <div class="eb8">
 
-    {/* 1. トップ: 動画（前と同じ）・止め絵は明るい走りの1枚（ride-2）。幕は下半分だけ。右上に縦の「鎌倉散策」（明朝はここだけ） */}
-    <section class="eb8-top" data-vt="ebike" aria-labelledby="eb8-top-t">
-      <video autoplay muted loop playsinline preload="metadata" poster={`${D}ride-2.webp`} aria-label={en ? 'Riding an e-bike through Kamakura' : 'E-BIKEで鎌倉を走る'}>
-        <source src="/assets/video/E_BIKE.mp4" type="video/mp4">
+    {/* 1. トップ（直す回1 の 26）: 止め絵（picture）を下に敷き、動画は再生が始まってから重ねる＝読み込むまで止め絵が必ず見える。幕は下半分だけ。右上に縦の「鎌倉散策」（明朝はここだけ） */}
+    <section class="eb8-top" data-vt="ebike" aria-labelledby="eb8-top-t" data-bar-away>
+      <picture class="eb8-top__ph">
+        {HERO.posterSp && <source media="(max-width: 767px)" srcset={HERO.posterSp} />}
+        <img src={HERO.poster} srcset={HERO.posterSet} sizes="100vw" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+      </picture>
+      <video class="eb8-top__v" data-wait autoplay muted loop playsinline preload="metadata" aria-label={en ? 'Riding an e-bike through Kamakura' : 'E-BIKEで鎌倉を走る'}>
+        <source src={HERO.videoSp} media="(max-width: 767px)" type="video/mp4">
+        <source src={HERO.video} type="video/mp4">
       </video>
       <span class="eb8-top__kanji" lang="ja" aria-hidden="true">鎌倉散策</span>
       <div class="d8-wrap eb8-top__in">
@@ -199,23 +215,28 @@ const ebikeSchema = [
     <D8Section id="price" tone="band" labelledby="price-t">
       <div id="plans">
         <D8Head title="PRICE." sub={en ? '2, 4 or 8 hours. All prices include tax.' : '2時間・4時間・8時間。料金は税込みです。'} id="price-t" />
+        {/* 直す回1 の 27: カードの全体が押せる面（ボタンは外した）。予約の属性（ebike-cv-btn・data-testid・data-cv-*・data-book-at）は面の a に付けた。
+             3枚の下に大きいボタンを1つとキャンセルの1行 */}
         <ul class="eb8-plans" id="planCards" data-bar-away>
           {plans.map((p) => (
-            <li class="d8-panel eb8-plan">
-              <div class="eb8-plan__h">
-                <h3 class="eb8-plan__n">{p.name}</h3>
-                {p.badge && <span class="d8-tag d8-tag--ink">{p.badge}</span>}
-              </div>
-              <div class="eb8-plan__r">
-                <p class="d8-label eb8-plan__k">{hoursLabel(p.hours)}</p>
-                <p class="eb8-plan__p">{yen(p.yen)}</p>
-              </div>
-              <p class="eb8-plan__d">{p.line}</p>
-              <AppBook target={bookEb(p.hours, widget[p.key])} lang={lang} tone="pink" block class="ebike-cv-btn" data-testid="widget-book-button" data-cv-plan={p.key} data-cv-value={String(p.yen)} data-book-at={`ebike-price-${p.hours}h`}>{bookLabel}</AppBook>
+            <li>
+              <BookButton target={bookEb(p.hours, widget[p.key])} class="d8-panel eb8-plan ebike-cv-btn" data-testid="widget-book-button" data-cv-plan={p.key} data-cv-value={String(p.yen)} data-book-at={`ebike-price-${p.hours}h`} aria-label={`${p.name} ${hoursLabel(p.hours)} ${yen(p.yen)}: ${bookLabel}`}>
+                <span class="eb8-plan__h">
+                  <span class="eb8-plan__n">{p.name}</span>
+                  {p.badge && <span class="d8-tag d8-tag--ink">{p.badge}</span>}
+                </span>
+                <span class="d8-label eb8-plan__k">{hoursLabel(p.hours)}</span>
+                <span class="eb8-plan__p">{yen(p.yen)}</span>
+                <span class="eb8-plan__d">{p.line}</span>
+                <span class="eb8-plan__go" aria-hidden="true">→</span>
+              </BookButton>
             </li>
           ))}
         </ul>
-        <p class="d8-book-note eb8-cancel">{freeCancel}</p>
+        <div class="eb8-plans__b" data-bar-away>
+          <AppBook target={bookTargetE} lang={lang} tone="pink" data-book-at="ebike-price">{bookLabel}</AppBook>
+          <p class="d8-book-note">{freeCancel}</p>
+        </div>
       </div>
 
       {/* こみと追加（2列）。長い説明は Details に今の文のまま（AppFees の waiver・cancel の行） */}
@@ -245,36 +266,46 @@ const ebikeSchema = [
       </div>
     </D8Section>
 
-    {/* 4. THE BIKE（W56）: 左に銀の車体の真横（帯の色の地に白抜き）・右に事実の5行。下に細部の写真4枚（同じ大きさ・説明の字なし） */}
+    {/* 4. THE BIKE（W56・直す回1 の 25）: PC は左7列に帯の色の台と銀の車体の真横（白抜きの地は台と同じ色）、右5列に細部の写真4枚（2列×2段・1枚 約 240px＝実寸より大きくしない）。
+         その下に事実の5つを横1列（スマホは行）。写真はどれも元の大きさを超えて引き伸ばさない */}
     <D8Section id="specs" labelledby="specs-t">
       <D8Head title="THE BIKE." sub={en ? 'An electric bike you can ride without a license.' : '免許なしで乗れる、電動のバイクです。'} id="specs-t" />
-      <div class="d8-split d8-split--75 eb8-bike">
-        <img class="eb8-bike__main" src={`${D}bike-main.webp`} srcset={`${D}bike-main-800.webp 800w, ${D}bike-main.webp 1600w`} sizes="(min-width: 1024px) 680px, 100vw" alt={en ? 'The e-bike, side view' : 'E-BIKE を横から'} width="1600" height="1067" loading="lazy" decoding="async" />
-        <dl class="eb8-facts">
-          {bikeFacts.map(([k, v]) => <div class="eb8-facts__r"><dt class:list={['d8-label', jp && 'd8-jp']}>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
+      <div class="eb8-bike">
+        <div class="eb8-stage">
+          <img src={`${D}bike-main.webp`} srcset={`${D}bike-main-800.webp 800w, ${D}bike-main.webp 1600w`} sizes="(min-width: 1024px) 700px, 100vw" alt={en ? 'The e-bike, side view' : 'E-BIKE を横から'} width="1600" height="1067" loading="lazy" decoding="async" />
+        </div>
+        <ul class="eb8-detail">
+          {details.map((d) => (
+            <li><img src={`${D}${d.n}-800.webp`} srcset={`${D}${d.n}-800.webp 640w, ${D}${d.n}.webp ${d.w}w`} sizes="(min-width: 1024px) 250px, 50vw" alt={d.alt} width="640" height="800" loading="lazy" decoding="async" /></li>
+          ))}
+        </ul>
       </div>
-      <ul class="d8-cards d8-block eb8-detail" style="--d8-cols:4;--d8-cols-md:4;--d8-cols-sp:2">
-        {details.map((d) => (
-          <li><D8PhotoCard src={`${D}${d.n}-800.webp`} srcset={`${D}${d.n}-800.webp 640w`} alt={d.alt} ratio="4/5" width={640} height={800} /></li>
-        ))}
-      </ul>
+      <dl class="eb8-facts">
+        {bikeFacts.map(([k, v]) => <div class="eb8-facts__r"><dt class:list={['d8-label', jp && 'd8-jp']}>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
     </D8Section>
 
+    {/* 4.5 直す回1（PC の単調さ）: 区画の間に、鎌倉を走る明るい1枚を左右いっぱいに（字は載せない） */}
+    <figure class="eb8-bleed" aria-hidden="true">
+      <img src={`${D}ride-1.webp`} srcset={`${D}ride-1-800.webp 800w, ${D}ride-1.webp 1600w`} sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+    </figure>
+
     {/* 5. EXPLORE（6つ）: 写真 4:5・名前・時間・何時間から・1行。中の入れ物に前の id「destinations」・並びに「spots」を残した */}
-    <D8Section id={anchors.routes} labelledby="routes-t" flush="top" class="eb8-nobottom">
+    <D8Section id={anchors.routes} labelledby="routes-t" class="eb8-nobottom">
       <div id="destinations">
         <D8Head title="EXPLORE KAMAKURA." sub={en ? 'Six places you can reach without a license.' : '免許なしで行ける、6つの場所。'} id="routes-t">
           <D8Btn slot="aside" href={localePath('/spots', lang) + '/#ebike'} jp={jp}>{en ? 'ALL PLACES' : 'すべての場所'}</D8Btn>
         </D8Head>
         <ul class="d8-cards eb8-spots" id="spots" style="--d8-cols:3;--d8-cols-md:3;--d8-cols-sp:2">
-          {spots.map((s) => (
+          {/* 直す回1（PC の単調さ）: PC は上の段（寺）を縦 4:5、下の段（海）を横 3:2 にして、段ごとに形を変えた */}
+          {spots.map((s, i) => (
             <li>
-              <D8PhotoCard href={localePath('/spots', lang) + '/#' + s.id} src={s.img} alt={s.alt} ratio="4/5" title={s.name} jp={jp} sub={s.line} objectPosition={s.pos} sizes="(min-width: 1024px) 384px, 50vw">
+              <D8PhotoCard href={localePath('/spots', lang) + '/#' + s.id} src={s.img} alt={s.alt} ratio="4/5" class={i >= 3 ? 'eb8-spot--wide' : undefined} title={s.name} jp={jp} sub={s.line} objectPosition={s.pos} sizes="(min-width: 1024px) 384px, 50vw">
                 <span class="eb8-spot__m">
                   {s.time && <span class:list={['d8-label', jp && 'd8-jp']}>{s.time}</span>}
                   {s.tag && <span class:list={['d8-label eb8-spot__h', jp && 'd8-jp']}>{s.tag}</span>}
                 </span>
+                {s.credit && <span class="eb8-spot__c">{s.credit}</span>}
               </D8PhotoCard>
             </li>
           ))}
@@ -293,17 +324,15 @@ const ebikeSchema = [
 
     {/* 8. FIRST TIME（D8Steps 4つ）。免許と年齢の注は区画の下に 13px で1行 */}
     <D8Section id={anchors.firstRide} labelledby="firstRide-t">
-      <D8Head title="FIRST TIME?" sub={en ? 'Four steps, in this order.' : 'はじめてでも、この順で。'} id="firstRide-t" />
+      <D8Head title="FIRST TIME?" sub={en ? 'Four steps, in order.' : 'はじめてでも、この順で。'} id="firstRide-t" />
       <D8Steps steps={steps} jp={jp} />
       <p class="d8-note eb8-steps-note">{stepsNote}</p>
     </D8Section>
 
-    {/* 9. 予約の流れ（D8BookFlow）と締めの帯（D8Cta・ピンク） */}
-    <D8Section id="how" flush="top" class="eb8-how">
+    {/* 9. 予約の流れ（D8BookFlow・ピンクのボタン1つ）。直す回1 の 1: 前はすぐ下に締めの帯（D8Cta）が続き、同じピンクのボタンが 180px の中に2つ並んだので、締めの帯は外した。
+         値段とキャンセルの1行は料金の区画にある */}
+    <D8Section id="how" flush="top" class="eb8-how" data-bar-away>
       <D8BookFlow lang={lang} product="ebike" target={bookTargetE} tone="pink" at="ebike-how" />
-      <div class="d8-block">
-        <D8Cta lang={lang} target={bookTargetE} tone="pink" text={en ? `From ${yen(fromYenE)} / 2H. ${freeCancel}.` : `2時間 ${yen(fromYenE)} から。${freeCancel}。`} at="ebike-cta" />
-      </div>
     </D8Section>
 
     {/* 10. RULES & FAQ（今の 10 の問い）: 左に題・右に1列の開く行。種類は字のタブ。
@@ -350,9 +379,12 @@ const ebikeSchema = [
         items.forEach((it) => { it.hidden = !(k === 'all' || it.dataset.c === k); });
       }));
     })();
-    // Auto-play videos
-    document.querySelectorAll('video[autoplay]').forEach((v) => {
-      (v as HTMLVideoElement).play().catch(() => {});
+    // トップの動画: 再生が始まったら止め絵の上に重ねる（それまでは止め絵が見える）
+    document.querySelectorAll<HTMLVideoElement>('video[autoplay]').forEach((v) => {
+      const show = () => v.removeAttribute('data-wait');
+      v.addEventListener('playing', show, { once: true });
+      v.play().catch(() => {});
+      if (!v.paused && v.readyState >= 3) show();
     });
   </script>
 
@@ -367,7 +399,10 @@ const ebikeSchema = [
 
   /* ---- 1. トップ ---- */
   .eb8-top { position: relative; height: max(460px, 76svh); overflow: hidden; background: var(--d8-ink); color: #fff; }
-  .eb8-top video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .eb8-top__ph, .eb8-top__ph img, .eb8-top__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .eb8-top__ph img { display: block; }
+  .eb8-top__v { transition: opacity .4s ease; }
+  .eb8-top__v[data-wait] { opacity: 0; }
   .eb8-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); pointer-events: none; }
   .eb8-top__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding-bottom: 32px; }
   .eb8-top__t { color: #fff; font-size: 52px; }
@@ -376,19 +411,25 @@ const ebikeSchema = [
   :global(html[lang="ja"]) .eb8-top__l { font-size: 15px; line-height: 1.8; }
   .eb8-top__b { margin-top: 20px; }
   .eb8-top__b :global(.d5-book) { width: 100%; }
-  .eb8-top__kanji { position: absolute; z-index: 1; top: 20px; right: var(--d8-pad-x); writing-mode: vertical-rl; font-family: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', serif; font-weight: 300; font-size: 40px; letter-spacing: .1em; line-height: 1.16; color: #fff; font-feature-settings: "vert"; font-synthesis: none; text-shadow: 0 0 18px rgba(10, 10, 10, .35); }
+  .eb8-top__kanji { position: absolute; z-index: 1; top: 20px; right: var(--d8-pad-x); writing-mode: vertical-rl; font-family: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', 'YuMincho', serif; font-weight: 300; font-size: 40px; letter-spacing: .1em; line-height: 1.16; color: #fff; font-feature-settings: "vert"; font-synthesis: none; text-shadow: 0 0 2px rgba(10, 10, 10, .35), 0 0 22px rgba(10, 10, 10, .5); }
 
   /* ---- 3. 料金 ---- */
   .eb8-plans { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .eb8-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h p" "k k" "d d" "b b"; gap: 0 16px; align-items: center; }
+  .eb8-plans > li { display: flex; }
+  /* 押せる面（a）。ボタンの見た目は付けない: 白い面・右下にピンクの矢印・乗せる／押すとピンクの 2px の縁 */
+  .eb8-plan { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h p" "k k" "d go"; gap: 0 16px; align-items: center; color: var(--d8-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: box-shadow .2s ease; }
+  .eb8-plan:hover { box-shadow: inset 0 0 0 2px var(--d8-pink); }
+  .eb8-plan:active { box-shadow: inset 0 0 0 2px var(--d8-pink-low); }
+  .eb8-plan:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  .eb8-plan__go { grid-area: go; align-self: end; font-family: var(--d8-font-d); font-weight: 800; font-size: 28px; line-height: 1; color: var(--d8-pink); transition: transform .2s ease; }
+  .eb8-plan:hover .eb8-plan__go { transform: translateX(4px); }
+  .eb8-plans__b { margin-top: 24px; }
   .eb8-plan__h { grid-area: h; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .eb8-plan__n { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; }
+  .eb8-plan__n { display: block; margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; }
   .eb8-plan__r { display: contents; }
-  .eb8-plan__k { grid-area: k; margin-top: 8px; font-size: 13px; }
-  .eb8-plan__p { grid-area: p; margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .eb8-plan__d { grid-area: d; margin: 8px 0 16px; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
-  .eb8-plan :global(.d5-book) { grid-area: b; width: 100%; }
-  .eb8-cancel { margin-top: 16px; }
+  .eb8-plan__k { grid-area: k; display: block; margin-top: 8px; font-size: 13px; }
+  .eb8-plan__p { grid-area: p; display: block; margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .eb8-plan__d { grid-area: d; display: block; margin: 8px 0 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
   .eb8-fees { margin-top: var(--d8-gap-block); }
   .eb8-fees__h { padding-bottom: 10px; border-bottom: 2px solid var(--d8-rule); }
   .eb8-inc { margin: 0; padding: 0; list-style: none; }
@@ -405,21 +446,30 @@ const ebikeSchema = [
   .eb8-moped__n b { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 32px; line-height: 1; }
   .eb8-moped__d { display: grid; gap: 6px; }
   .eb8-moped__t :global(td) { padding-block: 10px; }
+  .eb8-moped__d .d8-note { font-size: 15px; color: var(--d8-ink2); }
+  @media (max-width: 767px) { .eb8-moped { padding-bottom: 0; border-bottom: 0; } }  /* 直す回1 の 28: スマホで表の下が空いた */
 
-  /* ---- 4. THE BIKE ---- */
-  .eb8-bike { align-items: center; }
-  .eb8-bike__main { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-  .eb8-facts { margin: 0; border-top: 2px solid var(--d8-rule); }
+  /* ---- 4. THE BIKE（直す回1 の 25）: 台（帯の色）と細部 2×2・事実は横1列 ---- */
+  .eb8-bike { display: grid; gap: 12px; }
+  .eb8-stage { display: grid; place-items: center; background: var(--d8-band); aspect-ratio: 3 / 2; overflow: hidden; }
+  .eb8-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .eb8-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .eb8-detail li { aspect-ratio: 4 / 5; overflow: hidden; background: var(--d8-band); }
+  .eb8-detail img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .eb8-facts { display: grid; margin: 28px 0 0; border-top: 2px solid var(--d8-rule); }
   .eb8-facts__r { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--d8-line); }
   .eb8-facts dt { font-size: 14px; }
   .eb8-facts dd { margin: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 18px; line-height: 1.4; }
-  .eb8-detail { --d8-gap-card: 12px; }
-  .eb8-detail :global(.d8-card__ph) { background: var(--d8-band); }
+
+  /* ---- 4.5 区画の間の明るい1枚（左右いっぱい・字なし） ---- */
+  .eb8-bleed { margin: 0; height: 300px; overflow: hidden; background: var(--d8-band); }
+  .eb8-bleed img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
 
   /* ---- 5. EXPLORE ---- */
   .eb8-spot__m { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
   .eb8-spot__h { color: var(--d8-ink2); }
-  .eb8-spots :global(.d8-card__sub) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* 直す回1 の 32: 1行を「…」で切らない（全部見せる） */
+  .eb8-spot__c { display: block; margin-top: 4px; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
 
   :global(.eb8-nobottom) { padding-bottom: 0; }
 
@@ -430,7 +480,7 @@ const ebikeSchema = [
   /* ---- 10. FAQ ---- */
   .eb8-faq { min-width: 0; }
   .eb8-faq__cats { display: flex; flex-wrap: wrap; gap: 0 20px; margin-bottom: 16px; }
-  .eb8-faq__cat { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--d8-ink2); box-shadow: inset 0 -2px 0 transparent; }
+  .eb8-faq__cat { min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--d8-ink2); box-shadow: inset 0 -2px 0 transparent; }
   .eb8-faq__cat.d8-jp { font-family: var(--d8-font-jp); letter-spacing: .02em; font-size: 14px; }
   .eb8-faq__cat[aria-pressed="true"] { color: var(--d8-ink); box-shadow: inset 0 -2px 0 var(--d8-red); }
   .eb8-faq__cat:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
@@ -446,14 +496,25 @@ const ebikeSchema = [
     .eb8-top__b :global(.d5-book) { width: auto; }
     .eb8-top__kanji { top: 40px; font-size: 60px; }
     .eb8-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--d8-gap-card); }
-    .eb8-plan { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "k" "p" "d" "b"; grid-template-rows: auto auto auto 1fr auto; align-items: start; gap: 0; }
+    .eb8-plan { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h h" "k k" "p p" "d go"; grid-template-rows: auto auto auto 1fr; align-items: start; gap: 0 16px; }
     .eb8-plan__h { min-height: 26px; }
     .eb8-plan__k { grid-area: k; margin-top: 24px; font-size: 14px; }
     .eb8-plan__p { grid-area: p; margin-top: 8px; font-size: 48px; }
-    .eb8-plan__d { margin: 16px 0 24px; }
+    .eb8-plan__d { margin: 16px 0 0; align-self: end; }
+    .eb8-plans__b { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+    .eb8-plans__b :global(.d5-book) { width: auto; }
+    .eb8-plans__b .d8-book-note { margin: 0; }
+    .eb8-bleed { height: clamp(360px, 42vw, 600px); }
     .eb8-moped { grid-template-columns: auto minmax(0, 1fr) minmax(220px, 280px); gap: 24px 44px; align-items: center; }
   }
   @media (min-width: 1024px) {
+    .eb8-bike { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--d8-gap-card); align-items: stretch; }
+    .eb8-stage { aspect-ratio: auto; }
+    .eb8-facts { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 48px; border-bottom: 1px solid var(--d8-line); }
+    .eb8-facts__r { grid-template-columns: 1fr; gap: 8px; align-content: start; padding: 16px 24px 20px 0; border-bottom: 0; }
+    .eb8-facts__r + .eb8-facts__r { padding-left: 24px; border-left: 1px solid var(--d8-line); }
+    /* EXPLORE: 下の段（海）は横 3:2 */
+    .eb8-spots :global(.eb8-spot--wide .d8-card__ph) { aspect-ratio: 3 / 2; }
     .eb8-top__kanji { font-size: clamp(60px, 4.9vw, 70px); right: max(var(--d8-pad-x), calc((100vw - var(--d8-maxw)) / 2)); }
   }
 </style>

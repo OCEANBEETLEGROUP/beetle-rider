@@ -176,7 +176,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
           <div class="ride-frame">
             <video
               class="ride-video"
-              data-src="/assets/video/BEETLE_RUN_muted.mp4"
+              data-src="/assets/video/BEETLE_RUN_muted.mp4#t=10"
               poster="/assets/video/BEETLE_RUN_poster.webp"
               muted
               playsinline
@@ -186,6 +186,8 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
               height="720"
               aria-label="BEETLE RUN, December 8, 2026: the ride from Kamakura to Hakone (video, no sound)"
             ></video>
+            {/* 直す回1（CHECK1 の 34）: 止め絵は img でも重ねる。動画が実際に進む（currentTime が動く）まで消さない＝読み込み中・再生できない環境で黒い面にならない */}
+            <img class="ride-poster" src="/assets/video/BEETLE_RUN_poster.webp" alt="" width="1280" height="720" aria-hidden="true" />
             <button class="ride-toggle" type="button" aria-pressed="false" hidden>Pause</button>
           </div>
           <figcaption class="ride-cap">
@@ -422,6 +424,14 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       btn.hidden = false;
       setBtn();
       v.addEventListener('play', setBtn);
+      // 止め絵（.ride-poster）は、動画が 0.3 秒以上進んでから消す（直す回1・CHECK1 の 34）
+      var poster = document.querySelector('.ride-poster');
+      var start = null;
+      v.addEventListener('timeupdate', function () {
+        if (!poster) return;
+        if (start === null) { start = v.currentTime; return; }
+        if (v.currentTime - start > 0.3) { poster.classList.add('is-off'); poster = null; }
+      });
       v.addEventListener('pause', setBtn);
       btn.addEventListener('click', function () {
         if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); }
@@ -523,7 +533,8 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .scrawl-arrow { position: absolute; left: -44px; top: 12px; width: 42px; height: 28px; fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .closed-msg { font-family: var(--hand); font-size: 22px; color: var(--red); }
     .closed-more { margin-top: 8px; font-family: var(--type); font-size: 15px; line-height: 1.5; }
-    .closed-more a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .closed-more a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }   /* 直す回1（CHECK1 の 35）: 高さ 44px */
+    .closed-more { margin-top: 0; }
     /* 満員の判（TAKE 12/1）: 最後のチラシの角の判と同じゴム印の見た目を大きく */
     .stamp.stamp-full { position: static; display: inline-block; font-size: 34px; letter-spacing: 0.3em; padding: 12px 18px 9px 28px; transform: rotate(-6deg); opacity: 0.9; }
     .how-bottom.how-bottom-full { grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -537,10 +548,12 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .ride-film { margin: 0 0 28px; }
     .ride-frame { position: relative; background: #FBF8F1; padding: 10px; box-shadow: 0 14px 22px -12px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.2); transform: rotate(0.4deg); }
     .ride-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--ink); object-fit: cover; cursor: pointer; }
-    .ride-toggle { position: absolute; right: 22px; bottom: 22px; min-width: 72px; min-height: 44px; padding: 8px 14px 6px; background: rgba(26, 17, 16, 0.82); color: #FBF6EA; border: 2px solid #FBF6EA; border-radius: 2px; font-family: var(--hand); font-size: 17px; letter-spacing: 0.05em; line-height: 1; cursor: pointer; }
+    .ride-poster { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; pointer-events: none; transition: opacity .4s ease; }
+    .ride-poster.is-off { opacity: 0; }
+    .ride-toggle { z-index: 1; position: absolute; right: 22px; bottom: 22px; min-width: 72px; min-height: 44px; padding: 8px 14px 6px; background: rgba(26, 17, 16, 0.82); color: #FBF6EA; border: 2px solid #FBF6EA; border-radius: 2px; font-family: var(--hand); font-size: 17px; letter-spacing: 0.05em; line-height: 1; cursor: pointer; }
     .ride-toggle:hover { background: var(--red); }
     .ride-toggle:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
-    .ride-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 4px 0; margin-top: 14px; font-family: var(--type); font-size: 15px; line-height: 1.5; }
+    .ride-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 0; margin-top: 14px; font-family: var(--type); font-size: 15px; line-height: 1.5; }
     .ride-cap .inline-link { font-size: 18px; }
     .ride-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; }
     .ride-ph { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: rgba(26, 17, 16, 0.12); }
@@ -572,7 +585,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .scrawl-plan { font-size: 24px; transform: rotate(-3deg); margin: 6px 0 12px 64px; }
     .small { font-family: var(--type); font-size: 14px; line-height: 1.6; opacity: 0.85; }
 
-    .photos { position: relative; min-height: 610px; }
+    .photos { position: relative; min-height: 680px; }   /* 直す回1（CHECK1 の 37）: 610 → 680px＝2枚目を下げて、1枚目の札「our choppers」が隠れないように */
     .polaroid { position: absolute; width: 80%; margin: 0; background: #FBF8F1; padding: 12px 12px 46px; box-shadow: 0 16px 26px -12px rgba(0, 0, 0, 0.7), 0 3px 8px rgba(0, 0, 0, 0.3); }
     .polaroid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1) contrast(1.08) sepia(0.12); }
     .polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 11px; text-align: center; font-family: var(--hand); font-size: 19px; color: var(--ink); }
@@ -623,7 +636,8 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .know-row:last-child { border-bottom: 0; }
     .know-row dt { font-family: var(--hand); font-size: 18px; color: var(--red); line-height: 1.4; }
     .know-row dd { margin: 0; font-family: var(--type); font-size: 16px; line-height: 1.65; }
-    .inline-link { margin-left: 10px; font-family: var(--hand); font-size: 16px; color: var(--red); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+    .inline-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; vertical-align: middle; margin-left: 10px; font-family: var(--hand); font-size: 16px; color: var(--red); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }   /* 直す回1（CHECK1 の 35）: 高さ 44px（上下は負の余白で行の高さを変えない） */
+    .ride-cap .inline-link { margin-block: 0; }
 
     /* ===== 6. 最後 ===== */
     .sec-final { padding-bottom: 70px; }
@@ -634,7 +648,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
     .final-date .nw { white-space: nowrap; }
     .stamp-final { right: 40px; bottom: 38px; transform: rotate(-10deg); }
     .ask { font-family: var(--type); font-size: 14px; margin-top: 26px; }
-    .ask a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+    .ask a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; vertical-align: middle; color: var(--red); text-decoration: underline; text-underline-offset: 3px; }   /* 直す回1（CHECK1 の 35）: 高さ 44px */
 
     /* 下に送ったときの申し込みボタン */
     .float-apply { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90; display: flex; flex-direction: column; align-items: center; padding: 9px 20px 8px; background: var(--red); color: #FBF6EA; border: 3px solid var(--ink); border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; box-shadow: 4px 5px 0 var(--ink); font-family: var(--hand); line-height: 1.05; transform: rotate(-4deg) translateY(30px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; }
@@ -676,7 +690,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .brp { padding-top: 92px; }
       .sec { padding: 20px 14px; }
       .flyer { padding: 44px 18px 36px; transform: rotate(-0.4deg); }
-      .presents { font-size: 11px; letter-spacing: 0.14em; }
+      .presents { font-size: 13px; letter-spacing: 0.1em; }   /* 直す回1（CHECK1 の 36）: 11px → 13px */
       .presents i { font-size: 22px; }
       .hotrod { font-size: 3.85vw; letter-spacing: 0.05em; }
       .title { font-size: 18.6vw; }
@@ -684,7 +698,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .cal { width: 100px; }
       .cal-m { font-size: 19px; }
       .cal-d { font-size: 56px; }
-      .cal-w { font-size: 11px; letter-spacing: 0.16em; }
+      .cal-w { font-size: 13px; letter-spacing: 0.08em; }   /* 直す回1（CHECK1 の 36）: 11px → 13px */
       .when-lines { font-size: 15px; }
       .when-lines b { font-size: 19px; }
       .lead { font-size: 23px; }
@@ -697,6 +711,7 @@ const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers wit
       .title-final { font-size: 18.6vw; }
       .scrawl-ride { font-size: 19px; }
       .ride-frame { padding: 6px; transform: none; }
+      .ride-poster { left: 6px; top: 6px; width: calc(100% - 12px); }
       .ride-toggle { right: 14px; bottom: 14px; }
       .ride-cap { justify-content: flex-start; }
       .after-out { flex-direction: column; align-items: stretch; gap: 20px; margin-top: 32px; padding: 0 4px; }

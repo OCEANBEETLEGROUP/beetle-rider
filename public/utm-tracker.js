@@ -43,7 +43,7 @@
   const CLICK_ID_PARAMS = ['gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid'];
   const BOKUN_DOMAINS = ['booking.beetlerider.com', 'widgets.bokun.io', 'beetlerider.bokun.io'];
   // 自社の予約システム: BookButton の <a data-book-plan> と、この行き先の /book（ステージングと本番の候補）
-  const BOOKING_HOSTS = ['beetle-rider-booking-next.kamakura-06a.workers.dev', 'book.beetlerider.com'];
+  const BOOKING_HOSTS = ['beetle-rider-booking-next.kamakura-06a.workers.dev', 'book-next.beetlerider.com', 'book.beetlerider.com'];
 
   // Bokun booking-question への pre-fill用クエリパラメータ名
   // Bokun は ?customField_<label_slug>=<value> 形式で OPTIONS 質問を pre-fill する

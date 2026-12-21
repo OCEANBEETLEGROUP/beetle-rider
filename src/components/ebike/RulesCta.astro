@@ -32,14 +32,18 @@ const en = lang === 'en';
 const L = rulesCopy(lang);
 const href = localePath('/ebike-rules', lang);
 // 大きなルールの題（「ルール1 — 題」を番号の札と題に分ける＝ダッシュは出さない）
-const rules = [splitRule(L.r1t), splitRule(L.r2t), splitRule(L.r4t)];
+const rules = [splitRule(L.r1t), splitRule(L.r2t), splitRule(L.r4t)].map((r) => {
+  // d8: 「RULE 2 & 3」「ルール2・3」を小さい頭（RULE・ルール）と番号（2&3・2・3）に分ける（直す回1 の 31）
+  const m = r.no.match(/^(\D*?)\s*(\d.*)$/);
+  return { ...r, word: m ? m[1] : r.no, num: m ? m[2].replace(/\s*&\s*/, '&') : '' };
+});
 // E-BIKE のページの今の言葉（前の入口と同じ）
 const name = en ? 'The riding rules' : '交通ルールまとめ';
 const time = en ? 'a 3-minute read' : '3分で読めます';
 ---
 
 {variant === 'd8' ? (
-  /* d8（12/21 夜・DESIGN_BRIEF 5-3 の 7・2 章の 35）: 帯の色の地の上。左5列に今の絵（線は墨のまま）・右7列に3つの決まり（墨の札＋斜めの題）と 2番目のボタン。
+  /* d8（12/21 夜・DESIGN_BRIEF 5-3 の 7・2 章の 35）: 帯の色の地の上。左5列に今の絵（線は墨のまま）・右7列に3つの決まり（小さい頭と斜めの番号＋題・直す回1 の 31）と 2番目のボタン。
      入口ごとのリンクをやめ、押せる物はボタン1つ（4-6）。「3分で読めます」の添え字は外した（4-9 の 4）。言葉と絵と行き先は前のまま */
   <div class:list={['eb-rr', en && 'eb-rr--en', klass]}>
     <div class="eb-rr__art"><RuleSignal class="app-il" /></div>
@@ -48,7 +52,7 @@ const time = en ? 'a 3-minute read' : '3分で読めます';
       <ul class="eb-rr__rows">
         {rules.map((r) => (
           <li class="eb-rr__row">
-            {r.no && <span class:list={['d8-tag d8-tag--ink', !en && 'd8-jp']}>{r.no}</span>}
+            {r.no && <span class="eb-rr__no"><span class:list={['eb-rr__nw', !en && 'd8-jp']}>{r.word}</span>{r.num && <span class="eb-rr__nn">{r.num}</span>}</span>}
             <span class="eb-rr__t">{en ? r.title : r.title.split(/(?<=、)/).map((x) => <span class="hm-nw">{x}</span>)}</span>
           </li>
         ))}
@@ -95,7 +99,11 @@ const time = en ? 'a 3-minute read' : '3分で読めます';
   .eb-rr__hook { margin: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 19px; line-height: 1.5; color: var(--d8-ink2); }
   .eb-rr__rows { margin: 20px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--d8-rule); }
   .eb-rr__row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 14px 0; box-sizing: border-box; border-bottom: 1px solid var(--d8-line); }
-  .eb-rr__row .d8-tag { flex: none; min-width: 6.5em; justify-content: center; }
+  /* 直す回1 の 31: 墨の札（見えが約 10px）をやめ、立った小さい頭（13px）と斜めの番号（30px）に */
+  .eb-rr__no { flex: none; display: flex; flex-direction: column; justify-content: center; width: 4.4em; color: var(--d8-ink); }
+  .eb-rr__nw { font-family: var(--d8-font-d); font-weight: 700; font-size: 13px; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+  .eb-rr__nw.d8-jp { font-family: var(--d8-font-jp); letter-spacing: .02em; }
+  .eb-rr__nn { margin-top: 4px; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .eb-rr__t { min-width: 0; font-family: var(--d8-font-jp); font-weight: 700; font-size: 17px; line-height: 1.45; }
   .eb-rr--en .eb-rr__t { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1.05; text-transform: uppercase; }
   .eb-rr__foot { margin-top: 28px; }

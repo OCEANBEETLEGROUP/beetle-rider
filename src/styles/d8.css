@@ -219,7 +219,7 @@ body.t-paper #contactFloat { display: none !important; }
   .d8-link { display: inline; font-family: var(--d8-font-b); font-weight: 600; font-size: inherit; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
   .d8-link--s { font-size: 15px; }
   /* 文の外に1つで置く字のリンクは、押せる高さを 44px に（見た目の位置は変えない） */
-  a.d8-link:not(:is(.d8-body, .d8-note, .d8-lead, .d8-det__a, .d8-card__sub) a) { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  a.d8-link:not(:is(.d8-body, .d8-note, .d8-lead, .d8-det__a, .d8-card__sub) a) { display: inline-block; padding-block: 11px; margin-block: -11px; }   /* 押せる高さ 44px 以上（REQ_foundation・CHECK1 の 4: 10px では 43px だった） */
   .d8-deep .d8-link { color: #fff; }
 
   /* ---- 2-6. 写真のカード（D8PhotoCard）: 写真（角 0）＋下に字（箱で囲まない） ---- */
@@ -330,6 +330,13 @@ body.t-paper #contactFloat { display: none !important; }
   .d8-deep .d8-step__d { color: var(--d8-on-deep2); }
   .d8-deep .d8-step__w { color: var(--d8-red-hot); }
 
+  /* ---- 2-12b. パンくず（app/AppCrumb・.d5-crumb）: 紙の地では墨（REQ_foundation。d5.css は白のまま＝紙の上で見えなかった）。暗い面の中は白のまま ---- */
+  .t-paper .d5-crumb a { color: var(--d8-ink2); }
+  .t-paper .d5-crumb a:hover { color: var(--d8-ink); }
+  .t-paper .d5-crumb [aria-current="page"] { color: var(--d8-ink); }
+  .t-paper :is(.d8-deep, .br-header, .br-foot) .d5-crumb a { color: #FFFFFFB8; }
+  .t-paper :is(.d8-deep, .br-header, .br-foot) .d5-crumb [aria-current="page"] { color: #fff; }
+
   /* ---- 2-13. 予約の流れ（D8BookFlow）: 帯の色の面・大きい番号3つを太い線でつなぎ、右端に「その場で確定」 ---- */
   .d8-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px var(--d8-pad); background: var(--d8-band); color: var(--d8-ink); }
   .d8-flow__h { margin: 0; }
@@ -340,7 +347,7 @@ body.t-paper #contactFloat { display: none !important; }
   .d8-flow__n { grid-row: 1 / span 2; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 44px; line-height: .9; color: var(--d8-red); font-variant-numeric: tabular-nums; }
   .d8-flow__t { margin: 2px 0 0; font-family: var(--d8-font-d); font-weight: 700; font-style: normal; font-size: 20px; letter-spacing: .04em; line-height: 1.1; text-transform: uppercase; }
   html[lang="ja"] .d8-flow__t.d8-jp { font-family: var(--d8-font-jp); font-weight: 800; font-size: 18px; letter-spacing: .02em; text-transform: none; }
-  .d8-flow__d { margin: 4px 0 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.45; color: var(--d8-ink2); }
+  .d8-flow__d { margin: 6px 0 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.5; color: var(--d8-ink); }   /* CHECK1 の 2: 段の文は 16px・墨 */
   .d8-flow__done { display: flex; align-items: center; gap: 14px; margin: 0; }
   .d8-flow__done b { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--d8-r); background: var(--d8-ink); color: #fff; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; white-space: nowrap; }
   html[lang="ja"] .d8-flow__done b.d8-jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 16px; }
@@ -416,14 +423,17 @@ body.t-paper #contactFloat { display: none !important; }
     /* 予約の流れ: 左3列に題・右9列に3つの段を横に。段の間を 2px の墨の線でつなぎ、線の右端に「その場で確定」 */
     .d8-flow { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 32px 48px; padding: 48px; }
     .d8-flow__h { grid-row: 1 / span 2; }
-    .d8-flow__steps { display: flex; align-items: flex-start; gap: 0; }
-    .d8-flow__ol { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .d8-flow__s { display: block; padding: 0 24px 0 0; }
-    .d8-flow__s::before { left: 0; right: 0; top: 64px; bottom: auto; width: auto; height: 2px; }
+    /* CHECK1 の 2（直す回1）: 3つの段を右の列いっぱいに。墨の線は列の端から端まで1本・「その場で確定」は線の右端に重ねる */
+    .d8-flow__steps { position: relative; }
+    .d8-flow__steps::before { content: ""; position: absolute; left: 0; right: 0; top: 71px; height: 2px; background: var(--d8-ink); }
+    .d8-flow__ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .d8-flow__s { display: block; padding: 0 32px 0 0; }
+    .d8-flow__s::before { display: none; }
     .d8-flow__n { display: block; font-size: 56px; }
-    .d8-flow__t { margin-top: 32px; }
-    .d8-flow__done { flex: none; padding-top: 44px; gap: 0; }
-    .d8-flow__done::before { content: ""; display: block; width: 24px; height: 2px; background: var(--d8-ink); }
+    .d8-flow__t { margin-top: 44px; }
+    /* 札は線の上に重ねる（番号の下の端より下・段の題より上＝3つ目の番号と重ならない） */
+    .d8-flow__done { position: absolute; top: 54px; right: 0; padding-left: 12px; background: var(--d8-band); }
+    .d8-flow__done b { min-height: 36px; }
     .d8-flow__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
     .d8-flow__day { flex: 1 1 260px; max-width: 46ch; }
     .d8-flow__btns { grid-auto-flow: column; grid-auto-columns: auto; }
@@ -500,6 +510,7 @@ html[lang="ja"] :is(.d5-book.d5-book--s, .br-hd__cta .d5-book.app-btn, .app-tabs
 .br-header { background: var(--d8-deep); }
 .br-header .br-hd__dm { display: none; }   /* DM の印はメニューとフッターに */
 .br-header .br-burger, .br-header .br-hd__lang1 { width: 44px; height: 44px; }
+.br-header .br-hd__lang .app-seg__b { min-width: 44px; min-height: 44px; padding: 0 12px; box-sizing: border-box; }   /* CHECK1 の 3: JP／EN を 44px（skin.css の 38px を上書き） */
 @media (min-width: 1024px) {
   .br-nav > a, .br-gm__btn { font-family: var(--d8-font-d); font-weight: 700; font-style: normal; font-size: 15px; letter-spacing: .06em; color: #FFFFFFC7; }
   .br-nav > a[aria-current="page"] { color: #fff; background: transparent; border-radius: 0; box-shadow: inset 0 -2px 0 #fff; }
@@ -596,4 +607,19 @@ html:has(body.t-paper .app-bar) .t-paper .br-footer::after { background: var(--d
   .t-paper .br-foot__ig { grid-column: 3; grid-row: 1; }
   .t-paper .br-foot .br-foot__links { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 24px; }
   .t-paper .br-foot .br-foot__links .br-foot__br { display: none; }
+}
+
+/* ---- 3-7. 直す回1（土台2の係・12/21 夜・CHECK1 の 5・6） ---- */
+/* FOLLOW: 写真の数が6枚に足りない間は、PC でその枚数を幅いっぱいに（3枚なら3列・大きく） */
+@media (min-width: 1024px) {
+  .d8-follow__ph { grid-template-columns: repeat(var(--d8-ig-n, 6), minmax(0, 1fr)); }
+}
+/* フッターの店の面: 地図は2番目のボタン（白い線）・アクセスは字のリンク（赤い面は予約だけ・白い四角の矢印はやめた） */
+html body .br-footer .br-visit__acts { grid-template-columns: minmax(0, 1fr); align-items: center; justify-items: start; gap: 12px 32px; }
+html body .br-footer .br-visit__b { width: 100%; }
+html body .br-footer .br-visit__a { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0; color: #fff; font-size: 16px; }
+html[lang="ja"] body .br-footer .br-visit__a { font-family: var(--d8-font-jp); font-weight: 700; font-size: 15px; }
+@media (min-width: 1024px) {
+  html body .br-footer .br-visit__acts { grid-template-columns: auto auto; justify-content: start; }
+  html body .br-footer .br-visit__b { width: auto; min-width: 260px; }
 }

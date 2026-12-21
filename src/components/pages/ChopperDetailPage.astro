@@ -171,6 +171,9 @@ const L2 = (ja: string, e: string) => (en ? e : ja);
 const book = L2('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
 const per4 = `¥${dayPriceFormatted} / 4H`;
 const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
+// 直す回1（CHECK1 の 17・18・/chopper/ と同じ）: キャンセルの1行は各面のボタンのすぐ下・PC は DAY RIDE の3行を面の高さいっぱいに伸ばす
+const cancelShort = L2('キャンセル: 5日以上前は無料。', 'Cancellation: free 5 or more days before.');   // MULTI-DAY の面は下の注に「その場で確定」があるので短い方
+const cancelTx = L2('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.');
 // DAY RIDE の3行（行ける所の1行は /chopper/ の PRICE. と同じ字）。8 HOURS だけ墨の面（M18）
 const dayNotes: Record<number, string> = { 4: L2('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama'), 6: L2('海沿いをもっと先まで', 'Further down the coast'), 8: L2('箱根まで日帰り', 'Hakone and back') };
 const dayRows = chopperDay.map((p) => ({ label: hoursLabel(p.hours), note: dayNotes[p.hours], price: yenD5(p.yen), strong: p.hours === 8 }));
@@ -284,7 +287,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
       <div class="d8-split cd8-two">
         <div class="d8-panel cd8-p">
           <p class="d8-panel__h"><span class="d8-label">{t('detail.dayride.name')}</span><small>{L2('その日のうちに返す', 'Back the same day')}</small></p>
-          <D8PriceRows rows={dayRows} tall />
+          <D8PriceRows rows={dayRows} tall class="cd8-day" />
           <p class="d8-note cd8-p__n">{L2('借りる時間は予約のときに選べます。店は 10:00〜18:00 です。', 'Choose your hours when you book. The shop is open 10:00 to 18:00.')}</p>
           <div class="cd8-p__btn">
             {isMaintenance ? (
@@ -294,6 +297,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
             ) : (
               <button class="app-btn app-btn--block cd8-off" disabled><span>{t('common.comingSoon')}</span></button>
             )}
+            <p class="cd8-cx">{cancelTx}</p>
           </div>
         </div>
         <div class="d8-panel cd8-p" id="multi">
@@ -304,7 +308,7 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
               <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={mRest.map(mRow)} class="cd8-tbl" />
             </D8Details>
           )}
-          <p class="cd8-p__go">{L2('箱根・富士・東京の夜。泊まりで走ります。', 'Hakone, Mt. Fuji, Tokyo by night. Stay over.')}</p>
+          <p class="cd8-p__go">{L2('箱根・富士・東京の夜。泊まりで走ります。', 'Stay over for Hakone, Mt. Fuji or Tokyo by night.')}</p>
           <div class="cd8-p__btn">
             {isMaintenance ? (
               <button class="app-btn app-btn--block cd8-off" disabled><span>MAINTENANCE</span></button>
@@ -313,11 +317,11 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
             ) : (
               <button class="app-btn app-btn--block cd8-off" disabled><span>{t('common.comingSoon')}</span></button>
             )}
+            <p class="cd8-cx">{cancelShort}</p>
             <p class="d8-book-note">{noDash(t('detail.multiday.note') as string, lang)}</p>
           </div>
         </div>
       </div>
-      <p class="d8-book-note cd8-cancel">{L2('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.')}</p>
 
       {/* タンデム（W49）: 1行だけ。条件の文は /chopper/ の FAQ のタンデムの答え */}
       <div class="cd8-twoup" id="tandem">
@@ -603,13 +607,20 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
   .cd8-p .d8-det .cd8-tbl { margin-top: 0; }
   .cd8-p .d8-det > summary { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
   html[lang="ja"] .cd8-p .d8-det > summary { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; }
-  .cd8-cancel { margin-top: 20px; }
+  .cd8-cx { margin: 12px 0 0; font-family: var(--d8-font-b); font-size: 14px; line-height: 1.5; color: var(--d8-ink2); }
+  @media (min-width: 1024px) {
+    .cd8-p .cd8-day { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .cd8-p .cd8-day .d8-prices__r { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k p" "n n"; align-content: center; gap: 10px 16px; }
+    .cd8-p .cd8-day .d8-prices__k { font-size: 34px; }
+    .cd8-p .cd8-day .d8-prices__n { font-size: 16px; }
+    .cd8-p .cd8-day .d8-prices__p { font-size: 52px; }
+  }
   /* タンデムの1行（/chopper/ の帯と同じ形） */
   .cd8-twoup { display: grid; gap: 6px; margin-top: 44px; padding: 16px 0; border-block: 1px solid var(--d8-line); }
   .cd8-twoup__t { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 24px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
   html[lang="ja"] .cd8-twoup__t { font-family: var(--d8-font-jp); font-style: normal; font-size: 18px; line-height: 1.4; }
   .cd8-twoup__d { margin: 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.5; color: var(--d8-ink2); }
-  .cd8-twoup__l { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; }
+  .cd8-twoup__l { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; }
   /* 込み・足すとき */
   .cd8-more .d8-panel__h { border-bottom-width: 2px; margin-bottom: 0; }
   .cd8-ex td { padding-block: 16px; }

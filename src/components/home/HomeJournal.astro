@@ -7,6 +7,11 @@
  *   題の「 — 」の後ろ（題の下の1行）はホームでは出さない（記事のページに全部ある）。
  *   BEETLE RUN の写真は写真の係の after-run/d8/run-card-45.webp（本編の動画の箱根の森の列・カラー）。
  *   BEETLE RUN の2文と「次の会は Instagram で」は /journal/#events（app/AppEvent）に残る
+ *   直す回1（12/21 夜・点検の所見「PC では同じ形の区画が上から続くだけで単調」・CHECK1 の 9）:
+ *     PLACES の4列の写真のカードのすぐ後に、同じ4列のカードが続いていた＝形を変えた。
+ *     PC: 左7列に BEETLE RUN を大きく（写真 3:2・走っている列）、右5列に記事3つを行で（左に 112px の写真・右に種類・題・日付。行の間は 1px の線）。
+ *     スマホ: BEETLE RUN（写真 3:2・幅いっぱい）→ 記事3つの行（左に 88px の写真）。
+ *     記事の写真が PLACES と同じになる時は替える（箱根の鳥居が PLACES と2回出ていた＝箱根の記事は BEETLE RUN の本編の道を走る3台 run-03）
  */
 import { getCollection } from 'astro:content';
 import D8Section from '../d8/D8Section.astro';
@@ -32,18 +37,22 @@ const prod = (p: string | undefined) => (p === 'ebike' ? 'E-BIKE' : p === 'chopp
 // coverStyle は「object-position: …」の style の字を返す
 const posOf = (cover: string) => { const m = /object-position:\s*([^;]+)/.exec(coverStyle(cover) || ''); return m ? m[1].trim() : undefined; };
 
+// PLACES と同じ写真（ホームで2回出る物）は替える
+const coverOver: Record<string, { src: string; srcset: string; pos: string; alt: { ja: string; en: string } }> = {
+  '/assets/route/HAKONE.webp': { src: '/assets/after-run/d8/run-03.webp', srcset: '/assets/after-run/d8/run-03-800.webp 800w, /assets/after-run/d8/run-03.webp 1600w', pos: '72% 50%', alt: { ja: '山の道を走るチョッパー', en: 'Choppers on a mountain road' } },
+};
 const cards = posts.map((p) => {
   const tt = splitDash(p.data.title, lang);
-  const ph = photo(p.data.cover);
-  return { href: localePath('/journal/' + slugOf(p.id), lang), src: ph.src, srcset: ph.srcset, alt: tt.main, title: tt.main, kicker: `${prod(p.data.product)} · ${p.data.category}`, date: fmt(p.data.date), pos: posOf(p.data.cover) };
+  const ov = coverOver[p.data.cover];
+  const ph = ov ? { src: ov.src, srcset: ov.srcset } : photo(p.data.cover);
+  return { href: localePath('/journal/' + slugOf(p.id), lang), src: ph.src, srcset: ph.srcset, alt: ov ? L(ov.alt.ja, ov.alt.en) : tt.main, title: tt.main, kicker: `${prod(p.data.product)} · ${p.data.category}`, date: fmt(p.data.date), pos: ov ? ov.pos : posOf(p.data.cover) };
 });
-cards.push({
-  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-card-45.webp', srcset: '/assets/after-run/d8/run-card-45-800.webp 800w, /assets/after-run/d8/run-card-45.webp 1280w',
-  alt: L('箱根の森の道を走るチョッパーの列', 'A line of choppers on a forest road in Hakone'),
-  title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: Kamakura to Hakone'), kicker: L('過去の企画', 'PAST RIDE'),
+const run = {
+  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-04.webp', srcset: '/assets/after-run/d8/run-04-800.webp 800w, /assets/after-run/d8/run-04.webp 1600w',
+  alt: L('海沿いの道を走るチョッパーの列', 'A line of choppers on the coast road'),
+  title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: KAMAKURA TO HAKONE'), kicker: L('過去の企画', 'PAST RIDE'),
   date: L('2026.12.08・英語のページ', '2026.12.08'), pos: '50% 50%',
-});
-const sizes = '(min-width: 1248px) 282px, (min-width: 1024px) calc(25vw - 30px), calc(50vw - 26px)';
+};
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
 <D8Section id="journal" labelledby="hj-t" class="hj">
@@ -53,23 +62,56 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
       <a class="d8-link" href={localePath('/journal', lang) + '/#events'}>{L('過去の企画', 'Past rides')}</a>
     </Fragment>
   </D8Head>
-  <ul class="d8-cards hj-cards" style="--d8-cols:4;--d8-cols-md:2;--d8-cols-sp:2">
-    {cards.map((c) => (
-      <li>
-        <D8PhotoCard href={c.href} src={c.src} srcset={c.srcset} sizes={c.srcset ? sizes : undefined} alt={c.alt} ratio="4/5" size="s"
-          title={esc(c.title)} kicker={c.kicker} meta={c.date} objectPosition={c.pos} />
-      </li>
-    ))}
-  </ul>
+  <div class="hj-grid">
+    <div class="hj-feat">
+      <D8PhotoCard href={run.href} src={run.src} srcset={run.srcset} sizes="(min-width: 1248px) 690px, (min-width: 1024px) 56vw, 100vw" alt={run.alt} ratio="3/2" size="l"
+        title={esc(run.title)} jp={!en} kicker={run.kicker} meta={run.date} objectPosition={run.pos} />
+    </div>
+    <ul class="hj-list">
+      {cards.map((c) => (
+        <li>
+          <a class="hj-row" href={c.href}>
+            <span class="hj-row__ph"><img src={c.src} srcset={c.srcset} sizes="112px" alt={c.alt} loading="lazy" decoding="async" style={c.pos ? `object-position:${c.pos}` : undefined} /></span>
+            <span class="hj-row__b">
+              <span class="d8-label hj-row__k">{c.kicker}</span>
+              <span class="hj-row__t" set:html={esc(c.title)} />
+              <span class="hj-row__d">{c.date}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
 </D8Section>
 
 <style>
-  /* 日付は 13px の注の字（立ったラベルにしない） */
-  .hj :global(.hj-cards .d8-card__meta .d8-label) { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
-  .hj :global(.hj-cards .d8-card__k) { color: var(--d8-ink2); }
-  html[lang="ja"] .hj :global(.hj-cards .d8-card__t--s) { font-family: var(--d8-font-jp); font-weight: 700; font-size: 16px; line-height: 1.55; word-break: auto-phrase; line-break: strict; }
-  @media (max-width: 767px) {
-    .hj :global(.hj-cards .d8-card__t--s) { font-size: 16px; }
-    html[lang="ja"] .hj :global(.hj-cards .d8-card__t--s) { font-size: 15px; }
+  .hj-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hj :global(.hj-feat .d8-card__meta .d8-label) { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
+  .hj :global(.hj-feat .d8-card__k) { color: var(--d8-ink2); }
+  html[lang="ja"] .hj :global(.hj-feat .d8-card__t.d8-jp) { font-size: 22px; line-height: 1.4; }
+  .hj-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--d8-rule); }
+  .hj-list > li { border-bottom: 1px solid var(--d8-line); }
+  .hj-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 16px 0; color: var(--d8-ink); text-decoration: none; }
+  .hj-row__ph { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--d8-band); }
+  .hj-row__ph img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+  .hj-row__b { display: grid; gap: 6px; min-width: 0; }
+  .hj-row__k { color: var(--d8-ink2); }
+  .hj-row__t { font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
+  html[lang="ja"] .hj-row__t { font-family: var(--d8-font-jp); font-weight: 700; font-size: 15px; line-height: 1.6; word-break: auto-phrase; line-break: strict; }
+  .hj-row__d { font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
+  @media (hover: hover) and (pointer: fine) {
+    .hj-row:hover .hj-row__ph img { transform: scale(1.03); }
+    .hj-row:hover .hj-row__t { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  }
+  @media (min-width: 768px) {
+    .hj-row { grid-template-columns: 112px minmax(0, 1fr); column-gap: 20px; }
+    .hj-row__t { font-size: 18px; }
+    html[lang="ja"] .hj-row__t { font-size: 16px; }
+  }
+  @media (min-width: 1024px) {
+    /* 左7列に BEETLE RUN・右5列に記事の行（7:5・4-4） */
+    .hj-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; }
+    .hj-row { padding: 20px 0; }
+    .hj-list > li:first-child .hj-row { padding-top: 24px; }
   }
 </style>

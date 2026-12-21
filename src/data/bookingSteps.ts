@@ -26,7 +26,7 @@ export const d8BookFlow = {
     title: 'HOW TO BOOK.',
     steps: [
       { t: 'DATES & BIKE', d: 'Pick an open date and your bike.' },
-      { t: 'RIDERS', d: "Add each rider's name." },
+      { t: 'RIDERS', d: "Add each rider's name and contact." },
       { t: 'PAYMENT', d: 'Pay online by card.' },
     ],
     done: 'CONFIRMED ON THE SPOT.',

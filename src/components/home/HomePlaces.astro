@@ -25,10 +25,13 @@ const L = (ja: string, e: string) => (en ? e : ja);
 const e = (id: string) => ebikeSpots.find((s) => s.id === id)!;
 const c = (id: string) => chopperSpots.find((s) => s.id === id)!;
 // 写真を替える所（写真の係の明るくした富士）
-const imgOver: Record<string, string> = { fuji: '/assets/home/d8/fuji.webp' };
-const srcsetOver: Record<string, string> = { fuji: '/assets/home/d8/fuji-800.webp 800w, /assets/home/d8/fuji.webp 1600w' };
+// 直す回1（CHECK1 の 12）: 富士は暗い灰緑だった＝写真2の係の明るい昼の富士（海と江ノ島の向こう）fuji2 に
+const imgOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2.webp' };
+const posOver: Record<string, string> = { fuji: '62% 50%' };
+const srcsetOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2-800.webp 800w, /assets/home/d8/fuji2.webp 1600w' };
 // 時間の無い場所（踏切）は spots.ts の文の事実
-const timeOver: Record<string, { ja: string; en: string }> = { crossing: { ja: '江ノ島へ行く途中', en: 'On the way to Enoshima' } };
+// 長谷寺も時間が無い＝spots.ts の文の事実「大仏のすぐ近く」
+const timeOver: Record<string, { ja: string; en: string }> = { crossing: { ja: '江ノ島へ行く途中', en: 'On the way to Enoshima' }, hasedera: { ja: '大仏のすぐ近く', en: 'Next to the Great Buddha' } };
 
 const hrefOf = (s: Spot) => (s.page ? localePath(s.page, lang) + '/' : localePath('/spots', lang) + '/#' + s.id);
 const tiers = [
@@ -42,7 +45,9 @@ const tiers = [
     key: 'ebike', title: 'BY E-BIKE',
     line: L(`${yen(fromYen.ebike)}から。免許は要りません。`, `From ${yen(fromYen.ebike)}. No license needed.`),
     link: L('E-BIKE を見る', 'See e-bike'), href: localePath('/ebike', lang) + '/',
-    spots: [e('hachimangu'), e('daibutsu'), e('yuigahama'), e('crossing')],
+    // 直す回1（CHECK1 の 11）: 由比ヶ浜は CC の写真＋出典の行で、E-BIKE のページ（自社の KAMAKURA_BEACH1＝七里ヶ浜に見える）とも写真が違った。
+    //   ホームは由比ヶ浜をやめ長谷寺に（出典の行が無い写真）。江ノ島は上の CHOPPER の段にあり、富士の新しい写真（fuji2）にも江ノ島が写るので、ここには入れない
+    spots: [e('hachimangu'), e('daibutsu'), e('hasedera'), e('crossing')],
   },
 ];
 const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), calc(50vw - 26px)';
@@ -63,7 +68,7 @@ const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), 
           return (
             <li>
               <D8PhotoCard href={hrefOf(s)} src={p.src} srcset={p.srcset} sizes={p.srcset ? sizes : undefined} alt={s.alt ? st(s.alt, lang) : ''} ratio="4/5"
-                title={st(s.name, lang)} jp={!en} meta={time ? st(time, lang) : undefined} objectPosition={s.pos}>
+                title={st(s.name, lang)} jp={!en} meta={time ? st(time, lang) : undefined} objectPosition={posOver[s.id] ?? s.pos}>
                 {s.credit && <span class="hpl-credit">Photo: {s.credit.name} / {s.credit.license}</span>}
               </D8PhotoCard>
             </li>
@@ -77,8 +82,9 @@ const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), 
 
 <style>
   .hpl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin-bottom: var(--d8-gap-label); padding-bottom: 14px; border-bottom: 2px solid var(--d8-rule); }
-  .hpl-line { margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
-  .hpl-line .d8-link { margin-left: 8px; padding-block: 11px; margin-block: -11px; color: var(--d8-ink); }
+  /* 直す回1（CHECK1 の 14）: スマホで字のリンクが次の行に回ると左に 8px ずれていた＝flex の折り返しにして、回っても左の端にそろえる */
+  .hpl-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
+  .hpl-line .d8-link { padding-block: 11px; margin-block: -11px; color: var(--d8-ink); white-space: nowrap; }
   .hpl :global(.hpl-cards .d8-label) { color: var(--d8-ink2); }
   .hpl-credit { font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
   .hpl-all { display: flex; justify-content: flex-end; margin-top: var(--d8-gap-block); }

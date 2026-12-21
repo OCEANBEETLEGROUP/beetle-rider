@@ -11,6 +11,8 @@
  *   ・前の「Riders with a foreign license」の開く行は外し、免許の区画（#licenseCheck）へのリンクにした。中の事実（IDP の Category A・
  *     翻訳文の国・在日米軍の許可証）は、免許の区画の答えと注（IdpChecker）に全部ある
  *   ・RILEY だけ純正のフレームの1行（前の RideRules の直しの回 review_A 22）は残した
+ *   直す回1（CHECK1 の 7・点検の所見「PC が単調」）: 題の上の小さい頭 BEFORE YOU RIDE を外した（ページの中のタブに同じ字がある）。
+ *     左の列の一言の下の空き（PC で約 360px）に、リジッドフレームの後ろの写真（chopper/promo/674A8760・幕なし・角 0）を置いた＝1つ目の言い切りの絵
  * props: lang
  */
 import { t } from '../../i18n/index';
@@ -23,7 +25,6 @@ const en = lang === 'en';
 const ja = !en;
 const tx = (k: string) => noDash(t(lang, k as any) as string, lang);
 
-const heading = tx('chopper.protocol.heading');   // Before You Ride.
 const lead = tx('chopper.byr.lead');
 const CARDS = [1, 2, 3, 4].map((n) => ({ n, t: tx(`chopper.byr.c${n}.t`), d: tx(`chopper.byr.c${n}.d`) }));
 const first = (html: string) => html.split(/<br\s*\/?>\s*<br\s*\/?>/i)[0].replace(/(?:\s|<br\s*\/?>)+$/i, '');
@@ -32,9 +33,11 @@ const RULES = ['license', 'alcohol'].map((k) => ({ k, title: tx(`chopper.faq.${k
 <div class="byr8">
   <div class="byr8__top">
     <div class="byr8__h">
-      <p class="d8-kicker byr8__k">{heading.replace(/\.$/, '')}</p>
       <h2 class="d8-h2 byr8__t" id="byr-t"><span>THINK YOU CAN</span> <em>HANDLE THIS?</em></h2>
       <p class:list={['byr8__lead', ja && 'byr8__lead--jp']} set:html={nwText(lead, ja)} />
+      <figure class="byr8__ph">
+        <img src="/assets/chopper/promo/674A8760.webp" width="1920" height="1280" loading="lazy" decoding="async" alt={ja ? 'リジッドフレームのチョッパーの後ろ。リアサスが無い' : 'The rear of a rigid-frame chopper: no rear suspension'} />
+      </figure>
     </div>
     <ul class="byr8__list">
       {CARDS.map((c) => (
@@ -60,7 +63,8 @@ const RULES = ['license', 'alcohol'].map((k) => ({ k, title: tx(`chopper.faq.${k
 <style>
   .byr8 { color: #fff; }
   .byr8__top { display: grid; gap: 40px; }
-  .byr8__k { color: var(--d8-on-deep2); }
+  .byr8__ph { margin: 36px 0 0; }
+  .byr8__ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
   .byr8__t { font-size: clamp(52px, 5.2vw, 76px); line-height: .9; }
   .byr8__t span { white-space: nowrap; }
   .byr8__t span, .byr8__t em { display: block; }
@@ -81,6 +85,7 @@ const RULES = ['license', 'alcohol'].map((k) => ({ k, title: tx(`chopper.faq.${k
   .byr8__rl { margin: 12px 0 0; font-size: 15px; }
   @media (min-width: 1024px) {
     .byr8__top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
+    .byr8__ph { margin-top: 48px; }
     .byr8__it { font-size: 32px; }
     .byr8__it--jp { font-size: 24px; }
     .byr8__id { font-size: 17px; }

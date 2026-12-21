@@ -50,19 +50,26 @@ const chopperOpen = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'ac
 const pC = yen(fromYen.chopper);
 const pE = yen(fromYen.ebike);
 
+// 1 扉の動画と止め絵（直す回1・CHECK1 の 8「扉が暗い」）: posterSp・videoSp はスマホ（767px まで）の縦の扉の版
+type DoorMedia = { poster: string; posterSet?: string; posterSp: string; video: string; videoSp: string };
+const V = '/assets/video/d8/';
+// 写真2の係（12/21 夜）が作った明るい走りの場面から始まる動画と止め絵。PC＝16:9（1280x720）・スマホ＝4:5（720x900）
+const D_E: DoorMedia = { poster: V + 'ebike-hero.webp', posterSet: `${V}ebike-hero-800.webp 800w, ${V}ebike-hero.webp 1600w`, posterSp: V + 'ebike-hero-45.webp', video: V + 'ebike-hero.mp4', videoSp: V + 'ebike-hero-45.mp4' };
+const D_C: DoorMedia = { poster: V + 'chopper-hero.webp', posterSet: `${V}chopper-hero-800.webp 800w, ${V}chopper-hero.webp 1600w`, posterSp: V + 'chopper-hero-45.webp', video: V + 'chopper-hero.mp4', videoSp: V + 'chopper-hero-45.mp4' };
+
 // 1 扉の1行（W45: 値段と免許をこの1行に入れる。値段は prices.ts）
 const doors = [
   {
     key: 'e', k: 'ebike', name: 'E-BIKE', href: localePath('/ebike', lang) + '/',
     line: L(`免許不要。${pE}から。当日の予約もOK。`, `No license. From ${pE}. Book today, ride today.`),
     btn: L('E-BIKE を見る', 'SEE E-BIKE'),
-    poster: '/assets/ebike/ebike0010.webp', video: '/assets/video/E_BIKE.mp4', aria: L('E-BIKEで鎌倉を走る', 'Riding an e-bike through Kamakura'),
+    ...D_E, aria: L('E-BIKEで鎌倉を走る', 'Riding an e-bike through Kamakura'),
   },
   {
     key: 'c', k: 'chopper', name: 'CHOPPER', href: localePath('/chopper', lang) + '/',
     line: L(`鎌倉の海沿いを、チョッパーで。${pC}から。大型二輪免許が要ります。`, `Ride the Kamakura coast. From ${pC}. Motorcycle license needed.`),
     btn: L('CHOPPER を見る', 'SEE CHOPPER'),
-    poster: '/assets/chopper/promo/2512080008.webp', video: '/assets/video/CHOPPER_12s.mp4', aria: L('鎌倉を走るチョッパー', 'Choppers riding through Kamakura'),
+    ...D_C, aria: L('鎌倉を走るチョッパー', 'Choppers riding through Kamakura'),
   },
 ];
 
@@ -86,9 +93,12 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   <section class="app-doors hm-doors" aria-label={L('乗り物を選ぶ', 'Choose your ride')} data-bar-away>
     {doors.map((d) => (
       <a class:list={['app-door', 'hm-door', `hm-door--${d.key}`]} href={d.href} data-k={d.k} data-vt={d.k}>
-        <video autoplay muted loop playsinline preload="metadata" poster={d.poster} aria-label={d.aria}>
-          <source src={d.video} type="video/mp4">
-        </video>
+        {/* 直す回1（CHECK1 の 8）: 動画は幅で選ぶ（下のスクリプトが src を入れる）。止め絵は picture で動画の上に重ね、動画が実際に進むまで消さない＝読み込み中も暗い面にならない */}
+        <video muted loop playsinline preload="none" data-src={d.video} data-src-sp={d.videoSp} aria-label={d.aria}></video>
+        <picture class="hm-door__poster">
+          <source media="(max-width: 767px)" srcset={d.posterSp} />
+          <img src={d.poster} srcset={d.posterSet} sizes="50vw" alt="" fetchpriority="high" decoding="async" />
+        </picture>
         <div class="app-door__in hm-door__in">
           <h2 class="d8-h1 hm-door__t">{d.name}</h2>
           <p class="hm-door__s">{d.line}</p>
@@ -155,9 +165,23 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
   </AppBar>
 
   <script>
-    document.querySelectorAll('video[autoplay]').forEach(v => {
-      (v as HTMLVideoElement).play().catch(() => {});
-    });
+    // 扉の動画（直す回1・CHECK1 の 8）: スマホ（767px まで）は縦の版。動きを減らす設定の人には流さない（止め絵のまま）。
+    // 止め絵（.hm-door__poster）は動画が 0.3 秒進んでから消す
+    {
+      const sp = window.matchMedia('(max-width: 767px)').matches;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll<HTMLVideoElement>('.hm-door video[data-src]').forEach((v) => {
+        if (reduce) return;
+        const pic = v.parentElement?.querySelector('.hm-door__poster');
+        let t0: number | null = null;
+        v.addEventListener('timeupdate', () => {
+          if (t0 === null) { t0 = v.currentTime; return; }
+          if (v.currentTime - t0 > 0.3) pic?.classList.add('is-off');
+        });
+        v.src = (sp ? v.dataset.srcSp : v.dataset.src) || '';
+        v.play().catch(() => {});
+      });
+    }
   </script>
 </BaseLayout>
 
@@ -167,6 +191,8 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 
   /* ---- 1 扉（下地は app.css の 16）。高さ: スマホ＝2つで画面の 9 割強・PC＝min(78vh, 720px)。幕は下半分だけ（4-7） ---- */
   .hm-doors { --app-doors-h: clamp(560px, calc(var(--br-svh, 100svh) * .92 - var(--br-head-h)), 760px); max-height: none; }
+  .hm-door__poster > img { transition: opacity .5s ease; }
+  .hm-door__poster.is-off > img { opacity: 0; }
   .hm-door::after { background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); }
   .hm-door__in { width: 100%; padding: 20px var(--app-edge) 24px; color: #fff; }
   .hm-door__t { color: #fff; font-size: 52px; }

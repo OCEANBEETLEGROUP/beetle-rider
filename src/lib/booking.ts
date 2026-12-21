@@ -15,7 +15,9 @@
  *   ?lang=ja|en            その言語で開く（日本語のページから来たら日本語）
  * 広告の印（utm_*・gclid・gbraid・wbraid・fbclid・fbc・fbp・first_landing）は public/utm-tracker.js がボタンの URL に足す
  */
-export const BOOKING_BASE_URL: string = 'https://beetle-rider-booking-next.kamakura-06a.workers.dev';
+// d8（12/21 夜・土台2の係）: DEV はステージングの独自ドメイン book-next.beetlerider.com に（中身は beetle-rider-booking-next.kamakura-06a.workers.dev と同じ Worker・同じ画面を確かめた）。
+// このファイルは main には無い（デザインのブランチだけ）。本番に出す日は、ここを本番の予約システムの URL に替える
+export const BOOKING_BASE_URL: string = 'https://book-next.beetlerider.com';
 
 /** true のあいだは Bokun のウィジェット（前のやり方）で予約させる */
 export const BOOKING_USES_BOKUN = BOOKING_BASE_URL === 'bokun';

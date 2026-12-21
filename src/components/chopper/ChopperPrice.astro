@@ -4,7 +4,7 @@
  *   帯の色の区画の上に、白い面2枚を半々・同じ高さ:
  *     左「DAY RIDE」（その日のうちに返す）＝4・6・8 時間の3行（8 HOURS だけ墨の面＝M18「4時間はなるべく選ばせたくない」。人気・おすすめとは書かない）→ 予約のボタン（chopper-day）
  *     右「MULTI-DAY」（2〜14日）＝2〜7日の表（合計・1日あたり）→ 8〜14日は開く行 → 1行 → 予約のボタン（chopper-multiday）
- *   その下に 1行（キャンセルの決まり・今の文）。さらに下に2列: 左「INCLUDED」4行／右「EXTRAS」の表4行と開く行「Details」（今の AppFees の文のまま）
+ *   キャンセルの1行（今の文）は各面のボタンのすぐ下（直す回1）。さらに下に2列: 左「INCLUDED」4行／右「EXTRAS」の表4行と開く行「Details」（今の AppFees の文のまま）
  *   前の写真つきのカード4枚（4H・6H・8H・2 DAYS）はやめた（同じような写真で、2 DAYS が4枚目に並ぶとプランが4つで終わりに見えた）
  *   値段は prices.ts から。新しい額・約束は書かない。
  * props: lang／bikes（車両の数。無ければ 8）
@@ -40,6 +40,8 @@ const rest = chopperMulti.filter((m) => m.days > 7);
 const restSpan = rest.length ? `${rest[0].days}〜${rest[rest.length - 1].days}` : '';
 
 const book = L('空いてる日を見る', 'CHECK OPEN DATES');
+// 直す回1（CHECK1 の 18）: キャンセルの1行は面の外に離さず、各面のボタンのすぐ下に（今の文のまま）
+const cancel = L('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.');
 const extrasRows = en
   ? [
       ['Two-up riding <small>5 bikes</small>', `+${yen(extras.chopperTandem)}`],
@@ -61,9 +63,10 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
   <div class="d8-split cpp8__two">
     <div class="d8-panel cpp8__p">
       <p class="d8-panel__h"><span class="d8-label">DAY RIDE</span><small>{L('その日のうちに返す', 'Back the same day')}</small></p>
-      <D8PriceRows rows={dayRows} tall />
+      <D8PriceRows rows={dayRows} tall class="cpp8__day" />
       <div class="cpp8__btn">
         <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} lang={lang} block data-book-at="chopper-price-day">{book}</AppBook>
+        <p class="cpp8__cx">{cancel}</p>
       </div>
     </div>
     <div class="d8-panel cpp8__p" id="multi">
@@ -74,13 +77,13 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
           <D8Table align={['l', 'r', 'r']} num={[false, true, false]} strong={[true, false, false]} rows={rest.map(mRow)} class="cpp8__tbl" />
         </D8Details>
       )}
-      <p class="cpp8__go">{L('箱根・富士・東京の夜。泊まりで走ります。', 'Hakone, Mt. Fuji, Tokyo by night. Stay over.')}</p>
+      <p class="cpp8__go">{L('箱根・富士・東京の夜。泊まりで走ります。', 'Stay over for Hakone, Mt. Fuji or Tokyo by night.')}</p>
       <div class="cpp8__btn">
         <AppBook target={{ cls: 'chopper', plan: 'chopper-multiday', lang }} lang={lang} block data-book-at="chopper-price-multi">{book}</AppBook>
+        <p class="cpp8__cx">{cancel}</p>
       </div>
     </div>
   </div>
-  <p class="d8-book-note cpp8__cancel">{L('キャンセル: 5日以上前は無料。支払いが済むと、その場で確定します。', 'Cancellation: free 5 or more days before. Your booking is confirmed as soon as you pay.')}</p>
 
   <div class="d8-split d8-split--gap d8-split--top d8-block cpp8__more">
     <div>
@@ -113,7 +116,16 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
   .cpp8 :global(.cpp8__p .d8-det > summary) { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
   :global(html[lang="ja"]) .cpp8 :global(.cpp8__p .d8-det > summary) { font-family: var(--d8-font-jp); font-size: 15px; letter-spacing: .02em; }
   .cpp8__go { margin: 20px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.5; color: var(--d8-ink); }
-  .cpp8__cancel { margin-top: 20px; }
+  .cpp8__cx { margin: 12px 0 0; font-family: var(--d8-font-b); font-size: 14px; line-height: 1.5; color: var(--d8-ink2); }
+  /* 直す回1（CHECK1 の 17）: PC で2枚を同じ高さにすると DAY RIDE の 8 HOURS の下が約 200px 空いた。
+     3行を面の高さいっぱいに等分して伸ばし（行は「時間と値段」を1段目・行ける所を2段目）、空きを作らない。スマホ（縦に積む）は今のまま */
+  @media (min-width: 1024px) {
+    .cpp8 :global(.cpp8__day) { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .cpp8 :global(.cpp8__day .d8-prices__r) { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k p" "n n"; align-content: center; gap: 10px 16px; }
+    .cpp8 :global(.cpp8__day .d8-prices__k) { font-size: 34px; }
+    .cpp8 :global(.cpp8__day .d8-prices__n) { font-size: 16px; }
+    .cpp8 :global(.cpp8__day .d8-prices__p) { font-size: 52px; }
+  }
   /* 込み・足すとき */
   .cpp8__more :global(.d8-panel__h) { border-bottom-width: 2px; margin-bottom: 0; }
   .cpp8 :global(.cpp8__ex td) { padding-block: 16px; }
