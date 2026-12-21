@@ -267,9 +267,12 @@ const websiteLd = {
        別スクリプトからの gtag('event','conversion',...) が発火しない（Site_BookNow_Click 30日発火0の真因） */}
   {/* 遅さ2（2026-12-22）: gtag の本体（gtag/js・約 180KB＋Google 広告の分 約 170KB）を読む時刻だけ後ろにずらす。
        dataLayer に積む所（下の gtag('js')・config 3つ・ページの gtag('event'…)）は今のまま＝本体が読まれたときに積んだ順に送られる。
-       読む時: ページの load のあと手が空いたとき（requestIdleCallback・最長 2 秒待つ）／最初の操作（指・キー・スクロール）／どれも無くても 4 秒後。
-       予約のボタン（.bokunButton）にマウスが乗った時も読み始める（押すまでの間に来やすくする。指で押す時は最初の操作の pointerdown・touchstart で読み始める）。
-       予約のボタンは待たずにすぐ進む（2026-12-22 予約のボタンはすぐ進む）＝本体が来る前に押された分は積むだけで、ページが離れる前に本体が来なければ消える（予約の画面の側の数え方は下の Site_BookNow_Click の注） */}
+       押した数の CV（2026-12-22）: 読み始めるのは、最初の操作（scroll・touchstart・pointermove・pointerdown・keydown）／予約のボタン（.bokunButton）に乗った時／
+       ページの load のあと手が空いた時（requestIdleCallback）／どれも無くても 3 秒 の早い方。
+       G.conv: Google 広告の conversion（AW-17694685527・label CUJHCP_b_aMcENfyvfVB）の送りが出た数を「見るだけ」で数える（fetch・sendBeacon をそのまま渡す。中身・宛先は変えない）。
+       下の Site_BookNow_Click が「送りが出たか」を知って、出ていなければ最大 0.3 秒だけ進むのを待つために使う（G.onconv＝出たらすぐ呼ぶ）。
+       preconnect: 本体を読む先（www.googletagmanager.com）へのつなぎだけ先に作る（読むのは上の時刻のまま）＝本体が早く来る */}
+  <link rel="preconnect" href="https://www.googletagmanager.com">
   <script is:inline>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -279,7 +282,7 @@ const websiteLd = {
     gtag('config', 'GT-P3JXZPBB');
     gtag('config', 'AW-17694685527');
     (function () {
-      var G = window.__brGtag = { asked: false, load: load };
+      var G = window.__brGtag = { asked: false, load: load, conv: 0, onconv: null };
       function load() {
         if (G.asked) return;
         G.asked = true;
@@ -288,13 +291,18 @@ const websiteLd = {
         s.src = 'https://www.googletagmanager.com/gtag/js?id=G-7BY8Q8C33D';
         document.head.appendChild(s);
       }
-      var evs = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+      // 見るだけ: conversion の送り（Google 広告の本体は keepalive の fetch で送る＝出たあとはページが離れても届く）が出たら数える。引数も戻り値もそのまま
+      var CV_RE = /\/pagead\/conversion\/17694685527\/[^#]*label=CUJHCP_b_aMcENfyvfVB/;
+      function seen(u) { try { if (CV_RE.test(String(u && u.url ? u.url : u))) { G.conv++; if (G.onconv) setTimeout(G.onconv, 0); } } catch (e) {} }
+      if (window.fetch) { var of = window.fetch; window.fetch = function (i) { seen(i); return of.apply(this, arguments); }; }
+      if (navigator.sendBeacon) { var ob = navigator.sendBeacon; navigator.sendBeacon = function (u) { seen(u); return ob.apply(navigator, arguments); }; }
+      var evs = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'scroll'];
       function first() { evs.forEach(function (n) { removeEventListener(n, first, true); }); load(); }
       evs.forEach(function (n) { addEventListener(n, first, { capture: true, passive: true }); });
       addEventListener('pointerover', function (e) { var t = e.target; if (!G.asked && t && t.closest && t.closest('.bokunButton')) load(); }, { capture: true, passive: true });
-      function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(load, { timeout: 2000 }); }
+      function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(load, { timeout: 3000 }); }
       if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
-      setTimeout(load, 4000);
+      setTimeout(load, 3000);
     })();
   </script>
 
@@ -401,17 +409,21 @@ const websiteLd = {
 
   {/* Google Ads Conversion: Site_BookNow_Click を全ページ・全予約ボタン(.bokunButton=E-BIKE/Chopper共通)で発火 */}
   {/* P-MAXの最適化信号の本体。イベント委譲で遅延描画ボタンも捕捉。重複発火防止のためここに一元化 */}
-  {/* 予約のボタンはすぐ進む（2026-12-22）: 押したら待たずに予約へ進む（前の「本体を読んでから最長 2.5 秒で進む」はやめた）。送る中身・名前・ID は前と同じ。
-       ・本体（GA4 と Google 広告）が来ていれば: 前と同じく conversion を送るだけ（送りっぱなし）。GA4 の click は本体が自分で送る（GA4 の本体は beacon で送る＝ページが離れても届く）
-       ・本体がまだなら: 待たない。conversion と GA4 の click（外へのリンクの印・本体が居れば本体が送る分を同じ名前と中身で）を dataLayer に積み、本体を読み始めて進む。
-         ページが離れる前に本体が来れば送られ、来なければ消える。手作りの送り方（Measurement Protocol など）はしない
-       ・消えた分は予約の画面の側で数える: 予約の画面（beetle-rider-booking の guest-ui）には gtag は無い。utm-tracker.js が付けた印（utm・gclid・fbclid・fbc・fbp など）を予約に残し、
-         予約が確定したらサーバーから Google 広告（uploadClickConversions）と Meta CAPI（Purchase）に送る＝「押した数」ではなく「確定した予約」を数える */}
+  {/* 押した数の CV（2026-12-22）: Site_BookNow_Click は P-MAX の学習の CV＝落とさない。送る中身・名前・ラベル・ID は前と同じ。
+       ・押したら conversion を送る（本体がまだなら dataLayer に積み、本体を読み始める）。GA4 の外へのリンクの click は、GA4 の本体がまだの時だけ同じ名前と中身でここから積む
+       ・送りがその場で出たら（本体が来ている時）待たずに進む＝前と同じ
+       ・出ていなければ、進むのを止めて送りが出るのを待ち、出たらすぐ進む。待つのは最大 0.3 秒（過ぎたら積んだまま進む）
+       ・新しいタブで開く押し方（Ctrl・Cmd・Shift・中のボタン・target=_blank）と、ほかの部品が止めた押し（棚をずらした 等）は止めない（このページが残る）
+       ・消えた分の補い: 予約の画面の側は「確定した予約」をサーバーから Google 広告（uploadClickConversions）と Meta CAPI に送る（utm-tracker.js の印） */}
   <script>
     (function () {
       var SEND_TO = 'AW-17694685527/CUJHCP_b_aMcENfyvfVB';
+      var MAX_WAIT = 300;
       var w = window as any;
       var ready = (id: string) => !!(w.google_tag_manager && w.google_tag_manager[id]);
+      var G = () => w.__brGtag || { conv: 0 };
+      // 送りがまだの押し（最後の受け手 window で、止めて待つか決める）
+      var pending: { ev: Event; a: HTMLAnchorElement | null; newTab: boolean; base: number } | null = null;
       document.addEventListener('click', function (e) {
         var btn = (e.target as HTMLElement)?.closest?.('.bokunButton') as HTMLElement | null;
         if (!btn) return;
@@ -424,10 +436,10 @@ const websiteLd = {
           transaction_id: '',
           // transport_type: 'beacon' は付けない: Google 広告の送りでは送り方は変わらず、中身（data=event=conversion;transport_type=beacon）に足されてしまう（12/22 手元で確かめた）
         };
+        var a = btn.closest('a[href]') as HTMLAnchorElement | null;
         var gaReady = ready('G-7BY8Q8C33D'), awReady = ready('AW-17694685527');
         if (!gaReady || !awReady) {
           if (w.__brGtag) w.__brGtag.load();
-          var a = btn.closest('a[href]') as HTMLAnchorElement | null;
           if (!gaReady && a) {
             try {
               var u = new URL(a.href, location.href);
@@ -437,9 +449,29 @@ const websiteLd = {
             } catch (err) {}
           }
         }
+        var base = G().conv;
         w.gtag('event', 'conversion', params);
-        console.log('[GAds CV] Site_BookNow_Click sent:', btn.dataset.cvPlan || 'chopper/site', 'value=¥' + value + (gaReady && awReady ? '' : '（本体がまだ＝積んだだけ）'));
+        var sent = G().conv > base;
+        if (!sent) {
+          var me = e as MouseEvent;
+          var newTab = !a || !/^https?:/.test(a.href) || (!!a.target && a.target !== '_self') || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey || (me.button || 0) !== 0;
+          pending = { ev: e, a: a, newTab: newTab, base: base };
+        }
+        console.log('[GAds CV] Site_BookNow_Click sent:', btn.dataset.cvPlan || 'chopper/site', 'value=¥' + value + (sent ? '' : '（送りがまだ＝最大 ' + MAX_WAIT + 'ms 待つ）'));
       }, { capture: true });
+      // 最後の受け手: ほかの部品が止めていなければ、ここで止めて、送りが出たらすぐ進む（最大 0.3 秒）
+      window.addEventListener('click', function (e) {
+        var p = pending;
+        if (!p || p.ev !== e) return;
+        pending = null;
+        if (p.newTab || e.defaultPrevented || !p.a) return;
+        e.preventDefault();
+        var href = p.a.href, went = false, g = w.__brGtag;
+        var go = function () { if (went) return; went = true; if (g && g.onconv === go) g.onconv = null; location.href = href; };
+        if (G().conv > p.base) { go(); return; }   // 本体の送りは keepalive の fetch＝出たあとはページが離れても届く
+        if (g) g.onconv = go;
+        setTimeout(go, MAX_WAIT);
+      });
     })();
   </script>
 </body>
