@@ -9,6 +9,7 @@
  *   直す回1（CHECK1 の 22・33）: 01 の字のリンク（下の READ THE RIDE GUIDE と同じ行き先）を外した・英語の題の下を「Five steps, in order.」に
  *   直す回2（REVIEW1_chopper 中6 a・低1）: 手順のすぐ下に FAQ が来て、FAQ の左に「ライドガイドを読む」の字のリンクを置いたので、ここの2番目のボタン（同じ行き先）は外した（スマホで約 100px 縮む）
  *   値段は prices.ts から（延長 15分）。
+ *   直す回5（スマホの長さ）: スマホは5つを開く行（番号・題・赤い1行が見える。灰色の文と字のリンクは開いた中）。前の「赤い1行がある手順は灰色の文を出さない」はこの形に入れた
  * props: lang
  */
 import D8Head from '../d8/D8Head.astro';
@@ -40,13 +41,45 @@ const steps = en
 ---
 <div class="fr8">
   <D8Head title="FIRST RIDE, STEP BY STEP." sub={en ? 'Five steps, in order.' : '乗る前の5つ。順番どおりに。'} id="firstRide-t" />
-  <D8Steps steps={steps} jp={!en} />
+  <D8Steps steps={steps} jp={!en} class="fr8__pc" />
+  {/* 直す回5（スマホの長さ）: スマホは5つを開く行に。番号と題（赤い1行があればその下）が見え、灰色の文と字のリンクは開いた中。PC は上の D8Steps のまま */}
+  <ol class="d8-dets fr8__sp">
+    {steps.map((s, i) => (
+      <li>
+        <details class="d8-det fr8__det" data-d8det>
+          <summary>
+            <span class="fr8__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="fr8__tw"><span class:list={['fr8__t', !en && 'd8-jp']} set:html={s.title} />{s.warn && <span class="fr8__w" set:html={s.warn} />}</span>
+            <span class="d8-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="d8-det__a fr8__a">
+            <p set:html={s.text} />
+            {s.link && <p class="fr8__l"><a class="d8-link" href={s.link.href}>{s.link.label}</a></p>}
+          </div>
+        </details>
+      </li>
+    ))}
+  </ol>
 </div>
 
 <style>
   /* 直す回3（REVIEW2_chopper_info 中2）: スマホは、赤い1行がある手順（ガソリン・料金所）だけ灰色の文を出さない＝題と赤い1行とリンク。
      赤い1行の無い手順（着く・エンジン・返す）は文が事実（15分前・免許証・延長の値段）なので残す */
+  .fr8__sp { display: none; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--d8-line); }
   @media (max-width: 767px) {
-    .fr8 :global(.d8-step:has(.d8-step__w) .d8-step__d) { display: none; }
+    .fr8 :global(.fr8__pc) { display: none; }
+    .fr8__sp { display: block; }
+    .fr8__det { border-top: 0 !important; }
+    .fr8__det > summary { justify-content: flex-start; align-items: flex-start; gap: 12px; }
+    .fr8__det > summary .d8-plus { margin-left: auto; margin-top: 4px; }
+    .fr8__n { flex: none; width: 36px; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 28px; line-height: .95; font-variant-numeric: tabular-nums; color: var(--d8-ink); }
+    .fr8__tw { display: grid; gap: 4px; min-width: 0; }
+    .fr8__t { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1.05; text-transform: uppercase; }
+    .fr8__t.d8-jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 18px; line-height: 1.4; text-transform: none; }
+    .fr8__w { font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; line-height: 1.45; color: var(--d8-red); }
+    .fr8__a { padding-left: 48px; }
+    .fr8__a p { margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.75; color: var(--d8-ink2); }
+    .fr8__l { margin-top: 4px !important; }
+    .fr8__l .d8-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--d8-ink); }
   }
 </style>

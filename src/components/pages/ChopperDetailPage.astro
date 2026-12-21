@@ -582,11 +582,13 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
   .cd8-nav--next { right: 12px; }
   .cd8-count { position: absolute; right: 12px; bottom: 12px; z-index: 5; margin: 0; padding: 6px 10px; background: rgba(10, 10, 10, .72); color: #fff; font-family: var(--d8-font-d); font-weight: 700; font-size: 14px; letter-spacing: .06em; line-height: 1; }
   .cd8-count b { font-weight: 800; }
-  /* 点（スマホだけ）: 今の1つが横に伸びる */
-  .cd8-dots { display: none; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; }
-  .cd8-dots .cd-dot { position: relative; flex: none; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--d8-line2); cursor: pointer; transition: width .3s, background-color .2s; }
-  .cd8-dots .cd-dot::before { content: ""; position: absolute; inset: -18px -3px; }
-  .cd8-dots .cd-dot.is-on { width: 24px; background: var(--d8-ink); }
+  /* 点（スマホだけ）。直す回5: 前は 8px の丸（押せる所の幅 14px・丸いピルは 4-9 の 3 に当たる）。
+     押せる所を 1つ 44×44px（写真が多くて幅が足りない時だけ縮む・重ならない）にし、見える印は中の 3px の線（今の1枚は墨・角 0）に */
+  .cd8-dots { display: none; justify-content: center; align-items: center; gap: 0; margin-top: 2px; }
+  .cd8-dots .cd-dot { position: relative; flex: 0 1 44px; min-width: 0; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+  .cd8-dots .cd-dot::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 3px; margin-top: -1.5px; background: var(--d8-line2); transition: background-color .2s; }
+  .cd8-dots .cd-dot.is-on::after { background: var(--d8-ink); }
+  .cd8-dots .cd-dot:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: -2px; }
   /* 小さい写真の列 */
   .cd8-thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 12px calc(var(--d8-pad-x) * -1) 0; padding: 2px var(--d8-pad-x) 6px; }
   .cd8-thumbs::-webkit-scrollbar { display: none; }
@@ -643,6 +645,8 @@ const metaLine = `${vehicle.base} / ${vehicle.style || 'Chopper'}`;
   /* 込み・足すとき */
   .cd8-more .d8-panel__h { border-bottom-width: 2px; margin-bottom: 0; }
   .cd8-ex td { padding-block: 16px; }
+  /* 直す回5: 左の「料金に込み」の行を右の「足すとき」の行（61px）と同じ高さに（/chopper/ と同じ） */
+  @media (min-width: 768px) { .cd8-inc > li { display: flex; align-items: center; min-height: 61px; box-sizing: border-box; } }
   .cd8-ex td.is-r { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
   html[lang="ja"] .cd8-ex td.is-r { font-size: 20px; }
   .cd8-more .d8-det { border-top: 0; }

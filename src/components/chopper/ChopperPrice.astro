@@ -7,6 +7,7 @@
  *   キャンセルの1行（今の文）は各面のボタンのすぐ下（直す回1）。さらに下に2列: 左「INCLUDED」4行／右「EXTRAS」の表4行と開く行「Details」（今の AppFees の文のまま）
  *   前の写真つきのカード4枚（4H・6H・8H・2 DAYS）はやめた（同じような写真で、2 DAYS が4枚目に並ぶとプランが4つで終わりに見えた）
  *   値段は prices.ts から。新しい額・約束は書かない。
+ *   直す回5（スマホの長さ）: スマホは「足すとき」を開く行1つ（題の下に中身の1行・中に同じ表と「くわしく」の文）
  * props: lang／bikes（車両の数。無ければ 8）
  */
 import D8Head from '../d8/D8Head.astro';
@@ -107,10 +108,17 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
       <ul class="d8-list cpp8__inc">{inc.map((s) => <li>{s}</li>)}</ul>
       <p class="cpp8__inc1">{L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャー込み。', 'Helmet, gloves, liability insurance and a pre-ride briefing.')}</p>
     </div>
-    <div>
+    <div class="cpp8__expc">
       <p class="d8-panel__h"><span class="d8-label">{L('足すとき', 'EXTRAS')}</span></p>
       <D8Table align={['l', 'r']} strong={[true, false]} rows={extrasRows} class="cpp8__ex" />
       <D8Details title={L('くわしく', 'Details')} id="price-details">
+        <AppFees kind="chopper" lang={lang} only={['gas', 'tandem', 'waiver']} class="cpp8__fees" />
+      </D8Details>
+    </div>
+    {/* 直す回5（スマホの長さ）: スマホは「足すとき」を開く行1つに（中に同じ表と同じ「くわしく」の文）。PC は上のまま */}
+    <div class="cpp8__exsp">
+      <D8Details title={L(`足すとき<small>タンデム +${yen(extras.chopperTandem)}・免責補償・ガソリン・高速</small>`, `Extras<small>Two-up +${yen(extras.chopperTandem)}, damage waiver, fuel, tolls</small>`)} class="cpp8__exdet">
+        <D8Table align={['l', 'r']} strong={[true, false]} rows={extrasRows} class="cpp8__ex" />
         <AppFees kind="chopper" lang={lang} only={['gas', 'tandem', 'waiver']} class="cpp8__fees" />
       </D8Details>
     </div>
@@ -146,6 +154,10 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
   /* 込み・足すとき */
   .cpp8__more :global(.d8-panel__h) { border-bottom-width: 2px; margin-bottom: 0; }
   .cpp8 :global(.cpp8__ex td) { padding-block: 16px; }
+  /* 直す回5: 左の「料金に込み」の行（50px）を右の「足すとき」の行（61px）と同じ高さに＝左右の線の位置がそろう */
+  @media (min-width: 768px) {
+    .cpp8 :global(.cpp8__inc > li) { display: flex; align-items: center; min-height: 61px; box-sizing: border-box; }
+  }
   .cpp8 :global(.cpp8__ex td small) { margin-left: 6px; font-weight: 400; font-size: 14px; color: var(--d8-ink2); }
   .cpp8 :global(.cpp8__ex td.is-r) { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
   :global(html[lang="ja"]) .cpp8 :global(.cpp8__ex td.is-r) { font-size: 20px; }
@@ -160,10 +172,16 @@ const inc = en ? ['Helmet', 'Gloves', 'Liability insurance', 'Pre-ride briefing'
     .cpp8__two { gap: 16px; }
   }
   /* 直す回2（REVIEW1 中2）: スマホは連泊の表を 2〜4日・込みは1つの文 */
-  .cpp8__sp, .cpp8__inc1 { display: none; }
+  .cpp8__sp, .cpp8__inc1, .cpp8__exsp { display: none; }
+  .cpp8 :global(.cpp8__exdet > summary > span:first-child) { display: grid; gap: 2px; }
+  .cpp8 :global(.cpp8__exdet > summary small) { font-weight: 400; font-size: 14px; line-height: 1.5; color: var(--d8-ink2); }
+  .cpp8 :global(.cpp8__exdet .cpp8__ex) { margin-bottom: 8px; }
+  .cpp8 :global(.cpp8__exdet > .d8-det__a) { padding-right: 0; }
   .cpp8__inc1 { margin: 16px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.6; color: var(--d8-ink); }
   @media (max-width: 767px) {
-    .cpp8__pc, .cpp8 :global(.cpp8__inc) { display: none; }
+    .cpp8__pc, .cpp8 :global(.cpp8__inc), .cpp8__expc { display: none; }
+    .cpp8__exsp { display: block; }
+    .cpp8__more { gap: 24px; }
     .cpp8__sp { display: block; }
     .cpp8__inc1 { display: block; }
   }
