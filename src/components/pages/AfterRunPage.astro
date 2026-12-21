@@ -454,6 +454,13 @@ import { rs } from '../../lib/rs';
 
   <script is:inline define:vars={{ endsAt: EVENT.endsAt }}>
     // 12/8 18:00（日本時間）を過ぎたら、申し込みボタンを隠して「終了」を出す（ビルドし直さなくても切り替わる）
+    // 直す回15（REVIEW8 9）: 日本語のページ（/en/ でない同じサイトのページ）から来た人は「Ride a chopper any day」を日本語の /chopper/ へ
+    try {
+      var ref = document.referrer ? new URL(document.referrer) : null;
+      if (ref && ref.origin === location.origin && !/^\/en(\/|$)/.test(ref.pathname)) {
+        document.querySelectorAll('.ride-next-btn').forEach(function (a) { a.setAttribute('href', '/chopper/'); a.setAttribute('hreflang', 'ja'); });
+      }
+    } catch (e) {}
     if (Date.now() > Date.parse(endsAt)) {
       document.querySelectorAll('[data-ar-open]').forEach(function (el) { el.setAttribute('hidden', ''); });
       document.querySelectorAll('[data-ar-closed]').forEach(function (el) { el.removeAttribute('hidden'); });

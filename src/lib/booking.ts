@@ -11,7 +11,7 @@
  *   ?bike=<車両の slug>    one / hellfire / coke / vision / shogun / miles / riley / indigo → その車両を選んだ状態で開く
  * 2026-12-17 sys-attrib（beetle-rider-booking sys-attrib 40de612）から予約の画面が読む引数:
  *   ?plan=<プランの slug>  chopper-day / chopper-multiday / ebike-hourly → 連泊は最初の押しで2日、時間はその日で決める
- *   ?hours=<時間>          E-BIKE の 2 / 4 / 8 → その長さを選んだ状態
+ *   ?hours=<時間>          E-BIKE の 2 / 4 / 8・CHOPPER（chopper-day）の 4 / 6 / 8 → その長さを選んだ状態（直す回15・REVIEW8 高1。CHOPPER は 12/22 ステージングで ?hours=6 → 6時間 ¥31,000 を確かめた）
  *   ?lang=ja|en            その言語で開く（日本語のページから来たら日本語）
  * 広告の印（utm_*・gclid・gbraid・wbraid・fbclid・fbc・fbp・first_landing）は public/utm-tracker.js がボタンの URL に足す
  */
@@ -32,7 +32,7 @@ export type BookingTarget = {
   plan: string;
   /** 車両1台のボタンのとき、その車両の slug（サイトの車両の slug と同じ） */
   bike?: string;
-  /** E-BIKE の長さ（時間） */
+  /** 長さ（時間）。E-BIKE の 2/4/8・CHOPPER の日帰り 4/6/8 */
   hours?: number;
   lang: 'ja' | 'en' | string;
   /** Bokun に戻したときの体験の id（Bokun の道のためだけに持つ） */

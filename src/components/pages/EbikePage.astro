@@ -47,6 +47,8 @@ const jp = !en;
 // 予約の行き先: E-BIKE（特定小型）のクラスを選んだ状態で予約の画面を開く（行き先の切り替えは src/lib/booking.ts だけ）
 const bookEb = (hours: number, bokunId: string) => ({ cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', hours, lang, bokunId });
 const bookTargetE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+// 直す回15（REVIEW8 8）: 「¥3,500〜」を並べて見せるボタン（タブの行・下のバー・締めの帯「2時間 ¥3,500 から」）は、いちばん安い 2時間を選んだ状態で開く（前は予約の既定の 4時間 ¥5,000 で開いた）
+const bookFromE = { ...bookTargetE, hours: ebikePlans[0].hours };
 const bookLabel = en ? 'CHECK OPEN DATES' : '空いてる日を見る';
 const fromYenE = ebikePlans[0].yen;
 const fromPrice = en ? `FROM ${yen(fromYenE)}` : `${yen(fromYenE)}〜`;
@@ -230,7 +232,7 @@ import { rs } from '../../lib/rs';
       { label: 'RULES', href: '#ride-rules' },
       { label: 'FAQ', href: '#rules' },
     ]}>
-      <AppBook target={bookTargetE} lang={lang} tone="pink" small data-book-at="ebike-tabs">{bookLabel}</AppBook>
+      <AppBook target={bookFromE} lang={lang} tone="pink" small data-book-at="ebike-tabs">{bookLabel}</AppBook>
     </AppTabs>
 
     {/* 3. 料金（帯の色の地）: 白い面3枚（下の端に帯のボタン）→ 込みと追加の2行と「くわしく」→ 予約の流れ。中の入れ物に前の id「plans」・カードの並びに「planCards」を残した */}
@@ -348,7 +350,7 @@ import { rs } from '../../lib/rs';
 
     {/* 9. 締め（直す回7・REVIEW3 14）: 題をボタンの言葉の繰り返し（SEE OPEN DATES.）から売りに。1行とボタンは前のまま */}
     <D8Section id="cta" data-bar-away>
-      <D8Cta lang={lang} target={bookTargetE} tone="pink" at="ebike-cta" title="RIDE TODAY." text={ctaLine} />
+      <D8Cta lang={lang} target={bookFromE} tone="pink" at="ebike-cta" title="RIDE TODAY." text={ctaLine} />
     </D8Section>
 
     {/* 10. RULES & FAQ（今の 10 の問い）: 左に題・右に1列の開く行。種類は字のタブ。
@@ -383,7 +385,7 @@ import { rs } from '../../lib/rs';
 
   {/* スマホの下のバー: 左に E-BIKE と値段・右に予約のボタン（id floating-cta は前のまま）。引っこむのはトップと締め（どちらも大きい予約のボタンがある）の間だけ＝CHOPPER と同じ。直す回4: 前は料金のカードと予約の流れでも引っこんでいて、スマホの2画面目にバーが無かった */}
   <AppBar pink label={en ? 'Booking' : '予約'} name="E-BIKE" price={fromPrice}>
-    <AppBook target={bookTargetE} lang={lang} tone="pink" id="floating-cta" data-book-at="ebike-bar">{bookLabel}</AppBook>
+    <AppBook target={bookFromE} lang={lang} tone="pink" id="floating-cta" data-book-at="ebike-bar">{bookLabel}</AppBook>
   </AppBar>
 
   <script>
