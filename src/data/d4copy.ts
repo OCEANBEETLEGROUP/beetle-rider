@@ -132,7 +132,7 @@ export const howSteps = (lang: D4Lang) => {
 export const askRows = {
   price: { ja: '値段', en: 'Prices' },
   license: { ja: '自分の免許で乗れるか', en: 'Can I ride with my license?' },
-  avail: { ja: '空いてる日を見る', en: 'CHECK OPEN DATES' },   // 直す回18（入口の言葉）: 予約の画面へ行く行＝予約のボタンと同じ字（前は 空いている日／Open dates）
+  avail: { ja: '空いている日', en: 'Open dates' },   // 直す回19（REVIEW11 3）: 問いの一覧なので名詞の形に戻した（直す回18 で一度「空いてる日を見る」にした）
   access: { ja: '店までの行き方', en: 'How to get here' },
   first: { ja: '先に、ここを見てください', en: 'Check these first' },
   dmChopper: { ja: 'DM: CHOPPER', en: 'DM: CHOPPER' },   // 直す回2（REVIEW1_home M7）: 英語は1行の短い字。直す回3（REVIEW2_home_ebike N3）: 日本語も同じ（「CHOPPER を DM で…」と切れていた）

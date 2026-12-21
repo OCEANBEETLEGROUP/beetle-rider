@@ -78,7 +78,8 @@ const planLine: Record<string, string> = en
 const widget: Record<string, string> = { quick: EBIKE_WIDGETS.quickRide, cruise: EBIKE_WIDGETS.cruise, allday: EBIKE_WIDGETS.allDay };
 // 直す回7（REVIEW3 5）: カードの下の端の帯のボタンの字
 // 直す回18（入口の言葉）: カードの下の帯の字も予約の入口の字「空いてる日を見る／CHECK OPEN DATES」（前は この時間で予約／BOOK n HOURS。時間はカードの頭にある・行き先の hours は前のまま）
-const planBtn = (_h: number) => bookLabel;
+// 直す回19（REVIEW11 1）: 3枚とも同じ字だと、どれを押しても同じに見える＝入口の字「空いてる日を見る」の頭に時間を戻す（行き先と hours は前のまま）
+const planBtn = (h: number) => (en ? `CHECK ${h}-HOUR DATES` : `${h}時間の空いてる日を見る`);
 const plans = ebikePlans.map((p) => ({
   ...p,
   name: t(lang, `ebike.plans.${p.key}.name` as any) as string,
@@ -248,7 +249,7 @@ import { heroLqip } from '../../data/heroLqip';
         <ul class="eb8-plans" id="planCards">
           {plans.map((p) => (
             <li class:list={[p.badge && 'is-pop']}>
-              <BookButton target={bookEb(p.hours, widget[p.key])} class="d8-panel eb8-plan ebike-cv-btn" data-testid="widget-book-button" data-cv-plan={p.key} data-cv-value={String(p.yen)} data-book-at={`ebike-price-${p.hours}h`} data-bar-away aria-label={`${p.name} ${hoursLabel(p.hours)} ${yen(p.yen)}: ${bookLabel}`}>
+              <BookButton target={bookEb(p.hours, widget[p.key])} class="d8-panel eb8-plan ebike-cv-btn" data-testid="widget-book-button" data-cv-plan={p.key} data-cv-value={String(p.yen)} data-book-at={`ebike-price-${p.hours}h`} data-bar-away aria-label={`${p.name} ${hoursLabel(p.hours)} ${yen(p.yen)}: ${planBtn(p.hours)}`}>
                 {p.badge && <span class="eb8-plan__tab">{p.badge}</span>}
                 <span class="eb8-plan__n">{p.name}</span>
                 <span class="d8-label eb8-plan__k">{hoursLabel(p.hours)}</span>
