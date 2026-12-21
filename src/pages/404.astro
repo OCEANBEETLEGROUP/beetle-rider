@@ -3,29 +3,31 @@
  * 404（11回目・2026-12-11・BRIEF12 A9・前の日の変更提案の OK）: 無い URL に出すページ。日英を1枚に（「ページが見つかりません／Page not found」）。
  *   Cloudflare Pages は dist/404.html があると、無い URL にこのページを 404 で返す（無いときはトップを 200 で返していた）。
  *   検索に出さない（noindex）・サイトマップは @astrojs/sitemap が 404 を載せない。ヘッダーとフッターは共通（どのリンクも赤くしない＝activePage="legal"）。
- *   ボタンは4つ: トップ・CHOPPER・E-BIKE・ACCESS（行き先は日本語のページ。英語のページへはヘッダーの EN から）
+ *   行き先は5つ: トップ・CHOPPER・E-BIKE・ACCESS・FAQ（行き先は日本語のページ。/en/ の下では下のスクリプトが英語のページに替える）
+ * d8（12/21 夜・仕上げの小さな直し）: 紙の地（theme="paper"）と d8 の部品に。白い線の箱のボタン5つと矢印の四角（DESIGN_BRIEF 4-9 の 1・5）をやめ、
+ *   トップは2番目のボタン（D8Btn）、ほかの4つは線で区切った行のリンク（.d8-rowlink）。文は前のまま
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AppBtn from '../components/app/AppBtn.astro';
+import D8Section from '../components/d8/D8Section.astro';
+import D8Head from '../components/d8/D8Head.astro';
+import D8Btn from '../components/d8/D8Btn.astro';
 ---
 
-<BaseLayout title="ページが見つかりません｜Page not found｜BEETLE RIDER" description="ページが見つかりません。Page not found." activePage="legal" headerLogo="chopper" noindex>
-  <section class="app-sec nf" data-room="head" aria-labelledby="nf-t">
-    <div class="app-wrap">
-      <h1 class="app-h1" id="nf-t">Page not found.</h1>
-      <p class="app-sub" lang="ja">ページが見つかりません</p>
-      {/* d5 sloppy_list 96: 次にすることを一言（日英を1枚に＝上の題と同じ並び） */}
-      <p class="nf__next"><span lang="ja">下から行き先を選んでください。</span><span lang="en">Pick where to go below.</span></p>
-      <nav class="nf__go" aria-label="Pages">
-        <AppBtn href="/" size="lg" go>TOP</AppBtn>
-        <AppBtn href="/chopper/" tone="red" size="lg" go>CHOPPER</AppBtn>
-        <AppBtn href="/ebike/" tone="pink" size="lg" go>E-BIKE</AppBtn>
-        <AppBtn href="/access/" tone="line" size="lg" go>ACCESS</AppBtn>
-        <AppBtn href="/faq/" tone="line" size="lg" go>FAQ</AppBtn>
-      </nav>
-    </div>
-  </section>
-  {/* 直しの回（review_B 46・check_ops 🟡）: /en/ の下で迷ったときは、ボタンの行き先を英語のページに。言語の切り替えの /en/404/ は無いページ＝英語のトップへ */}
+<BaseLayout title="ページが見つかりません｜Page not found｜BEETLE RIDER" description="ページが見つかりません。Page not found." activePage="legal" headerLogo="chopper" theme="paper" noindex>
+  <D8Section class="nf" labelledby="nf-t" data-room="head">
+    <D8Head as="h1" size="h2" id="nf-t" title="Page not found." sub={'<span lang="ja">ページが見つかりません</span>'} />
+    <p class="d8-body nf__next"><span lang="ja">下から行き先を選んでください。</span><span lang="en">Pick where to go below.</span></p>
+    <nav class="nf__go" aria-label="Pages">
+      <D8Btn href="/" class="nf__top">TOP</D8Btn>
+      <ul class="d8-list nf__rows">
+        <li><a class="d8-rowlink" href="/chopper/">CHOPPER</a></li>
+        <li><a class="d8-rowlink" href="/ebike/">E-BIKE</a></li>
+        <li><a class="d8-rowlink" href="/access/">ACCESS</a></li>
+        <li><a class="d8-rowlink" href="/faq/">FAQ</a></li>
+      </ul>
+    </nav>
+  </D8Section>
+  {/* 直しの回（review_B 46・check_ops 🟡）: /en/ の下で迷ったときは、行き先を英語のページに。言語の切り替えの /en/404/ は無いページ＝英語のトップへ */}
   <script is:inline>
     (function () {
       var en = location.pathname.indexOf('/en/') === 0;
@@ -37,18 +39,11 @@ import AppBtn from '../components/app/AppBtn.astro';
 </BaseLayout>
 
 <style>
-  .nf { padding-block: 56px var(--app-sec-y); }
-  .nf .app-sub { margin-top: 10px; }
-  .nf__next { display: grid; gap: 2px; margin: 18px 0 0; font-size: var(--app-fs-15); line-height: 1.7; color: #fff; }
-  .nf__go { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 32px; max-width: 560px; }
-  .nf__go > :global(.app-btn) { justify-content: space-between; }
-  @media (min-width: 768px) {
-    .nf { padding-top: 80px; }
-    .nf__go { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .nf__go > :global(:last-child) { grid-column: 1 / -1; }
-  }
+  .nf__next { display: grid; gap: 2px; margin: 0; }
+  .nf__go { display: grid; gap: 24px; justify-items: start; margin-top: 32px; max-width: 560px; }
+  .nf__rows { width: 100%; border-top: 1px solid var(--d8-line); }
+  .nf__rows > li { padding: 0; }
   @media (min-width: 1024px) {
-    .nf__go { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
-    .nf__go > :global(:last-child) { grid-column: auto; }
+    .nf__go { margin-top: 40px; }
   }
 </style>
