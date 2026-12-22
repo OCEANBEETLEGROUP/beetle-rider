@@ -18,7 +18,8 @@
  *
  *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
  */
-import { chopperDay, ebikePlans, extras, yen } from '../../data/prices'; // sys-prices
+import { chopperDay, ebikePlans, extras, chopperLongStay, yen } from '../../data/prices'; // sys-prices
+import { STORE } from '../../data/store'; // d9（12/22 夜・W87）: 店の住所と電話は store.ts の1か所から
 import { tandemNames, tandemNamesEn } from '../../data/tandem';
 const EB_NAME: Record<string, string> = { quick: 'QUICK RIDE', cruise: 'CRUISE RIDE', allday: 'ALL DAY RIDE' };
 
@@ -63,10 +64,10 @@ export const LEGAL_UPDATED: Record<LegalKey, string> = {
 };
 
 // ---- どのページにも出る事実（元の3ページで同じ値） -------------------------------------------
-const TEL = '<a href="tel:+81467379926">0467-37-9926</a>';
+const TEL = `<a href="tel:${STORE.telIntl}">${STORE.telShown}</a>`;
 const MAIL = '<a href="mailto:info@beetlerider.com">info@beetlerider.com</a>';
-const ADDR_JA = '〒248-0006 神奈川県鎌倉市小町1-15-2 鎌倉朝日ビル1F';
-const ADDR_EN = 'Kamakura Asahi Bldg. 1F, 1-15-2 Komachi, Kamakura, Kanagawa 248-0006, Japan';
+const ADDR_JA = STORE.addressFull.ja;
+const ADDR_EN = STORE.addressFull.en;
 
 const CONTACT_JA: Row[] = [
   { k: '店舗', v: 'OCEANBEETLE KAMAKURA（BEETLE RIDER）' },
@@ -281,7 +282,7 @@ const tokushohoJa: LegalDoc = {
           { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours}時間`]) }, // sys-prices: 値段は予約システムの値
           { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_JA[i], yen(d.yen)]) },
         ] },
-        { t: 'note', html: '※ MULTI-DAY（連泊）プランあり。詳細は各車両ページをご確認ください。' },
+        { t: 'note', html: `※ MULTI-DAY（連泊）プランあり。${chopperLongStay.fromDay}日目からは1日 +${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。詳細は各車両ページをご確認ください。` },   // M52（12/22）
         { t: 'list', items: [TANDEM_JA] },
       ] },
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
@@ -343,7 +344,7 @@ const tokushohoEn: LegalDoc = {
           { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours} hours`]) },
           { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_EN[i], yen(d.yen)]) },
         ] },
-        { t: 'note', html: 'MULTI-DAY plans are also available. See each vehicle page for details.' },
+        { t: 'note', html: `MULTI-DAY plans are also available. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days). See each vehicle page for details.` },   // M52（12/22）
         { t: 'list', items: [TANDEM_EN] },
       ] },
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the bike with the tank filled to 90% (a brim-full tank overflows). Otherwise a flat ${yen(extras.chopperFuelFlat)} applies`] }] },
@@ -419,9 +420,10 @@ const importantJa: LegalDoc = {
     ] }] },
     { id: 'fees', title: '3. 料金・延長・返却', blocks: [{ t: 'rows', rows: [
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：<strong>15分あたり ${yen(W.chopperLatePer15min)}</strong>`, `E-BIKE・E-MOPED：<strong>15分あたり ${yen(W.ebikeLatePer15min)}</strong>`] }] },
+      { k: '連泊', blocks: [{ t: 'list', items: [`チョッパーの MULTI-DAY は2日から${chopperLongStay.fromDay - 1}日まで予約できます。${chopperLongStay.fromDay}日目からは1日 +${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。`] }] },   // M52（12/22 夜）
       { k: 'タンデム', blocks: [{ t: 'list', items: [TANDEM_JA] }] },
       { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKE・E-MOPEDは充電不要で返却可能です。'] }] },
-      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品の破損・紛失時は実費をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
+      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品が戻らない・壊れて使えなくなったときは、1つあたり ヘルメット ¥25,000・グローブ ¥10,000・スマホホルダー ¥10,000・シーシーバーバンド ¥3,000（税込）をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
       { k: '手荷物', v: 'ライド中の手荷物は店舗でお預かりします。貴重品の管理はご自身でお願いします。' },
     ] }] },
     { id: 'cancel', title: '4. キャンセルポリシー', blocks: [
@@ -479,9 +481,10 @@ const importantEn: LegalDoc = {
     ] }] },
     { id: 'fees', title: '3. Fees, Extensions &amp; Returns', blocks: [{ t: 'rows', rows: [
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: <strong>${yen(W.chopperLatePer15min)} per 15 minutes</strong>`, `E-BIKE and E-MOPED: <strong>${yen(W.ebikeLatePer15min)} per 15 minutes</strong>`] }] },
+      { k: 'Multi-day', blocks: [{ t: 'list', items: [`Chopper MULTI-DAY can be booked from 2 to ${chopperLongStay.fromDay - 1} days. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days).`] }] },   // M52（12/22 夜）
       { k: 'Tandem', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
       { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'E-BIKES and E-MOPEDS do not need to be recharged upon return.'] }] },
-      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'Damaged or lost rental equipment will be charged at replacement cost.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
+      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'If rental equipment is not returned or is damaged beyond use, the following applies per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
       { k: 'Luggage', v: 'We can store your luggage at our shop during your ride. Please keep your valuables with you.' },
     ] }] },
     { id: 'cancel', title: '4. Cancellation Policy', blocks: [

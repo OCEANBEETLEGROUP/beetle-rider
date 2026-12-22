@@ -33,19 +33,24 @@ import D8Section from '../d8/D8Section.astro';
 import D8Btn from '../d8/D8Btn.astro';
 import D8PhotoCard from '../d8/D8PhotoCard.astro';
 import { getSiteConfig } from '../../lib/microcms';
+import { storeFromCms, hoursText } from '../../data/store';
+import PlaceCard from '../d9/PlaceCard.astro';
+import StoreBand from '../d9/StoreBand.astro';
+import Ask from '../d9/Ask.astro';
+import { d9ph } from '../../data/d9photos';
+import { bookingHomeUrl } from '../../lib/booking';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { stations, stationOf, stationAttrs } from '../../data/travelTimes';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 const siteConfig = await getSiteConfig();
-const mapUrl = siteConfig?.mapUrl || 'https://maps.app.goo.gl/BiByu9Q6iXXFKN9E9';
-const phone = siteConfig?.phone || '0467379926';
-// 見せる電話番号は「0467-37-9926」（フッターと同じ書き方。tel: のリンクは区切りなし）
-const phoneShown = phone.replace(/^(0467)(\d{2})(\d{4})$/, '$1-$2-$3');
-const tel = `tel:${phone.replace(/-/g, '')}`;
-// 時間の幅は上の黒い帯・フッターと同じ書き方「10:00〜18:00」「10:00 to 18:00」
-const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
+// d9（12/22 夜・W87）: 店の情報は src/data/store.ts の1か所から（CMS の site_config に値があればそれが先）
+const store = storeFromCms(siteConfig ?? undefined);
+const mapUrl = store.mapUrl;
+const phoneShown = store.telShown;
+const tel = `tel:${store.tel}`;
+const hours = hoursText(store, lang);
 
 // 日本語は折ってよい所で区切って1つずつ折れ止めに入れる（LEAD.md E。字は変えない・間に空白を入れない）
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -65,7 +70,7 @@ const L = en ? {
   walkFact: '5 MIN FROM KAMAKURA STA.',
   mapBtn: 'Open in Google Maps',
   rowAddr: 'Location', rowHours: 'Hours', rowTel: 'Tel', rowPark: 'PARKING',
-  addrHtml: '<span class="hm-nw">1-15-2 Komachi,</span> Kamakura, Kanagawa <span class="hm-nw">248-0006</span>',
+  addrHtml: `<span class="hm-nw">${store.address.en.split(', ')[0]},</span> ${store.address.en.split(', ').slice(1).join(', ')} <span class="hm-nw">${store.zip}</span>`,
   parkHtml: nwEn('No private lot: coin parking within a 2-minute walk.'),
   wayTitle: 'ACCESS', waySub: '',
   oriQ: 'WHERE ARE YOU COMING FROM?', oriGroup: 'Departure station', unit: 'MIN',
@@ -92,7 +97,7 @@ const L = en ? {
   walkFact: '鎌倉駅から徒歩5分',
   mapBtn: 'Google マップで開く',
   rowAddr: '所在地', rowHours: '営業時間', rowTel: '電話', rowPark: '駐車場',
-  addrHtml: `${ph(['〒248-0006'])} ${ph(['神奈川県', '鎌倉市', '小町1-15-2'])}`,
+  addrHtml: `${ph([`〒${store.zip}`])} ${ph(store.address.ja.match(/^(.+?[都道府県])(.+?[市区町村])(.+)$/)?.slice(1) ?? [store.address.ja])}`,
   parkHtml: ph(['専用駐車場は', 'ありません。', '徒歩2分圏内の', 'コインパーキングへ。']),
   wayTitle: 'ACCESS', waySub: 'アクセス',
   oriQ: 'どこから来る？', oriGroup: '出発の駅', unit: '分',
@@ -161,7 +166,7 @@ const L = en ? {
   </D8Section>
 
   {/* 2 ACCESS（地図＝帯）: 題は陸の上に墨 → 地図（road の係）→ 部品は地の上。区切りは縦も横も clip・上の余白は題の入れ物の padding-top */}
-  <section class="ac-band d8-deep" data-mapform="band" aria-labelledby="ac-way-t">
+  <section class="ac-band" data-mapform="band" aria-labelledby="ac-way-t">
     <div class="app-wrap ac-band__w">
       <div class="ac-band__head">
         <h2 class="d8-h2" id="ac-way-t">{L.wayTitle}</h2>
@@ -196,6 +201,21 @@ const L = en ? {
     </div>
   </section>
 
+  {/* A5 店の中（d9・W84）: 横 1枚＋縦 2枚。1行は AI の文（違えば直す） */}
+  <section class="d9-sec ac9-in" aria-labelledby="ac9-in-t">
+    <div class="d9-wrap">
+      <div class="d9-head">
+        <h2 class="d9-h2" id="ac9-in-t">INSIDE.</h2>
+        <p class="d9-lead">{en ? 'Rentals start at the counter on the first floor.' : '1階がレンタルの受付です。'}</p>
+      </div>
+      <ul class="d9-places">
+        <PlaceCard size="pw" {...d9ph('store', '674A2928')} alt={en ? 'Inside the shop, with choppers lined up' : '店の中・チョッパーが並ぶ1階'} name={en ? 'THE GARAGE' : 'THE GARAGE'} />
+        <PlaceCard size="pm" {...d9ph('store', '674A2937')} alt={en ? 'The helmet shelf' : 'ヘルメットの棚'} name={en ? 'HELMETS' : 'HELMETS'} />
+        <PlaceCard size="pm" {...d9ph('store', '674A2940')} alt={en ? 'Choppers lined up' : 'チョッパーの並び'} name={en ? 'THE BIKES' : 'THE BIKES'} />
+      </ul>
+    </div>
+  </section>
+
   {/* 3 LUGGAGE 荷物預かり: 左4列に題・右8列に行2つと線のボタン */}
   <D8Section labelledby="ac-lug-t">
     <div class="d8-split d8-split--48 ac8-lug">
@@ -210,6 +230,9 @@ const L = en ? {
     </div>
   </D8Section>
 
+  {/* A7 物販（G10・茶色とベージュはこことホームだけ） */}
+  <StoreBand lang={lang} />
+
   {/* 4 Pick Your Ride.（写真のカード2枚）。写真と名前はページへ・ボタンは予約の画面へ（AppBook・リンクを入れ子にしない） */}
   <D8Section labelledby="ac-pick-t" flush="top">
     <D8Head title="PICK YOUR RIDE." sub={L.pickSub} id="ac-pick-t" />
@@ -220,10 +243,13 @@ const L = en ? {
       </div>
       <div class="ac8-pick__c">
         <D8PhotoCard href={localePath('/ebike', lang)} src="/assets/ebike/ebike0035.webp" alt={en ? 'Riders with e-bikes in Kamakura' : '鎌倉で E-BIKE に乗るお客さん'} ratio="16/9" title="No License. Just Ride." size="l" sub={L.ebikeSub} objectPosition="65% 70%" sizes="(min-width: 768px) 50vw, 100vw" />
-        <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} tone="pink" block data-book-at="access-pick-ebike">{L.ebikeCta}</AppBook>
+        <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} block data-book-at="access-pick-ebike">{L.ebikeCta}</AppBook>
       </div>
     </div>
   </D8Section>
+
+  {/* G5 ASK（W65） */}
+  <Ask lang={lang} links={{ price: localePath('/', lang) + '#price', license: localePath('/', lang) + '#licenseCheck', avail: bookingHomeUrl(lang) }} />
 
   {/* スマホの下のバー（この画面でする事＝店へ行く。12回目: 電話の丸を外し「Google マップで開く」だけを幅いっぱいに。上の「Google マップで開く」が見えている間は引っこむ） */}
   <AppBar label={L.barLabel} class="ac8-bar">
@@ -419,4 +445,16 @@ const L = en ? {
 
   /* スマホの下のバー: 線のボタン1つ */
   :global(.ac8-bar .d8-btn) { min-height: 52px; }
+  /* d9（12/22 夜・3-8 A4・W64）: 深い赤茶の帯をやめ、紙の地に墨の字。駅のマスは線 1px・選んだマスは墨の地 */
+  .ac-band { background: var(--br-paper); color: var(--br-ink); }
+  .ac-band .ac-oris :global(.app-chip) { min-height: 44px; background: var(--br-card); color: var(--br-ink); box-shadow: inset 0 0 0 1px var(--br-line-2); border-color: transparent; }
+  .ac-band .ac-oris :global(.app-chip[aria-pressed="true"]) { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
+  .ac-band .ac-ori__q, .ac-band :global(.app-read), .ac-band :global(.app-read__cap), .ac-band .ac-band__note { color: var(--br-ink); }
+  .ac-band .ac-tripcard { background: var(--br-card); color: var(--br-ink); box-shadow: inset 0 0 0 1px var(--br-line-2); border-radius: var(--br-r-card); }
+  .ac9-in .d9-places { margin-top: 0; }
+  .ac-band .ac-tripcard :global(.app-trip__txt b), .ac-band .ac-tripcard :global(.app-trip__name) { color: var(--br-ink); }
+  .ac-band .ac-tripcard :global(.app-trip__txt span) { color: var(--br-ink-2); }
+  .ac-band .ac-tripcard :global(.app-trip__dot) { background: var(--br-ink); border-color: var(--br-ink); }
+  .ac-band .ac-tripcard :global(.app-trip__dot--goal) { background: none; color: var(--br-red); }
+  .ac-band .ac-tripcard :global(.app-trip__line--walk) { background: none; border-color: var(--br-ink); color: var(--br-ink); --app-line: var(--br-ink); }
 </style>
