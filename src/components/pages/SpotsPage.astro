@@ -73,6 +73,42 @@ const twoC = en ? `Motorcycle license. From ${yen(fromYen.chopper)}` : `大型�
 const twoE = en ? `No license. From ${yen(fromYen.ebike)}` : `免許なしで。${yen(fromYen.ebike)} から`;
 const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and up.` : `${yen(fromYen.ebike)}から。免許不要・16歳から。`;
 import { rs } from '../../lib/rs';
+// ---- d9（12/22 夜・設計書 3-4 S1〜S6・係1）----
+import PlaceCard from '../d9/PlaceCard.astro';
+import Ask from '../d9/Ask.astro';
+import { d9ph } from '../../data/d9photos';
+import { bookingHomeUrl } from '../../lib/booking';
+const C = (id: string) => chopperSpots.find((x) => x.id === id)!;
+const E = (id: string) => ebikeSpots.find((x) => x.id === id)!;
+const metaC = (sp: Spot) => [sp.time && { i: 'clock', t: st(sp.time, lang) }, sp.tags[0] && { i: 'tag', t: st(sp.tags[0], lang) }].filter(Boolean) as { i: string; t: string }[];
+const own = (src: string) => ({ src, srcset: undefined as string | undefined });
+// S3 BY CHOPPER: 4時間で＝江ノ島 PL・逗子葉山 PW／1日・泊まりで＝箱根 PL・富士と東京の夜 PM・伊豆と下田 PW。横須賀は写真待ち＝字の行
+const cShort = [
+  { sp: C('eno'), size: 'pl' as const, ph: d9ph('dest', 'eno_sunset') },
+  { sp: C('zus'), size: 'pw' as const, ph: own('/assets/route/ZUSHI.webp') },
+];
+const cLong = [
+  { sp: C('hak'), size: 'pl' as const, ph: d9ph('dest', 'hak_lake') },
+  { sp: C('fuji'), size: 'pm' as const, ph: d9ph('dest', 'fuji_sunrise') },
+  { sp: C('c1'), size: 'pm' as const, ph: d9ph('dest', 'night_trail') },
+  { sp: C('shi'), size: 'pw' as const, ph: d9ph('dest', 'izu_beach'), name: L('伊豆・下田', 'Izu and Shimoda') },
+];
+// S4 BY E-BIKE（E5 と同じ6つ）: 大仏 PL → 八幡宮・長谷寺 PM → 鎌倉高校前 PW（江ノ電）→ 由比ヶ浜・江ノ島 PM
+const eList = [
+  { sp: E('daibutsu'), size: 'pl' as const, ph: d9ph('dest', 'kama_daibutsu') },
+  { sp: E('hachimangu'), size: 'pm' as const, ph: own(E('hachimangu').img!) },
+  { sp: E('hasedera'), size: 'pm' as const, ph: own(E('hasedera').img!) },
+  { sp: E('crossing'), size: 'pw' as const, ph: d9ph('dest', 'kama_enoden') },
+  { sp: E('yuigahama'), size: 'pm' as const, ph: d9ph('dest', 'coast_sunset') },
+  { sp: E('enoshima'), size: 'pm' as const, ph: own(E('enoshima').imgSpots?.src ?? E('enoshima').img!) },
+];
+const metaE = (sp: Spot) => [sp.tags[0] && { i: 'tag', t: st(sp.tags[0], lang) }, sp.time && { i: 'clock', t: st(sp.time, lang) }].filter(Boolean) as { i: string; t: string }[];
+// S5 行き先の雰囲気の帯（写真だけ・場所の名前だけ。🔴 moto_road は他社のバイクが写る＝値段・車両名・予約を置かない）
+const mood = [
+  { n: 'moto_road', t: L('海沿いの道', 'The coast road') },
+  { n: 'izu_cliff', t: L('伊豆の海岸', 'Izu coast') },
+  { n: 'hak_mtn', t: L('大涌谷', 'Owakudani') },
+];
 ---
 <BaseLayout title={title} description={desc} activePage="spots" headerLogo="chopper" theme="paper">
   {/* 頭: パンくず → h1・1行 → 横いっぱいの写真（角 0） */}
@@ -87,74 +123,97 @@ import { rs } from '../../lib/rs';
   {/* 直す回2 M11: タブの右の予約のボタンは外した（ヘッダーの予約と区画の右のボタンで足りる） */}
   <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} />
 
-  {/* BY CHOPPER: 頭（墨の札・題・1行・右に予約）→ 写真のカード5枚 → 出発の店の1行 */}
-  <D8Section id="chopper" labelledby="sp-c-t" class="sp8-sec">
-    <D8Head title="BY CHOPPER." sub={`${fromC} ${L('時間は鎌倉からチョッパーで走る片道の目安です。', 'Times are one way from Kamakura.')}`} id="sp-c-t">
-      <div slot="aside" class="sp8-book"><AppBook target={bookC} lang={lang} data-book-at="spots-chopper">{book}</AppBook></div>
-    </D8Head>
-    {chopperGroups.map((g) => g.cards.length > 0 && (
-      <div class:list={['sp8-grp', `sp8-grp--${g.key}`]}>
-        <p class:list={['d8-label sp8-grp__h', !en && 'd8-jp']}>{g.label}</p>
-        <ul class:list={['sp8-grid sp8-grid--c', `sp8-grid--${g.key}`]}>
-          {g.cards.map((c) => (
-            <li id={c.id}>
-              <D8PhotoCard href={c.href} src={c.src} alt={c.alt} ratio="3/2" title={c.name} jp={!en} sub={c.time} objectPosition={c.pos} sizes={g.key === 'short' ? '(min-width: 1024px) 560px, 112px' : '(min-width: 1024px) 384px, 112px'} row>
-                <span class="sp8-text">{c.text}</span>
-                {c.tag && <span class="d8-label sp8-meta">{c.tag}</span>}
-                {c.href && <span class="sp8-more">{en ? 'See the route' : 'ルートを見る'}</span>}
-              </D8PhotoCard>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-    <p class="sp8-shop" id="shops">{L('出発は鎌倉の店から。鎌倉駅から歩いて5分です。', 'Every ride starts at our shop in Kamakura, 5 minutes on foot from Kamakura Station.')} <a class="d8-link" href={pageHref('/access')}>{L('行き方', 'How to get here')}</a></p>
-  </D8Section>
-
-  {/* BY E-BIKE: 帯の色（ピンクの地はやめた）。頭（ピンクの札・題・1行・右にピンクの予約）→ 写真のカード6枚 → 長さごとの回り方の表 */}
-  <D8Section id="ebike" tone="band" labelledby="sp-e-t" class="sp8-sec">
-    <D8Head title="BY E-BIKE." sub={`${fromE} ${L('鎌倉の中の6つ。', 'Six places in Kamakura.')}`} id="sp-e-t">
-      <div slot="aside" class="sp8-book"><AppBook target={bookE} lang={lang} tone="pink" data-book-at="spots-ebike">{book}</AppBook></div>
-    </D8Head>
-    <ul class="sp8-grid sp8-grid--e">
-      {ebikeCards.map((c) => (
-        <li id={c.id}>
-          {/* 直す回3（N10）: 名前のすぐ下に「◯時間から」と「店から約◯分」の1行（店からの分が無い場所は時間だけ）→ 説明は1行 */}
-          <D8PhotoCard src={c.src} alt={c.alt} ratio="3/2" title={c.name} jp={!en} objectPosition={c.pos} sizes="(min-width: 1024px) 380px, 112px" row>
-            <span class="sp8-m">{c.tag && <span class:list={['d8-label', !en && 'd8-jp']}>{c.tag}</span>}{c.time && <span class="sp8-m__t">{c.time}</span>}</span>
-            <span class="sp8-text">{c.text}</span>
-            {c.credit && <span class="sp8-cr">Photo: <a href={c.credit.src} target="_blank" rel="noopener">{c.credit.name}</a> / <a href={c.credit.licUrl} target="_blank" rel="noopener">{c.credit.license}</a>{en ? ' (cropped)' : '（切り抜き）'}</span>}
-          </D8PhotoCard>
-        </li>
+  {/* S3 BY CHOPPER（G7・大きさを混ぜる） */}
+  <section class="d9-sec" id="chopper" aria-labelledby="sp-c-t">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2" id="sp-c-t">BY CHOPPER.</h2><p class="d9-lead">{fromC} {L('時間は鎌倉からチョッパーで走る片道の目安。', 'Times are one way from Kamakura.')}</p></div>
+      {[{ k: 'short', label: L('4時間で', 'IN 4 HOURS'), list: cShort }, { k: 'long', label: L('1日・泊まりで', 'A DAY OR OVERNIGHT'), list: cLong }].map((g) => (
+        <div class="sp9-grp">
+          <p class:list={['d9-label sp9-grp__h', !en && 'is-jp']}>{g.label}</p>
+          <ul class="d9-places sp9-list">
+            {g.list.map((c: any) => <PlaceCard id={c.sp.id} size={c.size} href={c.sp.page ? pageHref(c.sp.page) : undefined} src={c.ph.src} srcset={c.ph.srcset} name={c.name ?? st(c.sp.name, lang)} jp={!en} meta={metaC(c.sp)} below={c.size === 'pm' ? metaC(c.sp).map((m) => m.t).join(' · ') : undefined} desc={st(c.sp.text, lang)} alt={st(c.sp.name, lang)} />)}
+          </ul>
+        </div>
       ))}
+      <a class="sp9-row" id="suka" href={pageHref('/chopper') + '#routeMap'}><b>{st(C('suka').name, lang)}</b><span>{[C('suka').time && st(C('suka').time!, lang), C('suka').tags[0] && st(C('suka').tags[0], lang)].filter(Boolean).join(' · ')}</span><i aria-hidden="true">→</i></a>
+      <div class="sp9-book"><AppBook target={bookC} lang={lang} block data-book-at="spots-chopper">{book}</AppBook></div>
+    </div>
+  </section>
+
+  {/* S4 BY E-BIKE（E5 と同じ6つ）＋時間ごとの回り方の表 */}
+  <section class="d9-sec d9-band" id="ebike" aria-labelledby="sp-e-t">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2" id="sp-e-t">BY E-BIKE.</h2><p class="d9-lead">{fromE} {L('鎌倉の寺と海、6つの場所。', 'Six temples and beaches.')}</p></div>
+      <ul class="d9-places sp9-list sp9-list--e">
+        {eList.map((c) => <PlaceCard id={c.sp.id} size={c.size} src={c.ph.src} srcset={c.ph.srcset} name={st(c.sp.name, lang)} jp={!en} meta={metaE(c.sp)} below={c.size === 'pm' ? metaE(c.sp).map((m) => m.t).join(' · ') : undefined} desc={fitLine(st(c.sp.text, lang))} alt={st(c.sp.name, lang)} />)}
+      </ul>
+      <div class="sp9-len">
+        <h3 class:list={['d9-h3', !en && 'd9-jp']}>{L('時間ごとの回り方', 'HOW FAR IN YOUR TIME')}</h3>
+        <D8Table head={[L('時間', 'TIME'), L('回れる所', 'WHERE')]} jpHead={!en} rows={ebikeByLength.map((r) => [r.k, en ? r.en : r.ja])} strong={[true, false]} class="sp8-len__t" />
+      </div>
+      <div class="sp9-book"><AppBook target={bookE} lang={lang} block data-book-at="spots-ebike">{book}</AppBook></div>
+    </div>
+  </section>
+
+  {/* S5 行き先の雰囲気の帯（写真だけ3枚を横に送る） */}
+  <section class="d9-sec sp9-mood" aria-label={L('道の雰囲気', 'On the road')}>
+    <ul class="sp9-mood__list">
+      {mood.map((m) => { const ph = d9ph('dest', m.n); return <li><img src={ph.src} srcset={ph.srcset} sizes="(min-width: 1024px) 33vw, 80vw" alt={m.t} loading="lazy" decoding="async" width="800" height="1000" /><span>{m.t}</span></li>; })}
     </ul>
-    <div class="d8-block sp8-len">
-      <h3 class:list={['d8-h3', !en && 'd8-jp']}>{L('時間ごとの回り方', 'HOW FAR IN YOUR TIME')}</h3>
-      <D8Table head={[L('時間', 'TIME'), L('回れる所', 'WHERE')]} jpHead={!en} rows={ebikeByLength.map((r) => [r.k, en ? r.en : r.ja])} strong={[true, false]} class="sp8-len__t" />
-    </div>
-  </D8Section>
+  </section>
 
-  {/* TWO ROADS: 写真のカード2枚（字は写真の下）と予約。CHOPPER が先 */}
-  <D8Section labelledby="sp-two-t" class="sp8-two">
-    <D8Head title="TWO ROADS. ONE OBSESSION." id="sp-two-t" />
-    <div class="d8-split sp8-two__g">
-      <div class="sp8-two__i">
-        <D8PhotoCard href={pageHref('/chopper')} src="/assets/chopper/promo/R0006459.webp" alt={L('チョッパーとお客さん', 'A rider with a chopper')} ratio="16/9" title="CHOPPER" size="l" sub={twoC} objectPosition="50% 60%" sizes="(min-width: 768px) 50vw, 100vw" />
-        <AppBook target={bookC} lang={lang} block data-book-at="spots-two-chopper">{book}</AppBook>
-      </div>
-      <div class="sp8-two__i">
-        <D8PhotoCard href={pageHref('/ebike')} src="/assets/ebike/ebike0035.webp" alt={L('鎌倉で E-BIKE に乗るお客さん', 'Riders with e-bikes in Kamakura')} ratio="16/9" title="E-BIKE" size="l" sub={twoE} objectPosition="50% 60%" sizes="(min-width: 768px) 50vw, 100vw" />
-        <AppBook target={bookE} lang={lang} tone="pink" block data-book-at="spots-two-ebike">{book}</AppBook>
-      </div>
+  {/* S6 乗り物2つへの入口（小さい写真つきの行） */}
+  <section class="d9-sec sp9-two" aria-labelledby="sp-two-t">
+    <div class="d9-wrap">
+      <h2 class="d9-h2" id="sp-two-t">TWO ROADS.</h2>
+      <ul class="sp9-two__list">
+        <li><a href={pageHref('/chopper')}><img src="/assets/chopper/promo/R0006459.webp" alt="" loading="lazy" width="160" height="120" /><span><b>CHOPPER</b><small>{twoC}</small></span><i aria-hidden="true">→</i></a></li>
+        <li><a href={pageHref('/ebike')}><img src="/assets/ebike/ebike0035.webp" alt="" loading="lazy" width="160" height="120" /><span><b>E-BIKE / E-MOPED</b><small>{twoE}</small></span><i aria-hidden="true">→</i></a></li>
+      </ul>
     </div>
-  </D8Section>
+  </section>
 
-  <D8Section id="ask" flush="top">
-    <AppAsk links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper', lang) + '/#licenseCheck', avail: bookingUrl(bookC), availE: bookingUrl(bookE) }} />
-  </D8Section>
+  <Ask lang={lang} links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper', lang) + '/#licenseCheck', avail: bookingHomeUrl(lang), access: pageHref('/access') }} class="d9-band" />
 </BaseLayout>
 
 <style is:global>
+  /* ===== d9（12/22 夜）: .sp9-* ===== */
+  .sp9-grp + .sp9-grp { margin-top: 40px; }
+  .sp9-grp__h { margin-bottom: 12px; color: var(--br-ink); font-size: 14px; }
+  html[lang="ja"] .sp9-grp__h.is-jp { font-family: var(--br-font-jp); letter-spacing: 0; }
+  .sp9-list { row-gap: 24px; }
+  .sp9-list .d9-place__d { font-size: 14px; color: var(--br-ink-2); }
+  .sp9-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; margin-top: 24px; border-block: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; }
+  .sp9-row b { font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; }
+  .sp9-row span { font-family: var(--br-font-b); font-size: 13px; color: var(--br-ink-2); }
+  .sp9-book { margin-top: 32px; }
+  .sp9-len { margin-top: 40px; }
+  .sp9-len .d9-h3 { margin-bottom: 12px; }
+  .sp9-mood { padding-inline: 0; }
+  .sp9-mood__list { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 12px; margin: 0; padding: 0 var(--br-x); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--br-x); scrollbar-width: none; }
+  .sp9-mood__list::-webkit-scrollbar { display: none; }
+  .sp9-mood__list li { position: relative; scroll-snap-align: start; }
+  .sp9-mood__list img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--br-r-photo); }
+  .sp9-mood__list span { position: absolute; left: 12px; bottom: 10px; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; color: var(--br-paper); text-shadow: 0 1px 6px rgba(10, 10, 10, .5); }
+  .sp9-two__list { margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
+  .sp9-two__list a { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 84px; padding: 12px 0; border-bottom: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; }
+  .sp9-two__list img { width: 80px; height: 60px; object-fit: cover; border-radius: var(--br-r-photo); }
+  .sp9-two__list b { display: block; font-family: var(--br-font-d); font-style: italic; font-weight: 800; font-size: 22px; line-height: 1; }
+  .sp9-two__list small { display: block; margin-top: 4px; font-family: var(--br-font-b); font-size: 13px; color: var(--br-ink-2); }
+  .sp9-two__list a:active { background: rgba(10, 10, 10, .06); }
+  @media (min-width: 1024px) {
+    .sp9-list { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .sp9-list > .is-pl { grid-column: 1 / 8; grid-row: span 2; }
+    .sp9-list > .is-pm { grid-column: span 5; }
+    .sp9-list > .is-pw { grid-column: span 6; }
+    .sp9-list .d9-place.is-pl { margin-inline: 0; }
+    .sp9-list .d9-place.is-pl .d9-place__ph { border-radius: var(--br-r-photo); }
+    .sp9-book { max-width: 420px; }
+    .sp9-mood__list { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: calc(var(--br-maxw-d9) + var(--br-x) * 2); margin-inline: auto; overflow: visible; }
+    .sp9-two__list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; border-top: 0; }
+    .sp9-two__list a { border-top: 1px solid var(--br-line); }
+  }
+
   /* ===== 行く場所（d8・12/21 夜・紙の地）。部品の形は src/styles/d8.css と d8/*。ここは並べ方だけ（.sp8-*）。
      is:global: 予約のボタンに data-astro-cid-… を足さないため ===== */
   .sp8-top { padding: 16px 0 0; }
