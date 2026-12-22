@@ -3,8 +3,8 @@
  * FAQ（d8・12/21 夜・第2波 B。DESIGN_BRIEF 4・5-0・5-5）: 紙の地（theme="paper"）に組み直した。区画の順は前のまま
  *   1 題 FAQ.＋CHOPPER／E-BIKE の字のタブ → 質問の一覧（PC は左4列に探す欄と種類の字のタブ・右8列に開く行 d8-det）
  *     → 要点の行（押すとその質問が開く）と案内（RIDE GUIDE／RIDE RIGHT）を白い面2枚で
- *   2 LICENSE CHECK（CHOPPER のときだけ・帯の色の上に LicenseCard variant="d8"）
- *   3 DM（AppAsk）→ スマホの下のバー（ホームと同じ: E-BIKE · CHOPPER FROM ¥… と空いてる日を見る）
+ *   2 LICENSE CHECK（CHOPPER のときだけ・d9/LicenseCheck＝全ページと同じ G6・12/22 夜 B1）
+ *   3 ASK（d9/Ask＝G5）→ スマホの下のバー（ホームと同じ: E-BIKE · CHOPPER FROM ¥… と空いてる日を見る）
  *   タンデム: CHOPPER の側のタンデムの答え（id="faq-tandem"）の下に chopper/TandemRules（条件の文）を置いた。#faq-tandem で来たら CHOPPER に切り替え・絞りを戻して開く
  *   変えていないもの: 質問と答えの文（i18n・出すときだけ noDash）・構造化データ（FAQPage）・要点の字・id（tabChopper・tabEbike・panelChopper・panelEbike・fqa-<乗り物>-<番号>）・#ebike で E-BIKE を開く動き
  *   外した物（4-9）: 丸い切り替えのつまみ・線の縁のチップ・黒い案内のカードと印・「3分で読めます」の添え字
@@ -13,10 +13,11 @@
  */
 import { extras, fromYen, yen } from '../../data/prices';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import TandemRules from '../../components/chopper/TandemRules.astro';
 import AppBar from '../app/AppBar.astro';
-import AppAsk from '../app/AppAsk.astro';
+import Ask from '../d9/Ask.astro';
+import LicenseCheck from '../d9/LicenseCheck.astro';
+import Picto from '../d9/Picto.astro';
 import AppBook from '../app/AppBook.astro';
 import D8Section from '../d8/D8Section.astro';
 import D8Btn from '../d8/D8Btn.astro';
@@ -79,14 +80,15 @@ const guides = {
     href: localePath('/chopper/ride-guide/', lang),
     title: 'RIDE GUIDE.',
     lede: en ? 'Read this before you ride.' : '乗る前に読んでおくページ',
-    rows: en ? ['GREEN lane at tolls.', 'YELLOW nozzle for fuel.', 'Starter: 1 second max. Fuel cock: ON.'] : ['料金所は緑のレーン。', 'ガソリンは黄色のハイオク。', 'セルは1秒まで。コックはON。'],
+    rows: (en ? ['GREEN lane at tolls.', 'YELLOW nozzle for fuel.', 'Starter: 1 second max.', 'Fuel cock: ON.'] : ['料金所は緑のレーン。', 'ガソリンは黄色のハイオク。', 'セルは1秒まで。', 'コックはON。'])
+      .map((t, i) => ({ t, pic: ['toll', 'fuel', 'engine', 'cock'][i], href: localePath('/chopper/ride-guide/', lang) + '#' + ['toll', 'fuel', 'start', 'cock'][i] })),
     btn: en ? 'READ THE GUIDE' : 'ガイドを読む',
   },
   ebike: {
     href: localePath('/ebike-rules', lang),
     title: 'RIDE RIGHT.',
     lede: R.bigIdeaTitle,
-    rows: [R.r1t, R.r2t, R.r4t].map((r) => { const x = splitRule(r); return x.title; }),
+    rows: [R.r1t, R.r2t, R.r4t].map((r, i) => ({ t: splitRule(r).title, pic: ['rules', 'road', 'arrow'][i], href: localePath('/ebike-rules', lang) + '#' + ['rule-1', 'rule-2', 'rule-4'][i] })),
     btn: en ? 'RIDE RULES' : '交通ルール',
   },
 };
@@ -190,9 +192,16 @@ const faqSchema = {
           <div class="d8-panel fq8-guide">
             <h2 class="d8-h3">{guides[p.name].title}</h2>
             <p class="d8-body fq8-guide__lede">{guides[p.name].lede}</p>
-            <ul class="d8-list fq8-guide__rows">
-              {guides[p.name].rows.map((r) => <li>{r}</li>)}
-            </ul>
+            <ol class="fq8-guide__rows">
+              {guides[p.name].rows.map((r, i) => (
+                <li><a class="fq8-gr" href={r.href}>
+                  <span class="fq8-gr__n">{i + 1}</span>
+                  <Picto name={r.pic} size={24} />
+                  <span class:list={['fq8-gr__t', ja && 'd8-jp']}>{r.t}</span>
+                  <span class="fq8-gr__go" aria-hidden="true">↓</span>
+                </a></li>
+              ))}
+            </ol>
             <D8Btn href={guides[p.name].href} block jp={ja}>{guides[p.name].btn}</D8Btn>
           </div>
         </div>
@@ -200,24 +209,13 @@ const faqSchema = {
     ))}
   </D8Section>
 
-  {/* 2 LICENSE CHECK（CHOPPER のときだけ） */}
+  {/* 2 LICENSE CHECK（CHOPPER のときだけ）: 全ページと同じ G6（d9/LicenseCheck・B1） */}
   <div data-pane-of="faq" data-pane="chopper">
-    <D8Section tone="band" class="fq8-lic" aria-label="LICENSE CHECK">
-      <LicenseCard
-        lang={lang}
-        variant="d8"
-        heading="CAN YOU RIDE?"
-        sub={en
-          ? 'Pick the country that issued your license. We’ll tell you what to bring.'
-          : 'あなたの免許で乗れる？ 発行した国を選ぶと、持ってくる物がわかります。'}
-      />
-    </D8Section>
+    <LicenseCheck lang={lang} ride="chopper" />
   </div>
 
-  {/* 3 DM */}
-  <D8Section id="ask" class="fq8-ask">
-    <AppAsk product="all" links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper/', lang) + '#licenseCheck', avail: bookingUrl({ cls: 'chopper', plan: 'chopper-day', lang }), availE: bookingUrl({ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }) }} />
-  </D8Section>
+  {/* 3 ASK: 全ページと同じ G5（d9/Ask・白い板なし・B1） */}
+  <Ask lang={lang} links={{ price: localePath('/', lang) + '#price', license: '#licenseCheck', avail: bookingUrl({ cls: 'chopper', plan: 'chopper-day', lang }), access: localePath('/access', lang) + '/' }} />
 
   <AppBar label={en ? 'Book' : '予約'} name={chopperOpen ? 'E-BIKE · CHOPPER' : 'E-BIKE'} price={`FROM ${pE}`}>
     <AppBook home lang={lang} data-book-at="faq-bar">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
@@ -306,7 +304,9 @@ const faqSchema = {
   .fq8-input input { box-sizing: border-box; width: 100%; height: 56px; padding: 0 16px 0 46px; border: 1px solid var(--d8-line2); border-radius: var(--d8-r); background: var(--d8-white); color: var(--d8-ink); font-family: var(--d8-font-b); font-size: 16px; }
   .fq8-input input::placeholder { color: var(--d8-ink3); }
   .fq8-input input:focus { outline: 2px solid var(--d8-ink); outline-offset: 0; border-color: var(--d8-ink); }
-  .fq8-cats { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .fq8-cats { display: flex; flex-wrap: nowrap; gap: 0 20px; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent); }
+  .fq8-cats::-webkit-scrollbar { display: none; }
+  .fq8-cat { flex: none; white-space: nowrap; }
   .fq8-cat { min-height: 44px; padding: 0; border: 0; background: none; color: var(--d8-ink2); font-family: var(--d8-font-d); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 -2px 0 transparent; text-align: left; }
   .fq8-cat--jp { font-family: var(--d8-font-jp); font-size: 14px; letter-spacing: .02em; }
   .fq8-cat { position: relative; }
@@ -319,13 +319,6 @@ const faqSchema = {
   .fq8-q :global(.d8-det__a strong) { color: var(--d8-ink); }
   .fq8-none { padding: 20px 0; }
 
-  /* STILL NOT SURE?（REVIEW1_book 24）: 白い面をやめ、上に 2px の墨の線と行だけ（白い箱は要点・案内・免許の3つまで） */
-  .fq8-ask :global(.app-ask) { padding: 24px 0 0; background: transparent; border-top: 2px solid var(--d8-rule); align-items: start; }
-  .fq8-ask :global(.app-ask .app-list) { border-top: 0; }
-  .fq8-ask :global(.app-ask .app-row:first-child) { min-height: 52px; padding-top: 0; }
-  /* 白い面をやめたので、上下の真ん中ぞろえ（d8.css の紙の地の既定）ではなく上ぞろえ（題・行の頭が 2px の線の下でそろう） */
-  .fq8-ask :global(.app-ask) { align-content: start; grid-template-rows: auto 1fr; }
-  .fq8-ask :global(.app-ask > .app-head), .fq8-ask :global(.app-ask__rows) { align-self: start; }
 
   /* 要点の行（押すとその質問が開く） */
   .fq8-facts { display: grid; }
@@ -340,8 +333,14 @@ const faqSchema = {
   /* 案内 */
   .fq8-guide { display: grid; gap: 16px; align-content: start; }
   .fq8-guide__lede { color: var(--d8-ink2); }
-  .fq8-guide__rows > li { font-size: 17px; }
-  .fq8-guide__rows > li:first-child { border-top: 1px solid var(--d8-line); }
+  .fq8-guide__rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--d8-line); }
+  .fq8-guide__rows > li { border-bottom: 1px solid var(--d8-line); }
+  .fq8-gr { display: grid; grid-template-columns: 28px 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; color: var(--d8-ink); text-decoration: none; }
+  .fq8-gr__n { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 28px; line-height: 1; color: var(--d8-red); }
+  .fq8-gr__t { font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.4; }
+  .fq8-gr__go { font-family: var(--d8-font-b); font-weight: 600; transition: transform .2s ease; }
+  .fq8-gr:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  @media (hover: hover) { .fq8-gr:hover .fq8-gr__t { color: var(--d8-red); } .fq8-gr:hover .fq8-gr__go { transform: translateY(3px); } }
 
   @media (hover: hover) and (pointer: fine) {
     .fq8-seg__b:not([aria-pressed="true"]):hover, .fq8-cat:hover { color: var(--d8-red); }
@@ -355,6 +354,6 @@ const faqSchema = {
     .fq8-seg__b { font-size: 32px; min-height: 60px; }
     .fq8-qa { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 72px; align-items: start; }
     .fq8-tools { position: sticky; top: calc(var(--br-head-h) + 24px); }
-    .fq8-cats { flex-direction: column; align-items: flex-start; }
+    .fq8-cats { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
   }
 </style>
