@@ -60,3 +60,20 @@ export const bookingStepText = {
   ja: ['カレンダーで空いている日を選び、車両を決めます。', '乗る人の名前と連絡先を入れます。', 'オンラインで支払います。', '予約が確定します。'],
   en: ['Pick an open date in the calendar and choose your bike.', "Enter the rider's name and contact details.", 'Pay online.', 'Your booking is confirmed.'],
 } as const;
+
+/**
+ * FIX_r1 A4（12/22 夜）: 予約の流れ3つ（d9 の Steps row）。題1行＋下の字1行にそろえる（390 の1列 約108px に入る長さ）。
+ * 行き先のページ（DestinationPage）と、ホームの HomeHow（束B）が同じ物を使う。題は予約の画面の段（日にちと車両・乗る人・支払い）と同じ話
+ */
+export const d9BookSteps = {
+  ja: [
+    { i: 'calendar', t: '日にちと車両', d: '空きだけ出ます' },
+    { i: 'person', t: '名前と免許', d: '乗る人の分' },
+    { i: 'card', t: 'カードで払う', d: 'その場で確定' },
+  ],
+  en: [
+    { i: 'calendar', t: 'DATE & BIKE', d: 'Open dates only' },
+    { i: 'person', t: 'RIDERS', d: 'Name + license' },
+    { i: 'card', t: 'PAY BY CARD', d: 'Instant booking' },
+  ],
+} as const;
