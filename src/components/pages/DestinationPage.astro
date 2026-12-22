@@ -251,8 +251,9 @@ const heroImg = dest === 'fuji' ? '/assets/home/d8/fuji2.webp' : L.hero;   // �
 const RIDE_PH = {
   // 直す回3（REVIEW2_chopper_info 中6）: 箱根は BEETLE RUN（2026-12-08・鎌倉から箱根）の動画から抜いた箱根の山の道の写真（after-run/d8/run-05・自社）。写真の下に場所の1行
   hakone: { src: '/assets/after-run/d8/run-05.webp', w: 1600, h: 900, pos: '50% 50%', alt: { ja: '箱根の山の道を列になって走るチョッパー', en: 'A line of choppers on a mountain road in Hakone' }, cap: { ja: '箱根の山の道。BEETLE RUN（2026年12月8日）', en: 'A mountain road in Hakone. BEETLE RUN, Dec 8, 2026.' } },
-  fuji: { src: '/assets/chopper/promo/2512080008.webp', w: 4500, h: 3000, pos: '50% 40%', alt: { ja: '江ノ島と富士山を背に並んだチョッパー', en: 'Choppers lined up with Enoshima and Mt. Fuji behind' } },
-  nightrun: { src: '/assets/chopper/promo/IMG_9513_1.webp', w: 1920, h: 1280, pos: '50% 60%', alt: { ja: '海沿いの道を列になって走るチョッパー', en: 'A line of choppers on the coast road' } },
+  // FIX_r1 A8: 富士・夜は行き先そのものの自社の写真がまだ無い＝写真の下に「何の写真か」を必ず書く（朝の報告で写真を頼む）
+  fuji: { src: '/assets/chopper/promo/2512080008.webp', w: 4500, h: 3000, pos: '50% 40%', alt: { ja: '江ノ島と富士山を背に並んだチョッパー', en: 'Choppers lined up with Enoshima and Mt. Fuji behind' }, cap: { ja: '出発は鎌倉の海沿いから。江ノ島の向こうに、これから向かう富士。', en: 'You start on the Kamakura coast, with Mt. Fuji ahead past Enoshima.' } },
+  nightrun: { src: '/assets/chopper/promo/IMG_9513_1.webp', w: 1920, h: 1280, pos: '50% 60%', alt: { ja: '海沿いの道を列になって走るチョッパー', en: 'A line of choppers on the coast road' }, cap: { ja: '出発は鎌倉の海沿いから（写真は昼）。横浜を抜けて C1 へ。', en: 'You start on the Kamakura coast (shot by day), then through Yokohama to the C1.' } },
 }[dest];
 const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
 // ---- d9（12/22 夜・設計書 3-5 D1〜D8・係1）----
@@ -263,17 +264,20 @@ const FACT_ICONS = { hakone: ['road', 'tag', 'clock'], fuji: ['road', 'tag', 'cl
 // D3 値段の行（C3 と同じ行の形で2行）
 const priceRows9 = plansD5.map((p, i) => ({ k: p.name, n: p.text, p: p.price, rec: i === 0, target: p.target }));
 // D4 THE SPOTS: 写真 PM 2枚（写っている場所の名前だけ）＋ 4つの字の行（DATA のまま）
+// FIX_r1 A8: 写真の名前は下の字の行の場所に合わせる（写っている物と合う名前だけ）。写真にした場所は字の行から外す（同じ場所を2回言わない）
 const SPOT_PH = {
-  hakone: [{ n: 'hak_lake', t: LL('芦ノ湖', 'Lake Ashi') }, { n: 'hak_mtn', t: LL('大涌谷', 'Owakudani') }],
-  fuji: [{ n: 'fuji_a', t: LL('五重塔と富士', 'Pagoda and Fuji') }, { n: 'fuji_sunrise', t: LL('朝の富士', 'Fuji at dawn') }],
-  nightrun: [{ n: 'night_hwy', t: LL('夜の首都高', 'Shuto at night') }, { n: 'night_trail', t: LL('光の線', 'Light trails') }],
-}[dest];
+  hakone: [{ n: 'hak_lake', t: LL('芦ノ湖', 'Lake Ashi'), drop: 3 }, { n: 'hak_mtn', t: LL('大涌谷', 'Owakudani') }],
+  fuji: [{ n: 'fuji_sunrise', t: LL('河口湖', 'Lake Kawaguchi'), drop: 0 }, { n: 'fuji_a', t: LL('新倉山の五重塔', 'Chureito Pagoda') }],
+  nightrun: [{ n: 'night_hwy', t: LL('C1 環状線', 'The C1 Loop'), drop: 0 }, { n: 'night_trail', t: LL('銀座・汐留の谷間', 'Ginza & Shiodome'), drop: 1 }],
+}[dest] as { n: string; t: string; drop?: number }[];
+const spotRows = L.spots.filter((_, i) => !SPOT_PH.some((x) => x.drop === i));
 // D5 ON THE ROAD: 3つの行のリンク（料金所・ガソリン・現金）。赤い字は各1行まで。くわしくはライドガイドへ
 const guide9 = localePath('/chopper/ride-guide', lang) + '/';
 const road9 = [
   { i: 'toll', t: LL('料金所', 'Toll gates'), d: LL('ETC は無い。緑の「一般」で、現金かカード。', 'No ETC. GREEN 一般 lane, cash or card.'), w: LL('紫の ETC には入らない。', 'Never the PURPLE ETC lane.'), h: guide9 + '#toll' },
   { i: 'fuel', t: LL('ガソリン', 'Fuel'), d: LL('タンクは小さい（6〜8.5L）。こまめに入れる。', 'Small tank (6 to 8.5 L). Fill up often.'), w: LL('ハイオク（黄色のノズル）だけ。', 'High-octane only: the YELLOW nozzle.'), h: guide9 + '#fuel' },
-  ...(dest === 'nightrun' ? [] : [{ i: 'tag', t: LL('現金を持つ', 'Carry cash'), d: dest === 'fuji' ? LL('箱根・富士方面は、カードが使えない料金所や店がある。', 'Some toll gates and shops near Hakone and Fuji are cash-only.') : LL('箱根方面は、カードが使えない料金所や店がある。', 'Some toll gates and shops near Hakone are cash-only.'), w: '', h: guide9 + '#toll' }]),
+  // FIX_r1 A8: 夜は3つ目に「タンデムは C1 を走れない」（DATA の facts と同じ事実）
+  ...(dest === 'nightrun' ? [{ i: 'ng', t: LL('タンデム', 'Two-up'), d: LL('二人乗りは C1（都心環状線）を走れない。', 'No passengers on the C1 loop.'), w: '', h: guide9 }] : [{ i: 'tag', t: LL('現金を持つ', 'Carry cash'), d: dest === 'fuji' ? LL('箱根・富士方面は、カードが使えない料金所や店がある。', 'Some toll gates and shops near Hakone and Fuji are cash-only.') : LL('箱根方面は、カードが使えない料金所や店がある。', 'Some toll gates and shops near Hakone are cash-only.'), w: '', h: guide9 + '#toll' }]),
 ];
 // D8 予約の流れ（H5 の形）
 const bf = d8BookFlow[lang];
@@ -341,10 +345,10 @@ const how9 = d9BookSteps[lang].map((x) => ({ ...x }));   // FIX_r1 A4: 3つと�
         <a class="d9-link" href={localePath('/spots', lang) + '/#chopper'}>{en ? 'All places' : 'すべての場所'}</a>
       </div>
       <ul class="d9-places dp9-ph">
-        {SPOT_PH.map((x) => { const ph = d9ph('dest', x.n); return <PlaceCard size="pm" src={ph.src} srcset={ph.srcset} name={x.t} jp={!en} alt={x.t} />; })}
+        {SPOT_PH.map((x) => { const ph = d9ph('dest', x.n); const sp = x.drop !== undefined ? L.spots[x.drop] : undefined; return <PlaceCard size="pm" src={ph.src} srcset={ph.srcset} name={x.t} jp={!en} alt={x.t} below={sp?.desc} />; })}
       </ul>
       <ul class="dp9-spots">
-        {L.spots.map((sp) => (<li><h3 class:list={['dp9-spots__t', !en && 'is-jp']}>{sp.name}</h3><p>{sp.desc}</p></li>))}
+        {spotRows.map((sp) => (<li><Picto name="pin" /><div><h3 class:list={['dp9-spots__t', !en && 'is-jp']}>{sp.name}</h3><p>{sp.desc}</p></div></li>))}
       </ul>
     </div>
   </section>
@@ -413,7 +417,8 @@ const how9 = d9BookSteps[lang].map((x) => ({ ...x }));   // FIX_r1 A4: 3つと�
     .dp9-cancel { margin-top: 12px; }
     .dp9-ph { margin-bottom: 24px; }
     .dp9-spots { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
-    .dp9-spots li { padding: 14px 0; border-bottom: 1px solid var(--br-line); }
+    .dp9-spots li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--br-line); }
+    .dp9-spots li > .d9-picto { margin-top: 2px; }
     .dp9-spots__t { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1.1; text-transform: uppercase; }
     html[lang="ja"] .dp9-spots__t.is-jp { font-family: var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 16px; text-transform: none; }
     .dp9-spots p { margin: 4px 0 0; font-family: var(--br-font-b); font-size: 14px; line-height: 1.6; color: var(--br-ink-2); }
