@@ -318,8 +318,10 @@
       links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       if (!rail) return;
       if (finished) { rail.scrollLeft = 0; return; }
-      if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: Math.max(0, links[i].offsetLeft - rail.offsetLeft - 20), behavior: still ? 'auto' : 'smooth' });
+      if (rail.scrollWidth > rail.clientWidth) { const a = links[i]; rail.scrollTo({ left: Math.max(0, a.offsetLeft - rail.offsetLeft - (rail.clientWidth - a.offsetWidth) / 2), behavior: still ? 'auto' : 'smooth' }); }
     };
+    // FIX_r1 A2: 続きが右にあるときだけ右の端を薄く消す（.is-more）
+    if (rail) { const more = () => rail.classList.toggle('is-more', rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 4); rail.addEventListener('scroll', more, { passive: true }); window.addEventListener('resize', more); more(); }
     const onScroll = () => {
       const y = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 130) + 24;
       let best = 0;

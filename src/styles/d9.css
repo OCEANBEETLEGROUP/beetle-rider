@@ -274,6 +274,21 @@ html[lang="ja"] .d5-book.app-btn:not(.d5-book--en) { font-size: var(--br-fs-btn-
 .t-paper .app-tabs__t { min-height: 48px; font-size: var(--br-fs-tab); letter-spacing: .04em; }
 .v-ebike.t-paper .app-tabs__t { border-radius: 999px; }
 .v-ebike.t-paper .app-tabs__t[aria-current="true"] { background: var(--br-red); color: var(--br-paper); box-shadow: none; }
+/* FIX_r1 A2: スマホはタブの行から値段を外す（下のバーに同じ値段がある）＝5つとも入る。今ここの赤は aria-current の1つだけ
+   （触る画面では :hover が押した所に残って2つ目の赤になっていた）。続きがあるときは右の端を薄く消す */
+@media (max-width: 1023px) {
+  .app-tabs--pin .app-tabs__cta { display: none !important; }
+  .app-tabs--pin .app-tabs__rail::after { display: none; }
+  .t-paper .app-tabs__rail { gap: 0; }
+  .t-paper .app-tabs__t { padding: 0 10px; }
+  .t-paper .app-tabs__rail.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+}
+@media (hover: none), (pointer: coarse) {
+  .t-paper .app-tabs__t:not([aria-current="true"]):hover { color: var(--br-ink); background: transparent; }
+  .t-paper .app-tabs__t:not([aria-current="true"]):focus:not(:focus-visible) { color: var(--br-ink); }
+}
+.t-paper .app-tabs__t:not([aria-current="true"]) { box-shadow: none; }
+.v-ebike.t-paper .app-tabs__t:not([aria-current="true"]) { background: transparent; color: var(--br-ink); }
 
 /* ---- G2 下のバー（AppBar）: 地は紙・上に 1px の線・高さ 64＋安全域。左に乗り物と値段・右に赤い「空いてる日を見る」（48・幅は残り全部） ---- */
 html body .app-bar {
