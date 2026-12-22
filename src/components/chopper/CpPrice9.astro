@@ -1,0 +1,119 @@
+---
+/**
+ * chopper/CpPrice9：/chopper/ の PRICE.（#price・設計書 C3・d9・12/22 夜・係1）
+ *   切り替え［DAY RIDE その日に返す｜MULTI-DAY 2日から］（Seg）。DAY も MULTI も同じ値段の行の形（d9/PriceRows・高さ 72・行ごと予約へ）。
+ *   スマホは切り替えで1つずつ（既定 DAY）。PC（1024px から）は切り替えを出さず、同じ形・同じ高さの2列を左右に並べる。
+ *   おすすめは 8H だけ左に赤い線 3px（M18）。黒く塗った行・影は使わない（W68）。
+ *   MULTI: 2〜7日（合計と1日あたり）＋ 8〜14日は開く行 ＋ 1行「15日目から 1日 +¥17,000（90日まで）」（M52・prices.ts の chopperLongStay）
+ *   下に3行: 料金に入っている物／追加できる物（免責補償・タンデム）／別にかかる物（ガソリン・高速）＝「保険込み」と書かない（W69）
+ *   値段は prices.ts から（ここに数字を書かない）。
+ * props: lang／bikes（車両の数）
+ */
+import Seg from '../d9/Seg.astro';
+import PriceRows from '../d9/PriceRows.astro';
+import AppFees from '../app/AppFees.astro';
+import { chopperDay, chopperMulti, chopperLongStay, yen, perDay, extras } from '../../data/prices';
+
+interface Props { lang: 'ja' | 'en'; bikes?: number }
+const { lang, bikes = 8 } = Astro.props;
+const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
+
+const notes: Record<number, string> = {
+  4: L('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama'),
+  6: L('海沿いをもっと先まで', 'Further down the coast'),
+  8: L('箱根まで日帰り', 'Hakone and back in a day'),
+};
+const dayRows = chopperDay.map((p) => ({
+  k: en ? `${p.hours} HOURS` : `${p.hours}時間`,
+  n: notes[p.hours],
+  p: yen(p.yen),
+  rec: p.hours === 8,
+  target: { cls: 'chopper' as const, plan: 'chopper-day', hours: p.hours, lang },
+}));
+const mRow = (m: { days: number; yen: number }) => ({
+  k: en ? `${m.days} DAYS` : `${m.days}日`,
+  p: yen(m.yen),
+  sub: L(`1日あたり 約${yen(perDay(m))}`, `About ${yen(perDay(m))} a day`),
+  target: { cls: 'chopper' as const, plan: 'chopper-multiday', lang },
+});
+const first = chopperMulti.filter((m) => m.days <= 7);
+const rest = chopperMulti.filter((m) => m.days > 7);
+const firstRows = first.map((m, i) => ({ ...mRow(m), n: i === 0 ? L('箱根・富士・東京の夜。泊まりで走る', 'Hakone, Mt. Fuji, Tokyo by night') : undefined }));
+const restTitle = rest.length ? L(`${rest[0].days}〜${rest[rest.length - 1].days}日の料金`, `${rest[0].days} TO ${rest[rest.length - 1].days} DAYS`) : '';
+const ls = chopperLongStay;
+const longLine = L(`${ls.fromDay}日目から 1日 +${yen(ls.perDay)}（${ls.maxDays}日まで）`, `From day ${ls.fromDay}: +${yen(ls.perDay)} per day, up to ${ls.maxDays} days`);
+
+const segItems = [
+  { v: 'day', t: 'DAY RIDE', s: L('その日に返す', 'Back the same day') },
+  { v: 'multi', t: 'MULTI-DAY', s: L('2日から', 'From 2 days') },
+];
+const money = [
+  { k: L('料金に入っている物', 'INCLUDED'), v: L('ヘルメット・グローブ・出発前のレクチャー', 'Helmet, gloves and a pre-ride briefing') },
+  { k: L('追加できる物', 'ADD-ONS'), v: L(`免責補償 1日 +${yen(extras.chopperWaiverPerDay)}・タンデム +${yen(extras.chopperTandem)}`, `Damage waiver +${yen(extras.chopperWaiverPerDay)} a day. Two-up +${yen(extras.chopperTandem)}`) },
+  { k: L('別にかかる物', 'NOT INCLUDED'), v: L(`ガソリン・高速の料金。9割まで入れずに返すと一律 ${yen(extras.chopperFuelFlat)}`, `Gas and tolls. Return below 90% fuel: flat ${yen(extras.chopperFuelFlat)}`) },
+];
+---
+<div class="cpp9">
+  <div class="d9-head">
+    <h2 class="d9-h2" id="price-t">PRICE.</h2>
+    <p class="d9-lead">{L(`${bikes}台とも同じ料金。税込み。`, `${bikes} bikes. One price. Tax included.`)}</p>
+  </div>
+
+  <Seg group="cpprice" items={segItems} label={L('借り方', 'Rental type')} class="cpp9__seg" />
+
+  <div class="cpp9__two">
+    <div class="cpp9__col" data-seg-group="cpprice" data-seg-panel="day">
+      <p class="d9-label cpp9__h">DAY RIDE<span>{L('その日に返す', 'Back the same day')}</span></p>
+      <PriceRows rows={dayRows} at="chopper-price-day" />
+    </div>
+    <div class="cpp9__col" id="multi" data-seg-group="cpprice" data-seg-panel="multi">
+      <p class="d9-label cpp9__h">MULTI-DAY<span>{L('2日から', 'From 2 days')}</span></p>
+      <PriceRows rows={firstRows} at="chopper-price-multi" />
+      {rest.length > 0 && (
+        <details class="cpp9__more">
+          <summary><span>{restTitle}</span><i aria-hidden="true"></i></summary>
+          <PriceRows rows={rest.map(mRow)} at="chopper-price-multi" class="cpp9__rest" />
+        </details>
+      )}
+      <p class="cpp9__long">{longLine}</p>
+    </div>
+  </div>
+
+  <dl class="cpp9__money">
+    {money.map((m) => (<div><dt class="d9-label">{m.k}</dt><dd>{m.v}</dd></div>))}
+  </dl>
+  <details class="cpp9__more cpp9__det">
+    <summary><span>{L('補償とガソリンのくわしい決まり', 'Damage waiver and fuel, in detail')}</span><i aria-hidden="true"></i></summary>
+    <AppFees kind="chopper" lang={lang} only={['gas', 'tandem', 'waiver']} class="cpp9__fees" />
+  </details>
+</div>
+
+<style>
+  .cpp9__seg { margin-bottom: 16px; }
+  .cpp9__h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; color: var(--br-ink); font-size: 14px; }
+  @media (max-width: 1023px) { .cpp9__h { display: none; } }
+  .cpp9__h span { font-family: var(--br-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--br-ink-2); }
+  .cpp9__long { margin: 12px 0 0; padding-left: 12px; box-shadow: inset 2px 0 0 var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 14px; line-height: 1.5; color: var(--br-ink); }
+  .cpp9__more { border-bottom: 1px solid var(--br-line); }
+  .cpp9__more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; font-family: var(--br-font-b); font-weight: 600; font-size: 15px; color: var(--br-ink); }
+  .cpp9__more > summary::-webkit-details-marker { display: none; }
+  .cpp9__more > summary i { position: relative; width: 14px; height: 14px; }
+  .cpp9__more > summary i::before, .cpp9__more > summary i::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: currentColor; }
+  .cpp9__more > summary i::after { transform: rotate(90deg); transition: transform .2s; }
+  .cpp9__more[open] > summary i::after { transform: rotate(0); }
+  .cpp9__more :global(.cpp9__rest) { border-top: 0; }
+  .cpp9__money { display: grid; gap: 0; margin: 32px 0 0; border-top: 1px solid var(--br-line); }
+  .cpp9__money > div { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--br-line); }
+  .cpp9__money dt { padding-top: 2px; color: var(--br-ink); }
+  html[lang="ja"] .cpp9__money dt { font-family: var(--br-font-jp); font-weight: 700; font-size: 13px; letter-spacing: 0; }
+  .cpp9__money dd { margin: 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.55; color: var(--br-ink-2); }
+  .cpp9__det :global(.cpp9__fees) { padding-bottom: 16px; }
+  @media (min-width: 1024px) {
+    .cpp9__seg { display: none; }
+    .cpp9__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
+    .cpp9__two > [data-seg-panel][hidden] { display: block !important; }
+    .cpp9__money { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; border-top: 0; }
+    .cpp9__money > div { grid-template-columns: 1fr; gap: 6px; border-top: 1px solid var(--br-line); }
+  }
+</style>

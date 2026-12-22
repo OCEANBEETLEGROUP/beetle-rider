@@ -1,6 +1,10 @@
 ---
 /**
  * CHOPPER の一覧（/chopper/・/en/chopper/）
+ * 2026-12-22 夜（d9・設計書 3-2 C1〜C11・係1）: 上から C1 最初の画面 → C2 タブ（PRICE・LICENSE・MACHINES・THE ROAD・ON THE DAY）→ C3 値段（chopper/CpPrice9）→
+ *   C4 免許（d9/LicenseCheck）→ C5 車両の棚 → C6 地図（紙の地）＋行き先のカード（d9/PlaceCard）→ C7 注意の墨の帯（chopper/HandleBand）→
+ *   C8 当日の5つの場面（chopper/OnTheDay）→ C9 レビュー → C10 FAQ → C11 ASK（d9/Ask）→ 下のバー。予約の流れ（D8BookFlow）と締めの帯（D8Cta）は設計書に無いので外した
+ *   以下は d8 までの経緯。
  * 2026-12-21 夜（d8・DESIGN_BRIEF 5-2・W45〜W54・紙の地）: 区画の順と中身を組み直した。前の歴史（7回目・段 4・d5）は git の履歴に。
  *   上から: 1 トップ（CHOPPER ORGASM → h1 → 1行 → 予約 → 字のリンク。札は外した）→ 2 タブ（6つ・右に FROM の値段と小さい予約）→
  *   3 料金 #price（帯の色の上に白い面2枚 DAY RIDE／MULTI-DAY・INCLUDED／EXTRAS・Details＝chopper/ChopperPrice）→
@@ -20,23 +24,22 @@ import Reviews from '../../components/Reviews.astro';
 import AfterRunBanner from '../../components/AfterRunBanner.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
 import RouteMap from '../../components/chopper/RouteMap.astro';
-import LicenseCard from '../../components/chopper/LicenseCard.astro';
-import ByrBand from '../../components/chopper/ByrBand.astro';
+import HandleBand from '../../components/chopper/HandleBand.astro';
+import OnTheDay from '../../components/chopper/OnTheDay.astro';
+import CpPrice9 from '../../components/chopper/CpPrice9.astro';
+import PlaceCard from '../../components/d9/PlaceCard.astro';
+import LicenseCheck from '../../components/d9/LicenseCheck.astro';
+import Ask from '../../components/d9/Ask.astro';
+import { d9ph } from '../../data/d9photos';
+import { bookingHomeUrl } from '../../lib/booking';
 import CpFaq from '../../components/chopper/CpFaq.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
 import AppBar from '../../components/app/AppBar.astro';
 import AppIbtn from '../../components/app/AppIbtn.astro';
-import ChopperPrice from '../../components/chopper/ChopperPrice.astro';
-import FirstRide from '../../components/chopper/FirstRide.astro';
 import AppBook from '../../components/app/AppBook.astro';
 import AppHead from '../../components/app/AppHead.astro';
-import D8Section from '../../components/d8/D8Section.astro';
-import D8Head from '../../components/d8/D8Head.astro';
-import D8PhotoCard from '../../components/d8/D8PhotoCard.astro';
-import D8BookFlow from '../../components/d8/D8BookFlow.astro';
-import D8Cta from '../../components/d8/D8Cta.astro';
 import { d8BookFlow } from '../../data/bookingSteps';
-import { chopperRoadSpots } from '../../data/spots';
+import { chopperRoadSpots, chopperSpots as chopperRoadSpotsAll } from '../../data/spots';
 import { anchors } from '../../data/d4copy';
 import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -84,11 +87,10 @@ const dests = [
 // ページの中のタブ（5-0・日英とも同じ英字）。行き先は区画の id
 const tabs = [
   { label: 'PRICE', href: '#price' },
+  { label: 'LICENSE', href: '#licenseCheck' },
   { label: 'MACHINES', href: '#gallery' },
   { label: 'THE ROAD', href: '#routeMap' },
-  { label: 'LICENSE', href: '#licenseCheck' },
-  { label: 'BEFORE YOU RIDE', href: '#beforeYouRide' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'ON THE DAY', href: '#firstRide' },
 ];
 // 予約へ行くボタンの字（W54・日本語のページは「空いてる日を見る」）
 const book = en ? 'CHECK OPEN DATES' : '空いてる日を見る';
@@ -139,6 +141,21 @@ const roadCards = chopperRoadSpots().map((sp) => ({
   plan: sp.tags[0] ? L(sp.tags[0]) : '',
 }));
 
+// d9（設計書 C6・G7）: 行き先のカードを大きさを混ぜて（PL 箱根 → PM 江ノ島・逗子葉山 → PW 富士山 → PW 東京の夜）。横須賀は写真待ち＝字の行（7章 5）。
+//   写真: 箱根 hak_torii・富士 fuji_road2・東京の夜 night_hwy（Unsplash）。江ノ島・逗子葉山は自社の写真のまま（8章 8）
+const spotOf = (id: string) => chopperRoadSpotsAll.find((x) => x.id === id);
+const hrefOf = (id: string) => { const sp = spotOf(id); return sp?.page ? localePath(sp.page, lang) + '/' : localePath('/spots', lang) + '/#' + id; };
+const metaOf = (id: string) => { const sp = spotOf(id); return [sp?.time && { i: 'clock', t: L(sp.time) }, sp?.tags?.[0] && { i: 'tag', t: L(sp.tags[0]) }].filter(Boolean) as { i: string; t: string }[]; };
+const ph = (n: string) => d9ph('dest', n);
+const places = [
+  { id: 'hak', size: 'pl' as const, ...ph('hak_torii') },
+  { id: 'eno', size: 'pm' as const, src: '/assets/spots/spot-eno-chopper.webp', srcset: undefined },
+  { id: 'zus', size: 'pm' as const, src: '/assets/route/ZUSHI.webp', srcset: undefined },
+  { id: 'fuji', size: 'pw' as const, ...ph('fuji_road2') },
+  { id: 'c1', size: 'pw' as const, ...ph('night_hwy') },
+].map((c) => ({ ...c, href: hrefOf(c.id), name: L(spotOf(c.id)!.name), meta: metaOf(c.id) }));
+const suka = spotOf('suka');
+
 // SEO structured data (Service + FAQPage)
 const chopperPageUrl = `https://beetlerider.com${Astro.url.pathname}`;
 const chopperSchema = [
@@ -185,7 +202,7 @@ const chopperSchema = [
       <p class="d8-kicker cp8-top__k">CHOPPER ORGASM</p>
       <h1 class="d8-h1 cp8-top__t"><span>RIDE A CHOPPER</span> <span>IN JAPAN.</span></h1>
       {/* 直す回12（W45 トップは書きすぎ）: 1行から値段を外した（同じ値段はすぐ下のタブの右・料金の区画・下のバーにある） */}
-      <p class="cp8-top__s">{en ? 'Kamakura coast. 60 min from Tokyo.' : '鎌倉の海沿いを走る。東京から60分。'}</p>
+      <p class="cp8-top__s">{en ? 'Coast roads. 60 min from Tokyo.' : '海沿いを走る。東京から60分。'}</p>
       <div class="cp8-top__go">
         <AppBook target={bookTarget} lang={lang} data-book-at="chopper-hero">{book}</AppBook>
         <a class="d8-link cp8-top__lic" href="#licenseCheck">{en ? 'Can I ride with my license?' : '自分の免許で乗れる？'}</a>
@@ -196,108 +213,92 @@ const chopperSchema = [
   {/* アフターラン（12/8）の入口。満員で外した（AfterRunBanner の FULL）。部品はそのまま置いておく */}
   <AfterRunBanner lang={lang} />
 
-  {/* 2. ページの中のタブ（5-0）。右に値段と小さい予約 */}
-  {/* 直す回17（REVIEW9 2）で book を付けたが、直す回18（REVIEW10 1）で外した: ヘッダーの赤い予約の真下に同じ行き先の赤いボタンが2段に並んでいた。値段の字だけ（/ebike/ と同じ形）。slot は出ない（AppTabs が book の無いときは出さない） */}
+  {/* 2. タブの行（C2）: 紙の地・上に貼り付く。右に値段 */}
   <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} price={fromPrice} pin>
     <AppBook target={bookTarget} lang={lang} small data-book-at="chopper-tabs">{book}</AppBook>
   </AppTabs>
 
-  {/* 3. 料金（W46・W47）: 帯の色の上に白い面2枚 */}
-  <D8Section id={anchors.price} tone="band" labelledby="price-t">
-    <ChopperPrice lang={lang} bikes={nBikes} />
-  </D8Section>
+  {/* 3. 値段（C3・W68・W46・W47・W69・M52）: 切り替え DAY／MULTI・同じ行の形 */}
+  <section class="d9-sec" id={anchors.price} aria-labelledby="price-t">
+    <div class="d9-wrap"><CpPrice9 lang={lang} bikes={nBikes} /></div>
+  </section>
 
-  {/* 3.5 予約の流れ（W54）。直す回7（REVIEW3 の 4）: ページの 7 割の所（BEFORE YOU RIDE の後ろ）から料金のすぐ下へ上げた（E-BIKE・ホームと同じ置き場所）。
-       料金を見て「どう予約するのか」と思う所に置く。中身は D8BookFlow のまま。前の経緯: 直す回1（CHECK1 の 1）で締めの帯 D8Cta を外し予約の帯はこれ1つ */}
-  <D8Section id={anchors.how} flush="bottom" labelledby="how-t">
-    {/* 直す回17（REVIEW9 4・10）: 題を面の外（ホームと同じ・x=120）。PRICE の帯の下 120＋面の上 120 の足し算もこれで消える */}
-    <D8BookFlow lang={lang} product="chopper" target={bookTarget} at="chopper-how" id="how-t" headOut />
-  </D8Section>
+  {/* 4. 免許（C4・G6・W70・W51・B44）: CHOPPER の行を太く */}
+  <LicenseCheck lang={lang} ride="chopper" class="d9-band" />
 
-  {/* 4. 車両（W48）: 棚は今のまま（3.4 枚見える・つかんで送る・「1 / 8」）。番号の札と赤い矢印は外した。この区画が見えている間は下のバーが引っこむ */}
-  <D8Section id="gallery" labelledby="cp-fleet-t" class="cp8-fleet" data-bar-away>
-    {/* 直す回13（REVIEW6 7）: 題の下の「8台とも同じ料金。」は PRICE の題の下と同じ文＝外した（右の「1 / 8」の送りで数は分かる） */}
-    <D8Head title="CHOOSE YOUR MACHINE." id="cp-fleet-t">
-      <div slot="aside" class="cp8-fleet__ctl">
-        <span class="cp8-fleet__n" id="galleryProgress" data-shelf-count="fleet" aria-hidden="true"><b>1</b> <span>/ {nBikes}</span></span>
-        <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} id="galleryPrev" data-prev="fleet" class="cp8-fleet__arr" />
-        <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} id="galleryNext" data-next="fleet" class="cp8-fleet__arr" />
+  {/* 5. 車両（C5・W48・W49）: 棚は今のまま */}
+  <section class="d9-sec cp8-fleet" id="gallery" aria-labelledby="cp-fleet-t" data-bar-away>
+    <div class="d9-wrap">
+      <div class="d9-head cp9-fleet__h">
+        <div>
+          <h2 class="d9-h2" id="cp-fleet-t">CHOOSE YOUR MACHINE.</h2>
+          <p class="d9-lead">{en ? `${nBikes} bikes. One price.` : `${nBikes}台とも同じ料金。`}</p>
+        </div>
+        <div class="cp8-fleet__ctl">
+          <span class="cp8-fleet__n" id="galleryProgress" data-shelf-count="fleet" aria-hidden="true"><b>1</b> <span>/ {nBikes}</span></span>
+          <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} id="galleryPrev" data-prev="fleet" class="cp8-fleet__arr" />
+          <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} id="galleryNext" data-next="fleet" class="cp8-fleet__arr" />
+        </div>
       </div>
-    </D8Head>
-    <ul class="app-shelf cp8-fleet__sh" id="galleryTrack" data-shelf="fleet" aria-label={en ? 'Fleet' : '車両の一覧'} tabindex="0">
-      {vehicles.map((v) => <FleetTile v={v} lang={lang} shelf="app" price={false} />)}
-    </ul>
-    <div class="cp8-fleet__bar" aria-hidden="true"><i></i></div>
-
-    {/* 5. タンデムの帯（W49・5-2 の区画 5）: 1行。条件の文は FAQ のタンデムの答え（#faq-tandem）へ移した */}
-    <div class="cp8-two" id="tandem">
-      <p class="cp8-two__t">{en ? 'RIDING TWO-UP?' : 'タンデム（二人乗り）'}</p>
-      {/* 直す回3（REVIEW2_chopper_info 中5）: 5台の名前の並びは外した（カードの札で分かる） */}
-      <p class="cp8-two__d">{en ? `Bikes tagged PASSENGER OK take two. +${fee}.` : `「タンデム OK」の札の5台は二人乗りができます（+${fee}）。`}</p>
-      <a class="d8-link cp8-two__l" href="#faq-tandem">{en ? 'Conditions' : '条件'}</a>
+      <ul class="app-shelf cp8-fleet__sh" id="galleryTrack" data-shelf="fleet" aria-label={en ? 'Fleet' : '車両の一覧'} tabindex="0">
+        {vehicles.map((v) => <FleetTile v={v} lang={lang} shelf="app" price={false} />)}
+      </ul>
+      <div class="cp8-fleet__bar" aria-hidden="true"><i></i></div>
+      <div class="cp8-two" id="tandem">
+        <p class="cp8-two__t">{en ? 'RIDING TWO-UP?' : 'タンデム（二人乗り）'}</p>
+        <p class="cp8-two__d">{en ? `5 bikes tagged PASSENGER OK take two. +${fee}.` : `「タンデム OK」の札の5台は二人乗りができる（+${fee}）。`}</p>
+        <a class="d9-link cp8-two__l" href="#faq-tandem">{en ? 'Conditions' : '条件'}</a>
+      </div>
     </div>
-  </D8Section>
+  </section>
 
-  {/* 6. THE ROAD（W50）: 区画の地を深い赤茶にした（地図の海）。地図の絵と動きは部品 RouteMap のまま。送りの帯は地図の面の下の縁の内側 */}
-  <section class="br-sec cp-sec cp-route d8-deep cp8-route" id="routeMap">
+  {/* 6. 道（C6・G8・W50・W64・W76）: 地図は紙の地に直接（海＝紙・陸＝赤）。印を押すと札が出る（RouteMap）。下に行き先のカード（G7・大きさを混ぜる） */}
+  <section class="br-sec cp-sec cp-route cp8-route" id="routeMap">
     <div class="br-wrap">
       <AppHead title="The Road." sub={en ? 'Route 134 and beyond.' : '海沿いの134号線と、その先。'} id="road-t" class="br-sec-head" />
-      <p class:list={['cp-route__lead', !en && 'br-mt']}>{en ? 'Route 134 runs along the sea from Kamakura to Enoshima. An hour from Tokyo. From here you can push on to Hakone, Mt. Fuji and the Tokyo expressways.' : '134号線は、鎌倉から江ノ島へ続く海沿いの道です。東京から60分。ここから箱根・富士・首都高へ足をのばせます。'}</p>
+      <p class:list={['cp-route__lead', !en && 'br-mt']}>{en ? 'Route 134 runs along the sea to Enoshima. From here, push on to Hakone, Mt. Fuji and the Tokyo expressways.' : '134号線は、海沿いに江ノ島へ続く道。ここから箱根・富士・首都高へ足をのばせる。'}</p>
       <RouteMap dests={dests} />
     </div>
   </section>
-  {/* 行き先のカード5枚（W50）: 同じ形・写真 4:5・名前・時間・いちばん短いプランと値段。説明の文と空の箱は外した（行き先のページと一覧にある） */}
-  <D8Section class="cp8-spots" labelledby="spots-t">
-    {/* 直す回2（REVIEW1 中4）: 小さい頭を見える字で左に（地図とこのカードが同じ話だと分かるように）・右に字のリンク */}
-    <div class="cp8-spots__h">
-      <h2 class:list={['d8-label cp8-spots__t', !en && 'd8-jp']} id="spots-t">{en ? 'WHERE TO RIDE' : '行ける場所'}</h2>
-      <a class="d8-link" href={localePath('/spots', lang) + '/#chopper'}>{en ? 'All places' : 'すべての場所'}</a>
+  <section class="d9-sec cp9-places" aria-labelledby="spots-t">
+    <div class="d9-wrap">
+      <div class="cp9-places__h">
+        <h2 class="d9-label" id="spots-t">{en ? 'WHERE TO RIDE' : '行ける場所'}</h2>
+        <a class="d9-link" href={localePath('/spots', lang) + '/#chopper'}>{en ? 'All places' : 'すべての場所'}</a>
+      </div>
+      <ul class="d9-places cp9-places__list">
+        {places.map((c) => <PlaceCard size={c.size} href={c.href} src={c.src} srcset={c.srcset} name={c.name} jp={!en} meta={c.meta} alt={c.name} />)}
+      </ul>
+      {suka && (
+        <a class="cp9-places__row" href={hrefOf('suka')}>
+          <b>{L(suka.name)}</b><span>{[suka.time && L(suka.time), suka.tags?.[0] && L(suka.tags[0])].filter(Boolean).join(' · ')}</span><i aria-hidden="true">→</i>
+        </a>
+      )}
     </div>
-    {/* 点検の所見「PC は同じ形の区画が続くだけ」: PC は1枚を大きく左に、残り4枚を右に 2×2（写真の大きさに強弱）。スマホは今の 96px の行（近い順）。
-         直す回2（REVIEW1 中4）: 大きい枠は箱根（8時間）に。江ノ島（4時間）がいちばん目立つのをやめた（M18）。DOM は近い順のまま、PC だけ箱根を左に置く＝右は 江ノ島・逗子葉山・富士・東京の夜 */}
-    <ul class="d8-cards d8-cards--rows cp8-spots__list" style="--d8-cols:5;--d8-cols-md:1;--d8-cols-sp:1">
-      {roadCards.map((c) => (
-        <li class:list={[c.id === 'hak' && 'is-big']}><D8PhotoCard href={c.href} src={c.src} srcset={c.srcset} sizes={c.id === 'hak' ? '(min-width: 1024px) 600px, 96px' : '(min-width: 1024px) 290px, 96px'} alt={c.alt} ratio="4/5" title={c.name} jp={!en} sub={c.time} meta={c.plan} objectPosition={c.pos} row /></li>
-      ))}
-    </ul>
-  </D8Section>
+  </section>
 
-  {/* 7. 免許（W51）: 帯の色の上に白い面1枚。左に問い・右に答え（LicenseCard variant="d8"＝IdpChecker variant="d8"） */}
-  <D8Section id={anchors.license} tone="band" labelledby="lic-t">
-    <LicenseCard
-      lang={lang}
-      variant="d8"
-      heading="CAN YOU RIDE?"
-      sub={en ? 'Pick the country that issued your license. We’ll tell you what to bring.' : 'あなたの免許で乗れる？ 発行した国を選ぶと、持ってくる物がわかります。'}
-    />
-  </D8Section>
+  {/* 7. 注意（C7・W71・W78・W52）: 墨の帯。写真は使わない */}
+  <section class="d9-sec d9-ink cp9-handle" id="beforeYouRide" aria-labelledby="byr-t">
+    <div class="d9-wrap"><HandleBand lang={lang} target={bookTarget} /></div>
+  </section>
 
-  {/* 8. レビュー（国の1行もこの中）。直す回10: スマホは最初の1件＋開く行「ほかのレビュー（2）」に畳む（fold・PC は送りのまま） */}
+  {/* 8. 当日（C8・W72・W77・W53）: 5つの場面＋走る前に読む3つのリンク */}
+  <section class="d9-sec" id={anchors.firstRide} aria-labelledby="firstRide-t">
+    <div class="d9-wrap"><OnTheDay lang={lang} /></div>
+  </section>
+
+  {/* 9. レビュー（C9・W62） */}
   <Reviews lang={lang} product="chopper" fold />
 
-  {/* 9. BEFORE YOU RIDE（W52）: このページでただ1つの深い帯 */}
-  <D8Section id="beforeYouRide" tone="deep" labelledby="byr-t">
-    <ByrBand lang={lang} />
-  </D8Section>
+  {/* 10. FAQ（C10）: よく開かれる4つ＋ほかの質問 */}
+  <section class="d9-sec" aria-labelledby="faq-t">
+    <div class="d9-wrap"><CpFaq lang={lang} id="faq" /></div>
+  </section>
 
-  {/* 11. 手順（W53）。直す回7: 前は予約の流れのすぐ後で上の余白なし（flush top）だった。今は BEFORE YOU RIDE の深い帯の後なので、ふつうの余白に戻した */}
-  <D8Section id={anchors.firstRide} labelledby="firstRide-t">
-    <FirstRide lang={lang} />
-  </D8Section>
+  {/* 11. ASK（C11・G5・W65） */}
+  <Ask lang={lang} links={{ price: '#price', license: '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} class="d9-band" />
 
-  {/* 12. FAQ（11 の問い・字のタブで絞る・タンデムの条件はここ）。直す回2（REVIEW1 低1）: 左の題の下に字のリンク2つ（ライドガイド・DM・id="ask"）。
-       下の ASK の白い箱（AppAsk・同じ行き先）は /chopper/ では出さない */}
-  {/* 11.5 締めの予約の帯（直す回17・REVIEW9 2）: PC は How to Book のあと約 8,000px 本文に予約のボタンが無かった（下のバーが無い）。E-BIKE の RIDE TODAY. と同じ部品。
-       上は手順の区画の下の余白だけ（flush top・帯の上の 2px の線で区切る）。スマホ（1023px まで）は下のバーが同じ役なので出さない（長さを足さない） */}
-  <D8Section flush="top" class="cp8-cta" labelledby="cta-t" data-bar-away>
-    <D8Cta lang={lang} target={bookTarget} at="chopper-cta" title="RIDE THE COAST." text={ctaLine} />
-  </D8Section>
-
-  <D8Section flush="top" labelledby="faq-t">
-    <CpFaq lang={lang} id="faq" links />
-  </D8Section>
-
-  {/* スマホの下のバー（5-0・1023px まで）: 左に CHOPPER と FROM の値段・右に予約（#floatingCta は地図の部品がバーの高さを読む） */}
+  {/* 下のバー（G2）: 左に CHOPPER と値段・右に予約 */}
   <AppBar label={en ? 'Booking' : '予約'} name="CHOPPER" price={fromPrice}>
     <AppBook target={bookTarget} lang={lang} id="floatingCta" data-book-at="chopper-bar">{book}</AppBook>
   </AppBar>
@@ -345,8 +346,6 @@ const chopperSchema = [
       .cp8-top__s { font-size: 19px; }
     }
 
-    /* ---- 11.5 締めの予約の帯（直す回17）: PC だけ ---- */
-    @media (max-width: 1023px) { :global(.cp8-cta) { display: none; } }
 
     /* ---- 4. 車両の棚 ---- */
     .cp8-fleet__ctl { display: flex; align-items: center; gap: 8px; }
@@ -387,51 +386,46 @@ const chopperSchema = [
     }
 
     /* ---- 6. THE ROAD: 地は深い赤茶（海）。下の余白は 24px（送りの帯が面の下の縁の内側に入る） ---- */
-    .cp8-route { background: var(--d8-deep); }
+    .cp8-route { background: var(--br-paper); }
     .cp8-route > .br-wrap { max-width: calc(var(--d8-maxw) + var(--d8-pad-x) * 2); padding-inline: var(--d8-pad-x); }
     :global(#routeMap.cp8-route) { padding-bottom: 24px; }
     .cp-route__lead { margin: 0 0 clamp(20px, 2.4vw, 32px); max-width: 640px; font-family: var(--d8-font-b); font-size: 16px; font-weight: 400; line-height: 1.6; }
     .cp-route__lead.br-mt { font-size: 15px; line-height: 1.9; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
     .cp-sec :global(.br-title__en) { text-wrap: balance; }
-    /* 行き先のカード: 地図の面とカードの間 PC 56px・スマホ 32px */
-    .cp8-spots { padding-top: 32px; }
-    .cp8-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-    .cp8-spots__h { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
-    .cp8-spots__t { font-size: 14px; }
-    .cp8-spots__list { margin: 0; }
-    .cp8-spots__list :global(.d8-card__sub) { font-size: 14px; }
-    .cp8-spots__list :global(.d8-card__meta .d8-label) { color: var(--d8-ink); }
     /* 直す回5（スマホの長さ 12,050px → 11 画面に近づける）: スマホだけ区画の上下を 72 → 56px・行き先の行の写真を 96px の正方形（4:5 は 120px の高さ） */
     @media (max-width: 767px) {
       :global(main) { --d8-sec-y: 48px; }   /* 直す回6: 56 → 48px（スマホの長さ 10,750px → 9,300px に近づける） */
-      .cp8-spots__list :global(.d8-card__ph) { aspect-ratio: 1 / 1; }
       /* 直す回12（重ねて言っている所を1つに）: スマホは THE ROAD の題の下の長い文を出さない。中身は題の下の1行（134号線と、その先）・トップの「東京から60分」・地図の字（江ノ島・箱根・富士・東京）にある。地図は触らない */
       .cp-route__lead { display: none; }
       /* 直す回6: 行き先の行の写真 96 → 80px の正方形・行の上下 12 → 10px（名前・時間・プランの3行は同じ） */
-      .cp8-spots__list :global(.d8-card--row) { padding-block: 10px; }
-      .cp8-spots__list :global(.d8-card--row .d8-card__ph) { width: 80px; }
       /* タンデムの行: 題と「条件」を1段目に並べ、文を2段目に（前は3段） */
       .cp8-two { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 8px 0 16px; }
       .cp8-two__t { grid-column: 1; grid-row: 1; }
       .cp8-two__l { grid-column: 2; grid-row: 1; }
       .cp8-two__d { grid-column: 1 / -1; grid-row: 2; }
     }
+
+
+    /* ---- d9: 車両の題の行・行き先のカード・注意の帯 ---- */
+    .cp9-fleet__h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .cp9-places { padding-top: 24px; }
+    .cp9-places__h { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .cp9-places__h .d9-label { color: var(--br-ink); font-size: 14px; }
+    :global(html[lang="ja"]) .cp9-places__h .d9-label { font-family: var(--br-font-jp); letter-spacing: 0; }
+    .cp9-places__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; margin-top: 12px; border-block: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; }
+    .cp9-places__row b { font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; }
+    :global(html:not([lang="ja"])) .cp9-places__row b { font-family: var(--br-font-d); font-style: italic; font-weight: 800; font-size: 20px; text-transform: uppercase; }
+    .cp9-places__row span { font-family: var(--br-font-b); font-size: 13px; color: var(--br-ink-2); }
+    .cp9-places__row:active { background: rgba(10, 10, 10, .06); }
     @media (min-width: 1024px) {
-      .cp8-spots { padding-top: 56px; }
-      .cp8-spots__h { margin-bottom: 16px; }
-      /* 1枚目を大きく（左 6 列・2段）・残り4枚は右に 2×2。大きい写真は2段の高さいっぱい（比は 4:5 にこだわらない） */
-      .cp8-spots__list { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px var(--d8-gap-card); }
-      .cp8-spots__list > li { grid-column: span 3; }
-      .cp8-spots__list { grid-auto-flow: row dense; }
-      .cp8-spots__list > li.is-big { grid-column: 1 / 7; grid-row: 1 / 3; display: flex; }
-      .cp8-spots__list > li.is-big :global(.d8-card) { flex: 1; display: flex; flex-direction: column; }
-      .cp8-spots__list > li.is-big :global(.d8-card__ph) { flex: 1 1 auto; aspect-ratio: auto; min-height: 320px; }
-      .cp8-spots__list > li.is-big :global(.d8-card__ph > img) { position: absolute; inset: 0; }
-      .cp8-spots__list > li.is-big :global(.d8-card__b) { flex: none; }
-      .cp8-spots__list > li.is-big :global(.d8-card__t) { font-size: 32px; }
-      .cp8-spots__list > li:not(.is-big) :global(.d8-card__ph) { aspect-ratio: 3 / 2; }
-      /* 直す回5: 大きい枠（箱根）の写真の下の端を、右の下の段の写真の下の端にそろえる（前は題 32px の分 16px 上で止まっていた）＝字の段の高さを全部 112px に */
-      .cp8-spots__list :global(.d8-card__b) { flex: none; height: 112px; box-sizing: border-box; }
+      .cp9-places { padding-top: 32px; }
+      .cp9-places__list { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .cp9-places__list > :global(.is-pl) { grid-column: 1 / 8; grid-row: 1 / 3; }
+      .cp9-places__list > :global(.is-pm) { grid-column: span 5; }
+      .cp9-places__list > :global(.is-pm .d9-place__ph) { aspect-ratio: 16 / 10; }
+      .cp9-places__list > :global(.is-pw) { grid-column: span 6; }
+      .cp9-places__list :global(.d9-place.is-pl) { margin-inline: 0; height: 100%; }
+      .cp9-places__list :global(.d9-place.is-pl .d9-place__ph) { height: 100%; aspect-ratio: auto; min-height: 480px; border-radius: var(--br-r-photo); }
     }
   </style>
 

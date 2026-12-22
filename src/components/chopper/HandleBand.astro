@@ -1,0 +1,115 @@
+---
+/**
+ * chopper/HandleBand：/chopper/ の THINK YOU CAN HANDLE THIS?（#beforeYouRide・設計書 C7・d9・12/22 夜・係1）
+ *   墨の帯（横いっぱい）。目的はクレームを防ぐこと（W78）＝普通のレンタルと何が違うかを事実で出し、自分で確かめてから予約へ。
+ *   事実4つ（何が起きる → あなたがすること）を 2×2 のマス（ピクト 40px・題・2行）。写真は使わない（W71・banned）。
+ *   自分で確かめる3つ（押すと印が付く・印は数えない＝予約を止めない）→ 赤いボタン → 字のリンク「ライドガイドを先に読む」
+ *   決まり2つ（大型二輪免許・飲酒）は赤い左線つきの2行。「お前」は書かない（上手のスタンスの短文）。
+ * props: lang／target（予約の行き先）
+ */
+import Picto from '../d9/Picto.astro';
+import AppBook from '../app/AppBook.astro';
+import { localePath } from '../../i18n/config';
+import type { BookingTarget } from '../../lib/booking';
+
+interface Props { lang: 'ja' | 'en'; target: BookingTarget }
+const { lang, target } = Astro.props;
+const en = lang === 'en';
+const guide = localePath('/chopper/ride-guide', lang) + '/';
+
+const facts = en
+  ? [
+      { i: 'vibe', t: 'Rigid frame.', d: 'No rear suspension. You feel every bump.', a: 'Lift off the seat before a bump.' },
+      { i: 'engine', t: 'A 90s Sportster.', d: 'You start it yourself. Starter: 1 second at a time.', a: 'We teach you before you leave.' },
+      { i: 'tool', t: 'It can stall.', d: 'Fuel cock, a flooded engine, an empty tank.', a: 'Tools are on the bike. Check first, then call us.' },
+      { i: 'clock', t: 'Plans slip.', d: 'Some days do not go to plan.', a: 'Do not ride on a packed schedule.' },
+    ]
+  : [
+      { i: 'vibe', t: 'リジッドフレーム', d: 'リアサスが無い。路面の振動がそのまま来る。', a: '段差の前で腰を浮かす。' },
+      { i: 'engine', t: '90年代のスポーツスター', d: 'エンジンは自分でかける。セルは1回1秒まで。', a: '出発前に教える。覚えてから出る。' },
+      { i: 'tool', t: '止まることがある', d: '燃料コック・かぶり・ガス欠。', a: '工具は車両にある。まず自分で見る。直らなければ店に連絡。' },
+      { i: 'clock', t: '予定どおりに行かない日もある', d: '寄り道も止まるのも、この乗り物のうち。', a: '予定を詰めた日には乗らない。' },
+    ];
+const checks = en
+  ? ['I ride a big bike regularly.', 'If it stalls, I can stay calm and restart it.', 'I have time to spare that day.']
+  : ['大型二輪に普段から乗っている', '止まっても慌てずにかけ直せる', '予定に余裕がある'];
+const rules = en
+  ? [['Full motorcycle license required.', 'No engine-size limit. We check it on the day.'], ['No riding after drinking.', 'If alcohol is detected, the ride is cancelled. Fees apply.']]
+  : [['大型二輪免許が必要', '普通二輪では乗れない。当日、免許証を確かめる。'], ['飲酒後の乗車は厳禁', '理由を問わず乗車を断る。キャンセル料がかかる。']];
+---
+<div class="hb9">
+  <div class="hb9__head">
+    <h2 class="d9-h2 hb9__t" id="byr-t"><span>THINK YOU CAN</span> <em>HANDLE THIS?</em></h2>
+    <p class="hb9__lead">{en ? 'This is not a rental bike. Can you really ride it?' : 'これは普通のレンタルバイクではない。あなたは本当に乗れるのか？'}</p>
+  </div>
+
+  <ul class="hb9__facts">
+    {facts.map((f) => (
+      <li class="hb9__f">
+        <Picto name={f.i} size={40} />
+        <h3 class="hb9__ft">{f.t}</h3>
+        <p class="hb9__fd">{f.d}</p>
+        <p class="hb9__fa"><span aria-hidden="true">→</span>{f.a}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="hb9__self">
+    <p class="d9-label hb9__sh">{en ? 'CHECK YOURSELF' : '自分で確かめる'}</p>
+    <ul class="hb9__checks">
+      {checks.map((c, i) => (
+        <li><label class="hb9__c"><input type="checkbox" name={`hb9-${i}`} /><span class="hb9__box" aria-hidden="true"></span><span>{c}</span></label></li>
+      ))}
+    </ul>
+    <div class="hb9__go">
+      <AppBook target={target} lang={lang} block data-book-at="chopper-handle">{en ? 'I CAN. CHECK OPEN DATES' : '乗れる。空いてる日を見る'}</AppBook>
+      <a class="d9-link hb9__link" href={guide}>{en ? 'Read the ride guide first' : 'ライドガイドを先に読む'}</a>
+    </div>
+  </div>
+
+  <ul class="hb9__rules">
+    {rules.map(([t, d]) => (<li><b>{t}</b><span>{d}</span></li>))}
+  </ul>
+</div>
+
+<style>
+  .hb9 { color: var(--br-paper); }
+  .hb9__t span { display: block; }
+  .hb9__t em { display: block; color: var(--br-red-hot, #E11B2E); }
+  .hb9__lead { margin: 12px 0 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; line-height: 1.6; color: var(--br-paper); }
+  html:not([lang="ja"]) .hb9__lead { font-family: var(--br-font-b); }
+  .hb9__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .hb9__f { display: grid; align-content: start; gap: 6px; padding-top: 16px; border-top: 1px solid rgba(250, 248, 245, .24); }
+  .hb9__f :global(.d9-picto) { color: var(--br-paper); margin-bottom: 4px; }
+  .hb9__ft { margin: 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; line-height: 1.35; }
+  html:not([lang="ja"]) .hb9__ft { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; text-transform: uppercase; line-height: 1.05; }
+  .hb9__fd { margin: 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.55; color: rgba(250, 248, 245, .78); }
+  .hb9__fa { display: flex; gap: 6px; margin: 2px 0 0; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1.5; color: var(--br-paper); }
+  .hb9__fa span { color: var(--br-red-hot, #E11B2E); }
+  .hb9__self { margin-top: 40px; }
+  .hb9__sh { color: var(--br-paper); margin-bottom: 8px; }
+  html[lang="ja"] .hb9__sh { font-family: var(--br-font-jp); letter-spacing: 0; }
+  .hb9__checks { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(250, 248, 245, .24); }
+  .hb9__checks li { border-bottom: 1px solid rgba(250, 248, 245, .24); }
+  .hb9__c { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.4; }
+  .hb9__c input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .hb9__box { flex: none; position: relative; width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--br-paper); transition: background-color .15s; }
+  .hb9__c input:checked + .hb9__box { background: var(--br-red); box-shadow: none; }
+  .hb9__c input:checked + .hb9__box::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px; border: solid var(--br-paper); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .hb9__c input:focus-visible + .hb9__box { outline: 2px solid var(--br-paper); outline-offset: 3px; }
+  .hb9__go { display: grid; gap: 8px; margin-top: 24px; }
+  .hb9__link { justify-self: start; color: var(--br-paper); }
+  .hb9__rules { display: grid; gap: 12px; margin: 40px 0 0; padding: 0; list-style: none; }
+  .hb9__rules li { display: grid; gap: 2px; padding-left: 12px; box-shadow: inset 3px 0 0 var(--br-red); }
+  .hb9__rules b { font-family: var(--br-font-jp); font-weight: 700; font-size: 15px; line-height: 1.4; }
+  html:not([lang="ja"]) .hb9__rules b { font-family: var(--br-font-b); }
+  .hb9__rules span { font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: rgba(250, 248, 245, .78); }
+  @media (min-width: 1024px) {
+    .hb9 { display: grid; grid-template-columns: 5fr 7fr; gap: 32px 64px; }
+    .hb9__head, .hb9__self, .hb9__rules { grid-column: 1; }
+    .hb9__facts { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; gap: 32px; }
+    .hb9__self { margin-top: 0; }
+    .hb9__rules { margin-top: 0; }
+    .hb9__go { justify-items: start; }
+  }
+</style>

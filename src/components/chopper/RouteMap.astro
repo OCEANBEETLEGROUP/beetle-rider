@@ -48,6 +48,7 @@
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n';
 import AppIbtn from '../app/AppIbtn.astro';
+import { chopperSpots } from '../../data/spots';
 
 interface Dest { n: number; href: string; img: string; name: string; time?: string; sub?: string }
 interface Props { dests?: Dest[] }
@@ -72,6 +73,9 @@ const picks = [
   { id: 'shi', name: 'SHIMODA', time: '' },   // d5（一覧の 19）: 3時間は AI の見積もりだった＝出さない
 ];
 const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
+// d9（設計書 C6・12/22 夜）: 札が地図の下につながる形（1279px まで）のとき、写真と合う長さ・値段を出す（PL の形）。写真は ChopperPage の行き先のカードと同じ
+const PH: Record<string, string> = { hak: '/assets/d9/dest/hak_lake.webp', eno: '/assets/spots/spot-eno-chopper.webp', zus: '/assets/route/ZUSHI.webp', fuji: '/assets/d9/dest/fuji_road2.webp', c1: '/assets/d9/dest/night_hwy.webp', shi: '/assets/d9/dest/izu_beach.webp' };
+const planOf = (id: string) => { const sp = chopperSpots.find((x) => x.id === id); const tg = sp?.tags?.[0]; return tg ? (en ? tg.en : tg.ja) : undefined; };
 ---
 
 <div class="r4-road" data-r4-road>
@@ -83,6 +87,8 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
         data-name={p.name}
         data-time={p.time}
         data-sub={p.page?.sub || undefined}
+        data-img={PH[p.id]}
+        data-plan={planOf(p.id)}
         data-href={p.page ? localePath(p.page.href, lang) : (['eno', 'zus'].includes(p.id) ? localePath('/spots', lang) + '/#' + p.id : undefined)}
         data-label={p.page ? viewLabel : (en ? 'DETAILS' : 'くわしく見る')}
       ></span>
@@ -100,7 +106,9 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       <button type="button" class="r4-card__x" data-r4-close aria-label={en ? 'Close' : '閉じる'}></button>
       <p class="r4-card__name" id="r4CardName" data-r4-name></p>
       <p class:list={['r4-card__time', !en && 'r4-ja']} data-r4-time></p>
+      <span class="r4-card__ph" data-r4-ph hidden><img data-r4-img alt="" loading="lazy" decoding="async" width="800" height="500" /></span>
       <p class:list={['r4-card__sub', !en && 'r4-ja']} data-r4-sub hidden></p>
+      <p class:list={['r4-card__plan', !en && 'r4-ja']} data-r4-plan hidden></p>
       <a class="br-btn br-btn--block r4-card__go" data-r4-link href={localePath('/chopper', lang)} hidden>{viewLabel}</a>
     </div>
   </figure>
@@ -113,7 +121,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       <b class="app-road__name" data-r4-now-name></b>
       <span class="app-road__time" data-r4-now-time hidden></span>
       <span class="app-road__hint" data-r4-now-hint>
-        <span class="app-road__h1"><svg class="r4-legend__pin" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><circle class="r4-legend__ring" cx="11" cy="11" r="11" /><circle class="r4-legend__dot" cx="11" cy="11" r="6" /></svg><span class="r4-hint-click">{en ? 'CLICK A RED PIN' : '赤い印をクリック'}</span><span class="r4-hint-touch">{en ? 'TAP A RED PIN' : '赤い印をタップ'}</span></span>
+        <span class="app-road__h1"><svg class="r4-legend__pin" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><circle class="r4-legend__ring" cx="11" cy="11" r="11" /><circle class="r4-legend__dot" cx="11" cy="11" r="6" /></svg><span class="r4-hint-click">{en ? 'CLICK A PIN' : '地図の印をクリック'}</span><span class="r4-hint-touch">{en ? 'TAP A PIN' : '地図の印をタップ'}</span></span>
         <span class="app-road__h2">{en ? 'TIMES FROM KAMAKURA' : '時間は鎌倉から'}</span>
       </span>
     </div>
@@ -199,6 +207,9 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
       set('[data-r4-name]', b ? b.dataset.name : '');
       set('[data-r4-time]', b ? b.dataset.time : '');
       set('[data-r4-sub]', b ? b.dataset.sub : '');
+      set('[data-r4-plan]', b ? b.dataset.plan : '');
+      const ph = card.querySelector<HTMLElement>('[data-r4-ph]'); const im = card.querySelector<HTMLImageElement>('[data-r4-img]');
+      if (ph && im) { const u = b?.dataset.img; ph.hidden = !u; if (u) im.src = u; }
       const a = card.querySelector<HTMLAnchorElement>('[data-r4-link]');
       if (a) { a.hidden = !(b && b.dataset.href); if (b && b.dataset.href) { a.href = b.dataset.href; if (b.dataset.label) a.textContent = b.dataset.label; } }
       card.classList.toggle('has-go', !!(b && b.dataset.href));
@@ -644,7 +655,9 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   /* ---- 行き先送り（KIT.md 3-11 の .app-road__now）: 地図のすぐ下の上がった面のピル。左＝沈んだ丸 ‹・右＝白い丸 ›（48px）。真ん中に名前と時間、選ぶ前は見方の1行 ----
      マウスの画面は「クリック」、指で触る画面は「タップ」（CSS の hover と pointer で片方だけ出す）。
      🔴 1行の中で字の大きさと太さを変えない（LEAD.md 08:20 road 2）＝子の span を class で当てる（"X span" の決まりを書かない） */
-  .app-road__now { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 64px; margin-top: 16px; padding: 8px; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #FAF8F5; }
+  .app-road__now { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 64px; margin-top: 16px; padding: 8px; border-radius: var(--app-r-ctl); background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: var(--br-ink, #0A0A0A); }
+  /* d9: 紙の地の上なので、送りの丸も墨の線（前は白い字で見えなかった） */
+  .app-road__now .app-ibtn { color: var(--br-ink, #0A0A0A); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2, rgba(10,10,10,.32)); }
   .app-road__nowt { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 12px; text-align: center; }
   .app-road__name { font-family: var(--font-map); font-weight: 400; font-size: var(--app-fs-26); line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
   .app-road__name:empty { display: none; }
@@ -680,6 +693,9 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   }
   /* 選んだ行き先: 輪が大きく濃く・名前が赤 */
   .r4-map .r4-dest.is-on .r4-ring { r: calc(20px * var(--mu)); fill: color-mix(in srgb, var(--map-red) 30%, transparent); }
+  /* d9（G8・12/22 夜）: 押した印＝紙の色の丸＋墨の輪（陸の赤の上で、選んだ所が一目で分かる） */
+  .r4-map .r4-dest.is-on .r4-pin--tap { fill: var(--br-paper, #FAF8F5); stroke: var(--br-ink, #0A0A0A); stroke-width: calc(2.4px * var(--mu)); }
+  .r4-map .r4-dest.is-on .r4-ring { fill: none; stroke: var(--br-ink, #0A0A0A); stroke-width: calc(1.5px * var(--mu)); }
   .r4-map .r4-dest.is-on text:not(.r4-time) { fill: var(--map-red); }
   @media (max-width: 767px) {
     .r4-map .r4-dest.is-tap:focus-visible .r4-ring, .r4-map .r4-dest.is-on .r4-ring { r: calc(12px * var(--mu)); }
@@ -696,7 +712,7 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   .r4-map text.is-cov { opacity: 0; }
 
   /* ---- 選んだ行き先の札（印のすぐ近く。場所はスクリプトが left・top に入れる）。墨の面・角 0・影なし。印を指す小さい三角つき ---- */
-  .r4-card { position: absolute; z-index: 6; left: 0; top: 0; box-sizing: border-box; width: min(300px, calc(100% - 16px)); padding: 18px 20px 20px; background: var(--map-ink); box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line-on-ink); color: var(--color-light); border-radius: var(--app-r-card); opacity: 0; translate: 0 6px; outline: none; }
+  .r4-card { position: absolute; z-index: 6; left: 0; top: 0; box-sizing: border-box; width: min(300px, calc(100% - 16px)); padding: 18px 20px 20px; background: var(--br-ink, #0A0A0A); box-shadow: none; color: var(--br-paper, #FAF8F5); border-radius: var(--app-r-card); opacity: 0; translate: 0 6px; outline: none; }
   .r4-card[hidden] { display: none; }
   .r4-card.is-open { opacity: 1; translate: 0 0; }
   .r4-card [hidden] { display: none !important; }
@@ -745,11 +761,19 @@ const viewLabel = t(lang, 'chopper.fleet.viewDetails') as string;
   /* 8回目（12/10・別の目の判定）: 1279px まで、札は行き先送りのすぐ下・同じ幅・同じ左右の位置（data-side="dock"。左・上・幅はスクリプト）。
      中身は一言と VIEW DETAILS だけ（名前・時間・×・三角は出さない＝名前と時間は行き先送りが言う）。面と角は行き先送りと同じ（10回目: 塗らずに 1px の線・--app-r-card）。
      左＝一言・右＝VIEW DETAILS（幅 150px・高さ 54px）。閉じる＝地図のほかの所・同じ印・Esc・行き先送りで次へ */
-  .r4-card[data-side="dock"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; padding: 10px 10px 10px 18px; background: transparent; box-shadow: inset 0 0 0 var(--app-line-w) var(--app-line); color: #FAF8F5; }
+  /* d9（設計書 C6）: 地図の下につながる札＝PL の形。写真（幅いっぱい・16:10）→ 一言と合う長さ・値段 → くわしく。紙の地・墨の字・線 1px */
+  .r4-card[data-side="dock"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0 0 16px; overflow: hidden; background: var(--br-card, #FFFDFA); box-shadow: inset 0 0 0 1px var(--br-line-2, rgba(10,10,10,.32)); color: var(--br-ink, #0A0A0A); border-radius: var(--br-r-card, 6px); }
   .r4-card[data-side="dock"][hidden] { display: none; }
   .r4-card[data-side="dock"] :is(.r4-card__name, .r4-card__time, .r4-card__x, .r4-card__tail) { display: none; }
-  .r4-card[data-side="dock"] .r4-card__sub { grid-column: 1; margin: 0; padding: 0; font-size: var(--app-fs-14); line-height: 1.5; color: #FAF8F5; }
-  .r4-card[data-side="dock"] .r4-card__go { grid-column: 2; align-self: center; width: 150px; min-height: 54px; margin-top: 0; }
+  .r4-card__ph { display: none; }
+  .r4-card[data-side="dock"] .r4-card__ph:not([hidden]) { display: block; aspect-ratio: 16 / 10; margin-bottom: 8px; overflow: hidden; background: var(--br-paper-2, #F0EDE8); }
+  .r4-card[data-side="dock"] .r4-card__ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .r4-card[data-side="dock"] .r4-card__sub { margin: 0; padding: 0 16px; font-size: 14px; line-height: 1.5; color: var(--br-ink-2, rgba(10,10,10,.72)); }
+  .r4-card__plan { margin: 0; font-family: var(--font-body); font-weight: 700; font-size: 14px; line-height: 1.4; }
+  .r4-card:not([data-side="dock"]) .r4-card__plan { margin-top: 6px; }
+  .r4-card[data-side="dock"] .r4-card__plan { padding: 0 16px; }
+  .r4-card__plan[hidden] { display: none; }
+  .r4-card[data-side="dock"] .r4-card__go { width: auto; min-height: 48px; margin: 8px 16px 0; }
   @media (max-width: 360px) {
     /* 幅 360px 以下: 札の中を少し詰める（英語の「70 MIN FROM KAMAKURA」が1行に入る＝札が低くなり、隠す物が減る） */
     .r4-card { padding: 12px 12px 12px; }
