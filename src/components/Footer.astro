@@ -10,7 +10,7 @@
  *     外した物: 列「Chopper Destinations」（箱根・富士山・東京の夜のリンク）と列「OCEANBEETLE GROUP」（groupSites）。地図の絵・iframe は入れない。字は ACCESS のページの言い方
  *   ・お問い合わせの DM: E-BIKE のページ（/ebike/・/ebike-rules/）は E-BIKE のアカウント・ほかは CHOPPER のアカウント（今のまま）
  *   見た目は src/styles/skin.css（7）
- *   d9（12/22 夜・G3・G4・W66・W67・W87）: 組み直した。店の事実は src/data/store.ts から（1か所）。地は紙の帯（--br-paper-2）・字は墨・茶色を使わない。
+ *   d9（12/22 夜・G3・G4・W66・W67・W87）: 組み直した。店の事実は src/data/store.ts から（1か所）。地は紙の帯（--br-paper-2）・字は墨・茶色を使わない。FIX_r4 A5: 地は紙・頭に墨 3px・店の写真は横いっぱい・大きい店名・案内は大文字の流し込み・いちばん下だけ墨の帯。
  *     店の外観は高さ 160 の横長1枚。FOLLOW THE RIDE はフッターの上の独立した区画（2つのアカウントを縦に2段・各3枚・3:4・PC は左右に並べ1枚 150px まで）。見た目はこのファイルの style
  *   d8（12/21 夜・DESIGN_BRIEF 5-0）: 紙の地のページ（theme="paper"）では、FOLLOW THE RIDE を紙の地の新しい組み（ホームは2段・各ページは自分の段だけ・PC 6枚／スマホ 3枚・縦長）に、
  *     下の段の地を深い赤茶 #2D0A0A に、ページのリンクを PC で1段・左ぞろえに、Instagram の2つを字のリンクにした（見た目は src/styles/d8.css の 3-6）。前の地のページは前のまま
@@ -191,8 +191,8 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
               <div><dt>{en ? 'Getting here' : '行き方'}</dt><dd>{sWalk}{en ? '. ' : '・'}{sTrain}</dd></div>
             </dl>
             <div class="d9-visit__acts">
-              <a class="d9-link" href={store.mapUrl} target="_blank" rel="noopener">{V.map} ↗</a>
-              <a class="d9-link" href={localePath('/access', lang)}>{V.access} →</a>
+              <a class="d9-visit__map" href={store.mapUrl} target="_blank" rel="noopener">{V.map} ↗</a>
+              <a class="d9-link" href={localePath('/access', lang)}>{V.access} <span aria-hidden="true">→</span></a>
             </div>
           </div>
         </section>
@@ -212,13 +212,16 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
           <a class="d8-lang__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a><span class="d8-lang__s" aria-hidden="true">/</span><a class="d8-lang__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
         </div>
         <div class="d9-foot__legal">
-          <a href={contactDm} target="_blank" rel="noopener">{t('footer.contact')} (Instagram DM)</a>
+          <a href={contactDm} target="_blank" rel="noopener">{en ? `${t('footer.contact')} (Instagram DM)` : `${t('footer.contact')}（DM）`}</a>
           {legal.map((l) => <a href={l.href}>{l.label}</a>)}
         </div>
-        <div class="d9-foot__brand">
-          <img src="/assets/logo/OB_CORPORATE.svg" alt="OCEANBEETLE" width="40" height="25" />
-          <small>{t('footer.copyright')}</small>
-        </div>
+      </div>
+    </div>
+    {/* FIX_r4 A5-8: いちばん下の著作権の行だけ墨の細い帯（茶色ではなく既定の黒）。なしにするならこの div を消すだけ */}
+    <div class="d9-foot__brand">
+      <div class="d9-wrap d9-foot__brand-in">
+        <img src="/assets/logo/OB_CORPORATE.svg" alt="OCEANBEETLE" width="40" height="25" />
+        <small>{t('footer.copyright')}</small>
       </div>
     </div>
   </div>
@@ -226,7 +229,7 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
 
 <style>
   /* G4 FOLLOW THE RIDE（FIX_r1 A10）: 各アカウントを横1行（左に札と @ID・右に小さい正方形 3枚 72px）。全体で 240px 以内（390）。PC は1枚 96px まで */
-  .d9-follow { padding: 28px 0; background: var(--br-paper); color: var(--br-ink); box-shadow: inset 0 1px 0 var(--br-line); }
+  .d9-follow { padding: 28px 0; background: var(--br-paper); color: var(--br-ink); }
   .d9-follow__t { margin: 0 0 12px; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; text-transform: uppercase; }
   .d9-follow__rows { display: grid; gap: 12px; }
   .d9-follow__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
@@ -244,47 +247,41 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
     .d9-follow__ph { grid-template-columns: repeat(3, 96px); gap: 10px; }
   }
 
-  /* G3 フッター: 地は紙の帯・字は墨・茶色を使わない。店の外観は高さ 160 の横長1枚 */
-  .d9-foot.br-foot { padding: 40px 0 calc(40px + env(safe-area-inset-bottom, 0px)); background: var(--br-paper-2); color: var(--br-ink); }
-  .d9-visit { display: grid; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--br-line); }
-  .d9-visit__ph { overflow: hidden; height: 120px; border-radius: var(--br-r-photo); background: var(--br-paper); }
+  /* G3 フッター（FIX_r4 A5・白寄りのまま締める）: 地は紙（ヘッダーと同じ）・頭に墨 3px・店の写真は横いっぱい 3:2・大きい店名・事実の行・
+     サイトの案内は Barlow Condensed の大文字の流し込み・墨 2px の線 → JP/EN → 法務・いちばん下だけ墨の細い帯。茶色・えんじは使わない */
+  .d9-foot.br-foot { padding: 0; background: var(--br-paper); color: var(--br-ink); }
+  .d9-footer { border-top: 3px solid var(--br-ink); }
+  .d9-visit { display: grid; gap: 0; padding-bottom: 28px; }
+  .d9-visit__ph { overflow: hidden; margin-inline: calc(var(--br-x) * -1); aspect-ratio: 3 / 2; border-radius: 0; background: var(--br-paper-2); }
   .d9-visit__ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .d9-visit__t { margin: 0 0 8px; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; }
+  .d9-visit__t { margin: 0; padding: 20px 0 12px; border-bottom: 2px solid var(--br-ink); font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: var(--br-fs-h2); line-height: 1; text-transform: uppercase; padding-right: .06em; color: var(--br-ink); }
   .d9-visit__dl { display: grid; gap: 0; margin: 0; }
-  .d9-visit__dl > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--br-line); font-family: var(--br-font-b); font-size: 14px; line-height: 1.5; }
-  .d9-visit__dl dt { color: var(--br-ink-2); }
-  .d9-visit__dl dd { margin: 0; }
-  .d9-visit__acts { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
-  .d9-foot__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
-  .d9-foot__links a, .d9-foot__ig a, .d9-foot__legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; text-decoration: none; }
-  .d9-foot__links a { min-height: 40px; }
-  /* FIX_r2 A8: スマホのリンク10個は3列（4段）。長い名前は2行に折れる（行の高さ 40 のまま） */
-  @media (max-width: 1023px) {
-    .d9-foot.br-foot { padding-top: 32px; }
-    .d9-foot__links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; padding: 12px 0; }
-    .d9-foot__links a { font-size: 14px; line-height: 1.2; }
-    .d9-visit { gap: 12px; padding-bottom: 16px; }
-    .d9-visit__ph { height: 96px; }
-    .d9-visit__dl > div { padding: 6px 0; }
-    .d9-foot__ig { padding: 4px 0; }
-    .d9-foot__end { padding-top: 8px; gap: 4px; }
-  }   /* FIX_r1 A10: リンク10個の行を詰める（2列なので横に押せる幅は広い・40 より下げない） */
-  .d9-foot__ig { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 0; border-bottom: 1px solid var(--br-line); }
+  .d9-visit__dl > div { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--br-line-2); font-family: var(--br-font-b); line-height: 1.45; }
+  .d9-visit__dl dt { font-size: 12px; color: var(--br-ink-3); }
+  .d9-visit__dl dd { margin: 0; font-size: 16px; font-weight: 600; color: var(--br-ink); }
+  .d9-visit__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 16px; }
+  .d9-visit__map { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; box-sizing: border-box; border-radius: var(--br-r-btn); box-shadow: inset 0 0 0 1px var(--br-ink); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap; }
+  .d9-foot__links { display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 20px 0; border-top: 2px solid var(--br-ink); }
+  .d9-foot__links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--br-ink); font-family: var(--br-font-d); font-weight: 700; font-style: normal; font-size: 15px; letter-spacing: .04em; line-height: 1; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .d9-foot__ig { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 4px 0 12px; }
+  .d9-foot__ig a, .d9-foot__legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; text-decoration: none; }
   .d9-foot__ig a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .d9-foot__end { display: grid; gap: 8px; padding-top: 16px; }
+  .d9-foot__end { display: grid; gap: 4px; padding: 12px 0 20px; border-top: 2px solid var(--br-ink); }
   .d9-foot__end .d8-lang { margin-left: -6px; }
-  .d9-foot__legal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-  .d9-foot__legal a { font-weight: 400; font-size: 13px; color: var(--br-ink-2); line-height: 1.35; }
-  .d9-foot__brand { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-  .d9-foot__brand img { width: 40px; height: auto; }
-  .d9-foot__brand small { font-family: var(--br-font-b); font-size: 13px; color: var(--br-ink-2); }
-  @media (hover: hover) and (pointer: fine) { .d9-foot :is(.d9-foot__links a, .d9-foot__legal a):hover { color: var(--br-red); } }
+  .d9-foot__legal { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 20px; }
+  .d9-foot__legal a { min-height: 40px; font-weight: 400; font-size: 13px; color: var(--br-ink-2); line-height: 1.35; white-space: nowrap; }
+  .d9-foot__brand { background: var(--br-ink); color: var(--br-paper); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .d9-foot__brand-in { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .d9-foot__brand img { width: 32px; height: auto; filter: brightness(0) invert(1); opacity: .92; }
+  .d9-foot__brand small { font-family: var(--br-font-b); font-size: 12px; color: var(--br-paper); }
+  @media (hover: hover) and (pointer: fine) { .d9-foot :is(.d9-foot__links a, .d9-foot__legal a):hover { color: var(--br-red); } .d9-visit__map:hover { background: var(--br-ink); color: var(--br-paper); } }
+  @media (max-width: 389px) { .d9-foot__legal { grid-template-columns: 1fr; } }
   @media (min-width: 1024px) {
-    .d9-foot.br-foot { padding: 64px 0 48px; }
-    .d9-visit { grid-template-columns: 400px minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 32px; }
-    .d9-visit__ph { height: 220px; }
-    .d9-foot__links { display: flex; flex-wrap: wrap; gap: 0 28px; }
+    .d9-visit { grid-template-columns: 480px minmax(0, 1fr); gap: 0 48px; align-items: start; padding: 48px 0 40px; }
+    .d9-visit__ph { margin: 0; border-radius: var(--br-r-photo); }
+    .d9-visit__t { padding-top: 0; }
+    .d9-foot__links { gap: 12px 28px; padding: 24px 0; }
     .d9-foot__legal { display: flex; flex-wrap: wrap; gap: 0 24px; }
-    .d9-foot__end { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+    .d9-foot__end { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; }
   }
 </style>

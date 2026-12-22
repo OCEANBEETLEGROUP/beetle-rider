@@ -8,7 +8,7 @@
    4. 新しい部品（src/components/d9/*）……… .d9-*（PlaceCard・Seg・PickCard・CountryGrid・Picto・StoreBand・PriceRows・PriceCells・Ask・Steps）
    G3 フッター・G4 FOLLOW は Footer.astro の中の style（そこだけで完結）。G6 免許は IdpChecker.astro（variant="d9"）。G8 地図は 2 の --map-*。
 
-   声の違い（4-6）: body.v-ebike（E-BIKE・E-MOPED のページ・交通ルール）では角 12・チップは丸・選ぶカードが弾む。色は同じ赤。
+   声の違い（FIX_r4）: 角は E-BIKE も 4px。E-BIKE の POP は動き（弾む・すべる）と数字で出す。
    =========================================================================== */
 
 /* ---------------------------------------------------------------------------
@@ -61,11 +61,11 @@
   --br-g-tap: 8px;                   /* 押す物どうしの間 */
   --br-maxw-d9: 1120px;
 
-  /* 4-4 角（CHOPPER と共通ページ。E-BIKE は下の .v-ebike で替える） */
-  --br-r-card: 6px;
+  /* 4-4 角（FIX_r4 0章: 全部 4px の1つだけ。E-BIKE も同じ） */
+  --br-r-card: 4px;
   --br-r-btn: 4px;
   --br-r-chip: 4px;
-  --br-r-photo: 6px;
+  --br-r-photo: 4px;
 
   /* 部品の高さ */
   --br-h-btn: 56px;                  /* 赤いボタン */
@@ -83,8 +83,6 @@ html:not([lang="ja"]) { --br-fs-body: 16px; }
   }
 }
 @media (min-width: 1280px) { :root { --br-x: 64px; } }
-/* E-BIKE・E-MOPED のページの声（4-4・4-6）: 角は 12・チップと切り替えは丸 */
-.v-ebike { --br-r-card: 12px; --br-r-btn: 12px; --br-r-chip: 999px; --br-r-photo: 12px; }
 
 /* ---------------------------------------------------------------------------
    2. 前の変数の読み替え（前の部品が新しい色と大きさで出るように）
@@ -173,12 +171,12 @@ body.t-paper { background-color: var(--br-paper); }
 html body .br-header.br-header {
   --app-bg: var(--br-paper); --app-fg: var(--br-ink); --app-sunk: var(--br-paper-2); --app-rise: var(--br-card); --app-sel: var(--br-paper-2);
   --app-mute: var(--br-ink-3); --app-soft: var(--br-ink-2); --app-hair: var(--br-line); --app-line: var(--br-line-2);
-  height: var(--br-h-head); background: var(--br-paper); color: var(--br-ink); box-shadow: inset 0 -1px 0 var(--br-line);
+  height: var(--br-h-head); background: var(--br-paper); color: var(--br-ink); box-shadow: inset 0 -2px 0 var(--br-ink);   /* FIX_r4 A4: 下の線は墨 2px（白寄りのまま締める） */
   padding-inline: max(var(--br-x), calc((100% - var(--br-maxw-d9)) / 2));
 }
 html body .br-header.br-header::after { display: none; }
-.br-header .br-header__logo img { height: 18px; width: auto; }
-@media (min-width: 1024px) { .br-header .br-header__logo img { height: 20px; } }
+.br-header .br-header__logo img { height: 20px; width: auto; }
+@media (min-width: 1024px) { .br-header .br-header__logo img { height: 22px; } }
 .br-header :is(.br-hd__lang1, .br-burger) { color: var(--br-ink); background: transparent; box-shadow: none; }
 .br-header :is(.br-hd__lang1, .br-burger):focus-visible { outline: 2px solid var(--br-ink); outline-offset: -2px; }
 .br-header .br-hd__lang1 { font-family: var(--br-font-d); font-weight: 700; font-size: 16px; letter-spacing: .04em; }
@@ -207,7 +205,7 @@ html body .br-drawer.d8-dr {
   transform: translateY(-100%);
 }
 html body .br-drawer.d8-dr.is-open { transform: none; }
-.d8-dr__head { min-height: var(--br-h-head); padding: 0 calc(var(--br-x) - 12px) 0 var(--br-x); box-shadow: inset 0 -1px 0 var(--br-line); }
+.d8-dr__head { min-height: var(--br-h-head); padding: 0 calc(var(--br-x) - 12px) 0 var(--br-x); box-shadow: inset 0 -2px 0 var(--br-ink); }
 .d8-dr__title { color: var(--br-ink-3); }
 .d8-dr__x { color: var(--br-ink); }
 .d8-dr__x:focus-visible svg { box-shadow: 0 2px 0 var(--br-ink); }
@@ -219,6 +217,8 @@ html body .br-drawer.d8-dr.is-open { transform: none; }
 .d8-dr__ride .d9-dr__lic { display: block; margin-top: 2px; font-family: var(--br-font-b); font-weight: 400; font-style: normal; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--br-ink-3); }
 .d8-dr__rows { margin-top: 0; }
 .d8-dr__row { min-height: 56px; border-bottom: 1px solid var(--br-line); color: var(--br-ink); font-size: 18px; }
+/* FIX_r4 A4: 項目は Barlow Condensed 700 の大文字（日本語の字はそのまま） */
+.d8-dr__row, .d8-dr__sub { font-family: var(--br-font-d), var(--br-font-jp); font-weight: 700; font-style: normal; text-transform: uppercase; letter-spacing: .04em; }
 .d8-dr__go, .d8-dr__badge { color: var(--br-ink-3); }
 .d8-dr .br-mgrp.is-open .br-mgrp__chev { color: var(--br-ink); }
 .d8-dr__sub { border-bottom: 1px solid var(--br-line); color: var(--br-ink); }
@@ -228,8 +228,9 @@ html body .br-drawer.d8-dr.is-open { transform: none; }
 .br-backdrop { background: rgba(10, 10, 10, .4); }
 
 /* ---- G3 フッターの外の箱（中身の見た目は Footer.astro の style）: 地は紙の帯。下のバーの下に伸びる所も同じ色 ---- */
-html body .br-footer { background: var(--br-paper-2); color: var(--br-ink); }
-html body:has(.app-bar) .br-footer::after, html:has(.app-bar) body .br-footer::after { background: var(--br-paper-2); }
+html body .br-footer { background: var(--br-paper); color: var(--br-ink); }
+/* FIX_r4 A5: 下のバーの下に伸びる所は、いちばん下の墨の帯の続き */
+html body:has(.app-bar) .br-footer::after, html:has(.app-bar) body .br-footer::after { background: var(--br-ink); }
 
 /* ---- 赤いボタン（主・AppBook）: 高さ 56・赤の地・紙の色の字・右に矢印・下に 3px の濃い赤の段。押す: 2px 下がり段が 1px ---- */
 .d5-book.app-btn {
@@ -242,7 +243,6 @@ html[lang="ja"] .d5-book.app-btn:not(.d5-book--en) { font-size: var(--br-fs-btn-
 .d5-book.app-btn:active, .d5-book.app-btn.is-press, .d5-book.app-btn--pink:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--br-red-low); }
 @media (hover: hover) and (pointer: fine) { .d5-book.app-btn--red:hover, .d5-book.app-btn--pink:hover { background: var(--br-red-hot); } }
 .d5-book.d5-book--s, .app-tabs__cta .d5-book.app-btn { min-height: var(--br-h-btn2); font-size: 18px; box-shadow: 0 3px 0 var(--br-red-low); }
-.v-ebike .d5-book.app-btn { border-radius: 12px; }
 /* 前の d5 の「ピンクの地の上のピンクは墨」をやめる（地がピンクでなくなった） */
 :is(.app-pink, .bg-ebike) .d5-book.app-btn--pink, .app-bar--pink .d5-book.app-btn--pink { background: var(--br-red); }
 .d8-fm-ok, .d8-fm-ok--pink { border-radius: var(--br-r-btn); background: var(--br-red); box-shadow: 0 3px 0 var(--br-red-low); }
@@ -273,8 +273,6 @@ html[lang="ja"] .d5-book.app-btn:not(.d5-book--en) { font-size: var(--br-fs-btn-
 /* ---- タブの行（C2・E2）: 高さ 48・上に貼り付く・選んだ物の下に赤い線 2px ---- */
 .t-paper .app-tabs { background: var(--br-paper); }
 .t-paper .app-tabs__t { min-height: 48px; font-size: var(--br-fs-tab); letter-spacing: .04em; }
-.v-ebike.t-paper .app-tabs__t { border-radius: 999px; }
-.v-ebike.t-paper .app-tabs__t[aria-current="true"] { background: var(--br-red); color: var(--br-paper); box-shadow: none; }
 /* FIX_r1 A2: スマホはタブの行から値段を外す（下のバーに同じ値段がある）＝5つとも入る。今ここの赤は aria-current の1つだけ
    （触る画面では :hover が押した所に残って2つ目の赤になっていた）。続きがあるときは右の端を薄く消す */
 @media (max-width: 1023px) {
@@ -293,7 +291,6 @@ html[lang="ja"] .d5-book.app-btn:not(.d5-book--en) { font-size: var(--br-fs-btn-
   .t-paper .app-tabs__t:not([aria-current="true"]):focus:not(:focus-visible) { color: var(--br-ink); }
 }
 .t-paper .app-tabs__t:not([aria-current="true"]) { box-shadow: none; }
-.v-ebike.t-paper .app-tabs__t:not([aria-current="true"]) { background: transparent; color: var(--br-ink); }
 
 /* ---- G2 下のバー（AppBar）: 地は紙・上に 1px の線・高さ 64＋安全域。左に乗り物と値段・右に赤い「空いてる日を見る」（48・幅は残り全部） ---- */
 html body .app-bar {
@@ -348,14 +345,18 @@ html:not([lang="ja"]) .d9-lead { font-family: var(--br-font-b); }
 .d9-label { margin: 0; font-family: var(--br-font-d); font-weight: 700; font-size: var(--br-fs-label); letter-spacing: .04em; line-height: 1.2; text-transform: uppercase; color: var(--br-ink-2); }
 .d9-note { margin: 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: var(--br-ink-3); }
 .d9-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--br-font-b); font-weight: 600; font-size: 15px; color: var(--br-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* FIX_r4 A10: 矢印の span の前に空き（inline-flex は span の頭の空白を消すため、ここで1か所で空ける） */
+.d9-link > span[aria-hidden="true"] { margin-left: .35em; }
 .d9-link:active { color: var(--br-red); }
 @media (hover: hover) and (pointer: fine) { .d9-link:hover { color: var(--br-red); } }
 
 /* ---- チップ（高さ 32・押せるチップは 44・線 1px・選んだ: 墨の地） ---- */
-.d9-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; box-sizing: border-box; border-radius: var(--br-r-chip); box-shadow: inset 0 0 0 1px var(--br-line-2); font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1; color: var(--br-ink); white-space: nowrap; }
-.d9-chip--ink { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
-.d9-chip--navy { background: var(--br-navy); color: var(--br-paper); box-shadow: none; }
-.d9-chip--red { background: var(--br-red); color: var(--br-paper); box-shadow: none; }
+/* FIX_r4 A3: 札は字だけが既定（線の箱にしない）。箱が要るのは --box（タンデム OK）と --navy（免許あり）だけ */
+.d9-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 0; box-sizing: border-box; border-radius: var(--br-r-chip); box-shadow: none; background: transparent; font-family: var(--br-font-b); font-weight: 700; font-size: 13px; line-height: 1.2; color: var(--br-ink); white-space: nowrap; }
+.d9-chip--box { min-height: 32px; padding: 0 10px; box-shadow: inset 0 0 0 1px var(--br-line-2); background: var(--br-card); }
+.d9-chip--ink { color: var(--br-ink); }
+.d9-chip--navy { min-height: 28px; padding: 0 10px; background: var(--br-navy); color: var(--br-paper); box-shadow: none; }
+.d9-chip--red { color: var(--br-ink); }
 .d9-chip .d9-picto { width: 18px; height: 18px; }
 
 /* ---- 切り替え（Seg）: 高さ 48・2〜3つ・選んだ側は墨の地（E-BIKE は赤の地・丸）・すべる 0.2 秒 ---- */
@@ -364,15 +365,13 @@ html:not([lang="ja"]) .d9-lead { font-family: var(--br-font-b); }
 .d9-seg__b small { font-family: var(--br-font-b); font-weight: 400; font-size: 12px; letter-spacing: 0; text-transform: none; color: inherit; opacity: .8; }
 .d9-seg__b[aria-pressed="true"], .d9-seg__b[aria-selected="true"] { color: var(--br-paper); }
 .d9-seg__knob { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n, 2)); border-radius: var(--br-r-btn); background: var(--br-ink); transform: translateX(calc(100% * var(--i, 0))); transition: transform .2s var(--br-ease); }
-.v-ebike .d9-seg, .d9-seg--pop { border-radius: 999px; }
-.v-ebike .d9-seg__knob, .d9-seg--pop .d9-seg__knob { border-radius: 999px; background: var(--br-red); }
 .d9-seg:not(.is-js) .d9-seg__knob { display: none; }
 .d9-seg:not(.is-js) .d9-seg__b[aria-pressed="true"] { background: var(--br-ink); }
 [data-seg-panel][hidden] { display: none !important; }
 
 /* ---- 選ぶ式のカード（E-BIKE の値段 E3）: 高さ 88・角 12。選んだ: 赤い線 2px・左上に赤い丸の印・1.02 倍に弾んで戻る（0.18 秒） ---- */
 .d9-picks { display: grid; gap: var(--br-g-card); margin: 0; padding: 0; list-style: none; }
-.d9-pick { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 88px; padding: 14px 16px 14px 20px; box-sizing: border-box; width: 100%; border: 0; border-radius: 12px; background: var(--br-card); box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); text-align: left; cursor: pointer; transition: box-shadow .15s; }
+.d9-pick { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 88px; padding: 14px 16px 14px 20px; box-sizing: border-box; width: 100%; border: 0; border-radius: var(--br-r-card); background: var(--br-card); box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); text-align: left; cursor: pointer; transition: box-shadow .15s; }
 .d9-pick__k { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; text-transform: uppercase; }
 .d9-pick__d { grid-column: 1; font-family: var(--br-font-b); font-size: 13px; line-height: 1.45; color: var(--br-ink-2); }
 .d9-pick__p { grid-column: 2; grid-row: 1 / span 2; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: var(--br-fs-num); line-height: 1; white-space: nowrap; }
@@ -427,9 +426,11 @@ a.d9-card:active { background: rgba(10, 10, 10, .04); }
 .d9-place__t { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
 html[lang="ja"] .d9-place__t.d9-jp { font-family: var(--br-font-jp); font-style: normal; font-size: 17px; line-height: 1.3; text-transform: none; }
 .d9-place__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1.3; }
-.d9-place__meta li { display: inline-flex; align-items: center; gap: 4px; }
-.d9-place__meta .d9-picto { width: 16px; height: 16px; }
-.d9-place__go { position: absolute; right: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--br-paper); color: var(--br-paper); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; }
+/* FIX_r4 A3: 丸い枠をやめ矢印の字だけ（20px・紙の色）。ホームの扉 .hm-door__go も同じ形 */
+.d9-place__go, html body .hm-door__go { position: absolute; right: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 0; background: transparent; box-shadow: none; color: var(--br-paper); font-family: var(--br-font-b); font-weight: 600; font-size: 20px; line-height: 1; }
+@media (hover: hover) and (pointer: fine) { html body .hm-door:hover .hm-door__go { background: transparent; color: var(--br-paper); } }
+@media (min-width: 1024px) { html body .hm-door__go { right: 40px; bottom: 40px; font-size: 24px; } }
+@media (max-width: 1023px) { html body .hm-door__go { right: var(--br-x, 20px); bottom: 20px; } }
 .d9-place__below { margin: 8px 0 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.45; color: var(--br-ink-2); }
 .d9-place__d { margin: 8px 0 0; font-family: var(--br-font-b); font-size: var(--br-fs-body); line-height: 1.65; color: var(--br-ink); }
 /* PL（大）: 幅いっぱい（左右の余白なし）・4:5。名前は H2 の字 */
@@ -527,7 +528,6 @@ html:not([lang="ja"]) .d9-step__t { font-family: var(--br-font-d); font-weight: 
 /* ---- G6 免許チェック（国のマス・答え）: IdpChecker.astro variant="d9" ---- */
 .d9-cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-tap); margin: 0; padding: 0; list-style: none; }
 .d9-cgrid__b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.2; text-align: left; cursor: pointer; }
-.v-ebike .d9-cgrid__b { border-radius: 12px; }
 .d9-cgrid__b img { flex: none; width: 28px; height: 21px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--br-line); }
 .d9-cgrid__b[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
 .d9-cgrid__b:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
@@ -616,6 +616,6 @@ html[data-motion="0"] :is(.d9-pick.is-pop, .d9-num-swap.is-in) { animation: none
    送り「‹ 1 / 3 ›」は 44px の丸いボタン（線 1px）。PC は左右の列の間 64px 以上を部品の側で持つ（ページ側の上書きは消してよい） */
 html[lang="ja"] .d8-rv__text { word-break: normal; line-break: strict; overflow-wrap: anywhere; }
 .d8-rv__nav { gap: 12px; margin-left: 0; }
-.d8-rv__nav button { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--br-line-2); font-size: 22px; }
+.d8-rv__nav button { width: 44px; height: 44px; border-radius: var(--br-r-btn); box-shadow: inset 0 0 0 1px var(--br-line-2); font-size: 22px; }
 .d8-rv__count { font-family: var(--br-font-d); font-weight: 700; font-size: 15px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 @media (min-width: 1024px) { .d8-rv { column-gap: 72px; } }
