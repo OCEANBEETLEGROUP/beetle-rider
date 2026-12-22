@@ -33,9 +33,10 @@ const facts = en
 const checks = en
   ? ['I ride a big bike regularly.', 'If it stalls, I can stay calm and restart it.', 'I have time to spare that day.']
   : ['大型二輪に普段から乗っている', '止まっても慌てずにかけ直せる', '予定に余裕がある'];
+// FIX_r2 A1: 免許の決まりは上の免許チェック（C4）と同じなので外した。飲酒は FAQ に無いので1行で残す
 const rules = en
-  ? [['Full motorcycle license required.', 'No engine-size limit. We check it on the day.'], ['No riding after drinking.', 'If alcohol is detected, the ride is cancelled. Fees apply.']]
-  : [['大型二輪免許が必要', '普通二輪では乗れない。当日、免許証を確かめる。'], ['飲酒後の乗車は厳禁', '理由を問わず乗車を断る。キャンセル料がかかる。']];
+  ? [['No riding after drinking.', 'If alcohol is detected, the ride is cancelled. Fees apply.']]
+  : [['飲酒後の乗車は厳禁', '理由を問わず乗車を断る。キャンセル料がかかる。']];
 ---
 <div class="hb9">
   <div class="hb9__head">
@@ -78,36 +79,42 @@ const rules = en
   .hb9__t em { display: block; color: var(--br-red-hot, #E11B2E); }
   .hb9__lead { margin: 12px 0 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; line-height: 1.6; color: var(--br-paper); }
   html:not([lang="ja"]) .hb9__lead { font-family: var(--br-font-b); }
-  .hb9__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin: 32px 0 0; padding: 0; list-style: none; }
-  .hb9__f { display: grid; align-content: start; gap: 6px; padding-top: 16px; border-top: 1px solid rgba(250, 248, 245, .24); }
-  .hb9__f :global(.d9-picto) { color: var(--br-paper); margin-bottom: 4px; }
+  /* FIX_r2 A1（長さ）: スマホは 2×2 のマスをやめ、ピクト 28 を左に置いた4行（字は同じ・折れが減る） */
+  .hb9__facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
+  .hb9__f { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-content: start; padding-top: 14px; border-top: 1px solid rgba(250, 248, 245, .24); }
+  .hb9__f :global(.d9-picto) { grid-row: 1 / span 3; width: 28px; height: 28px; color: var(--br-paper); }
+  .hb9__f > :not(:global(.d9-picto)) { grid-column: 2; }
   .hb9__ft { margin: 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; line-height: 1.35; }
   html:not([lang="ja"]) .hb9__ft { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; text-transform: uppercase; line-height: 1.05; }
   .hb9__fd { margin: 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.55; color: rgba(250, 248, 245, .78); }
   .hb9__fa { display: flex; gap: 6px; margin: 2px 0 0; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1.5; color: var(--br-paper); }
   .hb9__fa span { color: var(--br-red-hot, #E11B2E); }
-  .hb9__self { margin-top: 40px; }
+  .hb9__self { margin-top: 28px; }
   .hb9__sh { color: var(--br-paper); margin-bottom: 8px; }
   html[lang="ja"] .hb9__sh { font-family: var(--br-font-jp); letter-spacing: 0; }
   .hb9__checks { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(250, 248, 245, .24); }
   .hb9__checks li { border-bottom: 1px solid rgba(250, 248, 245, .24); }
-  .hb9__c { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.4; }
+  .hb9__c { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; cursor: pointer; font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.4; }
   .hb9__c input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .hb9__box { flex: none; position: relative; width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--br-paper); transition: background-color .15s; }
   .hb9__c input:checked + .hb9__box { background: var(--br-red); box-shadow: none; }
   .hb9__c input:checked + .hb9__box::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px; border: solid var(--br-paper); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .hb9__c input:focus-visible + .hb9__box { outline: 2px solid var(--br-paper); outline-offset: 3px; }
-  .hb9__go { display: grid; gap: 8px; margin-top: 24px; }
+  .hb9__go { display: grid; gap: 4px; margin-top: 16px; }
   .hb9__link { justify-self: start; color: var(--br-paper); }
-  .hb9__rules { display: grid; gap: 12px; margin: 40px 0 0; padding: 0; list-style: none; }
-  .hb9__rules li { display: grid; gap: 2px; padding-left: 12px; box-shadow: inset 3px 0 0 var(--br-red); }
+  .hb9__rules { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+  .hb9__rules li { display: block; padding-left: 12px; box-shadow: inset 3px 0 0 var(--br-red); line-height: 1.5; }
+  .hb9__rules b { margin-right: 8px; }
   .hb9__rules b { font-family: var(--br-font-jp); font-weight: 700; font-size: 15px; line-height: 1.4; }
   html:not([lang="ja"]) .hb9__rules b { font-family: var(--br-font-b); }
   .hb9__rules span { font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: rgba(250, 248, 245, .78); }
   @media (min-width: 1024px) {
     .hb9 { display: grid; grid-template-columns: 5fr 7fr; gap: 32px 64px; }
     .hb9__head, .hb9__self, .hb9__rules { grid-column: 1; }
-    .hb9__facts { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; gap: 32px; }
+    .hb9__facts { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; gap: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hb9__f { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding-top: 16px; }
+    .hb9__f :global(.d9-picto) { grid-row: auto; width: 40px; height: 40px; margin-bottom: 4px; }
+    .hb9__f > :not(:global(.d9-picto)) { grid-column: 1; }
     .hb9__self { margin-top: 0; }
     .hb9__rules { margin-top: 0; }
     .hb9__go { justify-items: start; }

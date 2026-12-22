@@ -187,8 +187,8 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
               <div><dt>{V.addr}</dt><dd>{sAddr}</dd></div>
               <div><dt>{V.hours}</dt><dd>{sHours}</dd></div>
               <div><dt>{V.tel}</dt><dd>{store.telShown}</dd></div>
-              <div><dt>{en ? 'Station' : '駅から'}</dt><dd>{sWalk}</dd></div>
-              <div><dt>{en ? 'Train' : '電車'}</dt><dd>{sTrain}</dd></div>
+              {/* FIX_r2 A8: 駅からと電車は1行に（字は同じ） */}
+              <div><dt>{en ? 'Getting here' : '行き方'}</dt><dd>{sWalk}{en ? '. ' : '・'}{sTrain}</dd></div>
             </dl>
             <div class="d9-visit__acts">
               <a class="d9-link" href={store.mapUrl} target="_blank" rel="noopener">{V.map} ↗</a>
@@ -256,7 +256,14 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
   .d9-visit__acts { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
   .d9-foot__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
   .d9-foot__links a, .d9-foot__ig a, .d9-foot__legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; text-decoration: none; }
-  .d9-foot__links a { min-height: 40px; }   /* FIX_r1 A10: リンク10個の行を詰める（2列なので横に押せる幅は広い・40 より下げない） */
+  .d9-foot__links a { min-height: 40px; }
+  /* FIX_r2 A8: スマホのリンク10個は3列（4段）。長い名前は2行に折れる（行の高さ 40 のまま） */
+  @media (max-width: 1023px) {
+    .d9-foot.br-foot { padding-top: 32px; }
+    .d9-foot__links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; padding: 12px 0; }
+    .d9-foot__links a { font-size: 14px; line-height: 1.2; }
+    .d9-visit { gap: 12px; padding-bottom: 16px; }
+  }   /* FIX_r1 A10: リンク10個の行を詰める（2列なので横に押せる幅は広い・40 より下げない） */
   .d9-foot__ig { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 0; border-bottom: 1px solid var(--br-line); }
   .d9-foot__ig a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .d9-foot__end { display: grid; gap: 8px; padding-top: 16px; }
