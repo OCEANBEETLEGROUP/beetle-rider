@@ -1,0 +1,160 @@
+---
+/**
+ * /d9-kit/：d9（12/22 夜・段0）の部品の見本（検索に出さない）。段1 の係はここを見て形と props を確かめる。設計の正は ~/brdesign_work/1222night/DESIGN_SPEC.md。
+ * 値段は src/data/prices.ts、写真は src/data/d9photos.ts、店は src/data/store.ts から。予約のボタンは本物（行き先は src/lib/booking.ts）。
+ * ?ebike を付けると E-BIKE の声（角 12・丸いチップ）でも見られるように、下半分に .v-ebike の箱を置いた。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AppBook from '../components/app/AppBook.astro';
+import AppBar from '../components/app/AppBar.astro';
+import Picto from '../components/d9/Picto.astro';
+import PlaceCard from '../components/d9/PlaceCard.astro';
+import Seg from '../components/d9/Seg.astro';
+import PickCards from '../components/d9/PickCards.astro';
+import PriceRows from '../components/d9/PriceRows.astro';
+import PriceCells from '../components/d9/PriceCells.astro';
+import Steps from '../components/d9/Steps.astro';
+import Ask from '../components/d9/Ask.astro';
+import StoreBand from '../components/d9/StoreBand.astro';
+import LicenseCheck from '../components/d9/LicenseCheck.astro';
+import { chopperDay, chopperMulti, chopperLongStay, perDay, ebikePlans, mopedPlans, extras, yen, fromYen } from '../data/prices';
+import { d9ph } from '../data/d9photos';
+
+const lang = 'ja';
+const C = (hours?: number) => ({ cls: 'chopper' as const, plan: 'chopper-day', hours, lang });
+const colors: [string, string, string][] = [
+  ['--br-red', '#C30E23', '主の色・押す所'], ['--br-red-hot', '#E11B2E', '押した・乗せた'], ['--br-red-low', '#8A0A19', 'ボタンの下の段'], ['--br-navy', '#14233F', 'サブ（1画面に1か所）'],
+  ['--br-paper', '#FAF8F5', 'ページの地'], ['--br-paper-2', '#F0EDE8', '帯・フッター'], ['--br-card', '#FFFDFA', 'カードの面'], ['--br-ink', '#0A0A0A', '字・線・暗い帯'],
+  ['--br-brown', '#2D0A0A', '物販の字だけ'], ['--br-beige', '#E4DED3', '物販の地だけ'],
+];
+const dayNote: Record<string, string> = { '4h': '江ノ島・逗子・葉山', '6h': '海沿いをもっと先まで', '8h': '箱根まで日帰り' };
+const pictos = ['clock', 'road', 'tag', 'calendar', 'person', 'card', 'vibe', 'engine', 'tool', 'idp', 'license', 'passport', 'jaf', 'usfj', 'nolicense', 'age', 'speed', 'battery', 'helmet', 'one', 'bag', 'rules', 'pin', 'walk', 'train', 'store', 'toll', 'fuel', 'cock', 'ok', 'ng', 'check', 'arrow', 'out'];
+const ebItems = ebikePlans.map((p, i) => ({
+  v: String(p.hours), k: ['QUICK RIDE', 'CRUISE RIDE', 'ALL DAY RIDE'][i] + ` ${p.hours}H`, d: ['八幡宮と由比ヶ浜へ', '大仏・長谷寺・由比ヶ浜・江ノ島へ', 'まる一日'][i], p: yen(p.yen),
+  label: `${p.hours}時間の空いてる日を見る`, tag: i === 1 ? 'POPULAR' : undefined, prices: { ebike: yen(p.yen), moped: yen(mopedPlans[i].yen) },
+}));
+---
+<BaseLayout title="d9 kit" description="d9 kit" noindex theme="paper" activePage="home">
+  <section class="d9-sec" data-bar-away>
+    <div class="d9-wrap">
+      <p class="d9-label">D9 KIT・12/22 夜・段0</p>
+      <h1 class="d9-h1">THE <em>KIT.</em></h1>
+      <p class="d9-lead">段1 の係が使う部品の見本。設計書の 3-0 と 4 章。</p>
+      <div style="margin-top:24px"><AppBook target={C()} lang={lang} block data-book-at="kit">空いてる日を見る</AppBook></div>
+    </div>
+  </section>
+
+  <section class="d9-sec d9-band">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2">COLORS.</h2><p class="d9-lead">これ以外の色は使わない（写真の中と国旗は別）。</p></div>
+      <ul class="kit-sw">{colors.map(([v, h, r]) => <li><span style={`background:var(${v})`}></span><b>{v}</b><small>{h}・{r}</small></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="d9-sec">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2">TYPE.</h2></div>
+      <p class="d9-h1">H1 44 RIDE.</p>
+      <p class="d9-h2" style="margin-top:12px">H2 34 THE ROAD.</p>
+      <p class="d9-h3" style="margin-top:12px">H3 22 HAKONE</p>
+      <h2 class="d9-h2 d9-jp" style="margin-top:12px">日本語の題は角ゴシックの太字</h2>
+      <p class="d9-lead">題の下の1行は 16px。本文は 15px（英語 16px）・行間 1.65。</p>
+      <p class="d9-note" style="margin-top:8px">注は 13px。これより薄い字は使わない。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center">
+        <a class="d8-btn" href="#">線のボタン（副）<span class="d8-btn__go" aria-hidden="true">→</span></a>
+        <a class="d9-link" href="#">字のリンク →</a>
+        <span class="d9-chip">チップ</span><span class="d9-chip d9-chip--ink">選んだ</span><span class="d9-chip d9-chip--navy">US FORCES</span><span class="d9-chip d9-chip--red">POPULAR</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="d9-sec" id="price">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2">PRICE.</h2><p class="d9-lead">C3: 切り替え＋値段の行（DAY も MULTI も同じ形）</p></div>
+      <Seg group="kitprice" label="値段の種類" items={[{ v: 'day', t: 'DAY RIDE', s: 'その日に返す' }, { v: 'multi', t: 'MULTI-DAY', s: '2日から' }]} />
+      <div style="margin-top:16px" data-seg-group="kitprice" data-seg-panel="day">
+        <PriceRows rows={chopperDay.map((d) => ({ k: `${d.hours}H`, n: dayNote[d.key], p: yen(d.yen), rec: d.hours === 8, target: C(d.hours) }))} />
+      </div>
+      <div style="margin-top:16px" data-seg-group="kitprice" data-seg-panel="multi">
+        <PriceRows rows={chopperMulti.slice(0, 6).map((m) => ({ k: `${m.days} DAYS`, p: yen(m.yen), sub: `1日あたり 約${yen(perDay(m))}`, target: { cls: 'chopper' as const, plan: 'chopper-multiday', lang } }))} />
+        <p class="d9-note" style="margin-top:12px">{chopperLongStay.fromDay}日目から 1日 +{yen(chopperLongStay.perDay)}（{chopperLongStay.maxDays}日まで）</p>
+      </div>
+      <h3 class="d9-h3" style="margin-top:40px">H2: 値段のマス</h3>
+      <div class="d9-card" style="margin-top:12px">
+        <p class="d9-h3">CHOPPER <span class="d9-chip" style="vertical-align:middle">大型二輪</span></p>
+        <div style="margin-top:12px"><PriceCells cells={chopperDay.map((d) => ({ k: `${d.hours}H`, p: yen(d.yen), target: C(d.hours) }))} /></div>
+        <p class="d9-note" style="margin-top:8px">2日から {yen(fromYen.chopperMulti)}・免責補償 1日 +{yen(extras.chopperWaiverPerDay)}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="d9-sec d9-band">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2">PLACES TO RIDE.</h2><p class="d9-lead">G7: PL → PM 2枚 → PW</p></div>
+      <ul class="d9-places">
+        <PlaceCard size="pl" href="#" {...d9ph('dest', 'hak_lake')} name="HAKONE" meta={[{ i: 'clock', t: '鎌倉から 90分' }, { i: 'tag', t: `8時間 ${yen(chopperDay[2].yen)}` }]} />
+        <PlaceCard size="pm" href="#" {...d9ph('dest', 'eno_sunset')} name="ENOSHIMA" below={`15分 · 4時間 ${yen(chopperDay[0].yen)}`} />
+        <PlaceCard size="pm" href="#" {...d9ph('dest', 'fuji_snow')} name="MT. FUJI" below="2時間 · 2日から" />
+        <PlaceCard size="pw" href="#" {...d9ph('dest', 'night_elev')} name="TOKYO NIGHT" meta={[{ i: 'clock', t: '70分' }]} />
+      </ul>
+    </div>
+  </section>
+
+  <section class="d9-sec">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2">HOW TO BOOK.</h2><p class="d9-lead">H5: 横に3つ（入力欄の見本は置かない）</p></div>
+      <Steps form="row" items={[{ i: 'calendar', t: '日にちを選ぶ', d: '空いている日だけ選べる' }, { i: 'person', t: '名前を入れる', d: '乗る人と免許' }, { i: 'card', t: 'カードで払う', d: 'その場で確定' }]} />
+      <h3 class="d9-h3" style="margin-top:40px">C8: 縦の線でつないだ5つ</h3>
+      <div style="margin-top:16px"><Steps form="line" items={[{ i: 'store', t: '店に着く', d: '15分前・免許の原本とパスポート' }, { i: 'engine', t: 'エンジンのかけ方を教わる', d: 'スタッフが1台ずつ' }, { i: 'road', t: '慣らし運転と写真', d: 'スタッフが先導して近くのスポットまで' }, { i: 'clock', t: '走る', d: '返す時刻までに戻る' }, { i: 'fuel', t: 'ガソリンを入れて返す', d: 'タンクの 9割まで・ハイオク' }]} /></div>
+    </div>
+  </section>
+
+  <div class="v-ebike">
+    <section class="d9-sec d9-band">
+      <div class="d9-wrap">
+        <div class="d9-head"><h2 class="d9-h2">E-BIKE VOICE.</h2><p class="d9-lead">E3: 切り替え（丸）＋選ぶ式のカード＋ボタン1本。角 12</p></div>
+        <Seg group="kitride" pop label="乗り物" items={[{ v: 'ebike', t: 'E-BIKE', s: '免許なし・16歳から' }, { v: 'moped', t: 'E-MOPED', s: '原付の免許' }]} />
+        <div style="margin-top:16px">
+          <PickCards group="kiteb" value="4" switchGroup="kitride" items={ebItems} switchTargets={{ ebike: { cls: 'ebike_tokutei', plan: 'ebike-hourly' }, moped: { cls: 'moped1', plan: 'moped1-hourly' } }}>
+            <AppBook slot="go" target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', hours: 4, lang }} lang={lang} block data-book-at="kit-pick">4時間の空いてる日を見る</AppBook>
+          </PickCards>
+        </div>
+        <h3 class="d9-h3" style="margin-top:40px">E6: 2列×2段のマス</h3>
+        <div style="margin-top:16px"><Steps form="grid" items={[{ i: 'store', t: '10分前に店へ' }, { i: 'helmet', t: '荷物を預ける・ヘルメット' }, { i: 'rules', t: 'ルールを3つ', d: '信号は車の信号・車道の左端・右折は二段階', wide: true }, { i: 'battery', t: '走る', d: `延長 15分 ${yen(extras.ebikeLatePer15min)}` }]} /></div>
+        <div style="display:flex;gap:24px;margin-top:24px;align-items:flex-end">
+          <img src={d9ph('ebike', 'ebike_0008').src} alt="E-BIKE（横）" width="240" height="172" style="width:240px;height:auto" />
+          <img src={d9ph('ebike', 'ebike_0007').src} alt="E-BIKE（斜め）" width="160" height="143" style="width:160px;height:auto" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <LicenseCheck lang={lang} ride="chopper" id="kit-lic" />
+
+  <section class="d9-sec d9-band">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2">PICTOS.</h2><p class="d9-lead">G9: 線 2px・墨・強調は赤だけ</p></div>
+      <ul class="kit-pic">{pictos.map((n) => <li><Picto name={n} size={40} /><small>{n}</small></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="d9-sec d9-ink">
+    <div class="d9-wrap">
+      <h2 class="d9-h2">THINK YOU CAN <em>HANDLE THIS?</em></h2>
+      <p class="d9-lead" style="color:var(--br-on-ink-2)">墨の帯（C7）。写真は使わない</p>
+    </div>
+  </section>
+
+  <StoreBand lang={lang} />
+  <Ask lang={lang} links={{ price: '#price', license: '#kit-lic', avail: '#', access: '/access/' }} />
+  <AppBar pick lang={lang} label="予約" />
+</BaseLayout>
+<style>
+  .kit-sw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .kit-sw li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; align-items: center; font-family: var(--br-font-b); font-size: 13px; }
+  .kit-sw span { grid-row: span 2; width: 40px; height: 40px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--br-line); }
+  .kit-sw small { color: var(--br-ink-2); }
+  .kit-pic { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 8px; margin: 0; padding: 0; list-style: none; }
+  .kit-pic li { display: grid; justify-items: center; gap: 4px; font-family: var(--br-font-b); font-size: 12px; color: var(--br-ink-2); }
+  @media (min-width: 1024px) { .kit-sw { grid-template-columns: repeat(5, minmax(0, 1fr)); } .kit-pic { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+</style>

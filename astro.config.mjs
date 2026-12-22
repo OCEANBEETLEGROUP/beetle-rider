@@ -13,7 +13,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // 期間限定の特設ページ（noindex）と、部品の見本（/d4-kit/・/d8-kit/・noindex・本番に出す前に消すかはまとめ役）はサイトマップに載せない
-      filter: (page) => !page.includes('/beetle-run') && !page.includes('/d4-kit') && !page.includes('/d8-kit/'),
+      filter: (page) => !page.includes('/beetle-run') && !page.includes('/d4-kit') && !page.includes('/d8-kit/') && !page.includes('/d9-kit/'),
       i18n: {
         defaultLocale: 'ja',
         locales: {
