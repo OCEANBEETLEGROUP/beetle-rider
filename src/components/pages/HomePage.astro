@@ -30,6 +30,7 @@ import HomeJournal from '../home/HomeJournal.astro';
 import HomePrice from '../home/HomePrice.astro';
 import HomePlaces from '../home/HomePlaces.astro';
 import Steps from '../d9/Steps.astro';
+import Picto from '../d9/Picto.astro';
 import Ask from '../d9/Ask.astro';
 import StoreBand from '../d9/StoreBand.astro';
 import LicenseCheck from '../d9/LicenseCheck.astro';
@@ -90,7 +91,7 @@ import { rs } from '../../lib/rs';
 const cancelLine = L(`${tt(lang, 'common.freeCancelChopper')}（E-BIKE と E-MOPED は24時間前まで）。`, `${tt(lang, 'common.freeCancelChopper')} (E-BIKE and E-MOPED: up to 24 hours before).`);
 const howItems = en
   ? [{ i: 'calendar', t: 'Pick a date', d: 'Only open dates show.' }, { i: 'person', t: 'Your details', d: 'Riders and license.' }, { i: 'card', t: 'Pay by card', d: 'Confirmed on the spot.' }]
-  : [{ i: 'calendar', t: '日にちを選ぶ', d: '空いた日だけ出ます' }, { i: 'person', t: '名前を入れる', d: '乗る人と免許' }, { i: 'card', t: 'カードで払う', d: 'その場で確定' }];
+  : [{ i: 'calendar', t: '日にちを選ぶ', d: '空いた日だけ表示' }, { i: 'person', t: '名前を入れる', d: '乗る人と免許' }, { i: 'card', t: 'カードで払う', d: 'その場で確定' }];
 import { heroLqip } from '../../data/heroLqip';
 ---
 
@@ -138,7 +139,8 @@ import { heroLqip } from '../../data/heroLqip';
         <p class="d9-lead">{L('予約は3つで済みます。', 'Three steps. That is it.')}</p>
       </div>
       <Steps form="row" items={howItems} />
-      <p class="d9-note hm9-how__c">{cancelLine}</p>
+      {/* B4: 取り消しは安心の材料＝灰色の小さい字にせず、Picto（check）つきの行に上げる */}
+      <p class="hm9-how__c"><Picto name="check" /><span set:html={cancelLine.replace(/(E-BIKE|E-MOPED)/g, '<span class="hm-nw">$1</span>')} /></p>
       <div class="hm9-how__go"><AppBook home lang={lang} block data-book-at="home-how">{L('空いてる日を見る', 'CHECK OPEN DATES')}</AppBook></div>
     </div>
   </section>
@@ -169,7 +171,7 @@ import { heroLqip } from '../../data/heroLqip';
         </div>
         <div>
           <AppBook target={bookE} lang={lang} small block data-book-at="home-two-ebike">E-BIKE</AppBook>
-          <p class="d9-note">{L(`2時間 ${pE} から・E-MOPED もここから`, `From ${pE} / 2H. E-MOPED too.`)}</p>
+          <p class="d9-note">{L(`2時間 ${pE} から`, `From ${pE} / 2H`)}</p>
         </div>
       </div>
     </div>
@@ -240,7 +242,7 @@ import { heroLqip } from '../../data/heroLqip';
   @media (min-width: 1280px) { .hm-door__t, .hm-door--e .hm-door__t { font-size: 72px; } }
 
   /* ---- H5 予約の流れ ---- */
-  .hm9-how__c { margin: 24px 0 0; }
+  .hm9-how__c { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; margin: 24px 0 0; padding: 14px 0; border-top: 1px solid var(--br-line); border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.55; color: var(--br-ink); }
   .hm9-how__go { margin-top: 16px; }
   @media (min-width: 1024px) { .hm9-how__go { max-width: 420px; } }
 

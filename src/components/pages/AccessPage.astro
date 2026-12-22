@@ -31,12 +31,13 @@ import AppBook from '../app/AppBook.astro';
 import D8Head from '../d8/D8Head.astro';
 import D8Section from '../d8/D8Section.astro';
 import D8Btn from '../d8/D8Btn.astro';
-import D8PhotoCard from '../d8/D8PhotoCard.astro';
 import { getSiteConfig } from '../../lib/microcms';
 import { storeFromCms, hoursText } from '../../data/store';
 import PlaceCard from '../d9/PlaceCard.astro';
 import StoreBand from '../d9/StoreBand.astro';
 import Ask from '../d9/Ask.astro';
+import Picto from '../d9/Picto.astro';
+import { fromYen, yen } from '../../data/prices';
 import { d9ph } from '../../data/d9photos';
 import { bookingHomeUrl } from '../../lib/booking';
 import { getLangFromUrl, localePath } from '../../i18n/config';
@@ -83,7 +84,7 @@ const L = en ? {
   lugBtn: 'BOOK LUGGAGE STORAGE (BOUNCE)',
   // d5 sloppy_list 47: 英語のページは ja. の付かない bounce.com（同じ店の画面。言葉は見る人のブラウザに合わせて出る＝12/18 日本語のブラウザで開いて日本語で出た）
   lugHref: 'https://bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
-  pickSub: '5 minutes on foot from Kamakura Station.',
+  pickSub: 'Pick a ride, then see open dates.',  lugLink: 'Book on Bounce',
   chopperCta: 'CHECK OPEN DATES', chopperSub: 'Motorcycle license needed',
   ebikeCta: 'CHECK OPEN DATES', ebikeSub: 'No license · Ages 16+',
   chopperPage: 'Chopper page', ebikePage: 'E-Bike page',
@@ -110,7 +111,7 @@ const L = en ? {
   lugBounce: ['ライド前後', '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'],
   lugBtn: 'Bounceで荷物預かりを予約',
   lugHref: 'https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
-  pickSub: '鎌倉駅から歩いて5分。',
+  pickSub: '乗り物を選んで、空いてる日を見る。',  lugLink: 'Bounce で予約',
   chopperCta: '空いてる日を見る', chopperSub: '大型二輪免許',
   ebikeCta: '空いてる日を見る', ebikeSub: '免許不要・16歳から',
   chopperPage: 'CHOPPER のページ', ebikePage: 'E-BIKE のページ',
@@ -216,37 +217,36 @@ const L = en ? {
     </div>
   </section>
 
-  {/* 3 LUGGAGE 荷物預かり: 左4列に題・右8列に行2つと線のボタン */}
-  <D8Section labelledby="ac-lug-t">
-    <div class="d8-split d8-split--48 ac8-lug">
-      <D8Head title={L.lugTitle} sub={L.lugSub || undefined} id="ac-lug-t" noMargin />
-      <div>
-        <ul class="d8-list ac8-lug__list">
-          <li>{L.lugRide[0]}<small>{L.lugRide[1]}</small></li>
-          <li>{L.lugBounce[0]}<small>{L.lugBounce[1]}</small></li>
-        </ul>
-        <div class="ac8-lug__go"><D8Btn href={L.lugHref} out jp={!en}>{L.lugBtn}</D8Btn></div>
-      </div>
+  {/* 3 LUGGAGE 荷物預かり（B2）: 行の頭に Picto・Bounce は字のリンクを行の右に */}
+  <section class="d9-sec ac9-lug" aria-labelledby="ac-lug-t">
+    <div class="d9-wrap">
+      <div class="d9-head"><h2 class="d9-h2" id="ac-lug-t">{L.lugTitle}</h2>{L.lugSub && <p class="d9-lead">{L.lugSub}</p>}</div>
+      <ul class="ac9-lug__rows">
+        <li><Picto name="bag" size={40} /><div><b>{L.lugRide[0]}</b><span>{L.lugRide[1]}</span></div></li>
+        <li><Picto name="clock" size={40} /><div><b>{L.lugBounce[0]}</b><span>{L.lugBounce[1]}</span></div><a class="ac9-lug__a" href={L.lugHref} target="_blank" rel="noopener">{L.lugLink}<span aria-hidden="true"> ↗</span></a></li>
+      </ul>
     </div>
-  </D8Section>
+  </section>
 
   {/* A7 物販（G10・茶色とベージュはこことホームだけ） */}
   <StoreBand lang={lang} />
 
-  {/* 4 Pick Your Ride.（写真のカード2枚）。写真と名前はページへ・ボタンは予約の画面へ（AppBook・リンクを入れ子にしない） */}
-  <D8Section labelledby="ac-pick-t" flush="top">
-    <D8Head title="PICK YOUR RIDE." sub={L.pickSub} id="ac-pick-t" />
-    <div class="d8-split ac8-pick">
-      <div class="ac8-pick__c">
-        <D8PhotoCard href={localePath('/chopper', lang)} src="/assets/chopper/promo/R0006459.webp" alt={en ? 'A rider with a chopper' : 'チョッパーとお客さん'} ratio="16/9" title="1 of 1. Your Machine Awaits." size="l" sub={L.chopperSub} objectPosition="50% 40%" sizes="(min-width: 768px) 50vw, 100vw" />
-        <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="access-pick-chopper">{L.chopperCta}</AppBook>
-      </div>
-      <div class="ac8-pick__c">
-        <D8PhotoCard href={localePath('/ebike', lang)} src="/assets/ebike/ebike0035.webp" alt={en ? 'Riders with e-bikes in Kamakura' : '鎌倉で E-BIKE に乗るお客さん'} ratio="16/9" title="No License. Just Ride." size="l" sub={L.ebikeSub} objectPosition="65% 70%" sizes="(min-width: 768px) 50vw, 100vw" />
-        <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} block data-book-at="access-pick-ebike">{L.ebikeCta}</AppBook>
+  {/* 4 PICK YOUR RIDE（B2）: ホームの締めと同じ部品（題＋小さい赤いボタン2つ・各 48）。前の「1 OF 1」の写真カードと幅いっぱいのボタン2本はやめた */}
+  <section class="d9-sec d9-band ac9-pick" aria-labelledby="ac-pick-t">
+    <div class="d9-wrap">
+      <div><h2 class="d9-h2" id="ac-pick-t">PICK YOUR RIDE.</h2><p class="d9-lead">{L.pickSub}</p></div>
+      <div class="ac9-pick__btns">
+        <div>
+          <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} lang={lang} small block data-book-at="access-pick-chopper">CHOPPER</AppBook>
+          <p class="d9-note">{en ? `From ${yen(fromYen.chopper)} / 4H` : `4時間 ${yen(fromYen.chopper)} から`}</p>
+        </div>
+        <div>
+          <AppBook target={{ cls: 'ebike_tokutei', plan: 'ebike-hourly', lang }} lang={lang} small block data-book-at="access-pick-ebike">E-BIKE</AppBook>
+          <p class="d9-note">{en ? `From ${yen(fromYen.ebike)} / 2H` : `2時間 ${yen(fromYen.ebike)} から`}</p>
+        </div>
       </div>
     </div>
-  </D8Section>
+  </section>
 
   {/* G5 ASK（W65） */}
   <Ask lang={lang} links={{ price: localePath('/', lang) + '#price', license: localePath('/', lang) + '#licenseCheck', avail: bookingHomeUrl(lang) }} />
@@ -432,16 +432,23 @@ const L = en ? {
   .ac-band .ac-tripcard { border-radius: 0; }
   .ac-band__head .d8-h2, .ac-band__head .d8-lead { color: var(--map-ink); }
 
-  /* ---- 3 LUGGAGE ---- */
-  .ac8-lug { align-items: start; }
-  .ac8-lug__list > li:first-child { border-top: 1px solid var(--d8-line); }
-  .ac8-lug__list small { font-size: 15px; line-height: 1.6; }
-  .ac8-lug__go { margin-top: 24px; }
+  /* ---- 3 LUGGAGE（B2） ---- */
+  .ac9-lug__rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--br-line); }
+  .ac9-lug__rows > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
+  .ac9-lug__rows b { display: block; font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.4; }
+  .ac9-lug__rows span { display: block; font-size: 14px; line-height: 1.6; color: var(--br-ink-2); }
+  .ac9-lug__a { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+  @media (min-width: 768px) { .ac9-lug__rows > li { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; } .ac9-lug__a { grid-column: 3; } }
 
-  /* ---- 4 Pick Your Ride. ---- */
-  .ac8-pick { gap: 44px var(--d8-gap-card); }
-  .ac8-pick__c { display: grid; gap: 20px; align-content: start; }
-  @media (min-width: 1024px) { .ac8-pick { gap: var(--d8-gap-card); } }
+  /* ---- 4 PICK YOUR RIDE（B2・ホームの締めと同じ） ---- */
+  .ac9-pick .d9-h2 { margin: 0; }
+  .ac9-pick .d9-lead { margin: 8px 0 0; }
+  .ac9-pick__btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .ac9-pick__btns .d9-note { margin: 8px 0 0; }
+  @media (min-width: 1024px) {
+    .ac9-pick .d9-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+    .ac9-pick__btns { margin-top: 0; gap: 20px; }
+  }
 
   /* スマホの下のバー: 線のボタン1つ */
   :global(.ac8-bar .d8-btn) { min-height: 52px; }
