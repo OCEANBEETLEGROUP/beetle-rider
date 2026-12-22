@@ -322,10 +322,13 @@
     };
     // FIX_r1 A2: 続きが右にあるときだけ右の端を薄く消す（.is-more）
     if (rail) { const more = () => rail.classList.toggle('is-more', rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 4); rail.addEventListener('scroll', more, { passive: true }); window.addEventListener('resize', more); more(); }
+    // FIX_r2 A6: 区画の題（h2 か頭の箱）がタブの行の下 80px に入ったら、その区画のタブにする（区画の上の余白の分だけ遅れていた）
+    const heads = secs.map((s) => (s ? (s.querySelector<HTMLElement>('h2, .d9-head, .app-head') || s) : null));
     const onScroll = () => {
-      const y = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 130) + 24;
+      const tb = tabs.getBoundingClientRect().bottom;
+      const y = (tb > 0 ? tb : (parseFloat(getComputedStyle(root).scrollPaddingTop) || 130)) + 80;
       let best = 0;
-      if (!finished) secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= y) best = i; });
+      if (!finished) heads.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= y) best = i; });
       setTab(best);
     };
     window.addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });

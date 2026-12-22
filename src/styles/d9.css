@@ -282,7 +282,11 @@ html[lang="ja"] .d5-book.app-btn:not(.d5-book--en) { font-size: var(--br-fs-btn-
   .app-tabs--pin .app-tabs__rail::after { display: none; }
   .t-paper .app-tabs__rail { gap: 0; }
   .t-paper .app-tabs__t { padding: 0 10px; }
-  .t-paper .app-tabs__rail.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  /* FIX_r2 A6: 消え際を 28 → 40px（切れたタブの字が薄く消えていくのが見える） */
+  .t-paper .app-tabs__rail.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  /* FIX_r2 A6: タブが2つ（SPOTS）は半分ずつ（Seg と同じ割り方・右を空けない） */
+  .app-tabs--two .app-tabs__rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-tabs--two .app-tabs__t { justify-content: center; text-align: center; }
 }
 @media (hover: none), (pointer: coarse) {
   .t-paper .app-tabs__t:not([aria-current="true"]):hover { color: var(--br-ink); background: transparent; }
@@ -476,9 +480,11 @@ a.d9-place:active .d9-place__ph img { transform: scale(1.02); }
 html:not([lang="ja"]) .d9-step__t { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 18px; text-transform: uppercase; }
 .d9-step__d { margin: 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: var(--br-ink-2); }
 /* FIX_r1 A4: 横に並ぶ手順（row）は、題・下の字とも1行（折らない）・段の間に細い線と矢印＝「3つで済む」を形で */
-.d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step__t, .d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step__d { white-space: nowrap; }
-.d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step:not(:last-child) .d9-step__top::after { content: ""; flex: 1 1 auto; height: 1px; margin-right: calc(var(--br-g-card) * -1 + 2px); background: var(--br-line-2); }
-.d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step:not(:last-child) .d9-step__top::before { content: ""; order: 3; flex: none; width: 6px; height: 6px; margin-left: -12px; margin-right: calc(var(--br-g-card) * -1 + 2px); border-top: 1px solid var(--br-ink-2); border-right: 1px solid var(--br-ink-2); rotate: 45deg; }
+/* FIX_r2 A10: 題は1行のまま・下の字は2行まで折れる（長い文で隣の段に重なり画面の外へ出ていた＝英語のホーム） */
+.d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step__t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step__d { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step:not(:last-child) .d9-step__top::after { content: ""; flex: 1 1 auto; height: 1px; margin-right: 8px; background: var(--br-line-2); }   /* FIX_r2 A10: 線は次の段のピクトの手前で止める（前は次のピクトを貫いた） */
+.d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step:not(:last-child) .d9-step__top::before { content: ""; order: 3; flex: none; width: 6px; height: 6px; margin-left: -14px; margin-right: 8px; border-top: 1px solid var(--br-ink-2); border-right: 1px solid var(--br-ink-2); rotate: 45deg; }
 /* 縦の線でつないだ行（C8 当日） */
 .d9-steps--line { --cols: 1; gap: 0; }
 .d9-steps--line .d9-step { position: relative; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding-bottom: 18px; }
@@ -520,14 +526,14 @@ html:not([lang="ja"]) .d9-step__t { font-family: var(--br-font-d); font-weight: 
 
 /* ---- G6 免許チェック（国のマス・答え）: IdpChecker.astro variant="d9" ---- */
 .d9-cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-tap); margin: 0; padding: 0; list-style: none; }
-.d9-cgrid__b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.2; text-align: left; cursor: pointer; }
+.d9-cgrid__b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.2; text-align: left; cursor: pointer; }
 .v-ebike .d9-cgrid__b { border-radius: 12px; }
 .d9-cgrid__b img { flex: none; width: 28px; height: 21px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--br-line); }
 .d9-cgrid__b[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
 .d9-cgrid__b:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .d9-cgrid__b:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 1px var(--br-ink); } }
 .d9-cother { position: relative; margin-top: var(--br-g-tap); }
-.d9-cother select { display: block; width: 100%; min-height: 52px; padding: 0 44px 0 14px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.d9-cother select { display: block; width: 100%; min-height: 48px; padding: 0 44px 0 14px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; appearance: none; -webkit-appearance: none; cursor: pointer; }
 .d9-cother::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--br-ink); border-bottom: 2px solid var(--br-ink); rotate: 45deg; pointer-events: none; }
 .d9-cother select:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
 .d9-ans { margin-top: 16px; }   /* FIX_r2 A1: 答えの行の上下を詰める（24→16・表の行 10→7・ボタンの上 20→14） */

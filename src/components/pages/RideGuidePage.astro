@@ -345,14 +345,28 @@ const IC = [
           {/* 例外の注意書き（12/08 TAKE「注意書き程度でいい。イラストいらない」・文は前のまま） */}
           <figcaption class="rg-note"><Mark k="warn" /><span set:html={b(L.red)} /></figcaption>
         </figure>
-        <ul class="rg-list">
-          {L.r2rows.map((r) => (
-            <li class:list={['rg-row', `rg-row--${r.k}`]}>
-              <Mark k={r.k} />
-              <p set:html={b(r.t)} />
-            </li>
-          ))}
-        </ul>
+        {/* FIX_r2 A9: ○×の2行（ハイオク・レギュラーと軽油）＋注意の1行（入れ間違い）だけ出し、残りの4行は料金所と同じ「くわしく」の中へ */}
+        <div>
+          <ul class="rg-list">
+            {[1, 2, 6].map((n) => L.r2rows[n]).filter(Boolean).map((r) => (
+              <li class:list={['rg-row', `rg-row--${r.k}`]}>
+                <Mark k={r.k} />
+                <p set:html={b(r.t)} />
+              </li>
+            ))}
+          </ul>
+          <details class="rg-more">
+            <summary>{en ? 'More: tank size, returning full, nearest station' : 'くわしく（タンクの大きさ・9割で返す・近くのスタンド）'}</summary>
+            <ul class="rg-list">
+              {L.r2rows.filter((_, n) => ![1, 2, 6].includes(n)).map((r) => (
+                <li class:list={['rg-row', `rg-row--${r.k}`]}>
+                  <Mark k={r.k} />
+                  <p set:html={b(r.t)} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
       </div>
     </D8Section>
 
@@ -381,8 +395,9 @@ const IC = [
       {/* かからない時（手順と同じ並び: 印・文・写真） */}
       <div class="rg-tr">
         <h3 class:list={['d8-h3', !en && 'd8-jp']}>{L.trTitle}</h3>
+        {/* FIX_r2 A9: 最初の1行と「それでもダメ」だけ出し、写真つきの「すぐ止まる」は「くわしく」の中へ */}
         <ul class="rg-steps">
-          {L.tr.map((r) => (
+          {L.tr.filter((r, n) => n === 0 || r.help).map((r) => (
             <li class:list={['rg-step', r.ph && 'rg-step--ph']}>
               <Mark k="info" />
               <p class="rg-step__t"><strong>{r.k}</strong>{en ? ': ' : '：'}{r.help ? <a class="d8-link" href="#help">{r.v}</a> : r.v}</p>
@@ -397,6 +412,25 @@ const IC = [
             </li>
           ))}
         </ul>
+        <details class="rg-more">
+          <summary>{en ? 'More: if it stalls right away' : 'くわしく（すぐ止まるとき）'}</summary>
+          <ul class="rg-steps">
+            {L.tr.filter((r, n) => n !== 0 && !r.help).map((r) => (
+              <li class:list={['rg-step', r.ph && 'rg-step--ph']}>
+                <Mark k="info" />
+                <p class="rg-step__t"><strong>{r.k}</strong>{en ? ': ' : '：'}{r.v}</p>
+                {r.ph && (
+                  <div class="rg-step__ph">
+                    <figure class="rg-fig">
+                      <span class="rg-fig__img"><img src={src(r.ph.n)} srcset={srcset(r.ph.n)} sizes="(min-width: 1024px) 280px, 44vw" width="800" height="599" alt={r.ph.cap} loading="lazy" decoding="async" /></span>
+                      <figcaption class:list={['rg-cap', en && 'rg-cap--en']}>{r.ph.cap}</figcaption>
+                    </figure>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </D8Section>
 
@@ -584,9 +618,11 @@ const IC = [
   .rg-cock__type { margin: 0 0 12px; color: var(--d8-ink2); }
   .rg-cock__ph { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
+  /* FIX_r2 A9: その他のピクトを 28px に（前は 20px ほどで小さかった） */
+  .rg-other :global(.d9-picto) { width: 28px; height: 28px; flex: none; }
   /* ---- その他: 左に題・右に答え（線の行） ---- */
   .rg-other { margin: 0; border-top: 2px solid var(--d8-rule); }
-  .rg-other__row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); }
+  .rg-other__row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); }
   .rg-other__row > :global(.d9-picto) { grid-row: 1 / span 2; margin-top: 2px; }
   .rg-other__row dd { grid-column: 2; }
   /* FIX_r1 A9: 料金所の「くわしく」 */
@@ -616,7 +652,7 @@ const IC = [
   :global(.rg-bar .d8-btn) { min-height: 52px; }
 
   @media (min-width: 768px) {
-    .rg-other__row { grid-template-columns: 24px minmax(0, 4fr) minmax(0, 8fr); gap: 32px; }
+    .rg-other__row { grid-template-columns: 28px minmax(0, 4fr) minmax(0, 8fr); gap: 32px; }
     .rg-other__row > :global(.d9-picto) { grid-row: auto; }
     .rg-other__row dd { grid-column: 3; }
     .rg-step { grid-template-columns: 48px minmax(0, 1fr); }

@@ -205,7 +205,7 @@ const plansD5 = dest === 'hakone'
     ];
 const fleetPrice = dest === 'hakone' ? `${yenP(chopperDay[2].yen)} / 8H` : `${yenP(m2.yen)} / 2 DAYS`;
 const destTabs = [
-  { label: 'ABOUT', href: '#route' },
+  // FIX_r2 A6: ABOUT（#route）は最初の画面がそれなので外した＝5つで 390 に近く収まる
   { label: 'PRICE', href: '#price' },
   { label: 'SPOTS', href: '#spots' },
   { label: 'ON THE ROAD', href: '#care' },
@@ -253,7 +253,9 @@ const RIDE_PH = {
   hakone: { src: '/assets/after-run/d8/run-05.webp', w: 1600, h: 900, pos: '50% 50%', alt: { ja: '箱根の山の道を列になって走るチョッパー', en: 'A line of choppers on a mountain road in Hakone' }, cap: { ja: '箱根の山の道。BEETLE RUN（2026年12月8日）', en: 'A mountain road in Hakone. BEETLE RUN, Dec 8, 2026.' } },
   // FIX_r1 A8: 富士・夜は行き先そのものの自社の写真がまだ無い＝写真の下に「何の写真か」を必ず書く（朝の報告で写真を頼む）
   fuji: { src: '/assets/chopper/promo/2512080008.webp', w: 4500, h: 3000, pos: '50% 40%', alt: { ja: '江ノ島と富士山を背に並んだチョッパー', en: 'Choppers lined up with Enoshima and Mt. Fuji behind' }, cap: { ja: '出発は鎌倉の海沿いから。江ノ島の向こうに、これから向かう富士。', en: 'You start on the Kamakura coast, with Mt. Fuji ahead past Enoshima.' } },
-  nightrun: { src: '/assets/chopper/promo/IMG_9513_1.webp', w: 1920, h: 1280, pos: '50% 60%', alt: { ja: '海沿いの道を列になって走るチョッパー', en: 'A line of choppers on the coast road' }, cap: { ja: '出発は鎌倉の海沿いから（写真は昼）。横浜を抜けて C1 へ。', en: 'You start on the Kamakura coast (shot by day), then through Yokohama to the C1.' } },
+  // FIX_r2 A3: 夜の話の区画に昼の写真は置かない（要点4行で成り立つ・上の写真は夜の高架・すぐ下の THE SPOTS に夜の写真2枚）。夜の出発か夜の PA の自社の写真が来たらここに戻す
+  nightrun: null as null | { src: string; w: number; h: number; pos: string; alt: { ja: string; en: string }; cap?: { ja: string; en: string } },
+  nightrun_day: { src: '/assets/chopper/promo/IMG_9513_1.webp', w: 1920, h: 1280, pos: '50% 60%', alt: { ja: '海沿いの道を列になって走るチョッパー', en: 'A line of choppers on the coast road' }, cap: { ja: '出発は鎌倉の海沿いから（写真は昼）。横浜を抜けて C1 へ。', en: 'You start on the Kamakura coast (shot by day), then through Yokohama to the C1.' } },
 }[dest];
 const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
 // ---- d9（12/22 夜・設計書 3-5 D1〜D8・係1）----
@@ -318,10 +320,10 @@ const how9 = d9BookSteps[lang].map((x) => ({ ...x }));   // FIX_r1 A4: 3つと�
           {L.facts.map((f, i) => (<li><Picto name={FACT_ICONS[i] ?? 'check'} /><span set:html={keepWords(f)} /></li>))}
         </ul>
       </div>
-      <figure class="dp9-about__ph">
+      {RIDE_PH && <figure class="dp9-about__ph">
         <img src={RIDE_PH.src} width={RIDE_PH.w} height={RIDE_PH.h} alt={en ? RIDE_PH.alt.en : RIDE_PH.alt.ja} loading="lazy" decoding="async" style={`object-position:${RIDE_PH.pos}`} />
         {'cap' in RIDE_PH && RIDE_PH.cap && <figcaption class="dp9-about__cap">{en ? RIDE_PH.cap.en : RIDE_PH.cap.ja}</figcaption>}
-      </figure>
+      </figure>}
     </div>
   </section>
 
@@ -434,6 +436,7 @@ const how9 = d9BookSteps[lang].map((x) => ({ ...x }));   // FIX_r1 A4: 3つと�
     .dp9-how__go { margin-top: 32px; }
     @media (min-width: 1024px) {
       .dp9-about { grid-template-columns: 7fr 5fr; gap: 64px; align-items: start; }
+      .dp9-about:not(:has(.dp9-about__ph)) { grid-template-columns: minmax(0, 1fr); max-width: 820px; }   /* FIX_r2 A3: 写真の無い行き先（夜）は字だけ */
       .dp9-road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; border-top: 0; }
       .dp9-road a { border-top: 1px solid var(--br-line); }
       .dp9-how__go { max-width: 420px; }
