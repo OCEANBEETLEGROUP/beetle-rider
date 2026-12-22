@@ -11,8 +11,8 @@
  * 🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）は値段・車両の名前・予約のボタンと同じカードに置かない（S5 だけ）
  */
 interface Meta { i?: string; t: string; }
-interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; sizes?: string; alt?: string; name: string; jp?: boolean; meta?: Meta[]; below?: string; desc?: string; eager?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
-const { size = 'pm', href, src, srcset, sizes, alt = '', name, jp = false, meta = [], below, desc, eager = false, tag = 'li', class: klass, ...rest } = Astro.props;
+interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; meta?: Meta[]; below?: string; desc?: string; eager?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
+const { size = 'pm', href, src, srcset, pos, sizes, alt = '', name, jp = false, meta = [], below, desc, eager = false, tag = 'li', class: klass, ...rest } = Astro.props;
 const Wrap = tag;
 const Inner = href ? 'a' : 'div';
 const sz = sizes ?? (size === 'pm' ? '(min-width: 1024px) 40vw, 50vw' : '(min-width: 1024px) 60vw, 100vw');
@@ -20,7 +20,7 @@ const sz = sizes ?? (size === 'pm' ? '(min-width: 1024px) 40vw, 50vw' : '(min-wi
 <Wrap class:list={[`is-${size}`, klass]}>
   <Inner class:list={['d9-place', `is-${size}`]} href={href} {...rest}>
     <span class="d9-place__ph">
-      <img src={src} srcset={srcset} sizes={srcset ? sz : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height={size === 'pw' ? 450 : size === 'pl' ? 1000 : 1067} />
+      <img src={src} srcset={srcset} style={pos ? `object-position: ${pos}` : undefined} sizes={srcset ? sz : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height={size === 'pw' ? 450 : size === 'pl' ? 1000 : 1067} />
     </span>
     <span class="d9-place__in">
       <b class:list={['d9-place__t', jp && 'd9-jp']}>{name}</b>

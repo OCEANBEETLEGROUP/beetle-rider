@@ -148,7 +148,8 @@ const hrefOf = (id: string) => { const sp = spotOf(id); return sp?.page ? locale
 const metaOf = (id: string) => { const sp = spotOf(id); return [sp?.time && { i: 'clock', t: L(sp.time) }, sp?.tags?.[0] && { i: 'tag', t: L(sp.tags[0]) }].filter(Boolean) as { i: string; t: string }[]; };
 const ph = (n: string) => d9ph('dest', n);
 const places = [
-  { id: 'hak', size: 'pl' as const, ...ph('hak_torii') },
+  // FIX_r4 A9: いちばん大きい写真（PL）は自社のバイクが写る写真。箱根は d8 で使っていた自社の走りの写真（鳥居の素材写真は外した）
+  { id: 'hak', size: 'pl' as const, src: '/assets/after-run/d8/run-05.webp', srcset: '/assets/after-run/d8/run-05-800.webp 800w, /assets/after-run/d8/run-05.webp 1600w', pos: '12% 50%' },
   { id: 'eno', size: 'pm' as const, src: '/assets/spots/spot-eno-chopper.webp', srcset: undefined },
   { id: 'zus', size: 'pm' as const, src: '/assets/route/ZUSHI.webp', srcset: undefined },
   { id: 'fuji', size: 'pw' as const, ...ph('fuji_road2') },
@@ -264,16 +265,13 @@ const chopperSchema = [
     <div class="d9-wrap">
       <div class="cp9-places__h">
         <h2 class="d9-label" id="spots-t">{en ? 'WHERE TO RIDE' : '行ける場所'}</h2>
-        <a class="d9-link" href={localePath('/spots', lang) + '/#chopper'}>{en ? 'All places' : 'すべての場所'}</a>
       </div>
       <ul class="d9-places cp9-places__list">
-        {places.map((c) => <PlaceCard size={c.size} href={c.href} src={c.src} srcset={c.srcset} name={c.name} jp={!en} meta={c.meta} alt={c.name} />)}
+        {places.map((c) => <PlaceCard size={c.size} href={c.href} src={c.src} srcset={c.srcset} pos={(c as { pos?: string }).pos} name={c.name} jp={!en} meta={c.meta} alt={c.name} />)}
       </ul>
-      {suka && (
-        <a class="cp9-places__row" href={hrefOf('suka')}>
-          <b>{L(suka.name)}</b><span>{[suka.time && L(suka.time), suka.tags?.[0] && L(suka.tags[0])].filter(Boolean).join(' · ')}</span><i aria-hidden="true">→</i>
-        </a>
-      )}
+      {/* FIX_r4 A10: 写真の無い横須賀は字の行にせず、「すべての場所」の上に 13px の1行でまとめる */}
+      <p class="cp9-places__more">{en ? `Also ${suka ? `Yokosuka (${suka.time?.en.replace(' from Kamakura', '')})` : ''}, Shimoda and more.` : `ほかに ${suka ? `横須賀（${suka.time?.ja.replace('鎌倉から', '')}）` : ''}・下田 など`}</p>
+      <a class="d9-link cp9-places__all" href={localePath('/spots', lang) + '/#chopper'}>{en ? 'All places' : 'すべての場所'}<span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -415,6 +413,7 @@ const chopperSchema = [
     .cp9-places__h { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
     .cp9-places__h .d9-label { color: var(--br-ink); font-size: 14px; }
     :global(html[lang="ja"]) .cp9-places__h .d9-label { font-family: var(--br-font-jp); letter-spacing: 0; }
+    .cp9-places__more { margin: 16px 0 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: var(--br-ink-2); }
     .cp9-places__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; margin-top: 12px; border-block: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; }
     .cp9-places__row b { font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; }
     :global(html:not([lang="ja"])) .cp9-places__row b { font-family: var(--br-font-d); font-style: italic; font-weight: 800; font-size: 20px; text-transform: uppercase; }
