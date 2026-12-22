@@ -1,0 +1,33 @@
+---
+/**
+ * 値段の行（C3・D3・d9・12/22 夜・段0）。DAY も MULTI も同じ行の形: 左に長さ（数字（行）の字）・その下に1行・右に値段・右端に矢印。高さ 72・行ごと予約へ。
+ * おすすめの行は rec（左に赤い線 3px）。黒く塗った行・影は使わない。乗せる（PC）: 地が墨 4%・矢印が右へ 4px。
+ *   <PriceRows rows={[{ k: '4H', n: '江ノ島・逗子・葉山', p: '¥28,000', target: { cls: 'chopper', plan: 'chopper-day', hours: 4, lang } }, …]} />
+ * 値段は src/data/prices.ts から組む（ここに数字を書かない）。target があれば行が予約のボタン（BookButton・広告の成果を数える）、href なら普通のリンク、どちらも無ければただの行。
+ * sub＝値段の下の小さい字（1日あたり など）
+ */
+import BookButton from '../BookButton.astro';
+import type { BookingTarget } from '../../lib/booking';
+interface Row { k: string; n?: string; p: string; sub?: string; rec?: boolean; target?: BookingTarget; href?: string; }
+interface Props { rows: Row[]; class?: string; at?: string; }
+const { rows, class: klass, at = 'price' } = Astro.props;
+---
+<ul class:list={['d9-prows', klass]}>
+  {rows.map((r) => (
+    <li>
+      {r.target ? (
+        <BookButton target={r.target} class={r.rec ? 'd9-prow is-rec' : 'd9-prow'} data-book-at={at}>
+          <span class="d9-prow__k">{r.k}</span>{r.n && <span class="d9-prow__n">{r.n}</span>}<span class="d9-prow__p">{r.p}{r.sub && <small>{r.sub}</small>}</span><span class="d9-prow__go" aria-hidden="true">→</span>
+        </BookButton>
+      ) : r.href ? (
+        <a class:list={['d9-prow', r.rec && 'is-rec']} href={r.href}>
+          <span class="d9-prow__k">{r.k}</span>{r.n && <span class="d9-prow__n">{r.n}</span>}<span class="d9-prow__p">{r.p}{r.sub && <small>{r.sub}</small>}</span><span class="d9-prow__go" aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <div class:list={['d9-prow', r.rec && 'is-rec']}>
+          <span class="d9-prow__k">{r.k}</span>{r.n && <span class="d9-prow__n">{r.n}</span>}<span class="d9-prow__p">{r.p}{r.sub && <small>{r.sub}</small>}</span><span />
+        </div>
+      )}
+    </li>
+  ))}
+</ul>

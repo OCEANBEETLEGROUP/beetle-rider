@@ -1,0 +1,25 @@
+---
+/**
+ * 値段のマス（ホーム H2・d9・12/22 夜・段0）。3つを横に（幅 1/3・高さ 64）。上に時間（ラベル）・下に値段（20px）。マスごと押せる＝その時間で予約へ。
+ *   <PriceCells cells={[{ k: '4H', p: '¥28,000', target: { cls: 'chopper', plan: 'chopper-day', hours: 4, lang } }, …]} />
+ * 値段は src/data/prices.ts から組む。押す: 地が墨 6%
+ */
+import BookButton from '../BookButton.astro';
+import type { BookingTarget } from '../../lib/booking';
+interface Cell { k: string; p: string; target?: BookingTarget; href?: string; }
+interface Props { cells: Cell[]; class?: string; at?: string; }
+const { cells, class: klass, at = 'price-cell' } = Astro.props;
+---
+<ul class:list={['d9-cells', klass]}>
+  {cells.map((c) => (
+    <li>
+      {c.target ? (
+        <BookButton target={c.target} class="d9-cell" data-book-at={at}><span class="d9-cell__k">{c.k}</span><span class="d9-cell__p">{c.p}</span></BookButton>
+      ) : c.href ? (
+        <a class="d9-cell" href={c.href}><span class="d9-cell__k">{c.k}</span><span class="d9-cell__p">{c.p}</span></a>
+      ) : (
+        <div class="d9-cell"><span class="d9-cell__k">{c.k}</span><span class="d9-cell__p">{c.p}</span></div>
+      )}
+    </li>
+  ))}
+</ul>

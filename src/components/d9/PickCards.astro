@@ -1,0 +1,61 @@
+---
+/**
+ * 選ぶ式のカード（E-BIKE の値段 E3・d9・12/22 夜・段0）。押すと選ばれる（赤い線 2px・左上に赤い丸の印・1.02 倍に弾む 0.18 秒）。
+ * ボタンはカードの下に1本だけ（slot="go" に AppBook を入れる。選んだ物で字と行き先が変わる＝data-book-hours を AppBook に付けておく）。
+ *   <PickCards group="eb" value="4" items={[{ v: '2', k: 'QUICK RIDE 2H', d: '八幡宮と由比ヶ浜へ', p: '¥3,500', label: '2時間の空いてる日を見る' }, …]}>
+ *     <AppBook slot="go" target={…} lang={lang} block data-pick-go="eb">4時間の空いてる日を見る</AppBook>
+ *   </PickCards>
+ * 値段の数字は data-price-<name>（例 data-price-ebike・data-price-moped）を持たせると、Seg の 'd9:seg'（group と同じ名前の切り替え）で入れ替わる（0.2 秒で下から入る）。
+ * 選び直すと、ボタンの href の hours= と字（items の label）を替える。
+ */
+interface Item { v: string; k: string; d?: string; p: string; label?: string; tag?: string; prices?: Record<string, string>; }
+interface Props { group: string; items: Item[]; value?: string; switchGroup?: string; /** 切り替えの値ごとの予約の行き先（例 { ebike: { cls: 'ebike_tokutei', plan: 'ebike-hourly' }, moped: { cls: 'moped1', plan: 'moped1-hourly' } }） */ switchTargets?: Record<string, { cls: string; plan: string }>; class?: string; }
+const { group, items, value = items[0]?.v, switchGroup, switchTargets = {}, class: klass } = Astro.props;
+const swAttrs = Object.fromEntries(Object.entries(switchTargets).map(([k, t]) => [`data-switch-${k}`, `${t.cls}|${t.plan}`]));
+---
+<div class:list={['d9-pickwrap', klass]} data-pick={group} data-pick-switch={switchGroup} {...swAttrs}>
+  <ul class="d9-picks">
+    {items.map((it) => (
+      <li>
+        <button type="button" class="d9-pick" value={it.v} aria-pressed={it.v === value ? 'true' : 'false'} data-label={it.label} {...Object.fromEntries(Object.entries(it.prices ?? {}).map(([k, v]) => [`data-price-${k}`, v]))}>
+          <span class="d9-pick__k">{it.k}</span>
+          {it.d && <span class="d9-pick__d">{it.d}</span>}
+          <span class="d9-pick__p"><span class="d9-num-swap">{it.p}</span></span>
+          {it.tag && <span class="d9-chip d9-chip--red d9-pick__tag">{it.tag}</span>}
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="d9-pick__go"><slot name="go" /></div>
+</div>
+<style>
+  .d9-pick__go { margin-top: 16px; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((w) => {
+    if (w.dataset.pickJs) return;
+    w.dataset.pickJs = '1';
+    const cards = Array.from(w.querySelectorAll<HTMLButtonElement>('.d9-pick'));
+    const go = w.querySelector<HTMLAnchorElement>('.d9-pick__go a[href]');
+    const goLabel = go?.querySelector<HTMLElement>('.d5-book__l');
+    const pick = (c: HTMLButtonElement) => {
+      cards.forEach((x) => x.setAttribute('aria-pressed', x === c ? 'true' : 'false'));
+      c.classList.remove('is-pop'); void c.offsetWidth; c.classList.add('is-pop');
+      if (go) { try { const u = new URL(go.href); u.searchParams.set('hours', c.value); go.href = u.toString(); } catch {} }
+      if (goLabel && c.dataset.label) goLabel.textContent = c.dataset.label;
+    };
+    cards.forEach((c) => c.addEventListener('click', () => pick(c)));
+    const sw = w.dataset.pickSwitch;
+    if (sw) document.addEventListener('d9:seg', (e) => {
+      const d = (e as CustomEvent).detail;
+      if (d.group !== sw) return;
+      cards.forEach((c) => {
+        const v = c.getAttribute(`data-price-${d.value}`);
+        const n = c.querySelector<HTMLElement>('.d9-num-swap');
+        if (v && n) { n.textContent = v; n.classList.remove('is-in'); void n.offsetWidth; n.classList.add('is-in'); }
+      });
+      const t = w.getAttribute(`data-switch-${d.value}`);
+      if (t && go) { const [cls, plan] = t.split('|'); try { const u = new URL(go.href); u.searchParams.set('class', cls); u.searchParams.set('plan', plan); go.href = u.toString(); go.dataset.bookPlan = plan; } catch {} }
+    });
+  });
+</script>

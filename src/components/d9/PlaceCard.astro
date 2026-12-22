@@ -1,0 +1,36 @@
+---
+/**
+ * G7 行き先のカード（d9・12/22 夜・段0）。3つの大きさ:
+ *   size="pl" 大: 幅いっぱい（左右の余白なし）・4:5。名前は H2 の字。1区画に1枚だけ
+ *   size="pm" 中: 2列・3:4。名前は写真の中の左下（20px）。写真の下に1行だけ（below＝時間と値段）
+ *   size="pw" 横: 幅いっぱい（余白あり）・16:9。名前は写真の中。右に矢印
+ * 並べ方: <ul class="d9-places"> の中に <li class="is-pl|is-pm|is-pw"> で入れる（PlaceCard が li を作る）。「PL 1 → PM 2 → PW 1 → PM 2」のように大きさを混ぜる。同じ大きさを4枚以上続けない
+ * 添える情報は meta（ピクトつきの1行: clock＝時間・road＝距離・tag＝値段）。説明の文（desc）は SPOTS と行き先のページだけ
+ *   <PlaceCard size="pl" href="/hakone/" src="/assets/d9/dest/hak_lake.webp" srcset={…} name="HAKONE" meta={[{ i: 'clock', t: '鎌倉から 90分' }, { i: 'tag', t: '8時間 ¥34,000' }]} />
+ * 写真: public/assets/d9/ の webp（スマホ用 800・PC 用 1600）。srcset を渡せば両方。eager は最初の画面の1枚だけ
+ * 🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）は値段・車両の名前・予約のボタンと同じカードに置かない（S5 だけ）
+ */
+import Picto from './Picto.astro';
+interface Meta { i?: string; t: string; }
+interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; sizes?: string; alt?: string; name: string; jp?: boolean; meta?: Meta[]; below?: string; desc?: string; eager?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
+const { size = 'pm', href, src, srcset, sizes, alt = '', name, jp = false, meta = [], below, desc, eager = false, tag = 'li', class: klass, ...rest } = Astro.props;
+const Wrap = tag;
+const Inner = href ? 'a' : 'div';
+const sz = sizes ?? (size === 'pm' ? '(min-width: 1024px) 40vw, 50vw' : '(min-width: 1024px) 60vw, 100vw');
+---
+<Wrap class:list={[`is-${size}`, klass]}>
+  <Inner class:list={['d9-place', `is-${size}`]} href={href} {...rest}>
+    <span class="d9-place__ph">
+      <img src={src} srcset={srcset} sizes={srcset ? sz : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height={size === 'pw' ? 450 : size === 'pl' ? 1000 : 1067} />
+    </span>
+    <span class="d9-place__in">
+      <b class:list={['d9-place__t', jp && 'd9-jp']}>{name}</b>
+      {meta.length > 0 && size !== 'pm' && (
+        <ul class="d9-place__meta">{meta.map((m) => <li>{m.i && <Picto name={m.i} />}{m.t}</li>)}</ul>
+      )}
+    </span>
+    {href && <span class="d9-place__go" aria-hidden="true">→</span>}
+  </Inner>
+  {size === 'pm' && (below || meta.length > 0) && <p class="d9-place__below">{below ?? meta.map((m) => m.t).join(' · ')}</p>}
+  {desc && <p class="d9-place__d">{desc}</p>}
+</Wrap>

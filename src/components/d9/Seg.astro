@@ -1,0 +1,39 @@
+---
+/**
+ * 切り替え（Seg・d9・12/22 夜・段0）。高さ 48・2〜3つ・選んだ側は墨の地（E-BIKE のページ .v-ebike と pop は赤の地・丸）・つまみが 0.2 秒ですべる。
+ * 中身の出し分け: ボタンの value と同じ data-seg-panel を持つ要素だけ出す（同じ group の中）。
+ *   <Seg group="price" items={[{ v: 'day', t: 'DAY RIDE', s: 'その日に返す' }, { v: 'multi', t: 'MULTI-DAY', s: '2日から' }]} />
+ *   <div data-seg-group="price" data-seg-panel="day">…</div><div data-seg-group="price" data-seg-panel="multi" hidden>…</div>
+ * 選び直すと、ページに 'd9:seg' の出来事（detail: { group, value }）を送る（値段の数字の入れ替えなどはページの側）。
+ * JS が無いときは全部の中身が出る（hidden は JS が付ける＝初めの1つ以外も読める）。
+ */
+interface Item { v: string; t: string; s?: string; }
+interface Props { group: string; items: Item[]; value?: string; pop?: boolean; label?: string; class?: string; }
+const { group, items, value = items[0]?.v, pop = false, label, class: klass } = Astro.props;
+const idx = Math.max(0, items.findIndex((i) => i.v === value));
+---
+<div class:list={['d9-seg', pop && 'd9-seg--pop', klass]} role="group" aria-label={label} data-seg={group} style={`--n:${items.length};--i:${idx}`}>
+  <span class="d9-seg__knob" aria-hidden="true"></span>
+  {items.map((it) => (
+    <button type="button" class="d9-seg__b" value={it.v} aria-pressed={it.v === value ? 'true' : 'false'}>{it.t}{it.s && <small>{it.s}</small>}</button>
+  ))}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-seg]').forEach((seg) => {
+    if (seg.classList.contains('is-js')) return;
+    seg.classList.add('is-js');
+    const group = seg.dataset.seg!;
+    const btns = Array.from(seg.querySelectorAll<HTMLButtonElement>('.d9-seg__b'));
+    const set = (v: string, fire = true) => {
+      btns.forEach((b, i) => { const on = b.value === v; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) seg.style.setProperty('--i', String(i)); });
+      document.querySelectorAll<HTMLElement>(`[data-seg-group="${group}"][data-seg-panel]`).forEach((p) => { p.hidden = p.dataset.segPanel !== v; });
+      if (fire) document.dispatchEvent(new CustomEvent('d9:seg', { detail: { group, value: v } }));
+    };
+    const cur = btns.find((b) => b.getAttribute('aria-pressed') === 'true') ?? btns[0];
+    if (cur) set(cur.value, false);
+    btns.forEach((b) => b.addEventListener('click', () => set(b.value)));
+    // ページの頭の #emoped などで開いたとき、その値を選ぶ（data-seg-hash="emoped:moped" の形）
+    const hm = (seg.dataset.segHash || '').split(',').map((x) => x.split(':')).find(([h]) => h && location.hash === '#' + h);
+    if (hm) set(hm[1]);
+  });
+</script>
