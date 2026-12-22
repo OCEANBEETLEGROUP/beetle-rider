@@ -80,7 +80,7 @@ const L = en ? {
   trainNote: nwName('JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line bound for Zushi. No transfers.'),
   lugTitle: 'LUGGAGE', lugSub: '',
   lugRide: ['While you ride:', 'We store your luggage at the shop for free.'],
-  lugBounce: ['Before / after your ride:', 'We are an official Bounce luggage-storage partner. Book hourly storage in advance via the Bounce app or website.'],
+  lugBounce: ['Before / after:', 'Official Bounce partner. Book hourly storage ahead.'],
   lugBtn: 'BOOK LUGGAGE STORAGE (BOUNCE)',
   // d5 sloppy_list 47: 英語のページは ja. の付かない bounce.com（同じ店の画面。言葉は見る人のブラウザに合わせて出る＝12/18 日本語のブラウザで開いて日本語で出た）
   lugHref: 'https://bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
@@ -108,7 +108,7 @@ const L = en ? {
   lugTitle: 'LUGGAGE', lugSub: '荷物預かり',
   // 行の見出しとして組むので「：」は出さない（TEXT7.md 6-9。言葉は今のまま）
   lugRide: ['ライド中', '店舗で無料でお預かりします。'],
-  lugBounce: ['ライド前後', '荷物預かりサービス「Bounce」の提携店舗です。アプリ／Webから時間単位で事前予約できます。'],
+  lugBounce: ['ライド前後', '提携の Bounce で、時間単位で預けられます。'],
   lugBtn: 'Bounceで荷物預かりを予約',
   lugHref: 'https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
   pickSub: '乗り物を選んで、空いてる日を見る。',  lugLink: 'Bounce で予約',
@@ -211,8 +211,8 @@ const L = en ? {
       </div>
       <ul class="d9-places">
         <PlaceCard size="pw" {...d9ph('store', '674A2928')} alt={en ? 'Inside the shop, with choppers lined up' : '店の中・チョッパーが並ぶ1階'} name={en ? 'THE GARAGE' : 'THE GARAGE'} />
-        {/* r2 B4: HELMETS（2937）はすぐ下の物販の HELMETS と2回続いた＝チョッパーの並びの別の角度（2933）に。ヘルメットは物販の区画に出る */}
-        <PlaceCard size="pm" {...d9ph('store', '674A2933')} alt={en ? 'Choppers on the first floor' : '1階に並ぶチョッパー'} name={en ? 'THE FLOOR' : 'THE FLOOR'} />
+        {/* r3 B1: THE FLOOR（2933）は3枚とも同じ部屋のチョッパーになった＝受付のカウンター（2931 を縦 3:4 に切り出し 674A2931a・たんすと案内の札・ヘルメットの棚）に。2933 の画像は残してある */}
+        <PlaceCard size="pm" {...d9ph('store', '674A2931a')} alt={en ? 'The front counter, with the helmet shelf' : '受付のカウンターとヘルメットの棚'} name={en ? 'THE COUNTER' : 'THE COUNTER'} />
         <PlaceCard size="pm" {...d9ph('store', '674A2940')} alt={en ? 'Choppers lined up' : 'チョッパーの並び'} name={en ? 'THE BIKES' : 'THE BIKES'} />
       </ul>
     </div>
@@ -433,13 +433,21 @@ const L = en ? {
   .ac-band .ac-tripcard { border-radius: 0; }
   .ac-band__head .d8-h2, .ac-band__head .d8-lead { color: var(--map-ink); }
 
-  /* ---- 3 LUGGAGE（B2） ---- */
+  /* ---- 3 LUGGAGE（B2・r3 B2: スマホも Bounce のリンクを行の右に＝説明は2行） ---- */
   .ac9-lug__rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--br-line); }
-  .ac9-lug__rows > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
+  .ac9-lug__rows > li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
   .ac9-lug__rows b { display: block; font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.4; }
   .ac9-lug__rows span { display: block; font-size: 14px; line-height: 1.6; color: var(--br-ink-2); }
-  .ac9-lug__a { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+  .ac9-lug__a { grid-column: 3; justify-self: end; align-self: center; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
   @media (min-width: 768px) { .ac9-lug__rows > li { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; } .ac9-lug__a { grid-column: 3; } }
+  /* r3 B2（スマホ）: 題（ライド前後）と同じ行の右に Bounce のリンク・説明は下に2列ぶん（＝2行） */
+  @media (max-width: 767px) {
+    .ac9-lug__rows > li > div { display: contents; }
+    .ac9-lug__rows > li > :global(svg), .ac9-lug__rows > li > :global(:first-child) { grid-row: 1 / span 2; }
+    .ac9-lug__rows b { grid-column: 2; grid-row: 1; align-self: center; }
+    .ac9-lug__rows span:not([aria-hidden]) { grid-column: 2 / 4; grid-row: 2; }
+    .ac9-lug__a { grid-row: 1; min-height: 32px; }
+  }
 
   /* ---- 4 PICK YOUR RIDE（B2・ホームの締めと同じ） ---- */
   .ac9-pick .d9-h2 { margin: 0; }
