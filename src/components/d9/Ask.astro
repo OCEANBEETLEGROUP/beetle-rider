@@ -2,18 +2,20 @@
 /**
  * G5 ASK（STILL NOT SURE? DM US.・d9・12/22 夜・段0）。白い板に載せない＝地に直接。よく聞かれる所への行（値段・免許・空き・行き方）4行（各 52px・線で区切る）→ その下に DM の字のリンク（線の枠・高さ 44・幅は中身ぶん）を横に。
  *   <Ask lang={lang} links={{ price: '#price', license: '#licenseCheck', avail: bookingHomeUrl(lang), access: '/access/' }} dms={['chopper', 'ebike']} />
+ * FIX_r1 A1: FAQ・交通ルールの中にも置ける。id は既定 anchors.ask（ページに1つ）。2つ置くときは id を替える。title・sub・headingAs で題を替えられる（既定は d4copy）。links に無い行は出ない
  * dms: どの DM を出すか（E-BIKE のページは ['ebike'] だけ）。文は src/data/d4copy.ts の heads.ask・askRows
  */
 import { heads, askRows, dm, tx, anchors } from '../../data/d4copy';
-interface Props { lang: 'ja' | 'en'; links: Partial<Record<'price' | 'license' | 'avail' | 'access', string>>; dms?: ('chopper' | 'ebike')[]; id?: string; class?: string; }
-const { lang, links, dms = ['chopper', 'ebike'], id = anchors.ask, class: klass } = Astro.props;
+interface Props { lang: 'ja' | 'en'; links: Partial<Record<'price' | 'license' | 'avail' | 'access', string>>; dms?: ('chopper' | 'ebike')[]; id?: string; class?: string; title?: string; sub?: string; headingAs?: 'h2' | 'h3'; }
+const { lang, links, dms = ['chopper', 'ebike'], id = anchors.ask, class: klass, title, sub, headingAs = 'h2' } = Astro.props;
+const H = headingAs;
 const keys = (['price', 'license', 'avail', 'access'] as const).filter((k) => links[k]);
 ---
 <section class:list={['d9-sec d9-ask', klass]} id={id} aria-labelledby={`${id}-t`}>
   <div class="d9-wrap">
     <div class="d9-head">
-      <h2 class="d9-h2" id={`${id}-t`}>{heads.ask.title}</h2>
-      <p class="d9-lead">{tx(heads.ask.sub, lang)}</p>
+      <H class="d9-h2" id={`${id}-t`}>{title ?? heads.ask.title}</H>
+      <p class="d9-lead">{sub ?? tx(heads.ask.sub, lang)}</p>
     </div>
     <ul class="d9-ask__rows">
       {keys.map((k) => <li><a class="d9-ask__row" href={links[k]}>{tx(askRows[k], lang)}</a></li>)}

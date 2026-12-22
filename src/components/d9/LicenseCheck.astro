@@ -4,6 +4,7 @@
  *   <LicenseCheck lang={lang} ride="chopper" />            ride＝そのページの乗り物（表の行を太く）。short で国のマスと答えだけ（D7・車両のページ）
  * 形: 題「CAN YOU RIDE?」→ 1行 → 国のマス 8つ（2列×4段・各 56px・国旗 28px）→「ほかの国」のプルダウン → 答え（高さを先に取っておく）
  *   答え＝大きい1行 → 持ってくる物（ピクト）→ 乗り物ごとの表3行（CHOPPER・E-MOPED・E-BIKE）→ 赤い「空いてる日を見る」
+ * FIX_r1 A1: FAQ・交通ルールにも置ける。id（既定 licenseCheck）が同じページの別の箱と重なるときは id を替える（`#licenseCheck` へのリンクも替える）。short＝そのページの乗り物の1行だけ
  * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts（前の IdpChecker の表）と予約システムの区分（CHOPPER＝大型二輪・IDP A・JAF A・USFJ／
  *    E-MOPED＝原付・普通・二輪・IDP A か B・JAF A か B・USFJ）のまま。ここで決まりを書き換えない。国旗は国の色のまま（色の決まりの外）
  */
@@ -53,11 +54,13 @@ const ebikeRow: Row = { ok: true, t: en ? 'No license. Ages 16 and up.' : '免�
 const rideTarget = ride === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : ride === 'emoped' ? { cls: 'moped1' as const, plan: 'moped1-hourly', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 const subLine = sub ?? (en ? 'Pick the country that issued your license.' : '免許を取った国を選ぶ');
 const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶと、ここに答えが出ます。';
+// FIX_r1 A3: short（行き先・車両のページ）は、そのページの乗り物の1行だけ
 const rowsOf = (k: string) => [
   { key: 'chopper', n: 'CHOPPER', r: A[k].chopper },
   { key: 'emoped', n: 'E-MOPED', r: A[k].emoped },
   { key: 'ebike', n: 'E-BIKE', r: ebikeRow },
-];
+].filter((x) => !short || x.key === ride);
+const waitBring: [string, string][] = en ? [['idp', 'IDP'], ['license', 'License'], ['passport', 'Passport']] : [['idp', '国際免許'], ['license', '免許証'], ['passport', 'パスポート']];
 ---
 <section class:list={['d9-sec d9-lc', klass]} id={id} aria-labelledby={`${uid}-t`} data-lc>
   <div class="d9-wrap d9-lic">
@@ -81,32 +84,38 @@ const rowsOf = (k: string) => [
       </label>
     </div>
     <div class="d9-ans" aria-live="polite">
-      <p class="d9-ans__wait" data-lc-wait>{wait}</p>
-      {Object.keys(A).map((k) => (
-        <div data-lc-a={k} hidden>
-          <p class:list={['d9-ans__v', A[k].no && 'is-no']}>{A[k].v}</p>
-          {A[k].bring.length > 0 && (
-            <>
-              <p class="d9-label" style="margin-top:16px">{en ? 'Bring' : '持ってくる物'}</p>
-              <ul class="d9-ans__bring">{A[k].bring.map(([i, t, s]) => <li><Picto name={i} size={40} />{t}{s && <small>{s}</small>}</li>)}</ul>
-            </>
-          )}
-          {!short && (
+      <div class="d9-ans__stack">
+        {/* FIX_r1 A3: 答えは全部同じ場所に重ね、いちばん高い答えの高さを先に取る＝押しても下が動かない。押す前は持ってくる物と表を薄く出す */}
+        <div class="d9-ans__p is-on is-wait" data-lc-wait aria-hidden="false">
+          <p class="d9-ans__v">{wait}</p>
+          <p class="d9-label" style="margin-top:16px">{en ? 'Bring' : '持ってくる物'}</p>
+          <ul class="d9-ans__bring">{waitBring.map(([i, t]) => <li><Picto name={i} size={40} />{t}</li>)}</ul>
+          <table class="d9-ans__tbl"><tbody>{rowsOf('ok').map((x) => <tr><th scope="row">{x.n}</th><td>…</td></tr>)}</tbody></table>
+        </div>
+        {Object.keys(A).map((k) => (
+          <div class="d9-ans__p" data-lc-a={k} aria-hidden="true">
+            <p class:list={['d9-ans__v', A[k].no && 'is-no']}>{A[k].v}</p>
+            {A[k].bring.length > 0 && (
+              <>
+                <p class="d9-label" style="margin-top:16px">{en ? 'Bring' : '持ってくる物'}</p>
+                <ul class="d9-ans__bring">{A[k].bring.map(([i, t, s]) => <li><Picto name={i} size={40} />{t}{s && <small>{s}</small>}</li>)}</ul>
+              </>
+            )}
             <table class="d9-ans__tbl">
               <tbody>
-                {rowsOf(k).map((x) => <tr class:list={[x.key === ride && 'is-me']}><th scope="row">{x.n}</th><td class={x.r.ok ? 'is-ok' : 'is-ng'}>{x.r.t}</td></tr>)}
+                {rowsOf(k).map((x) => <tr class:list={[x.key === ride && !short && 'is-me']}><th scope="row">{x.n}</th><td class={x.r.ok ? 'is-ok' : 'is-ng'}><Picto name={x.r.ok ? 'check' : 'ng'} class="d9-ans__mk" />{x.r.t}</td></tr>)}
               </tbody>
             </table>
-          )}
-          {k === 'other' ? (
-            <a class="d9-link" href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener">{en ? 'DM @beetlerider_japan ↗' : 'DM する（@beetlerider_japan）↗'}</a>
-          ) : k === 'ng' ? (
-            <a class="d9-link" href={localePath('/ebike', lang)}>{en ? 'The e-bike needs no license →' : 'E-BIKE なら免許なしで乗れます →'}</a>
-          ) : (
-            <div class="d9-ans__go"><AppBook target={rideTarget} lang={lang} block data-book-at="license">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook></div>
-          )}
-        </div>
-      ))}
+            {k === 'other' ? (
+              <a class="d9-link" href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener">{en ? 'DM @beetlerider_japan ↗' : 'DM する（@beetlerider_japan）↗'}</a>
+            ) : k === 'ng' ? (
+              <a class="d9-link" href={localePath('/ebike', lang)}>{en ? 'The e-bike needs no license →' : 'E-BIKE なら免許なしで乗れます →'}</a>
+            ) : (
+              <div class="d9-ans__go"><AppBook target={rideTarget} lang={lang} block data-book-at="license">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook></div>
+            )}
+          </div>
+        ))}
+      </div>
       <p class="d9-note d9-ans__last">{en ? 'We check the original documents at the shop. Get your IDP in your home country before you travel.' : '最終確認は当日の原本で行います。国際免許は渡航前に自国で取ってください。'}</p>
     </div>
   </div>
@@ -121,9 +130,11 @@ const rowsOf = (k: string) => [
     const btns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-lc-b]'));
     const sel = box.querySelector<HTMLSelectElement>('[data-lc-sel]');
     const show = (k: string) => {
-      box.querySelector<HTMLElement>('[data-lc-wait]')!.hidden = !!k;
-      box.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => { a.hidden = a.dataset.lcA !== k; });
+      const on = (el: HTMLElement, v: boolean) => { el.classList.toggle('is-on', v); el.setAttribute('aria-hidden', v ? 'false' : 'true'); if (v) el.removeAttribute('inert'); else el.setAttribute('inert', ''); };
+      on(box.querySelector<HTMLElement>('[data-lc-wait]')!, !k);
+      box.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => on(a, a.dataset.lcA === k));
     };
+    box.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => a.setAttribute('inert', ''));
     btns.forEach((b) => b.addEventListener('click', () => {
       btns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       if (sel) sel.value = '';
