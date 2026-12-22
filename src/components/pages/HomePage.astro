@@ -109,7 +109,7 @@ import { heroLqip } from '../../data/heroLqip';
           <img src={d.poster} srcset={rs(d.poster, d.posterSet, 1)} sizes="(min-width: 768px) 50vw, 100vw" alt={d.aria} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
         </picture>
         <div class="hm-door__in">
-          <span class="d9-chip hm-door__chip">{d.chip}</span>
+          <span class="hm-door__chip">{d.chip}</span>
           <h2 class="hm-door__t"><a class="hm-door__a" href={d.href} data-vt={d.k}>{d.name}</a></h2>
           <p class="hm-door__s">{d.line}</p>
           {d.sub && <a class="hm-door__sub" href={d.sub.href}>{d.sub.t}<span aria-hidden="true"> →</span></a>}
@@ -138,7 +138,8 @@ import { heroLqip } from '../../data/heroLqip';
         <h2 class="d9-h2" id="hm9-how-t">HOW TO BOOK.</h2>
         <p class="d9-lead">{L('予約は3つで済みます。', 'Three steps. That is it.')}</p>
       </div>
-      <Steps form="row" items={howItems} />
+      {/* 回4 B5: アイコンと間の矢印をやめ、頭に墨 2px・3列を縦の線 1px で分ける。赤い斜めの数字 28px → 題 15px → 1行 13px */}
+      <div class="hm9-steps"><Steps form="row" items={howItems.map(({ i, ...x }) => x)} /></div>
       {/* B4: 取り消しは安心の材料＝灰色の小さい字にせず、Picto（check）つきの行に上げる */}
       <p class="hm9-how__c"><Picto name="check" /><span set:html={cancelLine.replace(/(E-BIKE|E-MOPED)/g, '<span class="hm-nw">$1</span>')} /></p>
       <div class="hm9-how__go"><AppBook home lang={lang} block data-book-at="home-how">{L('空いてる日を見る', 'CHECK OPEN DATES')}</AppBook></div>
@@ -213,7 +214,9 @@ import { heroLqip } from '../../data/heroLqip';
   .hm-door__poster.is-off > img { opacity: 0; }
   .hm-door::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(10, 10, 10, .74) 0%, rgba(10, 10, 10, .45) 30%, rgba(10, 10, 10, 0) 58%); }
   .hm-door__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 76px 20px var(--br-x, 20px); }
-  .hm-door__chip { background: rgba(10, 10, 10, .55); color: var(--br-paper); box-shadow: inset 0 0 0 1px rgba(250, 248, 245, .5); }
+  /* 回4 B7: 線の札をやめ字だけ（12px 太字・紙の色・題の上） */
+  .hm-door__chip { display: block; font-family: var(--br-font-jp); font-weight: 700; font-size: 12px; line-height: 1.3; letter-spacing: .04em; color: var(--br-paper); text-shadow: 0 1px 2px rgba(10, 10, 10, .5); }
+  :global(html:not([lang="ja"])) .hm-door__chip { font-family: var(--br-font-d); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
   .hm-door__t { margin: 10px 0 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 44px; line-height: .95; letter-spacing: -.005em; text-transform: uppercase; }
   .hm-door--e .hm-door__t { font-size: 38px; }
   .hm-door__a { color: inherit; text-decoration: none; }
@@ -222,10 +225,11 @@ import { heroLqip } from '../../data/heroLqip';
   .hm-door__s { margin: 8px 0 0; max-width: 30em; font-family: var(--br-font-b); font-weight: 500; font-size: 15px; line-height: 1.5; text-shadow: 0 1px 12px rgba(0, 0, 0, .45); text-wrap: pretty; }
   html[lang="ja"] .hm-door__s { font-size: 14px; line-height: 1.65; word-break: auto-phrase; }
   .hm-door__sub { position: relative; z-index: 4; display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; color: var(--br-paper); font-family: var(--br-font-b); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
-  .hm-door__go { position: absolute; right: var(--br-x, 20px); bottom: 20px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--br-paper); color: var(--br-ink); font-size: 20px; font-weight: 700; transition: transform .2s ease; }
+  .hm-door__sub > span[aria-hidden] { margin-left: .35em; }   /* 回4（A10 と同じ）: 矢印の前に空き */
+  .hm-door__go { position: absolute; right: var(--br-x, 20px); bottom: 20px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 0; background: transparent; color: var(--br-paper); font-size: 22px; font-weight: 600;   /* 回4 B0: 白い丸をやめ矢印の字だけ（d9.css の A3 と同じ形） */ transition: transform .2s ease; }
   .hm-door:active .hm-door__go { transform: translateX(3px); }
   @media (hover: hover) and (pointer: fine) {
-    .hm-door:hover .hm-door__go { transform: translateX(4px); background: var(--br-red); color: var(--br-paper); }
+    .hm-door:hover .hm-door__go { transform: translateX(4px); background: transparent; color: var(--br-paper); }
     .hm-door:hover .hm-door__poster > img { transform: scale(1.02); }
   }
   .hm-door__a:focus-visible { outline: none; }
@@ -244,6 +248,15 @@ import { heroLqip } from '../../data/heroLqip';
   /* ---- H5 予約の流れ ---- */
   .hm9-how__c { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; margin: 24px 0 0; padding: 14px 0; border-top: 1px solid var(--br-line); border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.55; color: var(--br-ink); }
   .hm9-how__go { margin-top: 16px; }
+  .hm9-steps :global(.d9-steps) { gap: 0; border-top: 2px solid var(--br-ink); }
+  .hm9-steps :global(.d9-step) { gap: 6px; padding: 14px 10px 16px; }
+  .hm9-steps :global(.d9-step:first-child) { padding-left: 0; }
+  .hm9-steps :global(.d9-step + .d9-step) { border-left: 1px solid var(--br-line); }
+  .hm9-steps :global(.d9-step__top::before), .hm9-steps :global(.d9-step__top::after) { content: none !important; }
+  .hm9-steps :global(.d9-step__n) { font-size: 28px; }
+  .hm9-steps :global(.d9-step__t) { font-size: 15px; }
+  :global(html:not([lang="ja"])) .hm9-steps :global(.d9-step__t) { font-size: 17px; }
+  @media (min-width: 1024px) { .hm9-steps :global(.d9-step) { padding: 20px 24px 22px; } .hm9-steps :global(.d9-step:first-child) { padding-left: 0; } }
   @media (min-width: 1024px) { .hm9-how__go { max-width: 420px; } }
 
   /* ---- H6 レビュー（W62）: PC は左（点数と国旗）と右（レビュー）の間を 64px 以上 ---- */

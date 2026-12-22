@@ -84,13 +84,16 @@ const angles = [
   { n: 'ebike_0007', alt: en ? 'The e-bike, front three-quarter view' : 'E-BIKE を斜め前から', w: 800, h: 726 },
   { n: 'ebike_0005', alt: en ? 'The e-bike, from behind' : 'E-BIKE を後ろから', w: 432, h: 800 },
 ];
-const chipsEbike: [string, string][] = en
-  ? [['nolicense', 'No license'], ['age', 'Ages 16+'], ['speed', 'Top 20 km/h'], ['battery', '30 to 40 km range'], ['helmet', 'Free helmet'], ['one', 'One rider']]
-  : [['nolicense', '免許なし'], ['age', '16歳から'], ['speed', '最高 20km/h'], ['battery', '30〜40km 走れる'], ['helmet', 'ヘルメット無料'], ['one', '1台に1人']];
-// E-MOPED の速さ・走れる距離は値が決まるまで出さない（設計書 E4）
-const chipsMoped: [string, string][] = en
-  ? [['license', 'Moped or car license'], ['age', 'Ages 16+'], ['helmet', 'Free helmet'], ['one', 'One rider']]
-  : [['license', '免許あり（原付・普通）'], ['age', '16歳から'], ['helmet', 'ヘルメット無料'], ['one', '1台に1人']];
+// 回4 B3（FIX_r4）: 丸い札6つをやめ、d8 の大きい数字の表に戻した（値は前の札と同じ・d8 の specs の配列）
+type Fact = { k: string; v: string; u?: string; s?: string; navy?: boolean };
+const bigEbike: Fact[] = en
+  ? [{ k: 'License', v: 'NO LICENSE', s: 'Not needed. Ages 16 and up.' }, { k: 'Top speed', v: '20', u: 'KM/H' }, { k: 'Range', v: '30 TO 40', u: 'KM' }]
+  : [{ k: '免許', v: 'NO LICENSE', s: '要りません。16歳から乗れます。' }, { k: '速さ（最高）', v: '20', u: 'KM/H' }, { k: '走れる距離', v: '30〜40', u: 'KM' }];
+// E-MOPED の速さ・走れる距離は値が決まるまで行ごと出さない（設計書 E4）
+const bigMoped: Fact[] = en
+  ? [{ k: 'License', v: 'MOPED LICENSE', s: 'Moped or car license. Ages 16 and up.', navy: true }]
+  : [{ k: '免許', v: '原付の免許から', s: '原付か普通免許。16歳から乗れます。', navy: true }];
+const smallFacts: [string, string][] = en ? [['Helmet', 'Free to borrow'], ['Riders', 'One per bike']] : [['ヘルメット', '無料で貸し出します'], ['人数', '1台に1人']];
 const D = '/assets/ebike/d8/';
 // B3（12/22 夜）: 下の寄りの2枚（detail-1b・4b）は外した。車体は上の送れる切り抜き3枚（横・斜め前・後ろ）で見せ、チップの下は走りの写真1枚（PW）で終わる
 
@@ -242,8 +245,21 @@ import { heroLqip } from '../../data/heroLqip';
             {angles.map((a, i) => <button type="button" class="eb9-ang__dot" aria-label={a.alt} aria-pressed={i === 0 ? 'true' : 'false'} data-i={i}><span></span></button>)}
           </div>
         </div>
-        <ul class="eb9-chips" data-seg-group="ebride" data-seg-panel="ebike">{chipsEbike.map(([i, x]) => <li class="d9-chip"><Picto name={i} />{x}</li>)}</ul>
-        <ul class="eb9-chips" data-seg-group="ebride" data-seg-panel="moped">{chipsMoped.map(([i, x]) => <li class="d9-chip"><Picto name={i} />{x}</li>)}</ul>
+        <div class="eb9-facts">
+          {[['ebike', bigEbike], ['moped', bigMoped]].map(([k, list]) => (
+            <dl class="eb9-big" data-seg-group="ebride" data-seg-panel={k as string}>
+              {(list as Fact[]).map((f) => (
+                <div class="eb9-big__r">
+                  <dt>{f.k}</dt>
+                  <dd><span class:list={['eb9-big__v', f.navy && 'eb9-big__v--jp']}>{f.navy && <span class="d9-chip d9-chip--navy">{en ? 'LICENSE NEEDED' : '免許あり'}</span>}{f.v}{f.u && <small> {f.u}</small>}</span>{f.s && <span class="eb9-big__s">{f.s}</span>}</dd>
+                </div>
+              ))}
+            </dl>
+          ))}
+          <dl class="eb9-small">
+            {smallFacts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </div>
         <ul class="eb9-gal">
           <li class="eb9-gal__ride"><img src={`${D}ride-1.webp`} srcset={rs(`${D}ride-1.webp`, `${D}ride-1-800.webp 800w, ${D}ride-1.webp 1600w`)} sizes="(min-width: 1024px) 560px, 100vw" alt={en ? 'Riding the e-bike across a red bridge' : '赤い橋を E-BIKE で渡る'} width="1600" height="900" loading="lazy" decoding="async" /></li>
         </ul>
@@ -272,13 +288,13 @@ import { heroLqip } from '../../data/heroLqip';
           <h2 class="d9-h2" id="day-t">ON THE DAY.</h2>
           <p class="d9-lead">{en ? 'First time? Just follow these four.' : 'はじめてでも、この4つで。'}</p>
         </div>
-        <div id={anchors.firstRide}><Steps form="grid" items={daySteps} /></div>
+        <div id={anchors.firstRide} class="eb9-steps"><Steps form="grid" items={daySteps.map(({ i, ...x }) => x)} /></div>
         <div class="eb9-rules" aria-label={RC.label}>
           {/* B8: 絵（100px 幅で読めなかった）をやめ、Picto 40px＋1行の3つの行に。絵は交通ルールのページで見せる */}
           <ul class="eb9-rules__l">
             {ruleTitles.slice(0, 3).map((r, i) => <li><Picto name={['rules', 'road', 'arrow'][i]} size={40} /><span>{r}</span></li>)}
           </ul>
-          <a class="d9-link eb9-rules__go" href={rulesHref}>RIDE RULES<span aria-hidden="true"> →</span></a>
+          <a class="eb9-rules__go" href={rulesHref}>RIDE RULES<span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -455,6 +471,16 @@ import { heroLqip } from '../../data/heroLqip';
   .eb9-moped-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 16px 0 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.6; color: var(--br-ink-2); }
   .eb9-moped-note .d9-link { display: inline-flex; align-items: center; min-height: 44px; }
   .eb9-picks { margin-top: 16px; }
+  /* 回4 B2（FIX_r4）: カードは角 4px・値段 34px。選んだカードは墨の地に紙の字（赤い線と赤い点をやめた）。弾む動きは部品のまま（E-BIKE の POP）。
+     POPULAR はカードの中の左上に 11px の字だけ（枠の外に出さない）。部品 PickCards は E-BIKE のページだけで使う＝ここで上書き */
+  .eb9-picks :global(.d9-pick) { border-radius: 4px; min-height: 88px; transition: background-color .18s ease, color .18s ease, box-shadow .15s; }
+  .eb9-picks :global(.d9-pick__p) { font-size: var(--br-fs-num-l); }
+  .eb9-picks :global(.d9-pick[aria-pressed="true"]) { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
+  .eb9-picks :global(.d9-pick[aria-pressed="true"] .d9-pick__d) { color: rgba(250, 248, 245, .78); }
+  .eb9-picks :global(.d9-pick[aria-pressed="true"]::before) { content: none; }
+  .eb9-picks :global(.d9-pick:has(.d9-pick__tag)) { padding-top: 26px; }
+  .eb9-picks :global(.d9-pick__tag) { position: absolute; left: 20px; top: 9px; right: auto; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--br-ink); font-family: var(--br-font-d); font-weight: 800; font-size: 11px; letter-spacing: .1em; line-height: 1; }
+  .eb9-picks :global(.d9-pick[aria-pressed="true"] .d9-pick__tag) { color: var(--br-paper); }
   .eb9-fees { margin: 16px 0 0; padding: 0; list-style: none; }
   .eb9-fees li { margin: 0; word-break: auto-phrase; }
   .eb9-fees li + li { margin-top: 4px; }
@@ -473,10 +499,24 @@ import { heroLqip } from '../../data/heroLqip';
   .eb9-ang__s img { position: relative; z-index: 1; max-width: 100%; max-height: 240px; width: auto; height: auto; object-fit: contain; }
   .eb9-ang__dots { display: flex; justify-content: center; margin-top: 4px; }
   .eb9-ang__dot { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .eb9-ang__dot span { width: 8px; height: 8px; border-radius: 999px; background: var(--br-line-2); transition: width .2s var(--br-ease, ease), background-color .2s ease; }
-  .eb9-ang__dot[aria-pressed="true"] span { width: 22px; background: var(--br-red); }
-  .eb9-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-  .eb9-chips .d9-chip { min-height: 36px; background: var(--br-card); }
+  .eb9-ang__dot span { width: 8px; height: 8px; border-radius: 50%; background: var(--br-line-2); transition: width .2s var(--br-ease, ease), background-color .2s ease; }
+  .eb9-ang__dot[aria-pressed="true"] span { background: var(--br-ink); }   /* 回4: 選んだ印は墨（赤は予約へ進むだけ） */
+  /* 回4 B3: 大きい数字の表（数字 40px 斜め・単位 18px・ラベル 12px・行の間 1px・頭は墨 2px）＋2列の小さい行 */
+  .eb9-facts { margin-top: 20px; min-width: 0; }
+  .eb9-big { margin: 0; border-top: 2px solid var(--br-ink); }
+  .eb9-big__r { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--br-line); }
+  .eb9-big dt, .eb9-small dt { font-family: var(--br-font-d); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--br-ink-2); }
+  :global(html[lang="ja"]) .eb9-big dt, :global(html[lang="ja"]) .eb9-small dt { font-family: var(--br-font-jp); letter-spacing: .04em; }
+  .eb9-big dd { margin: 0; display: grid; gap: 6px; }
+  .eb9-big__v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 40px; line-height: 1; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--br-ink); }
+  .eb9-big__v small { font-size: 18px; letter-spacing: .02em; }
+  .eb9-big__v--jp { font-size: 30px; }
+  :global(html[lang="ja"]) .eb9-big__v--jp { font-family: var(--br-font-jp); font-style: normal; font-size: 26px; }
+  .eb9-big__v .d9-chip { align-self: center; font-style: normal; }
+  .eb9-big__s { font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.5; color: var(--br-ink-2); }
+  .eb9-small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; margin: 0; }
+  .eb9-small > div { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--br-line); }
+  .eb9-small dd { margin: 0; font-family: var(--br-font-b); font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--br-ink); }
   .eb9-gal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
   .eb9-gal li { overflow: hidden; border-radius: var(--br-r-photo); aspect-ratio: 4 / 5; }
   .eb9-gal li.eb9-gal__ride { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
@@ -484,7 +524,8 @@ import { heroLqip } from '../../data/heroLqip';
   @media (min-width: 1024px) {
     .eb9-ang__s { height: 420px; }
     .eb9-ang__s img { max-height: 400px; }
-    .eb9-chips { justify-content: center; }
+    .eb9-facts { max-width: 720px; margin-inline: auto; margin-top: 28px; }
+    .eb9-big__v { font-size: 48px; }
     .eb9-gal { margin-top: 40px; }
     .eb9-gal li.eb9-gal__ride { aspect-ratio: 21 / 9; }
   }
@@ -500,7 +541,21 @@ import { heroLqip } from '../../data/heroLqip';
   .eb9-rules { margin-top: 32px; }
   .eb9-rules__l { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
   .eb9-rules__l li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.45; color: var(--br-ink); }
-  .eb9-rules__go { margin-top: 8px; }
+  /* 回4 B4: RIDE RULES は線のボタン（高さ 48・墨 1px・角 4px）。注意から飛べる CTA（TAKE 12/22） */
+  .eb9-rules__go { display: inline-flex; justify-content: space-between; gap: 16px; min-height: 48px; min-width: 200px; margin-top: 20px; padding: 0 16px; box-sizing: border-box; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--br-ink); color: var(--br-ink); text-decoration: none; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 18px; letter-spacing: .02em; }
+  .eb9-rules__go:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
+  @media (hover: hover) { .eb9-rules__go:hover { background: var(--br-ink); color: var(--br-paper); } }
+  /* 回4 B4: 当日の4つ＝箱とアイコンをやめ、頭に墨 2px・マスの間は 1px の十字。赤い斜めの数字 28px・題 16px・1行 13px */
+  .eb9-steps :global(.d9-steps--grid) { gap: 0; border-top: 2px solid var(--br-ink); }
+  .eb9-steps :global(.d9-steps--grid .d9-step) { min-height: 0; padding: 16px 14px 18px 0; border-radius: 0; box-shadow: none; }
+  .eb9-steps :global(.d9-steps--grid .d9-step:nth-child(2n)) { padding-left: 14px; padding-right: 0; border-left: 1px solid var(--br-line); }
+  .eb9-steps :global(.d9-steps--grid .d9-step:nth-child(-n+2)) { border-bottom: 1px solid var(--br-line); }
+  .eb9-steps :global(.d9-step__n) { font-size: 28px; }
+  .eb9-steps :global(.d9-step__t) { font-size: 16px; }
+  @media (min-width: 1024px) {
+    .eb9-steps :global(.d9-steps--grid .d9-step) { padding: 20px 20px 20px 0; border-bottom: 0 !important; border-left: 0; }
+    .eb9-steps :global(.d9-steps--grid .d9-step + .d9-step) { padding-left: 20px; border-left: 1px solid var(--br-line); }
+  }
   @media (min-width: 1024px) { .eb9-rules__l { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; } }
 
   /* ---- E7 レビュー（W62）: PC は左右の間 72px ---- */
@@ -524,8 +579,8 @@ import { heroLqip } from '../../data/heroLqip';
   .eb8-faq.is-short .eb8-faq__more { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 60px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--br-line); background: none; color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left; cursor: pointer; }
   .eb8-faq__more:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
 
-  /* E8（W85）: 分け方は丸いチップ（選んだ物は赤） */
+  /* E8（W85）→ 回4 B6: 分け方は角 4px の線の箱・選んだ物は墨の地に紙の字（赤い丸をやめた・FAQ のページと同じ） */
   .eb8-faq__cats { gap: 8px; }
-  .eb8-faq__cat { padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); }
-  .eb8-faq__cat[aria-pressed="true"] { background: var(--br-red); color: var(--br-paper); box-shadow: none; }
+  .eb8-faq__cat { padding: 0 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); }
+  .eb8-faq__cat[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
 </style>
