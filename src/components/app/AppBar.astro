@@ -1,24 +1,65 @@
 ---
 /**
  * スマホの下のバー（1023px まで。1024px からは出ない）。
- * d8（12/21 夜・5-0）: 紙の地のページでは、地は白・上に 1px の線・高さ 72px。左に名前と値段（2行・斜めの字 22px）、右に予約のボタン（高さ 52px・下の段 3px）。DM の印は出さない。
- *   d8 の使い方（name と price を渡すと左の2行を組む）:
- *     <AppBar label="予約" name="CHOPPER" price="FROM ¥28,000">
- *       <AppBook target={…} lang={lang} data-book-at="bar">CHECK OPEN DATES</AppBook>
+ * d9（12/22 夜・G2）: 地は紙・上に 1px の線・高さ 64＋安全域。左に小さく今のページの乗り物と値段、右に赤い「空いてる日を見る」（高さ 48・幅は残り全部）。見た目は d9.css の G2。
+ *   乗り物のページ（name と price を渡す）:
+ *     <AppBar label="予約" name="CHOPPER" price="¥28,000〜">
+ *       <AppBook target={…} lang={lang} data-book-at="bar">空いてる日を見る</AppBook>
  *     </AppBar>
- *   前の使い方（中身を全部入れる）もそのまま使える:
- *     <AppBar label="乗り物を選ぶ"><a class="app-bar__go app-bar__go--pink" href="/ebike/"><small>E-Bike</small><b>¥3,500<i>〜</i></b></a>…</AppBar>
- * props: label（読み上げる名前）／name・price（d8・左の2行）／pink（E-BIKE のページ）／class／id／ほかの属性
- * ・同じ行き先のボタンや予約の区画が画面にある間は引っこめる: その区画に data-bar-away を付ける（AppRuntime の 9。トップに付けると、トップが見えている間は出ない）
- * ・バーがあるページは、下にバーの高さの空きが自動で入る
+ *   ホームと共通ページ（pick を付ける・slot は要らない）: 赤い「乗り物を選ぶ」→ 下から板（CHOPPER・E-BIKE・E-MOPED の3行・値段と免許つき）→ 予約の画面へ
+ *     <AppBar pick lang={lang} label="予約" />
+ * props: label（読み上げる名前）／name・price（左の2行）／pick＋lang（乗り物を選ぶ）／pink（前の名前・今は何もしない）／class／id／ほかの属性
+ * ・最初の画面の赤いボタンが見えている間は引っこめる: その区画に data-bar-away を付ける（AppRuntime の 9）
  * ・🔴 今の予約の帯（ui/Dock.astro）を置いているページでは、帯かバーのどちらか1つにする（2つ重ねない）
  */
-interface Props { label: string; name?: string; price?: string; pink?: boolean; class?: string; id?: string; [key: string]: any; }
-const { label, name: nameIn, price, pink, class: klass, id, ...rest } = Astro.props;
-// 直す回2（REVIEW1_home M8）: 2つの乗り物の名前はヘッダー・メニューと同じ順（CHOPPER が先）にそろえる
+import BookButton from '../BookButton.astro';
+import { fromYen, yen } from '../../data/prices';
+interface Props { label: string; name?: string; price?: string; pink?: boolean; pick?: boolean; lang?: string; class?: string; id?: string; [key: string]: any; }
+const { label, name: nameIn, price, pink, pick = false, lang = 'ja', class: klass, id, ...rest } = Astro.props;
 const name = nameIn && /^E-BIKE\s*·\s*CHOPPER$/i.test(nameIn.trim()) ? 'CHOPPER · E-BIKE' : nameIn;
+const en = lang === 'en';
+const from = (n: number) => (en ? `FROM ${yen(n)}` : `${yen(n)}〜`);
+const rows = [
+  { key: 'chopper', n: 'CHOPPER', lic: en ? 'Motorcycle license (IDP class A)' : '大型二輪免許（国際免許は A）', p: from(fromYen.chopper), target: { cls: 'chopper' as const, plan: 'chopper-day', lang } },
+  { key: 'ebike', n: 'E-BIKE', lic: en ? 'No license. Ages 16+' : '免許なし・16歳から', p: from(fromYen.ebike), target: { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang } },
+  { key: 'emoped', n: 'E-MOPED', lic: en ? 'Moped or car license (IDP class A or B)' : '原付か普通免許（国際免許は A か B）', p: from(fromYen.moped), target: { cls: 'moped1' as const, plan: 'moped1-hourly', lang } },
+];
+const sheetId = id ? `${id}-sheet` : 'd9-bar-sheet';
 ---
-<aside class:list={['app-bar', pink && 'app-bar--pink', klass]} id={id} aria-label={label} {...rest}>
+<aside class:list={['app-bar', klass]} id={id} aria-label={label} {...rest}>
   {(name || price) && <p class="d8-bar__t">{name && <span>{name}</span>}{price && <b>{price}</b>}</p>}
-  <slot />
+  {pick ? (
+    <button type="button" class="d9-bar__pick" aria-haspopup="dialog" aria-controls={sheetId} data-d9-sheet-open={sheetId} lang={en ? 'en' : 'ja'}>{en ? 'CHOOSE YOUR RIDE' : '乗り物を選ぶ'}<span aria-hidden="true">↑</span></button>
+  ) : <slot />}
 </aside>
+{pick && (
+  <div class="d9-sheet" id={sheetId} role="dialog" aria-modal="true" aria-label={en ? 'Choose your ride' : '乗り物を選ぶ'} hidden>
+    <div class="d9-sheet__bg" data-d9-sheet-close></div>
+    <div class="d9-sheet__in">
+      <div class="d9-sheet__h"><b>{en ? 'Choose your ride' : '乗り物を選ぶ'}</b><button type="button" class="d9-sheet__x" aria-label={en ? 'Close' : '閉じる'} data-d9-sheet-close>×</button></div>
+      {rows.map((r) => (
+        <BookButton target={r.target} class="d9-sheet__row" data-book-at="bar-sheet" data-cv-plan={r.key}><b>{r.n}</b><small>{r.lic}</small><i>{r.p}</i></BookButton>
+      ))}
+    </div>
+  </div>
+)}
+<script>
+  // G2 の板: 開く・閉じる（幕・×・Esc）。開いている間は後ろを動かさない
+  document.querySelectorAll<HTMLButtonElement>('[data-d9-sheet-open]').forEach((btn) => {
+    if (btn.dataset.d9Wired) return;
+    btn.dataset.d9Wired = '1';
+    const sheet = document.getElementById(btn.dataset.d9SheetOpen || '');
+    if (!sheet) return;
+    const set = (open: boolean) => {
+      if (open) { sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('is-open')); }
+      else { sheet.classList.remove('is-open'); setTimeout(() => { if (!sheet.classList.contains('is-open')) sheet.hidden = true; }, 260); }
+      document.documentElement.classList.toggle('br-menu-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) (sheet.querySelector('.d9-sheet__row') as HTMLElement | null)?.focus({ preventScroll: true });
+      else btn.focus({ preventScroll: true });
+    };
+    btn.addEventListener('click', () => set(true));
+    sheet.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-d9-sheet-close]')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('is-open')) set(false); });
+  });
+</script>

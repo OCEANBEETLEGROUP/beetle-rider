@@ -1,0 +1,529 @@
+/* ===========================================================================
+   d9（12/22 夜・段0）の土台。設計の正は ~/brdesign_work/1222night/DESIGN_SPEC.md の 3-0（共通の部品 G1〜G10）と 4 章（決まり）。
+   読み込む順: global → skin → r4 → app → d4 → d5 → d6 → d8 → d9（BaseLayout）。この紙がいちばん後ろ・layer の外＝前の部品に勝つ。
+
+   1. 変数（--br-*）……… 4-1 色・4-2 字・4-3 余白・4-4 角。🔴 これ以外の色を使わない（写真の中と国旗は別）
+   2. 前の変数の読み替え ……… --d8-*・--app-* は全部 --br-* を指す（ピンクと深い赤茶の値を無くした）
+   3. 共通の部品の見た目 ……… G1 ヘッダー・メニュー／G2 下のバー／赤いボタン（AppBook）・線のボタン・字のリンク／前の d8 の部品の上書き
+   4. 新しい部品（src/components/d9/*）……… .d9-*（PlaceCard・Seg・PickCard・CountryGrid・Picto・StoreBand・PriceRows・PriceCells・Ask・Steps）
+   G3 フッター・G4 FOLLOW は Footer.astro の中の style（そこだけで完結）。G6 免許は IdpChecker.astro（variant="d9"）。G8 地図は 2 の --map-*。
+
+   声の違い（4-6）: body.v-ebike（E-BIKE・E-MOPED のページ・交通ルール）では角 12・チップは丸・選ぶカードが弾む。色は同じ赤。
+   =========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. 変数
+   --------------------------------------------------------------------------- */
+:root {
+  /* 4-1 色（役割ごと） */
+  --br-red: #C30E23;                 /* 主の色。押す所・選んだ印・地図の陸・強調の字 */
+  --br-red-hot: #E11B2E;             /* 赤いボタンを押した・乗せたとき */
+  --br-red-low: #8A0A19;             /* 赤いボタンの下の段 */
+  --br-navy: #14233F;                /* サブ。知らせの行・米軍の札・E-MOPED の「免許あり」の札。1画面に1か所まで */
+  --br-paper: #FAF8F5;               /* ページの地・ヘッダー・下のバー */
+  --br-paper-2: #F0EDE8;             /* 区画を分ける帯（1ページ2つまで）・フッター */
+  --br-card: #FFFDFA;                /* カードの面（真っ白 #FFF は使わない） */
+  --br-ink: #0A0A0A;                 /* 字・線・暗い帯 */
+  --br-ink-2: rgba(10, 10, 10, .72); /* 説明の字 */
+  --br-ink-3: rgba(10, 10, 10, .56); /* 注（13px）。これより薄い字は使わない */
+  --br-line: rgba(10, 10, 10, .14);  /* 行の間の線 1px */
+  --br-line-2: rgba(10, 10, 10, .32);/* 入力・カードの形の線 1px */
+  --br-brown: #2D0A0A;               /* 物販の区画（G10）の字と線だけ */
+  --br-beige: #E4DED3;               /* 物販の区画（G10）の地だけ */
+  --br-on-ink: #FAF8F5;              /* 墨の帯の上の字 */
+  --br-on-ink-2: rgba(250, 248, 245, .74);
+
+  /* 4-2 字（スマホの値。1024px〜 は下で替える） */
+  --br-font-d: 'Barlow Condensed', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --br-font-b: 'Libre Franklin', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --br-font-jp: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --br-fs-h1: 44px;
+  --br-fs-h2: 34px;
+  --br-fs-h3: 22px;
+  --br-fs-num-l: 34px;               /* 値段の主役・60分 */
+  --br-fs-num: 24px;                 /* 値段の行 */
+  --br-fs-lead: 16px;                /* 題の下の1行 */
+  --br-fs-body: 15px;                /* 本文（英語は 16px） */
+  --br-fs-note-d9: 13px;             /* 注 */
+  --br-fs-label: 12px;               /* ラベル（大文字・字間 .04em） */
+  --br-fs-btn: 16px;
+  --br-fs-btn-l: 17px;
+  --br-fs-tab: 14px;
+
+  /* 4-3 余白（4・8・12・16・24・32・48・64・88 の物差し） */
+  --br-x: 20px;                      /* 左右 */
+  --br-sec: 56px;                    /* 区画の上下 */
+  --br-g-sub: 8px;                   /* 題 → 題の下の1行 */
+  --br-g-head: 24px;                 /* 題のまとまり → 中身 */
+  --br-g-card: 12px;                 /* カードの間 */
+  --br-p-card: 16px;                 /* カードの内側 */
+  --br-g-block: 40px;                /* 区画の中の2つ目のまとまり */
+  --br-g-tap: 8px;                   /* 押す物どうしの間 */
+  --br-maxw-d9: 1120px;
+
+  /* 4-4 角（CHOPPER と共通ページ。E-BIKE は下の .v-ebike で替える） */
+  --br-r-card: 6px;
+  --br-r-btn: 4px;
+  --br-r-chip: 4px;
+  --br-r-photo: 6px;
+
+  /* 部品の高さ */
+  --br-h-btn: 56px;                  /* 赤いボタン */
+  --br-h-btn2: 48px;                 /* 線のボタン・下のバーのボタン */
+  --br-h-head: 56px;                 /* ヘッダー */
+  --br-h-bar: 64px;                  /* 下のバー（＋安全域） */
+  --br-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html:not([lang="ja"]) { --br-fs-body: 16px; }
+@media (min-width: 1024px) {
+  :root {
+    --br-fs-h1: 72px; --br-fs-h2: 52px; --br-fs-h3: 28px; --br-fs-num-l: 42px; --br-fs-num: 28px; --br-fs-lead: 18px;
+    --br-fs-body: 16px; --br-fs-label: 13px; --br-fs-tab: 15px;
+    --br-x: 64px; --br-sec: 88px; --br-g-sub: 12px; --br-g-head: 32px; --br-g-card: 20px; --br-p-card: 24px; --br-g-block: 56px; --br-g-tap: 12px;
+  }
+}
+/* E-BIKE・E-MOPED のページの声（4-4・4-6）: 角は 12・チップと切り替えは丸 */
+.v-ebike { --br-r-card: 12px; --br-r-btn: 12px; --br-r-chip: 999px; --br-r-photo: 12px; }
+
+/* ---------------------------------------------------------------------------
+   2. 前の変数の読み替え（前の部品が新しい色と大きさで出るように）
+   --------------------------------------------------------------------------- */
+:root {
+  /* d8 の色 */
+  --d8-paper: var(--br-paper);
+  --d8-band: var(--br-paper-2);
+  --d8-white: var(--br-card);
+  --d8-ink: var(--br-ink);
+  --d8-ink2: var(--br-ink-2);
+  --d8-ink3: var(--br-ink-3);
+  --d8-line: var(--br-line);
+  --d8-line2: var(--br-line-2);
+  --d8-rule: var(--br-ink);
+  --d8-deep: var(--br-ink);              /* 暗い帯は墨（深い赤茶をやめた） */
+  --d8-on-deep: var(--br-on-ink);
+  --d8-on-deep2: var(--br-on-ink-2);
+  --d8-red: var(--br-red);
+  --d8-red-hot: var(--br-red-hot);
+  --d8-red-low: var(--br-red-low);
+  --d8-pink: var(--br-red);              /* E-BIKE も同じ赤（W85） */
+  --d8-pink-hot: var(--br-red-hot);
+  --d8-pink-low: var(--br-red-low);
+  /* d8 の字の大きさ・余白 → 4-2・4-3 */
+  --d8-fs-h1: var(--br-fs-h1);
+  --d8-fs-h2: var(--br-fs-h2);
+  --d8-fs-h3: var(--br-fs-h3);
+  --d8-fs-price-l: var(--br-fs-num-l);
+  --d8-fs-price: var(--br-fs-num);
+  --d8-fs-lead: var(--br-fs-lead);
+  --d8-fs-label: var(--br-fs-label);
+  --d8-sec-y: var(--br-sec);
+  --d8-gap-head: var(--br-g-head);
+  --d8-gap-sub: var(--br-g-sub);
+  --d8-gap-block: var(--br-g-block);
+  --d8-gap-card: var(--br-g-card);
+  --d8-pad: var(--br-p-card);
+  --d8-pad-x: var(--br-x);
+  --d8-maxw: var(--br-maxw-d9);
+  --d8-btn-h: var(--br-h-btn);
+  --d8-btn-fs: 20px;
+  --d8-btn2-h: var(--br-h-btn2);
+  --d8-r: var(--br-r-btn);
+  --app-maxw: var(--br-maxw-d9);
+  --br-head-h: var(--br-h-head);
+  --br-bar-h: 0px;
+  /* 前のアプリの部品の角（4-4） */
+  --app-r-card: var(--br-r-card);
+  --app-r-ctl: var(--br-r-btn);
+  --app-r-tag: var(--br-r-chip);
+  /* 前の暗い地の灰色（中くらいの灰色をやめる） */
+  --br-mute: var(--br-on-ink-2);
+  /* G8 地図: 海は塗らない・陸は赤のベタ・陸の上の字と線は紙の色・店の印と選んだ道は墨。海の上の字は墨（暗い地のページだけ紙の色） */
+  --map-sea: transparent;
+  --map-land: var(--br-red);
+  --map-land-far: var(--br-red);
+  --map-ink: var(--br-paper);
+  --map-sub: var(--br-paper);
+  --map-red: var(--br-ink);
+  --map-red-ring: rgba(10, 10, 10, .18);
+  --map-on-sea: var(--br-ink);
+  --map-on-sea-sub: var(--br-ink);
+}
+@media (min-width: 1024px) { :root { --d8-btn-fs: 22px; --br-head-h: 64px; } }
+html[lang="ja"] { --d8-fs-body: var(--br-fs-body); --d8-lh-body: 1.65; }
+html:not([lang="ja"]) { --d8-fs-body: var(--br-fs-body); --d8-lh-body: 1.65; }
+/* 紙の地（前の t-paper の読み替えを、新しい値で上書き。暗い地のページ t-deep は前の見た目のまま・段1 の係が紙にする） */
+.t-paper { --app-rise: var(--br-card); --map-on-sea: var(--br-ink); --map-on-sea-sub: var(--br-ink); }
+.t-deep { --map-on-sea: var(--br-paper); --map-on-sea-sub: var(--br-paper); }
+body.t-paper { background-color: var(--br-paper); }
+/* 墨の帯（C7・最初の画面の字の帯）。前の .d8-deep も墨 */
+.d8-deep, .d8-sec--deep, .d9-ink { background: var(--br-ink); color: var(--br-on-ink); }
+
+/* ---------------------------------------------------------------------------
+   3. 共通の部品
+   --------------------------------------------------------------------------- */
+
+/* ---- G1 ヘッダー: 地は紙・下に 1px の線・高さ 56px（PC 64px）・ロゴは赤・字は墨。どのページも同じ（暗い地のページも） ---- */
+html body .br-header.br-header {
+  --app-bg: var(--br-paper); --app-fg: var(--br-ink); --app-sunk: var(--br-paper-2); --app-rise: var(--br-card); --app-sel: var(--br-paper-2);
+  --app-mute: var(--br-ink-3); --app-soft: var(--br-ink-2); --app-hair: var(--br-line); --app-line: var(--br-line-2);
+  height: var(--br-h-head); background: var(--br-paper); color: var(--br-ink); box-shadow: inset 0 -1px 0 var(--br-line);
+  padding-inline: max(var(--br-x), calc((100% - var(--br-maxw-d9)) / 2));
+}
+html body .br-header.br-header::after { display: none; }
+.br-header .br-header__logo img { height: 18px; width: auto; }
+@media (min-width: 1024px) { .br-header .br-header__logo img { height: 20px; } }
+.br-header :is(.br-hd__lang1, .br-burger) { color: var(--br-ink); background: transparent; box-shadow: none; }
+.br-header :is(.br-hd__lang1, .br-burger):focus-visible { outline: 2px solid var(--br-ink); outline-offset: -2px; }
+.br-header .br-hd__lang1 { font-family: var(--br-font-d); font-weight: 700; font-size: 16px; letter-spacing: .04em; }
+.br-header .br-hd__dm, .br-header .br-gm { display: none !important; }   /* G1: DM と OCEANBEETLE GROUP はメニューとフッターに */
+/* JP / EN（ヘッダー・メニュー・フッター共通）: 今の言語は墨・もう一方は薄い墨 */
+.d8-lang { color: var(--br-ink); }
+.d8-lang__b { color: var(--br-ink-3); }
+.d8-lang__b[aria-current="page"] { color: var(--br-ink); }
+.d8-lang__s { color: var(--br-ink-3); }
+.d8-lang__b:focus-visible { outline-color: var(--br-ink); }
+@media (hover: hover) and (pointer: fine) { .d8-lang__b:not([aria-current="page"]):hover { color: var(--br-red); } }
+@media (min-width: 1024px) {
+  .br-nav > a { font-family: var(--br-font-d); font-weight: 700; font-style: normal; font-size: 15px; letter-spacing: .04em; color: var(--br-ink); background: transparent; border-radius: 0; }
+  .br-nav > a[aria-current="page"] { color: var(--br-ink); background: transparent; box-shadow: inset 0 -2px 0 var(--br-red); }
+  .br-nav > a:hover { color: var(--br-red); background: transparent; }
+  /* 右の赤い小さい「空いてる日を見る」（高さ 40px） */
+  .br-header .br-hd__cta .d5-book.app-btn { min-height: 40px; padding: 0 16px; font-size: 16px; box-shadow: 0 3px 0 var(--br-red-low); margin-bottom: 3px; }
+  html[lang="ja"] .br-header .br-hd__cta .d5-book.app-btn:not(.d5-book--en) { font-size: 14px; }
+}
+.br-header .d5-book.app-btn:focus-visible { outline-color: var(--br-ink); }
+
+/* ---- G1 メニュー: 上から全面（下から出る板をやめた）。地は紙・行は 56px・項目 7つ（CHOPPER・E-BIKE・E-MOPED・SPOTS・ACCESS・FAQ・JOURNAL） ---- */
+html body .br-drawer.d8-dr {
+  --app-bg: var(--br-paper); --app-fg: var(--br-ink); --app-sunk: var(--br-paper-2); --app-rise: var(--br-card); --app-hair: var(--br-line); --app-line: var(--br-line-2); --app-soft: var(--br-ink-2); --app-mute: var(--br-ink-3);
+  top: 0; bottom: 0; max-height: none; height: 100vh; height: 100dvh; border-radius: 0; background: var(--br-paper); color: var(--br-ink);
+  transform: translateY(-100%);
+}
+html body .br-drawer.d8-dr.is-open { transform: none; }
+.d8-dr__head { min-height: var(--br-h-head); padding: 0 calc(var(--br-x) - 12px) 0 var(--br-x); box-shadow: inset 0 -1px 0 var(--br-line); }
+.d8-dr__title { color: var(--br-ink-3); }
+.d8-dr__x { color: var(--br-ink); }
+.d8-dr__x:focus-visible svg { box-shadow: 0 2px 0 var(--br-ink); }
+.br-drawer__inner.d8-dr__inner { padding: 8px var(--br-x) calc(24px + env(safe-area-inset-bottom, 0px)); }
+.d8-dr__rides { border-top: 0; }
+.d8-dr__ride { min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--br-line); color: var(--br-ink); }
+.d8-dr__ride b { font-size: 28px; }
+.d8-dr__ride span { color: var(--br-ink-2); }
+.d8-dr__ride .d9-dr__lic { display: block; margin-top: 2px; font-family: var(--br-font-b); font-weight: 400; font-style: normal; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--br-ink-3); }
+.d8-dr__rows { margin-top: 0; }
+.d8-dr__row { min-height: 56px; border-bottom: 1px solid var(--br-line); color: var(--br-ink); font-size: 18px; }
+.d8-dr__go, .d8-dr__badge { color: var(--br-ink-3); }
+.d8-dr .br-mgrp.is-open .br-mgrp__chev { color: var(--br-ink); }
+.d8-dr__sub { border-bottom: 1px solid var(--br-line); color: var(--br-ink); }
+.d8-dr__ig a { color: var(--br-ink); }
+.d8-dr :is(.d8-dr__ride, .d8-dr__row, .d8-dr__sub, .d8-dr__ig a):focus-visible { outline-color: var(--br-ink); }
+@media (hover: hover) and (pointer: fine) { .d8-dr :is(.d8-dr__ride, .d8-dr__row, .d8-dr__sub):hover { color: var(--br-red); opacity: 1; } }
+.br-backdrop { background: rgba(10, 10, 10, .4); }
+
+/* ---- G3 フッターの外の箱（中身の見た目は Footer.astro の style）: 地は紙の帯。下のバーの下に伸びる所も同じ色 ---- */
+html body .br-footer { background: var(--br-paper-2); color: var(--br-ink); }
+html body:has(.app-bar) .br-footer::after, html:has(.app-bar) body .br-footer::after { background: var(--br-paper-2); }
+
+/* ---- 赤いボタン（主・AppBook）: 高さ 56・赤の地・紙の色の字・右に矢印・下に 3px の濃い赤の段。押す: 2px 下がり段が 1px ---- */
+.d5-book.app-btn {
+  min-height: var(--br-h-btn); padding: 0 24px; gap: 12px; border-radius: var(--br-r-btn);
+  background: var(--br-red); color: var(--br-paper); box-shadow: 0 3px 0 var(--br-red-low); margin-bottom: 3px;
+  font-size: 20px;
+}
+html[lang="ja"] .d5-book.app-btn:not(.d5-book--en) { font-size: var(--br-fs-btn-l); font-weight: 700; }
+.d5-book.app-btn--pink { background: var(--br-red); box-shadow: 0 3px 0 var(--br-red-low); }
+.d5-book.app-btn:active, .d5-book.app-btn.is-press, .d5-book.app-btn--pink:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--br-red-low); }
+@media (hover: hover) and (pointer: fine) { .d5-book.app-btn--red:hover, .d5-book.app-btn--pink:hover { background: var(--br-red-hot); } }
+.d5-book.d5-book--s, .app-tabs__cta .d5-book.app-btn { min-height: var(--br-h-btn2); font-size: 18px; box-shadow: 0 3px 0 var(--br-red-low); }
+.v-ebike .d5-book.app-btn { border-radius: 12px; }
+/* 前の d5 の「ピンクの地の上のピンクは墨」をやめる（地がピンクでなくなった） */
+:is(.app-pink, .bg-ebike) .d5-book.app-btn--pink, .app-bar--pink .d5-book.app-btn--pink { background: var(--br-red); }
+.d8-fm-ok, .d8-fm-ok--pink { border-radius: var(--br-r-btn); background: var(--br-red); box-shadow: 0 3px 0 var(--br-red-low); }
+
+/* ---- 線のボタン（副）: 高さ 48・線 1px 墨・字は墨・押す: 地が墨 6% ---- */
+.d8-btn { min-height: var(--br-h-btn2); border-width: 1px; border-radius: var(--br-r-btn); }
+.d8-btn:active { background: rgba(10, 10, 10, .06); }
+.d8-deep .d8-btn:not(.d8-btn--ink), .d9-ink .d8-btn { border-color: var(--br-on-ink); color: var(--br-on-ink); }
+
+/* ---- 前の d8 の部品の上書き（4-5 の形に。ページの組みは段1 の係） ---- */
+.d8-card__ph { border-radius: var(--br-r-photo); }
+.d8-panel { background: var(--br-card); box-shadow: inset 0 0 0 1px var(--br-line-2); border-radius: var(--br-r-card); }
+.d8-panel--band { background: var(--br-paper-2); box-shadow: none; }
+.d8-tag { border-radius: var(--br-r-chip); }
+.d8-tag--pink { background: var(--br-red); color: var(--br-paper); }
+.d8-tag--ink { color: var(--br-paper); }
+/* 値段の行（4-5）: 黒く塗った行をやめ、おすすめは左に赤い線 3px。乗せる: 地が墨 4% */
+.d8-prices__r { min-height: 72px; }
+.d8-prices__r.is-strong { margin-inline: 0; padding-inline: 12px 0; background: transparent; color: var(--br-ink); border-bottom-color: var(--br-line); box-shadow: inset 3px 0 0 var(--br-red); }
+.d8-prices__r.is-strong :is(.d8-prices__n, .d8-prices__p small) { color: var(--br-ink-2); }
+.d8-prices__r:has(+ .is-strong) { border-bottom-color: var(--br-line); }
+.d8-table tr.is-hl td { background: var(--br-paper-2); }
+.d8-flow, .d8-flow--white { background: transparent; padding-inline: 0; }
+.d8-fm-day.is-on { color: var(--br-paper); }
+/* 前のアプリの部品の白（#FFF）を紙の白に */
+.t-paper :is(.app-card, .app-list, .app-plan) { background: var(--br-card); }
+
+/* ---- タブの行（C2・E2）: 高さ 48・上に貼り付く・選んだ物の下に赤い線 2px ---- */
+.t-paper .app-tabs { background: var(--br-paper); }
+.t-paper .app-tabs__t { min-height: 48px; font-size: var(--br-fs-tab); letter-spacing: .04em; }
+.v-ebike.t-paper .app-tabs__t { border-radius: 999px; }
+.v-ebike.t-paper .app-tabs__t[aria-current="true"] { background: var(--br-red); color: var(--br-paper); box-shadow: none; }
+
+/* ---- G2 下のバー（AppBar）: 地は紙・上に 1px の線・高さ 64＋安全域。左に乗り物と値段・右に赤い「空いてる日を見る」（48・幅は残り全部） ---- */
+html body .app-bar {
+  min-height: var(--br-h-bar); padding: 8px var(--br-x) calc(8px + env(safe-area-inset-bottom, 0px)); gap: 12px;
+  background: var(--br-paper); color: var(--br-ink); box-shadow: inset 0 1px 0 var(--br-line);
+}
+html body .app-bar .app-ibtn { display: none; }
+html body .app-bar .d5-book.app-btn { flex: 1 1 auto; min-height: var(--br-h-btn2); padding: 0 16px; font-size: 18px; box-shadow: 0 3px 0 var(--br-red-low); margin-bottom: 3px; }
+html[lang="ja"] body .app-bar .d5-book.app-btn:not(.d5-book--en) { font-size: 16px; }
+.d8-bar__t { flex: 0 1 auto; gap: 2px; }
+.d8-bar__t span { font-size: 13px; color: var(--br-ink-2); letter-spacing: .04em; }
+.d8-bar__t b { font-size: 22px; color: var(--br-ink); }
+/* 乗り物を選ぶ（ホームと共通ページ）: 押すと下から板が出る（3行） */
+.d9-bar__pick { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--br-h-btn2); margin-bottom: 3px; padding: 0 16px; border: 0; border-radius: var(--br-r-btn); background: var(--br-red); color: var(--br-paper); box-shadow: 0 3px 0 var(--br-red-low); font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; line-height: 1; cursor: pointer; }
+.d9-bar__pick[lang="en"], html:not([lang="ja"]) .d9-bar__pick { font-family: var(--br-font-d); font-style: italic; font-weight: 800; font-size: 18px; text-transform: uppercase; }
+.d9-bar__pick:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--br-red-low); }
+.d9-sheet { position: fixed; inset: 0; z-index: 130; display: grid; align-items: end; visibility: hidden; }
+.d9-sheet.is-open { visibility: visible; }
+.d9-sheet__bg { position: absolute; inset: 0; background: rgba(10, 10, 10, .4); opacity: 0; transition: opacity .2s; }
+.d9-sheet.is-open .d9-sheet__bg { opacity: 1; }
+.d9-sheet__in { position: relative; padding: 8px var(--br-x) calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--br-paper); border-radius: var(--br-r-card) var(--br-r-card) 0 0; transform: translateY(100%); transition: transform .25s var(--br-ease); }
+.d9-sheet.is-open .d9-sheet__in { transform: none; }
+.d9-sheet__h { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.d9-sheet__h b { font-family: var(--br-font-d); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--br-ink-2); }
+.d9-sheet__x { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; border: 0; background: transparent; color: var(--br-ink); font-size: 24px; cursor: pointer; }
+.d9-sheet__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 72px; padding: 10px 0; border-top: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; }
+.d9-sheet__row b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; }
+.d9-sheet__row small { grid-column: 1; font-family: var(--br-font-b); font-size: 13px; line-height: 1.4; color: var(--br-ink-2); }
+.d9-sheet__row i { grid-column: 2; grid-row: 1 / span 2; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
+.d9-sheet__row i::after { content: " →"; font-family: var(--br-font-b); font-style: normal; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .d9-sheet__in, .d9-sheet__bg { transition: none; } }
+
+/* ---------------------------------------------------------------------------
+   4. 新しい部品（src/components/d9/*）
+   --------------------------------------------------------------------------- */
+
+/* 区画と題（d9 のページは d8 の D8Section・D8Head をそのまま使ってよい＝変数が新しい値になっている）。新しく書くときは下の .d9-sec・.d9-h* */
+.d9-wrap { width: 100%; max-width: calc(var(--br-maxw-d9) + var(--br-x) * 2); margin-inline: auto; padding-inline: var(--br-x); box-sizing: border-box; }
+.d9-sec { padding-block: var(--br-sec); }
+.d9-band { background: var(--br-paper-2); }
+.d9-h1, .d9-h2, .d9-h3 { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0; padding-right: .06em; }
+.d9-h1 { font-size: var(--br-fs-h1); line-height: .95; }
+.d9-h2 { font-size: var(--br-fs-h2); line-height: 1; }
+.d9-h3 { font-size: var(--br-fs-h3); line-height: 1.15; }
+:is(.d9-h1, .d9-h2, .d9-h3) em { font-style: inherit; color: var(--br-red); }
+html[lang="ja"] :is(.d9-h1, .d9-h2, .d9-h3).d9-jp { font-family: var(--br-font-jp); font-style: normal; text-transform: none; line-height: 1.3; }
+html[lang="ja"] .d9-h1.d9-jp { font-size: calc(var(--br-fs-h1) * .64); }
+html[lang="ja"] .d9-h2.d9-jp { font-size: calc(var(--br-fs-h2) * .7); }
+.d9-lead { margin: var(--br-g-sub) 0 0; font-family: var(--br-font-jp); font-size: var(--br-fs-lead); line-height: 1.6; color: var(--br-ink-2); }
+html:not([lang="ja"]) .d9-lead { font-family: var(--br-font-b); }
+.d9-head { margin-bottom: var(--br-g-head); }
+.d9-label { margin: 0; font-family: var(--br-font-d); font-weight: 700; font-size: var(--br-fs-label); letter-spacing: .04em; line-height: 1.2; text-transform: uppercase; color: var(--br-ink-2); }
+.d9-note { margin: 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: var(--br-ink-3); }
+.d9-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--br-font-b); font-weight: 600; font-size: 15px; color: var(--br-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.d9-link:active { color: var(--br-red); }
+@media (hover: hover) and (pointer: fine) { .d9-link:hover { color: var(--br-red); } }
+
+/* ---- チップ（高さ 32・押せるチップは 44・線 1px・選んだ: 墨の地） ---- */
+.d9-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; box-sizing: border-box; border-radius: var(--br-r-chip); box-shadow: inset 0 0 0 1px var(--br-line-2); font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1; color: var(--br-ink); white-space: nowrap; }
+.d9-chip--ink { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
+.d9-chip--navy { background: var(--br-navy); color: var(--br-paper); box-shadow: none; }
+.d9-chip--red { background: var(--br-red); color: var(--br-paper); box-shadow: none; }
+.d9-chip .d9-picto { width: 18px; height: 18px; }
+
+/* ---- 切り替え（Seg）: 高さ 48・2〜3つ・選んだ側は墨の地（E-BIKE は赤の地・丸）・すべる 0.2 秒 ---- */
+.d9-seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 48px; padding: 0; border-radius: var(--br-r-btn); box-shadow: inset 0 0 0 1px var(--br-line-2); background: transparent; isolation: isolate; }
+.d9-seg__b { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 4px 10px; border: 0; background: transparent; color: var(--br-ink); font-family: var(--br-font-d); font-weight: 700; font-size: 15px; letter-spacing: .04em; line-height: 1.1; text-transform: uppercase; cursor: pointer; transition: color .2s; }
+.d9-seg__b small { font-family: var(--br-font-b); font-weight: 400; font-size: 12px; letter-spacing: 0; text-transform: none; color: inherit; opacity: .8; }
+.d9-seg__b[aria-pressed="true"], .d9-seg__b[aria-selected="true"] { color: var(--br-paper); }
+.d9-seg__knob { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n, 2)); border-radius: var(--br-r-btn); background: var(--br-ink); transform: translateX(calc(100% * var(--i, 0))); transition: transform .2s var(--br-ease); }
+.v-ebike .d9-seg, .d9-seg--pop { border-radius: 999px; }
+.v-ebike .d9-seg__knob, .d9-seg--pop .d9-seg__knob { border-radius: 999px; background: var(--br-red); }
+.d9-seg:not(.is-js) .d9-seg__knob { display: none; }
+.d9-seg:not(.is-js) .d9-seg__b[aria-pressed="true"] { background: var(--br-ink); }
+[data-seg-panel][hidden] { display: none !important; }
+
+/* ---- 選ぶ式のカード（E-BIKE の値段 E3）: 高さ 88・角 12。選んだ: 赤い線 2px・左上に赤い丸の印・1.02 倍に弾んで戻る（0.18 秒） ---- */
+.d9-picks { display: grid; gap: var(--br-g-card); margin: 0; padding: 0; list-style: none; }
+.d9-pick { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 88px; padding: 14px 16px 14px 20px; box-sizing: border-box; width: 100%; border: 0; border-radius: 12px; background: var(--br-card); box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); text-align: left; cursor: pointer; transition: box-shadow .15s; }
+.d9-pick__k { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; text-transform: uppercase; }
+.d9-pick__d { grid-column: 1; font-family: var(--br-font-b); font-size: 13px; line-height: 1.45; color: var(--br-ink-2); }
+.d9-pick__p { grid-column: 2; grid-row: 1 / span 2; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: var(--br-fs-num); line-height: 1; white-space: nowrap; }
+.d9-pick__tag { position: absolute; right: 12px; top: -10px; }
+.d9-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--br-red); }
+.d9-pick[aria-pressed="true"]::before { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--br-red); }
+.d9-pick.is-pop { animation: d9-pop .18s var(--br-ease); }
+@keyframes d9-pop { 50% { transform: scale(1.02); } }
+.d9-pick:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 3px; }
+.d9-num-swap { display: inline-block; }
+.d9-num-swap.is-in { animation: d9-numin .2s var(--br-ease); }
+@keyframes d9-numin { from { transform: translateY(40%); opacity: 0; } }
+
+/* ---- 値段の行（C3・D3）: 高さ 72・左に長さ（数字（行）の字）と1行・右に値段・右端に矢印。おすすめ: 左に赤い線 3px。乗せる: 地が墨 4%・矢印 4px 右へ ---- */
+.d9-prows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
+.d9-prow { display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; grid-template-areas: "k p go" "n p go"; align-items: center; gap: 2px 12px; min-height: 72px; padding: 12px 0; box-sizing: border-box; border-bottom: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; transition: background-color .15s; }
+.d9-prow.is-rec { padding-left: 12px; box-shadow: inset 3px 0 0 var(--br-red); }
+.d9-prow__k { grid-area: k; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: var(--br-fs-num); line-height: 1; text-transform: uppercase; }
+.d9-prow__n { grid-area: n; font-family: var(--br-font-b); font-size: 13px; line-height: 1.45; color: var(--br-ink-2); }
+.d9-prow__p { grid-area: p; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: var(--br-fs-num); line-height: 1; white-space: nowrap; text-align: right; }
+.d9-prow__p small { display: block; margin-top: 4px; font-family: var(--br-font-b); font-style: normal; font-weight: 400; font-size: 12px; color: var(--br-ink-2); }
+.d9-prow__go { grid-area: go; font-family: var(--br-font-b); font-weight: 600; font-size: 18px; transition: transform .15s var(--br-ease); }
+a.d9-prow:focus-visible { outline: 2px solid var(--br-ink); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  a.d9-prow:hover { background: rgba(10, 10, 10, .04); }
+  a.d9-prow:hover .d9-prow__go { transform: translateX(4px); }
+}
+a.d9-prow:active { background: rgba(10, 10, 10, .06); }
+
+/* ---- 値段のマス（ホーム H2）: 幅 1/3・高さ 64・上に時間（ラベル）・下に値段（20px）。押す: 地が墨 6% ---- */
+.d9-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-radius: var(--br-r-btn); box-shadow: inset 0 0 0 1px var(--br-line-2); overflow: hidden; }
+.d9-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 4px; box-sizing: border-box; color: var(--br-ink); text-decoration: none; }
+.d9-cells > li + li .d9-cell { box-shadow: inset 1px 0 0 var(--br-line); }
+.d9-cell__k { font-family: var(--br-font-d); font-weight: 700; font-size: 12px; letter-spacing: .04em; line-height: 1; color: var(--br-ink-2); text-transform: uppercase; }
+.d9-cell__p { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; white-space: nowrap; }
+a.d9-cell:active { background: rgba(10, 10, 10, .06); }
+@media (hover: hover) and (pointer: fine) { a.d9-cell:hover { background: rgba(10, 10, 10, .04); } }
+
+/* ---- カード（線）: 面は --br-card・線 --br-line-2・内側 16。押せるカードは右に矢印・押す: 地が墨 4% ---- */
+.d9-card { box-sizing: border-box; padding: var(--br-p-card); border-radius: var(--br-r-card); background: var(--br-card); box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); }
+a.d9-card { display: block; text-decoration: none; }
+a.d9-card:active { background: rgba(10, 10, 10, .04); }
+
+/* ---- G7 行き先のカード（PL・PM・PW） ---- */
+.d9-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-card); margin: 0; padding: 0; list-style: none; }
+.d9-places > .is-pl, .d9-places > .is-pw { grid-column: 1 / -1; }
+.d9-place { position: relative; display: block; color: var(--br-ink); text-decoration: none; }
+.d9-place__ph { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--br-r-photo); background: var(--br-paper-2); }
+.d9-place__ph img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--br-ease); }
+.d9-place__ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 10, .7), rgba(10, 10, 10, 0) 45%); pointer-events: none; }
+.d9-place__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; gap: 6px; padding: 14px; color: var(--br-paper); }
+.d9-place__t { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
+html[lang="ja"] .d9-place__t.d9-jp { font-family: var(--br-font-jp); font-style: normal; font-size: 17px; line-height: 1.3; text-transform: none; }
+.d9-place__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1.3; }
+.d9-place__meta li { display: inline-flex; align-items: center; gap: 4px; }
+.d9-place__meta .d9-picto { width: 16px; height: 16px; }
+.d9-place__go { position: absolute; right: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--br-paper); color: var(--br-paper); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; }
+.d9-place__below { margin: 8px 0 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.45; color: var(--br-ink-2); }
+.d9-place__d { margin: 8px 0 0; font-family: var(--br-font-b); font-size: var(--br-fs-body); line-height: 1.65; color: var(--br-ink); }
+/* PL（大）: 幅いっぱい（左右の余白なし）・4:5。名前は H2 の字 */
+.d9-place.is-pl { margin-inline: calc(var(--br-x) * -1); }
+.d9-place.is-pl .d9-place__ph { aspect-ratio: 4 / 5; border-radius: 0; }
+.d9-place.is-pl .d9-place__in { padding: 20px var(--br-x); }
+.d9-place.is-pl .d9-place__t { font-size: var(--br-fs-h2); }
+html[lang="ja"] .d9-place.is-pl .d9-place__t.d9-jp { font-size: 26px; }
+.d9-place.is-pl .d9-place__meta { font-size: 15px; }
+.d9-place.is-pl .d9-place__go { right: var(--br-x); bottom: 20px; width: 44px; height: 44px; }
+/* PW（横）: 幅いっぱい（余白あり）・16:9 */
+.d9-place.is-pw .d9-place__ph { aspect-ratio: 16 / 9; }
+.d9-place.is-pw .d9-place__in { right: 56px; }
+.d9-place:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 3px; }
+a.d9-place:active .d9-place__ph img { transform: scale(1.02); }
+@media (hover: hover) and (pointer: fine) { a.d9-place:hover .d9-place__ph img { transform: scale(1.02); } }
+@media (min-width: 1024px) {
+  /* PC: PL を左 7・PM 2枚を右 5 の組（4-8）。並びの組み立てはページの側（.d9-places--split） */
+  .d9-places { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .d9-places > li { grid-column: span 6; }
+  .d9-places > .is-pl { grid-column: span 7; grid-row: span 2; }
+  .d9-places > .is-pm { grid-column: span 5; }
+  .d9-places > .is-pw { grid-column: 1 / -1; }
+  .d9-place.is-pl { margin-inline: 0; }
+  .d9-place.is-pl .d9-place__ph { border-radius: var(--br-r-photo); aspect-ratio: auto; height: 100%; min-height: 560px; }
+  .d9-places > .is-pm .d9-place__ph { aspect-ratio: 16 / 10; }
+  .d9-place.is-pw .d9-place__ph { aspect-ratio: 21 / 8; }
+}
+
+/* ---- G9 ピクト: 線 2px・墨・強調は赤だけ・地は透過。24px（行の頭）・40px（マス）・120px 以上（説明の絵） ---- */
+.d9-picto { display: inline-block; flex: none; width: 24px; height: 24px; color: inherit; vertical-align: middle; }
+.d9-picto--40 { width: 40px; height: 40px; }
+.d9-picto--48 { width: 48px; height: 48px; }
+.d9-picto--120 { width: 120px; height: 120px; }
+.d9-picto .d9-r { stroke: var(--br-red); }
+.d9-picto .d9-rf { fill: var(--br-red); }
+
+/* ---- 手順（H5 予約の流れ・E6 当日）: ピクト 40px＋番号＋題＋1行。押せる物に見える線の箱は置かない ---- */
+.d9-steps { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--br-g-card); margin: 0; padding: 0; list-style: none; counter-reset: d9s; }
+.d9-step { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.d9-step__top { display: flex; align-items: center; gap: 8px; }
+.d9-step__n { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; color: var(--br-red); font-variant-numeric: tabular-nums; }
+.d9-step__t { margin: 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 15px; line-height: 1.35; }
+html:not([lang="ja"]) .d9-step__t { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 18px; text-transform: uppercase; }
+.d9-step__d { margin: 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: var(--br-ink-2); }
+/* 縦の線でつないだ行（C8 当日） */
+.d9-steps--line { --cols: 1; gap: 0; }
+.d9-steps--line .d9-step { position: relative; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding-bottom: 24px; }
+.d9-steps--line .d9-step::before { content: ""; position: absolute; left: 19.5px; top: 44px; bottom: 4px; width: 1px; background: var(--br-line-2); }
+.d9-steps--line .d9-step:last-child::before { display: none; }
+.d9-steps--line .d9-step > .d9-picto { grid-row: 1 / span 3; }
+.d9-steps--line .d9-step__top { grid-column: 2; }
+.d9-steps--line :is(.d9-step__d, .d9-step__x) { grid-column: 2; }
+/* 2列×2段のマス（E6） */
+.d9-steps--grid { --cols: 2; }
+.d9-steps--grid .d9-step { min-height: 150px; padding: 16px; box-sizing: border-box; border-radius: var(--br-r-card); box-shadow: inset 0 0 0 1px var(--br-line); }
+.d9-steps--grid .d9-step.is-wide { grid-column: 1 / -1; }
+@media (min-width: 1024px) { .d9-steps--grid { --cols: 4; } .d9-steps--grid .d9-step.is-wide { grid-column: auto; } .d9-steps--line { --cols: 5; } .d9-steps--line .d9-step { grid-template-columns: minmax(0, 1fr); } .d9-steps--line .d9-step::before { display: none; } .d9-steps--line .d9-step > .d9-picto, .d9-steps--line :is(.d9-step__top, .d9-step__d, .d9-step__x) { grid-row: auto; grid-column: 1; } }
+
+/* ---- G5 ASK: 地に直接・行は 52px・線で区切る。DM は字のリンク2つを横に（高さ 44・線の枠・幅は中身ぶん） ---- */
+.d9-ask__rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
+.d9-ask__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--br-line); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; text-decoration: none; }
+.d9-ask__row::after { content: "→"; flex: none; font-family: var(--br-font-b); transition: transform .15s var(--br-ease); }
+@media (hover: hover) and (pointer: fine) { .d9-ask__row:hover { color: var(--br-red); } .d9-ask__row:hover::after { transform: translateX(4px); } }
+.d9-ask__dm { display: flex; flex-wrap: wrap; gap: var(--br-g-tap); margin-top: 24px; }
+.d9-ask__b { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; box-sizing: border-box; border-radius: var(--br-r-btn); box-shadow: inset 0 0 0 1px var(--br-ink); color: var(--br-ink); font-family: var(--br-font-d); font-weight: 700; font-size: 15px; letter-spacing: .04em; text-decoration: none; white-space: nowrap; }
+.d9-ask__b:active { background: rgba(10, 10, 10, .06); }
+
+/* ---- G10 物販の区画（ここだけ茶色とベージュ） ---- */
+.d9-store { background: var(--br-beige); color: var(--br-brown); }
+.d9-store .d9-h2 { color: var(--br-brown); }
+.d9-store .d9-lead { color: var(--br-brown); opacity: .86; }
+.d9-store__ph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-card); margin: 0; padding: 0; list-style: none; }
+.d9-store__ph li { overflow: hidden; border-radius: var(--br-r-photo); }
+.d9-store__ph li:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.d9-store__ph li:not(:first-child) { aspect-ratio: 3 / 4; }
+.d9-store__ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.d9-store__link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; color: var(--br-brown); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+@media (min-width: 1024px) {
+  .d9-store__ph { grid-template-columns: 2fr 1fr 1fr; }
+  .d9-store__ph li:first-child { grid-column: auto; aspect-ratio: auto; }
+}
+
+/* ---- G6 免許チェック（国のマス・答え）: IdpChecker.astro variant="d9" ---- */
+.d9-cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-tap); margin: 0; padding: 0; list-style: none; }
+.d9-cgrid__b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.2; text-align: left; cursor: pointer; }
+.v-ebike .d9-cgrid__b { border-radius: 12px; }
+.d9-cgrid__b img { flex: none; width: 28px; height: 21px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--br-line); }
+.d9-cgrid__b[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
+.d9-cgrid__b:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .d9-cgrid__b:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 1px var(--br-ink); } }
+.d9-cother { position: relative; margin-top: var(--br-g-tap); }
+.d9-cother select { display: block; width: 100%; min-height: 52px; padding: 0 44px 0 14px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.d9-cother::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--br-ink); border-bottom: 2px solid var(--br-ink); rotate: 45deg; pointer-events: none; }
+.d9-cother select:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
+.d9-ans { min-height: 120px; margin-top: 24px; }
+.d9-ans__wait { margin: 0; padding: 24px 0; border-top: 1px solid var(--br-line); font-family: var(--br-font-b); font-size: 15px; color: var(--br-ink-3); }
+.d9-ans__v { margin: 0; padding-top: 20px; border-top: 2px solid var(--br-ink); font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; text-transform: uppercase; }
+html[lang="ja"] .d9-ans__v { font-family: var(--br-font-jp); font-style: normal; font-size: 22px; line-height: 1.35; text-transform: none; }
+.d9-ans__v.is-no { color: var(--br-red); }
+.d9-ans__bring { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--br-g-tap); margin: 16px 0 0; padding: 0; list-style: none; }
+.d9-ans__bring li { display: grid; justify-items: start; gap: 6px; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1.35; }
+.d9-ans__bring small { font-weight: 400; color: var(--br-ink-2); }
+.d9-ans__tbl { width: 100%; margin-top: 20px; border-collapse: collapse; font-family: var(--br-font-b); font-size: 14px; line-height: 1.45; }
+.d9-ans__tbl th { width: 34%; padding: 12px 12px 12px 0; border-top: 1px solid var(--br-line); font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 17px; text-align: left; vertical-align: top; text-transform: uppercase; }
+.d9-ans__tbl td { padding: 12px 0; border-top: 1px solid var(--br-line); vertical-align: top; }
+.d9-ans__tbl tr.is-me th, .d9-ans__tbl tr.is-me td { font-weight: 700; }
+.d9-ans__tbl .is-ok::before { content: "○ "; color: var(--br-ink); font-weight: 700; }
+.d9-ans__tbl .is-ng::before { content: "× "; color: var(--br-red); font-weight: 700; }
+.d9-ans__go { margin-top: 20px; }
+.d9-ans__last { margin-top: 16px; }
+@media (min-width: 1024px) {
+  .d9-lic { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; align-items: start; }
+  .d9-cgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .d9-ans { margin-top: 0; }
+}
+
+/* 動きを止める設定 */
+@media (prefers-reduced-motion: reduce) {
+  .d9-seg__knob, .d9-place__ph img, .d9-prow__go { transition: none; }
+  .d9-pick.is-pop, .d9-num-swap.is-in { animation: none; }
+}
+html[data-motion="0"] :is(.d9-pick.is-pop, .d9-num-swap.is-in) { animation: none; }

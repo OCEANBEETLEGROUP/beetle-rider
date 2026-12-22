@@ -43,9 +43,11 @@ const logoSrc = {
 
 // メニューの並び（PC とスマホで同じ）。行の下の一言はスマホのメニューだけ（どれもサイトにある言葉）
 // d7（decide_c C1・仮）: PC もスマホも CHOPPER を先に
+// d9（12/22 夜・G1・W83）: E-MOPED を足した（別ページは作らない＝E-BIKE のページの #emoped で E-MOPED が選ばれた形で開く）。行の下の小さい字は免許
 const rides = [
-  { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Rigid-frame Sportsters' : 'チョッパーレンタル', price: fromYen.chopper },
-  { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license needed' : 'E-BIKE レンタル・免許不要', price: fromYen.ebike },
+  { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Motorcycle license' : '大型二輪免許', price: fromYen.chopper },
+  { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license. Ages 16+' : '免許なし・16歳から', price: fromYen.ebike },
+  { href: localePath('/ebike', lang) + '#emoped', label: 'E-MOPED', key: 'emoped', sub: en ? 'Moped or car license' : '原付か普通免許', price: fromYen.moped },
 ];
 // 直す回2（REVIEW1_home H6）: メニューの乗り物の行の右の値段（prices.ts から）
 const fromTxt = (n: number) => (en ? `FROM ${yen(n)}` : `${yen(n)}〜`);
@@ -67,7 +69,7 @@ const bookTarget = bikeSlug && bikeSlug !== 'ride-guide'
   : (activePage === 'chopper' || activePage === 'touring') ? { cls: 'chopper' as const, plan: 'chopper-day', lang }
   : activePage === 'ebike' ? { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang }
   : undefined;
-const bookTone = activePage === 'ebike' ? 'pink' : 'red';
+const bookTone = 'red';   // d9（W85）: E-BIKE も同じ赤
 // d8（5-0）: 字は BOOK／「予約」。直す回18（REVIEW10 1・入口の言葉）: 1280px〜は「空いてる日を見る／CHECK OPEN DATES」（ほかの予約の入口と同じ言葉）。
 //   1024〜1279px はナビと並ぶと幅が足りない（1024 で右にはみ出す）ので短い字のまま。出し分けは d8.css の 3-2（.br-hd__bk-l／.br-hd__bk-s）
 const bookLabel = en
@@ -98,7 +100,8 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </a>
 
   <nav class="br-nav" aria-label={en ? 'Main' : '主なページ'}>
-    {[...rides, ...infos].map((item) => (
+    {/* d9（G1）: PC の並びは CHOPPER・E-BIKE・E-MOPED・SPOTS・ACCESS・FAQ（JOURNAL はメニューとフッター） */}
+    {[...rides, ...infos.filter((i) => i.key !== 'journal')].map((item) => (
       <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined}>{item.label}</a>
     ))}
     {/* グループのほかのサイト。乗せる（マウス）・Tab で入る（キーボード）・押す（タブレット）と下に3つが出る。開け閉めは下のスクリプト */}
@@ -142,7 +145,8 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </div>
 </header>
 
-{/* スマホのメニュー（下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト
+{/* d9（G1）: 上から全面に出る（見た目は d9.css）。項目は CHOPPER・E-BIKE・E-MOPED → SPOTS・ACCESS・FAQ・JOURNAL・DM → OCEANBEETLE GROUP。
+    スマホのメニュー（前は下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト
     直す回2（REVIEW1_home H6・DESIGN_BRIEF 4-9）: 前のアプリの形（角丸の色のカード・箱で囲んだ一覧・四角の印・色の面の Instagram）をやめ、d8 の形に:
     地は深い赤茶・角 0。CHOPPER・E-BIKE は斜めの字 40px の行（右に値段）→ Spots・Access・FAQ・Journal・DM の行（20px 600・高さ 56px）→ OCEANBEETLE GROUP（開く行）
     → 予約のボタン（幅いっぱい）→ JP / EN と Instagram の字のリンク。行き先・言葉はどれも前と同じ */}
@@ -156,7 +160,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     <ul class="d8-dr__rides">
       {rides.map((item) => (
         <li><a href={item.href} class:list={['d8-dr__ride', `d8-dr__ride--${item.key}`]} aria-current={navActive(item.key) ? 'page' : undefined}>
-          <b>{item.label}</b><span>{fromTxt(item.price)}</span>
+          <b>{item.label}<small class="d9-dr__lic">{item.sub}</small></b><span>{fromTxt(item.price)}</span>
         </a></li>
       ))}
     </ul>
