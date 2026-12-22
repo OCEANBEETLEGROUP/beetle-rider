@@ -88,15 +88,20 @@ const waitBring: [string, string][] = en ? [['idp', 'IDP'], ['license', 'License
         {/* FIX_r1 A3: 答えは全部同じ場所に重ね、いちばん高い答えの高さを先に取る＝押しても下が動かない。押す前は持ってくる物と表を薄く出す */}
         <div class="d9-ans__p is-on is-wait" data-lc-wait aria-hidden="false">
           <p class="d9-ans__v">{wait}</p>
+          {short ? <p class="d9-ans__bring1"><b>{en ? 'Bring: ' : '持ってくる物：'}</b>{waitBring.map(([, t]) => t).join(en ? ', ' : '・')}</p> : <>
           <p class="d9-label" style="margin-top:12px">{en ? 'Bring' : '持ってくる物'}</p>
-          <ul class="d9-ans__bring">{waitBring.map(([i, t]) => <li><Picto name={i} size={40} />{t}</li>)}</ul>
+          <ul class="d9-ans__bring">{waitBring.map(([i, t]) => <li><Picto name={i} size={40} />{t}</li>)}</ul></>}
           <table class="d9-ans__tbl"><tbody>{rowsOf('ok').map((x) => <tr><th scope="row">{x.n}</th><td>…</td></tr>)}</tbody></table>
           <div class="d9-ans__go"><span class="d9-ans__ghost" aria-hidden="true">{en ? 'PICK A COUNTRY ABOVE' : '上で国を選ぶ'}</span></div>
         </div>
         {Object.keys(A).map((k) => (
           <div class="d9-ans__p" data-lc-a={k} aria-hidden="true">
             <p class:list={['d9-ans__v', A[k].no && 'is-no']}>{A[k].v}</p>
-            {A[k].bring.length > 0 && (
+            {/* FIX_r2 A7: short（行き先・車両のページ）は持ってくる物をピクトの3マスにせず1行の字に（答えの高さの差が 130px から 60px ほどに＝ボタンの下の空きが減る） */}
+            {short && A[k].bring.length > 0 && (
+              <p class="d9-ans__bring1"><b>{en ? 'Bring: ' : '持ってくる物：'}</b>{A[k].bring.map(([, t, sm]) => (sm ? `${t}（${sm}）` : t)).join(en ? ', ' : '・')}</p>
+            )}
+            {!short && A[k].bring.length > 0 && (
               <>
                 <p class="d9-label" style="margin-top:12px">{en ? 'Bring' : '持ってくる物'}</p>
                 <ul class="d9-ans__bring">{A[k].bring.map(([i, t, s]) => <li><Picto name={i} size={40} />{t}{s && <small>{s}</small>}</li>)}</ul>
@@ -122,6 +127,9 @@ const waitBring: [string, string][] = en ? [['idp', 'IDP'], ['license', 'License
   </div>
 </section>
 <style>
+  .d9-ans__bring1 { margin: 10px 0 0; font-family: var(--br-font-b); font-size: 14px; line-height: 1.5; color: var(--br-ink); }
+  .d9-ans__bring1 b { font-weight: 700; }
+  .d9-ans__p.is-wait .d9-ans__bring1 { opacity: .35; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 <script>
