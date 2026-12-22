@@ -111,7 +111,7 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
 
     {/* ページの中のタブ（ルールの番号と「小さなルール4つ」）。PC は右に値段と予約 */}
     <AppTabs label={en ? 'On this page' : 'このページの中'} items={toc.map((x) => ({ label: x.no || x.title, href: x.href }))} price={en ? `FROM ${fromPrice}` : `${fromPrice}〜`}>
-      <AppBook target={ebT} tone="pink" small data-book-at="rules-tabs">{bookLabel}</AppBook>
+      <AppBook target={ebT} small data-book-at="rules-tabs">{bookLabel}</AppBook>
     </AppTabs>
 
     <div class="d8-wrap">
@@ -181,7 +181,7 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
           <p class:list={['rl-say rl-say--end', !en && 'rl-say--jp']}>{L.oneLine}</p>
           <div class="rl-cta">
             {/* そろえる D（12/22）: 予約の入口の字はほかのページと同じ「空いてる日を見る／CHECK OPEN DATES」（前は rulesCopy の cta「ルールOK？ E-BIKEを予約する」。rulesCopy は変えていない・行き先も同じ） */}
-            <AppBook target={ebT} tone="pink" block data-book-at="rules-end">{bookLabel}</AppBook>
+            <AppBook target={ebT} block data-book-at="rules-end">{bookLabel}</AppBook>
             <D8Btn href={localePath('/faq', lang) + '#ebike'} jp={!en}>{L.faqLink}</D8Btn>
           </div>
         </section>
@@ -194,8 +194,8 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
     </div>
   </div>
 
-  <AppBar pink label={en ? 'Booking' : '予約'} name="E-BIKE" price={en ? `FROM ${fromPrice}` : `${fromPrice}〜`}>
-    <AppBook target={ebT} tone="pink" data-book-at="rules-bar">{bookLabel}</AppBook>
+  <AppBar label={en ? 'Booking' : '予約'} name="E-BIKE" price={en ? `FROM ${fromPrice}` : `${fromPrice}〜`}>
+    <AppBook target={ebT} data-book-at="rules-bar">{bookLabel}</AppBook>
   </AppBar>
 </BaseLayout>
 
@@ -228,15 +228,15 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
   .rl-h__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 22px; line-height: 1.45; text-transform: none; }
 
   /* ---- 絵: 白い線と墨の面の透過の絵なので、ピンクの面（12/07 の TAKE の地の色）の上に置く。角 0 ---- */
-  .rl-artbox { padding: 28px 20px; background: var(--d8-pink); }
+  .rl-artbox { padding: 8px 0; background: none; }   /* d9（12/22 夜・3-7・W73・W86）: 絵の後ろの板をやめ、紙の地に直接（絵は透過） */
   .rl-artbox--two { padding-bottom: 16px; }
   .rl8 :global(.rl-art) { max-width: 600px; margin: 0 auto; }
   .rl-pos { max-width: 600px; margin: 0 auto; }
   .rl-pos :global(.rl-art) { margin-top: 0; }
   .rl-lanes { position: relative; height: 26px; margin-bottom: -1.4%; }
-  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-family: var(--d8-font-d); font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 1; color: #FAF8F5; white-space: nowrap; }
+  .rl-lane { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; padding-bottom: 11px; font-family: var(--d8-font-d); font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 1; color: var(--br-ink); white-space: nowrap; }
   .rl-lane:lang(ja) { font-family: var(--d8-font-jp); letter-spacing: 0; }
-  .rl-lane::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: #FAF8F5; }
+  .rl-lane::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: var(--br-ink); }
   @media (max-width: 399px) {
     .rl-lane:nth-child(1) { translate: calc(-50% - 4px) 0; }
     .rl-lane:nth-child(1)::after { margin-left: 3px; }
@@ -245,9 +245,10 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
   }
   /* 二段階右折の 1｜2 と「もう一度」（絵の部品の土台の切り替え）: ピンクの面の上で白い字のまま */
   .rl-artbox--two :global(.il-two__ctl) { margin-top: 16px; }
-  .rl-artbox--two { --app-sunk: var(--d8-pink-low); --app-line: #FAF8F559; --app-fg: #FAF8F5; --app-r-ctl: 2px; --app-r-tag: 2px; }
-  .rl-artbox--two :global(.app-seg__b[aria-pressed="true"]) { color: var(--d8-ink); }
-  .rl-artbox--two :global(.il-two__replay) { color: #FAF8F5; }
+  .rl-artbox--two { --app-sunk: var(--br-paper-2); --app-line: var(--br-line-2); --app-fg: var(--br-ink); --app-r-ctl: 999px; --app-r-tag: 999px; }
+  .rl-artbox--two :global(.app-seg__b) { color: var(--br-ink-2); }
+  .rl-artbox--two :global(.app-seg__b[aria-pressed="true"]) { background: var(--br-red); color: var(--br-paper); }
+  .rl-artbox--two :global(.il-two__replay) { color: var(--br-ink); }
 
   /* ---- ○× の行（線で区切る・箱にしない）。行の頭の印は絵の中の印と同じ意味 ---- */
   .rl-list { margin: 20px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--d8-line); }
@@ -264,7 +265,7 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
   .rl-small { margin: 0; border-top: 1px solid var(--d8-line); }
   .rl-small__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); color: var(--d8-ink); }
   .rl-small__row > dt { display: flex; align-items: center; gap: 14px; font-family: var(--d8-font-b); font-weight: 700; font-size: 17px; line-height: 1.35; }
-  .rl-small__icbox { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--d8-pink); }
+  .rl-small__icbox { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: none; }
   .rl-small :global(.rl-small__ic) { width: 32px; height: 32px; }
   .rl-small__row > dd { margin: 0; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink2); }
   .rl-safety { margin-top: 20px; }
@@ -279,7 +280,7 @@ const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
 
   @media (min-width: 768px) {
     .rl-small__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 6px 24px; }
-    .rl-artbox { padding: 36px 40px; }
+    .rl-artbox { padding: 0; }
     .rl-cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   }
   @media (min-width: 1024px) {
