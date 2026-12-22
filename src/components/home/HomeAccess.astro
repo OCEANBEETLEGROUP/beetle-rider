@@ -27,13 +27,17 @@ import { travelTimes, stationOf } from '../../data/travelTimes';
 import mapRaw from './home-map.svg?raw';
 import { noDash } from '../text/noDash';
 import '../map/mapband.css';
+import { STORE } from '../../data/store';
+import PlaceCard from '../d9/PlaceCard.astro';
+import { d9ph } from '../../data/d9photos';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const en = lang === 'en';
-const train = travelTimes.train.min;
-const walk = travelTimes.walk.min;
+// d9（12/22 夜・W87）: 店の数は src/data/store.ts から（店の情報は1か所）
+const train = STORE.trainFromTokyoMin;
+const walk = STORE.station.walkMin;
 // 地図の絵（gen_home7.py が書く）。中の説明の行は公開する HTML に残さない。読み上げの文は TEXT7.md 3-2（数は travelTimes.ts）
 const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').trim()
   .replace(/aria-label="[^"]*"/, `aria-label="${en
@@ -88,7 +92,12 @@ const body = nw(noDash(t('home.access.body') as string, lang));
         </div>
       ))}
       {body && <p class="d8-body hm-acc__body" set:html={body} />}
-      <div class="hm-acc__go"><D8Btn href={localePath('/access', lang) + '/'} block jp={!en}>{en ? 'HOW TO GET HERE' : '行き方を見る'}</D8Btn></div>
+      <div class="hm-acc__go">
+        <D8Btn href={localePath('/access', lang) + '/'} jp={!en}>{en ? 'HOW TO GET HERE' : '行き方を見る'}</D8Btn>
+        <a class="d9-link hm-acc__map" href={STORE.mapUrl} target="_blank" rel="noopener">{en ? 'Open in Google Maps' : 'Google マップで開く'}<span aria-hidden="true"> ↗</span></a>
+      </div>
+      {/* d9（設計書 H7・W84）: 店の中の写真を横長で1枚（駅から歩いて5分の店） */}
+      <PlaceCard tag="div" size="pw" class="hm-acc__shop" href={localePath('/access', lang) + '/'} {...d9ph('store', '674A2928')} alt={en ? 'Inside the shop: choppers lined up' : '店の中・チョッパーが並ぶ1階'} name={en ? 'THE SHOP' : 'THE SHOP'} meta={[{ i: 'walk', t: en ? `${walk} min walk from ${STORE.station.en}` : `${STORE.station.ja}から歩いて${walk}分` }]} />
     </div>
   </div>
 </section>
@@ -265,4 +274,8 @@ const body = nw(noDash(t('home.access.body') as string, lang));
     /* 直す回14（REVIEW7 A9）: 右の列は中ほどに浮いていた＝列の上の線（1行目の上の 2px）を題の字の上の端にそろえる（上ぞろえ）。地図の絵・字・空港の3行は触らない */
     .hm-band .app-band__side.hm-acc { align-self: start; padding-top: var(--hm-acc-top, 96px); }
   }
+  /* d9（12/22 夜）: 行き方のボタンと Google マップの字のリンクを横に・店の写真 */
+  .hm-acc__go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .hm-acc__map { display: inline-flex; align-items: center; min-height: 44px; }
+  .hm-acc :global(.hm-acc__shop) { margin-top: 16px; }
 </style>

@@ -1,112 +1,57 @@
 ---
 /**
- * home/HomePlaces：トップの PLACES TO RIDE.（#places）。d8（12/21 夜・DESIGN_BRIEF 5-1 の区画 5・台帳 W42）
- *   TAKE 12/21「場所の提案：E-Bike ばかりなので、ちゃんと E-Bike とチョッパーで分けるか、うまい見せ方を考えてほしい」
- *   2段に分ける: 上「BY CHOPPER」4枚・下「BY E-BIKE」4枚。段の頭は 左に斜めの h3・右に字のリンク（そのページ）。直す回14（REVIEW7 A5）で値段と免許の1行は外した（料金の区画にある）
- *   カード: 写真 4:5・名前・時間（立ったラベル）。説明の文はホームでは出さない（/spots/ に同じ文がある）。PC 4列・768〜 4列・スマホ 2列。
- *   名前・時間・写真・行き先は src/data/spots.ts（文と時間を新しく作らない）。踏切だけ時間が無い＝spots.ts の文の事実「江ノ島へ行く途中」を出す。
- *   富士の写真は明るくした版 home/d8/fuji.webp（写真の係）。由比ヶ浜は CC BY の写真＝出典をカードの下に 13px で出す（消さない）。
- *   題の行の右に字のリンク「All places」（/spots/）。直す回2 で右下の線の箱のボタンから替えた
+ * home/HomePlaces：ホームの行き先（H3・PLACES TO RIDE.・#places）。d9（12/22 夜・設計書 3-1 の H3・G7・台帳 W42・W63・W79・W84）
+ *   切り替え［BY CHOPPER｜BY E-BIKE］。大きさを混ぜる（PL 1枚 → PM 2枚 → PW 1枚）＝どれも同じ重さの小さい正方形をやめた（W63・W79）。
+ *   CHOPPER: 箱根（PL hak_lake）・江ノ島（PM eno_sunset）・富士山（PM fuji_snow）・東京の夜（PW night_elev）
+ *   E-BIKE: 大仏（PL kama_daibutsu）・八幡宮（PM 自社の写真）・鎌倉高校前（PM kama_sea）・江ノ島（PW coast_sunset）
+ *   写真の下の1行は時間（店から・鎌倉から）と値段（prices.ts）。数は今のサイトにある数だけ（spots.ts・RouteMap の字）。
+ *   🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）はここで使わない
  */
-import D8Section from '../d8/D8Section.astro';
-import D8Head from '../d8/D8Head.astro';
-import D8PhotoCard from '../d8/D8PhotoCard.astro';
+import Seg from '../d9/Seg.astro';
+import PlaceCard from '../d9/PlaceCard.astro';
+import { d9ph } from '../../data/d9photos';
+import { chopperDay, chopperMulti, ebikePlans, yen } from '../../data/prices';
 import { localePath, type Lang } from '../../i18n/config';
-import { ebikeSpots, chopperSpots, st, type Spot } from '../../data/spots';
-import { photo } from './photos';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
+const lp = (p: string) => localePath(p, lang);
+const h = (n: number, y: number) => L(`${n}時間 ${yen(y)}`, `${n}H ${yen(y)}`);
 
-const e = (id: string) => ebikeSpots.find((s) => s.id === id)!;
-const c = (id: string) => chopperSpots.find((s) => s.id === id)!;
-// 写真を替える所（写真の係の明るくした富士）
-// 直す回1（CHECK1 の 12）: 富士は暗い灰緑だった＝写真2の係の明るい昼の富士（海と江ノ島の向こう）fuji2 に
-// 直す回2（REVIEW1_home M6）: 箱根（鳥居の長時間露光）と TOKYO NIGHT RUN（ビルの空撮）は借り物に見え、バイクが写っていなかった＝自社の写真に。
-//   箱根＝BEETLE RUN の箱根の山の道を走る列（run-05）。東京の夜＝CHOPPER の動画（video/CHOPPER.mp4 の 44 秒）の夜の道を走るこま（home/d8/night-run.webp・576x720）
-//   /spots/ と CHOPPER のページの写真は替えていない（ホームだけ）
-const imgOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2.webp', hak: '/assets/after-run/d8/run-05.webp', c1: '/assets/home/d8/night-run.webp' };
-const posOver: Record<string, string> = { fuji: '62% 50%', hak: '12% 50%', c1: '50% 50%' };
-const srcsetOver: Record<string, string> = { fuji: '/assets/home/d8/fuji2-800.webp 800w, /assets/home/d8/fuji2.webp 1600w', hak: '/assets/after-run/d8/run-05-800.webp 800w, /assets/after-run/d8/run-05.webp 1600w', c1: '/assets/home/d8/night-run.webp 576w' };
-const altOver: Record<string, { ja: string; en: string }> = {
-  hak: { ja: '箱根の山の道をチョッパーで走る列', en: 'Choppers riding a mountain road in Hakone' },
-  c1: { ja: '夜の道をチョッパーで走る人', en: 'A rider on a chopper on the road at night' },
-};
-// 時間の無い場所（踏切）は spots.ts の文の事実
-// 長谷寺も時間が無い＝spots.ts の文の事実「大仏のすぐ近く」
-// 直す回3（REVIEW2_home_ebike N11）: 段の中で「E-BIKE で約◯分」と「大仏のすぐ近く」の2通りが混ざっていた＝4枚とも「E-BIKE で約◯分」に。
-//   長谷寺は大仏（約15分）の手前、踏切は江ノ島（約20分）の手前＝別の目の案の数（約15分・約20分）。店に確かめていない（決めることに積んだ・違えば直す）
-// 直す回17（REVIEW9 7）: その2つの数は /ebike/ に出ていない（ページで言うことが違った）＝決めること #70 の答えが出るまで、2ページとも数を出さず「E-BIKE で行ける」。
-//   答えが出たら下の2つを「E-BIKE で約◯分」に戻す（案の数＝踏切 約20分・長谷寺 約15分）。/ebike/ の EXPLORE も同じ言葉（EbikePage の spots の min）
-const timeOver: Record<string, { ja: string; en: string }> = { crossing: { ja: 'E-BIKE で行ける', en: 'Reachable by e-bike' }, hasedera: { ja: 'E-BIKE で行ける', en: 'Reachable by e-bike' } };
-// 直す回2（REVIEW1_home L5）: E-BIKE の段の時間は「E-BIKE で約◯分」の形に（数は spots.ts の「店から約◯分」のまま。数が無い長谷寺・踏切は今のまま）
-for (const s of ebikeSpots) {
-  const m = s.time ? /約(\d+)分/.exec(s.time.ja) : null;
-  if (m && !timeOver[s.id]) timeOver[s.id] = { ja: `E-BIKE で約${m[1]}分`, en: `About ${m[1]} min by e-bike` };
-}
-
-const hrefOf = (s: Spot) => (s.page ? localePath(s.page, lang) + '/' : localePath('/spots', lang) + '/#' + s.id);
-const tiers = [
-  {
-    key: 'chopper', title: 'BY CHOPPER',
-    link: L('CHOPPER を見る', 'See chopper'), href: localePath('/chopper', lang) + '/',
-    spots: [c('eno'), c('hak'), c('fuji'), c('c1')],
-  },
-  {
-    key: 'ebike', title: 'BY E-BIKE',
-    link: L('E-BIKE を見る', 'See e-bike'), href: localePath('/ebike', lang) + '/',
-    // 直す回1（CHECK1 の 11）: 由比ヶ浜は CC の写真＋出典の行で、E-BIKE のページ（自社の KAMAKURA_BEACH1＝七里ヶ浜に見える）とも写真が違った。
-    //   ホームは由比ヶ浜をやめ長谷寺に（出典の行が無い写真）。江ノ島は上の CHOPPER の段にあり、富士の新しい写真（fuji2）にも江ノ島が写るので、ここには入れない
-    spots: [e('hachimangu'), e('daibutsu'), e('hasedera'), e('crossing')],
-  },
+const chopper = [
+  { size: 'pl', ...d9ph('dest', 'hak_lake'), alt: L('芦ノ湖と富士山と鳥居', 'Lake Ashi, Mt. Fuji and a torii gate'), name: 'HAKONE', href: lp('/hakone') + '/', meta: [{ i: 'clock', t: L('鎌倉から90分', '90 min from Kamakura') }, { i: 'tag', t: h(8, chopperDay[2].yen) }] },
+  { size: 'pm', ...d9ph('dest', 'eno_sunset'), alt: L('夕日の江ノ島', 'Enoshima at sunset'), name: 'ENOSHIMA', href: lp('/spots') + '/#eno', below: L(`片道15分 · 4H ${yen(chopperDay[0].yen)}`, `15 MIN AWAY · 4H ${yen(chopperDay[0].yen)}`) },
+  { size: 'pm', ...d9ph('dest', 'fuji_snow'), alt: L('雪の富士山', 'Snowy Mt. Fuji'), name: 'MT. FUJI', href: lp('/fuji') + '/', below: L(`片道2時間 · 2日 ${yen(chopperMulti[0].yen)}`, `2 HRS AWAY · 2 DAYS ${yen(chopperMulti[0].yen)}`) },
+  { size: 'pw', ...d9ph('dest', 'night_elev'), alt: L('夜の首都高', 'Tokyo expressway at night'), name: 'TOKYO NIGHT', href: lp('/night-run') + '/', meta: [{ i: 'clock', t: L('鎌倉から70分', '70 min from Kamakura') }, { i: 'tag', t: L(`2日 ${yen(chopperMulti[0].yen)}`, `2 DAYS ${yen(chopperMulti[0].yen)}`) }] },
 ];
-const sizes = '(min-width: 1248px) 282px, (min-width: 768px) calc(25vw - 30px), calc(50vw - 26px)';
+const ebike = [
+  { size: 'pl', ...d9ph('dest', 'kama_daibutsu'), alt: L('鎌倉大仏', 'The Great Buddha of Kamakura'), name: 'GREAT BUDDHA', href: lp('/spots') + '/#daibutsu', meta: [{ i: 'clock', t: L('店から約15分', 'About 15 min from the shop') }, { i: 'tag', t: h(4, ebikePlans[1].yen) }] },
+  { size: 'pm', src: '/assets/route/KAMAKURA_HACHIMANGU1.webp', alt: L('鶴岡八幡宮の楼門', 'The gate of Tsurugaoka Hachimangu'), name: 'HACHIMANGU', href: lp('/spots') + '/#hachimangu', below: L(`片道5分 · 2H ${yen(ebikePlans[0].yen)}`, `5 MIN AWAY · 2H ${yen(ebikePlans[0].yen)}`) },
+  { size: 'pm', ...d9ph('dest', 'kama_sea'), alt: L('鎌倉高校前の踏切と海', 'The railway crossing by the sea'), name: 'THE CROSSING', href: lp('/spots') + '/#crossing', below: L(`4H ${yen(ebikePlans[1].yen)} から`, `FROM 4H ${yen(ebikePlans[1].yen)}`) },
+  { size: 'pw', ...d9ph('dest', 'coast_sunset'), alt: L('134号線と江ノ島', 'Route 134 and Enoshima'), name: 'ENOSHIMA', href: lp('/spots') + '/#enoshima', meta: [{ i: 'clock', t: L('店から約20分', 'About 20 min from the shop') }] },
+] as const;
 ---
-<D8Section id="places" labelledby="places-t" class="hpl">
-  {/* 直す回2（REVIEW1_home M5）: 右下にぽつんと離れていた線の箱「ALL PLACES」をやめ、題の行の右の字のリンクに（FROM THE ROAD の All stories と同じ形・同じ位置） */}
-  <D8Head title="PLACES TO RIDE." sub={L('鎌倉の寺と海。その先に、箱根と富士。', 'Temples and the sea in Kamakura. Hakone and Mt. Fuji beyond.')} id="places-t">
-    <Fragment slot="aside"><a class="d8-link" href={localePath('/spots', lang) + '/'}>{L('すべての場所を見る', 'All places')}</a></Fragment>
-  </D8Head>
-  {tiers.map((t, ti) => (
-    <div class:list={['hpl-tier', ti > 0 && 'd8-block']} aria-labelledby={`hpl-${t.key}`}>
-      <div class="hpl-head">
-        <h3 class="d8-h3" id={`hpl-${t.key}`}>{t.title}</h3>
-        {/* 直す回14（REVIEW7 A5）: 値段と免許の1行は外した（料金の区画のカードに同じ値段と免許がある・W45）。右は字のリンクだけ */}
-        <p class="hpl-line"><a class="d8-link" href={t.href}>{t.link}</a></p>
-      </div>
-      <ul class="d8-cards hpl-cards" style="--d8-cols:4;--d8-cols-md:4;--d8-cols-sp:2">
-        {t.spots.map((s) => {
-          const src = imgOver[s.id] ?? s.img!;
-          const p = srcsetOver[s.id] ? { src, srcset: srcsetOver[s.id] } : photo(src);
-          const time = timeOver[s.id] ?? s.time;
-          return (
-            <li>
-              <D8PhotoCard href={hrefOf(s)} src={p.src} srcset={p.srcset} sizes={sizes} alt={altOver[s.id] ? st(altOver[s.id], lang) : s.alt ? st(s.alt, lang) : ''} ratio="4/5"
-                title={st(s.name, lang)} jp={!en} meta={time ? st(time, lang) : undefined} objectPosition={posOver[s.id] ?? s.pos}>
-                {s.credit && <span class="hpl-credit">Photo: {s.credit.name} / {s.credit.license}</span>}
-              </D8PhotoCard>
-            </li>
-          );
-        })}
-      </ul>
+<section class="d9-sec d9-band hm9-places" id="places" aria-labelledby="hm9-places-t">
+  <div class="d9-wrap">
+    <div class="d9-head">
+      <h2 class="d9-h2" id="hm9-places-t">PLACES TO RIDE.</h2>
+      <p class="d9-lead">{L('チョッパーなら峠と夜の首都高へ。E-BIKE なら寺と海へ。', 'Mountain passes and Tokyo at night by chopper. Temples and the sea by e-bike.')}</p>
     </div>
-  ))}
-</D8Section>
+    <Seg group="hmplaces" label={L('乗り物', 'Ride')} items={[{ v: 'chopper', t: 'BY CHOPPER' }, { v: 'ebike', t: 'BY E-BIKE' }]} />
+    <div class="hm9-places__p" data-seg-group="hmplaces" data-seg-panel="chopper">
+      <ul class="d9-places">{chopper.map((p) => <PlaceCard {...(p as any)} />)}</ul>
+    </div>
+    <div class="hm9-places__p" data-seg-group="hmplaces" data-seg-panel="ebike">
+      <ul class="d9-places">{ebike.map((p) => <PlaceCard {...(p as any)} />)}</ul>
+    </div>
+    <p class="hm9-places__all"><a class="d9-link" href={lp('/spots') + '/'}>{L('行ける場所をすべて見る', 'See all places')}<span aria-hidden="true"> →</span></a></p>
+  </div>
+</section>
 
 <style>
-  .hpl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin-bottom: var(--d8-gap-label); padding-bottom: 14px; border-bottom: 2px solid var(--d8-rule); }
-  /* 直す回1（CHECK1 の 14）: スマホで字のリンクが次の行に回ると左に 8px ずれていた＝flex の折り返しにして、回っても左の端にそろえる */
-  .hpl-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; margin: 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.5; color: var(--d8-ink2); }
-  .hpl-line .d8-link { padding-block: 11px; margin-block: -11px; color: var(--d8-ink); white-space: nowrap; }
-  .hpl :global(.hpl-cards .d8-label) { color: var(--d8-ink2); }
-  .hpl-credit { font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
-  @media (max-width: 767px) {
-    /* 直す回14（REVIEW7 A10）: スマホは写真 4:5 → 1:1（8枚で約 300px 短く・中身は同じ）。段の頭は題と字のリンクを1行に */
-    .hpl :global(.hpl-cards .d8-card__ph) { aspect-ratio: 1 / 1; }
-    .hpl-head { flex-direction: row; align-items: baseline; }
-    .hpl :global(.hpl-cards .d8-card__t) { font-size: 20px; }
-    html[lang="ja"] .hpl :global(.hpl-cards .d8-card__t.d8-jp) { font-size: 17px; }
-  }
+  .hm9-places__p { margin-top: 24px; }
+  .hm9-places__all { margin: 24px 0 0; }
+  .hm9-places__all .d9-link { display: inline-flex; align-items: center; min-height: 44px; }
 </style>
