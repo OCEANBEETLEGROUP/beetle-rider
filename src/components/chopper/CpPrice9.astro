@@ -3,7 +3,7 @@
  * chopper/CpPrice9：/chopper/ の PRICE.（#price・設計書 C3・d9・12/22 夜・係1）
  *   切り替え［DAY RIDE その日に返す｜MULTI-DAY 2日から］（Seg）。DAY も MULTI も同じ値段の行の形（d9/PriceRows・高さ 72・行ごと予約へ）。
  *   スマホは切り替えで1つずつ（既定 DAY）。PC（1024px から）は切り替えを出さず、同じ形・同じ高さの2列を左右に並べる。
- *   おすすめは 8H だけ左に赤い線 3px（M18）。黒く塗った行・影は使わない（W68）。
+ *   おすすめは 8H だけ墨の地に紙の字（FIX_r4 A6・d8 の形。前の「左に赤い線 3px」はやめた）。
  *   MULTI: 2〜7日（合計と1日あたり）＋ 8〜14日は開く行 ＋ 1行「15日目から 1日 +¥17,000（90日まで）」（M52・prices.ts の chopperLongStay）
  *   下に3行: 料金に入っている物／追加できる物（免責補償・タンデム）／別にかかる物（ガソリン・高速）＝「保険込み」と書かない（W69）
  *   値段は prices.ts から（ここに数字を書かない）。
@@ -25,14 +25,14 @@ const notes: Record<number, string> = {
   8: L('箱根まで日帰り', 'Hakone and back in a day'),
 };
 const dayRows = chopperDay.map((p) => ({
-  k: en ? `${p.hours} HOURS` : `${p.hours}時間`,
+  k: `${p.hours} HOURS`,   // FIX_r4 A6: 日本語版も 4 HOURS（大きい数字の行）
   n: notes[p.hours],
   p: yen(p.yen),
   rec: p.hours === 8,
   target: { cls: 'chopper' as const, plan: 'chopper-day', hours: p.hours, lang },
 }));
 const mRow = (m: { days: number; yen: number }) => ({
-  k: en ? `${m.days} DAYS` : `${m.days}日`,
+  k: `${m.days} DAYS`,
   p: yen(m.yen),
   sub: L(`1日あたり 約${yen(perDay(m))}`, `About ${yen(perDay(m))} a day`),
   target: { cls: 'chopper' as const, plan: 'chopper-multiday', lang },
