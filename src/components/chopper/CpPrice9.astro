@@ -89,8 +89,22 @@ const money = [
   </details>
 </div>
 
+<script>
+  // PC（1024px から）は DAY と MULTI を左右に両方出す＝切り替え（Seg）が付けた hidden を外す。スマホに戻ったら選んでいる方だけに戻す
+  // （d9.css の [data-seg-panel][hidden] は層の中の !important なので、CSS では上書きできない）
+  const mq = matchMedia('(min-width: 1024px)');
+  const sync = () => {
+    const panels = document.querySelectorAll<HTMLElement>('[data-seg-group="cpprice"][data-seg-panel]');
+    if (mq.matches) { panels.forEach((p) => { p.hidden = false; }); return; }
+    const on = document.querySelector<HTMLButtonElement>('[data-seg="cpprice"] .d9-seg__b[aria-pressed="true"]')?.value ?? 'day';
+    panels.forEach((p) => { p.hidden = p.dataset.segPanel !== on; });
+  };
+  mq.addEventListener('change', sync);
+  requestAnimationFrame(sync);
+</script>
+
 <style>
-  .cpp9__seg { margin-bottom: 16px; }
+  :global(.cpp9__seg) { margin-bottom: 16px; }
   .cpp9__h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; color: var(--br-ink); font-size: 14px; }
   @media (max-width: 1023px) { .cpp9__h { display: none; } }
   .cpp9__h span { font-family: var(--br-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--br-ink-2); }
@@ -110,9 +124,8 @@ const money = [
   .cpp9__money dd { margin: 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.55; color: var(--br-ink-2); }
   .cpp9__det :global(.cpp9__fees) { padding-bottom: 16px; }
   @media (min-width: 1024px) {
-    .cpp9__seg { display: none; }
+    :global(.cpp9__seg) { display: none; }
     .cpp9__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
-    .cpp9__two > [data-seg-panel][hidden] { display: block !important; }
     .cpp9__money { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; border-top: 0; }
     .cpp9__money > div { grid-template-columns: 1fr; gap: 6px; border-top: 1px solid var(--br-line); }
   }
