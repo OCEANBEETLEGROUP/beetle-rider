@@ -2,8 +2,10 @@
 /**
  * home/HomePlaces：ホームの行き先（H3・PLACES TO RIDE.・#places）。d9（12/22 夜・設計書 3-1 の H3・G7・台帳 W42・W63・W79・W84）
  *   切り替え［BY CHOPPER｜BY E-BIKE］。大きさを混ぜる（PL 1枚 → PM 2枚 → PW 1枚）＝どれも同じ重さの小さい正方形をやめた（W63・W79）。
- *   CHOPPER: 箱根（PL hak_lake）・江ノ島（PM eno_sunset）・富士山（PM fuji_snow）・東京の夜（PW night_elev）
- *   E-BIKE: 大仏（PL kama_daibutsu）・八幡宮（PM 自社の写真）・鎌倉高校前（PM kama_sea）・江ノ島（PW coast_sunset）
+ *   回4 B7（FIX_r4）: Unsplash の景色（素材写真に見えた）をやめ、d8 で出していた自社の写真に戻した（新しい写真は入れていない）
+ *   CHOPPER: 箱根（PL after-run/d8/run-05＝箱根の道を走る列）・江ノ島（PM spots/spot-eno-chopper）・富士山（PM home/d8/fuji2）・東京の夜（PW home/d8/night-run）
+ *   E-BIKE: 大仏（PL kama_daibutsu・比べで勝った）・八幡宮（PM 自社の写真）・鎌倉高校前（PM kama_sea）・江ノ島（PW route/KAMAKURA_BEACH1＝spots.ts の E-BIKE の江ノ島）
+ *   英語の下の1行は「15 MIN · 4H ¥28,000」の形にそろえた（1行に入る）
  *   写真の下の1行は時間（店から・鎌倉から）と値段（prices.ts）。数は今のサイトにある数だけ（spots.ts・RouteMap の字）。
  *   🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）はここで使わない
  */
@@ -21,16 +23,16 @@ const lp = (p: string) => localePath(p, lang);
 const h = (n: number, y: number) => L(`${n}時間 ${yen(y)}`, `${n}H ${yen(y)}`);
 
 const chopper = [
-  { size: 'pl', ...d9ph('dest', 'hak_lake'), alt: L('芦ノ湖と富士山と鳥居', 'Lake Ashi, Mt. Fuji and a torii gate'), name: 'HAKONE', href: lp('/hakone') + '/', meta: [{ i: 'clock', t: L('鎌倉から90分', '90 min from Kamakura') }, { i: 'tag', t: h(8, chopperDay[2].yen) }] },
-  { size: 'pm', ...d9ph('dest', 'eno_sunset'), alt: L('夕日の江ノ島', 'Enoshima at sunset'), name: 'ENOSHIMA', href: lp('/spots') + '/#eno', below: L(`片道15分 · 4H ${yen(chopperDay[0].yen)}`, `15 MIN AWAY · 4H ${yen(chopperDay[0].yen)}`) },
-  { size: 'pm', ...d9ph('dest', 'fuji_snow'), alt: L('雪の富士山', 'Snowy Mt. Fuji'), name: 'MT. FUJI', href: lp('/fuji') + '/', below: L(`片道2時間 · 2日 ${yen(chopperMulti[0].yen)}`, `2 HRS AWAY · 2 DAYS ${yen(chopperMulti[0].yen)}`) },
-  { size: 'pw', ...d9ph('dest', 'night_elev'), alt: L('夜の首都高', 'Tokyo expressway at night'), name: 'TOKYO NIGHT', href: lp('/night-run') + '/', meta: [{ i: 'clock', t: L('鎌倉から70分', '70 min from Kamakura') }, { i: 'tag', t: L(`2日 ${yen(chopperMulti[0].yen)}`, `2 DAYS ${yen(chopperMulti[0].yen)}`) }] },
+  { size: 'pl', src: '/assets/after-run/d8/run-05.webp', srcset: '/assets/after-run/d8/run-05-800.webp 800w, /assets/after-run/d8/run-05.webp 1600w', alt: L('箱根の道をチョッパーの列で走る', 'A line of choppers on the road to Hakone'), name: 'HAKONE', href: lp('/hakone') + '/', meta: [{ i: 'clock', t: L('鎌倉から90分', '90 min from Kamakura') }, { i: 'tag', t: h(8, chopperDay[2].yen) }] },
+  { size: 'pm', src: '/assets/spots/spot-eno-chopper.webp', alt: L('江ノ島とチョッパー', 'A chopper by Enoshima'), name: 'ENOSHIMA', href: lp('/spots') + '/#eno', below: L(`片道15分 · 4H ${yen(chopperDay[0].yen)}`, `15 MIN · 4H ${yen(chopperDay[0].yen)}`) },
+  { size: 'pm', src: '/assets/home/d8/fuji2.webp', srcset: '/assets/home/d8/fuji2-800.webp 800w, /assets/home/d8/fuji2.webp 1600w', alt: L('海の向こうの富士山', 'Mt. Fuji across the sea'), name: 'MT. FUJI', href: lp('/fuji') + '/', below: L(`片道2時間 · 2日 ${yen(chopperMulti[0].yen)}`, `2 HRS · 2 DAYS ${yen(chopperMulti[0].yen)}`) },
+  { size: 'pw', src: '/assets/home/d8/night-run.webp', alt: L('ライトを点けて夜を走るチョッパー', 'A chopper riding at night, headlight on'), name: 'TOKYO NIGHT', href: lp('/night-run') + '/', meta: [{ i: 'clock', t: L('鎌倉から70分', '70 min from Kamakura') }, { i: 'tag', t: L(`2日 ${yen(chopperMulti[0].yen)}`, `2 DAYS ${yen(chopperMulti[0].yen)}`) }] },
 ];
 const ebike = [
   { size: 'pl', ...d9ph('dest', 'kama_daibutsu'), alt: L('鎌倉大仏', 'The Great Buddha of Kamakura'), name: 'GREAT BUDDHA', href: lp('/spots') + '/#daibutsu', meta: [{ i: 'clock', t: L('店から約15分', 'About 15 min from the shop') }, { i: 'tag', t: h(4, ebikePlans[1].yen) }] },
-  { size: 'pm', src: '/assets/route/KAMAKURA_HACHIMANGU1.webp', alt: L('鶴岡八幡宮の楼門', 'The gate of Tsurugaoka Hachimangu'), name: 'HACHIMANGU', href: lp('/spots') + '/#hachimangu', below: L(`片道5分 · 2H ${yen(ebikePlans[0].yen)}`, `5 MIN AWAY · 2H ${yen(ebikePlans[0].yen)}`) },
+  { size: 'pm', src: '/assets/route/KAMAKURA_HACHIMANGU1.webp', alt: L('鶴岡八幡宮の楼門', 'The gate of Tsurugaoka Hachimangu'), name: 'HACHIMANGU', href: lp('/spots') + '/#hachimangu', below: L(`片道5分 · 2H ${yen(ebikePlans[0].yen)}`, `5 MIN · 2H ${yen(ebikePlans[0].yen)}`) },
   { size: 'pm', ...d9ph('dest', 'kama_sea'), alt: L('鎌倉高校前の踏切と海', 'The railway crossing by the sea'), name: 'THE CROSSING', href: lp('/spots') + '/#crossing', below: L(`4H ${yen(ebikePlans[1].yen)} から`, `FROM 4H ${yen(ebikePlans[1].yen)}`) },
-  { size: 'pw', ...d9ph('dest', 'coast_sunset'), alt: L('134号線と江ノ島', 'Route 134 and Enoshima'), name: 'ENOSHIMA', href: lp('/spots') + '/#enoshima', meta: [{ i: 'clock', t: L('店から約20分', 'About 20 min from the shop') }] },
+  { size: 'pw', src: '/assets/route/KAMAKURA_BEACH1.webp', alt: L('由比ヶ浜と江ノ島の向こうの富士山', 'The beach, Enoshima and Mt. Fuji'), name: 'ENOSHIMA', href: lp('/spots') + '/#enoshima', meta: [{ i: 'clock', t: L('店から約20分', 'About 20 min from the shop') }] },
 ] as const;
 ---
 <section class="d9-sec d9-band hm9-places" id="places" aria-labelledby="hm9-places-t">
@@ -64,7 +66,7 @@ const ebike = [
     .hm9-places__p :global(.d9-place.is-pw .d9-place__in) { position: static; padding: 0; color: var(--br-ink); }
     .hm9-places__p :global(.d9-place.is-pw .d9-place__t) { font-size: 22px; }
     .hm9-places__p :global(.d9-place.is-pw .d9-place__meta) { color: var(--br-ink-2); }
-    .hm9-places__p :global(.d9-place.is-pw .d9-place__go) { position: static; width: 44px; height: 44px; box-shadow: inset 0 0 0 1px var(--br-ink); color: var(--br-ink); }
+    .hm9-places__p :global(.d9-place.is-pw .d9-place__go) { position: static; width: 44px; height: 44px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--br-ink); font-size: 22px; }   /* 回4: 丸い枠をやめ矢印の字だけ（A3 と同じ形） */
   }
   .hm9-places__p { margin-top: 20px; }
   .hm9-places__all { margin: 12px 0 0; }
