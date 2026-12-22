@@ -69,13 +69,12 @@ const ebikeCards = photosFirst(ebikeSpots).filter((s) => s.img).map((sp) => card
 const fromC = en ? `From ${yen(fromYen.chopper)}. Motorcycle license needed.` : `${yen(fromYen.chopper)}から。大型二輪の免許が要ります。`;
 // TWO ROADS の添え字（直す回2 L7）: 日本語のページは日本語で。
 // 英語のそろえ（12/22）: 英語も日本語と同じ中身（免許と、いちばん安い値段）にした（前は 1 of 1. Your Machine Awaits.／No License. Just Ride.）
-const twoC = en ? `Motorcycle license. From ${yen(fromYen.chopper)}` : `大型二輪の免許で。${yen(fromYen.chopper)} から`;
-const twoE = en ? `No license. From ${yen(fromYen.ebike)}` : `免許なしで。${yen(fromYen.ebike)} から`;
 const fromE = en ? `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and up.` : `${yen(fromYen.ebike)}から。免許不要・16歳から。`;
 import { rs } from '../../lib/rs';
 // ---- d9（12/22 夜・設計書 3-4 S1〜S6・係1）----
 import PlaceCard from '../d9/PlaceCard.astro';
 import Ask from '../d9/Ask.astro';
+import TwoRoads from '../d9/TwoRoads.astro';
 import { d9ph } from '../../data/d9photos';
 import { bookingHomeUrl } from '../../lib/booking';
 const C = (id: string) => chopperSpots.find((x) => x.id === id)!;
@@ -104,11 +103,6 @@ const eList = [
 ];
 const metaE = (sp: Spot) => [sp.tags[0] && { i: 'tag', t: st(sp.tags[0], lang) }, sp.time && { i: 'clock', t: st(sp.time, lang) }].filter(Boolean) as { i: string; t: string }[];
 // S5 行き先の雰囲気の帯（写真だけ・場所の名前だけ。🔴 moto_road は他社のバイクが写る＝値段・車両名・予約を置かない）
-const mood = [
-  { n: 'moto_road', t: L('海沿いの道', 'The coast road') },
-  { n: 'izu_cliff', t: L('伊豆の海岸', 'Izu coast') },
-  { n: 'hak_mtn', t: L('大涌谷', 'Owakudani') },
-];
 ---
 <BaseLayout title={title} description={desc} activePage="spots" headerLogo="chopper" theme="paper">
   {/* 頭: パンくず → h1・1行 → 横いっぱいの写真（角 0） */}
@@ -155,25 +149,10 @@ const mood = [
     </div>
   </section>
 
-  {/* S5 行き先の雰囲気の帯（写真だけ3枚を横に送る） */}
-  <section class="d9-sec sp9-mood" aria-label={L('道の雰囲気', 'On the road')}>
-    <ul class="sp9-mood__list">
-      {mood.map((m) => { const ph = d9ph('dest', m.n); return <li><img src={ph.src} srcset={ph.srcset} sizes="(min-width: 1024px) 33vw, 80vw" alt={m.t} loading="lazy" decoding="async" width="800" height="1000" /><span>{m.t}</span></li>; })}
-    </ul>
-  </section>
-
-  {/* S6 乗り物2つへの入口（小さい写真つきの行） */}
-  <section class="d9-sec sp9-two" aria-labelledby="sp-two-t">
-    <div class="d9-wrap">
-      <h2 class="d9-h2" id="sp-two-t">TWO ROADS.</h2>
-      <ul class="sp9-two__list">
-        <li><a href={pageHref('/chopper')}><img src="/assets/chopper/promo/R0006459.webp" alt="" loading="lazy" width="160" height="120" /><span><b>CHOPPER</b><small>{twoC}</small></span><i aria-hidden="true">→</i></a></li>
-        <li><a href={pageHref('/ebike')}><img src="/assets/ebike/ebike0035.webp" alt="" loading="lazy" width="160" height="120" /><span><b>E-BIKE / E-MOPED</b><small>{twoE}</small></span><i aria-hidden="true">→</i></a></li>
-      </ul>
-    </div>
-  </section>
-
-  <Ask lang={lang} links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper', lang) + '/#licenseCheck', avail: bookingHomeUrl(lang), access: pageHref('/access') }} class="d9-band" />
+  <Ask lang={lang} links={{ price: localePath('/', lang) + '#price', license: localePath('/chopper', lang) + '/#licenseCheck', avail: bookingHomeUrl(lang), access: pageHref('/access') }} />
+  {/* FIX_r1 A7: S5 雰囲気の帯は外した（白黒とカラーが混ざり・他社のバイクが大きく写り・題も無く埋め草に見えた。写真は S3・S4 で足りている）。
+       S6 TWO ROADS はホームの締めと同じ部品（d9/TwoRoads） */}
+  <TwoRoads lang={lang} at="spots" />
 </BaseLayout>
 
 <style is:global>
@@ -189,18 +168,6 @@ const mood = [
   .sp9-book { margin-top: 32px; }
   .sp9-len { margin-top: 40px; }
   .sp9-len .d9-h3 { margin-bottom: 12px; }
-  .sp9-mood { padding-inline: 0; }
-  .sp9-mood__list { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 12px; margin: 0; padding: 0 var(--br-x); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--br-x); scrollbar-width: none; }
-  .sp9-mood__list::-webkit-scrollbar { display: none; }
-  .sp9-mood__list li { position: relative; scroll-snap-align: start; }
-  .sp9-mood__list img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--br-r-photo); }
-  .sp9-mood__list span { position: absolute; left: 12px; bottom: 10px; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; color: var(--br-paper); text-shadow: 0 1px 6px rgba(10, 10, 10, .5); }
-  .sp9-two__list { margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
-  .sp9-two__list a { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 84px; padding: 12px 0; border-bottom: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; }
-  .sp9-two__list img { width: 80px; height: 60px; object-fit: cover; border-radius: var(--br-r-photo); }
-  .sp9-two__list b { display: block; font-family: var(--br-font-d); font-style: italic; font-weight: 800; font-size: 22px; line-height: 1; }
-  .sp9-two__list small { display: block; margin-top: 4px; font-family: var(--br-font-b); font-size: 13px; color: var(--br-ink-2); }
-  .sp9-two__list a:active { background: rgba(10, 10, 10, .06); }
   @media (min-width: 1024px) {
     .d9-places.sp9-list { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .d9-places.sp9-list > .is-pl { grid-column: 1 / 8; grid-row: span 2; }
@@ -209,10 +176,7 @@ const mood = [
     .sp9-list .d9-place.is-pl { margin-inline: 0; }
     .sp9-list .d9-place.is-pl .d9-place__ph { border-radius: var(--br-r-photo); }
     .sp9-book { max-width: 420px; }
-    .sp9-mood__list { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: calc(var(--br-maxw-d9) + var(--br-x) * 2); margin-inline: auto; overflow: visible; }
-    .sp9-two__list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; border-top: 0; }
-    .sp9-two__list a { border-top: 1px solid var(--br-line); }
-  }
+        }
 
   /* ===== 行く場所（d8・12/21 夜・紙の地）。部品の形は src/styles/d8.css と d8/*。ここは並べ方だけ（.sp8-*）。
      is:global: 予約のボタンに data-astro-cid-… を足さないため ===== */
