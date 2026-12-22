@@ -18,9 +18,6 @@ import PickCards from '../d9/PickCards.astro';
 import PlaceCard from '../d9/PlaceCard.astro';
 import Picto from '../d9/Picto.astro';
 import Steps from '../d9/Steps.astro';
-import RuleSignal from '../illust/RuleSignal.astro';
-import RulePosition from '../illust/RulePosition.astro';
-import RuleTwoStepSmall from '../illust/RuleTwoStepSmall.astro';
 import { d9ph } from '../../data/d9photos';
 import { rulesCopy, splitRule } from '../ebike/rulesCopy';
 import AppBook from '../app/AppBook.astro';
@@ -83,9 +80,9 @@ const licHref = localePath('/', lang) + '#licenseCheck';
 
 // ---- E4 THE BIKE（W73・W56・W84）: 切り抜き3枚（横・斜め前・後ろ）を紙の地に直接・指で横に送る。要点のチップ（ピクトつき） ----
 const angles = [
-  { n: 'ebike_0008', alt: en ? 'The e-bike, side view' : 'E-BIKE を横から', w: 800, h: 572 },
-  { n: 'ebike_0007', alt: en ? 'The e-bike, front three-quarter view' : 'E-BIKE を斜め前から', w: 800, h: 717 },
-  { n: 'ebike_0005', alt: en ? 'The e-bike, from behind' : 'E-BIKE を後ろから', w: 757, h: 1560 },
+  { n: 'ebike_0008', alt: en ? 'The e-bike, side view' : 'E-BIKE を横から', w: 800, h: 596 },
+  { n: 'ebike_0007', alt: en ? 'The e-bike, front three-quarter view' : 'E-BIKE を斜め前から', w: 800, h: 726 },
+  { n: 'ebike_0005', alt: en ? 'The e-bike, from behind' : 'E-BIKE を後ろから', w: 432, h: 800 },
 ];
 const chipsEbike: [string, string][] = en
   ? [['nolicense', 'No license'], ['age', 'Ages 16+'], ['speed', 'Top 20 km/h'], ['battery', '30 to 40 km range'], ['helmet', 'Free helmet'], ['one', 'One rider']]
@@ -95,10 +92,7 @@ const chipsMoped: [string, string][] = en
   ? [['license', 'Moped or car license'], ['age', 'Ages 16+'], ['helmet', 'Free helmet'], ['one', 'One rider']]
   : [['license', '免許あり（原付・普通）'], ['age', '16歳から'], ['helmet', 'ヘルメット無料'], ['one', '1台に1人']];
 const D = '/assets/ebike/d8/';
-const details = [
-  { n: 'detail-1b', alt: en ? 'Handlebar, display and headlight' : 'ハンドルと画面とライト' },
-  { n: 'detail-4b', alt: en ? 'Rear light and fat rear tire' : '後ろのライトと太いタイヤ' },
-];
+// B3（12/22 夜）: 下の寄りの2枚（detail-1b・4b）は外した。車体は上の送れる切り抜き3枚（横・斜め前・後ろ）で見せ、チップの下は走りの写真1枚（PW）で終わる
 
 // ---- E5 EXPLORE（W63・W79・W84・W87）: 切り替え［2H｜4H｜8H］。何時間からは spots.ts の札（2時間から・4時間から）、時間は spots.ts の「店から約◯分」 ----
 const spotOf = (id: string) => ebikeSpots.find((s) => s.id === id)!;
@@ -110,7 +104,7 @@ const explore = [
   { id: 'daibutsu', size: 'pl', ...d9ph('dest', 'kama_daibutsu'), alt: en ? 'The Great Buddha of Kamakura' : '鎌倉大仏', name: en ? 'GREAT BUDDHA' : '鎌倉大仏', meta: [{ i: 'clock', t: en ? 'About 15 min from the shop' : '店から約15分' }, { i: 'tag', t: fromH('daibutsu') }] },
   { id: 'hachimangu', size: 'pm', src: '/assets/route/KAMAKURA_HACHIMANGU1.webp', alt: en ? 'The gate of Tsurugaoka Hachimangu' : '鶴岡八幡宮の楼門', name: en ? 'HACHIMANGU' : '鶴岡八幡宮', below: below('hachimangu') },
   { id: 'hasedera', size: 'pm', src: '/assets/spots/spot-hasedera.webp', alt: en ? 'Temple roofs at Hasedera' : '長谷寺のお堂の屋根', name: en ? 'HASEDERA' : '長谷寺', below: below('hasedera') },
-  { id: 'crossing', size: 'pw', ...d9ph('dest', 'kama_enoden'), alt: en ? 'Kamakurakokomae Station by the sea' : '海の前の鎌倉高校前駅と江ノ電', name: en ? 'KOKOMAE' : '鎌倉高校前', meta: [{ i: 'tag', t: fromH('crossing') }] },
+  { id: 'crossing', size: 'pw', ...d9ph('dest', 'kama_enoden'), alt: en ? 'Kamakurakokomae Station by the sea' : '海の前の鎌倉高校前駅と江ノ電', name: en ? 'KAMAKURA-KOKOMAE CROSSING' : '鎌倉高校前', meta: [{ i: 'tag', t: fromH('crossing') }] },
   { id: 'yuigahama', size: 'pm', ...d9ph('dest', 'coast_sunset'), alt: en ? 'The coast road at sunset' : '夕方の海沿いの道', name: en ? 'YUIGAHAMA' : '由比ヶ浜', below: below('yuigahama') },
   { id: 'enoshima', size: 'pm', ...d9ph('dest', 'eno_sunset'), alt: en ? 'Enoshima at sunset' : '夕日の江ノ島', name: en ? 'ENOSHIMA' : '江ノ島', below: below('enoshima') },
 ];
@@ -252,9 +246,6 @@ import { heroLqip } from '../../data/heroLqip';
         <ul class="eb9-chips" data-seg-group="ebride" data-seg-panel="moped">{chipsMoped.map(([i, x]) => <li class="d9-chip"><Picto name={i} />{x}</li>)}</ul>
         <ul class="eb9-gal">
           <li class="eb9-gal__ride"><img src={`${D}ride-1.webp`} srcset={rs(`${D}ride-1.webp`, `${D}ride-1-800.webp 800w, ${D}ride-1.webp 1600w`)} sizes="(min-width: 1024px) 560px, 100vw" alt={en ? 'Riding the e-bike across a red bridge' : '赤い橋を E-BIKE で渡る'} width="1600" height="900" loading="lazy" decoding="async" /></li>
-          {details.map((d) => (
-            <li><img src={`${D}${d.n}-800.webp`} srcset={rs(`${D}${d.n}-800.webp`, `${D}${d.n}-800.webp 640w, ${D}${d.n}.webp 1036w`, .8)} sizes="(min-width: 1024px) 280px, 50vw" alt={d.alt} width="1036" height="1295" loading="lazy" decoding="async" /></li>
-          ))}
         </ul>
       </div>
     </section>
@@ -283,10 +274,9 @@ import { heroLqip } from '../../data/heroLqip';
         </div>
         <div id={anchors.firstRide}><Steps form="grid" items={daySteps} /></div>
         <div class="eb9-rules" aria-label={RC.label}>
+          {/* B8: 絵（100px 幅で読めなかった）をやめ、Picto 40px＋1行の3つの行に。絵は交通ルールのページで見せる */}
           <ul class="eb9-rules__l">
-            <li><RuleSignal class="eb9-rules__il" /><span>{ruleTitles[0]}</span></li>
-            <li><RulePosition class="eb9-rules__il" /><span>{ruleTitles[1]}</span></li>
-            <li><RuleTwoStepSmall class="eb9-rules__il" /><span>{ruleTitles[2]}</span></li>
+            {ruleTitles.slice(0, 3).map((r, i) => <li><Picto name={['rules', 'road', 'arrow'][i]} size={40} /><span>{r}</span></li>)}
           </ul>
           <a class="d9-link eb9-rules__go" href={rulesHref}>RIDE RULES<span aria-hidden="true"> →</span></a>
         </div>
@@ -480,22 +470,23 @@ import { heroLqip } from '../../data/heroLqip';
   .eb9-ang__track::-webkit-scrollbar { display: none; }
   .eb9-ang__s { flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: end center; height: 260px; position: relative; }
   .eb9-ang__s::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 10, 10, .08), rgba(10, 10, 10, 0)); }
-  .eb9-ang__s img { position: relative; z-index: 1; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .eb9-ang__s img { position: relative; z-index: 1; max-width: 100%; max-height: 240px; width: auto; height: auto; object-fit: contain; }
   .eb9-ang__dots { display: flex; justify-content: center; margin-top: 4px; }
   .eb9-ang__dot { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
   .eb9-ang__dot span { width: 8px; height: 8px; border-radius: 999px; background: var(--br-line-2); transition: width .2s var(--br-ease, ease), background-color .2s ease; }
   .eb9-ang__dot[aria-pressed="true"] span { width: 22px; background: var(--br-red); }
   .eb9-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
   .eb9-chips .d9-chip { min-height: 36px; background: var(--br-card); }
-  .eb9-gal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .eb9-gal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
   .eb9-gal li { overflow: hidden; border-radius: var(--br-r-photo); aspect-ratio: 4 / 5; }
   .eb9-gal li.eb9-gal__ride { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
   .eb9-gal img { display: block; width: 100%; height: 100%; object-fit: cover; }
   @media (min-width: 1024px) {
     .eb9-ang__s { height: 420px; }
+    .eb9-ang__s img { max-height: 400px; }
     .eb9-chips { justify-content: center; }
-    .eb9-gal { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 20px; margin-top: 48px; }
-    .eb9-gal li.eb9-gal__ride { grid-column: auto; aspect-ratio: auto; }
+    .eb9-gal { margin-top: 40px; }
+    .eb9-gal li.eb9-gal__ride { aspect-ratio: 21 / 9; }
   }
 
   /* ---- E5 EXPLORE ---- */
@@ -507,12 +498,10 @@ import { heroLqip } from '../../data/heroLqip';
 
   /* ---- E6 ON THE DAY: ルールの絵3つ（透過・地に直接） ---- */
   .eb9-rules { margin-top: 32px; }
-  .eb9-rules__l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .eb9-rules__l li { display: grid; gap: 8px; align-content: start; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1.45; color: var(--br-ink); }
-  .eb9-rules__l :global(.eb9-rules__il) { display: block; width: 100%; height: 88px; }
-  @media (min-width: 1024px) { .eb9-rules__l :global(.eb9-rules__il) { height: 160px; } }
+  .eb9-rules__l { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
+  .eb9-rules__l li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.45; color: var(--br-ink); }
   .eb9-rules__go { margin-top: 8px; }
-  @media (min-width: 1024px) { .eb9-rules__l { gap: 32px; } .eb9-rules__l li { font-size: 15px; } }
+  @media (min-width: 1024px) { .eb9-rules__l { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; } }
 
   /* ---- E7 レビュー（W62）: PC は左右の間 72px ---- */
   @media (min-width: 1024px) { .eb9-rv :global(.d8-rv) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 72px; } }
