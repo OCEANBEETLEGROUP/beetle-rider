@@ -14,8 +14,8 @@
  */
 import BookButton from '../BookButton.astro';
 import { fromYen, yen } from '../../data/prices';
-interface Props { label: string; name?: string; price?: string; pink?: boolean; pick?: boolean; lang?: string; class?: string; id?: string; [key: string]: any; }
-const { label, name: nameIn, price, pink, pick = false, lang = 'ja', class: klass, id, ...rest } = Astro.props;
+interface Props { label: string; name?: string; price?: string; pink?: boolean; pick?: boolean; lang?: string; door?: string; downTo?: string; class?: string; id?: string; [key: string]: any; }
+const { label, name: nameIn, price, pink, pick = false, lang = 'ja', door, downTo, class: klass, id, ...rest } = Astro.props;
 const name = nameIn && /^E-BIKE\s*·\s*CHOPPER$/i.test(nameIn.trim()) ? 'CHOPPER · E-BIKE' : nameIn;
 const en = lang === 'en';
 const from = (n: number) => (en ? `FROM ${yen(n)}` : `${yen(n)}〜`);
@@ -29,7 +29,7 @@ const sheetId = id ? `${id}-sheet` : 'd9-bar-sheet';
 <aside class:list={['app-bar', klass]} id={id} aria-label={label} {...rest}>
   {(name || price) && <p class="d8-bar__t">{name && <span>{name}</span>}{price && <b>{price}</b>}</p>}
   {pick ? (
-    <button type="button" class="d9-bar__pick" aria-haspopup="dialog" aria-controls={sheetId} data-d9-sheet-open={sheetId} lang={en ? 'en' : 'ja'}>{en ? 'CHOOSE YOUR RIDE' : '乗り物を選ぶ'}<span aria-hidden="true">↑</span></button>
+    <button type="button" class="d9-bar__pick" aria-haspopup="dialog" aria-controls={sheetId} data-d9-sheet-open={sheetId} data-d9-door={door} data-d9-down={downTo} data-t-up={en ? 'CHOOSE YOUR RIDE' : '乗り物を選ぶ'} data-t-down={en ? 'SEE PRICES' : '値段を見る'} lang={en ? 'en' : 'ja'}><span data-d9-pick-t>{en ? 'CHOOSE YOUR RIDE' : '乗り物を選ぶ'}</span><span aria-hidden="true" data-d9-pick-i>↑</span></button>
   ) : <slot />}
 </aside>
 {pick && (
@@ -58,7 +58,24 @@ const sheetId = id ? `${id}-sheet` : 'd9-bar-sheet';
       if (open) (sheet.querySelector('.d9-sheet__row') as HTMLElement | null)?.focus({ preventScroll: true });
       else btn.focus({ preventScroll: true });
     };
-    btn.addEventListener('click', () => set(true));
+    // FIX_r6 B2: 最初の画面（扉）が見えている間は「値段を見る ↓」で値段へ送る。扉を過ぎたら「乗り物を選ぶ ↑」（板を開く）
+    const door = btn.dataset.d9Door ? document.querySelector(btn.dataset.d9Door) : null;
+    const down = btn.dataset.d9Down ? document.querySelector<HTMLElement>(btn.dataset.d9Down) : null;
+    let atDoor = false;
+    if (door && down) {
+      const tEl = btn.querySelector('[data-d9-pick-t]'); const iEl = btn.querySelector('[data-d9-pick-i]');
+      const mode = (d: boolean) => {
+        atDoor = d;
+        if (tEl) tEl.textContent = (d ? btn.dataset.tDown : btn.dataset.tUp) || '';
+        if (iEl) iEl.textContent = d ? '↓' : '↑';
+        if (d) btn.removeAttribute('aria-haspopup'); else btn.setAttribute('aria-haspopup', 'dialog');
+      };
+      const check = () => { const d = door.getBoundingClientRect().bottom > window.innerHeight * 0.35; if (d !== atDoor) mode(d); };
+      let raf = 0;
+      window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; check(); }); }, { passive: true });
+      mode(door.getBoundingClientRect().bottom > window.innerHeight * 0.35);
+    }
+    btn.addEventListener('click', () => { if (atDoor && down) { down.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; } set(true); });
     sheet.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-d9-sheet-close]')) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('is-open')) set(false); });
   });
