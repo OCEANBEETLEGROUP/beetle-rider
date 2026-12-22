@@ -145,7 +145,9 @@ const roadCards = chopperRoadSpots().map((sp) => ({
 //   写真: 箱根 hak_torii・富士 fuji_road2・東京の夜 night_hwy（Unsplash）。江ノ島・逗子葉山は自社の写真のまま（8章 8）
 const spotOf = (id: string) => chopperRoadSpotsAll.find((x) => x.id === id);
 const hrefOf = (id: string) => { const sp = spotOf(id); return sp?.page ? localePath(sp.page, lang) + '/' : localePath('/spots', lang) + '/#' + id; };
-const metaOf = (id: string) => { const sp = spotOf(id); return [sp?.time && { i: 'clock', t: L(sp.time) }, sp?.tags?.[0] && { i: 'tag', t: L(sp.tags[0]) }].filter(Boolean) as { i: string; t: string }[]; };
+import { shortEn } from '../d9/shortMeta';
+// FIX_r5 A4: 英語はホームと同じ短い形（15 MIN · 4H ¥28,000）
+const metaOf = (id: string) => { const sp = spotOf(id); return ([sp?.time && { i: 'clock', t: L(sp.time) }, sp?.tags?.[0] && { i: 'tag', t: L(sp.tags[0]) }].filter(Boolean) as { i: string; t: string }[]).map((m) => (en ? { ...m, t: shortEn(m.t) } : m)); };
 const ph = (n: string) => d9ph('dest', n);
 const places = [
   // FIX_r4 A9: いちばん大きい写真（PL）は自社のバイクが写る写真。箱根は d8 で使っていた自社の走りの写真（鳥居の素材写真は外した）

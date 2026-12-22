@@ -34,6 +34,9 @@ const ebike = [
   { size: 'pm', ...d9ph('dest', 'kama_sea'), alt: L('鎌倉高校前の踏切と海', 'The railway crossing by the sea'), name: 'THE CROSSING', href: lp('/spots') + '/#crossing', below: L(`4H ${yen(ebikePlans[1].yen)} から`, `FROM 4H ${yen(ebikePlans[1].yen)}`) },
   { size: 'pw', src: '/assets/route/KAMAKURA_BEACH1.webp', alt: L('由比ヶ浜と江ノ島の向こうの富士山', 'The beach, Enoshima and Mt. Fuji'), name: 'ENOSHIMA', href: lp('/spots') + '/#enoshima', meta: [{ i: 'clock', t: L('店から約20分', 'About 20 min from the shop') }] },
 ] as const;
+// FIX_r5 A5: 日本語のページは行き先の名前を日本語に（CHOPPER・SPOTS・E-BIKE と同じゴシック）。英語は今のまま斜体
+const JA: Record<string, string> = { 'HAKONE': '箱根', 'ENOSHIMA': '江ノ島', 'MT. FUJI': '富士山', 'TOKYO NIGHT': '東京の夜', 'GREAT BUDDHA': '鎌倉大仏', 'HACHIMANGU': '鶴岡八幡宮', 'THE CROSSING': '鎌倉高校前の踏切' };
+const nm = (p: any) => (en || !JA[p.name] ? {} : { name: JA[p.name], jp: true });
 ---
 <section class="d9-sec d9-band hm9-places" id="places" aria-labelledby="hm9-places-t">
   <div class="d9-wrap">
@@ -43,10 +46,10 @@ const ebike = [
     </div>
     <Seg group="hmplaces" label={L('乗り物', 'Ride')} items={[{ v: 'chopper', t: 'BY CHOPPER' }, { v: 'ebike', t: 'BY E-BIKE' }]} />
     <div class="hm9-places__p" data-seg-group="hmplaces" data-seg-panel="chopper">
-      <ul class="d9-places">{chopper.map((p) => <PlaceCard {...(p as any)} />)}</ul>
+      <ul class="d9-places">{chopper.map((p) => <PlaceCard {...(p as any)} {...nm(p)} />)}</ul>
     </div>
     <div class="hm9-places__p" data-seg-group="hmplaces" data-seg-panel="ebike">
-      <ul class="d9-places">{ebike.map((p) => <PlaceCard {...(p as any)} />)}</ul>
+      <ul class="d9-places">{ebike.map((p) => <PlaceCard {...(p as any)} {...nm(p)} />)}</ul>
     </div>
     <p class="hm9-places__all"><a class="d9-link" href={lp('/spots') + '/'}>{L('行ける場所をすべて見る', 'See all places')}<span aria-hidden="true"> →</span></a></p>
   </div>

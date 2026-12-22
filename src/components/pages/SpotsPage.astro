@@ -79,7 +79,9 @@ import { d9ph } from '../../data/d9photos';
 import { bookingHomeUrl } from '../../lib/booking';
 const C = (id: string) => chopperSpots.find((x) => x.id === id)!;
 const E = (id: string) => ebikeSpots.find((x) => x.id === id)!;
-const metaC = (sp: Spot) => [sp.time && { i: 'clock', t: st(sp.time, lang) }, sp.tags[0] && { i: 'tag', t: st(sp.tags[0], lang) }].filter(Boolean) as { i: string; t: string }[];
+import { shortEn } from '../d9/shortMeta';
+// FIX_r5 A4: 英語はホームと同じ短い形（15 MIN · 4H ¥28,000）
+const metaC = (sp: Spot) => ([sp.time && { i: 'clock', t: st(sp.time, lang) }, sp.tags[0] && { i: 'tag', t: st(sp.tags[0], lang) }].filter(Boolean) as { i: string; t: string }[]).map((m) => (en ? { ...m, t: shortEn(m.t) } : m));
 const own = (src: string) => ({ src, srcset: undefined as string | undefined });
 // FIX_r5 A2: 江ノ島・箱根・富士・東京の夜はホームと同じ自社の写真（逗子・葉山と下田は自社の写真待ち＝今のまま）
 // S3 BY CHOPPER: 4時間で＝江ノ島 PL・逗子葉山 PW／1日・泊まりで＝箱根 PL・富士と東京の夜 PM・伊豆と下田 PW。横須賀は写真待ち＝字の行
