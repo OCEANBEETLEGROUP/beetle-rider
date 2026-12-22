@@ -81,15 +81,16 @@ const C = (id: string) => chopperSpots.find((x) => x.id === id)!;
 const E = (id: string) => ebikeSpots.find((x) => x.id === id)!;
 const metaC = (sp: Spot) => [sp.time && { i: 'clock', t: st(sp.time, lang) }, sp.tags[0] && { i: 'tag', t: st(sp.tags[0], lang) }].filter(Boolean) as { i: string; t: string }[];
 const own = (src: string) => ({ src, srcset: undefined as string | undefined });
+// FIX_r5 A2: 江ノ島・箱根・富士・東京の夜はホームと同じ自社の写真（逗子・葉山と下田は自社の写真待ち＝今のまま）
 // S3 BY CHOPPER: 4時間で＝江ノ島 PL・逗子葉山 PW／1日・泊まりで＝箱根 PL・富士と東京の夜 PM・伊豆と下田 PW。横須賀は写真待ち＝字の行
 const cShort = [
-  { sp: C('eno'), size: 'pl' as const, ph: d9ph('dest', 'eno_sunset') },
+  { sp: C('eno'), size: 'pl' as const, ph: own('/assets/spots/spot-eno-chopper.webp') },
   { sp: C('zus'), size: 'pw' as const, ph: own('/assets/route/ZUSHI.webp') },
 ];
 const cLong = [
-  { sp: C('hak'), size: 'pl' as const, ph: d9ph('dest', 'hak_lake') },
-  { sp: C('fuji'), size: 'pm' as const, ph: d9ph('dest', 'fuji_sunrise') },
-  { sp: C('c1'), size: 'pm' as const, ph: d9ph('dest', 'night_trail') },
+  { sp: C('hak'), size: 'pl' as const, ph: { src: '/assets/after-run/d8/run-05.webp', srcset: '/assets/after-run/d8/run-05-800.webp 800w, /assets/after-run/d8/run-05.webp 1600w' } },
+  { sp: C('fuji'), size: 'pm' as const, ph: { src: '/assets/home/d8/fuji2.webp', srcset: '/assets/home/d8/fuji2-800.webp 800w, /assets/home/d8/fuji2.webp 1600w' } },
+  { sp: C('c1'), size: 'pm' as const, ph: own('/assets/home/d8/night-run.webp') },
   { sp: C('shi'), size: 'pw' as const, ph: d9ph('dest', 'izu_beach'), name: L('伊豆・下田', 'Izu and Shimoda') },
 ];
 // S4 BY E-BIKE（E5 と同じ6つ）: 大仏 PL → 八幡宮・長谷寺 PM → 鎌倉高校前 PW（江ノ電）→ 由比ヶ浜・江ノ島 PM
