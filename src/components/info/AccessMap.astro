@@ -32,6 +32,9 @@ let mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').replace(/\n+/g, '')
     ? `Map: JR Yokosuka Line from Tokyo Station to Kamakura Station, ${tokyo.min} minutes direct. Shonan-Shinjuku Line from Shinjuku and Shibuya. By car, Yokohama-Yokosuka Road to Asahina IC, then 15 minutes. BEETLE RIDER in Kamakura.`
     : `地図: 東京駅から鎌倉駅まで JR横須賀線で直通${tokyo.min}分。新宿・渋谷からは湘南新宿ライン。車は横浜横須賀道路の朝比奈ICから約15分。鎌倉の BEETLE RIDER`}"`)
   .replace(/(data-mt="min" data-unit="MIN">)\d+( MIN<)/, `$1${tokyo.min}$2`);
+// FIX_r2 A2（12/22 夜）: 遠くの陸（左下の伊豆の方・右下の房総）が、スマホの帯の下の隅に赤い塊で残っていた。
+//   スマホは帯の下の端を鎌倉の海岸線の少し下・房総の上の端より上（絵の y 約 480）で切る（下の CSS の --bh と clip-path）＝伊豆も房総も入らない。
+//   絵（gen_access7.py）は触らない。PC と 768px からは前のまま
 // 駅の丸に、その駅の上の字（英字）と分の数を入れる（羽田空港だけ ABOUT の印）。日本語と、stations の中身の丸ごとは入れない
 // 10回目（12/10・BRIEF11 1-8）: 地図に丸が無い駅は、絵の箱に data-x-<キー> で同じ字と数を置き、赤い線と輪は from の丸を使う（12/11 r12c で成田空港に丸と輪と線を入れた＝今は当てはまる駅なし・仕組みは残す）
 const noDot: Record<string, string> = {};
@@ -140,6 +143,8 @@ for (const s of stations) {
   figure.ac-map > svg { width: calc(var(--pu) * 1771.4); height: calc(var(--pu) * 1000); margin: calc(var(--pu) * var(--by) * -1) 0 0 calc(var(--bxl) * -1); pointer-events: none; }
   /* 伊豆大島は 1200px から（それより狭い幅では箱の下＝部品の後ろに来る） */
   figure.ac-map > svg .m-isl { display: none; }
+  /* FIX_r2 A2: スマホ（〜767px）は帯の下の端を鎌倉の海岸線の少し下（絵の y 約 510）で切る。前の 650 は下 1/4 が遠くの陸の切れ端だけだった */
+  @media (max-width: 767px) { figure.ac-map { --bh: 330; clip-path: inset(-200vh -100vw 0 -100vw); } }
   @media (min-width: 768px) {
     /* 768〜1199: 絵は PC と同じ縮尺に近い 1 単位 0.8px（赤い線 約212px）。箱の下の辺＝房総の先のすぐ下 */
     figure.ac-map { --pu: .8px; --bx: 70; --bh: 640; }
