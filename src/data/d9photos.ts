@@ -10,7 +10,7 @@
  * 🔴 fuji_bike・moto_mtn・moto_road は他社のバイクが写る＝値段・車両の名前・予約のボタンと同じカードに置かない（S5 だけ）
  * 🔴 物販の区画（G10）に使うのは 674A2943・2944・2951 だけ（2928〜2940 はレンタルの所）
  */
-export type D9Dir = 'dest' | 'store' | 'ebike';
+export type D9Dir = 'dest' | 'store' | 'ebike' | 'day';   // day＝当日の場面（IMG_9498＝海沿いで集合写真・自社・FIX_r1 A5）
 export const d9ph = (dir: D9Dir, name: string) => {
   const base = `/assets/d9/${dir}/${name}`;
   return { src: `${base}.webp`, srcset: `${base}.webp 800w, ${base}@1600.webp 1600w` };

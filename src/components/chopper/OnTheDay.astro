@@ -3,7 +3,7 @@
  * chopper/OnTheDay：/chopper/ の ON THE DAY.（#firstRide・設計書 C8・d9・12/22 夜・係1）
  *   当日の5つの場面（W72・W77・W53）: 01 店に着く／02 エンジンのかけ方を教わる／03 慣らし運転と写真（スタッフが先導して近くのスポットまで）／
  *   04 走る／05 ガソリンを入れて返す。折りたたまない。縦の線でつないだ5行（d9/Steps form="line"・PC は横一列）。
- *   01 に店の写真 store/674A2933（縦・チョッパーの並び）を 3:4 で1枚。03 は写真が来るまでピクトだけ（設計書 7章 1）。
+ *   FIX_r1 A5: 区画の頭に店の中の写真 PW 1枚（674A2940）・03 に海沿いの集合写真 PW 1枚（自社 IMG_9498）。ほかの段は写真なしで同じ形。
  *   料金所・ガソリンの注意の赤い字はここに書かない＝下の「走る前に読む」3つの行のリンク（ライドガイドの #toll・#fuel・#start）へ飛ぶ。
  * props: lang
  */
@@ -17,22 +17,24 @@ interface Props { lang: 'ja' | 'en' }
 const { lang } = Astro.props;
 const en = lang === 'en';
 const guide = localePath('/chopper/ride-guide', lang) + '/';
-const ph = d9ph('store', '674A2933');
-const photo = `<span class="otd9__ph"><img src="${ph.src}" srcset="${ph.srcset}" sizes="(min-width: 1024px) 220px, 60vw" alt="${en ? 'Choppers lined up in the shop' : '店に並ぶチョッパー'}" loading="lazy" decoding="async" width="600" height="800"></span>`;
+// FIX_r1 A5: 写真は段ごとに置かない。区画の頭に PW 1枚（店の中 674A2940）と、03 の段に PW 1枚（海沿いで撮った集合写真・自社 IMG_9498）。5つの段は同じ形（ピクト 40＋題＋1行）
+const top = d9ph('store', '674A2940');
+const day = d9ph('day', 'IMG_9498');
+const photo3 = `<span class="otd9__pw"><img src="${day.src}" srcset="${day.srcset}" sizes="(min-width: 1024px) 220px, 80vw" alt="${en ? 'Riders posing with their choppers by the sea, Enoshima behind' : '海沿いでチョッパーと集合写真。後ろに江ノ島'}" loading="lazy" decoding="async" width="800" height="1200"></span>`;
 const late = yen(extras.chopperLatePer15min);
 
 const items = en
   ? [
-      { i: 'store', t: 'Arrive at the shop', d: '15 minutes early. Bring your original license and passport.', html: photo },
+      { i: 'store', t: 'Arrive at the shop', d: '15 minutes early. Bring your original license and passport.' },
       { i: 'engine', t: 'Learn to start it', d: 'Our staff show you on your bike: choke, fuel cock, starter.' },
-      { i: 'camera', t: 'Warm-up ride and photos', d: 'Staff lead you to a spot nearby. We take your photo there.' },
+      { i: 'camera', t: 'Warm-up ride and photos', d: 'Staff lead you to a spot nearby. We take your photo there.', html: photo3 },
       { i: 'ride', t: 'Ride', d: `Be back by your return time. Late: ${late} per 15 min.` },
       { i: 'fuel', t: 'Fill up and return', d: 'Fill the tank to about 90%. High-octane only.' },
     ]
   : [
-      { i: 'store', t: '店に着く', d: '予約の15分前に。免許の原本とパスポート。', html: photo },
+      { i: 'store', t: '店に着く', d: '予約の15分前に。免許の原本とパスポート。' },
       { i: 'engine', t: 'エンジンのかけ方を教わる', d: 'スタッフが1台ずつ。チョーク・燃料コック・セル。' },
-      { i: 'camera', t: '慣らし運転と写真', d: 'スタッフが先導して近くのスポットまで。そこで写真を撮る。' },
+      { i: 'camera', t: '慣らし運転と写真', d: 'スタッフが先導して近くのスポットまで。そこで写真を撮る。', html: photo3 },
       { i: 'ride', t: '走る', d: `返す時刻までに戻る。遅れたら15分ごとに ${late}。` },
       { i: 'fuel', t: 'ガソリンを入れて返す', d: 'タンクの9割まで。ハイオク。' },
     ];
@@ -45,6 +47,7 @@ const links = en
     <h2 class="d9-h2" id="firstRide-t">ON THE DAY.</h2>
     <p class="d9-lead">{en ? 'Five scenes, from the shop and back.' : '店に着いてから返すまでの5つ。'}</p>
   </div>
+  <figure class="otd9__top"><img src={top.src} srcset={top.srcset} sizes="(min-width: 1024px) 1120px, 100vw" alt={en ? 'Choppers lined up inside the shop' : '店の中に並ぶチョッパー'} loading="lazy" decoding="async" width="800" height="1200" /></figure>
   <Steps form="line" items={items} />
   <div class="otd9__read">
     <p class="d9-label otd9__rh">{en ? 'READ BEFORE YOU RIDE' : '走る前に読む'}</p>
@@ -55,8 +58,10 @@ const links = en
 </div>
 
 <style>
-  .otd9 :global(.otd9__ph) { display: block; width: min(60%, 220px); margin-top: 8px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--br-r-photo); background: var(--br-paper-2); }
-  .otd9 :global(.otd9__ph img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .otd9__top { margin: 0 0 24px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--br-r-photo); background: var(--br-paper-2); }
+  .otd9__top img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .otd9 :global(.otd9__pw) { display: block; width: 100%; margin-top: 10px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--br-r-photo); background: var(--br-paper-2); }
+  .otd9 :global(.otd9__pw img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
   .otd9__read { margin-top: 24px; }
   .otd9__rh { margin-bottom: 8px; color: var(--br-ink); }
   html[lang="ja"] .otd9__rh { font-family: var(--br-font-jp); letter-spacing: 0; }
@@ -66,7 +71,8 @@ const links = en
   .otd9__links i { font-style: normal; transition: transform .15s; }
   @media (hover: hover) and (pointer: fine) { .otd9__links a:hover i { transform: translateX(4px); } }
   @media (min-width: 1024px) {
-    .otd9 :global(.otd9__ph) { width: 100%; }
+    .otd9__top { aspect-ratio: 21 / 8; margin-bottom: 40px; }
+    .otd9 :global(.otd9__pw) { aspect-ratio: 4 / 3; }
     .otd9__read { margin-top: 40px; }
     .otd9__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; border-top: 0; }
     .otd9__links a { border-top: 1px solid var(--br-line); }
