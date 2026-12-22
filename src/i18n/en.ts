@@ -155,7 +155,7 @@ export default {
   'chopper.faq.weather.title': 'Weather Cancellations',
   'chopper.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
   'chopper.faq.equipment.title': 'What Gear Is Available?',
-  'chopper.faq.equipment.content': 'Helmets, gloves, phone holders and a strap for tying luggage to the sissy bar are all included in the price at no extra charge.<br>Note: O.N.E has no sissy bar, so this strap is not available for that bike.',
+  'chopper.faq.equipment.content': 'Helmets, gloves, phone holders and a strap for tying luggage to the sissy bar are all included in the price at no extra charge.<br>If rental equipment is not returned or is damaged beyond use, the following applies per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000.<br>Note: O.N.E has no sissy bar, so this strap is not available for that bike.',
   'chopper.faq.clothing.title': 'What Should I Wear?',
   'chopper.faq.clothing.content': 'Long sleeves, long pants, and boots are recommended. We may refuse the ride if you come in sandals or shorts. Please bring warm layers depending on the weather.',
   'chopper.faq.tandem.title': 'Is Two-Up Riding Available?',
