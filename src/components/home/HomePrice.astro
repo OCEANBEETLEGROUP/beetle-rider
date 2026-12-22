@@ -7,6 +7,7 @@
  *   値段は src/data/prices.ts から（ここに数字を書かない）。#price はインスタのプロフィールから直に飛ぶ行き先（id を変えない）
  */
 import PriceCells from '../d9/PriceCells.astro';
+import Seg from '../d9/Seg.astro';
 import { chopperDay, ebikePlans, mopedPlans, fromYen, extras, chopperLongStay, yen } from '../../data/prices';
 import { localePath, type Lang } from '../../i18n/config';
 import { anchors } from '../../data/d4copy';
@@ -47,8 +48,9 @@ const waiver = L(
       <h2 class="d9-h2" id="hm9-price-t">PRICE.</h2>
       <p class="d9-lead">{L('値段は税込み。マスを押すと、その時間で空いてる日を見られます。', 'Tax included. Tap a price to see open dates for that length.')}</p>
     </div>
+    {/* r2 B2（ページの長さ）: E-BIKE と E-MOPED は1枚のカードに［E-BIKE｜E-MOPED］の切り替え（E-BIKE のページと同じ）。値段は両方ともカードの中に残る（JS が無いときは両方出る） */}
     <ul class="hm9-cards">
-      {cards.map((c) => (
+      {[cards[0]].map((c) => (
         <li class="d9-card hm9-card" id={`price-${c.key}`}>
           <div class="hm9-card__top">
             <h3 class="d9-h3 hm9-card__n">{c.name}</h3>
@@ -61,6 +63,23 @@ const waiver = L(
           </div>
         </li>
       ))}
+      <li class="d9-card hm9-card hm9-card--ev" id="price-ebike">
+        <span id="price-emoped" class="hm9-anchor" aria-hidden="true"></span>
+        <Seg group="hmprice" label={L('乗り物', 'Ride')} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'emoped', t: 'E-MOPED' }]} />
+        {cards.slice(1).map((c) => (
+          <div class="hm9-card__p" data-seg-group="hmprice" data-seg-panel={c.key}>
+            <div class="hm9-card__top">
+              <h3 class="d9-h3 hm9-card__n hm9-card__n--sr">{c.name}</h3>
+              <span class:list={['d9-chip', c.chipCls]}>{c.chip}</span>
+            </div>
+            <PriceCells cells={c.cells} at={`home-price-${c.key}`} />
+            <div class="hm9-card__foot">
+              <p class="d9-note">{c.note}</p>
+              <a class="d9-link hm9-card__more" href={c.href}>{L('くわしく', 'Details')}<span aria-hidden="true"> →</span></a>
+            </div>
+          </div>
+        ))}
+      </li>
     </ul>
     <p class="d9-note hm9-price__w">{waiver}</p>
   </div>
@@ -77,8 +96,13 @@ const waiver = L(
   .hm9-card__foot .d9-note { margin: 0; min-width: 0; }
   .hm9-card__more { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
   .hm9-price__w { margin: 16px 0 0; }
+  .hm9-card__p { display: grid; gap: 12px; }
+  .hm9-card--ev { position: relative; }
+  .hm9-anchor { position: absolute; top: 0; }
+  /* 切り替えの下の名前は読み上げだけ（Seg に同じ名前が出ている） */
+  .hm9-card__n--sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (min-width: 1024px) {
-    .hm9-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .hm9-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .hm9-card { grid-template-rows: auto auto 1fr; }
     .hm9-card__foot { align-items: end; }
   }
