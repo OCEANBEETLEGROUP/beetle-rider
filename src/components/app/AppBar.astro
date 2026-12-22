@@ -74,8 +74,9 @@ const sheetId = id ? `${id}-sheet` : 'd9-bar-sheet';
       let raf = 0;
       window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; check(); }); }, { passive: true });
       mode(door.getBoundingClientRect().bottom > window.innerHeight * 0.35);
+      window.addEventListener('load', check); window.addEventListener('resize', check); requestAnimationFrame(check);
     }
-    btn.addEventListener('click', () => { if (atDoor && down) { down.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; } set(true); });
+    btn.addEventListener('click', () => { if (atDoor && down) { const hd = document.querySelector('header')?.getBoundingClientRect().height ?? 0; down.style.scrollMarginTop = `${Math.round(hd)}px`; down.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; } set(true); });
     sheet.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-d9-sheet-close]')) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('is-open')) set(false); });
   });
