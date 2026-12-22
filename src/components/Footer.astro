@@ -201,10 +201,11 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
       <nav class="d9-foot__links" aria-label={en ? 'Site links' : 'サイトの案内'}>
         {links.map((l) => <a href={l.href}>{l.label}</a>)}
       </nav>
+      {/* FIX_r3 A6: すぐ上の FOLLOW THE RIDE に出ているアカウントは、ここで2回目を出さない（FOLLOW の無いページ・出ていないアカウントだけ残す） */}
+      {(() => { const inFollow = (k: string) => showFollowD9 && follow.some((f) => f.key === k); const igs = [['chopper', igChopper, 'Instagram: Chopper'], ['ebike', igEbike, 'Instagram: E-Bike']].filter(([k]) => !inFollow(k)); return igs.length > 0 && (
       <div class="d9-foot__ig">
-        <a href={igChopper} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'chopper')!)}>Instagram: Chopper</a>
-        <a href={igEbike} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === 'ebike')!)}>Instagram: E-Bike</a>
-      </div>
+        {igs.map(([k, href, label]) => <a href={href} target="_blank" rel="noopener" aria-label={igLabel(igAccounts.find((a) => a.key === k)!)}>{label}</a>)}
+      </div>); })()}
 
       <div class="d9-foot__end">
         <div class="d8-lang" role="group" aria-label={en ? 'Language' : '言語'}>
