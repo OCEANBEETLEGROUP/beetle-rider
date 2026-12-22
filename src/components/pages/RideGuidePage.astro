@@ -40,6 +40,7 @@ import D8Section from '../d8/D8Section.astro';
 import D8Head from '../d8/D8Head.astro';
 import D8Btn from '../d8/D8Btn.astro';
 import Mark from '../ride/RideMark.astro';
+import Picto from '../d9/Picto.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 
 const lang = getLangFromUrl(Astro.url);
@@ -295,14 +296,26 @@ const IC = [
             </ul>
           </div>
         </figure>
+        {/* FIX_r1 A9: ○× の4行だけ出し、残りの5行は「くわしく」の中へ */}
         <ul class="rg-list">
-          {L.r1rows.map((r) => (
+          {L.r1rows.slice(0, 4).map((r) => (
             <li class:list={['rg-row', `rg-row--${r.k}`]}>
               <Mark k={r.k} />
               <p set:html={b(r.t)} />
             </li>
           ))}
         </ul>
+        <details class="rg-more">
+          <summary>{en ? 'More: tickets, cash, missed payment' : 'くわしく（通行券・現金・払い忘れなど）'}</summary>
+          <ul class="rg-list">
+            {L.r1rows.slice(4).map((r) => (
+              <li class:list={['rg-row', `rg-row--${r.k}`]}>
+                <Mark k={r.k} />
+                <p set:html={b(r.t)} />
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </D8Section>
 
@@ -425,8 +438,9 @@ const IC = [
     <D8Section id="other" class="rg-sec" labelledby="rg-other-t" flush="top">
       <D8Head title={L.otherTitle} jp={!en} id="rg-other-t" />
       <dl class="rg-other">
-        {L.other.map(([k, v]) => (
+        {L.other.map(([k, v], i) => (
           <div class="rg-other__row">
+            <Picto name={['fuel', 'clock', 'alert', 'tool'][i] ?? 'check'} />
             <dt set:html={k} />
             <dd>{v}</dd>
           </div>
@@ -560,7 +574,7 @@ const IC = [
   .rg-step__n { font-size: 32px; text-align: center; }
   .rg-step__t { margin: 0; padding-top: 4px; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink); }
   .rg-step__t :global(strong) { font-weight: 700; }
-  .rg-step__ph { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 280px; }
+  .rg-step__ph { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* FIX_r1 A9: 1枚は幅いっぱい・2枚組は半分ずつ（段ごとに大きさを変えない） */
   .rg-step__ph--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
   .rg-tr { margin-top: var(--d8-gap-block); }
   .rg-tr > h3 { margin: 0 0 24px; }
@@ -572,7 +586,16 @@ const IC = [
 
   /* ---- その他: 左に題・右に答え（線の行） ---- */
   .rg-other { margin: 0; border-top: 2px solid var(--d8-rule); }
-  .rg-other__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); }
+  .rg-other__row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); }
+  .rg-other__row > :global(.d9-picto) { grid-row: 1 / span 2; margin-top: 2px; }
+  .rg-other__row dd { grid-column: 2; }
+  /* FIX_r1 A9: 料金所の「くわしく」 */
+  .rg-more { margin-top: 0; border-bottom: 1px solid var(--d8-line); }
+  .rg-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; color: var(--d8-ink); }
+  .rg-more > summary::-webkit-details-marker { display: none; }
+  .rg-more > summary::after { content: "+"; font-size: 22px; font-weight: 400; }
+  .rg-more[open] > summary::after { content: "−"; }
+  .rg-more > .rg-list { border-top: 1px solid var(--d8-line); }
   .rg-other__row dt { font-family: var(--d8-font-jp); font-weight: 700; font-size: 16px; line-height: 1.5; color: var(--d8-ink); }
   .rg--en .rg-other__row dt { font-family: var(--d8-font-b); font-weight: 600; }
   .rg-other__row dd { margin: 0; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink); }
@@ -593,7 +616,9 @@ const IC = [
   :global(.rg-bar .d8-btn) { min-height: 52px; }
 
   @media (min-width: 768px) {
-    .rg-other__row { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; }
+    .rg-other__row { grid-template-columns: 24px minmax(0, 4fr) minmax(0, 8fr); gap: 32px; }
+    .rg-other__row > :global(.d9-picto) { grid-row: auto; }
+    .rg-other__row dd { grid-column: 3; }
     .rg-step { grid-template-columns: 48px minmax(0, 1fr); }
     .rg-step__n { font-size: 40px; }
   }
