@@ -1,0 +1,137 @@
+---
+/**
+ * G6 免許チェック（CAN YOU RIDE?・d9・12/22 夜・段0）。日英・全ページで同じ形（W70・W51・B44）。IdpChecker.astro の variant="d9" から呼ばれる（直に置いてもよい）。
+ *   <LicenseCheck lang={lang} ride="chopper" />            ride＝そのページの乗り物（表の行を太く）。short で国のマスと答えだけ（D7・車両のページ）
+ * 形: 題「CAN YOU RIDE?」→ 1行 → 国のマス 8つ（2列×4段・各 56px・国旗 28px）→「ほかの国」のプルダウン → 答え（高さを先に取っておく）
+ *   答え＝大きい1行 → 持ってくる物（ピクト）→ 乗り物ごとの表3行（CHOPPER・E-MOPED・E-BIKE）→ 赤い「空いてる日を見る」
+ * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts（前の IdpChecker の表）と予約システムの区分（CHOPPER＝大型二輪・IDP A・JAF A・USFJ／
+ *    E-MOPED＝原付・普通・二輪・IDP A か B・JAF A か B・USFJ）のまま。ここで決まりを書き換えない。国旗は国の色のまま（色の決まりの外）
+ */
+import Picto from './Picto.astro';
+import AppBook from '../app/AppBook.astro';
+import { OK, TR, BOTH, NG } from '../../data/licenseRules';
+import { localePath } from '../../i18n/config';
+interface Props { lang: 'ja' | 'en'; ride?: 'chopper' | 'ebike' | 'emoped'; short?: boolean; heading?: string; sub?: string; id?: string; headingAs?: 'h2' | 'h3'; class?: string; }
+const { lang, ride = 'chopper', short = false, heading = 'CAN YOU RIDE?', sub, id = 'licenseCheck', headingAs = 'h2', class: klass } = Astro.props;
+const en = lang === 'en';
+const H = headingAs;
+const uid = `lc-${id}`;
+
+// 国のマス 8つ（設計書 G6）
+const GRID_JA: [string, string, string][] = [['JP', '日本', 'jp'], ['US', 'United States', 'us'], ['AU', 'Australia', 'au'], ['DE', 'Germany', 'de'], ['GB', 'United Kingdom', 'gb'], ['CA', 'Canada', 'ca'], ['FR', 'France', 'fr'], ['USFJ', '在日米軍', 'us']];
+const GRID_EN: [string, string, string][] = [['US', 'United States', 'us'], ['AU', 'Australia', 'au'], ['DE', 'Germany', 'de'], ['GB', 'United Kingdom', 'gb'], ['CA', 'Canada', 'ca'], ['FR', 'France', 'fr'], ['TW', 'Taiwan', 'tw'], ['USFJ', 'US Forces Japan', 'us']];
+const grid = en ? GRID_EN : GRID_JA;
+const basisOf: Record<string, string> = { JP: 'jp', USFJ: 'usfj' };
+for (const [c] of OK) basisOf[c] = 'ok';
+for (const [c] of TR) basisOf[c] = 'tr';
+for (const [c] of BOTH) basisOf[c] = 'both';
+for (const [c] of NG) basisOf[c] = 'ng';
+const others = [...OK, ...TR, ...BOTH, ...NG, ['JP', 'Japan'] as [string, string]]
+  .filter(([c]) => !grid.some(([g]) => g === c))
+  .sort((a, b) => a[1].localeCompare(b[1]));
+
+// 答え（basis ごと）。v＝大きい1行・bring＝持ってくる物・rows＝乗り物ごと（ok＝乗れる・t＝字）
+type Row = { ok: boolean; t: string };
+const A: Record<string, { v: string; no?: boolean; bring: [string, string, string?][]; chopper: Row; emoped: Row }> = en ? {
+  ok: { v: 'YOU CAN RIDE.', bring: [['idp', 'IDP', '1949 Geneva'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP with class A (motorcycle).' }, emoped: { ok: true, t: 'IDP with class A (motorcycle) or B (car).' } },
+  both: { v: 'YOU CAN RIDE. TWO WAYS.', bring: [['idp', 'IDP or JAF translation'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP class A, or JAF translation with a motorcycle class.' }, emoped: { ok: true, t: 'IDP class A or B, or JAF translation.' } },
+  tr: { v: 'YOU CAN RIDE, WITH A JAF TRANSLATION.', bring: [['license', 'Home license', 'Original'], ['jaf', 'JAF translation', 'Official Japanese'], ['passport', 'Passport']], chopper: { ok: true, t: 'JAF translation, with a full motorcycle class.' }, emoped: { ok: true, t: 'JAF translation, with a motorcycle or car class.' } },
+  jp: { v: 'YOU CAN RIDE.', bring: [['license', 'Japanese license', 'Original']], chopper: { ok: true, t: '大型二輪 (large motorcycle) only. 普通二輪 is not enough.' }, emoped: { ok: true, t: 'Moped (原付), car (普通) or motorcycle license.' } },
+  usfj: { v: 'YOU CAN RIDE.', bring: [['usfj', 'USFJ Form 4EJ'], ['passport', 'ID']], chopper: { ok: true, t: 'USFJ Form 4EJ with a motorcycle class.' }, emoped: { ok: true, t: 'USFJ Form 4EJ with a class that covers mopeds.' } },
+  ng: { v: 'NOT ON A CHOPPER OR E-MOPED.', no: true, bring: [], chopper: { ok: false, t: 'Licenses and IDPs from this country are not valid in Japan.' }, emoped: { ok: false, t: 'Same as the chopper.' } },
+  other: { v: 'LET US CHECK.', bring: [], chopper: { ok: false, t: 'DM us your country and license type. We reply within a day.' }, emoped: { ok: false, t: 'Same as the chopper.' } },
+} : {
+  ok: { v: '乗れます。', bring: [['idp', '国際免許', '1949年ジュネーブ'], ['license', '自国の免許', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: '国際免許の A（二輪）が要ります。' }, emoped: { ok: true, t: '国際免許の A（二輪）か B（車）で乗れます。' } },
+  both: { v: '乗れます。方法は2通り。', bring: [['idp', '国際免許か翻訳文'], ['license', '自国の免許', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: '国際免許の A か、二輪の区分の JAF 翻訳文。' }, emoped: { ok: true, t: '国際免許の A か B、または JAF 翻訳文。' } },
+  tr: { v: '乗れます。翻訳文が要ります。', bring: [['license', '自国の免許', '原本'], ['jaf', 'JAF の翻訳文', '公式の日本語'], ['passport', 'パスポート']], chopper: { ok: true, t: 'JAF 翻訳文で、大型二輪にあたる区分。' }, emoped: { ok: true, t: 'JAF 翻訳文で、二輪か車の区分。' } },
+  jp: { v: '乗れます。', bring: [['license', '運転免許証', '原本']], chopper: { ok: true, t: '大型二輪免許。普通二輪では乗れません。' }, emoped: { ok: true, t: '原付か普通免許で乗れます（二輪の免許でも）。' } },
+  usfj: { v: '乗れます。', bring: [['usfj', '米軍の運転許可証', 'USFJ Form 4EJ'], ['passport', '身分証']], chopper: { ok: true, t: 'USFJ Form 4EJ の二輪の区分があるもの。' }, emoped: { ok: true, t: 'USFJ Form 4EJ の原付を運転できる区分。' } },
+  ng: { v: 'この免許では、チョッパーと E-MOPED に乗れません。', no: true, bring: [], chopper: { ok: false, t: 'この国の免許・国際免許は日本で認められていません。' }, emoped: { ok: false, t: 'チョッパーと同じ。' } },
+  other: { v: '確かめます。', bring: [], chopper: { ok: false, t: '国名と免許の種類を DM で送ってください。1日以内に返します。' }, emoped: { ok: false, t: 'チョッパーと同じ。' } },
+};
+const ebikeRow: Row = { ok: true, t: en ? 'No license. Ages 16 and up.' : '免許なし・16歳から。' };
+const rideTarget = ride === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : ride === 'emoped' ? { cls: 'moped1' as const, plan: 'moped1-hourly', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+const subLine = sub ?? (en ? 'Pick the country that issued your license.' : '免許を取った国を選ぶ');
+const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶと、ここに答えが出ます。';
+const rowsOf = (k: string) => [
+  { key: 'chopper', n: 'CHOPPER', r: A[k].chopper },
+  { key: 'emoped', n: 'E-MOPED', r: A[k].emoped },
+  { key: 'ebike', n: 'E-BIKE', r: ebikeRow },
+];
+---
+<section class:list={['d9-sec d9-lc', klass]} id={id} aria-labelledby={`${uid}-t`} data-lc>
+  <div class="d9-wrap d9-lic">
+    <div class="d9-lc__q">
+      <div class="d9-head">
+        <H class="d9-h2" id={`${uid}-t`}>{heading}</H>
+        <p class="d9-lead">{subLine}</p>
+      </div>
+      <ul class="d9-cgrid" role="group" aria-label={en ? 'Country that issued your license' : '免許を取った国'}>
+        {grid.map(([c, name, flag]) => (
+          <li><button type="button" class="d9-cgrid__b" aria-pressed="false" data-lc-b={basisOf[c] ?? 'other'}><img src={`/assets/flags/${flag}.svg`} alt="" width="28" height="21" loading="lazy" />{name}</button></li>
+        ))}
+      </ul>
+      <label class="d9-cother">
+        <span class="sr-only">{en ? 'Other countries' : 'ほかの国'}</span>
+        <select data-lc-sel>
+          <option value="">{en ? 'Other countries' : 'ほかの国（国名は英語）'}</option>
+          {others.map(([c, n]) => <option value={basisOf[c] ?? 'other'}>{n}</option>)}
+          <option value="other">{en ? 'Not listed' : 'リストにない'}</option>
+        </select>
+      </label>
+    </div>
+    <div class="d9-ans" aria-live="polite">
+      <p class="d9-ans__wait" data-lc-wait>{wait}</p>
+      {Object.keys(A).map((k) => (
+        <div data-lc-a={k} hidden>
+          <p class:list={['d9-ans__v', A[k].no && 'is-no']}>{A[k].v}</p>
+          {A[k].bring.length > 0 && (
+            <>
+              <p class="d9-label" style="margin-top:16px">{en ? 'Bring' : '持ってくる物'}</p>
+              <ul class="d9-ans__bring">{A[k].bring.map(([i, t, s]) => <li><Picto name={i} size={40} />{t}{s && <small>{s}</small>}</li>)}</ul>
+            </>
+          )}
+          {!short && (
+            <table class="d9-ans__tbl">
+              <tbody>
+                {rowsOf(k).map((x) => <tr class:list={[x.key === ride && 'is-me']}><th scope="row">{x.n}</th><td class={x.r.ok ? 'is-ok' : 'is-ng'}>{x.r.t}</td></tr>)}
+              </tbody>
+            </table>
+          )}
+          {k === 'other' ? (
+            <a class="d9-link" href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener">{en ? 'DM @beetlerider_japan ↗' : 'DM する（@beetlerider_japan）↗'}</a>
+          ) : k === 'ng' ? (
+            <a class="d9-link" href={localePath('/ebike', lang)}>{en ? 'The e-bike needs no license →' : 'E-BIKE なら免許なしで乗れます →'}</a>
+          ) : (
+            <div class="d9-ans__go"><AppBook target={rideTarget} lang={lang} block data-book-at="license">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook></div>
+          )}
+        </div>
+      ))}
+      <p class="d9-note d9-ans__last">{en ? 'We check the original documents at the shop. Get your IDP in your home country before you travel.' : '最終確認は当日の原本で行います。国際免許は渡航前に自国で取ってください。'}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lc]').forEach((box) => {
+    if (box.dataset.lcJs) return;
+    box.dataset.lcJs = '1';
+    const btns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-lc-b]'));
+    const sel = box.querySelector<HTMLSelectElement>('[data-lc-sel]');
+    const show = (k: string) => {
+      box.querySelector<HTMLElement>('[data-lc-wait]')!.hidden = !!k;
+      box.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => { a.hidden = a.dataset.lcA !== k; });
+    };
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      if (sel) sel.value = '';
+      show(b.dataset.lcB || 'other');
+    }));
+    sel?.addEventListener('change', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      show(sel.value);
+    });
+  });
+</script>

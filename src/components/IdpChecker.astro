@@ -15,6 +15,7 @@
 import type { Lang } from '../i18n/config';
 import { localePath } from '../i18n/config';
 import SectionTitle from './SectionTitle.astro';
+import LicenseCheck from './d9/LicenseCheck.astro';
 
 interface Props {
   lang: Lang;
@@ -25,35 +26,18 @@ interface Props {
   /** 題の見出しのレベル（2026-12-01）。既定は区画の題（size="section"）なら h2・脇役なら h3。ページの h1 のすぐ下に置くとき（FAQ）は h2 を渡す */
   headingAs?: 'h2' | 'h3';
   /** 置く形（2026-12-02・C4）。'dark'＝今までどおり（既定・BEETLE RUN の特設ページ）／'paper'＝免許のチェック chopper/LicenseCard の中（2026-12-08 から板なし＝ページの地に直接・大きい欄と大きい答え。名前は前のまま） */
-  variant?: 'dark' | 'paper' | 'd8';
+  variant?: 'dark' | 'paper' | 'd8' | 'd9';
+  /** d9（G6）: そのページの乗り物（表の行を太く・答えの下のボタンの行き先） */
+  ride?: 'chopper' | 'ebike' | 'emoped';
+  /** d9（G6）: 短い版（国のマスと答えだけ・行き先と車両のページ） */
+  short?: boolean;
 }
-const { lang, showHeader = true, size = 'sub', headingAs, variant = 'dark' } = Astro.props;
+const { lang, showHeader = true, size = 'sub', headingAs, variant = 'dark', ride = 'chopper', short = false } = Astro.props;
 const hTag = headingAs ?? (size === 'section' ? 'h2' : 'h3');
 const en = lang === 'en';
 
-const OK = [
-  ['US','United States'],['CA','Canada'],['GB','United Kingdom'],['IE','Ireland'],['AU','Australia'],['NZ','New Zealand'],
-  ['KR','South Korea'],['TH','Thailand'],['SG','Singapore'],['MY','Malaysia'],['PH','Philippines'],['HK','Hong Kong'],['MO','Macau'],
-  ['IN','India'],['LK','Sri Lanka'],['KH','Cambodia'],['LA','Laos'],['BD','Bangladesh'],['PK','Pakistan'],
-  ['IT','Italy'],['ES','Spain'],['PT','Portugal'],['NL','Netherlands'],['LU','Luxembourg'],
-  ['AT','Austria'],['DK','Denmark'],['NO','Norway'],['SE','Sweden'],['FI','Finland'],['IS','Iceland'],
-  ['PL','Poland'],['CZ','Czechia'],['SK','Slovakia'],['HU','Hungary'],['RO','Romania'],['BG','Bulgaria'],['GR','Greece'],['MT','Malta'],['CY','Cyprus'],
-  ['RU','Russia'],['TR','Türkiye'],['IL','Israel'],['ZA','South Africa'],['EG','Egypt'],['MA','Morocco'],
-  ['AR','Argentina'],['CL','Chile'],['PE','Peru'],['EC','Ecuador'],['DO','Dominican Republic'],['JM','Jamaica'],['TT','Trinidad & Tobago'],
-  ['FJ','Fiji'],['PG','Papua New Guinea'],
-  ['JO','Jordan'],['LB','Lebanon'],['GE','Georgia'],['AL','Albania'],['SM','San Marino'],
-  ['TN','Tunisia'],['DZ','Algeria'],['SN','Senegal'],['CI',"Côte d'Ivoire"],['GH','Ghana'],['KE','Kenya'],['ZW','Zimbabwe'],['BW','Botswana'],['NA','Namibia'],['MG','Madagascar'],
-  ['VE','Venezuela'],['PY','Paraguay'],['CU','Cuba'],['BB','Barbados'],
-];
-const TR = [['DE','Germany'],['CH','Switzerland'],['TW','Taiwan'],['MC','Monaco'],['EE','Estonia'],['SI','Slovenia']];
-const BOTH = [['FR','France'],['BE','Belgium']];
-const NG = [
-  ['CN','China (Mainland)'],['VN','Vietnam'],['ID','Indonesia'],['BR','Brazil'],['MX','Mexico'],
-  ['UA','Ukraine'],['KZ','Kazakhstan'],['UZ','Uzbekistan'],['AZ','Azerbaijan'],['AM','Armenia'],['KG','Kyrgyzstan'],['TM','Turkmenistan'],['BY','Belarus'],['MD','Moldova'],
-  ['LT','Lithuania'],['LV','Latvia'],['HR','Croatia'],['QA','Qatar'],
-  ['MN','Mongolia'],['MM','Myanmar'],
-];
-
+// d9（12/22 夜・段0）: 国の表は src/data/licenseRules.ts に出した（G6 の新しい部品 d9/LicenseCheck.astro と同じ表を読む）
+import { OK, TR, BOTH, NG } from '../data/licenseRules';
 const all = [
   ...OK.map(([c, n]) => ({ c, n, b: 'ok' })),
   ...TR.map(([c, n]) => ({ c, n, b: 'tr' })),
@@ -75,7 +59,9 @@ const jpBring = en ? { k: 'BRING THIS', b: 'JAPANESE LICENSE', s: 'Original' } :
      国を選ぶ欄は四角・1.5px の線・16px（iPhone で勝手に拡大されない）、結果は四角い札＋読める大きさの白い字、注記も白。
      判定の中身・国の一覧・id・data-verdict・結果の文・スクリプトは変えていない（ボタンの後ろの矢印「→」だけ外した）。
      色・字体・線の値は src/styles/global.css の変数、札とボタンの形は src/styles/skin.css の .br-* */}
-{variant === 'd8' ? (
+{variant === 'd9' ? (
+<LicenseCheck lang={lang} ride={ride} short={short} headingAs={headingAs} />
+) : variant === 'd8' ? (
 <div class:list={['idp idp--d8', en ? 'idp--en' : 'idp--ja']} id="idpChecker">
   <div class="idp8__panel">
     <div class="idp8__q">

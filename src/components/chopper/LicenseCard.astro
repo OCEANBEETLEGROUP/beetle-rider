@@ -28,9 +28,12 @@ interface Props {
   heading: string;
   sub: string;
   /** d8（12/21 夜・W51）: 白い面1枚（左に問い・右に答え）。CHOPPER の一覧が使う。第2波のページ（車両・行き先・FAQ）も紙の地にしたらこれを渡す */
-  variant?: 'd8';
+  variant?: 'd8' | 'd9';
+  /** d9（G6）: 短い版（国のマスと答えだけ） */
+  short?: boolean;
 }
-const { lang, heading, sub, variant } = Astro.props;
+const { lang, heading, sub, variant, short = false } = Astro.props;
+import LicenseCheck from '../d9/LicenseCheck.astro';
 const en = lang === 'en';
 // よく来る国（旗の絵は public/assets/flags の今の絵・国名は IdpChecker の option と同じ英字）。貸渡簿で多い国の順
 const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'], ['de', 'Germany'], ['gb', 'United Kingdom'], ['ca', 'Canada'], ['fr', 'France']];
@@ -38,7 +41,9 @@ const QUICK: [string, string][] = [['us', 'United States'], ['au', 'Australia'],
 const wait = en ? 'Pick a country. Your answer shows up here.' : '国を選ぶと、ここに答えが出ます。';
 ---
 
-{variant === 'd8' ? (
+{variant === 'd9' ? (
+<LicenseCheck lang={lang} ride="chopper" short={short} />
+) : variant === 'd8' ? (
 <div class="lic8" data-gate>
   <IdpChecker lang={lang} showHeader={false} variant="d8">
     <div slot="q" class="lic8__q">
