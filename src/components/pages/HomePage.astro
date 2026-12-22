@@ -90,7 +90,7 @@ const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 import { rs } from '../../lib/rs';
 const cancelLine = L(`${tt(lang, 'common.freeCancelChopper')}（E-BIKE と E-MOPED は24時間前まで）。`, `${tt(lang, 'common.freeCancelChopper')} (E-BIKE and E-MOPED: up to 24 hours before).`);
 const howItems = en
-  ? [{ i: 'calendar', t: 'Pick a date', d: 'Only open dates show.' }, { i: 'person', t: 'Your details', d: 'Riders and license.' }, { i: 'card', t: 'Pay by card', d: 'Confirmed on the spot.' }]
+  ? [{ i: 'calendar', t: 'Pick a date', d: 'Open dates only' }, { i: 'person', t: 'Your details', d: 'Name + license' }, { i: 'card', t: 'Pay by card', d: 'Instant booking' }]
   : [{ i: 'calendar', t: '日にちを選ぶ', d: '空いた日だけ表示' }, { i: 'person', t: '名前を入れる', d: '乗る人と免許' }, { i: 'card', t: 'カードで払う', d: 'その場で確定' }];
 import { heroLqip } from '../../data/heroLqip';
 ---
@@ -129,7 +129,7 @@ import { heroLqip } from '../../data/heroLqip';
   <HomePlaces lang={lang} />
 
   {/* H4 免許（W70・B44）: 部品は d9/LicenseCheck（id licenseCheck） */}
-  <LicenseCheck lang={lang} ride="chopper" />
+  <div class="hm9-lic"><LicenseCheck lang={lang} ride="chopper" /></div>
 
   {/* H5 予約の流れ（#how・W61・W41・W43）: 入力欄の見本をやめ、ピクト＋番号＋題＋1行の3つ。押せる物に見える箱を置かない */}
   <section class="d9-sec d9-band hm9-how" id={anchors.how} aria-labelledby="hm9-how-t">
@@ -240,6 +240,13 @@ import { heroLqip } from '../../data/heroLqip';
     .hm-door__go { right: 40px; bottom: 40px; width: 52px; height: 52px; }
   }
   @media (min-width: 1280px) { .hm-door__t, .hm-door--e .hm-door__t { font-size: 72px; } }
+
+  /* ---- H4 免許（r2 B2・ページの長さ）: ホームだけ、国を選ぶ前の「待ち」の見本（表と持ち物の薄い見本・約 450px）を畳んで1行に。
+     国を押すと答えがマスの下に開く（伸びるのはマスより下だけ＝押した所は動かない）。部品（d9/LicenseCheck）は触らない ---- */
+  .hm9-lic :global(.d9-ans__stack) { display: block; }
+  .hm9-lic :global(.d9-ans__p:not(.is-on)) { display: none; }
+  .hm9-lic :global(.d9-ans__p.is-wait :is(.d9-ans__bring, .d9-ans__tbl, .d9-label, .d9-ans__go)) { display: none; }
+  .hm9-lic :global(.d9-ans__p.is-wait .d9-ans__v) { padding-top: 12px; }
 
   /* ---- H5 予約の流れ ---- */
   .hm9-how__c { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; margin: 24px 0 0; padding: 14px 0; border-top: 1px solid var(--br-line); border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.55; color: var(--br-ink); }
