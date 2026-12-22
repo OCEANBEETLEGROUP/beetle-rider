@@ -1,4 +1,5 @@
 ---
+import { STORE } from '../../data/store';
 import { extras, yen } from '../../data/prices'; // sys-prices
 /**
  * CHOPPER ライドガイド（チョッパーの乗り方と注意・2026-12-02・TAKE 12/02 A2）
@@ -120,8 +121,8 @@ const L = en ? {
     ['Breakdown', 'Fix it with the onboard tools. Call us. A nearby bike shop is OK too.'],
   ],
   helpTitle: 'Need help?',
-  tel: '+81 467-37-9926',
-  telHref: 'tel:+81467379926',
+  tel: '+81 ' + STORE.telShown.replace(/^0/, ''),   // d9: 店の情報は store.ts の1か所（W87）
+  telHref: 'tel:' + STORE.telIntl,
   faq: 'More questions? Read the FAQ',
 } : {
   metaTitle: 'CHOPPER ライドガイド｜BEETLE RIDER 鎌倉',
@@ -194,8 +195,8 @@ const L = en ? {
     ['故障・異常', '車両付属の工具で直す。お店に連絡。近くのバイク屋に相談も可。'],
   ],
   helpTitle: '困ったときは',
-  tel: '0467-37-9926',
-  telHref: 'tel:0467379926',
+  tel: STORE.telShown,
+  telHref: 'tel:' + STORE.tel,
   faq: 'ほかの疑問はFAQへ',
 };
 
@@ -279,6 +280,8 @@ const IC = [
               <svg class="rg-svg" viewBox="0 0 1200 720" role="img" aria-label={L.r1alt} set:html={ART.toll} />
               <span class="rg-sign" style="left:25%;top:13.33%" aria-hidden="true">一般</span>
               <span class="rg-sign rg-sign--en" style="left:50%;top:13.33%" aria-hidden="true">ETC</span>
+              {/* d9（R2・G9）: 3つ目の白い看板に字が無く、何の札か分からなかった＝字を足した（色の名前は下の行に字で） */}
+              <span class="rg-sign rg-sign--dark" style="left:75%;top:13.33%" aria-hidden="true">{en ? 'OTHER' : 'その他'}</span>
             </div>
             <ul class="rg-legend rg-legend--toll">
               {L.r1lg.map(([k, a, c]) => (
@@ -518,6 +521,7 @@ const IC = [
   .rg-plate :global(.rg-dot) { display: none; }
   .rg-sign { position: absolute; translate: -50% -50%; font-family: var(--d8-font-jp); font-weight: 800; font-style: normal; font-size: clamp(13px, 1.9vw, 22px); font-size: 4.1cqw; line-height: 1; letter-spacing: .02em; color: #FAF8F5; white-space: nowrap; pointer-events: none; }
   .rg-sign--en { font-family: var(--d8-font-d); font-weight: 700; letter-spacing: .06em; font-size: clamp(15px, 2.1vw, 25px); font-size: 4.7cqw; padding-top: .08em; }
+  .rg-sign--dark { color: #0A0A0A; }
   .rg-sign--pump { font-size: clamp(13px, 1.5vw, 17px); font-size: clamp(13px, 3.5cqw, 17px); letter-spacing: 0; }
   .rg-legend { list-style: none; margin: 16px 0 0; padding: 0 var(--pad, 0%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; color: var(--d8-ink); }
   .rg-legend--toll { --pad: 12.5%; }
