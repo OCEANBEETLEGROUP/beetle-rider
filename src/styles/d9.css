@@ -52,7 +52,7 @@
 
   /* 4-3 余白（4・8・12・16・24・32・48・64・88 の物差し） */
   --br-x: 20px;                      /* 左右 */
-  --br-sec: 56px;                    /* 区画の上下 */
+  --br-sec: 48px;                    /* 区画の上下（FIX_r1 A11: スマホは 48 にそろえる・前は 56） */
   --br-g-sub: 8px;                   /* 題 → 題の下の1行 */
   --br-g-head: 24px;                 /* 題のまとまり → 中身 */
   --br-g-card: 12px;                 /* カードの間 */
@@ -118,6 +118,7 @@ html:not([lang="ja"]) { --br-fs-body: 16px; }
   --d8-fs-lead: var(--br-fs-lead);
   --d8-fs-label: var(--br-fs-label);
   --d8-sec-y: var(--br-sec);
+  --app-sec-y: var(--br-sec);        /* FIX_r1 A11: 前のアプリの区切り（.app-sec・CHOPPER の地図など）も同じ余白に */
   --d8-gap-head: var(--br-g-head);
   --d8-gap-sub: var(--br-g-sub);
   --d8-gap-block: var(--br-g-block);
@@ -480,7 +481,7 @@ html:not([lang="ja"]) .d9-step__t { font-family: var(--br-font-d); font-weight: 
 .d9-steps:not(.d9-steps--line):not(.d9-steps--grid) .d9-step:not(:last-child) .d9-step__top::before { content: ""; order: 3; flex: none; width: 6px; height: 6px; margin-left: -12px; margin-right: calc(var(--br-g-card) * -1 + 2px); border-top: 1px solid var(--br-ink-2); border-right: 1px solid var(--br-ink-2); rotate: 45deg; }
 /* 縦の線でつないだ行（C8 当日） */
 .d9-steps--line { --cols: 1; gap: 0; }
-.d9-steps--line .d9-step { position: relative; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding-bottom: 24px; }
+.d9-steps--line .d9-step { position: relative; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding-bottom: 18px; }
 .d9-steps--line .d9-step::before { content: ""; position: absolute; left: 19.5px; top: 44px; bottom: 4px; width: 1px; background: var(--br-line-2); }
 .d9-steps--line .d9-step:last-child::before { display: none; }
 .d9-steps--line .d9-step > .d9-picto { grid-row: 1 / span 3; }
@@ -530,15 +531,15 @@ html:not([lang="ja"]) .d9-step__t { font-family: var(--br-font-d); font-weight: 
 .d9-cother select:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
 .d9-ans { margin-top: 24px; }
 .d9-ans__wait { margin: 0; padding: 24px 0; border-top: 1px solid var(--br-line); font-family: var(--br-font-b); font-size: 15px; color: var(--br-ink-3); }
-.d9-ans__v { margin: 0; padding-top: 20px; border-top: 2px solid var(--br-ink); font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; text-transform: uppercase; }
+.d9-ans__v { margin: 0; padding-top: 16px; border-top: 2px solid var(--br-ink); font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; text-transform: uppercase; }
 html[lang="ja"] .d9-ans__v { font-family: var(--br-font-jp); font-style: normal; font-size: 22px; line-height: 1.35; text-transform: none; }
 .d9-ans__v.is-no { color: var(--br-red); }
 .d9-ans__bring { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--br-g-tap); margin: 16px 0 0; padding: 0; list-style: none; }
 .d9-ans__bring li { display: grid; justify-items: start; gap: 6px; font-family: var(--br-font-b); font-weight: 600; font-size: 13px; line-height: 1.35; }
 .d9-ans__bring small { font-weight: 400; color: var(--br-ink-2); }
 .d9-ans__tbl { width: 100%; margin-top: 20px; border-collapse: collapse; font-family: var(--br-font-b); font-size: 14px; line-height: 1.45; }
-.d9-ans__tbl th { width: 34%; padding: 12px 12px 12px 0; border-top: 1px solid var(--br-line); font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 17px; text-align: left; vertical-align: top; text-transform: uppercase; }
-.d9-ans__tbl td { padding: 12px 0; border-top: 1px solid var(--br-line); vertical-align: top; }
+.d9-ans__tbl th { width: 34%; padding: 10px 12px 10px 0; border-top: 1px solid var(--br-line); font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 17px; text-align: left; vertical-align: top; text-transform: uppercase; }
+.d9-ans__tbl td { padding: 10px 0; border-top: 1px solid var(--br-line); vertical-align: top; }
 .d9-ans__tbl tr.is-me th, .d9-ans__tbl tr.is-me td { font-weight: 700; }
 /* FIX_r1 A3: 答えを同じ場所に重ねる（高さ＝いちばん高い答え）。押す前は薄く。行の印は Picto の check（墨）／ng（赤） */
 .d9-ans__stack { display: grid; }
@@ -550,7 +551,7 @@ html:not([lang="ja"]) .d9-ans__p.is-wait .d9-ans__v { font-size: 24px; }
 .d9-ans__p.is-wait :is(.d9-ans__bring, .d9-ans__tbl, .d9-label) { opacity: .35; }
 .d9-ans__ghost { display: flex; align-items: center; justify-content: center; min-height: var(--br-h-btn); border-radius: var(--br-r-btn); box-shadow: inset 0 0 0 1px var(--br-line-2); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; color: var(--br-ink-3); }
 .d9-ans__tbl td { position: relative; padding-left: 26px; }
-.d9-ans__tbl td .d9-ans__mk { position: absolute; left: 0; top: 14px; width: 18px; height: 18px; }
+.d9-ans__tbl td .d9-ans__mk { position: absolute; left: 0; top: 12px; width: 18px; height: 18px; }
 .d9-ans__tbl .is-ok .d9-ans__mk { color: var(--br-ink); }
 @media (prefers-reduced-motion: reduce) { .d9-ans__p { transition: none; } }
 .d9-ans__go { margin-top: 20px; }
@@ -570,3 +571,9 @@ html[data-motion="0"] :is(.d9-pick.is-pop, .d9-num-swap.is-in) { animation: none
 
 /* FIX_r1 A6: 赤い地図の帯の上の字は紙の色（赤の上は紙・紙の上は墨）。CHOPPER の THE ROAD の題の下の1行 */
 #routeMap .app-head .app-sub { color: var(--br-paper); }
+
+/* FIX_r1 A11: スマホの区画の上下を 48 にそろえる。レビュー（.d8-sec.rv）と JOURNAL の前後も同じ変数（前は min(…, 72px) と 64〜72 が混ざっていた） */
+@media (max-width: 1023px) {
+  .d8-sec.rv { padding-bottom: var(--br-sec); }
+  .br-follow.d8-sec { padding-block: var(--br-sec); }
+}
