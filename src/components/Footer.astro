@@ -166,7 +166,7 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
               <a class="d9-follow__h" href={acc.href} target="_blank" rel="noopener" aria-label={igLabel(acc)}><b>{acc.key === 'chopper' ? 'CHOPPER' : 'E-BIKE'}</b><span>{acc.handle} ↗</span></a>
               <ul class="d9-follow__ph">
                 {acc.photos.map((photo) => (
-                  <li><a href={acc.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{photo.src.startsWith('/assets/') && rs(photo.src.split('?')[0]) ? <img src={photo.src.split('?')[0]} srcset={rs(photo.src.split('?')[0])} sizes="(min-width: 1024px) 150px, 30vw" alt="" loading="lazy" decoding="async" width={photo.w ?? 600} height={photo.h ?? 800} /> : <CmsImage src={photo.src} width={400} naturalWidth={photo.w} naturalHeight={photo.h} alt="" loading="lazy" />}</a></li>
+                  <li><a href={acc.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{photo.src.startsWith('/assets/') && rs(photo.src.split('?')[0]) ? <img src={photo.src.split('?')[0]} srcset={rs(photo.src.split('?')[0])} sizes="(min-width: 1024px) 96px, 72px" alt="" loading="lazy" decoding="async" width={photo.w ?? 600} height={photo.h ?? 800} /> : <CmsImage src={photo.src} width={400} naturalWidth={photo.w} naturalHeight={photo.h} alt="" loading="lazy" />}</a></li>
                 ))}
               </ul>
             </div>
@@ -224,26 +224,29 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
 </footer>
 
 <style>
-  /* G4 FOLLOW THE RIDE: 題は小さい頭。2つのアカウントを縦に2段・写真は 3:4 のまま 3枚。全体で 420px 以内（390） */
-  .d9-follow { padding: 40px 0; background: var(--br-paper); color: var(--br-ink); box-shadow: inset 0 1px 0 var(--br-line); }
-  .d9-follow__t { margin: 0 0 16px; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; text-transform: uppercase; }
-  .d9-follow__rows { display: grid; gap: 20px; }
-  .d9-follow__h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px; color: var(--br-ink); text-decoration: none; }
+  /* G4 FOLLOW THE RIDE（FIX_r1 A10）: 各アカウントを横1行（左に札と @ID・右に小さい正方形 3枚 72px）。全体で 240px 以内（390）。PC は1枚 96px まで */
+  .d9-follow { padding: 28px 0; background: var(--br-paper); color: var(--br-ink); box-shadow: inset 0 1px 0 var(--br-line); }
+  .d9-follow__t { margin: 0 0 12px; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; text-transform: uppercase; }
+  .d9-follow__rows { display: grid; gap: 12px; }
+  .d9-follow__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .d9-follow__h { display: grid; align-content: center; gap: 2px; min-height: 44px; color: var(--br-ink); text-decoration: none; min-width: 0; }
   .d9-follow__h b { font-family: var(--br-font-d); font-weight: 700; font-size: 15px; letter-spacing: .04em; }
-  .d9-follow__h span { font-family: var(--br-font-b); font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .d9-follow__ph { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .d9-follow__ph a { display: block; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--br-r-photo); background: var(--br-paper-2); }
+  .d9-follow__h span { font-family: var(--br-font-b); font-weight: 600; font-size: 12px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .d9-follow__ph { display: grid; grid-template-columns: repeat(3, 62px); gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .d9-follow__ph a { display: block; overflow: hidden; aspect-ratio: 1; border-radius: var(--br-r-photo); background: var(--br-paper-2); }
   .d9-follow__ph :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   @media (min-width: 1024px) {
-    .d9-follow { padding: 56px 0; }
+    .d9-follow { padding: 40px 0; }
     .d9-follow__rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
-    .d9-follow__ph { grid-template-columns: repeat(3, minmax(0, 150px)); gap: 12px; }
+    .d9-follow__h b { font-size: 17px; }
+    .d9-follow__h span { font-size: 14px; }
+    .d9-follow__ph { grid-template-columns: repeat(3, 96px); gap: 10px; }
   }
 
   /* G3 フッター: 地は紙の帯・字は墨・茶色を使わない。店の外観は高さ 160 の横長1枚 */
   .d9-foot.br-foot { padding: 40px 0 calc(40px + env(safe-area-inset-bottom, 0px)); background: var(--br-paper-2); color: var(--br-ink); }
   .d9-visit { display: grid; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--br-line); }
-  .d9-visit__ph { overflow: hidden; height: 160px; border-radius: var(--br-r-photo); background: var(--br-paper); }
+  .d9-visit__ph { overflow: hidden; height: 120px; border-radius: var(--br-r-photo); background: var(--br-paper); }
   .d9-visit__ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .d9-visit__t { margin: 0 0 8px; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; }
   .d9-visit__dl { display: grid; gap: 0; margin: 0; }
@@ -253,6 +256,7 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
   .d9-visit__acts { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
   .d9-foot__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
   .d9-foot__links a, .d9-foot__ig a, .d9-foot__legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .d9-foot__links a { min-height: 40px; }   /* FIX_r1 A10: リンク10個の行を詰める（2列なので横に押せる幅は広い・40 より下げない） */
   .d9-foot__ig { display: flex; flex-wrap: wrap; gap: 0 20px; padding: 8px 0; border-bottom: 1px solid var(--br-line); }
   .d9-foot__ig a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .d9-foot__end { display: grid; gap: 8px; padding-top: 16px; }
