@@ -300,6 +300,7 @@ html body .app-bar {
 html body .app-bar .app-ibtn { display: none; }
 html body .app-bar .d5-book.app-btn { flex: 1 1 auto; min-height: var(--br-h-btn2); padding: 0 16px; font-size: 18px; box-shadow: 0 3px 0 var(--br-red-low); margin-bottom: 3px; }
 html[lang="ja"] body .app-bar .d5-book.app-btn:not(.d5-book--en) { font-size: 16px; }
+html body .app-bar .d5-book.app-btn.app-btn { flex: 1 1 auto; }   /* FIX_r5 A6: 紙のページ（d8.css の .t-paper … flex: 0 1 auto）でも赤いボタンを右の余白まで伸ばす（FAQ・交通ルールで右に 55px 空いていた） */
 .d8-bar__t { flex: 0 1 auto; gap: 2px; }
 .d8-bar__t span { font-size: 13px; color: var(--br-ink-2); letter-spacing: .04em; }
 .d8-bar__t b { font-size: 22px; color: var(--br-ink); }
@@ -432,7 +433,7 @@ html[lang="ja"] .d9-place__t.d9-jp { font-family: var(--br-font-jp); font-style:
 /* FIX_r4 A3: 丸い枠をやめ矢印の字だけ（20px・紙の色）。ホームの扉 .hm-door__go も同じ形（位置は HomePage のまま・形だけここで。ページの scoped の 999px に勝つよう !important） */
 .d9-place__go { position: absolute; right: 14px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 0; background: transparent; box-shadow: none; color: var(--br-paper); font-family: var(--br-font-b); font-weight: 600; font-size: 20px; line-height: 1; }
 .hm-door .hm-door__go { border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--br-paper) !important; font-size: 24px !important; }
-.d9-place__below { margin: 8px 0 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.45; color: var(--br-ink-2); }
+.d9-place__below { margin: 8px 0 0; min-height: 2lh; font-family: var(--br-font-b); font-size: 13px; line-height: 1.45; color: var(--br-ink-2); }   /* FIX_r5 A4: 並ぶ2枚の注の高さをそろえる */
 .d9-place__d { margin: 8px 0 0; font-family: var(--br-font-b); font-size: var(--br-fs-body); line-height: 1.65; color: var(--br-ink); }
 /* PL（大）: 幅いっぱい（左右の余白なし）・4:5。名前は H2 の字 */
 .d9-place.is-pl { margin-inline: calc(var(--br-x) * -1); }
@@ -632,3 +633,10 @@ html[lang="ja"] .d8-rv__text { word-break: normal; line-break: strict; overflow-
 .d8-rv__nav button { width: 44px; height: 44px; border-radius: var(--br-r-btn); box-shadow: inset 0 0 0 1px var(--br-line-2); font-size: 22px; }
 .d8-rv__count { font-family: var(--br-font-d); font-weight: 700; font-size: 15px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 @media (min-width: 1024px) { .d8-rv { column-gap: 72px; } }
+
+/* FIX_r5 A3: ページの終わりの黒い空き 68px をやめる。下のバーは著作権の帯（Footer の .d9-foot__brand・data-bar-away）が見えたら引っこむので、
+   body にバーの高さの余白を取らない。iPhone の下の端は帯の padding-bottom（env(safe-area-inset-bottom)）だけ */
+@media (max-width: 1023px) {
+  html:has(.app-bar) body, body.app-has-bar { padding-bottom: 0; }
+  html:has(.app-bar) body .br-footer::after, html body:has(.app-bar) .br-footer::after { content: none; }   /* skin.css がフッターの下にバーの高さの黒い面を足していた（これが 68px の正体） */
+}
