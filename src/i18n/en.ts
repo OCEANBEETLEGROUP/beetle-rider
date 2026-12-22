@@ -1,4 +1,4 @@
-import { chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
+import { chopperLongStay, chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
 
 export default {
   // === Meta ===
@@ -188,7 +188,7 @@ export default {
   'detail.multiday.name': 'MULTI-DAY',
   'detail.multiday.desc': '2+ day rentals for touring: Hakone, Fuji, Shuto night runs. Pick open dates and book right away.',
   'detail.multiday.items': ['Everything in DAY RIDE', `The more days, the less per day (3 days ${yen(chopperMulti[1].yen)})`],
-  'detail.multiday.note': '2 to 14 days: confirmed as soon as you pay. Longer? DM us',
+  'detail.multiday.note': `2 to 14 days: confirmed as soon as you pay. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day, up to ${chopperLongStay.maxDays} days`,
   'detail.multiday.cta': 'BOOK MULTI-DAY',
   'detail.specs.label': 'SPECIFICATIONS',
   'detail.specs.model': 'MODEL',

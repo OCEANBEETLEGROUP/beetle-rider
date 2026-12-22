@@ -8,11 +8,11 @@
  * JS が無いときは全部の中身が出る（hidden は JS が付ける＝初めの1つ以外も読める）。
  */
 interface Item { v: string; t: string; s?: string; }
-interface Props { group: string; items: Item[]; value?: string; pop?: boolean; label?: string; class?: string; }
-const { group, items, value = items[0]?.v, pop = false, label, class: klass } = Astro.props;
+interface Props { group: string; items: Item[]; value?: string; pop?: boolean; label?: string; class?: string; [key: string]: any; }
+const { group, items, value = items[0]?.v, pop = false, label, class: klass, ...rest } = Astro.props;   // rest: data-seg-hash="emoped:moped" など（係2 の頼み 2）
 const idx = Math.max(0, items.findIndex((i) => i.v === value));
 ---
-<div class:list={['d9-seg', pop && 'd9-seg--pop', klass]} role="group" aria-label={label} data-seg={group} style={`--n:${items.length};--i:${idx}`}>
+<div class:list={['d9-seg', pop && 'd9-seg--pop', klass]} role="group" aria-label={label} data-seg={group} style={`--n:${items.length};--i:${idx}`} {...rest}>
   <span class="d9-seg__knob" aria-hidden="true"></span>
   {items.map((it) => (
     <button type="button" class="d9-seg__b" value={it.v} aria-pressed={it.v === value ? 'true' : 'false'}>{it.t}{it.s && <small>{it.s}</small>}</button>

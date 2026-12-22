@@ -1,4 +1,4 @@
-import { chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
+import { chopperLongStay, chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
 
 export default {
   // === Meta ===
@@ -188,7 +188,7 @@ export default {
   'detail.multiday.name': 'MULTI-DAY',
   'detail.multiday.desc': '2日以上の長期レンタル。箱根・富士・首都高ナイトなど泊まりがけのツーリングに。空いている日を選んで、そのまま予約できます。',
   'detail.multiday.items': ['DAY RIDEの全内容を含む', `日数が増えるほど1日あたりが安い（3日 ${yen(chopperMulti[1].yen)}）`],
-  'detail.multiday.note': '2〜14日は支払いでその場で確定。15日以上はDMで相談',
+  'detail.multiday.note': `2〜14日は支払いでその場で確定。${chopperLongStay.fromDay}日目から 1日 +${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）`,
   'detail.multiday.cta': 'BOOK MULTI-DAY',
   'detail.specs.label': 'SPECIFICATIONS',
   'detail.specs.model': 'MODEL',
