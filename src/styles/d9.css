@@ -532,7 +532,7 @@ html:not([lang="ja"]) .d9-step__t { font-family: var(--br-font-d); font-weight: 
 .d9-cgrid__b[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
 .d9-cgrid__b:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .d9-cgrid__b:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 1px var(--br-ink); } }
-.d9-cother { position: relative; margin-top: var(--br-g-tap); }
+.d9-cother { position: relative; display: block; margin-top: var(--br-g-tap); }   /* FIX_r3 A1: label は inline だったので上の間が効かず 0〜2px だった */
 .d9-cother select { display: block; width: 100%; min-height: 48px; padding: 0 44px 0 14px; box-sizing: border-box; border: 0; border-radius: var(--br-r-chip); background: transparent; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; appearance: none; -webkit-appearance: none; cursor: pointer; }
 .d9-cother::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--br-ink); border-bottom: 2px solid var(--br-ink); rotate: 45deg; pointer-events: none; }
 .d9-cother select:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
@@ -563,6 +563,27 @@ html:not([lang="ja"]) .d9-ans__p.is-wait .d9-ans__v { font-size: 24px; }
 @media (prefers-reduced-motion: reduce) { .d9-ans__p { transition: none; } }
 .d9-ans__go { margin-top: 14px; }
 .d9-ans__last { margin-top: 12px; }
+/* FIX_r3 A1: 答えを下から出る板に（LicenseCheck の sheet・ホーム）。板の形でないときは、板の部品（幕・題）を出さず今までどおり区画の中 */
+.d9-lc__hint, .d9-lcs__bg, .d9-lcs__h { display: none; }
+.d9-lc:is(.hm9-lic *, [data-lc-sheet]) .d9-lc__hint, .d9-lc.is-sheetmode .d9-lc__hint { display: block; padding: 14px 0 0; }
+.d9-lc:is(.hm9-lic *, [data-lc-sheet]) .d9-lcs:not(.is-sheet) { display: none; }   /* 読み込みの前から区画の中の答えを出さない＝読み込みで高さが変わらない（答えは FAQ のページにも全部ある） */
+.d9-lcs.is-sheet { position: fixed; inset: 0; z-index: 130; display: grid; align-items: end; visibility: hidden; }
+.d9-lcs.is-sheet[hidden] { display: none; }
+.d9-lcs.is-sheet.is-open { visibility: visible; }
+.d9-lcs.is-sheet .d9-lcs__bg { display: block; }
+.d9-lcs.is-sheet .d9-lcs__h { display: flex; }
+.d9-lcs.is-sheet .d9-lcs__in { position: relative; max-height: 88svh; overflow-y: auto; overscroll-behavior: contain; padding: 8px var(--br-x) calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--br-paper); color: var(--br-ink); border-radius: var(--br-r-card) var(--br-r-card) 0 0; transform: translateY(100%); transition: transform .25s var(--br-ease); }
+.d9-lcs.is-sheet.is-open .d9-sheet__bg { opacity: 1; }
+.d9-lcs.is-sheet.is-open .d9-lcs__in { transform: none; }
+.d9-lcs.is-sheet .d9-ans__stack { display: block; }
+.d9-lcs.is-sheet .d9-ans__p:not(.is-on), .d9-lcs.is-sheet .d9-ans__p.is-wait { display: none; }
+.d9-lcs.is-sheet .d9-ans__v { padding-top: 12px; }
+@media (min-width: 1024px) {
+  .d9-lcs.is-sheet { align-items: center; justify-items: center; }
+  .d9-lcs.is-sheet .d9-lcs__in { width: min(560px, calc(100vw - 48px)); max-height: 86vh; padding-bottom: 24px; border-radius: var(--br-r-card); transform: translateY(24px); opacity: 0; transition: transform .25s var(--br-ease), opacity .2s; }
+  .d9-lcs.is-sheet.is-open .d9-lcs__in { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .d9-lcs.is-sheet .d9-lcs__in { transition: none; } }
 @media (min-width: 1024px) {
   .d9-lic { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; align-items: start; }
   .d9-cgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

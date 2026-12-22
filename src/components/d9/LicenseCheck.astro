@@ -5,6 +5,8 @@
  * 形: 題「CAN YOU RIDE?」→ 1行 → 国のマス 8つ（2列×4段・各 56px・国旗 28px）→「ほかの国」のプルダウン → 答え（高さを先に取っておく）
  *   答え＝大きい1行 → 持ってくる物（ピクト）→ 乗り物ごとの表3行（CHOPPER・E-MOPED・E-BIKE）→ 赤い「空いてる日を見る」
  * FIX_r1 A1: FAQ・交通ルールにも置ける。id（既定 licenseCheck）が同じページの別の箱と重なるときは id を替える（`#licenseCheck` へのリンクも替える）。short＝そのページの乗り物の1行だけ
+ * FIX_r3 A1（12/22 夜）: sheet＝答えを「下から出る板」に出す（区画の高さは押しても変わらない＝下が動かない）。区画には「国を選ぶと答えが下から出ます」の1行だけ。
+ *   付け方: <LicenseCheck sheet … /> か、親に class="hm9-lic"（ホーム）か data-lc-sheet。板は JS が body の下へ移す（親の transform に縛られない）。1024px からは真ん中の板。JS が無いときは今までどおり区画の中に出る
  * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts（前の IdpChecker の表）と予約システムの区分（CHOPPER＝大型二輪・IDP A・JAF A・USFJ／
  *    E-MOPED＝原付・普通・二輪・IDP A か B・JAF A か B・USFJ）のまま。ここで決まりを書き換えない。国旗は国の色のまま（色の決まりの外）
  */
@@ -12,8 +14,8 @@ import Picto from './Picto.astro';
 import AppBook from '../app/AppBook.astro';
 import { OK, TR, BOTH, NG } from '../../data/licenseRules';
 import { localePath } from '../../i18n/config';
-interface Props { lang: 'ja' | 'en'; ride?: 'chopper' | 'ebike' | 'emoped'; short?: boolean; heading?: string; sub?: string; id?: string; headingAs?: 'h2' | 'h3'; class?: string; }
-const { lang, ride = 'chopper', short = false, heading = 'CAN YOU RIDE?', sub, id = 'licenseCheck', headingAs = 'h2', class: klass } = Astro.props;
+interface Props { lang: 'ja' | 'en'; ride?: 'chopper' | 'ebike' | 'emoped'; short?: boolean; heading?: string; sub?: string; id?: string; headingAs?: 'h2' | 'h3'; class?: string; sheet?: boolean; }
+const { lang, ride = 'chopper', short = false, heading = 'CAN YOU RIDE?', sub, id = 'licenseCheck', headingAs = 'h2', class: klass, sheet = false } = Astro.props;
 const en = lang === 'en';
 const H = headingAs;
 const uid = `lc-${id}`;
@@ -60,9 +62,10 @@ const rowsOf = (k: string) => [
   { key: 'emoped', n: 'E-MOPED', r: A[k].emoped },
   { key: 'ebike', n: 'E-BIKE', r: ebikeRow },
 ].filter((x) => !short || x.key === ride);
+const hint = en ? 'Pick a country. Your answer slides up from below.' : '国を選ぶと、答えが下から出ます。';
 const waitBring: [string, string][] = en ? [['idp', 'IDP'], ['license', 'License'], ['passport', 'Passport']] : [['idp', '国際免許'], ['license', '免許証'], ['passport', 'パスポート']];
 ---
-<section class:list={['d9-sec d9-lc', klass]} id={id} aria-labelledby={`${uid}-t`} data-lc>
+<section class:list={['d9-sec d9-lc', klass]} id={id} aria-labelledby={`${uid}-t`} data-lc data-lc-sheet={sheet ? '' : undefined}>
   <div class="d9-wrap d9-lic">
     <div class="d9-lc__q">
       <div class="d9-head">
@@ -84,6 +87,11 @@ const waitBring: [string, string][] = en ? [['idp', 'IDP'], ['license', 'License
       </label>
     </div>
     <div class="d9-ans" aria-live="polite">
+      <p class="d9-ans__wait d9-lc__hint">{hint}</p>
+      <div class="d9-lcs" data-lc-box>
+      <div class="d9-sheet__bg d9-lcs__bg" data-lc-close></div>
+      <div class="d9-lcs__in">
+      <div class="d9-sheet__h d9-lcs__h"><b data-lc-name>{heading}</b><button type="button" class="d9-sheet__x" aria-label={en ? 'Close' : '閉じる'} data-lc-close>×</button></div>
       <div class="d9-ans__stack">
         {/* FIX_r1 A3: 答えは全部同じ場所に重ね、いちばん高い答えの高さを先に取る＝押しても下が動かない。押す前は持ってくる物と表を薄く出す */}
         <div class="d9-ans__p is-on is-wait" data-lc-wait aria-hidden="false">
@@ -122,6 +130,8 @@ const waitBring: [string, string][] = en ? [['idp', 'IDP'], ['license', 'License
           </div>
         ))}
       </div>
+      </div>
+      </div>
       <p class="d9-note d9-ans__last">{en ? 'Originals checked on the day. Get your IDP before you fly.' : '当日に原本で確認。国際免許は渡航前に自国で取る。'}</p>
     </div>
   </div>
@@ -136,22 +146,53 @@ const waitBring: [string, string][] = en ? [['idp', 'IDP'], ['license', 'License
   document.querySelectorAll<HTMLElement>('[data-lc]').forEach((box) => {
     if (box.dataset.lcJs) return;
     box.dataset.lcJs = '1';
+    // FIX_r3 A1: 板の形（ホーム＝親が .hm9-lic・または data-lc-sheet）
+    const sheetBox = box.querySelector<HTMLElement>('[data-lc-box]');
+    const sheetMode = !!sheetBox && (box.hasAttribute('data-lc-sheet') || !!box.closest('.hm9-lic, [data-lc-sheet]'));
+    let opener: HTMLElement | null = null;
+    const nameEl = sheetBox?.querySelector<HTMLElement>('[data-lc-name]');
+    const setSheet = (open: boolean) => {
+      if (!sheetMode || !sheetBox) return;
+      if (open) { sheetBox.hidden = false; void sheetBox.offsetHeight; sheetBox.classList.add('is-open'); }
+      else { sheetBox.classList.remove('is-open'); setTimeout(() => { if (!sheetBox.classList.contains('is-open')) sheetBox.hidden = true; }, 260); }
+      document.documentElement.classList.toggle('br-menu-open', open);
+      if (open) setTimeout(() => (sheetBox.querySelector<HTMLElement>('.d9-ans__p.is-on :is(a, button)') ?? sheetBox.querySelector<HTMLElement>('.d9-sheet__x'))?.focus({ preventScroll: true }), 30);
+      else opener?.focus({ preventScroll: true });
+    };
+    if (sheetMode && sheetBox) {
+      box.classList.add('is-sheetmode');
+      sheetBox.classList.add('is-sheet');
+      sheetBox.setAttribute('role', 'dialog');
+      sheetBox.setAttribute('aria-modal', 'true');
+      sheetBox.setAttribute('aria-labelledby', box.getAttribute('aria-labelledby') || '');
+      sheetBox.hidden = true;
+      document.body.appendChild(sheetBox);
+      sheetBox.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-lc-close]')) setSheet(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetBox.classList.contains('is-open')) setSheet(false); });
+    }
     const btns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-lc-b]'));
     const sel = box.querySelector<HTMLSelectElement>('[data-lc-sel]');
     const show = (k: string) => {
       const on = (el: HTMLElement, v: boolean) => { el.classList.toggle('is-on', v); el.setAttribute('aria-hidden', v ? 'false' : 'true'); if (v) el.removeAttribute('inert'); else el.setAttribute('inert', ''); };
-      on(box.querySelector<HTMLElement>('[data-lc-wait]')!, !k);
-      box.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => on(a, a.dataset.lcA === k));
+      const scope = sheetBox ?? box;
+      on(scope.querySelector<HTMLElement>('[data-lc-wait]')!, !k);
+      scope.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => on(a, a.dataset.lcA === k));
     };
-    box.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => a.setAttribute('inert', ''));
+    (sheetBox ?? box).querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => a.setAttribute('inert', ''));
     btns.forEach((b) => b.addEventListener('click', () => {
       btns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       if (sel) sel.value = '';
       show(b.dataset.lcB || 'other');
+      if (nameEl) nameEl.textContent = (b.textContent || '').trim();
+      opener = b; setSheet(true);
     }));
     sel?.addEventListener('change', () => {
       btns.forEach((x) => x.setAttribute('aria-pressed', 'false'));
       show(sel.value);
+      if (sel.value) {
+        if (nameEl) nameEl.textContent = sel.options[sel.selectedIndex]?.text || '';
+        opener = sel; setSheet(true);
+      }
     });
   });
 </script>
