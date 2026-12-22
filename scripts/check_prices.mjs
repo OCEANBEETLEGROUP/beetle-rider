@@ -13,6 +13,9 @@ for (const o of Object.values(bp.options)) ok.add(o.amount);
 const ALLOW = new Map([
   [300000, '免責補償で修理費用を持つ上限（1回）'],
   [50000, 'E-BIKE・E-MOPED の盗難の負担の上限'],
+  [17000, '15日目からの連泊の1日の額（台帳 M52・予約システムの extra_day_amount が来るまで prices.ts の決まりの額）'],
+  [25000, '貸出装備品（ヘルメット）の紛失・破損の額（台帳 M53）'],
+  [3000, '貸出装備品（シーシーバーバンド）の紛失・破損の額（台帳 M53）'],
 ]);
 // ファイルごとに見ない額（イベントの参加費はレンタルの表とは別）
 const ALLOW_FILE = { 'src/components/pages/AfterRunPage.astro': [32000, 5000], 'src/components/AfterRunBanner.astro': [32000] };

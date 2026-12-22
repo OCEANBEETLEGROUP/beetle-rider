@@ -44,6 +44,21 @@ export const chopperDay = (['4h', '6h', '8h'] as const).map((key) => {
 /** CHOPPER の連泊（MULTI-DAY・2〜14日をその場で予約し支払いで確定）。days＝日数・yen＝合計 */
 export const chopperMulti = plan('chopper-multiday').map((r) => ({ days: r.qty, yen: r.amount }));
 
+/**
+ * 15日以上の連泊（台帳 M52・2026-12-22 TAKE「15日目から 1日 +¥17,000・90日まで」）。
+ * 予約システムの値（plans['chopper-multiday'].extra_day_amount・max_days）が booking_prices.json に来ていればそれを使い、
+ * 来ていない間は決まりの額（17000・90）。check_prices.mjs の ALLOW にも同じ額を足してある。
+ */
+const multiRaw = (BP.plans as Record<string, { extra_day_amount?: number; max_days?: number } | undefined>)['chopper-multiday'] ?? {};
+export const chopperLongStay = {
+  /** この日から（14日の表の次の日） */
+  fromDay: Math.max(...chopperMulti.map((m) => m.days)) + 1,
+  /** 15日目から1日ごとに足す額 */
+  perDay: multiRaw.extra_day_amount ?? 17000,
+  /** 借りられる日数の上限 */
+  maxDays: multiRaw.max_days ?? 90,
+};
+
 /** 1日あたり（合計 ÷ 日数・100円の位で四捨五入）。表の「1日あたり」の列に使う */
 export const perDay = (m: { days: number; yen: number }): number => Math.round(m.yen / m.days / 100) * 100;
 
