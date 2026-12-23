@@ -1,0 +1,66 @@
+---
+/**
+ * U9（12/24）: 値段の下に、見ている人の国のお金での目安を出す（日本語のページには出さない＝円だけ）。払うのはいつも円。
+ * 相場は予約の画面と同じ物（予約システムの /api/v2/fx・毎日取り直す）。最初に選ばれているお金＝国（middleware のクッキー br_c）→ ブラウザの言語。選び直すと覚える（localStorage br-cur）。
+ * 相場が読めないとき・JavaScript が無いときは、円の値段だけのまま（この行は出ない）
+ */
+import { BOOKING_BASE_URL, BOOKING_USES_BOKUN } from '../../lib/booking';
+interface Props { lang: string }
+const { lang } = Astro.props;
+---
+{lang !== 'ja' && !BOOKING_USES_BOKUN && (
+  <div class="fxp" data-fx={BOOKING_BASE_URL} hidden>
+    <label><span>Show an estimate in</span><select data-fx-sel translate="no"></select></label>
+    <p>You pay in yen. The other amount is a guide.</p>
+  </div>
+)}
+<style is:global>
+  .fxp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 20px; font-family: var(--br-font-b); font-size: 14px; line-height: 1.5; color: var(--br-ink-2); }
+  .fxp[hidden] { display: none; }
+  .fxp label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 600; color: var(--br-ink); }
+  .fxp select { height: 44px; max-width: 100%; padding: 0 12px; border: 1.5px solid var(--br-ink); border-radius: var(--br-r-btn); background: var(--br-paper); color: var(--br-ink); font: 600 15px/1 var(--br-font-b); cursor: pointer; }
+  .fxp select:focus-visible { outline: 2px solid var(--br-red); outline-offset: 2px; }
+  .fxp p { margin: 0; }
+  .br-fx { display: block; margin-top: 5px; font-family: var(--br-font-b); font-style: normal; font-weight: 500; font-size: 13px; line-height: 1.2; letter-spacing: 0; color: var(--br-ink-2); text-align: end; white-space: nowrap; unicode-bidi: isolate; }
+  :is(.cpp10__sum, .cpp10__c) .br-fx { text-align: start; }
+  @media (max-width: 1023px) { .cpp10__c:has(.cpp10__tag):has(.br-fx) { padding-top: 34px; } .cpp10__c .br-fx, .d9-pick .br-fx { text-align: end; } }
+  @media (min-width: 1024px) { .d9-pick .br-fx { text-align: start; } .br-fx { font-size: 14px; } }
+</style>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-fx]');
+  if (box) {
+    const BY: Record<string, string> = { US: 'USD', GU: 'USD', PR: 'USD', EC: 'USD', KH: 'USD', GB: 'GBP', AU: 'AUD', CA: 'CAD', NZ: 'NZD', KR: 'KRW', CN: 'CNY', TW: 'TWD', HK: 'HKD', MO: 'MOP', SG: 'SGD', MY: 'MYR', TH: 'THB', ID: 'IDR', VN: 'VND', PH: 'PHP', IN: 'INR', CH: 'CHF', LI: 'CHF', SE: 'SEK', DK: 'DKK', NO: 'NOK', IS: 'ISK', PL: 'PLN', CZ: 'CZK', HU: 'HUF', RO: 'RON', TR: 'TRY', IL: 'ILS', AE: 'AED', SA: 'SAR', QA: 'QAR', KW: 'KWD', EG: 'EGP', MA: 'MAD', ZA: 'ZAR', BR: 'BRL', MX: 'MXN', CL: 'CLP', AR: 'ARS', CO: 'COP', PE: 'PEN', RU: 'RUB', UA: 'UAH', KZ: 'KZT', MN: 'MNT', LK: 'LKR', NP: 'NPR', BD: 'BDT', PK: 'PKR', DE: 'EUR', FR: 'EUR', ES: 'EUR', IT: 'EUR', NL: 'EUR', BE: 'EUR', AT: 'EUR', IE: 'EUR', PT: 'EUR', FI: 'EUR', GR: 'EUR', LU: 'EUR', MT: 'EUR', EE: 'EUR', LV: 'EUR', LT: 'EUR', SK: 'EUR', SI: 'EUR', HR: 'EUR', BG: 'EUR', CY: 'EUR', MC: 'EUR' };
+    const LG: Record<string, string> = { ko: 'KRW', th: 'THB', vi: 'VND', id: 'IDR', ms: 'MYR', fil: 'PHP', hi: 'INR', de: 'EUR', fr: 'EUR', es: 'EUR', it: 'EUR', pt: 'BRL', nl: 'EUR', ru: 'RUB', uk: 'UAH', pl: 'PLN', cs: 'CZK', hu: 'HUF', ro: 'RON', el: 'EUR', tr: 'TRY', sv: 'SEK', da: 'DKK', nb: 'NOK', fi: 'EUR', he: 'ILS', ar: 'SAR' };
+    const page = document.documentElement.lang, sel = box.querySelector<HTMLSelectElement>('[data-fx-sel]')!;
+    let rates: Record<string, number> = {}, cur = 'JPY';
+    const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+    const cookie = document.cookie.match(/(?:^|; )br_c=([A-Z]{2})/)?.[1];
+    const region = (cookie && cookie !== 'JP' ? cookie : '') || (navigator.languages || []).map((l) => l.split('-').at(-1) || '').find((r) => /^[A-Z]{2}$/.test(r) && r !== 'JP') || '';
+    const first = () => [get('br-cur'), cookie && BY[cookie], page === 'en' ? BY[region] : page === 'zh-Hant-TW' ? 'TWD' : page === 'zh-Hans-CN' ? 'CNY' : LG[page.split('-')[0]] || BY[region], 'USD'].find((c) => c && (c === 'JPY' || rates[c])) || 'JPY';
+    const fmt = (yen: number) => { const v = yen / rates[cur]; const n = v >= 10 ? 0 : 1; const r = v >= 10000 ? Math.round(v / 100) * 100 : v; try { return new Intl.NumberFormat(`${page}-u-nu-latn`, { style: 'currency', currency: cur, maximumFractionDigits: n, minimumFractionDigits: 0 }).format(r); } catch { return `${cur} ${Math.round(r)}`; } };
+    // [値段の字, 目安を入れる所]
+    const where: [string, (e: HTMLElement) => HTMLElement][] = [['.hp-r__p', (e) => e], ['.cpp10__p', (e) => e], ['.d9-pick .d9-num-swap', (e) => e.parentElement!], ['[data-m-total]', (e) => e.closest<HTMLElement>('.cpp10__sum')!]];
+    const paint = () => where.forEach(([q, to]) => document.querySelectorAll<HTMLElement>(q).forEach((e) => {
+      const m = [...e.childNodes].filter((n) => n.nodeType === 3 || (n as Element).className !== 'br-fx').map((n) => n.textContent).join('').match(/¥\s?([\d,]+)/); if (!m) return;
+      const host = to(e); let s = host.querySelector<HTMLElement>(':scope > .br-fx');
+      if (cur === 'JPY') { s?.remove(); return; }
+      if (!s) { s = document.createElement('span'); s.className = 'br-fx'; const after = host.querySelector(':scope > .cpp10__sp'); if (after) after.after(s); else host.append(s); }
+      const t = `≈ ${fmt(Number(m[1].replace(/,/g, '')))}`; if (s.textContent !== t) s.textContent = t;
+    }));
+    (async () => {
+      let d: any = null;
+      try { d = JSON.parse(sessionStorage.getItem('br-fx') || 'null'); } catch {}
+      if (!d) { try { d = await (await fetch(`${box.dataset.fx}/api/v2/fx`)).json(); if (d?.ok) sessionStorage.setItem('br-fx', JSON.stringify(d)); } catch { return; } }
+      if (!d?.ok) return;
+      for (const r of d.rates || []) if (r.jpy_per_unit > 0) rates[r.currency] = r.jpy_per_unit;
+      const codes = Object.keys(rates).sort(); if (!codes.length) return;
+      let nm: Intl.DisplayNames | null = null; try { nm = new Intl.DisplayNames([page], { type: 'currency' }); } catch {}
+      sel.append(...['JPY', ...codes].map((c) => new Option(`${c} · ${nm?.of(c) ?? c}`, c)));
+      cur = first(); sel.value = cur; box.hidden = false; paint();
+      sel.addEventListener('change', () => { cur = sel.value; try { localStorage.setItem('br-cur', cur); } catch {} paint(); });
+      // 乗り物や日数を切り替えると値段の字が変わる → 目安も変える
+      const mo = new MutationObserver(() => paint());
+      document.querySelectorAll('.d9-pick .d9-num-swap, [data-m-total]').forEach((e) => mo.observe(e, { childList: true, characterData: true, subtree: true }));
+    })();
+  }
+</script>

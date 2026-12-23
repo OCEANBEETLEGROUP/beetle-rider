@@ -50,6 +50,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const enOnly = EN_ONLY.includes(bare.split('/')[1]);
   const cookie = (l: string) => `lang=${l}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`;
   const go = (l: string, target: string) => new Response(null, { status: 302, headers: { Location: target + url.search, 'Set-Cookie': cookie(l) } });
+  const cookies = request.headers.get('Cookie') || '', country = request.headers.get('CF-IPCountry') || 'JP';
+  // 値段の目安（FxPick）がどの国のお金を最初に出すか。国の2文字だけを覚える
+  const pass = async () => {
+    if (/(?:^|;\s*)br_c=/.test(cookies) || !/^[A-Z]{2}$/.test(country)) return context.next();
+    const res = await context.next(), r = new Response(res.body, res);
+    r.headers.append('Set-Cookie', `br_c=${country}; Path=/; Max-Age=${60 * 60 * 24 * 30}; SameSite=Lax`);
+    return r;
+  };
 
   // ?lang=<言語>（言語のボタン）: クッキーに覚えて、その言語の同じページへ。?utm_… や gclid は落とさない
   const want = url.searchParams.get('lang');
@@ -60,13 +68,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
   // 契約・法律のページは日本語と英語だけ
   if (here !== 'ja' && here !== 'en' && enOnly) return Response.redirect(`${url.origin}/en${bare}${url.search}`, 302);
-  if (here !== 'ja') return context.next();
+  if (here !== 'ja') return pass();
 
   // 日本語の道: 前に選んだ言語があるときは、開いた物をそのまま見せる
-  if (/(?:^|;\s*)lang=/.test(request.headers.get('Cookie') || '')) return context.next();
+  if (/(?:^|;\s*)lang=/.test(cookies)) return context.next();
 
   // はじめての人: ①ブラウザの言語 ②国（ブラウザの言語が分からないとき）。日本にいる旅行者（韓国語のスマホなど）もその言語で開く
-  const l = firstLang(request.headers.get('Accept-Language') || '', request.headers.get('CF-IPCountry') || 'JP');
+  const l = firstLang(request.headers.get('Accept-Language') || '', country);
   if (l !== 'ja') return go(l, enOnly ? `/en${bare}` : `/${l}${bare}`);
   const response = await context.next();
   const r = new Response(response.body, response);
