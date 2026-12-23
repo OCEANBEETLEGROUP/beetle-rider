@@ -6,6 +6,7 @@
  *   W220（12/23 夜 TAKE「さっきのままの方がまだいい。価格以外の部分をクリックするとチョッパーページ（E-Bike ページ）に飛びそうだなと思わせるデザインで」）:
  *     1枚の表（W213）はやめて前の2つの枠に戻した。列の頭＝黒い板ごとページへの入口（名前・免許・「見る →」）。値段のカード＝そのページの PRICE へ。下のボタンもページへ。
  *   4枚目＝左 MULTI-DAY／右「E-BIKE と E-MOPED の違い」。両方の下に「追加できるもの」。左右の高さは1行ずつそろえる。
+ *   W244（12/23 深夜・TAKE「その価格が選択された状態で飛んで」）: ?pick=<時間>（連泊は multi）・?ride=ebike|moped を付けて飛ぶ。受け取る側＝d9/PickCards・d9/Seg・chopper/CpPrice9
  *   値段は src/data/prices.ts から（ここに数字を書かない）。値段のカードは各ページの PRICE へ（予約には直に飛ばさない・W203）。
  *   #price・#price-ebike・#price-emoped は外から直に飛ぶ行き先（id を変えない）
  */
@@ -28,15 +29,15 @@ const chopper: Ride = {
   key: 'chopper', name: 'CHOPPER', lic: L('大型二輪免許で乗る', 'Motorcycle license'),
   cells: chopperDay.map((d) => ({ h: d.hours, n: cNote[d.hours], p: yen(d.yen), rec: d.hours === 8, tag: L('おすすめ', 'BEST VALUE') })),
   add: [{ t: L('免責補償', 'Damage waiver'), p: L(`1日 +${yen(extras.chopperWaiverPerDay)}`, `+${yen(extras.chopperWaiverPerDay)} a day`) }, { t: L('タンデム（2人乗り）', 'Tandem (two up)'), p: `+${yen(extras.chopperTandem)}` }],
-  href: lp('/chopper') + '#price', page: lp('/chopper'),
+  href: lp('/chopper') + '?pick=', page: lp('/chopper'),
 };
 const ev: Ride[] = [
   { key: 'ebike', name: 'E-BIKE', lic: L('免許なし・16歳から', 'No license. Ages 16+'),
     cells: ebikePlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), all: p.key === 'allday', rec: p.key === 'allday', tag: L('いちばんお得', 'BEST VALUE') })),
-    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }], href: lp('/ebike') + '#price', page: lp('/ebike') },
+    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }], href: lp('/ebike') + '?ride=ebike&pick=', page: lp('/ebike') },
   { key: 'emoped', name: 'E-MOPED', lic: L('原付か普通免許で乗る', 'Moped or car license'),
     cells: mopedPlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), all: p.key === 'allday', rec: p.key === 'allday', tag: L('いちばんお得', 'BEST VALUE') })),
-    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }], href: lp('/ebike') + '#emoped', page: lp('/ebike') + '#emoped' },
+    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }], href: lp('/ebike') + '?ride=moped&pick=', page: lp('/ebike') + '?ride=moped' },
 ];
 // 12/23 夜 TAKE「もうちょっとなにか書き方を変えてほしい」: 「ページを見る」→ 中に何があるかを書く。カードの下のページへのボタンは外した（「いらない」）
 const seeT = L('車両とコース', 'BIKES & ROUTES');
@@ -52,9 +53,9 @@ const seeT = L('車両とコース', 'BIKES & ROUTES');
         <h3 class="hp-top"><a class="hp-door" href={chopper.page}><span class="hp-n">{chopper.name}</span><span class="hp-lic">{chopper.lic}</span><span class="hp-see">{seeT}<i aria-hidden="true">→</i></span></a></h3>
         <div class="hp-sub"><b>DAY RIDE</b><span>{L('その日に返す', 'Back the same day')}</span></div>
         <ul class="hp-l">{chopper.cells.map((r) => (
-          <li><a href={chopper.href} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k">{r.all ? <b>ALL DAY</b> : <span><b>{r.h}</b> HOURS</span>}{r.rec && <em class="hp-tag">{r.tag}</em>}</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
+          <li><a href={`${chopper.href}${r.h}#price`} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k">{r.all ? <b>ALL DAY</b> : <span><b>{r.h}</b> HOURS</span>}{r.rec && <em class="hp-tag">{r.tag}</em>}</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
         ))}
-          <li><a href={chopper.href} class="hp-r"><span class="hp-r__k">MULTI-DAY</span><span class="hp-r__n">{L('泊まりで走る。2日から', 'Stay overnight. From 2 days')}</span><span class="hp-r__p">{yen(fromYen.chopperMulti)}<small>{L('から', '+')}</small></span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
+          <li><a href={`${chopper.href}multi#multi`} class="hp-r"><span class="hp-r__k">MULTI-DAY</span><span class="hp-r__n">{L('泊まりで走る。2日から', 'Stay overnight. From 2 days')}</span><span class="hp-r__p">{yen(fromYen.chopperMulti)}<small>{L('から', '+')}</small></span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
         </ul>
         <div class="hp-foot">
           <p class="hp-add__h">{L('追加できるもの', 'ADD-ONS')}</p>
@@ -68,7 +69,7 @@ const seeT = L('車両とコース', 'BIKES & ROUTES');
         <div class="hp-sub hp-sub--seg"><Seg group="hmprice" label={L('E-BIKE か E-MOPED', 'E-BIKE or E-MOPED')} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'emoped', t: 'E-MOPED' }]} data-seg-hash="price-emoped:emoped" /></div>
         {ev.map((c) => (
           <ul class="hp-l" data-seg-group="hmprice" data-seg-panel={c.key}>{c.cells.map((r) => (
-            <li><a href={c.href} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k">{r.all ? <b>ALL DAY</b> : <span><b>{r.h}</b> HOURS</span>}{r.rec && <em class="hp-tag">{r.tag}</em>}</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
+            <li><a href={`${c.href}${r.h}#price`} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k">{r.all ? <b>ALL DAY</b> : <span><b>{r.h}</b> HOURS</span>}{r.rec && <em class="hp-tag">{r.tag}</em>}</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
           ))}
             <li><a class="hp-r hp-r--link" href={lp('/ebike') + '#specs'}><span class="hp-r__k">{L('どちらに乗る？', 'WHICH ONE?')}</span><span class="hp-r__n">{L('E-BIKE と E-MOPED の違いを見る', 'E-BIKE and E-MOPED compared')}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
           </ul>

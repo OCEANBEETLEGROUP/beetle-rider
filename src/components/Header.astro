@@ -78,7 +78,6 @@ const bookLabel = en
   ? '<span class="br-hd__bk-l">CHECK OPEN DATES</span><span class="br-hd__bk-s">BOOK</span>'
   : '<span class="br-hd__bk-l">空いてる日を見る</span><span class="br-hd__bk-s">予約</span>';
 const groupName = t('footer.group') as string;   // 「OCEANBEETLE GROUP」（フッターの列の題と同じ）
-const groupSub = en ? 'Store / Motorcycle Sales / Parts' : 'ストア・バイク販売・パーツ';   // スマホのメニューの行の下の一言（12/11 BRIEF12b C2 の字）
 
 // 時間の幅は「10:00〜18:00」「10:00 to 18:00」（ダッシュは使わない決まり）
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
@@ -139,7 +138,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </div>
 </header>
 
-{/* d9（G1）: 上から全面に出る（見た目は d9.css）。項目は CHOPPER・E-BIKE → SPOTS・ACCESS・FAQ・ONLINE STORE・JOURNAL・DM → OCEANBEETLE GROUP。
+{/* W248: 下から全面に出る（見た目は d9.css）。項目は CHOPPER・E-BIKE → SPOTS・ACCESS・FAQ・JOURNAL・ONLINE STORE → 予約と DM のボタン。
     スマホのメニュー（前は下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト
     直す回2（REVIEW1_home H6・DESIGN_BRIEF 4-9）: 前のアプリの形（角丸の色のカード・箱で囲んだ一覧・四角の印・色の面の Instagram）をやめ、d8 の形に:
     地は深い赤茶・角 0。CHOPPER・E-BIKE は斜めの字 40px の行（右に値段）→ Spots・Access・FAQ・Journal・DM の行（20px 600・高さ 56px）→ OCEANBEETLE GROUP（開く行）
@@ -154,38 +153,22 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     <ul class="d8-dr__rides">
       {rides.map((item) => (
         <li><a href={item.href} class:list={['d8-dr__ride', `d8-dr__ride--${item.key}`]} aria-current={navActive(item.key) ? 'page' : undefined}>
-          <b>{item.label}<small class="d9-dr__lic">{item.sub}</small></b><span>{fromTxt(item.price)}</span>
+          <b>{item.label}</b><small class="d9-dr__lic">{item.sub}</small><span>{fromTxt(item.price)}</span>
         </a></li>
       ))}
     </ul>
 
     <ul class="d8-dr__rows">
-      {infos.map((item) => (<>
-        {item.key === 'journal' && <li><a href={storeLink.href} target="_blank" rel="noopener" class="d8-dr__row"><span>{storeLink.label}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>}
+      {/* W248（12/23 深夜・TAKE）: ONLINE STORE はいちばん下・DM は下の CTA へ・OCEANBEETLE GROUP はメニューから外した（PC のヘッダーとフッターには残る） */}
+      {infos.map((item) => (
         <li><a href={item.href} class="d8-dr__row" aria-current={navActive(item.key) ? 'page' : undefined}><span>{item.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
-      </>))}
-      <li><a href={dmUrl} target="_blank" rel="noopener" class="d8-dr__row"><span>{en ? 'DM us on Instagram' : 'InstagramでDMする'}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>
-      {/* OCEANBEETLE GROUP（12/11 BRIEF12b C2）: 押すと下に3つのリンクが開く。初めは閉じている・メニューを閉じたら閉じた形に戻す（下のスクリプト） */}
-      <li class="br-mgrp d8-dr__grp" data-mgrp>
-        <button type="button" class="br-mgrp__btn d8-dr__row" aria-expanded="false" aria-controls="br-mgrp-list">
-          <span>{groupName}</span>
-          <span class="br-mgrp__chev d8-dr__go" aria-hidden="true"><AppIc name="down" size="s" /></span>
-        </button>
-        <div class="br-mgrp__panel" id="br-mgrp-list">
-          <div class="br-mgrp__in">
-            {groupSites.map((g) => (
-              <a href={g.href} target="_blank" rel="noopener" class="d8-dr__sub">
-                <span>{g.label}{groupBadges[g.label] && <small class="d8-dr__badge">{groupBadges[g.label]}</small>}</span>
-                <span class="d8-dr__go" aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </li>
+      ))}
+      <li><a href={storeLink.href} target="_blank" rel="noopener" class="d8-dr__row"><span>{storeLink.label}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>
     </ul>
 
     <div class="br-drawer__foot d8-dr__foot">
       <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
+      <a href={dmUrl} target="_blank" rel="noopener" class="d8-dr__dm"><AppIc name="dm" size="s" /><span>{en ? 'ASK US BY DM' : 'DMで質問する'}</span></a>
       <div class="d8-dr__meta">
         <LangButton lang={lang} at="menu" />
         <div class="d8-dr__ig">
@@ -224,22 +207,12 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   const burger = document.getElementById('hamburger');
   const drawer = document.getElementById('mobile-menu');
   const focusables = () => Array.from(drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') || []).filter((el) => el.getClientRects().length);
-  // OCEANBEETLE GROUP の行（12/11 BRIEF12b C2）: 押すと枠の中で3つのリンクを開け閉め。aria-expanded と .is-open
-  const mgrp = drawer?.querySelector<HTMLElement>('[data-mgrp]');
-  const mgrpBtn = mgrp?.querySelector<HTMLButtonElement>('.br-mgrp__btn');
-  const setGroup = (open: boolean) => {
-    if (!mgrp || !mgrpBtn) return;
-    mgrp.classList.toggle('is-open', open);
-    mgrpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  };
-  mgrpBtn?.addEventListener('click', () => setGroup(mgrpBtn.getAttribute('aria-expanded') !== 'true'));
   // byKey＝キーボードで開いた（閉じるボタンにフォーカスの枠を出す）。指やマウスで開いたときは板そのものにフォーカス（閉じるボタンに白い枠を出さない）
   const setOpen = (open: boolean, snap = false, byKey = true) => {
     if (!burger || !drawer) return;
     // snap＝動かさずにすぐ閉じる（ページを移る前・戻るで帰ってきたとき）
     drawer.classList.toggle('is-snap', snap);
     drawer.classList.toggle('is-open', open);
-    if (!open) setGroup(false);   // メニューを閉じたら、OCEANBEETLE GROUP も閉じた形に戻す（開き直したら閉じている）
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.documentElement.classList.toggle('br-menu-open', open);

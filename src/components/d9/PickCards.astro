@@ -46,6 +46,10 @@ const swAttrs = Object.fromEntries(Object.entries(switchTargets).map(([k, t]) =>
       if (goLabel && c.dataset.label) goLabel.textContent = c.dataset.label;
     };
     cards.forEach((c) => c.addEventListener('click', () => pick(c)));
+    // W244: ?pick=<時間> で来たら、その時間を選んだ状態で開く
+    const want = new URLSearchParams(location.search).get('pick');
+    const first = want && cards.find((c) => c.value === want);
+    if (first) pick(first);
     const sw = w.dataset.pickSwitch;
     if (sw) document.addEventListener('d9:seg', (e) => {
       const d = (e as CustomEvent).detail;

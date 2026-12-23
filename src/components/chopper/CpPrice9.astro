@@ -50,7 +50,7 @@ const add = [
   <div class="cpp10__h"><h3>DAY RIDE</h3><p>{L('その日に返す', 'Back the same day')}</p></div>
   <ul class="cpp10__days">
     {chopperDay.map((p) => (
-      <li>
+      <li data-pick-h={p.hours}>
         <Btn {...tgt({ plan: 'chopper-day', hours: p.hours })} class={p.hours === 8 ? 'cpp10__c is-rec' : 'cpp10__c'} data-book-at={`${at}-day`} data-testid={bike && !off ? 'widget-book-button' : undefined}>
           <span class="cpp10__k"><b>{p.hours}</b> HOURS{p.hours === 8 && <em class="cpp10__tag">{L('おすすめ', 'BEST VALUE')}</em>}</span>
           <span class="cpp10__n">{notes[p.hours]}</span>
@@ -135,5 +135,9 @@ const add = [
     next.addEventListener('click', () => go(1));
     sel.addEventListener('change', paint);
     paint();
+    // W244（12/23 深夜）: ホームの値段から ?pick=<時間>（連泊は multi）で来たら、その値段を選んだ形（赤い線・赤いボタン）で見せる
+    const want = new URLSearchParams(location.search).get('pick');
+    const on = want === 'multi' ? box.querySelector('.cpp10__m') : box.querySelector(`[data-pick-h="${want}"] .cpp10__c`);
+    if (want && on) { box.querySelectorAll('.cpp10__c').forEach((c) => c.classList.remove('is-rec')); on.classList.add('is-rec', 'is-on'); }
   });
 </script>

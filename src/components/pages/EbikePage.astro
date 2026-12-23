@@ -211,7 +211,7 @@ import { heroLqip } from '../../data/heroLqip';
           <p class="d9-lead">{en ? 'Pick your ride, then your time. Tax included.' : '乗り物と時間を選ぶだけ。税込みです。'}</p>
         </div>
         <div id="emoped" class="eb10-sw">
-          <Seg group="ebride" pop label={en ? 'Ride' : '乗り物'} items={[{ v: 'ebike', t: 'E-BIKE', s: en ? 'No license · 16+' : '免許なし・16歳から' }, { v: 'moped', t: 'E-MOPED', s: en ? 'Moped license · 16+' : '原付の免許・16歳から' }]} />
+          <Seg group="ebride" pop data-seg-query="ride" data-seg-hash="emoped:moped" label={en ? 'Ride' : '乗り物'} items={[{ v: 'ebike', t: 'E-BIKE', s: en ? 'No license · 16+' : '免許なし・16歳から' }, { v: 'moped', t: 'E-MOPED', s: en ? 'Moped license · 16+' : '原付の免許・16歳から' }]} />
         </div>
         <div class="eb10-pick" id="planCards">
           <PickCards group="ebplan" value="4" switchGroup="ebride" items={pickItems} switchTargets={{ ebike: { cls: 'ebike_tokutei', plan: 'ebike-hourly' }, moped: { cls: 'moped1', plan: 'moped1-hourly' } }}>
@@ -378,7 +378,7 @@ import { heroLqip } from '../../data/heroLqip';
   /* 直す回18（REVIEW10 2）: 待つ間の地は3ページとも深い赤茶（前は PC だけ黒 #0A0A0A） */
   .eb8-top { position: relative; height: max(460px, 76svh); overflow: hidden; background: var(--br-ink); color: #FAF8F5; }
   .eb8-top__ph { background: var(--br-ink) var(--lq, none) 50% 50% / cover no-repeat; }
-  @media (max-width: 767px) { .eb8-top__ph { background-image: var(--lq-sp, var(--lq, none)); background-position: 50% max(-31.25vw, 100%); } }
+  @media (max-width: 767px) { .eb8-top__ph { background-image: var(--lq-sp, var(--lq, none)); background-position: 50% 50%; } }
   .eb8-top__ph, .eb8-top__ph img, .eb8-top__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .eb8-top__ph img { display: block; }
   .eb8-top__v { transition: opacity .4s ease; }
@@ -387,20 +387,15 @@ import { heroLqip } from '../../data/heroLqip';
   .eb8-top__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding-bottom: 32px; }
   /* 直す回4（採点の崩れ 11）: スマホは写真の段（上）と字の段（下・黒い面）を grid の2段に分ける。前は写真の下の端を「下から 200px」で決めていて、
      字の段が 200px より高いと、題の下の1行が写真と黒い面の境目で割れていた。今は写真の段の下の端＝字の段の上の端（字の高さが変わっても割れない） */
+  /* W246・W249（12/23 深夜・TAKE「トップのバランスが少し崩れてバグっている」「下が CTA でいい」）: スマホは CHOPPER のページと同じ形に。
+     写真を画面の下までいっぱいに・字とボタンは写真の上の下の端。前の2段（上に写真・下に黒い面）は、写真の段が低くなって人の頭が切れたり、黒い面だけが大きく見えたりした。国の帯は最初の画面の外 */
   @media (max-width: 767px) {
-    /* 直す回13（REVIEW6 5）: CHOPPER（62svh・523px）に合わせて 76svh → 62svh（写真の段を詰めた・字の面は同じ） */
-    /* 直す回17（REVIEW9 1）: 240px では乗っている人の頭が切れた（胴と車体だけ）＝写真の段を 300px に戻した（390 で 523 → 565px・字の面はそのまま） */
-    .eb8-top { display: grid; grid-template-rows: minmax(228px, 1fr) auto; height: auto; min-height: max(440px, calc(var(--br-svh, 100svh) - var(--br-head-h) - var(--br-bar-h) - var(--br-band-h))); }
-    .eb8-top__ph, .eb8-top__v { grid-row: 1 / 2; grid-column: 1 / 2; inset: 0; height: 100%; }   /* 絶対配置の子は終わりの線も書く（auto だと区画の下の端まで伸びる） */
-    /* 直す回7（REVIEW3 16）: 字の段の地を黒（#0A0A0A）からヘッダーと同じ深い赤茶に。写真の下もその色へなじませる */
-    .eb8-top { background: var(--br-ink); }
-    .eb8-top::after { grid-row: 1 / 2; grid-column: 1 / 2; background: linear-gradient(to top, rgba(10, 10, 10, 1), rgba(10, 10, 10, 0) 28%); }
-    .eb8-top__in { position: relative; grid-row: 2; grid-column: 1; padding-top: 4px; }
+    .eb8-top { height: calc(var(--br-svh, 100svh) - var(--br-head-h) - var(--br-bar-h)); min-height: 440px; }
+    .eb8-top::after { background: linear-gradient(to top, rgba(10, 10, 10, .9) 0%, rgba(10, 10, 10, .72) 30%, rgba(10, 10, 10, .12) 58%, rgba(10, 10, 10, 0) 70%), linear-gradient(to bottom, rgba(10, 10, 10, .42), rgba(10, 10, 10, 0) 38%); }   /* 上の薄い影＝白い空や壁の場面でも「鎌倉散策」が読める */
+    .eb8-top__in { padding-bottom: 24px; }
   }
   .eb8-top__ph img, .eb8-top__v { object-position: 50% 100%; }
-  /* 直す回17（REVIEW9 1）: スマホは下ぞろえをやめ、絵の上から 25% の所を枠の上の端に（縦 4:5 の絵の高さ＝幅の 125%・その 25%＝幅の 31.25%）。
-     どの場面でも頭（絵の 30〜44%）から車体まで入る。320〜767px で絵の下の端が枠の下の端より下に来る（下に地が出ない）。止め絵と動画に同じ値 */
-  @media (max-width: 767px) { .eb8-top__ph img, .eb8-top__v { object-position: 50% max(-31.25vw, 100%); } }   /* max＝写真の段が高い画面では下の端にそろえる（黒い空きを出さない） */
+  @media (max-width: 767px) { .eb8-top__ph img, .eb8-top__v { object-position: 50% 50%; } }
   .eb8-top__t span { display: block; }
   .eb8-top :is(span, p)[data-top][hidden] { display: none; }
   .eb8-top__l { margin: 12px 0 0; max-width: 34ch; font-family: var(--br-font-b); font-weight: 600; font-size: 17px; line-height: 1.5; color: #FAF8F5; text-shadow: 0 1px 2px rgba(10, 10, 10, .5); }   /* 直す回2 L1 */
