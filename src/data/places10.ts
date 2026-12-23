@@ -38,7 +38,7 @@ export const chopperPlaces: Place10[] = [
     time: from('40分', '40 min'), plan: day(1), alt: { ja: '大黒パーキングエリアに並ぶ車', en: 'Cars at Daikoku Parking Area' } },
   { id: 'enoshima', g: 'eno', href: '/enoshima', ...dest('enoshima'), pos: '50% 50%', name: { ja: '江ノ島', en: 'Enoshima' },
     desc: { ja: '海沿いの134号線の先にある島。神社と灯台があります。', en: 'A shrine island at the end of coastal Route 134.' },
-    time: from('15分', '15 min'), plan: day(0), alt: { ja: '夕方の江ノ島と海', en: 'Enoshima and the sea at dusk' } },
+    time: from('20分', '20 min'), plan: day(0), alt: { ja: '夕方の江ノ島と海', en: 'Enoshima and the sea at dusk' } },
   { id: 'hayama', g: 'zus', href: '/zushi-hayama', ...dest('hayama'), pos: '50% 60%', name: { ja: '逗子・葉山', en: 'Zushi · Hayama' },
     desc: { ja: '静かな入り江と砂浜。海の向こうに富士山が見えます。', en: 'Quiet coves and beaches, with Mt. Fuji across the bay.' },
     time: from('15〜20分', '15 to 20 min'), plan: day(0), alt: { ja: '葉山の海', en: 'The sea at Hayama' } },

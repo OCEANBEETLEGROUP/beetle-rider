@@ -8,7 +8,7 @@
  * 値段の数字は data-price-<name>（例 data-price-ebike・data-price-moped）を持たせると、Seg の 'd9:seg'（group と同じ名前の切り替え）で入れ替わる（0.2 秒で下から入る）。
  * 選び直すと、ボタンの href の hours= と字（items の label）を替える。
  */
-interface Item { v: string; k: string; d?: string; p: string; label?: string; tag?: string; prices?: Record<string, string>; }
+interface Item { v: string; /** 上の小さい名前（QUICK RIDE など） */ n?: string; k: string; d?: string; p: string; label?: string; tag?: string; prices?: Record<string, string>; }
 interface Props { group: string; items: Item[]; value?: string; switchGroup?: string; /** 切り替えの値ごとの予約の行き先（例 { ebike: { cls: 'ebike_tokutei', plan: 'ebike-hourly' }, moped: { cls: 'moped1', plan: 'moped1-hourly' } }） */ switchTargets?: Record<string, { cls: string; plan: string }>; class?: string; }
 const { group, items, value = items[0]?.v, switchGroup, switchTargets = {}, class: klass } = Astro.props;
 const swAttrs = Object.fromEntries(Object.entries(switchTargets).map(([k, t]) => [`data-switch-${k}`, `${t.cls}|${t.plan}`]));
@@ -18,6 +18,7 @@ const swAttrs = Object.fromEntries(Object.entries(switchTargets).map(([k, t]) =>
     {items.map((it) => (
       <li>
         <button type="button" class="d9-pick" value={it.v} aria-pressed={it.v === value ? 'true' : 'false'} data-label={it.label} {...Object.fromEntries(Object.entries(it.prices ?? {}).map(([k, v]) => [`data-price-${k}`, v]))}>
+          {it.n && <span class="d9-pick__n">{it.n}</span>}
           <span class="d9-pick__k">{it.k}</span>
           {it.d && <span class="d9-pick__d">{it.d}</span>}
           <span class="d9-pick__p"><span class="d9-num-swap">{it.p}</span></span>

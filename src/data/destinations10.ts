@@ -255,8 +255,8 @@ export const dest10: Record<DestId, Dest10> = {
   enoshima: {
     place: 'enoshima', title: 'ENOSHIMA', og: '/assets/dest/enoshima_day@1800.webp',
     meta: {
-      title: { ja: '江ノ島ツーリング｜134号線を海沿いに15分｜BEETLE RIDER 鎌倉', en: 'Enoshima by Chopper: Coastal Route 134｜BEETLE RIDER Kamakura' },
-      desc: { ja: '鎌倉からチョッパーで江ノ島へ。海沿いの国道134号を走って15分。江島神社、シーキャンドル、岩屋。4時間のプランで行けます。', en: 'Ride coastal Route 134 from Kamakura to Enoshima in 15 minutes. The shrine, the Sea Candle lighthouse and the sea caves. Fits the 4-hour plan.' },
+      title: { ja: '江ノ島ツーリング｜134号線を海沿いに20分｜BEETLE RIDER 鎌倉', en: 'Enoshima by Chopper: Coastal Route 134｜BEETLE RIDER Kamakura' },
+      desc: { ja: '鎌倉からチョッパーで江ノ島へ。海沿いの国道134号を走って20分。江島神社、シーキャンドル、岩屋。4時間のプランで行けます。', en: 'Ride coastal Route 134 from Kamakura to Enoshima in 20 minutes. The shrine, the Sea Candle lighthouse and the sea caves. Fits the 4-hour plan.' },
     },
     tag: { ja: '海沿いの134号線・4時間で行けます', en: 'Coastal Route 134. Fits in 4 hours.' },
     intro: {
@@ -265,7 +265,7 @@ export const dest10: Record<DestId, Dest10> = {
     },
     hero: { ...dst('enoshima'), pos: '50% 50%', alt: { ja: '夕方の江ノ島と海', en: 'Enoshima and the sea at dusk' } },
     facts: [
-      { i: 'road', t: { ja: '鎌倉から片道 約8km・15分', en: 'About 8km, 15 min one way from Kamakura' } },
+      { i: 'road', t: { ja: '鎌倉から片道 約8km・20分', en: 'About 8km, 20 min one way from Kamakura' } },
       { i: 'toll', t: { ja: '料金所は通りません', en: 'No toll gates' } },
       { i: 'clock', t: { ja: '4時間のプランで、行って島を歩いて帰れます', en: 'The 4-hour plan covers the ride and a walk on the island' } },
     ],
@@ -273,7 +273,7 @@ export const dest10: Record<DestId, Dest10> = {
       start,
       { t: { ja: '由比ヶ浜', en: 'Yuigahama' }, s: { ja: '国道134号に出る', en: 'Join Route 134' } },
       { t: { ja: '七里ヶ浜', en: 'Shichirigahama' }, s: { ja: '海と富士山を見て走る', en: 'Sea and Mt. Fuji ahead' } },
-      { t: { ja: '江ノ島', en: 'Enoshima' }, s: { ja: '鎌倉から15分', en: '15 min from Kamakura' } },
+      { t: { ja: '江ノ島', en: 'Enoshima' }, s: { ja: '鎌倉から20分', en: '20 min from Kamakura' } },
     ],
     ride: { ...promo('2512080008'), pos: '50% 40%', alt: { ja: '江ノ島と富士山を背に並んだチョッパー', en: 'Choppers lined up with Enoshima and Mt. Fuji behind' }, cap: { ja: '134号線の海沿いから見た江ノ島と富士山。', en: 'Enoshima and Mt. Fuji from the coast on Route 134.' } },
     shot: { ...dst('enoshima_day'), pos: '44% 50%', alt: { ja: '浜から見た昼の江ノ島', en: 'Enoshima by day from the beach' }, name: { ja: '江ノ島', en: 'The island' }, desc: { ja: '橋でつながった島です。坂道に店が並び、上まで歩いて登れます。', en: 'An island joined to the mainland by a bridge. Shops line the slope up to the top.' } },

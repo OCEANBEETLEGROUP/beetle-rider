@@ -1,12 +1,11 @@
 ---
 /**
- * E-BIKE・E-MOPED のページ（/ebike/・/en/ebike/）。d9（12/22 夜・設計書 3-3 の E1〜E9・係2）。E-MOPED は別ページを作らず、このページの切り替えで（#emoped で開くと E-MOPED が選ばれた形）。
- *   色は CHOPPER と同じ赤（ピンクはやめた・W85・W86）。違いは形と動き（角 12・丸いチップ・選ぶと弾む・数字が入れ替わる）＝body.v-ebike（BaseLayout）
- *   並び: E1 最初の画面 → E2 タブ → E3 値段（切り替え＋選ぶ式のカード＋ボタン1本・COMING SOON をやめた W83）→ E4 THE BIKE（切り抜きを紙の地に直接・角度を送る W73）
- *        → E5 EXPLORE（2H・4H・8H で回れる所・PL/PM/PW W63・W79）→ E6 ON THE DAY（2列×2段 W74）→ E7 レビュー → E8 RULES & FAQ → E9 ASK（DM は E-BIKE だけ W65）
- *   変えていないもの: 値段（prices.ts）・保証金と規約と交通ルールの中身・FAQ の問いと答え・予約のボタンの属性（ebike-cv-btn・data-testid）・
- *     id（price・plans・planCards・specs・routes・destinations・spots・ride-rules・firstRide・rules・accordion・e-<key>・ask・floating-cta）
- *   前の d8 の版は git の履歴（コミット 6868367 の時点）にある
+ * E-BIKE・E-MOPED のページ（/ebike/・/en/ebike/）。d10 段2（12/23・W120〜W125・W135）。E-MOPED は別ページを作らず、このページの切り替えで（#emoped で開くと E-MOPED が選ばれた形）。
+ *   並び: E1 最初の画面（前のまま）→ E2 タブ → E3 値段（切り替え・3枚のカード・E-MOPED のときは免許の判定）→ E4 THE BIKE（左に写真・右に比べる表）→ E5 EXPLORE（場所ごとに6枚）
+ *        → E6 ON THE DAY（手順4つ・RIDE RULES の案内）→ E7 レビュー → E8 RULES & FAQ → E9 ASK（免許の行なし）
+ *   変えていないもの: 予約のボタンの属性（ebike-cv-btn・data-testid・data-book-at）・
+ *     id（price・plans・planCards・emoped・specs・routes・destinations・spots・ride-rules・firstRide・rules・accordion・e-<key>・ask・floating-cta）
+ *   見た目の CSS は src/styles/d10b.css（eb10-・duo）と、このファイルの下（最初の画面・手順・FAQ）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Reviews from '../../components/Reviews.astro';
@@ -18,13 +17,15 @@ import PickCards from '../d9/PickCards.astro';
 import PlaceCard from '../d9/PlaceCard.astro';
 import Picto from '../d9/Picto.astro';
 import Steps from '../d9/Steps.astro';
-import { d9ph } from '../../data/d9photos';
+import { nw } from '../ebike/nw';
+import DuoTable, { type Row } from '../ebike/DuoTable.astro';
+import LicenseCheck from '../d9/LicenseCheck.astro';
+import { homeEbike, card10 } from '../../data/places10';
 import { rulesCopy, splitRule } from '../ebike/rulesCopy';
 import AppBook from '../app/AppBook.astro';
 import BokunLoader from '../../components/BokunLoader.astro';
 import { anchors } from '../../data/d4copy';
 import { ebikePlans, mopedPlans, extras, yen } from '../../data/prices';
-import { ebikeSpots } from '../../data/spots';
 import { noDash } from '../text/noDash';
 import { EBIKE_WIDGETS } from '../../lib/bokun';
 import { bookingUrl } from '../../lib/booking';
@@ -70,52 +71,42 @@ const planLine: Record<string, string> = en
   : { quick: '八幡宮と由比ヶ浜へ。', cruise: '大仏・長谷寺・由比ヶ浜・江ノ島へ。', allday: 'まる一日。' };
 const planBtn = (h: number) => (en ? `CHECK ${h}-HOUR DATES` : `${h}時間の空いてる日を見る`);
 const pickItems = ebikePlans.map((p, i) => ({
-  v: String(p.hours), k: `${planName[i]} ${p.hours}H`, d: planLine[p.key], p: yen(p.yen), label: planBtn(p.hours),
+  v: String(p.hours), n: planName[i], k: `${p.hours} HOURS`, d: planLine[p.key], p: yen(p.yen), label: planBtn(p.hours),
   tag: p.key === 'cruise' ? 'POPULAR' : undefined, prices: { ebike: yen(p.yen), moped: yen(mopedPlans[i].yen) },
 }));
 const feeLines: string[] = en
   ? [`Helmet included. Damage waiver can be added (+${yen(extras.ebikeWaiver)} per bike).`, `Extra time ${yen(extras.ebikeLatePer15min)} per 15 minutes.`, `${freeCancel}.`]
   : [`ヘルメット込み。免責補償は追加できます（1台 +${yen(extras.ebikeWaiver)}）。`, `延長は15分ごとに ${yen(extras.ebikeLatePer15min)}。`, `${freeCancel}。`];
-const licHref = localePath('/', lang) + '#licenseCheck';
 
-// ---- E4 THE BIKE（W73・W56・W84）: 切り抜き3枚（横・斜め前・後ろ）を紙の地に直接・指で横に送る。要点のチップ（ピクトつき） ----
-const angles = [
-  { n: 'ebike_0008', alt: en ? 'The e-bike, side view' : 'E-BIKE を横から', w: 800, h: 596 },
-  { n: 'ebike_0007', alt: en ? 'The e-bike, front three-quarter view' : 'E-BIKE を斜め前から', w: 800, h: 726 },
-  { n: 'ebike_0005', alt: en ? 'The e-bike, from behind' : 'E-BIKE を後ろから', w: 432, h: 800 },
-];
-// 回4 B3（FIX_r4）: 丸い札6つをやめ、d8 の大きい数字の表に戻した（値は前の札と同じ・d8 の specs の配列）
-type Fact = { k: string; v: string; u?: string; s?: string; navy?: boolean };
-const bigEbike: Fact[] = en
-  ? [{ k: 'License', v: 'NO LICENSE', s: 'Not needed. Ages 16 and up.' }, { k: 'Top speed', v: '20', u: 'KM/H' }, { k: 'Range', v: '30 TO 40', u: 'KM' }]
-  : [{ k: '免許', v: 'NO LICENSE', s: '要りません。16歳から乗れます。' }, { k: '速さ（最高）', v: '20', u: 'KM/H' }, { k: '走れる距離', v: '30〜40', u: 'KM' }];
-// E-MOPED の速さ・走れる距離は値が決まるまで行ごと出さない（設計書 E4）
-const bigMoped: Fact[] = en
-  ? [{ k: 'License', v: 'MOPED LICENSE', s: 'Moped or car license. Ages 16 and up.', navy: true }]
-  : [{ k: '免許', v: '原付の免許から', s: '原付か普通免許。16歳から乗れます。', navy: true }];
-const smallFacts: [string, string][] = en ? [['Helmet', 'Free to borrow'], ['Riders', 'One per bike']] : [['ヘルメット', '無料で貸し出します'], ['人数', '1台に1人']];
-const D = '/assets/ebike/d8/';
-// B3（12/22 夜）: 下の寄りの2枚（detail-1b・4b）は外した。車体は上の送れる切り抜き3枚（横・斜め前・後ろ）で見せ、チップの下は走りの写真1枚（PW）で終わる
-
-// ---- E5 EXPLORE（W63・W79・W84・W87）: 切り替え［2H｜4H｜8H］。何時間からは spots.ts の札（2時間から・4時間から）、時間は spots.ts の「店から約◯分」 ----
-const spotOf = (id: string) => ebikeSpots.find((s) => s.id === id)!;
-const minH = (id: string) => (/2/.test(spotOf(id).tags[0]?.en ?? '') ? 2 : 4);
-const tm = (id: string) => { const tt = spotOf(id).time; const m = tt ? /約(\d+)分/.exec(tt.ja) : null; return m ? (en ? `${m[1]} MIN` : `約${m[1]}分`) : ''; };
-const fromH = (id: string) => (en ? `FROM ${minH(id)}H` : `${minH(id)}時間から`);
-const below = (id: string) => [tm(id), fromH(id)].filter(Boolean).join(' · ');
-const explore = [
-  { id: 'daibutsu', size: 'pl', ...d9ph('dest', 'kama_daibutsu'), alt: en ? 'The Great Buddha of Kamakura' : '鎌倉大仏', name: en ? 'GREAT BUDDHA' : '鎌倉大仏', meta: [{ i: 'clock', t: en ? 'About 15 min from the shop' : '店から約15分' }, { i: 'tag', t: fromH('daibutsu') }] },
-  { id: 'hachimangu', size: 'pm', src: '/assets/route/KAMAKURA_HACHIMANGU1.webp', alt: en ? 'The gate of Tsurugaoka Hachimangu' : '鶴岡八幡宮の楼門', name: en ? 'HACHIMANGU' : '鶴岡八幡宮', below: below('hachimangu') },
-  { id: 'hasedera', size: 'pm', src: '/assets/spots/spot-hasedera.webp', alt: en ? 'Temple roofs at Hasedera' : '長谷寺のお堂の屋根', name: en ? 'HASEDERA' : '長谷寺', below: below('hasedera') },
-  { id: 'crossing', size: 'pw', ...d9ph('dest', 'kama_enoden'), alt: en ? 'Kamakurakokomae Station by the sea' : '海の前の鎌倉高校前駅と江ノ電', name: en ? 'KAMAKURA-KOKOMAE CROSSING' : '鎌倉高校前', meta: [{ i: 'tag', t: fromH('crossing') }] },
-  { id: 'yuigahama', size: 'pm', ...d9ph('dest', 'coast_sunset'), alt: en ? 'The coast road at sunset' : '夕方の海沿いの道', name: en ? 'YUIGAHAMA' : '由比ヶ浜', below: below('yuigahama') },
-  { id: 'enoshima', size: 'pm', ...d9ph('dest', 'eno_sunset'), alt: en ? 'Enoshima at sunset' : '夕日の江ノ島', name: en ? 'ENOSHIMA' : '江ノ島', below: below('enoshima') },
-];
+// ---- E4 THE BIKE（12/23・W120・W135）: 左に斜めの写真1枚・右に E-BIKE と E-MOPED を比べる表（車体は同じ）。値段は prices.ts・交通ルールの行は /ebike-rules/ と同じ事実
+const per2 = en ? `/ ${ebikePlans[0].hours}H` : `/ ${ebikePlans[0].hours}時間`;
+const bikeRows: Row[] = en
+  ? [
+      ['LICENSE', { v: 'Not needed', s: 'Ages 16 and up.' }, { v: 'Moped or car license', s: 'IDP class A or B. Ages 16 and up.' }],
+      ['PRICE FROM', { v: yen(ebikePlans[0].yen), u: per2 }, { v: yen(mopedPlans[0].yen), u: per2 }],
+      ['TOP SPEED', { v: '20', u: 'KM/H' }, { v: '40', u: 'KM/H', s: 'The legal limit is 30 km/h.' }],
+      ['RANGE', { v: '90', u: 'KM', s: 'Up to 180 km if you pedal.' }],
+      ['RIDERS', { v: 'One per bike', s: 'No passengers, no children on board.' }],
+      ['WHERE', { v: 'Road and blue bike lane' }, { v: 'Road only' }],
+      ['HELMET', { v: 'Please wear one', s: 'Free to borrow.' }, { v: 'Required by law', s: 'Free to borrow.' }],
+      ['RIGHT TURN', { v: 'Always two steps' }, { v: 'Depends on the road' }],
+    ]
+  : [
+      ['免許', { v: 'いりません', s: '16歳から。' }, { v: '原付か普通免許', s: '国際免許は A か B。16歳から。' }],
+      ['値段', { v: yen(ebikePlans[0].yen), u: per2 }, { v: yen(mopedPlans[0].yen), u: per2 }],
+      ['最高速度', { v: '20', u: 'KM/H' }, { v: '40', u: 'KM/H', s: '法律で出せるのは 30km/h まで。' }],
+      ['走れる距離', { v: '90', u: 'KM', s: 'ペダルをこげば 180km。' }],
+      ['人数', { v: '1台に1人', s: '二人乗りはできません。' }],
+      ['走れる所', { v: '車道と、青い自転車の帯' }, { v: '車道だけ' }],
+      ['ヘルメット', { v: 'できるだけかぶる', s: '無料で貸します。' }, { v: '必ずかぶる', s: '無料で貸します。' }],
+      ['右折', { v: 'いつも二段階' }, { v: '道で変わる' }],
+    ];
+const lp = (path: string, l: 'ja' | 'en') => localePath(path, l);
 
 // ---- E6 ON THE DAY（W74・W73・W75）: 2列×2段のマス＋ルールの絵3つ ----
 const rulesHref = localePath('/ebike-rules', lang);
 const RC = rulesCopy(lang);
-const ruleTitles = [RC.r1t, RC.r2t, RC.r4t].map((x) => splitRule(x).title);
+const ruleTitles = [splitRule(RC.r1t).title, splitRule(RC.r2t).title, en ? 'Right turns: E-BIKE in two steps, E-MOPED by the road' : '右折は、E-BIKE は二段階、E-MOPED は道で変わる'];
 const late = yen(extras.ebikeLatePer15min);
 const daySteps = en
   ? [
@@ -170,7 +161,6 @@ const ebikeSchema = [
     })),
   },
 ];
-import { rs } from '../../lib/rs';
 import { heroLqip } from '../../data/heroLqip';
 ---
 
@@ -204,97 +194,77 @@ import { heroLqip } from '../../data/heroLqip';
       { label: 'FAQ', href: '#rules' },
     ]} />
 
-    {/* E3 値段（#price・#plans・#planCards・#emoped）: 切り替え［E-BIKE｜E-MOPED］＋選ぶ式のカード3枚＋ボタン1本（W83・W85・W69） */}
-    <section class="d9-sec eb9-price" id="price" aria-labelledby="price-t">
+    {/* E3 値段（#price・#plans・#planCards・#emoped・W121・W122）: 切り替え → 値段が替わる3枚のカード → ボタン1本。E-MOPED を選ぶと、すぐ下に免許の判定 */}
+    <section class="d9-sec" id="price" aria-labelledby="price-t">
       <div class="d9-wrap" id="plans">
         <div class="d9-head">
           <h2 class="d9-h2" id="price-t">PRICE.</h2>
           <p class="d9-lead">{en ? 'Pick your ride, then your time. Tax included.' : '乗り物と時間を選ぶだけ。税込みです。'}</p>
         </div>
-        <div id="emoped" class="eb9-sw">
+        <div id="emoped" class="eb10-sw">
           <Seg group="ebride" pop label={en ? 'Ride' : '乗り物'} items={[{ v: 'ebike', t: 'E-BIKE', s: en ? 'No license · 16+' : '免許なし・16歳から' }, { v: 'moped', t: 'E-MOPED', s: en ? 'Moped license · 16+' : '原付の免許・16歳から' }]} />
         </div>
-        <p class="eb9-moped-note" data-seg-group="ebride" data-seg-panel="moped">
-          <span class="d9-chip d9-chip--navy">{en ? 'LICENSE NEEDED' : '免許あり'}</span>
-          <span>{en ? 'Needs a moped or car license. IDP class A or B.' : '原付か普通免許が要ります。国際免許は A か B。'}</span>
-          <a class="d9-link" href={licHref}>{en ? 'Check your license' : '免許を確かめる'}<span aria-hidden="true"> →</span></a>
-        </p>
-        <div class="eb9-picks" id="planCards">
+        <div class="eb10-pick" id="planCards">
           <PickCards group="ebplan" value="4" switchGroup="ebride" items={pickItems} switchTargets={{ ebike: { cls: 'ebike_tokutei', plan: 'ebike-hourly' }, moped: { cls: 'moped1', plan: 'moped1-hourly' } }}>
             <AppBook slot="go" target={{ ...bookTargetE, hours: 4 }} lang={lang} block class="ebike-cv-btn" data-testid="widget-book-button" data-cv-plan="pick" data-book-at="ebike-price">{planBtn(4)}</AppBook>
           </PickCards>
         </div>
-        <ul class="eb9-fees">{feeLines.map((f) => <li class="d9-note">{f}</li>)}</ul>
+        <ul class="eb10-fees">{feeLines.map((f) => <li class="d9-note" set:html={nw(f)} />)}</ul>
+        <div class="eb10-lic" data-seg-group="ebride" data-seg-panel="moped">
+          <LicenseCheck lang={lang} vehicle="emoped" id="mopedLicense" headingAs="h3" short />
+        </div>
       </div>
     </section>
 
-    {/* E4 THE BIKE（#specs・W73・W56・W84）: 切り抜きは紙の地に直接（箱に入れない）・影は足元の楕円だけ。点3つ／指で横に送る */}
-    <section class="d9-sec d9-band eb9-bike" id="specs" aria-labelledby="specs-t">
+    {/* E4 THE BIKE（#specs・W120・W135）: 左に写真・右に比べる表（左右の高さは同じ） */}
+    <section class="d9-sec" id="specs" aria-labelledby="specs-t">
       <div class="d9-wrap">
         <div class="d9-head">
           <h2 class="d9-h2" id="specs-t">THE BIKE.</h2>
-          <p class="d9-lead">{en ? 'Electric, fat tires, easy to ride.' : '電動で、太いタイヤ。ふらつかずに乗れます。'}</p>
+          <p class="d9-lead">{en ? 'One body, two versions. Compare and pick.' : '車体は同じ。中身が違う2つを、比べて選べます。'}</p>
         </div>
-        <div class="eb9-ang" data-ang>
-          <ul class="eb9-ang__track" tabindex="0" aria-label={en ? 'The e-bike from three angles' : 'E-BIKE を3つの向きから'}>
-            {angles.map((a, i) => (
-              <li class="eb9-ang__s"><img src={d9ph('ebike', a.n).src} srcset={d9ph('ebike', a.n).srcset} sizes="(min-width: 1024px) 640px, 90vw" alt={a.alt} width={a.w} height={a.h} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" /></li>
-            ))}
-          </ul>
-          <div class="eb9-ang__dots" role="group" aria-label={en ? 'Angle' : '向き'}>
-            {angles.map((a, i) => <button type="button" class="eb9-ang__dot" aria-label={a.alt} aria-pressed={i === 0 ? 'true' : 'false'} data-i={i}><span></span></button>)}
-          </div>
+        <div class="eb10-bike">
+          <figure class="eb10-bike__l">
+            <p class="eb10-bike__k">E-BIKE / E-MOPED</p>
+            <img src="/assets/ebike/d10/ebike_front34.webp" srcset="/assets/ebike/d10/ebike_front34.webp 800w, /assets/ebike/d10/ebike_front34@1600.webp 1600w" sizes="(min-width: 1024px) 490px, 90vw" alt={en ? 'The e-bike, front three-quarter view' : 'E-BIKE を斜め前から'} width="800" height="635" loading="lazy" decoding="async" />
+            <figcaption set:html={nw(en ? 'Fat tires and an electric motor. No license? E-BIKE. Moped or car license? E-MOPED goes faster.' : '太いタイヤと電動モーター。免許がなければ E-BIKE、原付か普通免許があれば速い E-MOPED。')} />
+          </figure>
+          <DuoTable rows={bikeRows} lang={lang} compact label={en ? 'E-BIKE and E-MOPED compared' : 'E-BIKE と E-MOPED の比較'} />
         </div>
-        <div class="eb9-facts">
-          {[['ebike', bigEbike], ['moped', bigMoped]].map(([k, list]) => (
-            <dl class="eb9-big" data-seg-group="ebride" data-seg-panel={k as string}>
-              {(list as Fact[]).map((f) => (
-                <div class="eb9-big__r">
-                  <dt>{f.k}</dt>
-                  <dd><span class:list={['eb9-big__v', f.navy && 'eb9-big__v--jp']}>{f.navy && <span class="d9-chip d9-chip--navy">{en ? 'LICENSE NEEDED' : '免許あり'}</span>}{f.v}{f.u && <small> {f.u}</small>}</span>{f.s && <span class="eb9-big__s">{f.s}</span>}</dd>
-                </div>
-              ))}
-            </dl>
-          ))}
-          <dl class="eb9-small">
-            {smallFacts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
-        </div>
-        <ul class="eb9-gal">
-          <li class="eb9-gal__ride"><img src={`${D}ride-1.webp`} srcset={rs(`${D}ride-1.webp`, `${D}ride-1-800.webp 800w, ${D}ride-1.webp 1600w`)} sizes="(min-width: 1024px) 560px, 100vw" alt={en ? 'Riding the e-bike across a red bridge' : '赤い橋を E-BIKE で渡る'} width="1600" height="900" loading="lazy" decoding="async" /></li>
-        </ul>
       </div>
     </section>
 
-    {/* E5 EXPLORE（#routes・#destinations・#spots）。題に鎌倉を入れない（W87）。選んだ時間で回れない所は薄く */}
-    <section class="d9-sec eb9-exp" id={anchors.routes} aria-labelledby="routes-t">
+    {/* E5 EXPLORE（#routes・#destinations・#spots・W124）: 場所ごとに6枚。時間の切り替えはやめた。中身はホームと同じ places10.ts */}
+    <section class="d9-sec" id={anchors.routes} aria-labelledby="routes-t">
       <div class="d9-wrap" id="destinations">
         <div class="d9-head">
           <h2 class="d9-h2" id="routes-t">EXPLORE.</h2>
-          <p class="d9-lead">{en ? 'Temples and the sea: six places. Pick a time to see where you can go.' : '鎌倉の寺と海、6つの場所。時間を選ぶと行ける所が分かります。'}</p>
+          <p class="d9-lead">{en ? 'Temples and the sea: six places in reach.' : '鎌倉の寺と海。E-BIKE で行ける6つの場所です。'}</p>
         </div>
-        <Seg group="ebexp" pop label={en ? 'Ride time' : '借りる時間'} value="4" items={[{ v: '2', t: '2H' }, { v: '4', t: '4H' }, { v: '8', t: '8H' }]} />
-        <ul class="d9-places eb9-exp__l" id="spots">
-          {explore.map((x) => <PlaceCard {...(x as any)} jp={!en} href={localePath('/spots', lang) + '/#' + x.id} data-reach={String(minH(x.id))} />)}
+        <ul class="d9-places" id="spots">
+          {homeEbike.map((x) => <PlaceCard {...card10(x, lang, lp)} />)}
         </ul>
-        <p class="eb9-exp__all"><a class="d9-link" href={localePath('/spots', lang) + '/#ebike'}>{en ? 'All places and routes' : '行ける場所と回り方をすべて見る'}<span aria-hidden="true"> →</span></a></p>
+        <p class="eb10-more"><a class="d9-link" href={localePath('/spots', lang) + '/#ebike'}>{en ? 'All places to ride' : '行ける場所をすべて見る'}<span aria-hidden="true"> →</span></a></p>
       </div>
     </section>
 
-    {/* E6 ON THE DAY（#ride-rules・#firstRide）: スマホは 2列×2段のマス。03 は幅いっぱい。下にルールの絵3つ（透過）＋RIDE RULES */}
-    <section class="d9-sec d9-band eb9-day" id="ride-rules" aria-labelledby="day-t">
+    {/* E6 ON THE DAY（#ride-rules・#firstRide）: 手順4つ → RIDE RULES の大きい案内（W123: CTA をもっとわかりやすく） */}
+    <section class="d9-sec eb9-day" id="ride-rules" aria-labelledby="day-t">
       <div class="d9-wrap">
         <div class="d9-head">
           <h2 class="d9-h2" id="day-t">ON THE DAY.</h2>
           <p class="d9-lead">{en ? 'First time? Just follow these four.' : 'はじめてでも、この4つで。'}</p>
         </div>
         <div id={anchors.firstRide} class="eb9-steps"><Steps form="grid" items={daySteps.map(({ i, ...x }) => x)} /></div>
-        <div class="eb9-rules" aria-label={RC.label}>
-          {/* B8: 絵（100px 幅で読めなかった）をやめ、Picto 40px＋1行の3つの行に。絵は交通ルールのページで見せる */}
-          <ul class="eb9-rules__l">
-            {ruleTitles.slice(0, 3).map((r, i) => <li><Picto name={['rules', 'road', 'arrow'][i]} size={40} /><span>{r}</span></li>)}
+        <div class="eb10-rules">
+          <div>
+            <h3 class="eb10-rules__t">RIDE RULES.</h3>
+            <p class="eb10-rules__d">{en ? 'Never ridden in Japan? See the rules in pictures before you ride.' : '日本の道が初めてでも、図で見ればすぐわかります。乗る前に見てください。'}</p>
+          </div>
+          <ul class="eb10-rules__l" aria-label={RC.label}>
+            {ruleTitles.map((r, i) => <li><Picto name={['rules', 'road', 'arrow'][i] as any} size={40} /><span set:html={nw(r)} /></li>)}
           </ul>
-          <a class="eb9-rules__go" href={rulesHref}>RIDE RULES<span aria-hidden="true">→</span></a>
+          <a class="eb10-rules__go" href={rulesHref + '/'}>{en ? 'SEE THE RULES IN PICTURES' : '交通ルールを図で見る'}<span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -304,7 +274,7 @@ import { heroLqip } from '../../data/heroLqip';
 
     {/* E8 RULES & FAQ（今の 10 の問い）。🔴 .accordion-item・#accordion・id e-<key> は残す */}
     <section class="d9-sec" id="rules" aria-labelledby="rules-t">
-      <div class="d9-wrap eb9-faqw">
+      <div class="d9-wrap">
         <div class="d9-head">
           <h2 class="d9-h2" id="rules-t">RULES &amp; FAQ.</h2>
           <p class="d9-lead">{en ? 'Questions riders ask before they ride.' : 'よくある質問です。'}</p>
@@ -327,7 +297,7 @@ import { heroLqip } from '../../data/heroLqip';
     </section>
 
     {/* E9 ASK（#ask・W65）: DM は E-BIKE だけ */}
-    <Ask lang={lang} dms={['ebike']} links={{ price: `#${anchors.price}`, license: licHref, avail: bookingUrl(bookTargetE), access: localePath('/access', lang) + '/' }} />
+    <Ask lang={lang} joined dms={['ebike']} links={{ price: `#${anchors.price}`, avail: bookingUrl(bookTargetE), access: localePath('/access', lang) + '/' }} />
 
   </div>
 
@@ -337,12 +307,6 @@ import { heroLqip } from '../../data/heroLqip';
   </AppBar>
 
   <script>
-    // #emoped で開いたら E-MOPED を選ぶ（ホームの扉・メニューの E-MOPED から）
-    {
-      const pickMoped = () => { if (location.hash === '#emoped') document.querySelector<HTMLButtonElement>('[data-seg="ebride"] .d9-seg__b[value="moped"]')?.click(); };
-      pickMoped();
-      window.addEventListener('hashchange', pickMoped);
-    }
     // E3 の切り替えで下のバーも E-MOPED に（名前・いちばん安い値段・行き先）
     {
       const bar = document.querySelector<HTMLElement>('.app-bar');
@@ -359,22 +323,12 @@ import { heroLqip } from '../../data/heroLqip';
         try { const u = new URL(base.href); if (m) { u.searchParams.set('class', 'moped1'); u.searchParams.set('plan', 'moped1-hourly'); } go.href = u.toString(); go.dataset.bookPlan = m ? 'moped1-hourly' : 'ebike-hourly'; } catch {}
       });
     }
-    // E5: 選んだ時間で回れない所は薄く
+    // #emoped で開いたら E-MOPED を選ぶ（ホームの扉・メニューの E-MOPED から）。上のバーの聞く側より後に置く（先に押すとバーが E-BIKE のまま残る）
     {
-      const set = (h: number) => document.querySelectorAll<HTMLElement>('.eb9-exp__l [data-reach]').forEach((a) => {
-        a.closest('li')?.classList.toggle('is-off', Number(a.dataset.reach) > h);
-      });
-      set(4);
-      document.addEventListener('d9:seg', (e) => { const d = (e as CustomEvent).detail; if (d.group === 'ebexp') set(Number(d.value)); });
+      const pickMoped = () => { if (location.hash === '#emoped') document.querySelector<HTMLButtonElement>('[data-seg="ebride"] .d9-seg__b[value="moped"]')?.click(); };
+      pickMoped();
+      window.addEventListener('hashchange', pickMoped);
     }
-    // E4: 角度の点と横の送り
-    document.querySelectorAll<HTMLElement>('[data-ang]').forEach((w) => {
-      const tr = w.querySelector<HTMLElement>('.eb9-ang__track')!;
-      const dots = Array.from(w.querySelectorAll<HTMLButtonElement>('.eb9-ang__dot'));
-      const mark = () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d, k) => d.setAttribute('aria-pressed', k === i ? 'true' : 'false')); };
-      tr.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
-      dots.forEach((d, k) => d.addEventListener('click', () => tr.scrollTo({ left: k * tr.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
-    });
     // FAQ の種類の字のタブ: 押した種類だけ残す（ALL で全部）
     // 直す回7（REVIEW3 15）: 「すべて」のときは最初の4つ＋「ほかの質問」。種類を押す・開く行を押す・#e-◯◯ で飛んで来ると全部出す
     (() => {
@@ -467,88 +421,7 @@ import { heroLqip } from '../../data/heroLqip';
     .eb8-top__kanji { font-size: clamp(60px, 4.9vw, 70px); right: max(var(--br-x), calc((100vw - var(--br-maxw-d9)) / 2)); }
   }
 
-  /* ---- E3 値段 ---- */
-  .eb9-moped-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 16px 0 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.6; color: var(--br-ink-2); }
-  .eb9-moped-note .d9-link { display: inline-flex; align-items: center; min-height: 44px; }
-  .eb9-picks { margin-top: 16px; }
-  /* 回4 B2（FIX_r4）: カードは角 4px・値段 34px。選んだカードは墨の地に紙の字（赤い線と赤い点をやめた）。弾む動きは部品のまま（E-BIKE の POP）。
-     POPULAR はカードの中の左上に 11px の字だけ（枠の外に出さない）。部品 PickCards は E-BIKE のページだけで使う＝ここで上書き */
-  .eb9-picks :global(.d9-pick) { border-radius: 4px; min-height: 88px; transition: background-color .18s ease, color .18s ease, box-shadow .15s; }
-  .eb9-picks :global(.d9-pick__p) { font-size: var(--br-fs-num-l); }
-  .eb9-picks :global(.d9-pick[aria-pressed="true"]) { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
-  .eb9-picks :global(.d9-pick[aria-pressed="true"] .d9-pick__d) { color: rgba(250, 248, 245, .78); }
-  .eb9-picks :global(.d9-pick[aria-pressed="true"]::before) { content: none; }
-  .eb9-picks :global(.d9-pick:has(.d9-pick__tag)) { padding-top: 26px; }
-  .eb9-picks :global(.d9-pick__tag) { position: absolute; left: 20px; top: 9px; right: auto; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--br-ink); font-family: var(--br-font-d); font-weight: 800; font-size: 11px; letter-spacing: .1em; line-height: 1; }
-  .eb9-picks :global(.d9-pick[aria-pressed="true"] .d9-pick__tag) { color: var(--br-paper); }
-  .eb9-fees { margin: 16px 0 0; padding: 0; list-style: none; }
-  .eb9-fees li { margin: 0; word-break: auto-phrase; }
-  .eb9-fees li + li { margin-top: 4px; }
-  @media (min-width: 1024px) {
-    .eb9-price > .d9-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 56px; align-content: start; }
-    .eb9-price .d9-head, .eb9-sw, .eb9-moped-note, .eb9-fees { grid-column: 1; }
-    .eb9-picks { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; }
-  }
-
-  /* ---- E4 THE BIKE: 切り抜きは地に直接・足元に墨 8% の楕円 ---- */
-  .eb9-ang { position: relative; }
-  .eb9-ang__track { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .eb9-ang__track::-webkit-scrollbar { display: none; }
-  .eb9-ang__s { flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: end center; height: 260px; position: relative; }
-  .eb9-ang__s::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10, 10, 10, .08), rgba(10, 10, 10, 0)); }
-  .eb9-ang__s img { position: relative; z-index: 1; max-width: 100%; max-height: 240px; width: auto; height: auto; object-fit: contain; }
-  .eb9-ang__dots { display: flex; justify-content: center; margin-top: 4px; }
-  .eb9-ang__dot { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .eb9-ang__dot span { width: 8px; height: 8px; border-radius: 50%; background: var(--br-line-2); transition: width .2s var(--br-ease, ease), background-color .2s ease; }
-  .eb9-ang__dot[aria-pressed="true"] span { background: var(--br-ink); }   /* 回4: 選んだ印は墨（赤は予約へ進むだけ） */
-  /* 回4 B3: 大きい数字の表（数字 40px 斜め・単位 18px・ラベル 12px・行の間 1px・頭は墨 2px）＋2列の小さい行 */
-  .eb9-facts { margin-top: 20px; min-width: 0; }
-  .eb9-big { margin: 0; border-top: 2px solid var(--br-ink); }
-  .eb9-big__r { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--br-line); }
-  .eb9-big dt, .eb9-small dt { font-family: var(--br-font-d); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--br-ink-2); }
-  :global(html[lang="ja"]) .eb9-big dt, :global(html[lang="ja"]) .eb9-small dt { font-family: var(--br-font-jp); letter-spacing: .04em; }
-  .eb9-big dd { margin: 0; display: grid; gap: 6px; }
-  .eb9-big__v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 40px; line-height: 1; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--br-ink); }
-  .eb9-big__v small { font-size: 18px; letter-spacing: .02em; }
-  .eb9-big__v--jp { font-size: 30px; }
-  :global(html[lang="ja"]) .eb9-big__v--jp { font-family: var(--br-font-jp); font-style: normal; font-size: 26px; }
-  .eb9-big__v .d9-chip { align-self: center; font-style: normal; }
-  .eb9-big__s { font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.5; color: var(--br-ink-2); }
-  .eb9-small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; margin: 0; }
-  .eb9-small > div { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--br-line); }
-  .eb9-small dd { margin: 0; font-family: var(--br-font-b); font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--br-ink); }
-  .eb9-gal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
-  .eb9-gal li { overflow: hidden; border-radius: var(--br-r-photo); aspect-ratio: 4 / 5; }
-  .eb9-gal li.eb9-gal__ride { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-  .eb9-gal img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  @media (min-width: 1024px) {
-    .eb9-ang__s { height: 420px; }
-    .eb9-ang__s img { max-height: 400px; }
-    .eb9-facts { max-width: 720px; margin-inline: auto; margin-top: 28px; }
-    .eb9-big__v { font-size: 48px; }
-    .eb9-gal { margin-top: 40px; }
-    .eb9-gal li.eb9-gal__ride { aspect-ratio: 21 / 9; }
-  }
-
-  /* ---- E5 EXPLORE ---- */
-  .eb9-exp__l { margin-top: 24px; }
-  .eb9-exp__l :global(li) { transition: opacity .2s ease; }
-  .eb9-exp__l :global(li.is-off) { opacity: .4; }
-  .eb9-exp__all { margin: 24px 0 0; }
-  /* FIX_r6 C3: 横長の下の2枚は半分ずつ（右の端を上の横長とそろえる） */
-  /* 回5 B6: 中くらいの横長（鎌倉高校前）も注は写真の下に（小さいカードと同じ形）。名前は写真の中のまま */
-  @media (max-width: 1023px) {
-  }
-  .eb9-exp__all .d9-link, .eb9-rules__go { display: inline-flex; align-items: center; min-height: 44px; }
-
-  /* ---- E6 ON THE DAY: ルールの絵3つ（透過・地に直接） ---- */
-  .eb9-rules { margin-top: 32px; }
-  .eb9-rules__l { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
-  .eb9-rules__l li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.45; color: var(--br-ink); }
-  /* 回4 B4: RIDE RULES は線のボタン（高さ 48・墨 1px・角 4px）。注意から飛べる CTA（TAKE 12/22） */
-  .eb9-rules__go { display: inline-flex; justify-content: space-between; gap: 16px; min-height: 48px; min-width: 200px; margin-top: 20px; padding: 0 16px; box-sizing: border-box; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--br-ink); color: var(--br-ink); text-decoration: none; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 18px; letter-spacing: .02em; }
-  .eb9-rules__go:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
-  @media (hover: hover) { .eb9-rules__go:hover { background: var(--br-ink); color: var(--br-paper); } }
+  /* ---- E6 ON THE DAY: 手順4つ ---- */
   /* 回4 B4: 当日の4つ＝箱とアイコンをやめ、頭に墨 2px・マスの間は 1px の十字。赤い斜めの数字 28px・題 16px・1行 13px */
   .eb9-steps :global(.d9-steps--grid) { gap: 0; border-top: 2px solid var(--br-ink); }
   .eb9-steps :global(.d9-steps--grid .d9-step) { min-height: 0; padding: 16px 14px 18px 0; border-radius: 0; box-shadow: none; }
@@ -560,13 +433,11 @@ import { heroLqip } from '../../data/heroLqip';
     .eb9-steps :global(.d9-steps--grid .d9-step) { padding: 20px 20px 20px 0; border-bottom: 0 !important; border-left: 0; }
     .eb9-steps :global(.d9-steps--grid .d9-step + .d9-step) { padding-left: 20px; border-left: 1px solid var(--br-line); }
   }
-  @media (min-width: 1024px) { .eb9-rules__l { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; } }
 
   /* ---- E7 レビュー（W62）: PC は左右の間 72px ---- */
   @media (min-width: 1024px) { .eb9-rv :global(.d8-rv) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 72px; } }
 
   /* ---- E8 FAQ ---- */
-  @media (min-width: 1024px) { .eb9-faqw { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 72px; align-items: start; } }
   /* ---- 10. FAQ ---- */
   .eb8-faq { min-width: 0; }
   .eb8-faq__cats { display: flex; flex-wrap: nowrap; gap: 0 20px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }   /* 直す回2 M7: 2段に折らず横に送る */
