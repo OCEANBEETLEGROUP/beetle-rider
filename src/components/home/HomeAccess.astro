@@ -250,34 +250,24 @@ const body = nw(noDash(t('home.access.body') as string, lang));
   }
 
   /* ==========================================================================
-     直す回2（REVIEW1_home H1・12/21 夜）: TAKE が唯一「良い」と言った地図が、紙の地で海がページの色になり「切れたベージュの面」に見えていた。
-     地図の面だけ海を深い赤茶（--d8-deep・d7 と同じ）に戻す。絵（home-map.svg・線・字・動き）は触らない＝svg の地に色を敷くだけ。
-     svg は clip-path で切っているので、敷いた色も同じ形で切れる（面の形＝前と同じ）。海の上の字は白（d7 と同じ・--map-on-sea）。
-     面の下の空き（陸も字も無い所）は切る: 1199px まで＝絵の箱の下の辺で切る（clip-path の下）・1200px から＝区画の下の余白を 0 にして面を区画の下の辺で止める。
-     右の列は紙の地のまま（面の 40px 手前で縦に切る今の形）
+     C2（12/23・W88・W99）: 海＝白・陸＝ベージュ・線と印＝赤・字＝墨。陸の下は切らない:
+       1200px から＝伊豆と房総の先まで入る縮尺と高さ（右の列は地図の上に重ねない）。1199px まで＝絵の下の端を白へ薄く消す（まっすぐ切らない）
      ========================================================================== */
-  .hm-band { --map-on-sea: #FAF8F5; --map-on-sea-sub: #FAF8F5; }
-  .hm-band :global(.app-mapsvg--band) { background: var(--d8-deep); }
+  .hm-band .app-band__head { color: var(--br-ink); }
   @media (max-width: 1199px) {
-    /* 絵の箱（.app-map--band）の下の辺より下の絵を切る＝下に 150px はみ出していた陸のかけらを出さない。地図の字の下 24px ほどで止まる高さに */
-    .app-bandsec.hm-band { --bh: 520; }
+    .app-bandsec.hm-band { --bh: 620; }
     .hm-band :global(.app-mapsvg--band) { clip-path: inset(0 0 calc(var(--pu) * (1000 - var(--by) - var(--bh))) 0); }
-    .hm-band .app-band__side { margin-top: 36px; }
-    /* r2 B3: 題は赤い面の上＝紙の色（CHOPPER・ACCESS と同じ。赤の上は紙・紙の上は墨） */
-    .hm-band .app-band__head { color: var(--br-paper); }
-    .hm-band .app-band__head :global(:is(h2, .d8-head__t, .d8-h2, .d8-head__sub)) { color: var(--br-paper); }
+    .hm-band .app-map--band { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 90px), transparent); }
+    .hm-band .app-band__side { margin-top: 20px; }
   }
-  @media (min-width: 768px) and (max-width: 1199px) {
-    .app-bandsec.hm-band { --bh: 570; }
-  }
+  @media (min-width: 768px) and (max-width: 1199px) { .app-bandsec.hm-band { --bh: 640; } }
   @media (min-width: 1200px) {
-    /* 面＝区画の高さいっぱい（上も下も区画の辺まで）。題は面の上から 88px。右の列は面の縦の真ん中 */
     .hm-band { padding-bottom: 0; }
-    .hm-band .app-map--band { height: calc(var(--pu) * 445); }
-    .hm-band .app-band__head { padding-top: 88px; }
-    .hm-band .app-band__side.hm-acc { padding-block: 48px; }
-    /* 直す回14（REVIEW7 A9）: 右の列は中ほどに浮いていた＝列の上の線（1行目の上の 2px）を題の字の上の端にそろえる（上ぞろえ）。地図の絵・字・空港の3行は触らない */
-    .hm-band .app-band__side.hm-acc { align-self: start; padding-top: var(--hm-acc-top, 96px); }
+    .app-bandsec.hm-band { --pu: calc(min(100vw - var(--app-pad-x) * 2, var(--app-maxw)) * .00076); --bx: 80; --by: 190; }
+    .hm-band .app-map--band { height: calc(var(--pu) * 800); }
+    /* 右は 12/10 TAKE「千葉はぶった切って」のまま（まっすぐ縦に切る・ぼかさない） */
+    .hm-band .app-band__head { padding-top: var(--br-sec); }
+    .hm-band .app-band__side.hm-acc { align-self: start; padding-block: var(--br-sec); }
   }
   /* d9（12/22 夜）: 行き方のボタンと Google マップの字のリンクを横に・店の写真 */
   .hm-acc__go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
@@ -285,7 +275,7 @@ const body = nw(noDash(t('home.access.body') as string, lang));
   .hm-acc :global(.hm-acc__shop) { margin-top: 16px; }
   /* r2 B2（ページの長さ・スマホだけ）: 地図の帯 332 → 約 262px（下の端の陸の切れ端も一緒に切れる）・「60分」「5分」の2行を横に並べる（数字の下に1行） */
   @media (max-width: 767px) {
-    .app-bandsec.hm-band { --bh: 410; }
+    .app-bandsec.hm-band { --bh: 560; }
     .hm-band .app-band__side { margin-top: 24px; }
     .hm-acc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 20px; }
     .hm-acc > :global(:not(.hm-acc__row)) { grid-column: 1 / -1; }
