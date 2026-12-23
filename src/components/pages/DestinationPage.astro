@@ -1,9 +1,10 @@
 ---
 /**
- * DestinationPage：行き先のページ9つ（箱根・富士・東京の夜・横浜・大黒・江ノ島・逗子葉山・横須賀・下田と英語・12/23 W114）
+ * DestinationPage：行き先のページ13（箱根・富士・東京の夜・横浜・大黒・江ノ島・逗子葉山・横須賀・下田・12/23 W114／小田原・熱海・三浦・鎌倉・12/23 W148）
  *   中身は全部 src/data/destinations10.ts（文・写真・道のり・長さ）。名前と時間は places10.ts、値段は prices.ts。ここは並べ方だけ。
  *   上から: パンくず → トップ（写真の上に 時間・名前・1行・予約）→ タブ → THE RIDE（文と要点／写真＋鎌倉からの道のり）→ THE SPOTS（大きい写真1枚＋4つの場所。写真の無い行き先は4つを横に）
  *   → PRICE（この行き先に合う長さ3枚・/chopper/ と同じカード）→ ON THE ROAD（気をつける3つ）→ 車両の棚 → 免許（短い形）→ 予約の流れ → MORE PLACES（ほかの行き先3枚）→ DM → 下のバー
+ *   写真の無い行き先（D.map）はトップが 左に字・右に地図。鎌倉（D.ebike）は 値段が E-BIKE → CHOPPER の2段・車両の棚と免許と予約の流れの代わりに乗り物の2枚のカード（RideCta）
  *   前の版（d9 まで）は git の履歴に。
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -14,13 +15,15 @@ import AppTabs from '../../components/app/AppTabs.astro';
 import AppBook from '../../components/app/AppBook.astro';
 import BookButton from '../../components/BookButton.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
+import DestMap from '../../components/chopper/DestMap.astro';
+import RideCta from '../../components/d9/RideCta.astro';
 import HowToBook10 from '../../components/chopper/HowToBook10.astro';
 import PlaceCard from '../../components/d9/PlaceCard.astro';
 import Picto from '../../components/d9/Picto.astro';
 import LicenseCheck from '../../components/d9/LicenseCheck.astro';
 import Ask from '../../components/d9/Ask.astro';
 import { bookingHomeUrl } from '../../lib/booking';
-import { chopperDay, chopperMulti, yen, perDay } from '../../data/prices';
+import { chopperDay, chopperMulti, ebikePlans, fromYen, yen, perDay } from '../../data/prices';
 import { getVehicles } from '../../lib/microcms';
 import { frameLabel } from '../../data/frame';
 import { dest10, type DestId } from '../../data/destinations10';
@@ -65,37 +68,47 @@ const plans = D.plans.map((x) => {
 });
 const recI = Math.max(0, D.plans.findIndex((x) => x.rec));   // おすすめ（黒いカード・上の予約ボタン・下のバーの値段）
 const first = plans[recI];
+const eb = D.ebike?.map((x) => {
+  const p = ebikePlans.find((c) => c.hours === x.h)!;
+  return { n: x.h, u: 'HOURS', yen: p.yen, t: x.t[lang], rec: x.rec, target: { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', hours: x.h, lang } };
+});
+const town = !!eb;   // 鎌倉（E-BIKE も主役）
+const groups = town
+  ? [{ id: 'price-ebike', t: 'E-BIKE', d: L('免許不要・16歳から。', 'No license needed. Ages 16 and up.'), l: eb!, rec: Math.max(0, eb!.findIndex((x) => x.rec)), at: 'dest-price-ebike' }, { id: 'price-chopper', t: 'CHOPPER', d: L('大型二輪の免許が要ります。', 'Motorcycle license needed.'), l: plans, rec: -1, at: 'dest-price' }]
+  : [{ id: '', t: '', d: '', l: plans, rec: recI, at: 'dest-price' }];
+const barPrice = town ? L(`${yen(fromYen.ebike)}〜`, `FROM ${yen(fromYen.ebike)}`) : first.short;
 const guide = localePath('/chopper/ride-guide', lang) + '/';
 const tabs = [
   { label: 'THE RIDE', href: '#route' },
   { label: 'SPOTS', href: '#spots' },
   { label: 'PRICE', href: '#price' },
-  { label: 'MACHINES', href: '#pick' },
-  { label: 'LICENSE', href: '#licenseCheck' },
+  ...(town ? [{ label: 'BOOK', href: '#dest-two' }] : [{ label: 'MACHINES', href: '#pick' }, { label: 'LICENSE', href: '#licenseCheck' }]),
 ];
+const top = town ? { home: true } : { target: first.target };   // 鎌倉は乗り物を決めずに予約の画面へ
 const near = D.near.map((id) => card10(place10(id), lang, localePath));
 ---
 
-<BaseLayout title={D.meta.title[lang]} description={D.meta.desc[lang]} activePage="chopper" headerLogo="chopper" ogImage={D.og} theme="paper">
+<BaseLayout title={D.meta.title[lang]} description={D.meta.desc[lang]} activePage={town ? 'spots' : 'chopper'} headerLogo="chopper" ogImage={D.og} theme="paper">
 
-  <div class="d9-wrap dp8-crumb"><AppCrumb items={[{ label: 'CHOPPER', href: localePath('/chopper', lang) + '/#places' }, { label: D.title }]} /></div>
+  <div class="d9-wrap dp8-crumb"><AppCrumb items={[town ? { label: 'SPOTS', href: localePath('/spots', lang) + '/' } : { label: 'CHOPPER', href: localePath('/chopper', lang) + '/#places' }, { label: D.title }]} /></div>
 
   {/* 1. トップ */}
-  <section class="dp8-top" aria-labelledby="dpTitle" data-bar-away>
-    <img class="dp8-top__img" src={D.hero.src} srcset={D.hero.srcset} sizes="100vw" alt={D.hero.alt[lang]} loading="eager" style={`object-position:${D.hero.pos}`} />
+  <section class:list={['dp8-top', !D.hero && 'is-map']} aria-labelledby="dpTitle" data-bar-away>
+    {D.hero && <img class="dp8-top__img" src={D.hero.src} srcset={D.hero.srcset} sizes="100vw" alt={D.hero.alt[lang]} loading="eager" style={`object-position:${D.hero.pos}`} />}
+    {!D.hero && D.map && <div class="dp10-map"><DestMap place={D.map} label={P.alt[lang]} /></div>}
     <div class="d9-wrap dp8-top__in">
       <p class="dp10-k">{P.time[lang]}</p>
       <h1 class="d8-h1 dp8-top__t" id="dpTitle">{D.title}</h1>
       <p class="dp8-top__s">{D.tag[lang]}</p>
       <div class="dp8-top__go">
-        <AppBook target={first.target} lang={lang} data-book-at="dest-hero">{book}</AppBook>
+        <AppBook {...top} lang={lang} data-book-at="dest-hero">{book}</AppBook>
         <a class="d8-link dp8-top__l" href="#price">{L('この行き先の料金', 'Prices for this trip')}</a>
       </div>
     </div>
   </section>
 
-  <AppTabs label={L('このページの中', 'On this page')} items={tabs} price={first.short} pin>
-    <AppBook target={first.target} lang={lang} small data-book-at="dest-tabs">{book}</AppBook>
+  <AppTabs label={L('このページの中', 'On this page')} items={tabs} price={barPrice} pin>
+    <AppBook {...top} lang={lang} small data-book-at="dest-tabs">{book}</AppBook>
   </AppTabs>
 
   {/* 2. THE RIDE: 左に文と要点・右に写真（高さは左にそろう）・下に鎌倉からの道のり */}
@@ -114,7 +127,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
           {D.ride.cap && <figcaption>{D.ride.cap[lang]}</figcaption>}
         </figure>
       </div>
-      <ol class="dp10-way" style={`--n:${D.way.length}`} aria-label={L('鎌倉からの道のり', 'The way from Kamakura')}>
+      <ol class="dp10-way" style={`--n:${D.way.length}`} aria-label={town ? L('まわる順', 'The route') : L('鎌倉からの道のり', 'The way from Kamakura')}>
         {D.way.map((w) => (<li><b>{w.t[lang]}</b><small>{w.s[lang]}</small></li>))}
       </ol>
     </div>
@@ -123,7 +136,10 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   {/* 3. THE SPOTS */}
   <section class="d9-sec" id="spots" aria-labelledby="spots-t">
     <div class="d9-wrap">
-      <div class="d9-head"><h2 class="d9-h2" id="spots-t">THE SPOTS.</h2><p class="d9-lead">{L('立ち寄る場所。', 'Where to stop.')}</p></div>
+      <div class:list={['d9-head', town && 'dp10-h']}>
+        <div><h2 class="d9-h2" id="spots-t">THE SPOTS.</h2><p class="d9-lead">{L('立ち寄る場所。', 'Where to stop.')}</p></div>
+        {town && <a class="d9-link" href={localePath('/spots', lang) + '/#ebike'}>{L('E-BIKE で行ける場所', 'All e-bike spots')}</a>}
+      </div>
       <div class:list={['dp10-spots', !D.shot && 'is-flat']}>
         {D.shot && (
           <figure class="dp10-shot">
@@ -151,22 +167,25 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   <section class="d9-sec" id="price" aria-labelledby="price-t">
     <div class="d9-wrap">
       <div class="d9-head dp10-h">
-        <div><h2 class="d9-h2" id="price-t">PRICE.</h2><p class="d9-lead">{L('この行き先に合う長さ。どの車両も同じ料金で、税込みです。', 'Lengths that fit this trip. Same price for every bike, tax included.')}</p></div>
-        <a class="d9-link" href={localePath('/chopper', lang) + '/#price'}>{L('すべての料金', 'All prices')}</a>
+        <div><h2 class="d9-h2" id="price-t">PRICE.</h2><p class="d9-lead">{town ? L('鎌倉をまわるのに合う長さ。税込みです。', 'Lengths that fit a day in Kamakura. Tax included.') : L('この行き先に合う長さ。どの車両も同じ料金で、税込みです。', 'Lengths that fit this trip. Same price for every bike, tax included.')}</p></div>
+        <a class="d9-link" href={town ? localePath('/ebike', lang) + '/#price' : localePath('/chopper', lang) + '/#price'}>{town ? L('E-BIKE のすべての料金', 'All e-bike prices') : L('すべての料金', 'All prices')}</a>
       </div>
-      <ul class="cpp10__days dp10-plans">
-        {plans.map((x, i) => (
-          <li>
-            <BookButton target={x.target} class={i === recI ? 'cpp10__c is-ink' : 'cpp10__c'} data-book-at="dest-price">
-              <span class="cpp10__k"><b>{x.n}</b> {x.u}</span>
-              <span class="cpp10__n">{x.t}</span>
-              <span class="cpp10__p">{yen(x.yen)}</span>
-              <span class="cpp10__go"><span>{L('空いてる日を見る', 'Check open dates')}</span><i aria-hidden="true">→</i></span>
-            </BookButton>
-          </li>
-        ))}
-      </ul>
-      <p class="d9-note dp10-note">{L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride lesson are included. Gas and tolls are extra.')}</p>
+      {groups.map((g) => (<Fragment>
+        {g.t && <div class="cpp10__h" id={g.id}><h3>{g.t}</h3><p>{g.d}</p></div>}
+        <ul class="cpp10__days dp10-plans">
+          {g.l.map((x, i) => (
+            <li>
+              <BookButton target={x.target} class={i === g.rec ? 'cpp10__c is-ink' : 'cpp10__c'} data-book-at={g.at}>
+                <span class="cpp10__k"><b>{x.n}</b> {x.u}</span>
+                <span class="cpp10__n">{x.t}</span>
+                <span class="cpp10__p">{yen(x.yen)}</span>
+                <span class="cpp10__go"><span>{L('空いてる日を見る', 'Check open dates')}</span><i aria-hidden="true">→</i></span>
+              </BookButton>
+            </li>
+          ))}
+        </ul>
+      </Fragment>))}
+      <p class="d9-note dp10-note">{town ? L('どちらもヘルメットが入っています。CHOPPER はガソリンと高速の料金が別です。', 'A helmet is included with both. For the chopper, gas and tolls are extra.') : L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride lesson are included. Gas and tolls are extra.')}</p>
     </div>
   </section>
 
@@ -175,7 +194,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
     <div class="d9-wrap">
       <div class="d9-head dp10-h">
         <div><h2 class="d9-h2" id="care-t">ON THE ROAD.</h2><p class="d9-lead">{L('この道で気をつけること。', 'What to watch for on this road.')}</p></div>
-        <a class="d9-link" href={guide}>{L('ライドガイドを読む', 'Read the ride guide')}</a>
+        {town ? <a class="d9-link" href={localePath('/ebike-rules', lang) + '/'}>{L('E-BIKE の交通ルール', 'E-bike road rules')}</a> : <a class="d9-link" href={guide}>{L('ライドガイドを読む', 'Read the ride guide')}</a>}
       </div>
       <ul class="dp10-road">
         {D.road.map((r) => (
@@ -185,7 +204,8 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
     </div>
   </section>
 
-  {/* 6. 車両の棚（/chopper/ と同じ部品） */}
+  {/* 6. 車両の棚（/chopper/ と同じ部品）。鎌倉は乗り物の2枚のカード */}
+  {town ? <RideCta lang={lang} at="dest" title="PICK YOUR RIDE." sub={L('乗り物を選んで、空いてる日を見る。', 'Pick a ride and check open dates.')} /> : (<Fragment>
   <section class="d9-sec dp8-pick" id="pick" aria-labelledby="pick-t" data-bar-away>
     <div class="d9-wrap">
       <div class="d9-head dp10-h">
@@ -210,6 +230,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   <section class="d9-sec" id="how" aria-labelledby="how-t">
     <div class="d9-wrap"><HowToBook10 lang={lang} target={first.target} at="dest-how" /></div>
   </section>
+  </Fragment>)}
 
   {/* 9. ほかの行き先 */}
   <section class="d9-sec" id="more" aria-labelledby="more-t">
@@ -223,11 +244,13 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   </section>
 
   {/* 10. DM */}
-  <Ask lang={lang} links={{ price: '#price', license: '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={['chopper']} />
+  <Ask lang={lang} links={{ price: '#price', license: town ? localePath('/chopper', lang) + '/#licenseCheck' : '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={town ? ['chopper', 'ebike'] : ['chopper']} />
 
-  <AppBar label={L('予約', 'Booking')} name="CHOPPER" price={first.short}>
-    <AppBook target={first.target} lang={lang} data-book-at="dest-bar">{book}</AppBook>
-  </AppBar>
+  {town ? <AppBar pick lang={lang} label={L('予約', 'Booking')} /> : (
+    <AppBar label={L('予約', 'Booking')} name="CHOPPER" price={first.short}>
+      <AppBook target={first.target} lang={lang} data-book-at="dest-bar">{book}</AppBook>
+    </AppBar>
+  )}
 
   <style is:global>
     /* 行き先のページの並べ方（.dp10-*＝12/23・.dp8-*＝トップと車両の棚）。カード（cpp10）と予約の流れ（h2b10）は src/styles/d10a.css */
@@ -334,6 +357,22 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
     .dp8-top__l { display: inline-flex; align-items: center; min-height: 44px; color: #FAF8F5; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
     .dp8-top__l:focus-visible { outline-color: #FAF8F5; }
 
+
+    /* 写真の無い行き先のトップ（W148）: スマホ＝地図の下に字・1024px〜 左に字・右に地図（画面の右の端まで） */
+    .dp8-top.is-map { display: block; height: auto; min-height: 0; max-height: none; background: var(--br-paper, #fff); color: var(--br-ink); }
+    .dp8-top.is-map::after { content: none; }
+    .dp10-map { aspect-ratio: 5 / 4; overflow: hidden; }
+    .is-map .dp8-top__in { padding-top: 24px; padding-bottom: 28px; }
+    .is-map .dp10-k { color: var(--br-red); text-shadow: none; }
+    .is-map :is(.dp8-top__t, .dp8-top__s, .dp8-top__l) { color: var(--br-ink); }
+    .is-map .dp8-top__l:focus-visible { outline-color: var(--br-ink); }
+    @media (min-width: 768px) and (max-width: 1023px) { .dp10-map { aspect-ratio: 2 / 1; } }
+    @media (min-width: 1024px) {
+      .dp8-top.is-map { display: flex; align-items: center; height: min(74vh, 640px); min-height: 520px; }
+      .dp10-map { position: absolute; inset: 0 0 0 46%; aspect-ratio: auto; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%); mask-image: linear-gradient(to right, transparent, #000 14%); }
+      .is-map .dp8-top__in { width: 100%; padding-block: 40px; }
+      .is-map .dp8-top__in > * { max-width: 42%; }
+    }
 
     /* ---- 7. PICK YOUR RIDE（/chopper/ の棚と同じ形） ---- */
     .dp8-pick__ctl { display: flex; align-items: center; gap: 8px; }

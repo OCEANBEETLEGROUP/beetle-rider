@@ -6,18 +6,20 @@
  *   <PlaceCard href="/hakone/" src="/assets/d9/dest/hak_lake.webp" srcset={…} name="HAKONE" desc="Lake Ashi and mountain passes" time="90 min from Kamakura" plan="8H ¥34,000" alt="…" />
  * time＝鎌倉からの時間（「鎌倉から90分」「90 min from Kamakura」と、どこからかを書く）・plan＝プランの時間（と値段）。前の meta（[{t}]）・below も同じ1行に出る
  * size（pl・pm・pw）は前の呼び方のために受け取るだけ（形は変わらない）
+ * big＝写真2枚分の大きいカード（W154・12/23）。<ul class="d9-places is-3 has-big"> の中で使う: PC は横2マス（高さは隣の1枚と同じ）・768〜1023px は横いっぱい・スマホは正方形で背が高い。
+ *   has-big の並びは、枚数＋big の数が3の倍数になるように入れる（欠けたマスを作らない）。768〜1023px は最後の1枚も横いっぱい（小さいカードが奇数のとき）
  * 🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）は値段・車両の名前・予約のボタンと同じカードに置かない
  */
 interface Meta { i?: string; t: string; }
-interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; desc?: string; time?: string; plan?: string; meta?: Meta[]; below?: string; eager?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
-const { size: _size, href, src, srcset, pos, sizes, alt = '', name, jp = false, desc, time, plan, meta = [], below, eager = false, tag = 'li', class: klass, ...rest } = Astro.props;
+interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; desc?: string; time?: string; plan?: string; meta?: Meta[]; below?: string; eager?: boolean; big?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
+const { size: _size, href, src, srcset, pos, sizes, alt = '', name, jp = false, desc, time, plan, meta = [], below, eager = false, big = false, tag = 'li', class: klass, ...rest } = Astro.props;
 const Wrap = tag;
 const Inner = href ? 'a' : 'div';
 const sz = sizes ?? '(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw';
 const parts = [time, plan].filter(Boolean) as string[];
 const line = parts.length ? parts.join(' · ') : meta.length ? meta.map((m) => m.t).join(' · ') : below;
 ---
-<Wrap class={klass}>
+<Wrap class:list={[klass, big && 'is-big']}>
   <Inner class="d9-place" href={href} {...rest}>
     <span class="d9-place__ph">
       <img src={src} srcset={srcset} style={pos ? `object-position: ${pos}` : undefined} sizes={srcset ? sz : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height="600" />
@@ -30,3 +32,28 @@ const line = parts.length ? parts.join(' · ') : meta.length ? meta.map((m) => m
     {href && <span class="d9-place__go" aria-hidden="true">→</span>}
   </Inner>
 </Wrap>
+
+<style is:global>
+  /* 大きいカード（W154）。普通のカードの形は d9.css の C3 のまま */
+  @media (max-width: 767px) {
+    .d9-places > .is-big .d9-place__ph { aspect-ratio: 1; }
+    .d9-places > .is-big .d9-place__t { font-size: 38px; }
+    html[lang="ja"] .d9-places > .is-big .d9-place__t.d9-jp { font-size: 28px; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .d9-places.has-big > :is(.is-big, :last-child) { grid-column: 1 / -1; }
+    .d9-places.has-big > :is(.is-big, :last-child) .d9-place__ph { aspect-ratio: 2 / 1; }
+    .d9-places > .is-big .d9-place__t { font-size: 42px; }
+    html[lang="ja"] .d9-places > .is-big .d9-place__t.d9-jp { font-size: 30px; }
+  }
+  @media (min-width: 1024px) {
+    .d9-places.has-big > .is-big { grid-column: span 2; }
+    .d9-places.has-big > .is-big :is(.d9-place, .d9-place__ph) { height: 100%; }
+    .d9-places.has-big > .is-big .d9-place__ph { aspect-ratio: auto; }
+    .d9-places.has-big > .is-big .d9-place__in { padding: 28px; gap: 8px; }
+    .d9-places > .is-big .d9-place__t { font-size: 52px; }
+    html[lang="ja"] .d9-places > .is-big .d9-place__t.d9-jp { font-size: 34px; }
+    .d9-places > .is-big .d9-place__d { font-size: 16px; }
+    .d9-places > .is-big .d9-place__meta { font-size: 15px; }
+  }
+</style>

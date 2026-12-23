@@ -1,0 +1,59 @@
+---
+/**
+ * DestMap: 写真の無い行き先（小田原・熱海・三浦・12/23 W148）のトップに置く地図。THE ROAD と同じ陸と道（RoadBase）を、鎌倉とその場所が入る所だけ切り出し、行く道だけ赤くする。
+ *   行き先のカードとポップアップの絵（public/assets/dest/map_*.webp）も、この部品を撮った物（道具: ~/brdesign_work/1223eve/tools/mapshot.js・見せる所は data-card）。
+ *   写真が来たら destinations10.ts に hero を書く（このトップは使われなくなる）。
+ */
+import RoadBase from './RoadBase.astro';
+interface Props { place: 'odawara' | 'atami' | 'miura'; label: string }
+const { place, label } = Astro.props;
+// v＝見せる所（x y 幅 高さ）・card＝カードの絵の見せる所（下の半分は字が重なるので場所は上に）・u＝字の大きさ・p＝印（x,y,名前,字の寄せ,ずらし,時間）
+const M = {
+  odawara: { v: '285 330 520 416', card: '312 376 480 360', u: 1, p: [{ x: 348.4, y: 517.6, n: 'ODAWARA', t: '60 MIN', dx: 24, dy: 30 }], s: [{ x: 346.5, y: 602.6, n: 'ATAMI', dx: 18, dy: 6 }, { x: 557, y: 474, n: 'ENOSHIMA', dx: -10, dy: 56 }] },
+  atami: { v: '285 350 520 416', card: '210 348 720 540', u: 1, p: [{ x: 346.5, y: 602.6, n: 'ATAMI', t: '90 MIN', dx: 24, dy: 8 }], s: [{ x: 348.4, y: 517.6, n: 'ODAWARA', dx: 20, dy: 26 }, { x: 557, y: 474, n: 'ENOSHIMA', dx: -10, dy: 56 }] },
+  miura: { v: '590 392 360 288', card: '440 348 760 570', u: .69, p: [{ x: 818.8, y: 622.6, n: 'MIURA', t: '70 MIN', dx: -46, dy: 2, a: 'end' }], s: [{ x: 770.3, y: 569.5, n: 'ZUSHI · HAYAMA', dx: -14, dy: 20, a: 'end' }] },
+}[place] as { v: string; card: string; u: number; p: any[]; s: any[] };
+---
+<svg class={`dm10 dm10--${place}`} viewBox={M.v} data-card={M.card} preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={label} style={`--u:${M.u}`}>
+  <RoadBase part="land" />
+  <RoadBase part="roads" />
+  {/* 店から海までは2本の道（kw・ke）が重なり、墨の ke が上に来る＝西へ行くときはここだけ赤で上から引く */}
+  {place !== 'miura' && <path class="dm10-way" d="M706,444L676.6,513.6" />}
+  {M.s.map((q) => (<g>
+    <circle class="dm10-dot" cx={q.x} cy={q.y} r={5 * M.u} />
+    <text class="dm10-s" x={q.x + q.dx} y={q.y + q.dy} text-anchor={q.a}>{q.n}</text>
+  </g>))}
+  {M.p.map((q) => (<g>
+    <circle class="dm10-ring" cx={q.x} cy={q.y} r={19 * M.u} />
+    <circle class="dm10-pin" cx={q.x} cy={q.y} r={9 * M.u} />
+    <text class="dm10-n" x={q.x + q.dx} y={q.y + q.dy} text-anchor={q.a}>{q.n}</text>
+    <text class="dm10-t" x={q.x + q.dx} y={q.y + q.dy + 21 * M.u} text-anchor={q.a}>{q.t}</text>
+  </g>))}
+  <g transform={`translate(706 444) scale(${M.u}) translate(-706 -444)`}>
+    <path class="dm10-seal-u" d="M681,423L689,427.5L723,427.5L731,423L729.5,431L682.5,431ZM687,431L725,431L725,434.5L687,434.5ZM688,440.5L724,440.5L724,444.5L688,444.5ZM691.5,434.5L696,434.5L696.8,466L691.2,466ZM716,434.5L720.5,434.5L720.8,466L715.2,466ZM704,434.5L708,434.5L708,440.5L704,440.5Z" />
+    <path class="dm10-seal" d="M681,423L689,427.5L723,427.5L731,423L729.5,431L682.5,431ZM687,431L725,431L725,434.5L687,434.5ZM688,440.5L724,440.5L724,444.5L688,444.5ZM691.5,434.5L696,434.5L696.8,466L691.2,466ZM716,434.5L720.5,434.5L720.8,466L715.2,466ZM704,434.5L708,434.5L708,440.5L704,440.5Z" />
+    <text class="dm10-n" x="706" y="412" text-anchor="middle">KAMAKURA</text>
+  </g>
+</svg>
+<style is:global>
+  .dm10 { display: block; width: 100%; height: 100%; background: var(--br-paper, #fff); }
+  .dm10 .r4-land { fill: var(--map-land); stroke: var(--map-land); stroke-width: 1.6px; stroke-linejoin: round; }
+  .dm10 :is(.r4-coast, .r4-isl) { fill: none; stroke: var(--map-ink); stroke-width: calc(1.3px * var(--u)); stroke-linejoin: round; }
+  .dm10 .r4-isl { fill: var(--map-land); }
+  .dm10 .r4-u { fill: none; stroke: var(--map-land); stroke-width: calc(8px * var(--u)); stroke-linecap: round; stroke-linejoin: round; }
+  .dm10 .r4-o { fill: none; stroke: var(--map-ink); stroke-width: calc(3.5px * var(--u)); stroke-linecap: round; stroke-linejoin: round; }
+  .dm10 .r4-r { display: none; }
+  /* 行く道だけ赤く太く */
+  :is(.dm10--odawara :is([data-seg="kw"], [data-seg="wo"]), .dm10--atami :is([data-seg="kw"], [data-seg="wo"], [data-seg="at"]), .dm10--miura :is([data-seg="ke"], [data-seg="mi"])) { .r4-o { stroke: var(--map-red); stroke-width: calc(8px * var(--u)); } .r4-u { stroke: none; } }
+  .dm10-way { fill: none; stroke: var(--map-red); stroke-width: 8px; stroke-linecap: round; }
+  .dm10-dot { fill: var(--map-land); stroke: var(--map-ink); stroke-width: calc(2px * var(--u)); }
+  .dm10-ring { fill: var(--map-red-ring); }
+  .dm10-pin, .dm10-seal { fill: var(--map-red); }
+  .dm10-seal-u { fill: none; stroke: var(--map-land); stroke-width: 5.5; stroke-linejoin: round; }
+  .dm10 text { font-family: var(--font-map); letter-spacing: var(--map-ls); text-transform: uppercase; fill: var(--map-ink); }
+  .dm10 g[transform] text { paint-order: stroke; stroke: var(--map-land); stroke-width: 7px; stroke-linejoin: round; }
+  .dm10 .dm10-n { font-size: calc(27px * var(--u)); }
+  .dm10 g[transform] .dm10-n { font-size: 27px; }
+  .dm10 .dm10-s { font-size: calc(18px * var(--u)); }
+  .dm10 .dm10-t { font-family: var(--font-body); font-weight: 600; letter-spacing: .02em; font-size: calc(16px * var(--u)); }
+</style>

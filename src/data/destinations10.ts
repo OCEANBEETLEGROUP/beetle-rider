@@ -1,12 +1,16 @@
 /**
- * 行き先のページ9つの中身（12/23・W114）。DestinationPage がここだけを読む。
+ * 行き先のページ13の中身（12/23・W114・W148）。DestinationPage がここだけを読む。
  *   箱根・富士・東京の夜の文は前の DATA のまま（言い方をそろえた所だけ直した）。横浜・大黒・江ノ島・逗子葉山・横須賀・下田は 12/23 に新しく書いた。
  *   名前・時間・カードの写真は places10.ts、値段は prices.ts。
  *   事実の出どころ（距離・時間・立ち寄り先）は ~/brdesign_work/1223day/NOTES_1.md の表。確かめられない物は書かない（二輪の駐輪場・ETC の割引など）。
+ *   12/23 夕（W148）: 小田原・熱海・三浦・鎌倉を足した。事実の出どころは ~/brdesign_work/1223eve/NOTES_places.md。
+ *     小田原・熱海・三浦はその場所の写真がまだ無い＝hero を書かず map を書く（トップが THE ROAD と同じ線の地図になる）。写真が来たら hero を書けば写真のトップに替わる。
+ *     鎌倉は ebike を書く（値段が E-BIKE と CHOPPER の2段・車両の棚と予約の流れの代わりに乗り物の2枚のカード）。
  *   長さ（plans）の割り当ては AI の目安（往復の時間から）。店は 10:00〜18:00 なので、夜の行き先は2日から。
  */
+import { rs } from '../lib/rs';
 type T = { ja: string; en: string };
-export type DestId = 'hakone' | 'fuji' | 'nightrun' | 'yokohama' | 'daikoku' | 'enoshima' | 'zushihayama' | 'yokosuka' | 'shimoda';
+export type DestId = 'hakone' | 'fuji' | 'nightrun' | 'yokohama' | 'daikoku' | 'enoshima' | 'zushihayama' | 'yokosuka' | 'shimoda' | 'odawara' | 'atami' | 'miura' | 'kamakura';
 interface Photo { src: string; srcset?: string; pos: string; alt: T; cap?: T }
 export interface Dest10 {
   /** places10.ts の id（名前・時間・値段のカード） */
@@ -16,7 +20,11 @@ export interface Dest10 {
   og: string;
   tag: T;
   intro: T;
-  hero: Photo;
+  /** トップの写真。無いときは map（DestMap の場所）を書く */
+  hero?: Photo;
+  map?: 'odawara' | 'atami' | 'miura';
+  /** E-BIKE でも行ける場所（鎌倉）。長さ3つ */
+  ebike?: { h: 2 | 4 | 8; rec?: true; t: T }[];
   /** 要点の行（ピクトの名前と文） */
   facts: { i: string; t: T }[];
   /** 鎌倉からの道のり（左から順） */
@@ -32,6 +40,7 @@ export interface Dest10 {
   near: string[];
 }
 const dst = (n: string) => ({ src: `/assets/dest/${n}.webp`, srcset: `/assets/dest/${n}.webp 900w, /assets/dest/${n}@1800.webp 1800w` });
+const route = (n: string) => ({ src: `/assets/route/${n}.webp`, srcset: rs(`/assets/route/${n}.webp`) });
 const d9 = (n: string) => ({ src: `/assets/d9/dest/${n}.webp`, srcset: `/assets/d9/dest/${n}.webp 800w, /assets/d9/dest/${n}@1600.webp 1600w` });
 const run = (n: string) => ({ src: `/assets/after-run/d8/${n}.webp`, srcset: `/assets/after-run/d8/${n}-800.webp 800w, /assets/after-run/d8/${n}.webp 1600w` });
 const promo = (n: string) => ({ src: `/assets/chopper/promo/${n}.webp` });
@@ -56,7 +65,7 @@ export const dest10: Record<DestId, Dest10> = {
       ja: '134号線を西へ約45km。海を離れて峠に入り、ターンパイクを上ると、芦ノ湖と相模湾が見えます。日帰りで温泉に入って帰ることも、湖のそばに1泊することもできます。',
       en: 'Forty-five kilometers west on Route 134, then the road leaves the sea and climbs. Up the Turnpike, Lake Ashi and Sagami Bay spread out below. Soak in an onsen and ride home, or stay the night by the lake.',
     },
-    hero: { ...dst('hakone'), pos: '50% 40%', alt: { ja: '芦ノ湖に立つ箱根神社の鳥居', en: 'The torii gate of Hakone Shrine on Lake Ashi' } },
+    hero: { ...route('HAKONE'), pos: '50% 38%', alt: { ja: '芦ノ湖に立つ箱根神社の鳥居', en: 'The torii gate of Hakone Shrine on Lake Ashi' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から片道 約45km・90分', en: 'About 45km, 90 min one way from Kamakura' } },
       { i: 'tag', t: { ja: 'ターンパイクなどの料金所は、現金も持っていってください', en: 'Carry cash: some toll gates are cash-only' } },
@@ -84,7 +93,7 @@ export const dest10: Record<DestId, Dest10> = {
     ],
     road: [TOLL, FUEL, CASH('箱根方面は、カードが使えない料金所や店があります。', 'Some toll gates and shops near Hakone are cash-only.')],
     pick: { ja: '日帰りは8時間、泊まるなら2日のプランで予約します。', en: 'Day trip: 8 hours. Staying overnight: the 2-day plan.' },
-    near: ['fuji', 'shimoda', 'enoshima'],
+    near: ['odawara', 'fuji', 'atami'],
   },
 
   fuji: {
@@ -290,7 +299,7 @@ export const dest10: Record<DestId, Dest10> = {
     ],
     road: [NOTOLL, FUEL, { i: 'clock', t: { ja: '混む時間', en: 'Traffic' }, d: { ja: '週末と夏の134号線は混みます。朝のうちが走りやすい道です。', en: 'Route 134 gets busy on weekends and in summer. Mornings are easier.' }, to: 'top' }],
     pick: { ja: '4時間のプランで行けます。', en: 'The 4-hour plan is enough.' },
-    near: ['hayama', 'hakone', 'yokohama'],
+    near: ['kamakura', 'hayama', 'odawara'],
   },
 
   zushihayama: {
@@ -331,7 +340,7 @@ export const dest10: Record<DestId, Dest10> = {
     ],
     road: [NOTOLL, FUEL, { i: 'pin', t: { ja: '細い道', en: 'Narrow roads' }, d: { ja: '葉山の海沿いは道が細く、バスも通ります。速度を落として走ります。', en: 'The Hayama coast road is narrow and buses use it. Keep your speed down.' }, to: 'top' }],
     pick: { ja: '4時間のプランで行けます。', en: 'The 4-hour plan is enough.' },
-    near: ['yokosuka', 'enoshima', 'yokohama'],
+    near: ['miura', 'yokosuka', 'kamakura'],
   },
 
   yokosuka: {
@@ -375,7 +384,7 @@ export const dest10: Record<DestId, Dest10> = {
       { i: 'camera', t: { ja: '基地のまわり', en: 'Near the bases' }, d: { ja: '基地の中には入れません。船は公園から見てください。', en: 'The bases are closed to visitors. See the ships from the park.' }, to: 'top' },
     ],
     pick: { ja: '日帰りは6時間のプランで予約します。', en: 'For the day: the 6-hour plan.' },
-    near: ['hayama', 'yokohama', 'daikoku'],
+    near: ['miura', 'hayama', 'yokohama'],
   },
 
   shimoda: {
@@ -416,6 +425,176 @@ export const dest10: Record<DestId, Dest10> = {
     ],
     road: [TOLL, { ...FUEL, d: { ja: '山と海の道は店が少なくなります。半分になる前に入れます。', en: 'Stations are fewer along the coast and hills. Fill up before half empty.' } }, { i: 'clock', t: { ja: '日があるうちに', en: 'Ride in daylight' }, d: { ja: '山の道は夜は暗くなります。朝に出て、夕方までに着く予定にします。', en: 'Mountain roads get dark. Leave in the morning and arrive by evening.' }, to: 'top' }],
     pick: { ja: '下田は2日のプラン（1泊2日から）で予約します。', en: 'Shimoda: the 2-day plan or longer.' },
-    near: ['hakone', 'fuji', 'enoshima'],
+    near: ['atami', 'hakone', 'fuji'],
+  },
+
+  odawara: {
+    place: 'odawara', title: 'ODAWARA', og: '/assets/after-run/d8/run-p02.webp', map: 'odawara',
+    meta: {
+      title: { ja: '小田原ツーリング｜お城と漁港、西湘の海｜BEETLE RIDER 鎌倉', en: 'Odawara by Chopper: Castle & Fishing Port｜BEETLE RIDER Kamakura' },
+      desc: { ja: '鎌倉からチョッパーで小田原へ約60分。相模湾が見える小田原城、漁港の駅 TOTOCO小田原、石垣山一夜城。日帰りは6時間のプラン。', en: 'Ride about 60 minutes from Kamakura to Odawara: the castle with a view of Sagami Bay, the TOTOCO fishing port and Ishigakiyama. A 6-hour day.' },
+    },
+    tag: { ja: 'お城と漁港の町・日帰りできます', en: 'A castle and a fishing port. A day trip is OK.' },
+    intro: {
+      ja: '134号線を西へ、海を左に見ながら走りつづけると、お城の町に着きます。天守閣の上からは相模湾が見え、漁港では魚の昼ごはんが食べられます。箱根や熱海へ行く道の分かれ目でもあるので、行きか帰りに寄るのもおすすめです。',
+      en: 'Keep going west on Route 134 with the sea on your left, and you reach a castle town. From the top of the keep you can see Sagami Bay, and the fishing port is the place for a seafood lunch. The roads to Hakone and Atami split here, so it also makes a good stop on the way.',
+    },
+    facts: [
+      { i: 'road', t: { ja: '鎌倉から片道 約40km・60分（西湘バイパスを使う道）', en: 'About 40km, 60 min one way by the Seisho Bypass' } },
+      { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約1時間半', en: 'Part of the Seisho Bypass is tolled. Regular roads only: about 90 min.' } },
+      { i: 'clock', t: { ja: '日帰りは6時間のプランがちょうどよい長さです', en: 'The 6-hour plan is about right for the day' } },
+    ],
+    way: [
+      start,
+      { t: { ja: '国道134号', en: 'Route 134' }, s: { ja: '江ノ島を過ぎて西へ', en: 'West, past Enoshima' } },
+      { t: { ja: '西湘バイパス', en: 'Seisho Bypass' }, s: { ja: '海のすぐ横の道', en: 'Right beside the sea' } },
+      { t: { ja: '小田原', en: 'Odawara' }, s: { ja: '鎌倉から60分', en: '60 min from Kamakura' } },
+    ],
+    ride: { ...run('run-p02'), pos: '50% 60%', alt: { ja: '海沿いの道に並んで止まるチョッパー', en: 'Choppers lined up on a road by the sea' }, cap: { ja: '海沿いの道でひと休み。BEETLE RUN（2026年12月8日）', en: 'A stop on the coast road. BEETLE RUN, Dec 8, 2026.' } },
+    spots: [
+      { name: { ja: '小田原城', en: 'Odawara Castle' }, desc: { ja: '天守閣のいちばん上から相模湾が見えます。開いているのは9:00〜17:00です。', en: 'See Sagami Bay from the top of the keep. Open 9:00 to 17:00.' } },
+      { name: { ja: '漁港の駅 TOTOCO小田原', en: 'TOTOCO Odawara' }, desc: { ja: '小田原漁港の、魚の市場と食堂です。昼ごはんにおすすめです。', en: 'A fish market and restaurants at Odawara fishing port. Good for lunch.' } },
+      { name: { ja: '石垣山一夜城', en: 'Ishigakiyama Castle Ruins' }, desc: { ja: '1590年に豊臣秀吉が小田原を攻めるために築いた城の跡です。海と町を見下ろせます。', en: 'Ruins of the hilltop castle Hideyoshi built in 1590 to take Odawara. Look down on the town and the sea.' } },
+      { name: { ja: '箱根へ上る', en: 'Up to Hakone' }, href: '/hakone', desc: { ja: 'ターンパイクの入口は小田原です。30分ほど上ると箱根に着きます。', en: 'The Turnpike starts in Odawara. Hakone is about 30 minutes up the hill.' } },
+    ],
+    plans: [
+      { h: 4, t: { ja: 'お城を見て帰る', en: 'The castle and back' } },
+      { h: 6, rec: true, t: { ja: 'お城と、漁港で昼ごはん', en: 'The castle and lunch at the port' } },
+      { h: 8, t: { ja: '小田原と箱根', en: 'Odawara and Hakone' } },
+    ],
+    road: [TOLL, FUEL, { i: 'clock', t: { ja: '混む時間', en: 'Traffic' }, d: { ja: '週末と夏の134号線は混みます。帰りは30分長めにみてください。', en: 'Route 134 is busy on weekends and in summer. Allow 30 extra minutes for the ride home.' }, to: 'top' }],
+    pick: { ja: '日帰りは6時間のプランで予約します。', en: 'For the day: the 6-hour plan.' },
+    near: ['hakone', 'atami', 'enoshima'],
+  },
+
+  atami: {
+    place: 'atami', title: 'ATAMI', og: '/assets/after-run/d8/run-p03.webp', map: 'atami',
+    meta: {
+      title: { ja: '熱海ツーリング｜海沿いの道と温泉の町｜BEETLE RIDER 鎌倉', en: 'Atami by Chopper: Coast Road & Hot Springs｜BEETLE RIDER Kamakura' },
+      desc: { ja: '鎌倉からチョッパーで熱海へ約90分。サンビーチ、來宮神社の大楠、起雲閣、錦ヶ浦。日帰りは8時間、温泉に泊まるなら2日のプラン。', en: 'Ride about 90 minutes from Kamakura to Atami: Sun Beach, the giant camphor tree at Kinomiya Shrine, Kiunkaku and Nishikigaura. 8 hours, or stay the night.' },
+    },
+    tag: { ja: '海の温泉町・日帰りも1泊も', en: 'A seaside onsen town. A day or a night.' },
+    intro: {
+      ja: '小田原を過ぎると、道は山と海の間に入ります。右に崖、左に相模湾を見ながら南へ下ると、砂浜のすぐ後ろに宿が並ぶ町が見えてきます。昼に着いて浜と神社をまわり、帰る前に温泉へ。泊まれば、夜に明かりのつく浜も歩けます。',
+      en: 'After Odawara the road squeezes between the mountains and the sea. Cliffs on your right, Sagami Bay on your left, then a town of hotels rising right behind the beach. Arrive by noon, see the beach and the shrine, and take a hot spring bath before you ride home. Stay the night and you can walk the beach when it lights up.',
+    },
+    facts: [
+      { i: 'road', t: { ja: '鎌倉から片道 約61km・90分（西湘バイパスを使う道）', en: 'About 61km, 90 min one way by the Seisho Bypass' } },
+      { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約2時間', en: 'Part of the Seisho Bypass is tolled. Regular roads only: about 2 hours.' } },
+      { i: 'clock', t: { ja: '日帰りは8時間。泊まるなら2日のプランです', en: 'Day trip: 8 hours. Stay the night: 2-day plan.' } },
+    ],
+    way: [
+      start,
+      { t: { ja: '国道134号', en: 'Route 134' }, s: { ja: '海沿いを西へ', en: 'West along the sea' } },
+      { t: { ja: '小田原', en: 'Odawara' }, s: { ja: '鎌倉から60分', en: '60 min from Kamakura' } },
+      { t: { ja: '国道135号', en: 'Route 135' }, s: { ja: '山と海の間を南へ', en: 'South, between hills and sea' } },
+      { t: { ja: '熱海', en: 'Atami' }, s: { ja: '鎌倉から90分', en: '90 min from Kamakura' } },
+    ],
+    ride: { ...run('run-p03'), pos: '50% 62%', alt: { ja: '海沿いの坂を走るチョッパーと、後ろに続く仲間', en: 'A chopper on a coast road with the pack behind' }, cap: { ja: '海沿いの坂道を走る。BEETLE RUN（2026年12月8日）', en: 'Riding a coast road. BEETLE RUN, Dec 8, 2026.' } },
+    spots: [
+      { name: { ja: '熱海サンビーチ', en: 'Atami Sun Beach' }, desc: { ja: 'ヤシの木が並ぶ砂浜です。日が沈むと22時まで明かりがつきます。', en: 'A sandy beach lined with palm trees, lit up from sunset to 22:00.' } },
+      { name: { ja: '來宮神社', en: 'Kinomiya Shrine' }, desc: { ja: '樹齢2,100年を超える大楠があります。幹のまわりは約24m、国の天然記念物です。', en: 'Home to a camphor tree over 2,100 years old and about 24m around the trunk.' } },
+      { name: { ja: '起雲閣', en: 'Kiunkaku' }, desc: { ja: '1919年に建てられた別荘で、旅館だったころは太宰治も泊まりました。水曜は休みです。', en: 'A 1919 villa, later an inn where the writer Osamu Dazai stayed. Closed on Wednesdays.' } },
+      { name: { ja: '錦ヶ浦', en: 'Nishikigaura' }, desc: { ja: '高さ約80mの崖が約2km続く海岸です。駐車場が無いので、走りながら見ます。', en: 'About 2km of cliffs, 80m high. There is no parking, so take it in as you ride past.' } },
+    ],
+    plans: [
+      { h: 8, rec: true, t: { ja: '浜と神社、日帰りの温泉', en: 'The beach, the shrine and a bath' } },
+      { d: 2, t: { ja: '熱海の温泉に1泊', en: 'One night in an Atami onsen' } },
+      { d: 3, t: { ja: '熱海から伊豆の南まで', en: 'Atami, then down to southern Izu' } },
+    ],
+    road: [TOLL, { ...FUEL, d: { ja: 'タンクは小さい（6〜8.5L）。小田原で一度入れておくと安心です。', en: 'Small tank (6 to 8.5 L). Fill up once in Odawara to be safe.' } }, { i: 'clock', t: { ja: '帰りの時間', en: 'Time to leave' }, d: { ja: '日帰りは18時までに店へ。週末と夏の134号線は混むので、15時半には熱海を出ます。', en: 'Day trips return by 18:00. Route 134 is busy on weekends and in summer, so leave Atami by 15:30.' }, to: 'top' }],
+    pick: { ja: '日帰りは8時間、温泉に泊まるなら2日のプランで予約します。', en: 'Day trip: the 8-hour plan. Onsen overnight: the 2-day plan.' },
+    near: ['odawara', 'shimoda', 'hakone'],
+  },
+
+  miura: {
+    place: 'miura', title: 'MIURA · MISAKI', og: '/assets/after-run/d8/run-p06.webp', map: 'miura',
+    meta: {
+      title: { ja: '三浦・三崎ツーリング｜まぐろの港と城ヶ島｜BEETLE RIDER 鎌倉', en: 'Miura & Misaki by Chopper: Tuna Port & Jogashima｜BEETLE RIDER Kamakura' },
+      desc: { ja: '鎌倉からチョッパーで三浦半島の南の端へ約70分。三崎港のまぐろ、城ヶ島の灯台と磯、宮川公園の風車、三浦海岸。料金所なし。', en: 'Ride about 70 minutes from Kamakura to the tip of the Miura Peninsula: tuna at Misaki Port, Jogashima island, the Miyagawa windmills and Miura Beach. No tolls.' },
+    },
+    tag: { ja: 'まぐろの港と島・日帰りできます', en: 'A tuna port and an island. A day trip is OK.' },
+    intro: {
+      ja: '葉山の先へ、134号線をそのまま南へ走ります。家が減って畑が増え、半島の終わりにまぐろの港が出てきます。昼は三崎でまぐろを食べ、橋を渡って城ヶ島へ。東京に近いのに、遠くまで来た気分になれる道です。',
+      en: 'Past Hayama, stay on Route 134 and keep going south. Houses give way to fields, and at the end of the peninsula there is a tuna port. Eat tuna in Misaki, then cross the bridge to Jogashima. It is close to Tokyo, but it feels far away.',
+    },
+    facts: [
+      { i: 'road', t: { ja: '鎌倉から三崎港まで片道 約29km・70分（国道134号）', en: 'About 29km, 70 min one way to Misaki Port by Route 134' } },
+      { i: 'toll', t: { ja: '料金所は通りません。城ヶ島の橋も無料です', en: 'No toll gates. The bridge to Jogashima is free too.' } },
+      { i: 'clock', t: { ja: '日帰りは6時間のプランがちょうどよい長さです', en: 'The 6-hour plan is about right for the day' } },
+    ],
+    way: [
+      start,
+      { t: { ja: '逗子・葉山', en: 'Zushi & Hayama' }, s: { ja: '鎌倉から15〜20分', en: '15 to 20 min from Kamakura' } },
+      { t: { ja: '国道134号', en: 'Route 134' }, s: { ja: '半島の西側を南へ', en: 'South down the west side' } },
+      { t: { ja: '三崎港', en: 'Misaki Port' }, s: { ja: '鎌倉から70分', en: '70 min from Kamakura' } },
+      { t: { ja: '城ヶ島', en: 'Jogashima' }, s: { ja: '橋を渡ってすぐ', en: 'Just over the bridge' } },
+    ],
+    ride: { ...run('run-p06'), pos: '50% 30%', alt: { ja: '海沿いの道で笑う2人乗りのチョッパー', en: 'Two riders laughing on one chopper by the sea' }, cap: { ja: '2人乗りで海沿いへ。BEETLE RUN（2026年12月8日）', en: 'Two up by the sea. BEETLE RUN, Dec 8, 2026.' } },
+    spots: [
+      { name: { ja: '三崎港・うらりマルシェ', en: 'Misaki Port & Urari Marche' }, desc: { ja: '1階でまぐろ、2階で三浦の野菜が買えます。港のまわりにはまぐろの店が並びます。', en: 'Tuna downstairs, Miura vegetables upstairs. Tuna restaurants line the streets around the port.' } },
+      { name: { ja: '城ヶ島', en: 'Jogashima' }, desc: { ja: '灯台が2つと、波がけずった岩の門があります。晴れた日は海の向こうに富士山が見えます。', en: 'Two lighthouses and a rock arch cut by the waves. Mt. Fuji across the sea on a clear day.' } },
+      { name: { ja: '宮川公園', en: 'Miyagawa Park' }, desc: { ja: '大きな風車が2つ立つ丘です。展望台から海が見えます。', en: 'A hill with two big wind turbines and a lookout over the sea.' } },
+      { name: { ja: '三浦海岸', en: 'Miura Beach' }, desc: { ja: '半島の東側の広い砂浜です。2月から3月は、近くで約1,000本の河津桜が咲きます。', en: 'A wide beach on the east side. About 1,000 early cherry trees bloom nearby from February to March.' } },
+    ],
+    plans: [
+      { h: 4, t: { ja: '三崎でまぐろを食べて帰る', en: 'Tuna in Misaki and back' } },
+      { h: 6, rec: true, t: { ja: '三崎と城ヶ島', en: 'Misaki and Jogashima' } },
+      { h: 8, t: { ja: '三浦海岸も入れて半島を1周', en: 'All the way around the peninsula' } },
+    ],
+    road: [NOTOLL, { ...FUEL, d: { ja: 'タンクは小さい（6〜8.5L）。半島の南に入る前に入れます。', en: 'Small tank (6 to 8.5 L). Fill up before the south end of the peninsula.' } }, { i: 'clock', t: { ja: '混む時間', en: 'Traffic' }, d: { ja: '週末と夏の134号線は混みます。朝に出るのがおすすめです。', en: 'Route 134 is busy on weekends and in summer. Leave in the morning.' }, to: 'top' }],
+    pick: { ja: '日帰りは6時間のプランで予約します。', en: 'For the day: the 6-hour plan.' },
+    near: ['hayama', 'yokosuka', 'kamakura'],
+  },
+
+  kamakura: {
+    place: 'kamakura', title: 'KAMAKURA', og: '/assets/route/KAMAKURA_BEACH1.webp',
+    meta: {
+      title: { ja: '鎌倉を E-BIKE とチョッパーで｜大仏・八幡宮・海｜BEETLE RIDER', en: 'Kamakura by E-Bike or Chopper: Great Buddha & the Sea｜BEETLE RIDER' },
+      desc: { ja: '鎌倉駅から徒歩5分の BEETLE RIDER から、鶴岡八幡宮、鎌倉大仏、長谷寺、由比ヶ浜、鎌倉高校前の踏切へ。免許のいらない E-BIKE は2時間から。', en: 'From BEETLE RIDER, 5 minutes on foot from Kamakura Station: Hachimangu, the Great Buddha, Hasedera, Yuigahama and the Kamakura-Kokomae crossing. E-bikes need no license, from 2 hours.' },
+    },
+    tag: { ja: '寺と海の町・E-BIKE なら免許なしで', en: 'Temples and the sea. No license needed by e-bike.' },
+    intro: {
+      ja: '店を出たら、もう鎌倉の真ん中です。北へ行けば鶴岡八幡宮、西へ行けば大仏と長谷寺、南へ行けば海。寺から寺までは歩くと遠いけれど、E-BIKE なら坂も楽です。4時間あれば大仏と海をまわれます。チョッパーなら、そのまま海沿いの134号線へ出られます。',
+      en: 'Step out of the shop and you are in the middle of Kamakura. Hachimangu is to the north, the Great Buddha and Hasedera to the west, the sea to the south. The temples are a long walk apart. An e-bike makes the hills easy, and 4 hours covers the Great Buddha and the coast. On a chopper, head straight out to Route 134.',
+    },
+    hero: { ...route('KAMAKURA_BEACH1'), pos: '50% 55%', alt: { ja: '砂浜の向こうに見える富士山', en: 'Mt. Fuji across a sandy beach' } },
+    facts: [
+      { i: 'walk', t: { ja: '店は鎌倉駅の東口から徒歩5分', en: 'The shop is 5 minutes on foot from the East Exit of Kamakura Station' } },
+      { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } },
+      { i: 'license', t: { ja: 'CHOPPER は大型二輪の免許が要ります', en: 'CHOPPER: motorcycle license needed' } },
+    ],
+    way: [
+      { t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } },
+      { t: { ja: '鶴岡八幡宮', en: 'Hachimangu' }, s: { ja: '店から5分', en: '5 min from the shop' } },
+      { t: { ja: '由比ヶ浜', en: 'Yuigahama' }, s: { ja: '店から10分', en: '10 min from the shop' } },
+      { t: { ja: '鎌倉大仏', en: 'Great Buddha' }, s: { ja: '店から15分', en: '15 min from the shop' } },
+      { t: { ja: '鎌倉高校前', en: 'Kamakura-Kokomae' }, s: { ja: '店から20分', en: '20 min from the shop' } },
+    ],
+    ride: { src: '/assets/ebike/ebike0010.webp', srcset: rs('/assets/ebike/ebike0010.webp'), pos: '50% 60%', alt: { ja: '鎌倉の緑の坂道を E-BIKE で走る4人', en: 'Four riders on e-bikes on a leafy lane in Kamakura' }, cap: { ja: '緑の坂道も、E-BIKE なら楽に走れます。', en: 'Leafy hills are easy on an e-bike.' } },
+    shot: { src: '/assets/dest/kamakurakoko.webp', srcset: '/assets/dest/kamakurakoko.webp 600w, /assets/dest/kamakurakoko@1800.webp 1200w', pos: '50% 40%', alt: { ja: '鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea' }, name: { ja: '鎌倉高校前', en: 'Kamakura-Kokomae' }, desc: { ja: '海の前を江ノ電が横切る踏切です。写真は道路に出ず、歩道から撮ります。', en: 'The Enoden crosses right in front of the sea. Take photos from the sidewalk, not the road.' } },
+    spots: [
+      { name: { ja: '鶴岡八幡宮', en: 'Tsurugaoka Hachimangu' }, desc: { ja: '鎌倉を代表する神社です。店から若宮大路をまっすぐ北へ5分。', en: "Kamakura's main shrine, 5 minutes straight up Wakamiya-oji." } },
+      { name: { ja: '鎌倉大仏（高徳院）', en: 'The Great Buddha' }, desc: { ja: '高さ約13mの青銅の大仏です。朝8時に開きます。中に入ることもできます。', en: 'A 13-meter bronze Buddha at Kotoku-in. Opens at 8:00. You can step inside.' } },
+      { name: { ja: '長谷寺', en: 'Hasedera' }, desc: { ja: '大仏のすぐ近くの寺です。境内の高台から由比ヶ浜が見えます。6月は紫陽花が咲きます。', en: 'A temple near the Great Buddha with a view over Yuigahama. Hydrangeas bloom in June.' } },
+      { name: { ja: '江ノ島まで足をのばす', en: 'On to Enoshima' }, href: '/enoshima', desc: { ja: '海沿いをそのまま西へ。店から E-BIKE で25〜30分です。', en: 'Keep going west along the sea. 25 to 30 minutes from the shop by e-bike.' } },
+    ],
+    ebike: [
+      { h: 2, t: { ja: '八幡宮と由比ヶ浜', en: 'Hachimangu and Yuigahama' } },
+      { h: 4, rec: true, t: { ja: '大仏と長谷寺、鎌倉高校前', en: 'Great Buddha, Hasedera, the crossing' } },
+      { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } },
+    ],
+    plans: [
+      { h: 4, t: { ja: '鎌倉から江ノ島まで', en: 'Kamakura to Enoshima' } },
+      { h: 6, t: { ja: '逗子・葉山もまわる', en: 'With Zushi and Hayama' } },
+      { h: 8, t: { ja: '小田原や箱根まで', en: 'Out to Odawara or Hakone' } },
+    ],
+    road: [
+      { i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' },
+      { i: 'clock', t: { ja: '混む時間', en: 'Traffic' }, d: { ja: '週末と夏の134号線は混みます。朝のうちが走りやすいです。', en: 'Route 134 is busy on weekends and in summer. Mornings are easier.' }, to: 'top' },
+      { i: 'walk', t: { ja: '人の多い所', en: 'Busy places' }, d: { ja: '小町通りのような人の多い道では、降りて押します。寺や神社へは、停めてから歩いて入ります。', en: 'Get off and push on crowded streets like Komachi Street. Park first, then walk into temples and shrines.' }, to: 'top' },
+    ],
+    pick: { ja: '', en: '' },
+    near: ['enoshima', 'hayama', 'miura'],
   },
 };
