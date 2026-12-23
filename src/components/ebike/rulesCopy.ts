@@ -7,8 +7,8 @@ import type { Lang } from '../../i18n/config';
 import { DASH_SPLIT } from '../text/noDash';
 
 export const rulesCopy = (lang: Lang) => lang === 'en' ? {
-  metaTitle: 'E-Bike Riding Rules｜BEETLE RIDER Kamakura',
-  metaDesc: 'The complete riding rules for BEETLE RIDER e-bikes: follow the CAR traffic lights, keep to the far-left edge, two-step right turns, 20km/h, one rider, no alcohol.',
+  metaTitle: 'E-Bike & E-Moped Riding Rules in Japan｜BEETLE RIDER Kamakura',
+  metaDesc: 'E-bike and e-moped rules in Japan, in pictures: follow the CAR traffic lights, keep to the far-left edge, and how to turn right. E-bike always in two steps, e-moped by the road.',
   label: 'RIDE RULES',
   heading: 'Ride Right.',
   sub: 'Four big rules, four small ones. Three minutes — then the coast is yours.',
@@ -40,8 +40,8 @@ export const rulesCopy = (lang: Lang) => lang === 'en' ? {
   faqLink: 'More questions? Read the FAQ',
   imgAltSignal: 'Follow the car traffic light, not the pedestrian light',
 } : {
-  metaTitle: 'E-BIKEの交通ルール｜BEETLE RIDER 鎌倉',
-  metaDesc: 'BEETLE RIDERのE-BIKE交通ルール完全版。クルマの信号に従う・車道の左端を走る・二段階右折・20km/h・1人乗り・飲酒禁止。',
+  metaTitle: 'E-BIKE・E-MOPEDの交通ルール｜BEETLE RIDER 鎌倉',
+  metaDesc: 'E-BIKE（特定小型）とE-MOPED（原付一種）の交通ルールを図で。クルマの信号に従う・車道の左端を走る・右折のしかた（E-BIKEはいつも二段階、E-MOPEDは道で変わる）。',
   label: 'RIDE RULES',
   heading: 'Ride Right.',
   sub: '大きなルール4つ、小さなルール4つ。3分で読めば、海はあなたのものです。',
