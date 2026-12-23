@@ -1,7 +1,7 @@
 ---
 /**
  * home/HomeJournal：トップの FROM THE ROAD.（#journal・W101・12/23）
- *   上＝BEETLE RUN の大きい集合写真とロゴ（W162・12/23 夜）、下＝新しい記事3つ（PC は横に3つ・スマホは3行）。
+ *   左＝BEETLE RUN の写真1枚（霧の中のバイクと人の集合・字は写真の中）、右＝新しい記事3つの行。左右の高さは同じ（右の3行を同じ高さにして、左の写真がその高さまで伸びる）。
  *   「すべて見る」は題の行の右。スマホは 写真 → 3行。
  *   記事の取り方は前と同じ（同じ言語・日付の新しい順・3つ）。箱根の記事は表紙の鳥居が PLACES と重なるので、走っている写真（run-03）に替える
  */
@@ -37,11 +37,10 @@ const cards = posts.map((p) => {
   const ph = ov ? { src: ov.src, srcset: ov.srcset } : photo(p.data.cover);
   return { href: localePath('/journal/' + slugOf(p.id), lang), src: ph.src, srcset: ph.srcset, alt: ov ? L(ov.alt.ja, ov.alt.en) : tt.main, title: tt.main, kicker: `${prod(p.data.product)} · ${p.data.category}`, date: fmt(p.data.date), pos: ov ? ov.pos : posOf(p.data.cover) };
 });
-// W162（12/23 夜）: BEETLE RUN は中身の幅いっぱいの集合写真1枚＋タイトルロゴ（赤と墨茶・12/10 の確定版）。🔴 写真は仮＝TAKE が選んだら src と pos を替える
 const run = {
-  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-p01.webp', srcset: '/assets/after-run/d8/run-p01-800.webp 800w, /assets/after-run/d8/run-p01.webp 1600w',
-  alt: L('霧の中に並んだ BEETLE RUN の仲間たちの集合写真', 'Group photo of the BEETLE RUN riders in the fog'),
-  d: L('12月8日、店のみんなとお客さんで箱根まで走りました。', 'December 8. Staff and riders, Kamakura to Hakone.'), go: L('写真と動画を見る（英語）', 'See the photos and film'),
+  href: '/en/beetle-run/', src: '/assets/dest/beetle_run_fog.webp', srcset: '/assets/dest/beetle_run_fog.webp 800w, /assets/dest/beetle_run_fog@1600.webp 1600w',
+  alt: L('霧の中に並ぶチョッパーと、走った仲間たち', 'Riders and their choppers lined up in the fog'),
+  title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: KAMAKURA TO HAKONE'), d: L('店のみんなとお客さんで、箱根まで走った日の写真と動画です。（英語のページ）', 'Photos and film from the day we rode to Hakone together.'), date: '2026.12.08',
 };
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
@@ -55,10 +54,10 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
       <a class="d9-link hm10-hd__all" href={localePath('/journal', lang) + '/'}>{L('読みものをすべて見る', 'All stories')}<span aria-hidden="true"> →</span></a>
     </div>
     <div class="hj10">
-      <a class="hj11" href={run.href} hreflang="en">
-        <img class="hj11__ph" src={run.src} srcset={run.srcset} sizes="(min-width: 1248px) 1120px, 100vw" alt={run.alt} loading="lazy" decoding="async" width="1600" height="1067" />
-        <img class="hj11__logo" src="/assets/beetle-run/beetle_run_logo_red.svg" alt="BEETLE RUN" width="1011" height="423" loading="lazy" decoding="async" />
-        <span class="hj11__in"><span class="hj11__d">{run.d}</span><span class="hj11__go">{run.go}<i aria-hidden="true"> →</i></span></span>
+      <a class="d9-place hj10-run" href={run.href} hreflang="en">
+        <span class="d9-place__ph"><img src={run.src} srcset={run.srcset} sizes="(min-width: 1024px) 550px, 100vw" alt={run.alt} style="object-position: 40% 80%" loading="lazy" decoding="async" width="800" height="533" /></span>
+        <span class="d9-place__in"><img class="hj10-run__logo" src="/assets/beetle-run/beetle_run_logo_beige.svg" alt="BEETLE RUN" width="1011" height="423" loading="lazy" decoding="async" /><span class="d9-place__d">{run.d}</span><span class="d9-place__meta">{run.date}</span></span>
+        <span class="d9-place__go" aria-hidden="true">→</span>
       </a>
       <ul class="hj10-l">
         {cards.map((c) => (
@@ -73,15 +72,12 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 </section>
 
 <style>
-  /* BEETLE RUN（W162）: 霧の空にロゴ・下に人。字は写真の下の帯（人に重ねない） */
-  .hj11 { position: relative; display: block; overflow: hidden; border-radius: var(--br-r-photo); color: var(--br-ink); text-decoration: none; }
-  .hj11__ph { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 44% 100%; }
-  .hj11__logo { position: absolute; left: 50%; top: 5%; width: 62%; height: auto; transform: translateX(-50%); }
-  .hj11__in { display: grid; gap: 6px; padding: 16px 0; border-bottom: 2px solid var(--br-ink); font-family: var(--br-font-b), var(--br-font-jp); font-weight: 600; font-size: 16px; line-height: 1.6; }
-  .hj11__go { font-weight: 700; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-  .hj11__go i { display: inline-block; font-style: normal; transition: transform .15s ease; }
-  .hj11:focus-visible { outline: 2px solid var(--br-red); outline-offset: 3px; }
-  @media (hover: hover) { .hj11:hover .hj11__go i { transform: translateX(4px); } }
+  /* 霧の空（写真の上半分）に墨の字を置く＝下の人とバイクに字も幕も掛けない */
+  .hj10-run .d9-place__ph::after { background: none; }
+  .hj10-run .d9-place__in { top: 0; bottom: auto; padding-right: 16px; color: var(--br-ink); }
+  .hj10-run :is(.d9-place__d, .d9-place__meta) { color: var(--br-ink); }
+  .hj10-run .d9-place__go { top: 14px; bottom: auto; color: var(--br-ink); }
+  .hj10-run__logo { display: block; width: 220px; height: auto; margin: 0 0 8px -4px; }   /* W181: 「BEETLE RUN」の字をベージュのロゴに */
   .hj10 { display: grid; gap: 8px; }
   .hj10-l { display: grid; margin: 0; padding: 0; list-style: none; }
   .hj10-l > li { border-bottom: 1px solid var(--br-line); }
@@ -95,14 +91,12 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
   .hj10-r__d { font-family: var(--br-font-b); font-size: 13px; line-height: 1.4; color: var(--br-ink-2); }
   @media (hover: hover) { .hj10-r:hover .hj10-r__t { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } }
   @media (min-width: 1024px) {
-    .hj10 { gap: 24px; }
-    .hj11__ph { aspect-ratio: 1120 / 660; object-position: 50% 0%; }   /* 上の空を残す＝ロゴを人の顔に重ねない */
-    .hj11__logo { top: 2%; width: 46%; }
-    .hj11__in { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 20px 0; font-size: 18px; }
-    .hj11__go { font-size: 16px; }
-    .hj10-l { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--br-g-card); }
-    .hj10-l > li { border-bottom: 0; }
-    .hj10-r { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 4px 0; align-items: start; }
-    .hj10-r__t { font-size: 16px; }
+    /* 左右は同じ幅・同じ高さ。右は3行を等分、左の写真は行の高さまで伸びる */
+    .hj10 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-card); align-items: stretch; }
+    .hj10-run .d9-place__ph { height: 100%; aspect-ratio: auto; }
+    .hj10-l { grid-template-rows: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--br-ink); }
+    .hj10-r { grid-template-columns: 124px minmax(0, 1fr); gap: 20px; padding: 14px 0; }
+    .hj10-r__t { font-size: 18px; }
+    html[lang="ja"] .hj10-r__t { font-size: 16px; }
   }
 </style>

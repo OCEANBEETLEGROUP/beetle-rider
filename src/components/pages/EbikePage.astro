@@ -86,22 +86,22 @@ const bikeRows: Row[] = en
   ? [
       ['LICENSE', { v: 'Not needed', s: 'Ages 16 and up.' }, { v: 'Moped or car license', s: 'IDP class A or B. Ages 16 and up.' }],
       ['PRICE FROM', { v: yen(ebikePlans[0].yen), u: per2 }, { v: yen(mopedPlans[0].yen), u: per2, same: true }],
-      ['TOP SPEED', { v: '20', u: 'KM/H' }, { v: '40', u: 'KM/H', s: 'The legal limit is 30 km/h.', hot: true }],
+      ['TOP SPEED', { v: '20', u: 'KM/H' }, { v: '40', u: 'KM/H', s: 'The legal limit is [[30 km/h]].', same: true }],
       ['RANGE', { v: '90', u: 'KM', s: 'Up to 180 km if you pedal.' }],
       ['RIDERS', { v: 'One per bike', s: 'No passengers, no children on board.' }],
-      ['WHERE', { v: 'Road and blue bike lane' }, { v: 'Road only' }],
+      ['WHERE', { v: 'Road and blue bike lane' }, { v: 'Road only', same: true }],
       ['HELMET', { v: 'Optional', s: 'Free to borrow.' }, { v: 'Required', s: 'Free to borrow.' }],
-      ['RIGHT TURN', { v: 'Always two steps' }, { v: 'Depends on the road' }],
+      ['RIGHT TURN', { v: 'Always two steps' }, { v: 'Depends on the road', same: true }],
     ]
   : [
       ['免許', { v: 'いりません', s: '16歳から。' }, { v: '原付か普通免許', s: '国際免許は A か B。16歳から。' }],
       ['値段', { v: yen(ebikePlans[0].yen), u: per2 }, { v: yen(mopedPlans[0].yen), u: per2, same: true }],
-      ['最高速度', { v: '20', u: 'KM/H' }, { v: '40', u: 'KM/H', s: '法律で出せるのは 30km/h まで。', hot: true }],
+      ['最高速度', { v: '20', u: 'KM/H' }, { v: '40', u: 'KM/H', s: '法律で出せるのは [[30km/h まで]]。', same: true }],
       ['走れる距離', { v: '90', u: 'KM', s: 'ペダルをこげば 180km。' }],
       ['人数', { v: '1台に1人', s: '二人乗りはできません。' }],
-      ['走れる所', { v: '車道と、青い自転車の帯' }, { v: '車道だけ' }],
+      ['走れる所', { v: '車道と、青い自転車の帯' }, { v: '車道だけ', same: true }],
       ['ヘルメット', { v: '任意', s: '無料で貸します。' }, { v: '必ず', s: '無料で貸します。' }],
-      ['右折', { v: 'いつも二段階' }, { v: '道で変わる' }],
+      ['右折', { v: 'いつも二段階' }, { v: '道で変わる', same: true }],
     ];
 const lp = (path: string, l: 'ja' | 'en') => localePath(path, l);
 
@@ -230,12 +230,8 @@ import { heroLqip } from '../../data/heroLqip';
           <p class="d9-lead">{en ? 'One body, two versions. Compare and pick.' : '車体は同じ。中身が違う2つを、比べて選べます。'}</p>
         </div>
         <div class="eb10-bike">
-          {/* W150: Gemini で背景を鎌倉にした2枚（車両は実物の写真のまま。左の E-BIKE＝由比ヶ浜・E-MOPED＝寺の門の前） */}
-          <figure class="eb10-bike__l">
-            <div class="eb10-bike__p"><img src="/assets/ebike/d10/ebike_kamakura.webp" srcset="/assets/ebike/d10/ebike_kamakura.webp 800w, /assets/ebike/d10/ebike_kamakura@1600.webp 1600w" sizes="(min-width: 1024px) 540px, 92vw" alt={en ? 'E-BIKE by the sea in Kamakura' : '鎌倉の海の前の E-BIKE'} width="800" height="533" loading="lazy" decoding="async" /><b>E-BIKE</b></div>
-            <div class="eb10-bike__p"><img src="/assets/ebike/d10/emoped_kamakura.webp" srcset="/assets/ebike/d10/emoped_kamakura.webp 800w, /assets/ebike/d10/emoped_kamakura@1600.webp 1600w" sizes="(min-width: 1024px) 540px, 92vw" alt={en ? 'E-MOPED in front of a temple gate' : '寺の門の前の E-MOPED'} width="800" height="533" loading="lazy" decoding="async" /><b>E-MOPED</b></div>
-            <figcaption set:html={nw(en ? 'No license? E-BIKE. Moped or car license? E-MOPED goes faster.' : '免許がなければ E-BIKE、原付か普通免許があれば速い E-MOPED。')} />
-          </figure>
+          {/* W183: 比べる写真をやめて、E-MOPED の切り抜き1枚（地は透過＝サイトの白のまま） */}
+          <figure class="eb10-bike__l"><img src="/assets/ebike/d10/emoped_cut.webp" alt={en ? 'E-MOPED, front three-quarter view' : 'E-MOPED を斜め前から'} width="924" height="986" loading="lazy" decoding="async" /></figure>
           <DuoTable rows={bikeRows} lang={lang} label={en ? 'E-BIKE and E-MOPED compared' : 'E-BIKE と E-MOPED の比較'} />
         </div>
       </div>
@@ -404,7 +400,7 @@ import { heroLqip } from '../../data/heroLqip';
   @media (max-width: 767px) { .eb8-top__kanji { top: 14px; font-size: 28px; } }
 
   @media (min-width: 768px) {
-    .eb8-top { height: min(calc(100svh - var(--br-head-h) - var(--br-bar-h) - 78px), 760px); min-height: 480px; }   /* W179: 78px＝下の国の帯 */
+    .eb8-top { height: min(calc(100svh - var(--br-head-h) - var(--br-bar-h) - 98px), 760px); min-height: 480px; }   /* W179: 78px＝下の国の帯 */
     .eb8-top__in { padding-bottom: 64px; }
     .eb8-top__ph, .eb8-top__v { bottom: 0; height: 100%; }
     .eb8-top__ph img, .eb8-top__v { object-position: 50% 50%; }
