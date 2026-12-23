@@ -671,13 +671,17 @@ html[lang="ja"] .d8-rv__text { word-break: normal; line-break: strict; overflow-
 .br-topbar__sep { color: inherit; opacity: .55; }
 .br-topbar b { font-weight: 700; color: #FFFFFF; }
 
-/* W172（12/23 夜・TAKE「いろんな国から来てるバナーは、右にも余白作ってください」）: 旗の帯も中身の幅の右の端で止める。端は少しぼかして、旗が急に切れない */
-/* W186（TAKE「右の余白と左の余白の両方をなくして、左の余白にも流れるように」・W172 を取り消し）: 旗の列は画面の左の端から右の端まで。字はその上の行（PC も2段） */
-html .cb.cb--d9 .cb-marquee { margin-inline: 0; }
-@media (min-width: 1024px) {
-  html .cb.cb--d9 { display: block; padding: 14px 0 8px; }
-  html .cb.cb--d9 .cb-label { margin: 0; padding-inline: max(var(--br-x), calc((100% - var(--br-maxw-d9)) / 2)); }
-  html .cb.cb--d9 .cb-chip { height: 40px; }
+/* W186（TAKE 12/23 夜「2行使わないで、前みたいに白い枠で。左側にも切れ端が見えてるみたいなイメージ」）: 旗は画面の端から端まで1行で流れ、字は中身の左の位置に白い枠で重ねる＝枠の左にも旗の切れ端が見える。スマホは枠が画面の幅いっぱいになるので、枠を小さくして左に切れ端を残す */
+html .cb.cb--d9 { position: relative; display: block; padding: 0; height: 76px; }
+html .cb.cb--d9 .cb-track { flex: none; }   /* 縮むと旗どうしがくっつく */
+@media (max-width: 767px) { html .cb.cb--d9 .cb-label { left: 32px; } html .cb.cb--d9 .cb-x { display: none; } }   /* スマホは字も1行に収める */
+html .cb.cb--d9 .cb-marquee { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; -webkit-mask-image: none; mask-image: none; }
+html .cb.cb--d9 .cb-label { position: absolute; z-index: 1; top: 0; bottom: 0; left: max(var(--br-x), calc((100% - var(--br-maxw-d9)) / 2)); display: flex; align-items: center; margin: 0; padding: 0 20px; background: var(--br-paper); border-inline: 1px solid var(--br-line-2); }
+@media (max-width: 1023px) {
+  html .cb.cb--d9 { height: 56px; }
+  html .cb.cb--d9 .cb-label { gap: 8px; padding: 0 12px; font-size: 13px; line-height: 1.35; }
+  html .cb.cb--d9 .cb-label--en { font-size: 15px; line-height: 1.15; }
+  html .cb.cb--d9 .cb-num { font-size: 24px; }
 }
 
 /* 幅 359px までのスマホ: 「Language」の地球と三角を外して、右の「メニュー」がはみ出さないようにする（12/23 夜） */

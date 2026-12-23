@@ -17,27 +17,31 @@ const { lang } = Astro.props;
 const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
 
+// W187（TAKE 12/23 夜「今のと前のやつの間ぐらいの感じで。画像は使わなくていい」）: 表の線と並びはそのまま、行の中に 大きい時間・行ける所・大きい値段・おすすめの印
+const cNote: Record<number, string> = { 4: L('江ノ島・逗子・葉山へ', 'Enoshima, Zushi, Hayama'), 6: L('横浜・大黒・横須賀へ', 'Yokohama, Daikoku, Yokosuka'), 8: L('箱根まで日帰り', 'Hakone and back') };
+const eNote: Record<number, string> = { 2: L('八幡宮と由比ヶ浜へ', 'Hachimangu, Yuigahama'), 4: L('大仏・長谷寺・江ノ島へ', 'Great Buddha, Enoshima'), 8: L('まる一日', 'All day') };
+const recT = L('おすすめ', 'BEST VALUE');
 const lp = (x: string) => localePath(x, lang) + '/';
-type Card = { key: string; name: string; chip: string; cells: { k: string; p: string; pre?: string; target: any }[]; add: { t: string; p: string }[]; href: string };
+type Card = { key: string; name: string; chip: string; cells: { k: string; h?: number; n?: string; rec?: boolean; p: string; pre?: string; target: any }[]; add: { t: string; p: string }[]; href: string };
 const cards: Card[] = [
   {
     key: 'chopper', name: 'CHOPPER', chip: L('大型二輪免許', 'MOTORCYCLE LICENSE'),
     cells: [
-      ...chopperDay.map((d) => ({ k: L(`${d.hours}時間`, `${d.hours} HOURS`), p: yen(d.yen), target: { cls: 'chopper', plan: 'chopper-day', hours: d.hours, lang } })),
-      { k: L('複数日', 'MULTI-DAY'), p: yen(fromYen.chopperMulti), pre: L('2日', '2 DAYS'), target: { cls: 'chopper', plan: 'chopper-multiday', lang } },
+      ...chopperDay.map((d) => ({ h: d.hours, n: cNote[d.hours], rec: d.hours === 8, k: L(`${d.hours}時間`, `${d.hours} HOURS`), p: yen(d.yen), target: { cls: 'chopper', plan: 'chopper-day', hours: d.hours, lang } })),
+      { k: L('複数日', 'MULTI-DAY'), n: L('泊まりで走る。2日から', 'From 2 days'), p: yen(fromYen.chopperMulti), pre: ' ', target: { cls: 'chopper', plan: 'chopper-multiday', lang } },
     ],
     add: [{ t: L('免責補償', 'Damage waiver'), p: L(`1日 +${yen(extras.chopperWaiverPerDay)}`, `+${yen(extras.chopperWaiverPerDay)} a day`) }, { t: L('タンデム（2人乗り）', 'Tandem (two up)'), p: `+${yen(extras.chopperTandem)}` }],
     href: lp('/chopper') + '#price',
   },
   {
     key: 'ebike', name: 'E-BIKE', chip: L('免許なし・16歳から', 'NO LICENSE · 16+'),
-    cells: ebikePlans.map((p) => ({ k: L(`${p.hours}時間`, `${p.hours} HOURS`), p: yen(p.yen), target: { cls: 'ebike_tokutei', plan: 'ebike-hourly', hours: p.hours, lang } })),
+    cells: ebikePlans.map((p) => ({ h: p.hours, n: eNote[p.hours], rec: p.hours === 4, k: L(`${p.hours}時間`, `${p.hours} HOURS`), p: yen(p.yen), target: { cls: 'ebike_tokutei', plan: 'ebike-hourly', hours: p.hours, lang } })),
     add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }],
     href: lp('/ebike') + '#price',
   },
   {
     key: 'emoped', name: 'E-MOPED', chip: L('原付か普通免許', 'MOPED OR CAR LICENSE'),
-    cells: mopedPlans.map((p) => ({ k: L(`${p.hours}時間`, `${p.hours} HOURS`), p: yen(p.yen), target: { cls: 'moped1', plan: 'moped1-hourly', hours: p.hours, lang } })),
+    cells: mopedPlans.map((p) => ({ h: p.hours, n: eNote[p.hours], rec: p.hours === 4, k: L(`${p.hours}時間`, `${p.hours} HOURS`), p: yen(p.yen), target: { cls: 'moped1', plan: 'moped1-hourly', hours: p.hours, lang } })),
     add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }],
     href: lp('/ebike') + '#emoped',
   },
@@ -55,7 +59,7 @@ const cards: Card[] = [
         <div class="hm9-t" id={`price-${c.key}`}>
           <div class="hm9-t__top"><h3 class="hm9-t__n">{c.name}</h3><p class="hm9-t__lic">{c.chip}</p></div>
           <ul class="hm9-rows">{c.cells.map((r) => (
-            <li><BookButton target={r.target} class="hm9-row" data-book-at={`home-price-${c.key}`}><span class="hm9-row__k">{r.k}</span><span class="hm9-row__p">{r.pre && <small>{r.pre}</small>}{r.p}{r.pre && <small class="is-after">{L('から', 'AND UP')}</small>}</span><span class="hm9-row__go" aria-hidden="true">→</span></BookButton></li>
+            <li><BookButton target={r.target} class={r.rec ? 'hm9-row is-rec' : 'hm9-row'} data-book-at={`home-price-${c.key}`}><span class="hm9-row__k">{r.h ? <span class="hm9-row__h"><b>{r.h}</b> HOURS{r.rec && <em>{recT}</em>}</span> : <span class="hm9-row__h">{r.k}</span>}{r.n && <small>{r.n}</small>}</span><span class="hm9-row__p">{r.p}{r.pre && <small class="is-after">{L('から', 'AND UP')}</small>}</span><span class="hm9-row__go" aria-hidden="true">→</span></BookButton></li>
           ))}</ul>
           <div class="hm10-foot">
             <div class="hm10-add">
@@ -72,11 +76,11 @@ const cards: Card[] = [
           <div class="hm9-t__p" data-seg-group="hmprice" data-seg-panel={c.key}>
             <div class="hm9-t__top"><h3 class="hm9-t__n">{c.name}</h3><p class="hm9-t__lic">{c.chip}</p></div>
             <ul class="hm9-rows">{c.cells.map((r) => (
-              <li><BookButton target={r.target} class="hm9-row" data-book-at={`home-price-${c.key}`}><span class="hm9-row__k">{r.k}</span><span class="hm9-row__p">{r.pre && <small>{r.pre}</small>}{r.p}{r.pre && <small class="is-after">{L('から', 'AND UP')}</small>}</span><span class="hm9-row__go" aria-hidden="true">→</span></BookButton></li>
+              <li><BookButton target={r.target} class={r.rec ? 'hm9-row is-rec' : 'hm9-row'} data-book-at={`home-price-${c.key}`}><span class="hm9-row__k">{r.h ? <span class="hm9-row__h"><b>{r.h}</b> HOURS{r.rec && <em>{recT}</em>}</span> : <span class="hm9-row__h">{r.k}</span>}{r.n && <small>{r.n}</small>}</span><span class="hm9-row__p">{r.p}{r.pre && <small class="is-after">{L('から', 'AND UP')}</small>}</span><span class="hm9-row__go" aria-hidden="true">→</span></BookButton></li>
             ))}</ul>
           </div>
         ))}
-        <a class="hm9-row hm10-diff" href={lp('/ebike') + '#specs'}><span class="hm9-row__k">{L('E-BIKE と E-MOPED の違い', 'E-BIKE OR E-MOPED?')}</span><span></span><span class="hm9-row__go" aria-hidden="true">→</span></a>
+        <a class="hm9-row hm10-diff" href={lp('/ebike') + '#specs'}><span class="hm9-row__k"><span class="hm9-row__h">{L('どちらに乗る？', 'WHICH ONE?')}</span><small>{L('E-BIKE と E-MOPED の違いを見る', 'E-BIKE and E-MOPED compared')}</small></span><span></span><span class="hm9-row__go" aria-hidden="true">→</span></a>
         {cards.slice(1).map((c) => (
           <div class="hm10-foot" data-seg-group="hmprice" data-seg-panel={c.key}>
             <div class="hm10-add">
@@ -114,11 +118,29 @@ const cards: Card[] = [
     .hm9-tabs :global(.hm9-row:hover .hm9-row__k) { color: var(--br-red); }
   }
   .hm9-tabs :global(.hm9-row__p small.is-after) { margin: 0 0 0 6px; }
+  /* W187: 行の中 */
+  .hm9-tabs :global(.hm9-row) { min-height: 84px; }
+  .hm9-tabs :global(.hm9-row__k) { display: grid; gap: 5px; letter-spacing: 0; text-transform: none; }
+  .hm9-tabs :global(.hm9-row__h) { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; font-family: var(--br-font-d), var(--br-font-jp); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; }
+  .hm9-tabs :global(.hm9-row__h b) { font-weight: 800; font-size: 32px; }
+  .hm9-tabs :global(.hm9-row__h em) { align-self: center; margin-left: 6px; padding: 4px 8px; border-radius: 3px; background: var(--br-red); color: #fff; font-family: var(--br-font-d), var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 12px; line-height: 1; }
+  .hm9-tabs :global(.hm9-row__k small) { font-family: var(--br-font-b), var(--br-font-jp); font-weight: 400; font-size: 13px; line-height: 1.4; color: var(--br-ink-2); }
+  .hm9-tabs :global(.hm9-row__p) { font-size: 36px; }
+  .hm9-tabs :global(.hm9-row__p small.is-after) { vertical-align: baseline; }
+  @media (max-width: 359px) { .hm9-tabs :global(.hm9-row__p) { font-size: 30px; } }
+  @media (min-width: 1024px) {
+    .hm9-tabs :global(.hm9-row) { min-height: 96px; }
+    .hm9-tabs :global(.hm9-row__h) { font-size: 24px; }
+    .hm9-tabs :global(.hm9-row__h b) { font-size: 42px; }
+    .hm9-tabs :global(.hm9-row__k small) { font-size: 15px; }
+    .hm9-tabs :global(.hm9-row__p) { font-size: 50px; }
+  }
   /* 切り替えは表の外（右の表の上）。いちばん下の行＝違いへのリンク（CHOPPER の「複数日」の行と同じ高さ） */
   .hm10-seg { display: grid; gap: 8px; order: 1; }
   .hm9-t { order: 0; }
   .hm9-t--ev { order: 2; margin-top: -16px; }
-  .hm9-tabs .hm10-diff { border-bottom: 1px solid var(--br-line); box-sizing: border-box; min-height: 65px; }
+  .hm9-tabs .hm10-diff { border-bottom: 1px solid var(--br-line); box-sizing: border-box; min-height: 85px; }
+  @media (min-width: 1024px) { .hm9-tabs .hm10-diff { min-height: 97px; } }
   .hm10-foot { display: grid; align-content: start; }
   .hm10-add { padding: 18px 0 6px; }
   .hm10-add__h { margin: 0 0 6px; font-family: var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--br-ink); }
