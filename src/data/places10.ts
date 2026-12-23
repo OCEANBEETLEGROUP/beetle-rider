@@ -47,7 +47,7 @@ export const chopperPlaces: Place10[] = [
     time: from('40分', '40 min'), plan: day(1), alt: { ja: '横須賀の港', en: 'Yokosuka harbor' } },
   { id: 'shimoda', g: 'shi', href: '/shimoda', ...dest('shimoda'), pos: '0% 50%', name: { ja: '伊豆・下田', en: 'Izu · Shimoda' },
     desc: { ja: '伊豆半島の南の港町。海沿いの道と白い砂浜があります。', en: 'White beaches and an old port at the end of the Izu coast.' },
-    time: from('約3時間', 'About 3 hours'), plan: two, alt: { ja: '下田の海', en: 'The coast of Shimoda' } },
+    time: from('約3時間', '3 hours'), plan: two, alt: { ja: '下田の海', en: 'The coast of Shimoda' } },
 ];
 export const place10 = (id: string): Place10 => chopperPlaces.find((p) => p.id === id)!;
 
@@ -73,13 +73,13 @@ export const homeEbike: Place10[] = [
     time: from('15分', '15 min'), plan: eb(1), alt: { ja: '長谷寺', en: 'Hasedera temple' } },
   { id: 'crossing', href: '/spots#crossing', src: '/assets/dest/kamakurakoko.webp', srcset: '/assets/dest/kamakurakoko.webp 600w, /assets/dest/kamakurakoko@1800.webp 1200w', pos: '50% 30%', name: { ja: '鎌倉高校前', en: 'Kamakura-Kokomae' },
     desc: { ja: '海の前を江ノ電が横切る踏切。江ノ島へ行く途中です。', en: 'The Enoden crosses right in front of the sea.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea' } },
+    time: from('20分', '20 min'), plan: eb(1), alt: { ja: '鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea' } },
   { id: 'yuigahama', href: '/spots#yuigahama', ...dest('yuigahama'), pos: '50% 50%', name: { ja: '由比ヶ浜', en: 'Yuigahama Beach' },
     desc: { ja: '若宮大路の先に広がる砂浜。夕方は富士山の影も。', en: 'The beach at the end of town. Mt. Fuji at sunset.' },
     time: from('10分', '10 min'), plan: eb(0), alt: { ja: '由比ヶ浜', en: 'Yuigahama Beach' } },
   { id: 'enoshima', href: '/spots#enoshima', ...dest('enoshima_day'), pos: '50% 40%', name: { ja: '江ノ島', en: 'Enoshima' },
     desc: { ja: '海沿いを走って渡る島。展望灯台と岩屋、しらす。', en: 'Ride the coast to the island. Lighthouse and sea caves.' },
-    time: from('20分', '20 min'), plan: eb(1), alt: { ja: '昼の江ノ島', en: 'Enoshima by day' } },
+    time: from('25〜30分', '25 to 30 min'), plan: eb(1), alt: { ja: '昼の江ノ島', en: 'Enoshima by day' } },
 ];
 
 /** PlaceCard に渡す形にする */

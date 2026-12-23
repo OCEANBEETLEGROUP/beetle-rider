@@ -25,8 +25,8 @@ export interface Dest10 {
   /** 左の大きい写真に入れる場所。写真で確かめられる物が無い行き先は書かない */
   shot?: Photo & { name: T; desc: T };
   spots: { name: T; desc: T; href?: string }[];
-  /** 長さ3つ（1つ目がおすすめ）。h＝時間・d＝日数 */
-  plans: { h?: 4 | 6 | 8; d?: number; t: T }[];
+  /** 長さ3つ（短い順）。おすすめは rec（無ければ1つ目）。h＝時間・d＝日数 */
+  plans: { h?: 4 | 6 | 8; d?: number; rec?: true; t: T }[];
   road: { i: string; t: T; d: T; w?: T; to: 'toll' | 'fuel' | 'top' | 'start' }[];
   pick: T;
   near: string[];
@@ -365,9 +365,9 @@ export const dest10: Record<DestId, Dest10> = {
       { name: { ja: '葉山に寄って帰る', en: 'Home by Hayama' }, href: '/zushi-hayama', desc: { ja: '帰りは半島の反対側へ。葉山の海沿いを通って鎌倉に戻れます。', en: 'Go home on the other side of the peninsula, along the Hayama coast.' } },
     ],
     plans: [
-      { h: 6, t: { ja: 'どぶ板通りと三笠', en: 'Dobuita Street and Mikasa' } },
-      { h: 8, t: { ja: '葉山の海にも寄る', en: 'With the Hayama coast' } },
       { h: 4, t: { ja: 'どぶ板通りだけ', en: 'Dobuita Street only' } },
+      { h: 6, rec: true, t: { ja: 'どぶ板通りと三笠', en: 'Dobuita Street and Mikasa' } },
+      { h: 8, t: { ja: '葉山の海にも寄る', en: 'With the Hayama coast' } },
     ],
     road: [
       { i: 'toll', t: { ja: '料金所', en: 'Toll gates' }, d: { ja: '国道16号なら料金所はありません。有料の道は緑の「一般」で払います。', en: 'None on Route 16. On the toll road, pay in the GREEN 一般 lane.' }, w: { ja: '紫の ETC には入らない。', en: 'Never the PURPLE ETC lane.' }, to: 'toll' },

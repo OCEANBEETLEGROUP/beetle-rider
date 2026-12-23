@@ -63,7 +63,8 @@ const plans = D.plans.map((x) => {
   const r = chopperMulti.find((c) => c.days === x.d)!;
   return { n: x.d!, u: 'DAYS', yen: r.yen, t: x.t[lang], per: L(`1日あたり 約${yen(perDay(r))}`, `About ${yen(perDay(r))} a day`), target: bookMulti, short: `${yen(r.yen)} / ${x.d} DAYS` };
 });
-const first = plans[0];
+const recI = Math.max(0, D.plans.findIndex((x) => x.rec));   // おすすめ（黒いカード・上の予約ボタン・下のバーの値段）
+const first = plans[recI];
 const guide = localePath('/chopper/ride-guide', lang) + '/';
 const tabs = [
   { label: 'THE RIDE', href: '#route' },
@@ -156,7 +157,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
       <ul class="cpp10__days dp10-plans">
         {plans.map((x, i) => (
           <li>
-            <BookButton target={x.target} class={i === 0 ? 'cpp10__c is-ink' : 'cpp10__c'} data-book-at="dest-price">
+            <BookButton target={x.target} class={i === recI ? 'cpp10__c is-ink' : 'cpp10__c'} data-book-at="dest-price">
               <span class="cpp10__k"><b>{x.n}</b> {x.u}</span>
               <span class="cpp10__n">{x.t}</span>
               <span class="cpp10__p">{yen(x.yen)}</span>
@@ -232,7 +233,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
     /* 行き先のページの並べ方（.dp10-*＝12/23・.dp8-*＝トップと車両の棚）。カード（cpp10）と予約の流れ（h2b10）は src/styles/d10a.css */
     .dp10-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
     .dp10-h > .d9-link { flex: none; white-space: nowrap; }
-    .dp10-k { margin: 0 0 10px; font-family: var(--br-font-b); font-weight: 700; font-size: 15px; line-height: 1.4; color: var(--br-on-ink); }
+    .dp10-k { margin: 0 0 10px; font-family: var(--br-font-b); font-weight: 700; font-size: 15px; line-height: 1.4; color: var(--br-on-ink); text-shadow: 0 0 10px rgba(10, 10, 10, .7); }
 
     .dp10-ride { display: grid; gap: 24px; }
     .dp10-ride__t { margin: 16px 0 0; font-family: var(--br-font-b); font-size: 16px; line-height: 1.75; color: var(--br-ink); text-wrap: pretty; }
@@ -314,7 +315,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
       .dp10-road li + li { border-left: 1px solid var(--br-line-2); }
     }
 
-    .dp8-crumb .d5-crumb { padding: 2px 0; }   /* そろえる C: リンクを 44px にしたぶん上下を詰めた（前の 16px＋字 17px とほぼ同じ高さ） */
+    .dp8-crumb .d5-crumb { padding: 8px 0; }   /* そろえる C: リンクを 44px にしたぶん上下を詰めた（前の 16px＋字 17px とほぼ同じ高さ） */
     .dp8-crumb .d5-crumb a { color: var(--d8-ink2); display: inline-flex; align-items: center; min-height: 44px; }   /* そろえる C（12/22）: 押せる所 44px（/spots/ と同じ） */
     .dp8-crumb .d5-crumb a:hover { color: var(--d8-ink); }
     .dp8-crumb .d5-crumb [aria-current="page"] { color: var(--d8-ink); }
