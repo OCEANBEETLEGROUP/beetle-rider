@@ -88,6 +88,14 @@ export const spotsChopper: Place10[] = [
   place10('odawara'), place10('atami'), place10('shimoda'),
 ];
 
+/** CHOPPER のページの10枚（W154）。箱根と大黒が2マス＝12マス＝3列×4段。鎌倉はチョッパーの値段で出す。小さい札が8枚＝偶数なので <ul> に is-even を付ける */
+export const chopperTen: Place10[] = [
+  big(place10('hakone')), place10('fuji'),
+  place10('shuto'), big(place10('daikoku')),
+  place10('yokohama'), place10('enoshima'), place10('hayama'),
+  place10('yokosuka'), { ...place10('kamakura'), plan: day(0) }, place10('shimoda'),
+];
+
 /** ホームの CHOPPER の7枚（W154）。箱根と大黒が2マス＝9マス＝3列×3段。横浜と大黒は、大黒を大きく見せるために分けた（前は1枚にまとめていた） */
 export const homeChopper: Place10[] = [
   big(place10('hakone')), place10('fuji'),
