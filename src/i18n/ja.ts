@@ -58,7 +58,7 @@ export default {
   'ebike.specs.powerVal': 'HIGH TORQUE',
   'ebike.specs.powerDesc': '坂道も余裕の強力モーター',
   'ebike.specs.range': 'RANGE',
-  'ebike.specs.rangeVal': '30-40km',
+  'ebike.specs.rangeVal': '90km',
   'ebike.specs.rangeDesc': '海沿いを走り尽くせる十分な航続距離',
   'ebike.specs.style': 'STYLE',
   'ebike.specs.styleVal': 'HEAD TURNER',
@@ -93,9 +93,9 @@ export default {
 
   // === E-BIKE Accordion ===
   'ebike.faq.license.title': '免許・年齢制限について',
-  'ebike.faq.license.content': '<strong class="text-white/80">運転免許は不要です。</strong>特定小型原動機付自転車に該当するため、どなたでも免許なしで乗れます。<br><br>ただし<strong class="text-white/80">16歳未満の方は法律により運転できません</strong>（年齢確認をさせていただく場合があります）。最高速度は20km/hに制限されています。',
+  'ebike.faq.license.content': '<strong class="text-white/80">E-BIKE に免許は要りません。</strong>特定小型原動機付自転車にあたるため、16歳から免許なしで乗れます。最高速度は20km/hです。<br><br><strong class="text-white/80">E-MOPED は免許が要ります。</strong>原付か普通免許で、16歳から乗れます。海外の方は国際免許の A か B です。<br><br>どちらも<strong class="text-white/80">16歳未満の方は法律により運転できません</strong>（年齢を確かめる場合があります）。',
   'ebike.faq.helmet.title': 'ヘルメットは必要？',
-  'ebike.faq.helmet.content': '<strong class="text-white/80">法律上、着用は任意です</strong>（特定小型原動機付自転車のため義務ではありません）。店舗で無料でお貸ししていますので、安全のため着用をおすすめしています。',
+  'ebike.faq.helmet.content': '<strong class="text-white/80">E-BIKE は、法律でかぶる努力をすることになっています</strong>（罰則はありません）。<strong class="text-white/80">E-MOPED は、必ずかぶります。</strong>どちらも店で無料でお貸しします。',
   'ebike.faq.tandem.title': '二人乗りはできますか？',
   'ebike.faq.tandem.content': '<strong class="text-white/80">できません。1台につき1名です。</strong>二人乗りは法律で禁止されています。お子様を乗せることもできません。人数分の台数をご予約ください。',
   'ebike.faq.alcohol.title': '飲酒運転は厳禁です',

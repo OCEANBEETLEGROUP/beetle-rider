@@ -58,7 +58,7 @@ export default {
   'ebike.specs.powerVal': 'HIGH TORQUE',
   'ebike.specs.powerDesc': 'Conquers any Kamakura hill',
   'ebike.specs.range': 'RANGE',
-  'ebike.specs.rangeVal': '30-40km',
+  'ebike.specs.rangeVal': '90km',
   'ebike.specs.rangeDesc': 'Enough range for a full coastal cruise',
   'ebike.specs.style': 'STYLE',
   'ebike.specs.styleVal': 'HEAD TURNER',
@@ -93,9 +93,9 @@ export default {
 
   // === E-BIKE Accordion ===
   'ebike.faq.license.title': 'License & Age Requirements',
-  'ebike.faq.license.content': '<strong class="text-white/80">No driver\'s license required.</strong> Under Japanese law this e-bike is a "specified small motorized bicycle", so no license is needed.<br><br>However, <strong class="text-white/80">riders under 16 cannot ride. This is Japanese law</strong> (we may ask for ID). Top speed is limited to 20 km/h.',
+  'ebike.faq.license.content': '<strong class="text-white/80">E-BIKE: no license.</strong> Under Japanese law it is a "specified small motorized bicycle", so anyone 16 or older can ride without a license. Top speed is 20 km/h.<br><br><strong class="text-white/80">E-MOPED: license needed.</strong> A Japanese moped or car license, or an IDP with class A or B. Ages 16 and up.<br><br><strong class="text-white/80">Riders under 16 cannot ride either one. This is Japanese law</strong> (we may ask for ID).',
   'ebike.faq.helmet.title': 'Do I Need a Helmet?',
-  'ebike.faq.helmet.content': '<strong class="text-white/80">Helmets are optional by law</strong> for this vehicle class. We lend them for free at the shop and recommend wearing one for your safety.',
+  'ebike.faq.helmet.content': '<strong class="text-white/80">E-BIKE: the law asks you to try to wear one</strong> (there is no penalty). <strong class="text-white/80">E-MOPED: a helmet is required.</strong> We lend helmets for both, free, at the shop.',
   'ebike.faq.tandem.title': 'Can Two People Share One E-Bike?',
   'ebike.faq.tandem.content': '<strong class="text-white/80">No. One rider per e-bike.</strong> Tandem riding is prohibited by law, and children cannot ride as passengers. Please book one e-bike per person.',
   'ebike.faq.alcohol.title': 'Absolutely No Drinking & Riding',
