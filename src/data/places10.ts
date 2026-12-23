@@ -3,9 +3,12 @@
  *   SPOTS（別の係）が読む src/data/spots.ts はそのまま。
  *   時間は「鎌倉から」。出どころは今のサイトの数と、Google マップの車の経路（鎌倉駅から・2026-12-23 昼）。
  *   写真は ~/brdesign_work/1223day/photos/README.md（首都高だけ前からある chopper/promo/SHUTOKO_NIGHT）。バイクが写らない写真だけ。
+ *   12/23 夕（W140・W148・W154）: 箱根は前から使っていた写真（route/HAKONE.webp・TAKE「もともとサイトで使っていた箱根画像に」）に戻した。小田原・熱海・三浦・鎌倉を足した。
+ *     大きいカード（big＝写真2枚分）は spotsChopper・homeChopper・ebikeSpots の中で決める。小田原・熱海・三浦は写真が無いので、THE ROAD と同じ線の地図の絵（dest/map_*.webp）。写真が来たら src を替えるだけ。
  *   長さ（plan）は AI の考えた目安（往復の時間から）。値段は prices.ts。
  */
 import { chopperDay, chopperMulti, ebikePlans, yen } from './prices';
+import { rs } from '../lib/rs';
 type T = { ja: string; en: string };
 export interface Place10 {
   id: string;
@@ -13,15 +16,21 @@ export interface Place10 {
   g?: string;
   name: T; desc: T; time: T; plan: T; alt: T;
   src: string; srcset?: string; pos?: string; href: string;
+  /** 写真2枚分の大きいカード（W154） */
+  big?: true;
+  /** 写真がまだ無い（src は地図の絵）。地図のポップアップは絵を出さない。写真が来たら消す */
+  noPhoto?: true;
 }
 const dest = (n: string) => ({ src: `/assets/dest/${n}.webp`, srcset: `/assets/dest/${n}.webp 900w, /assets/dest/${n}@1800.webp 1800w` });
+const route = (n: string) => ({ src: `/assets/route/${n}.webp`, srcset: rs(`/assets/route/${n}.webp`) });
+const d9 = (n: string) => ({ src: `/assets/d9/dest/${n}.webp`, srcset: `/assets/d9/dest/${n}.webp 800w, /assets/d9/dest/${n}@1600.webp 1600w` });
 const from = (ja: string, en: string): T => ({ ja: `鎌倉から${ja}`, en: `${en} from Kamakura` });
 const day = (i: number): T => ({ ja: `${chopperDay[i].hours}時間 ${yen(chopperDay[i].yen)}`, en: `${chopperDay[i].hours}H ${yen(chopperDay[i].yen)}` });
 const two: T = { ja: `2日 ${yen(chopperMulti[0].yen)}`, en: `2 days ${yen(chopperMulti[0].yen)}` };
 const eb = (i: number): T => ({ ja: `${ebikePlans[i].hours}時間 ${yen(ebikePlans[i].yen)}`, en: `${ebikePlans[i].hours}H ${yen(ebikePlans[i].yen)}` });
 
 export const chopperPlaces: Place10[] = [
-  { id: 'hakone', g: 'hak', href: '/hakone', ...dest('hakone'), pos: '50% 40%', name: { ja: '箱根', en: 'Hakone' },
+  { id: 'hakone', g: 'hak', href: '/hakone', ...route('HAKONE'), pos: '50% 24%', name: { ja: '箱根', en: 'Hakone' },
     desc: { ja: '芦ノ湖と温泉の山。ターンパイクの峠を上って行きます。', en: 'Lake Ashi, hot springs and the Turnpike climb.' },
     time: from('90分', '90 min'), plan: day(2), alt: { ja: '芦ノ湖に立つ箱根神社の鳥居', en: 'The torii gate of Hakone Shrine on Lake Ashi' } },
   { id: 'fuji', g: 'fuji', href: '/fuji', ...dest('fuji'), pos: '50% 45%', name: { ja: '富士山', en: 'Mt. Fuji' },
@@ -49,18 +58,44 @@ export const chopperPlaces: Place10[] = [
     desc: { ja: '伊豆半島の南の港町。海沿いの道と白い砂浜があります。', en: 'White beaches and an old port at the end of the Izu coast.' },
     time: from('約3時間', '3 hours'), plan: two, alt: { ja: '下田の海', en: 'The coast of Shimoda' } },
 ];
-export const place10 = (id: string): Place10 => chopperPlaces.find((p) => p.id === id)!;
 
-/** ホームの CHOPPER の6枚。横浜と大黒は1枚にまとめる（W96） */
-export const homeChopper: Place10[] = [
-  place10('hakone'), place10('fuji'), place10('shuto'),
-  { ...place10('yokohama'), ...dest('yokohama_bridge'), pos: '50% 80%', name: { ja: '横浜・大黒', en: 'Yokohama · Daikoku' },
-    desc: { ja: '港の夜景と、車好きが集まる大黒PA。橋でつながっています。', en: 'Harbor lights and the famous Daikoku car park, one bridge apart.' },
-    alt: { ja: '横浜ベイブリッジ', en: 'The Yokohama Bay Bridge' } },
-  place10('enoshima'), place10('hayama'),
+/** 12/23（W148）で足した4つ。CHOPPER のページの9枚（chopperPlaces）には入れていない＝地図・SPOTS・行き先のページが読む */
+export const morePlaces: Place10[] = [
+  { id: 'kamakura', g: 'kama', href: '/kamakura', ...route('KAMAKURA_BEACH1'), pos: '50% 45%', name: { ja: '鎌倉', en: 'Kamakura' },
+    desc: { ja: '店のある町。寺と海を、E-BIKE でもチョッパーでも。', en: 'Our home town. Temples and the sea, by e-bike or chopper.' },
+    time: { ja: '店を出てすぐ', en: 'Right outside the shop' }, plan: { ja: `E-BIKE ${eb(0).ja}`, en: `E-BIKE ${eb(0).en}` }, alt: { ja: '砂浜の向こうに見える富士山', en: 'Mt. Fuji across a sandy beach' } },
+  { id: 'miura', g: 'miura', href: '/miura', ...dest('map_miura'), noPhoto: true, pos: '50% 0%', name: { ja: '三浦・三崎', en: 'Miura · Misaki' },
+    desc: { ja: 'まぐろの港と城ヶ島。三浦半島のいちばん南です。', en: 'A tuna port and Jogashima island, at the tip of the peninsula.' },
+    time: from('70分', '70 min'), plan: day(1), alt: { ja: '鎌倉から三浦までの地図', en: 'Map of the road from Kamakura to Miura' } },
+  { id: 'odawara', g: 'oda', href: '/odawara', ...dest('map_odawara'), noPhoto: true, pos: '50% 0%', name: { ja: '小田原', en: 'Odawara' },
+    desc: { ja: '海の見えるお城と漁港の町。箱根の入口です。', en: 'A castle with a sea view, a fishing port, and the gate to Hakone.' },
+    time: from('60分', '60 min'), plan: day(1), alt: { ja: '鎌倉から小田原までの地図', en: 'Map of the road from Kamakura to Odawara' } },
+  { id: 'atami', g: 'ata', href: '/atami', ...dest('map_atami'), noPhoto: true, pos: '50% 0%', name: { ja: '熱海', en: 'Atami' },
+    desc: { ja: '砂浜のすぐ横に温泉の宿が並ぶ、海の温泉町です。', en: 'A hot spring town right on the beach.' },
+    time: from('90分', '90 min'), plan: day(2), alt: { ja: '鎌倉から熱海までの地図', en: 'Map of the road from Kamakura to Atami' } },
+];
+/** 地図の印とそのページ、全部で13 */
+export const allPlaces: Place10[] = [...chopperPlaces, ...morePlaces];
+export const place10 = (id: string): Place10 => allPlaces.find((p) => p.id === id)!;
+const big = (p: Place10): Place10 => ({ ...p, big: true });
+
+/** SPOTS の CHOPPER の13枚（W154）。箱根と大黒が2マス＝15マス＝PC 3列×5段・768px から2列（最後の1枚が2マス）で欠けなし。この順を変えるときは段の合計を数え直す */
+export const spotsChopper: Place10[] = [
+  big(place10('hakone')), place10('fuji'),
+  place10('shuto'), big(place10('daikoku')),
+  place10('yokohama'), place10('kamakura'), place10('enoshima'),
+  place10('hayama'), place10('yokosuka'), place10('miura'),
+  place10('odawara'), place10('atami'), place10('shimoda'),
 ];
 
-/** ホームの E-BIKE の6枚。行き先は SPOTS の区画（id は spots.ts と同じ） */
+/** ホームの CHOPPER の7枚（W154）。箱根と大黒が2マス＝9マス＝3列×3段。横浜と大黒は、大黒を大きく見せるために分けた（前は1枚にまとめていた） */
+export const homeChopper: Place10[] = [
+  big(place10('hakone')), place10('fuji'),
+  place10('shuto'), big(place10('daikoku')),
+  { ...place10('yokohama'), ...dest('yokohama_bridge'), pos: '50% 80%', alt: { ja: '横浜ベイブリッジ', en: 'The Yokohama Bay Bridge' } }, place10('enoshima'), place10('hayama'),
+];
+
+/** E-BIKE の6枚（E-BIKE のページが読む。ホームと SPOTS は下の ebikeSpots）。行き先は SPOTS の区画（id は spots.ts と同じ） */
 export const homeEbike: Place10[] = [
   { id: 'daibutsu', href: '/spots#daibutsu', ...dest('daibutsu'), pos: '50% 10%', name: { ja: '鎌倉大仏', en: 'Great Buddha' },
     desc: { ja: '高さ約13mの青銅の大仏。中にも入れます。', en: 'A 13-meter bronze Buddha. You can step inside.' },
@@ -82,12 +117,24 @@ export const homeEbike: Place10[] = [
     time: from('25〜30分', '25 to 30 min'), plan: eb(1), alt: { ja: '昼の江ノ島', en: 'Enoshima by day' } },
 ];
 
+/** ホームと SPOTS の E-BIKE の7枚（W154）。鎌倉高校前と大仏が2マス＝9マス＝3列×3段。7枚目は鎌倉のページ（W148） */
+const ebs = (id: string): Place10 => homeEbike.find((p) => p.id === id)!;
+export const ebikeSpots: Place10[] = [
+  { ...big(ebs('crossing')), ...d9('kama_sea'), pos: '50% 55%', alt: { ja: '夕方の鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea at dusk' } }, ebs('hachimangu'),
+  ebs('yuigahama'), big(ebs('daibutsu')),
+  ebs('hasedera'), ebs('enoshima'),
+  { id: 'kamakura', href: '/kamakura', ...d9('kama_enoden'), pos: '40% 50%', name: { ja: '鎌倉をひとまわり', en: 'All of Kamakura' },
+    desc: { ja: '寺と海を1日で。まわり方と値段を1ページにまとめました。', en: 'Temples and the sea in one day. The route and prices on one page.' },
+    time: { ja: '店を出てすぐ', en: 'Right outside the shop' }, plan: eb(2), alt: { ja: '海沿いの駅に入る江ノ電', en: 'An Enoden train at a station by the sea' } },
+];
+
 /** PlaceCard に渡す形にする */
 export const card10 = (p: Place10, lang: 'ja' | 'en', lp: (path: string, l: 'ja' | 'en') => string) => {
   const [path, hash] = p.href.split('#');
   return {
     href: lp(path, lang).replace(/\/$/, '') + '/' + (hash ? '#' + hash : ''),
     src: p.src, srcset: p.srcset, pos: p.pos, alt: p.alt[lang], name: p.name[lang], jp: lang === 'ja',
-    desc: p.desc[lang], time: p.time[lang], plan: p.plan[lang], sizes: '(min-width: 1248px) 368px, (min-width: 768px) 33vw, 100vw',
+    desc: p.desc[lang], time: p.time[lang], plan: p.plan[lang], big: p.big,
+    sizes: p.big ? '(min-width: 1248px) 776px, (min-width: 1024px) 66vw, 100vw' : '(min-width: 1248px) 368px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw',
   };
 };
