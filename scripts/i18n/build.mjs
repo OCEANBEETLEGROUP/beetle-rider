@@ -1,0 +1,49 @@
+// 29言語のページを作る（U9）: dist/en/** を読み、i18n/tm/<言語>.json の訳を入れて dist/<言語>/** に書く。訳が無い所は英語のまま（ページは欠けない）
+//   npm run build の最後に動く。訳の一覧は scripts/i18n/extract.mjs、訳の点検は scripts/i18n/check.mjs
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { units, idOf, render, jsonStrings, cut, fill } from './core.mjs';
+import { LANGS, EN_ONLY } from './langs.mjs';
+const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : f === 'index.html' ? [p] : []; });
+const pages = files('dist/en').map((f) => f.slice(8)).filter((f) => !EN_ONLY.includes(f.split('/')[0]));
+const src = pages.map((f) => { const html = readFileSync('dist/en/' + f, 'utf8'); return { f, html, us: units(html).sort((a, b) => a.start - b.start) }; });
+const only = process.argv[2]?.split(',');
+const enOnly = new RegExp(`^(${EN_ONLY.join('|')})(/|$)`);
+const smap = [];
+for (const L of LANGS) {
+  if (only && !only.includes(L.code)) continue;
+  const f = `i18n/tm/${L.code}.json`; const tm = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
+  const look = (key) => tm[idOf(key)];
+  const path = (p) => (enOnly.test(p) ? null : `/${L.code}/${p}`);   // p＝/en/ の後ろ
+  const str = (v) => { if (/^\/en\//.test(v)) return path(v.slice(4)) ?? v; const [k, y] = cut(v); const t = look(k); return t ? fill(t, y) : v; };
+  const strip = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  let miss = 0;
+  for (const pg of src) {
+    let out = '', at = 0;
+    for (const u of pg.us) {
+      if (u.start < at) continue;
+      let r = null;
+      if (u.k === 'json') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => str(v))).replace(/</g, '\\u003c');
+      else if (u.k === 'ld') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => { if (v.startsWith('https://beetlerider.com/en/')) return 'https://beetlerider.com' + (path(v.slice(27)) ?? v.slice(23)); const [k, y] = cut(v); const t = look(k); return t ? strip(fill(t, y)) : v; })).replace(/</g, '\\u003c');
+      else { const t = look(u.key); r = t ? render(u, t, look) : u.tags?.some((x) => x.at?.length) ? render(u, u.key.replace(/&/g, '&'), look) : null; if (t && r === null) miss++; }
+      if (r === null) continue;
+      out += pg.html.slice(at, u.start) + r; at = u.end;
+    }
+    out += pg.html.slice(at);
+    out = out.replace(/<html lang="en"/, `<html lang="${L.tag}" data-tr${L.jl ? ' data-jl' : ''}${L.rtl ? ' dir="rtl"' : ''}`)
+      .replace(/<(a|area|form|button)\b[^>]*>/g, (tag) => tag.replace(/ (href|action|data-src)="(https:\/\/beetlerider\.com)?\/en\/([^"?#]*)([^"]*)"/g, (m, k, o, p, q) => (/[?&;]lang=/.test(q) || path(p) === null ? m : ` ${k}="${o || ''}${path(p)}${q}"`))
+        .replace(/(\/book(?:\/|\?)[^"]*?lang=)en\b/g, `$1${L.book}`).replace(/ lang="en"(?=[^>]*(?:bokunButton|d9-bar__pick))/, ''))
+      .replace(/(<link rel="canonical" href="https:\/\/beetlerider\.com)\/en\//, `$1/${L.code}/`)
+      .replace(/(<meta property="og:url" content="https:\/\/beetlerider\.com)\/en\//, `$1/${L.code}/`)
+      .replace(/<details[^>]*data-loc[\s\S]*?<\/details>/g, (d) => d.replace(/aria-label="Language: [^"]*"/, `aria-label="Language: ${L.name}"`).replace(/(<span class="d9-loc__s"[^>]*>)EN(<)/, `$1${L.s}$2`).replace(/ aria-current="true"/, '').replace(`data-c="${L.code}"`, `data-c="${L.code}" aria-current="true"`));
+    const o = `dist/${L.code}/${pg.f}`; mkdirSync(dirname(o), { recursive: true }); writeFileSync(o, out);
+    if (!/name="robots" content="noindex/.test(out)) smap.push(`https://beetlerider.com/${L.code}/${pg.f.replace(/index\.html$/, '')}`);
+  }
+  if (miss) console.log(`  ${L.code}: 印が合わない訳 ${miss}（英語のまま出した）`);
+}
+if (!only) {
+  const d = new Date().toISOString();
+  writeFileSync('dist/sitemap-langs.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${smap.map((u) => `<url><loc>${u}</loc><lastmod>${d}</lastmod></url>`).join('')}</urlset>`);
+  const i = readFileSync('dist/sitemap-index.xml', 'utf8'); if (!i.includes('sitemap-langs')) writeFileSync('dist/sitemap-index.xml', i.replace('</sitemapindex>', `<sitemap><loc>https://beetlerider.com/sitemap-langs.xml</loc><lastmod>${d}</lastmod></sitemap></sitemapindex>`));
+}
+console.log(`29言語のページ: ${smap.length} 枚`);

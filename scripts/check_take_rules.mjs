@@ -2,6 +2,8 @@
 //  1) ヘッダーの項目が全部ある（JOURNAL が消えていた）  2) 言語ボタンは短い（JP／EN だけ）  3) 「All of Kamakura」のまとめカードを出さない
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { LANGS } from './i18n/langs.mjs';
+const LP = `(/(en|${LANGS.map((l) => l.code).join('|')}))?`, SH = new RegExp(`^(JP|EN|${LANGS.map((l) => l.s).join('|')})( ▾)?$`);
 const root = process.argv[2] ?? 'dist', bad = [];
 const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : p.endsWith('.html') ? [p] : []; });
 const NAV = ['/chopper', '/ebike', '/spots', '/access', '/faq', '/journal'];
@@ -13,9 +15,9 @@ for (const p of files(root)) {
   const h = s.slice(i, s.indexOf('</header>', i));
   if (!h.includes('data-loc')) continue; // 頭の無い特別なページ
   n++;
-  for (const u of NAV) if (!new RegExp(`href="(/en)?${u}/?"`).test(h)) bad.push(`${p}: ヘッダーに ${u} が無い`);
+  for (const u of NAV) if (!new RegExp(`href="${LP}${u}/?"`).test(h)) bad.push(`${p}: ヘッダーに ${u} が無い`);
   const sm = text(h.slice(h.indexOf('data-loc')).match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? '');
-  if (!/^(JP|EN)( ▾)?$/.test(sm)) bad.push(`${p}: 言語ボタンが長い「${sm}」`);
+  if (!SH.test(sm)) bad.push(`${p}: 言語ボタンが長い「${sm}」`);
 }
 for (const p of ['index.html', 'ebike/index.html', 'spots/index.html']) for (const l of ['', 'en/']) {
   const s = text(readFileSync(join(root, l + p), 'utf8'));

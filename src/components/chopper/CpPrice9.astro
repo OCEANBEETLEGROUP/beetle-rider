@@ -120,10 +120,9 @@ const add = [
       const avg = Math.round(total / d / 100) * 100;
       q('[data-m-total]').textContent = yen(total);
       q<HTMLElement>('[data-m-from]').hidden = !long;
-      q('[data-m-avg]').textContent = long
-        ? (cfg.en ? `${last.d} days ${yen(last.y)} + ${yen(cfg.per)} per extra day` : `${last.d}日 ${yen(last.y)} ＋ 1日ごとに ${yen(cfg.per)}`)
-        : (cfg.en ? `About ${yen(avg)} a day` : `1日あたり 約${yen(avg)}`);
-      q('[data-m-btn]').textContent = cfg.en ? `Check dates for ${d}${long ? '+' : ''} days` : `${d}日${long ? '以上' : ''}で空きを見る`;
+      const t = document.getElementById('brT')!.dataset, put = (x = '', o: Record<string, string>) => x.replace(/\{(\w)\}/g, (_, k) => o[k]);
+      q('[data-m-avg]').textContent = long ? put(t.tMore, { d: String(last.d), y: yen(last.y), p: yen(cfg.per) }) : put(t.tAvg, { y: yen(avg) });
+      q('[data-m-btn]').textContent = put(long ? t.tBtnx : t.tBtn, { d: String(d) });
       // 選んだ日数を予約の画面に渡す（?days=・2026-12-23）
       const link = box.querySelector<HTMLAnchorElement>('a.cpp10__b');
       if (link?.href.includes('/book?')) { const u = new URL(link.href); u.searchParams.set('days', String(d)); link.href = u.toString(); }

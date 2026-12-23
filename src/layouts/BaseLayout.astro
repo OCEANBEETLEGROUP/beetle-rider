@@ -1,5 +1,6 @@
 ---
 // 遅さ2（12/22）: 題と英字の本文の字体（Barlow Condensed・League Gothic・Libre Franklin）は自分で配る。中身は Google と同じ（ファイルの頭に理由）
+import { LANGS, EN_ONLY } from '../../scripts/i18n/langs.mjs';
 import '../styles/fonts-gf.css';
 import '../styles/global.css';
 import '../styles/skin.css';
@@ -13,6 +14,7 @@ import '../styles/d8.css';
 import '../styles/d9.css';   // d9（12/22 夜・段0）: 新しい決まり（色・字・余白・角）と共通の部品。いちばん後ろ
 import '../styles/d10a.css';   // d10a（12/23・段1）: ホーム・CHOPPER・行き先・ライドガイド
 import '../styles/d10b.css';   // d10 段2（12/23）: E-BIKE・ルール・SPOTS・ACCESS
+import '../styles/i18n.css';   // U9（12/24）: 29言語のページ
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageLoader from '../components/PageLoader.astro';
@@ -79,6 +81,17 @@ const themeClass = theme === 'paper' ? 't-paper' : 't-deep';
 
 const altUrl = alternateUrl(Astro.url);
 const altLang = lang === 'ja' ? 'en' : 'ja';
+// U9（12/24）: ほかの29言語のページは、組み立てのあと scripts/i18n/build.mjs が英語のページから作る。hreflang はここで全部並べる（日本語と英語だけのページは2つ）
+const bare = pathNoLang;
+const alternates = [{ tag: 'ja', path: bare }, { tag: 'en', path: `/en${bare}` }, ...(EN_ONLY.includes(bare.split('/')[1]) ? [] : LANGS.map((l) => ({ tag: l.tag, path: `/${l.code}${bare}` })))].filter((a) => a.tag !== 'ja' || !/^\/beetle-run/.test(bare));
+// ブラウザの中の仕掛けが書く言葉（値段の計算・質問の数・車両の札）。ここに置けば、ほかの言語のページでも訳した言葉が出る
+const T = (ja: string, en: string) => (lang === 'ja' ? ja : en);
+const jsText = {
+  'data-t-more': T('{d}日 {y} ＋ 1日ごとに {p}', '{d} days {y} + {p} per extra day'), 'data-t-avg': T('1日あたり 約{y}', 'About {y} a day'),
+  'data-t-btn': T('{d}日で空きを見る', 'Check dates for {d} days'), 'data-t-btnx': T('{d}日以上で空きを見る', 'Check dates for {d}+ days'),
+  'data-t-one': T('{n}件の質問', '{n} question'), 'data-t-many': T('{n}件の質問', '{n} questions'),
+  'data-t-susp': T('サスペンション', 'Suspension'), 'data-t-rigid': T('リジッド（ハードテール）', 'Rigid (hardtail)'), 'data-t-pass': T('タンデム OK', 'PASSENGER OK'), 'data-t-solo': T('1人乗り', 'solo only'),
+};
 
 // Canonical URL — always use apex domain (prevents www.* and pages.dev duplicate indexing)
 const canonicalUrl = `https://beetlerider.com${Astro.url.pathname}`;
@@ -313,8 +326,7 @@ const websiteLd = {
   <script src="/utm-tracker.js" defer></script>
 
   {/* i18n (absolute URLs required for hreflang) */}
-  <link rel="alternate" hreflang={altLang} href={`https://beetlerider.com${altUrl}`} />
-  <link rel="alternate" hreflang={lang} href={canonicalUrl} />
+  {alternates.map((a) => <link rel="alternate" hreflang={a.tag} href={`https://beetlerider.com${a.path}`} />)}
   {/* x-default は英語版を指す（2026-08-10）。指名検索の実測で US/AU/CA の brand クリック33件が
        日本語トップに着地していたため。日本語話者は hreflang="ja" で従来どおり / に誘導される。 */}
   <link rel="alternate" hreflang="x-default" href={`https://beetlerider.com${lang === 'en' ? Astro.url.pathname : '/en' + (Astro.url.pathname === '/' ? '/' : Astro.url.pathname)}`} />
@@ -346,6 +358,7 @@ const websiteLd = {
   <slot name="head" />
 </head>
 <body class:list={[bodyClass, themeClass, activePage === 'ebike' && 'v-ebike']}>
+  <i id="brT" hidden {...jsText}></i>
   <AppIcons />
   <PageLoader />
   <Header activePage={activePage} logo={headerLogo} lang={lang} siteConfig={siteConfig} />

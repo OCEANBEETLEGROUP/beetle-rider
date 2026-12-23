@@ -253,7 +253,7 @@ const faqSchema = {
       const input = box.querySelector<HTMLInputElement>('input[type="search"]');
       const none = box.querySelector<HTMLElement>('[data-none]');
       const hits = box.querySelector<HTMLElement>('[data-hits]');
-      const en = document.documentElement.lang === 'en';
+      const t = document.getElementById('brT')!.dataset;
       let cat = 'all';
       const apply = () => {
         const q = (input?.value || '').trim().toLowerCase();
@@ -263,7 +263,7 @@ const faqSchema = {
           r.hidden = !ok; if (ok) n++;
         });
         if (none) none.hidden = n > 0;
-        if (hits) hits.textContent = en ? `${n} ${n === 1 ? 'question' : 'questions'}` : `${n}件の質問`;
+        if (hits) hits.textContent = ((n === 1 ? t.tOne : t.tMany) || '').replace('{n}', String(n));
       };
       cats.forEach((b) => b.addEventListener('click', () => {
         cat = b.dataset.cat || 'all';

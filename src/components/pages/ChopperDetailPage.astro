@@ -431,7 +431,7 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
       const vals: Record<string, string | null> = { base: v.base, engine: v.engine, transmission: v.transmission, fuel_tank: v.fuel_tank, tires: v.tires, frame: frameText(v.frame) };
       for (const [k, s] of Object.entries(vals)) text(`[data-spec="${k}"]`, s || '-');
       const one = $('.cd8-one');
-      if (one) one.textContent = document.documentElement.lang.startsWith('en') ? `${v.base} · ${frameText(v.frame)}${v.tandem_ok ? '' : ' · solo only'}` : `${v.base}・${frameText(v.frame)}${v.tandem_ok ? '' : '・1人乗り'}`;
+      if (one) { const dot = document.documentElement.lang === 'ja' ? '・' : ' · '; one.textContent = [v.base, frameText(v.frame), ...(v.tandem_ok ? [] : [document.getElementById('brT')!.dataset.tSolo])].join(dot); }
       for (const k of ['builder', 'painter'] as const) {
         const dd = $(`[data-spec="${k}"]`), a = dd?.querySelector('a'), h = v[k];
         if (!dd || (dd.textContent ?? '').trim().startsWith(h ?? '-')) continue;
@@ -560,7 +560,7 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
   .cd8-others__sh { margin-block: 0; }
   .cd8-others .fl-go { display: none; }
   .cd8-others .fl-card { border-radius: 0; outline: 0; }
-  html[lang="ja"] .cd8-others .d8-h2.d8-jp { font-size: 30px; }
+  html:is([lang="ja"], [data-jl]) .cd8-others .d8-h2.d8-jp { font-size: 30px; }
 
   /* 直す回3（REVIEW2 中1）: スマホは連泊の表を 2〜4日・込みは1つの文 */
   @media (max-width: 767px) {

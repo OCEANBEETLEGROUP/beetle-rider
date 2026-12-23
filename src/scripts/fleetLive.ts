@@ -4,8 +4,8 @@
 import type { FleetVehicle } from '../lib/fleet';
 import { BOOKING_BASE_URL } from '../lib/booking';
 
-const en = document.documentElement.lang.startsWith('en');
-export const frameText = (f: string) => (f === 'suspension' ? (en ? 'Suspension' : 'サスペンション') : en ? 'Rigid (hardtail)' : 'リジッド（ハードテール）');
+const T = document.getElementById('brT')!.dataset;   // 言葉は BaseLayout の #brT（ほかの言語のページでは訳した言葉）
+export const frameText = (f: string) => (f === 'suspension' ? T.tSusp : T.tRigid) || '';
 
 async function run() {
   const cards = [...document.querySelectorAll<HTMLElement>('[data-fleet]')];
@@ -30,7 +30,7 @@ async function run() {
     if (tags) {
       const s = document.createElement('span');
       if (v.status === 'maintenance') { s.className = 'app-tag app-tag--ink'; s.textContent = 'MAINTENANCE'; }
-      else if (v.tandem_ok) { s.className = `app-tag app-tag--white${en ? '' : ' app-tag--jp'}`; s.textContent = en ? 'PASSENGER OK' : 'タンデム OK'; }
+      else if (v.tandem_ok) { s.className = `app-tag app-tag--white${document.documentElement.matches('[lang="ja"],[data-jl]') ? ' app-tag--jp' : ''}`; s.textContent = T.tPass || ''; }
       for (const a of tags.getAttributeNames()) if (a.startsWith('data-astro-cid')) s.setAttribute(a, '');   // scoped の印を親から写す
       tags.replaceChildren(...(s.textContent ? [s] : []));
     }
