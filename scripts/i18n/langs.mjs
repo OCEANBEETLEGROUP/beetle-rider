@@ -31,5 +31,5 @@ export const LANGS = [
   { code: 'he', tag: 'he', book: 'he', name: 'עברית', en: 'Hebrew', s: 'IL', jl: 1, rtl: 1, og: 'he_IL' },
   { code: 'ar', tag: 'ar', book: 'ar', name: 'العربية', en: 'Arabic', s: 'AR', jl: 1, rtl: 1, og: 'ar_AR' },
 ];
-/** 訳さないページ（英語のまま /en/ へ送る）: 契約と法律の文は日本語と英語だけ・催し・部品の見本 */
-export const EN_ONLY = ['important', 'privacy', 'tokushoho', 'beetle-run', 'd8-kit', 'd9-kit', 'd4-kit'];
+/** 訳さないページ（英語のまま /en/ へ送る）: 部品の見本だけ。規約3ページと BEETLE RUN も訳す（W256・12/24 TAKE「規約なども同様に」。正式な文は日本語とページに書く） */
+export const EN_ONLY = ['d8-kit', 'd9-kit', 'd4-kit'];

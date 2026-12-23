@@ -56,8 +56,8 @@ const sigFigs: Fig[] = [
   { n: 'sig-mo', ng: true, who: 'moped', t: T('この札が付いていても見ない', 'Ignore this plate too'), d: T('「歩行者・自転車専用」の信号は、E-MOPED の信号ではありません。クルマの信号で止まります。', 'Lights marked 歩行者・自転車専用 (pedestrians and bicycles only) are not for E-MOPED. Stop for the car light.'), a: T('「歩行者・自転車専用」の信号が青でも、クルマの信号が赤なら E-MOPED は止まる', 'The plated pedestrian light is green but the car light is red. E-MOPED stops.') },
 ];
 const posFigs: Fig[] = [
-  { n: 'pos-none', t: T('車道の左の端を走る', 'Keep to the left edge'), d: T('クルマと同じ向きに走ります。', 'Ride the same way as the cars.'), a: T('車道の左の端が正しい', 'The left edge of the road is right.') },
-  { n: 'pos-ng', ng: true, t: T('歩道と右側は走らない', 'Never on the sidewalk or right side'), d: T('歩道を走るのも、右側を走る逆走も違反です。', 'Riding on the sidewalk or against traffic is illegal.'), a: T('歩道と、右側の逆走はだめ', 'The sidewalk and the wrong side are not allowed.') },
+  { n: 'pos-none', t: T('車道の左の端を走る', 'Keep to the left edge'), d: T('クルマと同じ向きに走ります。', 'Ride the same way as the cars.'), a: T('車道の左の端が正しい', 'The left edge of the road is correct.') },
+  { n: 'pos-ng', ng: true, t: T('歩道と右側は走らない', 'Never on the sidewalk or right side'), d: T('歩道を走るのも、右側を走る逆走も違反です。', 'Riding on the sidewalk or against traffic is illegal.'), a: T('歩道と、右側の逆走はだめ', 'No riding on the sidewalk or on the wrong side of the road.') },
   { n: 'pos-eb', who: 'ebike', t: T('青い帯があれば、その中', 'Blue lane: ride in it'), d: T('「自転車専用」と書かれた帯は、E-BIKE が走る所です。', 'The lane painted 自転車専用 (bicycles only) is where E-BIKE rides.'), a: T('E-BIKE は自転車専用の青い帯の中を走る', 'E-BIKE rides inside the blue bicycle lane.') },
   { n: 'pos-mo', who: 'moped', t: T('青い帯には入らない', 'Blue lane: stay out'), d: T('E-MOPED は帯のすぐ右、クルマの車線の左側を走ります。', 'E-MOPED rides just right of it, on the left side of the car lane.'), a: T('E-MOPED は青い帯に入らず、すぐ右の車線の左側を走る', 'E-MOPED stays out of the blue lane and rides on the left side of the car lane.') },
 ];
@@ -84,10 +84,10 @@ const moSteps: Fig[] = [
 // 小さなルール: [名前, E-BIKE, E-MOPED]。同じ物は2つ目を省く
 const small: Row[] = [
   [T('最高速度', 'TOP SPEED'), { v: '20', u: 'KM/H', s: T('それより速くは出ません。', 'It will not go faster.') }, { v: '40', u: 'KM/H', s: T('法律で出してよいのは [[30km/h まで]]。', 'The legal limit is [[30 km/h]].') }],
-  [T('免許', 'LICENSE'), { v: T('いりません', 'Not needed'), s: T('16歳から。', 'Ages 16 and up.') }, { v: T('原付か普通免許', 'Moped or car license'), s: T('国際免許は A か B。16歳から。', 'IDP class A or B. Ages 16 and up.') }],
+  [T('免許', 'LICENSE'), { v: T('いりません', 'Not needed'), s: T('16歳から。', 'Ages 16 and up.') }, { v: T('原付か普通免許', 'Moped or car license'), s: T('国際免許は A か B。16歳から。', 'IDP Category A or B. Ages 16 and up.') }],
   [T('ヘルメット', 'HELMET'), { v: T('任意', 'Optional'), s: T('無料で貸します。', 'Free to borrow.') }, { v: T('必ず', 'Required'), s: T('法律の義務です。無料で貸します。', 'It is the law. Free to borrow.') }],
   [T('人数', 'RIDERS'), { v: T('1台に1人', 'One per bike'), s: T('二人乗りも、子どもを乗せるのもできません。', 'No passengers, no children on board.') }],
-  [T('お酒・スマホ', 'ALCOHOL, PHONE'), { v: T('法律違反', 'Against the law'), s: T('飲んだら乗れません。スマホは止まってから。イヤホンも外してください。', 'Never ride after drinking. Stop before you use your phone. Take your earphones off too.') }],
+  [T('お酒・スマホ', 'ALCOHOL, PHONE'), { v: T('法律違反', 'Against the law'), s: T('飲んだら乗れません。スマホは止まってから。イヤホンも外してください。', 'Never ride after drinking. Stop before you use your phone. Take your earphones out too.') }],
   [T('合図とライト', 'SIGNAL, LIGHTS'), { v: T('曲がる30m手前', '30 m before a turn'), s: T('ウインカーを出します。夜はライトをつけます。', 'Use your turn signal. Lights on at night.') }],
   [T('停める所', 'PARKING'), { v: T('駐輪場かバイク用', 'Bicycle or motorcycle lot'), s: T('タイヤが太くてラックに入らないときは、バイク用へ。', 'If the fat tires do not fit the rack, use a motorcycle bay.') }, { v: T('原付・バイク用', 'Moped or motorcycle lot'), s: T('歩道には停めません。', 'Never on the sidewalk.') }],
 ];
@@ -104,9 +104,9 @@ const groups: { id: string; no: string; t: V; d: V; rows: { figs: Fig[]; who?: W
     note: { ebike: T('歩道や横断歩道を通るときは、降りて押して歩きます。', 'To use a sidewalk or a crosswalk, get off and push.'), moped: T('歩道や横断歩道を通るときは、降りて押して歩きます。', 'To use a sidewalk or a crosswalk, get off and push.') } },
   { id: 'rule-2', no: T('ルール2・3', 'RULES 2+3'), t: T('左側通行、いちばん左の端', 'Ride on the left, at the edge'), d: T('日本はクルマも左側です。', 'In Japan, all traffic keeps left.'), rows: [{ figs: posFigs }] },
   { id: 'rule-4', no: T('ルール4', 'RULE 4'),
-    t: { ebike: T('右折は、いつも二段階', 'Right turns: ALWAYS two steps'), moped: T('右折は、道で変わる', 'Right turns: it depends on the road') },
+    t: { ebike: T('右折は、いつも二段階', 'Right turns: ALWAYS a two-step (hook) turn'), moped: T('右折は、道で変わる', 'Right turns: it depends on the road') },
     d: { ebike: T('どの交差点でも同じです。信号の有無・車線の数・標識は関係ありません。', 'The same at every intersection, whatever the lights, lanes or signs.'), moped: T('原付一種のルールです。ふだんはクルマと同じ右折、大きな交差点だけ二段階です。', 'E-MOPED follows the rules for a class 1 moped (原付一種). Turn like a car, but in two steps at big intersections.') },
-    rows: [{ figs: ebSteps, who: 'ebike' }, { figs: ebMore, who: 'ebike' }, { figs: moFigs, who: 'moped', id: 'rule-4m', h: T('ふだんは、クルマと同じ右折', 'Most roads: turn like a car') }, { figs: moSteps, who: 'moped', h: T('大きな交差点は、二段階右折', 'Big intersections: two steps'), hd: T('信号があって片側3車線以上（右折レーンも数えます）か、青い標識がある交差点です。', 'At lights with 3 or more lanes on your side (turn lanes count), or with the blue sign.') }] },
+    rows: [{ figs: ebSteps, who: 'ebike' }, { figs: ebMore, who: 'ebike' }, { figs: moFigs, who: 'moped', id: 'rule-4m', h: T('ふだんは、クルマと同じ右折', 'Most roads: turn like a car') }, { figs: moSteps, who: 'moped', h: T('大きな交差点は、二段階右折', 'Big intersections: two-step (hook) turn'), hd: T('信号があって片側3車線以上（右折レーンも数えます）か、青い標識がある交差点です。', 'At lights with 3 or more lanes on your side (turn lanes count), or with the blue sign.') }] },
 ];
 ---
 

@@ -14,6 +14,7 @@
  *   d8（12/21 夜・DESIGN_BRIEF 5-0）: 上の黒い細い帯を外した・並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL・DM の印は出さない（メニューとフッターに残る）・
  *     右の予約のボタンは 48px（字は BOOK／予約）・高さは --br-head-h（スマホ 60px・PC 72px）。見た目の上書きは src/styles/d8.css の 3-2
  */
+import { homeEbike, townSpots } from '../data/places10';
 import { bookingManageUrl } from '../lib/booking';
 import { localePath } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
@@ -67,10 +68,12 @@ const navActive = (key: string) => !isRunPage && (activePage === key || (key ===
 // d5（FOUNDATION 3-1・一覧の 20）: 右の予約のボタン1つ。CHOPPER のページ群＝chopper の予約／E-BIKE のページ群＝ebike の予約／ほか＝クラスを選ぶ画面。車両のページはその車両
 const pathNoLang = Astro.url.pathname.replace(/^\/en(?=\/)/, '');
 const bikeSlug = (pathNoLang.match(/^\/chopper\/([a-z0-9-]+)\/?$/) || [])[1];
+// W251（12/24 TAKE）: 街のページ（鎌倉・江ノ島・大仏など）は E-BIKE を選んだ状態で予約へ
+const isTown = [...homeEbike, ...townSpots].some((p) => pathNoLang.replace(/\/$/, '') === p.href) || pathNoLang.replace(/\/$/, '') === '/kamakura';
 const bookTarget = bikeSlug && bikeSlug !== 'ride-guide'
   ? { cls: 'chopper' as const, plan: 'chopper-day', bike: bikeSlug, lang }
   : (activePage === 'chopper' || activePage === 'touring') ? { cls: 'chopper' as const, plan: 'chopper-day', lang }
-  : activePage === 'ebike' ? { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang }
+  : activePage === 'ebike' || isTown ? { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang }
   : undefined;
 const bookTone = 'red';   // d9（W85）: E-BIKE も同じ赤
 // d8（5-0）: 字は BOOK／「予約」。直す回18（REVIEW10 1・入口の言葉）: 1280px〜は「空いてる日を見る／CHECK OPEN DATES」（ほかの予約の入口と同じ言葉）。

@@ -13,7 +13,7 @@ export const headsChopper = {
 } as const;
 
 /** 乗り物の名前の横に置く「乗れるか」の1行 */
-export const reqChopper: T = { ja: '大型二輪免許が要る。自分の国の免許で乗れるかは30秒で分かる。', en: 'A full motorcycle license. Check yours in 30 seconds.' };
+export const reqChopper: T = { ja: '大型二輪免許が要る。自分の国の免許で乗れるかは30秒で分かる。', en: 'You need a full motorcycle license. Check yours in 30 seconds.' };
 
 /** 最初の画面の札 */
 export const heroTagChopper = { unit: '/ 4H', lic: { ja: '大型二輪免許', en: 'MOTORCYCLE LICENSE' } } as const;

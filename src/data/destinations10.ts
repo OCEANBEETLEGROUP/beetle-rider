@@ -53,7 +53,7 @@ const promo = (n: string) => ({ src: `/assets/chopper/promo/${n}.webp` });
 const start: { t: T; s: T } = { t: { ja: '鎌倉', en: 'Kamakura' }, s: { ja: '店を出発', en: 'Leave the shop' } };
 const FUEL = { i: 'fuel', t: { ja: 'ガソリン', en: 'Fuel' }, d: { ja: 'タンクは小さい（6〜8.5L）。こまめに入れます。', en: 'Small tank (6 to 8.5 L). Fill up often.' }, w: { ja: 'ハイオクだけ（黄色のノズル）。', en: 'High-octane only: the YELLOW nozzle.' }, to: 'fuel' as const };
 const TOLL = { i: 'toll', t: { ja: '料金所', en: 'Toll gates' }, d: { ja: 'ETC はありません。緑の「一般」で、現金かカード。', en: 'No ETC on the bike. GREEN 一般 lane, cash or card.' }, w: { ja: '紫の ETC には入らない。', en: 'Never the PURPLE ETC lane.' }, to: 'toll' as const };
-const NOTOLL = { i: 'toll', t: { ja: '料金所は無い', en: 'No toll gates' }, d: { ja: '一般道だけで着きます。高速の料金はかかりません。', en: 'Regular roads all the way. No tolls to pay.' }, to: 'toll' as const };
+const NOTOLL = { i: 'toll', t: { ja: '料金所は無い', en: 'No toll gates' }, d: { ja: '一般道だけで着きます。高速の料金はかかりません。', en: 'Ordinary roads all the way. No tolls to pay.' }, to: 'toll' as const };
 const CASH = (ja: string, en: string) => ({ i: 'tag', t: { ja: '現金を持つ', en: 'Carry cash' }, d: { ja, en }, to: 'toll' as const });
 
 const sea: Photo = { ...promo('674A3883'), pos: '50% 60%', alt: { ja: '海沿いの道を並んで走る2台のチョッパー', en: 'Two choppers side by side on a coast road' } };
@@ -65,7 +65,7 @@ export const dest10: Record<DestId, Dest10> = {
       title: { ja: '箱根ツーリング｜ターンパイクと温泉｜BEETLE RIDER 鎌倉', en: 'Hakone by Chopper: Turnpike & Onsen｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで箱根へ。ターンパイクのワインディング、大観山の絶景、タトゥーOKの天山湯治郷。日帰りでも1泊でも。', en: 'Ride from Kamakura to Hakone: the Turnpike climb, Taikanzan lookout, tattoo-friendly Tenzan onsen. Day trip or overnight.' },
     },
-    tag: { ja: '温泉・日帰りできます', en: 'Onsen. A day trip is OK.' },
+    tag: { ja: '温泉・日帰りできます', en: 'Onsen. Works as a day trip.' },
     intro: {
       ja: '134号線を西へ約45km。海を離れて峠に入り、ターンパイクを上ると、芦ノ湖と相模湾が見えます。日帰りで温泉に入って帰ることも、湖のそばに1泊することもできます。',
       en: 'Forty-five kilometers west on Route 134, then the road leaves the sea and climbs. Up the Turnpike, Lake Ashi and Sagami Bay spread out below. Soak in an onsen and ride home, or stay the night by the lake.',
@@ -190,7 +190,7 @@ export const dest10: Record<DestId, Dest10> = {
       title: { ja: '横浜ツーリング｜赤レンガ倉庫とベイブリッジ｜BEETLE RIDER 鎌倉', en: 'Yokohama by Chopper: Red Brick & Bay Bridge｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで横浜へ45分。赤レンガ倉庫、山下公園、ベイブリッジ。日帰りは6時間、夜景を見るなら2日のプラン。', en: 'Ride 45 minutes from Kamakura to Yokohama: the Red Brick Warehouse, Yamashita Park and the Bay Bridge. 6 hours by day, 2 days for the night view.' },
     },
-    tag: { ja: '港の町・日帰りできます', en: 'The harbor city. A day trip is OK.' },
+    tag: { ja: '港の町・日帰りできます', en: 'The harbor city. Works as a day trip.' },
     intro: {
       ja: '鎌倉から北へ約30km、45分で港に着きます。昼は赤レンガ倉庫と海沿いの公園を歩き、ビルの間を走って帰ります。みなとみらいの夜景を見たい人は、店が18時に閉まるので2日で借りてください。',
       en: 'Thirty kilometers north of Kamakura, 45 minutes to the harbor. Walk the red brick warehouses and the seaside park by day, then ride home between the towers. Our shop closes at 18:00, so to see the lights at night, rent for 2 days.',
@@ -361,7 +361,7 @@ export const dest10: Record<DestId, Dest10> = {
       title: { ja: '横須賀ツーリング｜どぶ板通りと軍港｜BEETLE RIDER 鎌倉', en: 'Yokosuka by Chopper: Dobuita Street & Navy Port｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで横須賀へ40分。スカジャンの生まれたどぶ板通り、記念艦三笠、ヴェルニー公園。日帰りは6時間のプラン。', en: 'Ride 40 minutes from Kamakura to Yokosuka: Dobuita Street, home of the sukajan, the battleship Mikasa and Verny Park. A 6-hour day.' },
     },
-    tag: { ja: 'スカジャンの生まれた町・日帰りできます', en: 'Home of the sukajan. A day trip is OK.' },
+    tag: { ja: 'スカジャンの生まれた町・日帰りできます', en: 'Home of the sukajan. Works as a day trip.' },
     intro: {
       ja: '日本とアメリカの海軍がいる港の町です。どぶ板通りにはスカジャンの店とハンバーガーの店が並び、公園からは港の船が見えます。鎌倉からは三浦半島を横切って40分。チョッパーで乗りつけるのが似合う町です。',
       en: 'A harbor town shared by the Japanese and US navies. Dobuita Street is lined with sukajan shops and burger joints, and the park looks out over the ships. It is 40 minutes across the peninsula from Kamakura, and a chopper fits right in.',
@@ -369,7 +369,7 @@ export const dest10: Record<DestId, Dest10> = {
     hero: { ...dst('yokosuka'), pos: '50% 60%', alt: { ja: '横須賀の港に泊まる船', en: 'Ships in Yokosuka harbor' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から片道 約14km・40分（国道16号）', en: 'About 14km, 40 min one way by Route 16' } },
-      { i: 'toll', t: { ja: '一般道で行けます。横浜横須賀道路（有料）なら約19km・36分', en: 'Regular roads all the way. By the Yokohama-Yokosuka toll road: 19km, 36 min.' } },
+      { i: 'toll', t: { ja: '一般道で行けます。横浜横須賀道路（有料）なら約19km・36分', en: 'Ordinary roads all the way. By the Yokohama-Yokosuka toll road: 19km, 36 min.' } },
       { i: 'clock', t: { ja: '日帰りは6時間のプランがちょうどよい長さです', en: 'The 6-hour plan is about right for the day' } },
     ],
     way: [
@@ -446,7 +446,7 @@ export const dest10: Record<DestId, Dest10> = {
       title: { ja: '小田原ツーリング｜お城と漁港、西湘の海｜BEETLE RIDER 鎌倉', en: 'Odawara by Chopper: Castle & Fishing Port｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで小田原へ約60分。相模湾が見える小田原城、漁港の駅 TOTOCO小田原、石垣山一夜城。日帰りは6時間のプラン。', en: 'Ride about 60 minutes from Kamakura to Odawara: the castle with a view of Sagami Bay, the TOTOCO fishing port and Ishigakiyama. A 6-hour day.' },
     },
-    tag: { ja: 'お城と漁港の町・日帰りできます', en: 'A castle and a fishing port. A day trip is OK.' },
+    tag: { ja: 'お城と漁港の町・日帰りできます', en: 'A castle and a fishing port. Works as a day trip.' },
     intro: {
       ja: '134号線を西へ、海を左に見ながら走りつづけると、お城の町に着きます。天守閣の上からは相模湾が見え、漁港では魚の昼ごはんが食べられます。箱根や熱海へ行く道の分かれ目でもあるので、行きか帰りに寄るのもおすすめです。',
       en: 'Keep going west on Route 134 with the sea on your left, and you reach a castle town. From the top of the keep you can see Sagami Bay, and the fishing port is the place for a seafood lunch. The roads to Hakone and Atami split here, so it also makes a good stop on the way.',
@@ -454,7 +454,7 @@ export const dest10: Record<DestId, Dest10> = {
     hero: { ...destp('odawara'), pos: '50% 32%', alt: { ja: '小田原城の天守閣と石垣', en: 'The keep and stone wall of Odawara Castle' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から片道 約40km・60分（西湘バイパスを使う道）', en: 'About 40km, 60 min one way by the Seisho Bypass' } },
-      { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約1時間半', en: 'Part of the Seisho Bypass is tolled. Regular roads only: about 90 min.' } },
+      { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約1時間半', en: 'Part of the Seisho Bypass is tolled. Ordinary roads only: about 90 min.' } },
       { i: 'clock', t: { ja: '日帰りは6時間のプランがちょうどよい長さです', en: 'The 6-hour plan is about right for the day' } },
     ],
     way: [
@@ -494,7 +494,7 @@ export const dest10: Record<DestId, Dest10> = {
     hero: { ...destp('atami'), pos: '50% 58%', alt: { ja: '熱海の港に並ぶ船と山の上の城', en: 'Boats in Atami harbor below the hilltop castle' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から片道 約61km・90分（西湘バイパスを使う道）', en: 'About 61km, 90 min one way by the Seisho Bypass' } },
-      { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約2時間', en: 'Part of the Seisho Bypass is tolled. Regular roads only: about 2 hours.' } },
+      { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約2時間', en: 'Part of the Seisho Bypass is tolled. Ordinary roads only: about 2 hours.' } },
       { i: 'clock', t: { ja: '日帰りは8時間。泊まるなら2日のプランです', en: 'Day trip: 8 hours. Stay the night: 2-day plan.' } },
     ],
     way: [
@@ -527,7 +527,7 @@ export const dest10: Record<DestId, Dest10> = {
       title: { ja: '三浦・三崎ツーリング｜まぐろの港と城ヶ島｜BEETLE RIDER 鎌倉', en: 'Miura & Misaki by Chopper: Tuna Port & Jogashima｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで三浦半島の南の端へ約70分。三崎港のまぐろ、城ヶ島の灯台と磯、宮川公園の風車、三浦海岸。料金所なし。', en: 'Ride about 70 minutes from Kamakura to the tip of the Miura Peninsula: tuna at Misaki Port, Jogashima island, the Miyagawa windmills and Miura Beach. No tolls.' },
     },
-    tag: { ja: 'まぐろの港と島・日帰りできます', en: 'A tuna port and an island. A day trip is OK.' },
+    tag: { ja: 'まぐろの港と島・日帰りできます', en: 'A tuna port and an island. Works as a day trip.' },
     intro: {
       ja: '葉山の先へ、134号線をそのまま南へ走ります。家が減って畑が増え、半島の終わりにまぐろの港が出てきます。昼は三崎でまぐろを食べ、橋を渡って城ヶ島へ。東京に近いのに、遠くまで来た気分になれる道です。',
       en: 'Past Hayama, stay on Route 134 and keep going south. Houses give way to fields, and at the end of the peninsula there is a tuna port. Eat tuna in Misaki, then cross the bridge to Jogashima. It is close to Tokyo, but it feels far away.',
@@ -545,7 +545,7 @@ export const dest10: Record<DestId, Dest10> = {
       { t: { ja: '三崎港', en: 'Misaki Port' }, s: { ja: '鎌倉から70分', en: '70 min from Kamakura' } },
       { t: { ja: '城ヶ島', en: 'Jogashima' }, s: { ja: '橋を渡ってすぐ', en: 'Just over the bridge' } },
     ],
-    ride: { ...run('run-p06'), pos: '50% 30%', alt: { ja: '海沿いの道で笑う2人乗りのチョッパー', en: 'Two riders laughing on one chopper by the sea' }, cap: { ja: '2人乗りで海沿いへ。BEETLE RUN（2026年12月8日）', en: 'Two up by the sea. BEETLE RUN, Dec 8, 2026.' } },
+    ride: { ...run('run-p06'), pos: '50% 30%', alt: { ja: '海沿いの道で笑う2人乗りのチョッパー', en: 'Two riders laughing on one chopper by the sea' }, cap: { ja: '2人乗りで海沿いへ。BEETLE RUN（2026年12月8日）', en: 'Two-up by the sea. BEETLE RUN, Dec 8, 2026.' } },
     spots: [
       { name: { ja: '三崎港・うらりマルシェ', en: 'Misaki Port & Urari Marche' }, desc: { ja: '1階でまぐろ、2階で三浦の野菜が買えます。港のまわりにはまぐろの店が並びます。', en: 'Tuna downstairs, Miura vegetables upstairs. Tuna restaurants line the streets around the port.' } },
       { name: { ja: '城ヶ島', en: 'Jogashima' }, desc: { ja: '灯台が2つと、波がけずった岩の門があります。晴れた日は海の向こうに富士山が見えます。', en: 'Two lighthouses and a rock arch cut by the waves. Mt. Fuji across the sea on a clear day.' } },
@@ -577,7 +577,7 @@ export const dest10: Record<DestId, Dest10> = {
     facts: [
       { i: 'walk', t: { ja: '店は鎌倉駅の東口から徒歩5分', en: 'The shop is 5 minutes on foot from the East Exit of Kamakura Station' } },
       { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } },
-      { i: 'license', t: { ja: 'CHOPPER は大型二輪の免許が要ります', en: 'CHOPPER: motorcycle license needed' } },
+      { i: 'license', t: { ja: 'CHOPPER は大型二輪の免許が要ります', en: 'CHOPPER: full motorcycle license needed' } },
     ],
     way: [
       { t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } },

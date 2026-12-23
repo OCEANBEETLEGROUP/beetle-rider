@@ -6,13 +6,14 @@
  *   <LicenseCheck lang={lang} vehicle="chopper" />            vehicle＝そのページの乗り物（chopper・emoped。前の ride と同じ物）＝表の行が太くなり、ボタンの行き先もその乗り物
  *   <LicenseCheck lang={lang} vehicle="emoped" id="mopedLicense" headingAs="h3" />   同じページに2つ置くときは id を替える
  *   <LicenseCheck lang={lang} vehicle="chopper" short />     行き先・車両のページ: 表はその乗り物の1行だけ
- * 国の一覧＝licenseRules.ts と countries.ts の全部。日本語の名前は countries.ts に無ければ Intl.DisplayNames から（JA_FIX で短く）。国旗は public/assets/flags/
+ * 国の一覧＝licenseRules.ts と countries.ts の全部。名前は countryNative.json（英語・現地の言葉）。はじめは、選んだ通貨・言葉から当てた国を選んでおく（W252・lib/fxClient.ts の guessCountry）。国旗は public/assets/flags/
  * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts のまま。ここで決まりを書き換えない。表に無い国（グアムなど）は前の「リストにない」と同じ答え（確かめます＝DM）
  */
 import Picto from './Picto.astro';
 import AppBook from '../app/AppBook.astro';
 import { OK, TR, BOTH, NG, ASK } from '../../data/licenseRules';
-import { COUNTRY_NAMES, COUNTRY_NAMES_JA } from '../../data/countries';
+import { COUNTRY_NAMES } from '../../data/countries';
+import NATIVE from '../../data/countryNative.json';
 import { localePath } from '../../i18n/config';
 type Ride = 'chopper' | 'ebike' | 'emoped';
 interface Props { lang: 'ja' | 'en'; vehicle?: 'chopper' | 'emoped'; ride?: Ride; short?: boolean; heading?: string; sub?: string; id?: string; headingAs?: 'h2' | 'h3'; class?: string; sheet?: boolean; }
@@ -28,19 +29,19 @@ for (const [c] of TR) basisOf[c] = 'tr';
 for (const [c] of BOTH) basisOf[c] = 'both';
 for (const [c] of NG) basisOf[c] = 'ng';
 const EN: Record<string, string> = Object.fromEntries([...Object.entries(COUNTRY_NAMES).map(([c, n]) => [c.toUpperCase(), n]), ...OK, ...TR, ...BOTH, ...NG, ...ASK, ['JP', 'Japan'], ['USFJ', 'US Forces Japan']]);
-const JA_FIX: Record<string, string> = { MO: 'マカオ', USFJ: '在日米軍', AE: 'アラブ首長国連邦', DO: 'ドミニカ共和国', CI: 'コートジボワール' };
-const dn = new Intl.DisplayNames(['ja'], { type: 'region' });
-const nameOf = (c: string) => (en ? EN[c] : JA_FIX[c] ?? COUNTRY_NAMES_JA[c.toLowerCase()] ?? dn.of(c) ?? EN[c]);
+// W252（12/24 TAKE「英語と現地語の両方で書くスタイルが一番親切」）: どの言葉のページでも同じ。マスは 現地の言葉＋英語（言葉の一覧と同じ）、選ぶ欄は「Germany · Deutschland」を英語の順に
+const nat = (c: string): string[] => (c === 'USFJ' ? ['US Forces Japan', '在日米軍'] : (NATIVE as Record<string, string[]>)[c] ?? [EN[c]]);
+const optOf = (c: string) => nat(c).join(' · ');
 const flagOf = (c: string) => `/assets/flags/${c === 'USFJ' ? 'us' : c.toLowerCase()}.svg`;
 // 主な国 8つ。地理の順（W160・12/23 夜）: 日本（米軍）→ 北アメリカ → オーストラリア → ヨーロッパ（→ 台湾）。4列でも2列でも アメリカは在日米軍とカナダの隣
 const MAIN = en ? ['USFJ', 'US', 'CA', 'AU', 'GB', 'DE', 'FR', 'TW'] : ['JP', 'USFJ', 'US', 'CA', 'AU', 'GB', 'DE', 'FR'];
-const others = Object.keys(EN).filter((c) => !MAIN.includes(c)).sort((a, b) => nameOf(a).localeCompare(nameOf(b), lang));
+const others = Object.keys(EN).filter((c) => !MAIN.includes(c)).sort((a, b) => nat(a)[0].localeCompare(nat(b)[0], 'en'));
 
 // 答え（basis ごと）。v＝大きい1行・bring＝持ってくる物・rows＝乗り物ごと（ok＝乗れる・t＝字）
 type Row = { ok: boolean; t: string };
 const A: Record<string, { v: string; no?: boolean; bring: [string, string, string?][]; chopper: Row; emoped: Row }> = en ? {
-  ok: { v: 'YOU CAN RIDE.', bring: [['idp', 'IDP', '1949 Geneva'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP with class A (motorcycle).' }, emoped: { ok: true, t: 'IDP with class A (motorcycle) or B (car).' } },
-  both: { v: 'YOU CAN RIDE. TWO WAYS.', bring: [['idp', 'IDP or JAF translation'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP class A, or JAF translation with a motorcycle class.' }, emoped: { ok: true, t: 'IDP class A or B, or JAF translation.' } },
+  ok: { v: 'YOU CAN RIDE.', bring: [['idp', 'IDP', '1949 Geneva'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP with Category A (motorcycle).' }, emoped: { ok: true, t: 'IDP with Category A (motorcycle) or B (car).' } },
+  both: { v: 'YOU CAN RIDE. TWO WAYS.', bring: [['idp', 'IDP or JAF translation'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP Category A, or JAF translation with a motorcycle class.' }, emoped: { ok: true, t: 'IDP Category A or B, or JAF translation.' } },
   tr: { v: 'YOU CAN RIDE, WITH A JAF TRANSLATION.', bring: [['license', 'Home license', 'Original'], ['jaf', 'JAF translation', 'Official Japanese'], ['passport', 'Passport']], chopper: { ok: true, t: 'JAF translation, with a full motorcycle class.' }, emoped: { ok: true, t: 'JAF translation, with a motorcycle or car class.' } },
   jp: { v: 'YOU CAN RIDE.', bring: [['license', 'Japanese license', 'Original']], chopper: { ok: true, t: '大型二輪 (large motorcycle) only. 普通二輪 is not enough.' }, emoped: { ok: true, t: 'Moped (原付), car (普通) or motorcycle license.' } },
   usfj: { v: 'YOU CAN RIDE.', bring: [['usfj', 'USFJ Form 4EJ'], ['passport', 'ID']], chopper: { ok: true, t: 'USFJ Form 4EJ with a motorcycle class.' }, emoped: { ok: true, t: 'USFJ Form 4EJ with a class that covers mopeds.' } },
@@ -75,13 +76,13 @@ const rowsOf = (k: string) => [
         </div>
         <div>
           <ul class="d9-lcm" aria-label={en ? 'Country that issued your license' : '免許を取った国'}>
-            {MAIN.map((c) => <li><button type="button" class="d9-lcm__b" aria-pressed="false" data-lc-b={basisOf[c] ?? 'other'}><img src={flagOf(c)} alt="" width="32" height="24" loading="lazy" /><span>{nameOf(c)}</span></button></li>)}
+            {MAIN.map((c) => <li><button type="button" class="d9-lcm__b" aria-pressed="false" data-lc-b={basisOf[c] ?? 'other'} data-cc={c} data-n={optOf(c)}><img src={flagOf(c)} alt="" width="32" height="24" loading="lazy" /><span translate="no"><bdi>{nat(c)[1] ?? nat(c)[0]}</bdi>{nat(c)[1] && <small lang="en">{nat(c)[0]}</small>}</span></button></li>)}
           </ul>
           <label class="d9-lco">
             <span class="sr-only">{en ? 'Other countries' : 'その他の国'}</span>
             <select data-lc-sel>
               <option value="">{en ? `Other countries (${others.length})` : `その他の国から選ぶ（${others.length}）`}</option>
-              {others.map((c) => <option value={basisOf[c] ?? 'other'} data-flag={flagOf(c)}>{nameOf(c)}</option>)}
+              {others.map((c) => <option value={basisOf[c] ?? 'other'} data-flag={flagOf(c)} data-cc={c} translate="no">{optOf(c)}</option>)}
               <option value="other">{en ? 'Not listed' : 'リストにない'}</option>
             </select>
           </label>
@@ -120,13 +121,14 @@ const rowsOf = (k: string) => [
   </div>
 </section>
 <script>
+  import { guessCountry } from '../../lib/fxClient';
   document.querySelectorAll<HTMLElement>('[data-lc]').forEach((box) => {
     if (box.dataset.lcJs) return;
     box.dataset.lcJs = '1';
     const btns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-lc-b]'));
     const sel = box.querySelector<HTMLSelectElement>('[data-lc-sel]');
     const ans = box.querySelector<HTMLElement>('[data-lc-ans]');
-    const show = (basis: string, name: string, flag?: string) => {
+    const show = (basis: string, name: string, flag?: string, quiet = false) => {
       if (!ans) return;
       ans.hidden = !basis;
       if (!basis) return;
@@ -138,20 +140,35 @@ const rowsOf = (k: string) => [
         const img = flag ? Object.assign(new Image(32, 24), { src: flag, alt: '' }) : null;
         c.replaceChildren(...(img ? [img] : []), name);
       });
+      if (quiet) return;
       // 答えが画面の外なら、見える所まで送る
       const r = ans.getBoundingClientRect();
       if (r.top > innerHeight * 0.55 || r.top < 80) ans.scrollIntoView({ block: r.height > innerHeight * 0.7 ? 'start' : 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     };
+    let touched = false;
     btns.forEach((b) => b.addEventListener('click', () => {
+      touched = true;
       btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       if (sel) { sel.selectedIndex = 0; sel.parentElement?.classList.remove('is-on'); }
-      show(b.dataset.lcB || '', (b.textContent || '').trim(), b.querySelector('img')?.getAttribute('src') || undefined);
+      show(b.dataset.lcB || '', b.dataset.n || '', b.querySelector('img')?.getAttribute('src') || undefined);
     }));
     sel?.addEventListener('change', () => {
+      touched = true;
       btns.forEach((x) => x.setAttribute('aria-pressed', 'false'));
       const o = sel.selectedOptions[0];
       sel.parentElement?.classList.toggle('is-on', !!sel.value);
       show(sel.value, (o?.textContent || '').trim(), o?.dataset.flag);
     });
+    // W252: まだ押していない人には、言葉と通貨から当てた国の答えを出しておく（画面は動かさない）
+    const auto = () => {
+      if (touched) return;
+      const c = guessCountry(), b = btns.find((x) => x.dataset.cc === c), o = sel && [...sel.options].find((x) => x.dataset.cc === c);
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (sel) { if (!b && o) o.selected = true; else sel.selectedIndex = 0; sel.parentElement?.classList.toggle('is-on', !b && !!o); }
+      if (b) show(b.dataset.lcB || '', b.dataset.n || '', b.querySelector('img')?.getAttribute('src') || undefined, true);
+      else if (o) show(o.value, (o.textContent || '').trim(), o.dataset.flag, true);
+      else show('', '');
+    };
+    auto(); document.addEventListener('br:cur', auto);
   });
 </script>

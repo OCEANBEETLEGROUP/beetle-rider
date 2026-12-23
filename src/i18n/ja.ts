@@ -103,7 +103,7 @@ export default {
   'ebike.faq.weather.title': '雨天時の対応について',
   'ebike.faq.weather.content': '鎌倉市に大雨・暴風などの警報が出た日と、店が荒天と判断した日は、当日でも無料で日を変えるか、全額返金で取り消せます。店が中止にした場合も全額返金します。',
   'ebike.faq.insurance.title': '保険と免責補償',
-  'ebike.faq.insurance.content': `対人・対物の賠償保険は料金に含まれています。免責補償（1台 +${yen(extras.ebikeWaiver)}）は予約のときに付けられます。付けると、修理代とパンクの負担は ¥0、盗難のときの負担は ${yen(extras.ebikeTheftMax)} までです（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。当日に店頭で付けることもできます（QR コードでお支払い）。付けない場合、修理代も盗難も実費でご負担いただきます。`,
+  'ebike.faq.insurance.content': `対人・対物の賠償保険は料金に含まれています。免責補償（1台 +${yen(extras.ebikeWaiver)}）は予約のときに付けられます。付けると、修理代とパンクの負担は ¥0、盗難のときの負担は ${yen(extras.ebikeTheftMax)} までです（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。付けない場合、修理代も盗難も実費でご負担いただきます。`,
   'ebike.faq.checkin.title': '集合について',
   'ebike.faq.checkin.content': '開始10分前にチェックインしてください。遅刻の場合、ご利用時間が短くなる場合があります。',
   'ebike.faq.luggage.title': '手荷物の預かりについて',

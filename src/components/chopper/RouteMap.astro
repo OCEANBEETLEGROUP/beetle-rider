@@ -125,8 +125,11 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
     pop.addEventListener('pointerenter', () => window.clearTimeout(wait));
     pop.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') later(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur) hide(); });
-    document.addEventListener('pointerdown', (e) => { if (cur && !(e.target as Element).closest?.('a.r4-a, .r4-pop')) hide(); });
-    window.addEventListener('resize', () => { if (cur) hide(); });
+    // W253（12/24 TAKE「地名を押したあと、スクロールするとすぐ消えてしまう」）: 指を置いた瞬間（＝スクロールの始まり）では消さない。ほかの所を「押した」ときだけ消す。
+    //   スマホはスクロールで上下の帯が縮むと resize が来る（幅は同じ）→ 幅が変わったときだけ置き直す。札は区切りの中に置いてあるので地図と一緒に動く
+    document.addEventListener('click', (e) => { if (cur && !(e.target as Element).closest?.('a.r4-a, .r4-pop')) hide(); });
+    let vw0 = innerWidth;
+    window.addEventListener('resize', () => { if (innerWidth === vw0) return; vw0 = innerWidth; if (cur) put(cur); });
 
     fig.querySelectorAll<SVGAElement>('a.r4-a').forEach((a) => {
       const g = a.querySelector<SVGGElement>('.r4-dest, .r4-home');

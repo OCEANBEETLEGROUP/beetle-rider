@@ -21,6 +21,7 @@ for (const p of en) {
 const g = {}; for (const [id, o] of all) g[id] = { en: o.en, ...(o.ja ? { ja: o.ja } : {}), p: o.p.slice(0, 3), ...(o.p.every((x) => x.startsWith('journal')) ? { j: 1 } : {}) };
 mkdirSync('i18n/src', { recursive: true });
 const di = process.argv.indexOf('--delta');
+writeFileSync('i18n/live.json', JSON.stringify(Object.keys(g)));   // いまの画面に出ている文の id
 const old = di > 0 && existsSync('i18n/units.json') ? JSON.parse(readFileSync('i18n/units.json', 'utf8')) : {};   // 訳している途中の係が前の id で点検できるように残す
 writeFileSync('i18n/units.json', JSON.stringify({ ...old, ...g }, null, 0).replace(/\},"/g, '},\n"'));
 const rows = (j) => Object.entries(g).filter(([, o]) => !!o.j === j).map(([id, o]) => `${id}\t${o.en}\t${o.ja || ''}`);

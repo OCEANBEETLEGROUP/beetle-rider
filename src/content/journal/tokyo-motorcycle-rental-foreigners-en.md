@@ -20,7 +20,7 @@ Japan recognizes an International Driving Permit issued under the **1949 Geneva 
 2. **Your home license**: the physical original
 3. **Your passport**
 
-Some countries never issued the 1949 version: Germany, France, Switzerland, Belgium, Monaco and Taiwan among them. You're not shut out: an official Japanese translation of your licence works instead, and we've had plenty of German and Swiss riders come through on exactly that. The [full breakdown is here](/en/journal/japan-license-idp-guide/).
+Some countries never issued the 1949 version: Germany, France, Switzerland, Belgium, Monaco and Taiwan among them. You're not shut out: an official Japanese translation of your license works instead, and we've had plenty of German and Swiss riders come through on exactly that. The [full breakdown is here](/en/journal/japan-license-idp-guide/).
 
 Sort this out at home. It's the only part of the trip you can't fix once you've landed.
 
@@ -51,7 +51,7 @@ If you take the bike for more than a day, the other direction is worth it too: *
 The site, the booking, the paperwork, the briefing: all of it in English. No Japanese needed at any point, and no Japanese phone number or address required.
 
 - **Day rides from ¥28,000.** Multi-day gets cheaper per day the longer you ride (2 days ¥64,000, 14 days ¥322,000).
-- **5 or more days before: free cancellation** (5 to 3 days before: 50% of the fare; 3 to 1 days before: 70% of the fare; less than 24 hours before: 100% of the fare), so booking early costs you nothing.
+- **5 or more days before: free cancellation** (5 to 3 days before: 50% of the rental fee; 3 to 1 days before: 70% of the rental fee; less than 24 hours before: 100% of the rental fee), so booking early costs you nothing.
 - **Book before you fly**: partly for availability on weekends, mostly because the IDP has to be issued at home anyway.
 
 ## A Day, Start to Finish
@@ -63,6 +63,6 @@ The site, the booking, the paperwork, the briefing: all of it in English. No Jap
 
 - [See the fleet](/en/chopper/): every machine, every spec, every builder credited
 - [The perfect one-day route](/en/journal/kamakura-chopper-one-day/)
-- [Licence & IDP rules](/en/journal/japan-license-idp-guide/)
+- [License & IDP rules](/en/journal/japan-license-idp-guide/)
 - [Pricing](/en/chopper/#price)
 - [FAQ](/en/faq/)

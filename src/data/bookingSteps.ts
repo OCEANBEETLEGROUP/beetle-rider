@@ -45,7 +45,7 @@ export const d8BookFlow = {
       { t: 'PAY', d: '' },   // 英語のそろえ（12/22）: 予約の段 Payment・日本語「支払う」と同じ（カードは段の下の小さい実物で分かる）
     ],
     done: 'CONFIRMED ON THE SPOT.',
-    doneLine: 'Confirmed on the spot.',
+    doneLine: 'Instant confirmation.',
     homeGo: 'CHECK OPEN DATES',   // 直す回18（入口の言葉）: 前は START BOOKING
     day: { chopper: 'Free cancellation 5 or more days before.', both: '', ebike: 'Free cancellation up to 24 hours before.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
     arrive: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.' },

@@ -23,7 +23,7 @@ import PlaceCard from '../../components/d9/PlaceCard.astro';
 import Picto from '../../components/d9/Picto.astro';
 import LicenseCheck from '../../components/d9/LicenseCheck.astro';
 import Ask from '../../components/d9/Ask.astro';
-import { bookingHomeUrl } from '../../lib/booking';
+import { bookingHomeUrl, bookingUrl } from '../../lib/booking';
 import { chopperDay, chopperMulti, ebikePlans, fromYen, yen, perDay } from '../../data/prices';
 import { getVehicles } from '../../lib/microcms';
 import { frameLabel } from '../../data/frame';
@@ -75,7 +75,7 @@ const eb = D.ebike?.map((x) => {
 });
 const town = !!eb;   // 鎌倉（E-BIKE も主役）
 const groups = town
-  ? [{ id: 'price-ebike', t: 'E-BIKE', d: L('免許不要・16歳から。', 'No license needed. Ages 16 and up.'), l: eb!, rec: Math.max(0, eb!.findIndex((x) => x.rec)), at: 'dest-price-ebike' }, { id: 'price-chopper', t: 'CHOPPER', d: L('大型二輪の免許が要ります。', 'Motorcycle license needed.'), l: plans, rec: -1, at: 'dest-price' }]
+  ? [{ id: 'price-ebike', t: 'E-BIKE', d: L('免許不要・16歳から。', 'No license needed. Ages 16 and up.'), l: eb!, rec: Math.max(0, eb!.findIndex((x) => x.rec)), at: 'dest-price-ebike' }, { id: 'price-chopper', t: 'CHOPPER', d: L('大型二輪の免許が要ります。', 'Full motorcycle license needed.'), l: plans, rec: -1, at: 'dest-price' }]
   : [{ id: '', t: '', d: '', l: plans, rec: recI, at: 'dest-price' }];
 if (D.town) groups.splice(1);   // 鎌倉の6か所（W188）は E-BIKE の値段だけ
 const barPrice = town ? L(`${yen(fromYen.ebike)}〜`, `FROM ${yen(fromYen.ebike)}`) : first.short;
@@ -86,7 +86,8 @@ const tabs = [
   { label: 'PRICE', href: '#price' },
   ...(town && !D.keep ? [{ label: 'BOOK', href: '#dest-two' }] : [{ label: 'MACHINES', href: '#pick' }, { label: 'LICENSE', href: '#licenseCheck' }]),
 ];
-const top = town ? { home: true } : { target: first.target };   // 鎌倉は乗り物を決めずに予約の画面へ
+const townBike = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+const top = { target: town ? townBike : first.target };   // 街（鎌倉・江ノ島など）は E-BIKE を選んだ状態で予約の画面へ（W251・12/24 TAKE）
 const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.find((p) => p.id === id)! : place10(id), lang, localePath));
 ---
 
@@ -188,7 +189,7 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
           ))}
         </ul>
       </Fragment>))}
-      <p class="d9-note dp10-note">{D.town ? L('ヘルメットの貸し出しが入っています。', 'A helmet is included.') : town ? L('どちらもヘルメットが入っています。CHOPPER はガソリンと高速の料金が別です。', 'A helmet is included with both. For the chopper, gas and tolls are extra.') : L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride lesson are included. Gas and tolls are extra.')}</p>
+      <p class="d9-note dp10-note">{D.town ? L('ヘルメットの貸し出しが入っています。', 'A helmet is included.') : town ? L('どちらもヘルメットが入っています。CHOPPER はガソリンと高速の料金が別です。', 'A helmet is included with both. For the chopper, fuel and tolls are extra.') : L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride briefing are included. Fuel and tolls are extra.')}</p>
     </div>
   </section>
 
@@ -247,9 +248,13 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
   </section>
 
   {/* 10. DM */}
-  <Ask lang={lang} links={{ price: '#price', license: town && !D.keep ? localePath('/chopper', lang) + '/#licenseCheck' : '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={town ? ['chopper', 'ebike'] : ['chopper']} />
+  <Ask lang={lang} links={{ price: '#price', license: town && !D.keep ? localePath('/chopper', lang) + '/#licenseCheck' : '#licenseCheck', avail: town ? bookingUrl(townBike) : bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={town ? ['chopper', 'ebike'] : ['chopper']} />
 
-  {town ? <AppBar pick lang={lang} label={L('予約', 'Booking')} /> : (
+  {town ? (
+    <AppBar label={L('予約', 'Booking')} name="E-BIKE" price={barPrice}>
+      <AppBook target={townBike} lang={lang} data-book-at="dest-bar">{book}</AppBook>
+    </AppBar>
+  ) : (
     <AppBar label={L('予約', 'Booking')} name="CHOPPER" price={first.short}>
       <AppBook target={first.target} lang={lang} data-book-at="dest-bar">{book}</AppBook>
     </AppBar>

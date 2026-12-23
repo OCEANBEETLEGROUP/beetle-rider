@@ -8,7 +8,7 @@ import { DASH_SPLIT } from '../text/noDash';
 
 export const rulesCopy = (lang: Lang) => lang === 'en' ? {
   metaTitle: 'E-Bike & E-Moped Riding Rules in Japan｜BEETLE RIDER Kamakura',
-  metaDesc: 'E-bike and e-moped rules in Japan, in pictures: follow the CAR traffic lights, keep to the far-left edge, and how to turn right. E-bike always in two steps, e-moped by the road.',
+  metaDesc: 'E-bike and e-moped rules in Japan, in pictures: follow the CAR traffic lights, keep to the far-left edge, and how to turn right. E-bike always in two steps (a hook turn), e-moped depends on the road.',
   label: 'RIDE RULES',
   heading: 'Ride Right.',
   sub: 'Four big rules, four small ones. Three minutes — then the coast is yours.',
@@ -23,7 +23,7 @@ export const rulesCopy = (lang: Lang) => lang === 'en' ? {
   r2t: 'RULE 2 & 3 — Keep left, ride the far-left edge',
   r2do: ['Ride the SAME direction as cars, on the left half of the road.', 'Stay as far to the left edge as you safely can.'],
   r2dont: ['Riding on the right side (facing traffic) is the most dangerous violation.', 'No riding on sidewalks — they belong to pedestrians.'],
-  r4t: 'RULE 4 — Right turns: ALWAYS two steps',
+  r4t: 'RULE 4 — Right turns: ALWAYS a two-step (hook) turn',
   r4steps: ['Go STRAIGHT across the intersection to the far corner.', 'Stop, turn your bike to the right, and go when the light ahead is green.'],
   r4dont: 'Never swing diagonally across from the middle of the lane.',
   smallTitle: 'And the four small rules',

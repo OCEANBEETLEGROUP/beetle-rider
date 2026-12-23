@@ -93,21 +93,21 @@ const WAIVER_JA: Item[] = [
   '免責補償を付けない場合、車両の修理代も盗難も実費でお客様のご負担となります。',
 ];
 const WAIVER_EN: Item[] = [
-  { html: '<strong>Damage waiver</strong> (add it when you book)', sub: [   // 2026-12-21 M50・版1 と同じ文
-    `Chopper: <span class="nw">${yen(W.chopperWaiverPerDay)} a day</span> (multi-day rentals: charged for every day). With it, you pay <span class="nw">¥0</span> for repairs (we cover up to <span class="nw">${yen(W.chopperWaiverCap)}</span> per incident; anything above that is yours). Theft is not covered.`,
-    `E-BIKE and E-MOPED: <span class="nw">${yen(W.ebikeWaiver)} per bike</span>. With it, repairs and flat tires cost you <span class="nw">¥0</span>, and theft costs you no more than <span class="nw">${yen(W.ebikeTheftMax)}</span> (if the bike was locked, you can return the key and you reported it to the police).`,
+  { html: '<strong>Damage waiver</strong> (can be added when you book)', sub: [   // 2026-12-21 M50・版1 と同じ文
+    `Chopper: <span class="nw">${yen(W.chopperWaiverPerDay)} per day</span> (multi-day rentals are charged for each day). With the waiver, you pay <span class="nw">¥0</span> toward repairs to the vehicle (up to <span class="nw">${yen(W.chopperWaiverCap)}</span> per incident; any amount above that is payable by you). Theft is not covered.`,
+    `E-BIKE and E-MOPED: <span class="nw">${yen(W.ebikeWaiver)} per vehicle</span>. With the waiver, you pay <span class="nw">¥0</span> for repairs and punctures, and no more than <span class="nw">${yen(W.ebikeTheftMax)}</span> if the vehicle is stolen (only where all three of the following apply: the vehicle was locked, you can return the key, and you have reported the theft to the police).`,
   ] },
-  'Without the damage waiver, repairs and theft are charged at cost.',
+  'Without the damage waiver, you bear the actual cost of both repairs to the vehicle and theft.',
 ];
 const FUEL_JA = `チョッパーはガソリンを<strong>9割まで入れて</strong>返却してください（満タンまで入れるとあふれるため）。9割に届いていないときは<strong>一律 ${yen(W.chopperFuelFlat)}</strong>をいただきます。`;
-const FUEL_EN = `Choppers must be returned with the tank <strong>refilled to about 90%</strong> (a brim-full tank can overflow). If it is below 90%, a <strong>flat ${yen(W.chopperFuelFlat)}</strong> applies.`;
+const FUEL_EN = `Return the chopper with the fuel tank <strong>filled to 90%</strong> (filling it to the brim makes it overflow). If the tank is below 90%, a <strong>flat charge of ${yen(W.chopperFuelFlat)}</strong> applies.`;
 const TANDEM_JA = `チョッパーの2人乗り（タンデム）：<strong>+${yen(W.chopperTandem)}</strong>（タンデムできる車両は ${tandemNames}）`;
-const TANDEM_EN = `Two-up riding (tandem) on a chopper: <strong>+${yen(W.chopperTandem)}</strong> (tandem bikes: ${tandemNamesEn})`;
+const TANDEM_EN = `Carrying a passenger on a chopper (two-up riding, also called tandem): <strong>+${yen(W.chopperTandem)}</strong> (vehicles that can carry a passenger: ${tandemNamesEn})`;
 const JAF_JA = 'ドイツ・フランス・スイス・ベルギー・モナコ・台湾の方は、IDPでは乗車できません。IDPの代わりに「母国の運転免許証（原本）＋JAF発行の日本語翻訳文」をお持ちください。';
 // 2026-12-21 台帳 I9「免許に米軍の免許もいけるよね？それもいれといて」: 在日米軍の運転許可証。チョッパーは二輪の区分があるものだけ
 const USFJ_JA = '在日米軍の方は、米軍の運転許可証（USFJ Form 4EJ）でも乗車できます。二輪（大型のバイク）の区分があるものに限ります（店でカードの区分を確かめます）。';
-const USFJ_EN = 'US Forces Japan personnel can also ride with a US Forces Japan driving permit (USFJ Form 4EJ), only if it includes a motorcycle class (we check the class on your card at the shop).';
-const JAF_EN = 'IDPs from Germany, France, Switzerland, Belgium, Monaco and Taiwan are not valid in Japan. Riders from these places need their home license (original) plus an official Japanese translation issued by JAF instead of an IDP.';
+const USFJ_EN = 'US Forces Japan personnel may also ride on a US Forces Japan driving permit (USFJ Form 4EJ), but only one that includes a motorcycle class covering large motorcycles (we check the class on your card at the shop).';
+const JAF_EN = 'Riders from Germany, France, Switzerland, Belgium, Monaco and Taiwan cannot ride on an IDP. Instead of an IDP, please bring your home country driver\'s license (original) together with a Japanese translation of it issued by JAF.';
 const CHOPPER_HOURS_JA = chopperDay.map((d) => `${d.hours}時間`);
 const CHOPPER_HOURS_EN = chopperDay.map((d) => `${d.hours} hours`);
 
@@ -118,9 +118,9 @@ const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: [
 // その日にかかる予約は当日でも日の変更が無料・取り消しは全額返金（予約システム cancellation.ts・change.ts・weather.ts）。店の中止（weather）も全額返金
 const WEATHER_JA = '<strong>荒天時：</strong>鎌倉市に大雨・暴風などの警報が出た日、または当店が荒天と判断した日のご予約は、当日でも無料で日にちを変更するか、<span class="nw">全額返金</span>でキャンセルできます。当店の判断で催行を中止した場合も<span class="nw">全額返金</span>いたします。';
 // 英語は重要事項説明の英語の文（元のページ）。「5 と 3 days」の間のダッシュだけ「5 to 3 days」に
-const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE and E-MOPED', kind: 'ebike', head: ['Timing', 'Cancellation Fee'], rows: [['Up to 24 hours before', 'Free'], ['Within 24 hours', '100% of fare']] };
-const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['Timing', 'Cancellation Fee'], rows: [['More than 5 days before <span class="nw">(120 h or more)</span>', 'Free'], ['5 to 4 days before <span class="nw">(120 to 72 h)</span>', '50% of fare'], ['3 to 2 days before <span class="nw">(72 to 24 h)</span>', '70% of fare'], ['Within 24 hours', '100% of fare']] };   // 2026-12-21 W27: 版1
-const WEATHER_EN = '<strong>Bad weather:</strong> If a weather warning (heavy rain, storm and so on) is issued for Kamakura, or we judge the weather too bad to ride, bookings on that day can be moved to another date for free or cancelled for a full refund, even on the day. If we cancel a ride at our discretion, a full refund will be provided.';
+const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE and E-MOPED', kind: 'ebike', head: ['When you cancel', 'Cancellation fee'], rows: [['24 hours or more before', 'Free'], ['Less than 24 hours before', '100% of the rental fee']] };
+const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['When you cancel', 'Cancellation fee'], rows: [['More than 5 days before <span class="nw">(120 h or more)</span>', 'Free'], ['5 to 4 days before <span class="nw">(120 to 72 h)</span>', '50% of the rental fee'], ['3 to 2 days before <span class="nw">(72 to 24 h)</span>', '70% of the rental fee'], ['Less than 24 hours before', '100% of the rental fee']] };   // 2026-12-21 W27: 版1
+const WEATHER_EN = '<strong>Severe weather:</strong> For a booking on a day when a weather warning (heavy rain, storm or similar) has been issued for Kamakura City, or on a day we judge to be severe weather, you may change the date free of charge or cancel for a <span class="nw">full refund</span>, even on the day itself. If we cancel the rental at our own discretion, we will also refund you in full.';
 
 // =====================================================================================
 // プライバシーポリシー
@@ -197,14 +197,14 @@ const privacyEn: LegalDoc = {
   nav: 'Privacy Policy',
   metaTitle: 'Privacy Policy｜BEETLE RIDER Kamakura',
   metaDesc: 'Privacy policy of BEETLE RIDER (beetlerider.com): what we collect, how we use it, sharing with third parties, cookies and how to contact us.',
-  lead: 'This website (beetlerider.com, the “Site”) follows the policy below to handle your personal information properly.',
+  lead: 'This website (beetlerider.com, the “Site”) has adopted the following policy to ensure that your personal information is handled appropriately.',
   sections: [
     { id: 'collect', title: '1. Information We Collect', blocks: [
       { t: 'p', html: 'When you book, pay or contact us, the Site collects the following information.' },
       { t: 'list', items: [
         'Name, email address, phone number and address (as billing information)',
         'Credit card information (processed through an external payment service at checkout; the Site does not keep card numbers)',
-        'Copies (images) of your driving licence, International Driving Permit, passport and similar documents, with their number, country, date of birth and expiry date (when you rent)',
+        'Copies (images) of your driver\'s license, International Driving Permit, passport and similar documents, together with the document number, country, date of birth and expiry date (collected when you rent)',
         'Cookies and analytics data',
         'IP address and language settings (for automatic language switching)',
       ] },
@@ -214,7 +214,7 @@ const privacyEn: LegalDoc = {
       { t: 'list', items: [
         'Receiving, managing and confirming bookings',
         'Payments and related processing',
-        'Checking your identity and driving eligibility, keeping the rental register required by Japanese law (Road Transport Act), and handling accidents, traffic violations and theft',
+        'Verifying your identity and your eligibility to drive, creating and keeping the rental register required by law (the Road Transportation Act), and dealing with accidents, traffic violations and theft',
         'Responding to inquiries',
         'Improving our services and developing new ones',
         'Site analytics and marketing (including the use of Google Analytics and similar tools)',
@@ -237,9 +237,9 @@ const privacyEn: LegalDoc = {
     ] },
     { id: 'security', title: '4. How We Protect It', blocks: [
       { t: 'list', items: [
-        'We manage personal information properly to prevent unauthorized access, loss, alteration and leaks.',
+        'We manage personal information appropriately to prevent unauthorized access, loss, falsification and leakage.',
         'Credit card information is not kept on the Site. It is processed securely through Stripe.',
-        'Copies of your licence and passport are kept in a private store that only our shop staff can see. Document numbers are stored encrypted. Copies that are not matched to a booking are deleted after 30 days.',
+        'Copies of your license and passport are stored in a location that is not accessible from outside, and only our shop staff can view them. Document numbers are stored in encrypted form. Copies that do not end up linked to a booking are deleted after 30 days.',
       ] },
     ] },
     { id: 'cookie', title: '5. Cookies', blocks: [
@@ -250,7 +250,7 @@ const privacyEn: LegalDoc = {
       ] },
     ] },
     { id: 'rights', title: '6. Your Rights', blocks: [
-      { t: 'p', html: 'You may ask us to disclose, correct or delete your personal information. To do so, please contact us at the address below.' },
+      { t: 'p', html: 'You may ask us to disclose, correct or delete your personal information. To do so, please contact us using the details below.' },
     ] },
     { id: 'contact', title: '7. Contact', blocks: [{ t: 'rows', rows: CONTACT_EN }] },
   ],
@@ -326,11 +326,11 @@ const tokushohoEn: LegalDoc = {
   nav: 'Legal Notice',
   metaTitle: 'Legal Notice (Tokushoho)｜BEETLE RIDER Kamakura',
   metaDesc: 'Legal notice of BEETLE RIDER under Japan\'s Act on Specified Commercial Transactions: business details, prices, extension fees, payment, cancellation, refunds and insurance.',
-  lead: 'Information shown under Japan\'s Act on Specified Commercial Transactions (Tokushoho).',
+  lead: 'Disclosure under Japan\'s Act on Specified Commercial Transactions (Tokushoho).',
   sections: [
     { id: 'business', title: 'Business', blocks: [{ t: 'rows', rows: [
       { k: 'Business name', v: 'OCEANBEETLE&nbsp;Inc. <span class="nw">(オーシャンビートル有限会社)</span>' },
-      { k: 'Responsible person', v: 'Ryuichiro Nozaki' },   // 法の表記は本名（日本語の版が 野崎 龍一郎）。通称の Lou Nozaki にしない（2026-12-02 全体の係の決め事）
+      { k: 'Person in charge of operations', v: 'Ryuichiro Nozaki' },   // 法の表記は本名（日本語の版が 野崎 龍一郎）。通称の Lou Nozaki にしない（2026-12-02 全体の係の決め事）
       { k: 'Address', v: ADDR_EN },
       { k: 'Phone', v: TEL },
       { k: 'Email', v: MAIL },
@@ -347,15 +347,15 @@ const tokushohoEn: LegalDoc = {
         { t: 'note', html: `MULTI-DAY plans are also available. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days). See each vehicle page for details.` },   // M52（12/22）
         { t: 'list', items: [TANDEM_EN] },
       ] },
-      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the bike with the tank filled to 90% (a brim-full tank overflows). Otherwise a flat ${yen(extras.chopperFuelFlat)} applies`] }] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the vehicle with the tank filled to 90% (filling it to the brim makes it overflow). If it is below that level, a flat charge of ${yen(extras.chopperFuelFlat)} applies`] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
-        '<strong>Online prepayment</strong> (book on this site and pay by credit card)',
-        'Options added at the shop can be paid there.',
+        '<strong>Advance online payment</strong> (book on the booking page of this site and pay by credit card)',
+        'Extras added at the shop can be paid for at the shop.',
       ] }] },
-      { id: 'booking', k: 'Booking confirmation', v: 'Your booking is confirmed when prepayment is complete.' },
+      { id: 'booking', k: 'Booking confirmation', v: 'Your booking is confirmed once the advance payment has been completed.' },
     ] }] },
     { id: 'rental-cancel', title: 'Rental & Cancellation', blocks: [{ t: 'rows', rows: [
-      { id: 'place', k: 'Pickup & return', blocks: [
+      { id: 'place', k: 'Pick-up & return location', blocks: [
         { t: 'p', html: 'Vehicles are handed over and returned at our shop:<br><strong>Kamakura Asahi Bldg. 1F, 1-15-2 Komachi, Kamakura, Kanagawa</strong>' },
         { t: 'note', html: 'We do not deliver vehicles.' },
       ] },
@@ -364,18 +364,18 @@ const tokushohoEn: LegalDoc = {
         { t: 'p', html: WEATHER_EN },
       ] },
       { id: 'refund', k: 'Returns & refunds', blocks: [
-        { t: 'p', html: 'Due to the nature of the service, <strong>we cannot give refunds after use.</strong> Cancellations follow the cancellation policy above.' },
+        { t: 'p', html: 'Due to the nature of the service, <strong>no refund can be given once the service has been used.</strong> Cancellations are subject to the cancellation policy above.' },
       ] },
     ] }] },
     { id: 'damage-insurance', title: 'Damage & Insurance', blocks: [{ t: 'rows', rows: [
       { id: 'damage', k: 'Damage, theft & accidents', blocks: [{ t: 'list', items: [
-        '<strong>Repair costs for vehicle damage, theft or accidents during the rental are the renter\'s responsibility</strong> (with the damage waiver, see Insurance below).',
-        'Towing and roadside service may be charged separately.',
+        '<strong>The renter bears the cost of repairs arising from damage to the vehicle, theft or an accident during the rental</strong> (if you have added the damage waiver, see “Insurance” below).',
+        'Towing and roadside assistance costs may be charged to you separately.',
       ] }] },
       { id: 'insurance', k: 'Insurance', blocks: [{ t: 'list', items: [
-        'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
+        'All vehicles are covered by <strong>third-party liability insurance (bodily injury and property damage, unlimited)</strong>.',
         ...WAIVER_EN,
-        'Personal injury or medical expenses for the renter are not covered by insurance.',
+        'Injury to yourself and your own medical expenses are not covered by the insurance.',
       ] }] },
     ] }] },
   ],
@@ -450,57 +450,57 @@ const importantEn: LegalDoc = {
   title: 'Important Information',
   nav: 'Important Information',
   metaTitle: 'Important Information｜BEETLE RIDER Kamakura',
-  metaDesc: 'Important information for BEETLE RIDER renters: driving qualifications and prohibited acts, insurance, fees and returns, cancellation policy, accidents and malfunctions.',
+  metaDesc: 'Important information for BEETLE RIDER renters: eligibility to ride and prohibited conduct, insurance, charges and return, cancellation policy, accidents and breakdowns.',
   sections: [
-    { id: 'qualification', title: '1. Driving Qualifications &amp; Prohibited Acts', blocks: [{ t: 'rows', rows: [
-      { k: 'Chopper (Motorcycle)', blocks: [{ t: 'list', items: [
-        'A valid large motorcycle license (unrestricted displacement) is required.',
-        { html: 'International visitors must present:', num: true, sub: ['① Home country driver\'s license (original)', '② IDP (International Driving Permit) with “Category A” endorsement', '③ Passport'] },
-        'Without Category A on your IDP, you cannot ride.',
+    { id: 'qualification', title: '1. Eligibility to Ride &amp; Prohibited Conduct', blocks: [{ t: 'rows', rows: [
+      { k: 'Chopper (motorcycle)', blocks: [{ t: 'list', items: [
+        'A valid Japanese large motorcycle license (ogata, no engine-size limit) is required.',
+        { html: 'Riders from overseas must present all three of the following:', num: true, sub: ['① Home country driver\'s license (original)', '② IDP (International Driving Permit), which must show “Category A”, the category equivalent to a large motorcycle license', '③ Passport'] },
+        'If your IDP does not show “Category A”, you may not ride.',
         JAF_EN,
         USFJ_EN,
       ] }] },
       { k: 'E-BIKE', blocks: [{ t: 'list', items: [
-        'No license required for riders aged 16 and over.',
-        'Maximum speed is limited to 20 km/h.',
+        'No license is required for riders aged 16 or over (the E-BIKE falls under the category of specified small motorized bicycle).',
+        'Its top speed is limited to 20 km/h.',
       ] }] },
       { k: 'E-MOPED (moped)', blocks: [{ t: 'list', items: [   // 2026-12-21 W27: 版1 と同じ文
-        'Riders aged 16 and over with a license that covers mopeds: a Japanese moped, car or motorcycle license, an International Driving Permit, or a US Forces Japan driving permit (USFJ Form 4EJ) with a class that covers mopeds. With an IDP, please also bring your home license (original) and passport.',
+        'Riders must be aged 16 or over and hold a license valid for mopeds (a Japanese moped, standard car, standard motorcycle or large motorcycle license; an International Driving Permit; or a US Forces Japan driving permit (USFJ Form 4EJ) with a class that covers mopeds). Riders using an International Driving Permit must also bring their home country driver\'s license (original) and passport.',
       ] }] },
-      { k: 'Prohibited for all vehicles', blocks: [{ t: 'list', items: [
-        'Riding under the influence of alcohol or drugs is strictly prohibited. Violation results in immediate ride cancellation with no refund.',
-        'Only the registered renter may operate the vehicle.',
-        'Providing false identification will result in immediate contract termination, police notification, and possible legal action.',
+      { k: 'Prohibited conduct (all vehicles)', blocks: [{ t: 'list', items: [
+        'Riding under the influence of alcohol or drugs is strictly prohibited. If this is discovered, we will refuse the rental regardless of the reason, and the cancellation fee will apply.',
+        'No one other than the renter (the person who entered into the rental contract) may ride the vehicle.',
+        'Any false statement regarding a driver\'s license or identification renders the contract void immediately and is subject to a report to the police and legal action.',
       ] }] },
     ] }] },
     { id: 'insurance', title: '2. Insurance', blocks: [{ t: 'list', items: [
-      'All vehicles include <strong>third-party liability insurance (personal injury &amp; property damage: unlimited)</strong>.',
+      'All vehicles are covered by <strong>third-party liability insurance (bodily injury and property damage, unlimited)</strong>.',
       ...WAIVER_EN,
-      'Personal injury or medical expenses for the renter are <strong>not covered</strong> by insurance.',
-      'Insurance and the damage waiver do not apply in cases of drunk riding, unlicensed riding, violation of rental terms, or anyone other than the renter riding.',
+      'Injury to yourself and your own medical expenses are <strong>not covered</strong> by the insurance. You ride at your own risk.',
+      'Neither the insurance nor the damage waiver applies in the case of riding under the influence of alcohol, riding without a valid license, a breach of these terms, or riding by anyone other than the renter.',
     ] }] },
-    { id: 'fees', title: '3. Fees, Extensions &amp; Returns', blocks: [{ t: 'rows', rows: [
+    { id: 'fees', title: '3. Charges, Extensions &amp; Return', blocks: [{ t: 'rows', rows: [
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: <strong>${yen(W.chopperLatePer15min)} per 15 minutes</strong>`, `E-BIKE and E-MOPED: <strong>${yen(W.ebikeLatePer15min)} per 15 minutes</strong>`] }] },
-      { k: 'Multi-day', blocks: [{ t: 'list', items: [`Chopper MULTI-DAY can be booked from 2 to ${chopperLongStay.fromDay - 1} days. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days).`] }] },   // M52（12/22 夜）
-      { k: 'Tandem', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
-      { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'E-BIKES and E-MOPEDS do not need to be recharged upon return.'] }] },
-      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves, and phone holders are available free of charge.', 'If rental equipment is not returned or is damaged beyond use, the following applies per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
-      { k: 'Luggage', v: 'We can store your luggage at our shop during your ride. Please keep your valuables with you.' },
+      { k: 'Multi-day rentals', blocks: [{ t: 'list', items: [`Chopper MULTI-DAY can be booked from 2 to ${chopperLongStay.fromDay - 1} days. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days).`] }] },   // M52（12/22 夜）
+      { k: 'Two-up riding', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
+      { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'The E-BIKE and E-MOPED may be returned without being recharged.'] }] },
+      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves and phone holders are lent free of charge.', 'If any equipment we lend you is not returned, or is damaged so that it can no longer be used, you will be charged the following per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
+      { k: 'Luggage', v: 'We will keep your luggage at the shop during your ride. You are responsible for looking after your own valuables.' },
     ] }] },
     { id: 'cancel', title: '4. Cancellation Policy', blocks: [
       { t: 'tables', tables: [CANCEL_EBIKE_EN, CANCEL_CHOPPER_EN] },
       { t: 'p', html: WEATHER_EN },
     ] },
-    { id: 'accident', title: '5. Accidents &amp; Malfunctions', blocks: [{ t: 'list', items: [
-      'In case of an accident, <strong>contact both the police (110) and our shop immediately.</strong>',
-      'If any malfunction occurs, fix it with the onboard tools and <strong>contact our shop</strong>. You may also consult a nearby motorcycle shop.',
-      'Unauthorized modifications or part replacements are strictly prohibited.',
+    { id: 'accident', title: '5. Accidents &amp; Breakdowns', blocks: [{ t: 'list', items: [
+      'In the event of an accident, <strong>you must contact both the police (110) and our shop.</strong>',
+      'If a breakdown or fault occurs, repair it using the tools supplied with the vehicle and <strong>contact our shop</strong>. You may also consult a nearby motorcycle shop.',
+      'Unauthorized modifications and replacement of parts are prohibited.',
     ] }] },
-    { id: 'notes', title: '6. Other Important Notes', blocks: [{ t: 'list', items: [
-      'Please follow all Japanese traffic laws and drive safely.',
-      'Dangerous driving, nuisance behavior, or excessive noise are prohibited.',
-      'Long sleeves, long pants, and boots are recommended (Chopper).',
-      'Violation of these terms may result in permanent denial of future rentals.',
+    { id: 'notes', title: '6. Other Notes', blocks: [{ t: 'list', items: [
+      'Obey the traffic rules and ride safely.',
+      'Dangerous riding, behavior that causes a nuisance to others and noisy riding are prohibited.',
+      'Long sleeves, long pants and boots are recommended (chopper).',
+      'If a breach of the contract is found, we may refuse to rent to you in the future.',
     ] }] },
     { id: 'contact', title: 'Contact', blocks: [{ t: 'rows', rows: CONTACT_EN }] },
   ],
