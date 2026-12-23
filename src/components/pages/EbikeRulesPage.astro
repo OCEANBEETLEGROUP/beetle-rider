@@ -53,9 +53,11 @@ const sigFigs: Fig[] = [
   { n: 'sig-go', t: T('クルマの信号が青なら進む', 'CAR light green: GO'), d: T('見るのはクルマの信号だけ。歩行者用が赤でも進めます。', 'Watch the car light only. You can go even if the pedestrian light is red.'), a: T('クルマの信号が青・歩行者用が赤。乗り物は進める', 'Car light green, pedestrian light red. The bike goes.') },
   { n: 'sig-stop', ng: true, t: T('クルマの信号が赤なら止まる', 'CAR light red: STOP'), d: T('歩行者用が青でも渡れません。停止線の手前で待ちます。', 'Even if the pedestrian light is green, you cannot cross. Wait behind the line.'), a: T('クルマの信号が赤・歩行者用が青。歩く人は渡れるが、乗り物は停止線で止まる', 'Car light red, pedestrian light green. People walk, the bike stops at the line.') },
   { n: 'sig-both', who: 'ebike', t: T('この札があるときだけ別', 'Only with this plate'), d: T('「歩行者・自転車専用」の札が付いた信号があれば、そちらに従います。', 'If the pedestrian light has this plate (“pedestrians and bicycles only”), follow that light.'), a: T('「歩行者・自転車専用」の札が付いた歩行者用信号が青。E-BIKE は進める', 'A pedestrian light with the pedestrians and bicycles only plate is green. The E-BIKE goes.') },
+  { n: 'sig-mo', ng: true, who: 'moped', t: T('この札が付いていても見ない', 'Ignore this plate too'), d: T('「歩行者・自転車専用」の信号は、E-MOPED の信号ではありません。クルマの信号で止まります。', 'Lights marked 歩行者・自転車専用 (pedestrians and bicycles only) are not for E-MOPED. Stop for the car light.'), a: T('「歩行者・自転車専用」の信号が青でも、クルマの信号が赤なら E-MOPED は止まる', 'The plated pedestrian light is green but the car light is red. E-MOPED stops.') },
 ];
 const posFigs: Fig[] = [
-  { n: 'pos-none', t: T('車道の左の端を走る', 'Keep to the left edge'), d: T('クルマと同じ向きに走ります。歩道と、右側（逆走）は走れません。', 'Ride the same way as the cars. Never on the sidewalk, never on the right side.'), a: T('車道の左の端が正しい。歩道と右側の逆走はだめ', 'Left edge of the road is right. Sidewalk and wrong side are not allowed.') },
+  { n: 'pos-none', t: T('車道の左の端を走る', 'Keep to the left edge'), d: T('クルマと同じ向きに走ります。', 'Ride the same way as the cars.'), a: T('車道の左の端が正しい', 'The left edge of the road is right.') },
+  { n: 'pos-ng', ng: true, t: T('歩道と右側は走らない', 'Never on the sidewalk or right side'), d: T('歩道を走るのも、右側を走る逆走も違反です。', 'Riding on the sidewalk or against traffic is illegal.'), a: T('歩道と、右側の逆走はだめ', 'The sidewalk and the wrong side are not allowed.') },
   { n: 'pos-eb', who: 'ebike', t: T('青い帯があれば、その中', 'Blue lane: ride in it'), d: T('「自転車専用」と書かれた帯は、E-BIKE が走る所です。', 'The lane painted 自転車専用 (bicycles only) is where E-BIKE rides.'), a: T('E-BIKE は自転車専用の青い帯の中を走る', 'E-BIKE rides inside the blue bicycle lane.') },
   { n: 'pos-mo', who: 'moped', t: T('青い帯には入らない', 'Blue lane: stay out'), d: T('E-MOPED は帯のすぐ右、クルマの車線の左側を走ります。', 'E-MOPED rides just right of it, on the left side of the car lane.'), a: T('E-MOPED は青い帯に入らず、すぐ右の車線の左側を走る', 'E-MOPED stays out of the blue lane and rides on the left side of the car lane.') },
 ];
@@ -67,12 +69,17 @@ const ebSteps: Fig[] = [
 const ebMore: Fig[] = [
   { n: 'eb-ng', ng: true, t: T('右折レーンから曲がらない', 'Never turn from the right-turn lane'), d: T('クルマのように真ん中から曲がるのは違反です。赤信号で右向きの青い矢印が出ても、E-BIKE は進めません。', 'Turning from the middle like a car is illegal. A green right arrow on a red light is not for E-BIKE either.'), a: T('右折レーンから斜めに曲がるのはだめ', 'Turning right from the right-turn lane is not allowed.') },
   { n: 'eb-t', t: T('左折か右折しかない T字路', 'T-junction: left or right only'), d: T('右折レーンには入りません。左の車線の端のまま、1 青で突き当たりまで進み、2 止まって右を向き、3 横の道の信号が青になったら進みます。', 'Do not enter the right-turn lane. Stay at the left edge: 1 go to the far side on green, 2 stop and face right, 3 go when the light for that road turns green.'), a: T('T字路でも左の端のまま突き当たりまで進み、右を向いて、青で進む', 'At a T-junction stay left, ride to the far side, face right, then go on green.') },
+  { n: 'eb-no', t: T('信号がない交差点も同じ', 'No lights? Same path'), d: T('1 左の端のまま向こうの角まで進み、2 ゆっくり右へ曲がります。', '1 stay on the left edge to the far corner, 2 turn right slowly.'), a: T('信号のない交差点でも、左の端のまま向こうの角まで進んでから右へ', 'With no lights, ride along the left edge to the far corner, then go right.') },
 ];
 const moFigs: Fig[] = [
   { n: 'mo-right', t: T('片側2車線まで: ふつうに右折', 'Up to 2 lanes: turn like a car'), d: T('右折レーン（なければ道の真ん中寄り）に入り、青で曲がります。向こうから来るクルマが先です。', 'Move to the right-turn lane (or near the center line) and turn on green. Oncoming traffic goes first.'), a: T('E-MOPED は右折レーンに入り、青で右折', 'E-MOPED uses the right-turn lane and turns right on green.') },
-  { n: 'mo-two', t: T('片側3車線以上: 二段階右折', '3 lanes or more: two-step turn'), d: T('信号があって片側3車線以上（右折レーンも数えます）か、この青い標識がある交差点。1 青でまっすぐ渡り、2 角で止まって右を向き、3 正面が青になったら進みます。', 'At lights with 3 or more lanes on your side (turn lanes count), or with this blue sign. 1 go straight across on green, 2 stop at the corner and face right, 3 go when the light ahead turns green.'), a: T('片側3車線以上の信号のある交差点では二段階右折', 'With three or more lanes at a signal, make a two-step right turn.') },
   { n: 'mo-t', t: T('左折か右折しかない T字路', 'T-junction: left or right only'), d: T('2車線なら右折レーンに入って、青で右折します。', 'With 2 lanes, take the right-turn lane and turn on green.'), a: T('T字路の2車線では、E-MOPED は右折レーンから右折', 'At a two-lane T-junction, E-MOPED turns right from the right-turn lane.') },
   { n: 'mo-sign', t: T('標識があれば、標識のとおり', 'If there is a sign, follow it'), d: T('左（青）は二段階で右折。右（赤い輪）は、3車線以上でもふつうに右折します。', 'Left (blue): two-step turn. Right (red ring): turn like a car, even with 3 or more lanes.'), a: T('青い標識は二段階右折、赤い輪の標識はふつうの右折', 'Blue sign means two-step turn. Red ring sign means a normal right turn.') },
+];
+const moSteps: Fig[] = [
+  { n: 'mo-1', k: '1', t: T('青で、まっすぐ渡る', 'Green: go straight across'), d: T('いちばん左の車線の端のまま、向こうの角まで進みます。', 'Stay at the edge of the left lane and ride to the far corner.'), a: T('1 青信号で、いちばん左の車線の端のまま向こうの角まで直進', 'Step 1: on green, go straight to the far corner along the left edge.') },
+  { n: 'mo-2', k: '2', t: T('角で止まって、右を向く', 'Stop. Turn the bike right'), d: T('正面になった信号を見て、赤なら待ちます。', 'Now watch the light in front of you. Wait while it is red.'), a: T('2 向こうの角で止まって右を向き、正面の赤信号で待つ', 'Step 2: stop at the far corner, face right and wait.') },
+  { n: 'mo-3', k: '3', t: T('正面が青になったら進む', 'Green ahead: go'), d: T('これで右折は終わりです。', 'That is your right turn, done.'), a: T('3 正面の信号が青になったら進む', 'Step 3: go when the light ahead turns green.') },
 ];
 // 小さなルール: [名前, E-BIKE, E-MOPED]。同じ物は2つ目を省く
 const small: Row[] = [
@@ -92,15 +99,14 @@ const rideItems = [{ v: 'ebike', t: 'E-BIKE', s: T('免許なし・16歳から',
 const bookLabel = en ? 'CHECK OPEN DATES' : '空いてる日を見る';
 const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
 const moT = { cls: 'moped1', plan: 'moped1-hourly', lang } as const;
-const groups: { id: string; no: string; t: V; d: V; rows: { cols: 2 | 3; figs: Fig[]; who?: Who; id?: string }[]; note?: V }[] = [
-  { id: 'rule-1', no: T('ルール1', 'RULE 1'), t: T('クルマの信号に従う', 'Obey the CAR light'), d: T('法律では、歩行者ではなく「クルマ」の仲間です。', 'By law, you are riding a vehicle. You are not a pedestrian.'), rows: [{ cols: 3, figs: sigFigs }],
-    note: { ebike: T('歩道や横断歩道を通るときは、降りて押して歩きます。', 'To use a sidewalk or a crosswalk, get off and push.'), moped: T('「歩行者・自転車専用」の札が付いた信号も見ません。いつもクルマの信号に従います。歩道や横断歩道を通るときは、降りて押して歩きます。', 'Ignore lights marked “pedestrians and bicycles only” (歩行者・自転車専用) too. Always follow the car light. To use a sidewalk or a crosswalk, get off and push.') } },
-  { id: 'rule-2', no: T('ルール2・3', 'RULES 2+3'), t: T('左側通行、いちばん左の端', 'Ride on the left, at the edge'), d: T('日本はクルマも左側です。', 'In Japan, all traffic keeps left.'), rows: [{ cols: 3, figs: posFigs }] },
+const groups: { id: string; no: string; t: V; d: V; rows: { figs: Fig[]; who?: Who; id?: string; h?: string; hd?: string }[]; note?: V }[] = [
+  { id: 'rule-1', no: T('ルール1', 'RULE 1'), t: T('クルマの信号に従う', 'Obey the CAR light'), d: T('法律では、歩行者ではなく「クルマ」の仲間です。', 'By law, you are riding a vehicle. You are not a pedestrian.'), rows: [{ figs: sigFigs }],
+    note: { ebike: T('歩道や横断歩道を通るときは、降りて押して歩きます。', 'To use a sidewalk or a crosswalk, get off and push.'), moped: T('歩道や横断歩道を通るときは、降りて押して歩きます。', 'To use a sidewalk or a crosswalk, get off and push.') } },
+  { id: 'rule-2', no: T('ルール2・3', 'RULES 2+3'), t: T('左側通行、いちばん左の端', 'Ride on the left, at the edge'), d: T('日本はクルマも左側です。', 'In Japan, all traffic keeps left.'), rows: [{ figs: posFigs }] },
   { id: 'rule-4', no: T('ルール4', 'RULE 4'),
     t: { ebike: T('右折は、いつも二段階', 'Right turns: ALWAYS two steps'), moped: T('右折は、道で変わる', 'Right turns: it depends on the road') },
     d: { ebike: T('どの交差点でも同じです。信号の有無・車線の数・標識は関係ありません。', 'The same at every intersection, whatever the lights, lanes or signs.'), moped: T('原付一種のルールです。ふだんはクルマと同じ右折、大きな交差点だけ二段階です。', 'E-MOPED follows the rules for a class 1 moped (原付一種). Turn like a car, but in two steps at big intersections.') },
-    rows: [{ cols: 3, figs: ebSteps, who: 'ebike' }, { cols: 2, figs: ebMore, who: 'ebike' }, { cols: 2, figs: moFigs, who: 'moped', id: 'rule-4m' }],
-    note: { ebike: T('信号がない交差点も、左の端のまま向こうの角まで進み、ゆっくり曲がります。', 'No lights? Take the same path: along the left edge to the far corner, then turn slowly.'), moped: '' } },
+    rows: [{ figs: ebSteps, who: 'ebike' }, { figs: ebMore, who: 'ebike' }, { figs: moFigs, who: 'moped', id: 'rule-4m', h: T('ふだんは、クルマと同じ右折', 'Most roads: turn like a car') }, { figs: moSteps, who: 'moped', h: T('大きな交差点は、二段階右折', 'Big intersections: two steps'), hd: T('信号があって片側3車線以上（右折レーンも数えます）か、青い標識がある交差点です。', 'At lights with 3 or more lanes on your side (turn lanes count), or with the blue sign.') }] },
 ];
 ---
 
@@ -126,7 +132,9 @@ const groups: { id: string; no: string; t: V; d: V; rows: { cols: 2 | 3; figs: F
           <p class="d9-lead" set:html={say(g.d)} />
         </div>
         {g.rows.map((r) => (
-          <ul class:list={['rb-figs', `rb-figs--${r.cols}`]} id={r.id} {...pane(r.who)}>
+          <div class="rb-row" id={r.id} {...pane(r.who)}>
+          {r.h && <div class="rb-rh"><h3>{r.h}</h3>{r.hd && <p>{r.hd}</p>}</div>}
+          <ul class="rb-figs">
             {r.figs.map((f) => (
               <li class="rb-fig" {...pane(f.who)}>
                 <RuleFig name={f.n} label={f.a} en={en} />
@@ -141,6 +149,7 @@ const groups: { id: string; no: string; t: V; d: V; rows: { cols: 2 | 3; figs: F
               </li>
             ))}
           </ul>
+          </div>
         ))}
         {typeof g.note === 'string' ? <p class="rb-note" set:html={nw(g.note)} /> : g.note && WHO.map((w) => (g.note as any)[w] && <p class="rb-note" {...pane(w)} set:html={`<span class="rb-who">${whoName[w]}</span>${nw((g.note as any)[w])}`} />)}
       </div>

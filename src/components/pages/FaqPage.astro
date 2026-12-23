@@ -137,6 +137,10 @@ const faqSchema = {
         <h1 class="d8-h1" id="fq-t">FAQ.</h1>
         {ja && <p class="d8-lead">よくある質問</p>}
       </div>
+    </div>
+
+    {/* W169（12/23 夜）: 下に送っても上に残る切り替え */}
+    <div class="fq8-stick">
       <div class="fq8-seg" role="group" aria-label={UI.seg}>
         <button type="button" class="fq8-seg__b" id="tabChopper" data-tab="chopper" data-v="chopper" aria-pressed="true">CHOPPER</button>
         <button type="button" class="fq8-seg__b fq8-seg__b--pink" id="tabEbike" data-tab="ebike" data-v="ebike" aria-pressed="false">E-BIKE</button>
@@ -228,7 +232,16 @@ const faqSchema = {
       segBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'));
       document.querySelectorAll<HTMLElement>('[data-pane-of="faq"]').forEach((p) => { p.hidden = p.dataset.pane !== v; });
     };
-    segBtns.forEach((b) => b.addEventListener('click', () => show(b.dataset.v || 'chopper')));
+    // 下のほうで替えたときは、替えた側の質問の頭へ
+    const stick = document.querySelector<HTMLElement>('.fq8-stick');
+    segBtns.forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.v || 'chopper';
+      show(v);
+      const pane = document.querySelector<HTMLElement>(`.fq8-pane[data-pane="${v}"]`);
+      if (!pane || !stick) return;
+      const line = stick.getBoundingClientRect().bottom + 20, top = pane.getBoundingClientRect().top;
+      if (top < line - 2) scrollBy({ top: top - line, behavior: 'instant' as ScrollBehavior });
+    }));
 
     // 質問の一覧: 種類の字のタブと探す欄で絞る
     const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-fq8]'));
@@ -291,6 +304,7 @@ const faqSchema = {
 
   /* CHOPPER／E-BIKE の切り替え: 字のタブ（今の側は下に 2px の赤い線・E-BIKE はピンク） */
   .fq8-seg { display: flex; gap: 32px; border-bottom: 1px solid var(--d8-line); }
+  .fq8-stick { position: sticky; top: var(--br-head-h); z-index: 5; margin: 0 0 24px; background: var(--br-paper); }
   .fq8-seg__b { min-height: 52px; padding: 0; border: 0; background: none; color: var(--d8-ink2); font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1; text-transform: uppercase; cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
   .fq8-seg__b[aria-pressed="true"] { color: var(--d8-ink); box-shadow: inset 0 -3px 0 var(--d8-red); }
   .fq8-seg__b--pink[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--d8-pink); }
@@ -318,7 +332,7 @@ const faqSchema = {
   .fq8-cat { padding: 0 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); }
   .fq8-cat::before { content: none; }
   .fq8-cat[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
-  .fq8-q { scroll-margin-top: calc(var(--br-head-h) + 16px); }
+  .fq8-q { scroll-margin-top: calc(var(--br-head-h) + 76px); }
   .fq8-q :global(.d8-det__a p) { margin: 0 0 12px; }
   .fq8-q :global(.d8-det__a p:last-child) { margin-bottom: 0; }
   .fq8-q :global(.d8-det__a strong) { color: var(--d8-ink); }
@@ -364,7 +378,7 @@ const faqSchema = {
     .fq8-top { gap: 36px; }
     .fq8-seg__b { font-size: 32px; min-height: 60px; }
     .fq8-qa { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 72px; align-items: start; }
-    .fq8-tools { position: sticky; top: calc(var(--br-head-h) + 24px); }
+    .fq8-tools { position: sticky; top: calc(var(--br-head-h) + 84px); }
     .fq8-cats { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
   }
 </style>

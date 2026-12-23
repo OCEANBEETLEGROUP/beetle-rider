@@ -17,7 +17,7 @@ export interface Place10 {
   name: T; desc: T; time: T; plan: T; alt: T;
   src: string; srcset?: string; pos?: string; href: string;
   /** 写真2枚分の大きいカード（W154） */
-  big?: true;
+  big?: true; tall?: true;
   /** 写真がまだ無い（src は地図の絵）。地図のポップアップは絵を出さない。写真が来たら消す */
   noPhoto?: true;
 }
@@ -42,7 +42,7 @@ export const chopperPlaces: Place10[] = [
   { id: 'yokohama', g: 'yoko', href: '/yokohama', ...dest('yokohama'), pos: '50% 50%', name: { ja: '横浜', en: 'Yokohama' },
     desc: { ja: '赤レンガ倉庫とベイブリッジ。海沿いの大きな港町です。', en: 'Red brick warehouses, the harbor and the Bay Bridge.' },
     time: from('45分', '45 min'), plan: day(1), alt: { ja: '横浜の港の夜景', en: 'The Yokohama harbor skyline' } },
-  { id: 'daikoku', g: 'dai', href: '/daikoku', ...dest('daikoku'), pos: '50% 50%', name: { ja: '大黒PA', en: 'Daikoku PA' },
+  { id: 'daikoku', g: 'dai', href: '/daikoku', ...dest('daikoku'), pos: '50% 72%', name: { ja: '大黒PA', en: 'Daikoku PA' },
     desc: { ja: '車好きが集まる首都高のパーキング。世界中で有名です。', en: 'The expressway car park known to car fans worldwide.' },
     time: from('40分', '40 min'), plan: day(1), alt: { ja: '大黒パーキングエリアに並ぶ車', en: 'Cars at Daikoku Parking Area' } },
   { id: 'enoshima', g: 'eno', href: '/enoshima', ...dest('enoshima'), pos: '50% 50%', name: { ja: '江ノ島', en: 'Enoshima' },
@@ -61,27 +61,29 @@ export const chopperPlaces: Place10[] = [
 
 /** 12/23（W148）で足した4つ。CHOPPER のページの9枚（chopperPlaces）には入れていない＝地図・SPOTS・行き先のページが読む */
 export const morePlaces: Place10[] = [
-  { id: 'kamakura', g: 'kama', href: '/kamakura', ...route('KAMAKURA_BEACH1'), pos: '50% 45%', name: { ja: '鎌倉', en: 'Kamakura' },
+  { id: 'kamakura', g: 'kama', href: '/kamakura', ...dest('hachimangu'), pos: '40% 60%', name: { ja: '鎌倉', en: 'Kamakura' },
     desc: { ja: '店のある町。寺と海を、E-BIKE でもチョッパーでも。', en: 'Our home town. Temples and the sea, by e-bike or chopper.' },
-    time: { ja: '店を出てすぐ', en: 'Right outside the shop' }, plan: { ja: `E-BIKE ${eb(0).ja}`, en: `E-BIKE ${eb(0).en}` }, alt: { ja: '砂浜の向こうに見える富士山', en: 'Mt. Fuji across a sandy beach' } },
-  { id: 'miura', g: 'miura', href: '/miura', ...dest('map_miura'), noPhoto: true, pos: '50% 0%', name: { ja: '三浦・三崎', en: 'Miura · Misaki' },
+    time: { ja: '店を出てすぐ', en: 'Right outside the shop' }, plan: { ja: `E-BIKE ${eb(0).ja}`, en: `E-BIKE ${eb(0).en}` }, alt: { ja: '鶴岡八幡宮の本宮と石段', en: 'The main hall and stone steps of Tsurugaoka Hachimangu' } },
+  { id: 'miura', g: 'miura', href: '/miura', ...dest('miura'), pos: '50% 46%', name: { ja: '三浦・三崎', en: 'Miura · Misaki' },
     desc: { ja: 'まぐろの港と城ヶ島。三浦半島のいちばん南です。', en: 'A tuna port and Jogashima island, at the tip of the peninsula.' },
-    time: from('70分', '70 min'), plan: day(1), alt: { ja: '鎌倉から三浦までの地図', en: 'Map of the road from Kamakura to Miura' } },
-  { id: 'odawara', g: 'oda', href: '/odawara', ...dest('map_odawara'), noPhoto: true, pos: '50% 0%', name: { ja: '小田原', en: 'Odawara' },
+    time: from('70分', '70 min'), plan: day(1), alt: { ja: '三浦の崖と海', en: 'Cliffs and the sea in Miura' } },
+  { id: 'odawara', g: 'oda', href: '/odawara', ...dest('odawara'), pos: '50% 60%', name: { ja: '小田原', en: 'Odawara' },
     desc: { ja: '海の見えるお城と漁港の町。箱根の入口です。', en: 'A castle with a sea view, a fishing port, and the gate to Hakone.' },
-    time: from('60分', '60 min'), plan: day(1), alt: { ja: '鎌倉から小田原までの地図', en: 'Map of the road from Kamakura to Odawara' } },
-  { id: 'atami', g: 'ata', href: '/atami', ...dest('map_atami'), noPhoto: true, pos: '50% 0%', name: { ja: '熱海', en: 'Atami' },
+    time: from('60分', '60 min'), plan: day(1), alt: { ja: '小田原城の天守閣と石垣', en: 'The keep and stone wall of Odawara Castle' } },
+  { id: 'atami', g: 'ata', href: '/atami', ...dest('atami'), pos: '50% 65%', name: { ja: '熱海', en: 'Atami' },
     desc: { ja: '砂浜のすぐ横に温泉の宿が並ぶ、海の温泉町です。', en: 'A hot spring town right on the beach.' },
-    time: from('90分', '90 min'), plan: day(2), alt: { ja: '鎌倉から熱海までの地図', en: 'Map of the road from Kamakura to Atami' } },
+    time: from('90分', '90 min'), plan: day(2), alt: { ja: '熱海の港に並ぶ船と山の上の城', en: 'Boats in Atami harbor below the hilltop castle' } },
 ];
 /** 地図の印とそのページ、全部で13 */
 export const allPlaces: Place10[] = [...chopperPlaces, ...morePlaces];
 export const place10 = (id: string): Place10 => allPlaces.find((p) => p.id === id)!;
 const big = (p: Place10): Place10 => ({ ...p, big: true });
+/** 縦に2マス（W170・12/23 夜 TAKE「箱根と鎌倉大仏は縦に2マス使うのどう？」） */
+const tall = (p: Place10): Place10 => ({ ...p, tall: true });
 
 /** SPOTS の CHOPPER の13枚（W154）。箱根と大黒が2マス＝15マス＝PC 3列×5段・768px から2列（最後の1枚が2マス）で欠けなし。この順を変えるときは段の合計を数え直す */
 export const spotsChopper: Place10[] = [
-  big(place10('hakone')), place10('fuji'),
+  tall(place10('hakone')), place10('fuji'),
   place10('shuto'), big(place10('daikoku')),
   place10('yokohama'), place10('kamakura'), place10('enoshima'),
   place10('hayama'), place10('yokosuka'), place10('miura'),
@@ -90,7 +92,7 @@ export const spotsChopper: Place10[] = [
 
 /** CHOPPER のページの10枚（W154）。箱根と大黒が2マス＝12マス＝3列×4段。鎌倉はチョッパーの値段で出す。小さい札が8枚＝偶数なので <ul> に is-even を付ける */
 export const chopperTen: Place10[] = [
-  big(place10('hakone')), place10('fuji'),
+  tall(place10('hakone')), place10('fuji'),
   place10('shuto'), big(place10('daikoku')),
   place10('yokohama'), place10('enoshima'), place10('hayama'),
   place10('yokosuka'), { ...place10('kamakura'), plan: day(0) }, place10('shimoda'),
@@ -98,9 +100,9 @@ export const chopperTen: Place10[] = [
 
 /** ホームの CHOPPER の7枚（W154）。箱根と大黒が2マス＝9マス＝3列×3段。横浜と大黒は、大黒を大きく見せるために分けた（前は1枚にまとめていた） */
 export const homeChopper: Place10[] = [
-  big(place10('hakone')), place10('fuji'),
+  tall(place10('hakone')), place10('fuji'),
   place10('shuto'), big(place10('daikoku')),
-  { ...place10('yokohama'), ...dest('yokohama_bridge'), pos: '50% 80%', alt: { ja: '横浜ベイブリッジ', en: 'The Yokohama Bay Bridge' } }, place10('enoshima'), place10('hayama'),
+  place10('yokohama'), place10('enoshima'), place10('hayama'),
 ];
 
 /** E-BIKE の6枚（E-BIKE のページが読む。ホームと SPOTS は下の ebikeSpots）。行き先は SPOTS の区画（id は spots.ts と同じ） */
@@ -128,8 +130,8 @@ export const homeEbike: Place10[] = [
 /** ホームと SPOTS の E-BIKE の7枚（W154）。鎌倉高校前と大仏が2マス＝9マス＝3列×3段。7枚目は鎌倉のページ（W148） */
 const ebs = (id: string): Place10 => homeEbike.find((p) => p.id === id)!;
 export const ebikeSpots: Place10[] = [
-  { ...big(ebs('crossing')), ...d9('kama_sea'), pos: '50% 55%', alt: { ja: '夕方の鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea at dusk' } }, ebs('hachimangu'),
-  ebs('yuigahama'), big(ebs('daibutsu')),
+  { ...big(ebs('crossing')), ...d9('kama_sea'), pos: '55% 78%', alt: { ja: '夕方の鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea at dusk' } }, tall(ebs('daibutsu')),
+  ebs('hachimangu'), ebs('yuigahama'),
   ebs('hasedera'), ebs('enoshima'),
   { id: 'kamakura', href: '/kamakura', ...d9('kama_enoden'), pos: '40% 50%', name: { ja: '鎌倉をひとまわり', en: 'All of Kamakura' },
     desc: { ja: '寺と海を1日で。まわり方と値段を1ページにまとめました。', en: 'Temples and the sea in one day. The route and prices on one page.' },
@@ -142,7 +144,7 @@ export const card10 = (p: Place10, lang: 'ja' | 'en', lp: (path: string, l: 'ja'
   return {
     href: lp(path, lang).replace(/\/$/, '') + '/' + (hash ? '#' + hash : ''),
     src: p.src, srcset: p.srcset, pos: p.pos, alt: p.alt[lang], name: p.name[lang], jp: lang === 'ja',
-    desc: p.desc[lang], time: p.time[lang], plan: p.plan[lang], big: p.big,
-    sizes: p.big ? '(min-width: 1248px) 776px, (min-width: 1024px) 66vw, 100vw' : '(min-width: 1248px) 368px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw',
+    desc: p.desc[lang], time: p.time[lang], plan: p.plan[lang], big: p.big, tall: p.tall,
+    sizes: p.tall ? '(min-width: 1024px) 860px, (min-width: 768px) 110vw, 190vw' : p.big ? '(min-width: 1248px) 776px, (min-width: 1024px) 66vw, 100vw' : '(min-width: 1248px) 368px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw',
   };
 };

@@ -11,9 +11,10 @@ const W = 400, H = 360;
 
 // ---------- ルール1: 交差点の手前。左の歩道に人・道の左の端に乗り物・向こうに信号 ----------
 const S: Cross = { W, H, vx: 152, vn: 1, vs: 1, hy: 100, he: 1, hw: 1, lw: 54, sw: 38 };
-const sig = (carLit: 'g' | 'r', pedLit: 'g' | 'r', mode: 'go' | 'stop' | 'ped') => {
+const sig = (carLit: 'g' | 'r', pedLit: 'g' | 'r', mode: 'go' | 'stop' | 'ped', tag = false) => {
   const g = geo(S), x = g.edgeX + 5, y = g.stopY + 46, wx = g.vl - 19, o = [cross(S)];
   o.push(sigPed(mode === 'ped' ? 62 : 68, 58, pedLit, 1.25), sigCar(258, 42, carLit, 1.35));
+  if (tag) o.push(plate(62, 134, 1.08));   // E-MOPED: 札が付いていても見ない
   // 歩道の人（歩行者の信号どおり）
   if (mode === 'stop') o.push(arrow([[wx, g.stopY + 6], [wx, g.ht - 8]], C.ok, { w: 6 }));
   if (mode !== 'ped') o.push(walker(wx, g.stopY + 38, 1.7, pedLit === 'r'));
@@ -28,8 +29,9 @@ const sig = (carLit: 'g' | 'r', pedLit: 'g' | 'r', mode: 'go' | 'stop' | 'ped') 
 };
 
 // ---------- ルール2・3: 走る位置。まっすぐの道（左から 歩道・（青い帯）・車道・反対の車道・歩道） ----------
-const pos = (mode: 'none' | 'eb' | 'mo', en: boolean) => {
-  const blue = mode !== 'none';
+// W168（12/23 夜）: 図を全部同じ大きさ（3列）にするため、正しい位置（none）と だめな位置（ng）を2枚に分けた
+const pos = (mode: 'none' | 'ng' | 'eb' | 'mo', en: boolean) => {
+  const blue = mode === 'eb' || mode === 'mo';
   const x0 = 78, xb = blue ? 124 : x0, xm = blue ? 212 : 196, xr = 322, o: string[] = [];
   const R = (x: number, y: number, w: number, h: number, f: string) => o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`);
   R(0, 0, W, H, C.block); R(20, 0, 58, H, C.walk); R(xr, 0, 58, H, C.walk); R(x0, 0, xr - x0, H, C.road);
@@ -42,7 +44,8 @@ const pos = (mode: 'none' | 'eb' | 'mo', en: boolean) => {
   const lx = mode === 'mo' ? xb + 27 : blue ? (x0 + xb) / 2 : x0 + 20, ox = xr - 34;
   o.push(car(xm + 38, 74, 's', 1.2));
   // 正しい位置（緑）
-  o.push(arrow([[lx, 236], [lx, mode === 'eb' ? 176 : 60]], C.ok), rider(lx, 272, 'n', 1.12), good(lx, 330));
+  if (mode !== 'ng') o.push(arrow([[lx, 236], [lx, mode === 'eb' ? 176 : 60]], C.ok), rider(lx, 272, 'n', 1.12), good(lx, 330));
+  if (mode === 'none') return o.join('');
   // だめな位置（赤）: 歩道・（E-MOPED は青い帯）・逆走
   o.push(rider(49, 236, 'n', .98), bad(49, 292));
   if (mode === 'mo') o.push(rider((x0 + xb) / 2, 236, 'n', .98), bad((x0 + xb) / 2, 292));
@@ -96,6 +99,23 @@ const moTwo = () => {
   o.push(num(g.vl - 22, y0, 1), num(g.vl - 22, y, 2), num(326, y, 3));
   return o.join('');
 };
+// W168: 二段階右折を E-BIKE と同じ 1・2・3 の3枚に分けた（片側3車線・青い標識つき）
+const moStep = (step: 1 | 2 | 3) => {
+  const B: Cross = { W, H, vx: 58, vn: 3, vs: 2, hy: 100, he: 1, hw: 1, lw: 38, arrows: ['sl', 's', 'r'] };
+  const g = geo(B), x = g.edgeX - 1, y = g.edgeY, y0 = g.stopY + 46, o = [cross(B), signTwo(336, 288, 1.05)];
+  if (step === 1) o.push(look(x + 12, y0 - 36, 156, 62), arrow([[x, y0 - 34], [x, y + 2]]), sigCar(170, 38, 'g', 1.2), rider(x, y0, 'n', 1.05), num(g.vl - 22, y0, 1));
+  else if (step === 2) {
+    o.push(`<path d="M${x} ${y0 + 34}V${y + 62}" stroke="${C.white}" stroke-width="12"/><path d="M${x} ${y0 + 34}V${y + 62}" stroke="${C.ok}" stroke-width="7" stroke-dasharray="9 6"/>`);
+    o.push(arrow([[x, y + 64], [x, y + 24]], C.ok, { w: 7 }), look(x + 48, y - 6, 290, 62), sigCar(322, 38, 'r', 1.2), rider(x + 6, y, 'e', 1.05), `<rect x="${x + 44}" y="${g.ht + 2}" width="8" height="${B.lw - 6}" fill="${C.ng}"/>`, num(g.vl - 22, y, 2));
+  } else o.push(look(x + 44, y - 6, 290, 62), arrow([[x + 40, y], [378, y]]), sigCar(322, 38, 'g', 1.2), rider(x + 6, y, 'e', 1.05), num(g.vl - 22, y, 3));
+  return o.join('');
+};
+// 信号のない交差点（E-BIKE）: 通る道は同じ
+const ebNo = () => {
+  const g = geo(A), x = g.edgeX, y = g.edgeY, y0 = g.stopY + 42, o = [cross(A)];
+  o.push(arrow([[x, y0 - 34], [x, y + 36]]), arrow([[x + 40, y], [372, y]]), rider(x, y0, 'n', 1.05), rider(x + 6, y, 'e', 1.05), num(x + 38, y0, 1), num(g.vl - 24, y, 2));
+  return o.join('');
+};
 const moT = () => {
   const g = geo(T), x = g.laneX(1), y0 = g.stopY + 46, ey = g.edgeY + 5, o = [cross(T)];
   o.push(look(x + 16, y0 - 30, 206, 58), arrow([[x + 60, ey], [368, ey]], C.ok, { d: `M${x} ${y0 - 34}V${g.hb}Q${x} ${ey} ${x + 74} ${ey}H352` }));
@@ -112,11 +132,12 @@ const moSign = () => {
   return o.join('');
 };
 
-export type FigName = 'sig-go' | 'sig-stop' | 'sig-both' | 'pos-none' | 'pos-eb' | 'pos-mo' | 'eb-1' | 'eb-2' | 'eb-3' | 'eb-ng' | 'eb-t' | 'mo-right' | 'mo-two' | 'mo-t' | 'mo-sign';
+export type FigName = 'sig-mo' | 'pos-ng' | 'eb-no' | 'mo-1' | 'mo-2' | 'mo-3' | 'sig-go' | 'sig-stop' | 'sig-both' | 'pos-none' | 'pos-eb' | 'pos-mo' | 'eb-1' | 'eb-2' | 'eb-3' | 'eb-ng' | 'eb-t' | 'mo-right' | 'mo-two' | 'mo-t' | 'mo-sign';
 export const FIGS: Record<FigName, (en: boolean) => string> = {
   'sig-go': () => sig('g', 'r', 'go'), 'sig-stop': () => sig('r', 'g', 'stop'), 'sig-both': () => sig('r', 'g', 'ped'),
   'pos-none': (en) => pos('none', en), 'pos-eb': (en) => pos('eb', en), 'pos-mo': (en) => pos('mo', en),
   'eb-1': () => eb(1), 'eb-2': () => eb(2), 'eb-3': () => eb(3), 'eb-ng': ebNg, 'eb-t': ebT,
+  'sig-mo': () => sig('r', 'g', 'stop', true), 'pos-ng': (en) => pos('ng', en), 'eb-no': ebNo, 'mo-1': () => moStep(1), 'mo-2': () => moStep(2), 'mo-3': () => moStep(3),
   'mo-right': moRight, 'mo-two': moTwo, 'mo-t': moT, 'mo-sign': moSign,
 };
 export const VIEW = `0 0 ${W} ${H}`;

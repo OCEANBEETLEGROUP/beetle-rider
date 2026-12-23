@@ -89,7 +89,11 @@ const dmUrl = activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'ht
 const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 ---
 
-{/* d8（12/21 夜・DESIGN_BRIEF 5-0）: 上の黒い細い帯（Kamakura, Japan / … / Open）は外した。営業時間はフッターと ACCESS にある */}
+{/* W171（12/23 夜・TAKE「ヘッダー上に EC サイト同様、何かバナーを入れたい」）: EC と同じ黒い帯・1行・大事な所だけ色つきの太字。スマホは真ん中を出さない（1行に収める） */}
+<div class="br-topbar-tint" aria-hidden="true"></div>
+<div class="br-topbar">
+  <span>{en ? '5 min from Kamakura Station' : '鎌倉駅から歩いて5分'}<i class="br-topbar__sep" aria-hidden="true">／</i><span class="br-topbar__opt">{en ? 'Free helmets' : 'ヘルメット無料'}<i class="br-topbar__sep" aria-hidden="true">／</i></span><b>{en ? 'Same-day e-bikes OK' : 'E-BIKE は当日の予約OK'}</b></span>
+</div>
 <header id="site-header" class="br-header">
   <a href={localePath('/', lang)} class="br-header__logo" aria-label="BEETLE RIDER">
     <img src={logoSrc} alt="BEETLE RIDER" />
@@ -196,7 +200,6 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
 <script>
   // ---------- ブラウザの上の色（meta theme-color・2026-12-02） ----------
-  //   d8（12/21 夜）: 上の黒い帯は外した＝.br-topbar が無いので、下の処理は何もしない（theme-color は BaseLayout の #2D0A0A のまま＝ヘッダーと同じ色）
   //   上の帯（.br-topbar・8回目 12/10 から黒）が見えている間は黒、スクロールで帯が消えてヘッダー（深い赤）だけが上に残ったら深い赤。
   //   読み込みの幕（深い赤）が上がるまでは深い赤のまま（BaseLayout の既定）。幕が上がる合図は PageLoader の 'br:ready'（html に br-ready）
   //   iPhone の Safari（iOS 26〜）は theme-color を読まないので、上の帯が全部見えている間（ページのいちばん上）だけ
@@ -205,10 +208,11 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const bar = document.querySelector<HTMLElement>('.br-topbar');
     const tint = document.querySelector<HTMLElement>('.br-topbar-tint');
+    const head = meta?.getAttribute('content') || '#FFFFFF';   // 帯が消えたあとの色＝BaseLayout の既定
     if (bar && 'IntersectionObserver' in window) {
       const start = () => new IntersectionObserver((es) => {
         const e = es[es.length - 1];
-        meta?.setAttribute('content', e.isIntersecting ? '#0A0A0A' : '#2D0A0A');
+        meta?.setAttribute('content', e.isIntersecting ? '#0A0A0A' : head);
         tint?.classList.toggle('is-on', e.intersectionRatio > 0.99);
       }, { threshold: [0, 1] }).observe(bar);
       if (document.documentElement.classList.contains('br-ready')) start();

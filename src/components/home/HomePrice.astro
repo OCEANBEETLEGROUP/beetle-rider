@@ -1,9 +1,10 @@
 ---
 /**
- * home/HomePrice：ホームの値段（#price・W94・12/23）。左 CHOPPER・右 E-BIKE（E-MOPED）で、頭の行・4つの行・追加できるもの・くわしく の高さを1行ずつそろえる。
- *   左の4行＝4・6・8時間＋複数日（MULTI-DAY）。右の4行＝2・4・8時間＋「E-BIKE と E-MOPED の違い」へのリンク。E-BIKE｜E-MOPED の切り替えは表の外（右の表の上・W138・12/23 夕 TAKE「独立させて、表の外に」）。
- *   両方の下に「追加できるもの」（免責補償・タンデム／免責補償）。
- *   値段は src/data/prices.ts から（ここに数字を書かない）。行ごと押せる＝その時間で予約へ。
+ * home/HomePrice：ホームの値段（#price・W94・W138・W159 12/23 夜）。左 CHOPPER・右 E-BIKE（E-MOPED）。
+ *   W159（TAKE「どっちがどっちか一瞬で見分けがつかない・E-BIKE と E-MOPED の切り替えの方が大きい・各ページの価格表みたいに伝わるように」）:
+ *     列の頭＝乗り物の切り抜きと大きい名前（切り替えより大きい）→ 小さい1行（左 DAY RIDE／右 E-BIKE｜E-MOPED の切り替え）→ 値段のカード（各ページと同じ: 時間・行ける所・大きい値段・おすすめは赤い線と札）
+ *   4枚目＝左 MULTI-DAY／右「E-BIKE と E-MOPED の違い」。両方の下に「追加できるもの」。左右の高さは1行ずつそろえる。
+ *   値段は src/data/prices.ts から（ここに数字を書かない）。カードごと押せる＝その時間で予約へ。
  *   #price・#price-ebike・#price-emoped は外から直に飛ぶ行き先（id を変えない）
  */
 import BookButton from '../BookButton.astro';
@@ -18,72 +19,70 @@ const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
 
 const lp = (x: string) => localePath(x, lang) + '/';
-type Card = { key: string; name: string; chip: string; cells: { k: string; p: string; pre?: string; target: any }[]; add: { t: string; p: string }[]; href: string };
-const cards: Card[] = [
-  {
-    key: 'chopper', name: 'CHOPPER', chip: L('大型二輪免許', 'MOTORCYCLE LICENSE'),
-    cells: [
-      ...chopperDay.map((d) => ({ k: L(`${d.hours}時間`, `${d.hours} HOURS`), p: yen(d.yen), target: { cls: 'chopper', plan: 'chopper-day', hours: d.hours, lang } })),
-      { k: L('複数日', 'MULTI-DAY'), p: yen(fromYen.chopperMulti), pre: L('2日', '2 DAYS'), target: { cls: 'chopper', plan: 'chopper-multiday', lang } },
-    ],
-    add: [{ t: L('免責補償', 'Damage waiver'), p: L(`1日 +${yen(extras.chopperWaiverPerDay)}`, `+${yen(extras.chopperWaiverPerDay)} a day`) }, { t: L('タンデム（2人乗り）', 'Tandem (two up)'), p: `+${yen(extras.chopperTandem)}` }],
-    href: lp('/chopper') + '#price',
-  },
-  {
-    key: 'ebike', name: 'E-BIKE', chip: L('免許なし・16歳から', 'NO LICENSE · 16+'),
-    cells: ebikePlans.map((p) => ({ k: L(`${p.hours}時間`, `${p.hours} HOURS`), p: yen(p.yen), target: { cls: 'ebike_tokutei', plan: 'ebike-hourly', hours: p.hours, lang } })),
-    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }],
-    href: lp('/ebike') + '#price',
-  },
-  {
-    key: 'emoped', name: 'E-MOPED', chip: L('原付か普通免許', 'MOPED OR CAR LICENSE'),
-    cells: mopedPlans.map((p) => ({ k: L(`${p.hours}時間`, `${p.hours} HOURS`), p: yen(p.yen), target: { cls: 'moped1', plan: 'moped1-hourly', hours: p.hours, lang } })),
-    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }],
-    href: lp('/ebike') + '#emoped',
-  },
+const cNote: Record<number, string> = { 4: L('江ノ島・逗子・葉山へ', 'Enoshima, Zushi, Hayama'), 6: L('横浜・大黒・横須賀へ', 'Yokohama, Daikoku, Yokosuka'), 8: L('箱根まで日帰り', 'Hakone and back') };
+const eNote: Record<number, string> = { 2: L('八幡宮と由比ヶ浜へ', 'Hachimangu, Yuigahama'), 4: L('大仏・長谷寺・江ノ島へ', 'Great Buddha, Enoshima'), 8: L('まる一日', 'All day') };
+type Cell = { h: number; n: string; p: string; rec?: boolean; target: any };
+type Ride = { key: string; name: string; lic: string; cells: Cell[]; add: { t: string; p: string }[]; href: string };
+const chopper: Ride = {
+  key: 'chopper', name: 'CHOPPER', lic: L('大型二輪免許で乗る', 'Motorcycle license'),
+  cells: chopperDay.map((d) => ({ h: d.hours, n: cNote[d.hours], p: yen(d.yen), rec: d.hours === 8, target: { cls: 'chopper', plan: 'chopper-day', hours: d.hours, lang } })),
+  add: [{ t: L('免責補償', 'Damage waiver'), p: L(`1日 +${yen(extras.chopperWaiverPerDay)}`, `+${yen(extras.chopperWaiverPerDay)} a day`) }, { t: L('タンデム（2人乗り）', 'Tandem (two up)'), p: `+${yen(extras.chopperTandem)}` }],
+  href: lp('/chopper') + '#price',
+};
+const ev: Ride[] = [
+  { key: 'ebike', name: 'E-BIKE', lic: L('免許なし・16歳から', 'No license. Ages 16+'),
+    cells: ebikePlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), rec: p.hours === 4, target: { cls: 'ebike_tokutei', plan: 'ebike-hourly', hours: p.hours, lang } })),
+    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }], href: lp('/ebike') + '#price' },
+  { key: 'emoped', name: 'E-MOPED', lic: L('原付か普通免許で乗る', 'Moped or car license'),
+    cells: mopedPlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), rec: p.hours === 4, target: { cls: 'moped1', plan: 'moped1-hourly', hours: p.hours, lang } })),
+    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }], href: lp('/ebike') + '#emoped' },
 ];
+const recT = L('おすすめ', 'BEST VALUE');
 ---
 <section class="d9-sec hm9-price" id={anchors.price} aria-labelledby="hm9-price-t">
   <div class="d9-wrap">
     <div class="d9-head">
       <h2 class="d9-h2" id="hm9-price-t">PRICE.</h2>
-      <p class="d9-lead">{L('値段は税込み。ヘルメットとグローブ込み。行を押すと、空いている日が見られます。', 'Tax, helmet and gloves included. Tap a row to see open dates.')}</p>
+      <p class="d9-lead">{L('税込み・ヘルメットとグローブ込み。押すと、空いている日が見られます。', 'Tax, helmet and gloves included. Tap a price to see open dates.')}</p>
     </div>
-    <div class="hm9-tabs">
-      <div class="hm10-seg"><p class="hm10-seg__t">{L('電動は2種類', 'Two electric rides')}</p><Seg group="hmprice" label={L('E-BIKE か E-MOPED', 'E-BIKE or E-MOPED')} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'emoped', t: 'E-MOPED' }]} data-seg-hash="price-emoped:emoped" /></div>
-      {cards.slice(0, 1).map((c) => (
-        <div class="hm9-t" id={`price-${c.key}`}>
-          <div class="hm9-t__top"><h3 class="hm9-t__n">{c.name}</h3><p class="hm9-t__lic">{c.chip}</p></div>
-          <ul class="hm9-rows">{c.cells.map((r) => (
-            <li><BookButton target={r.target} class="hm9-row" data-book-at={`home-price-${c.key}`}><span class="hm9-row__k">{r.k}</span><span class="hm9-row__p">{r.pre && <small>{r.pre}</small>}{r.p}{r.pre && <small class="is-after">{L('から', 'AND UP')}</small>}</span><span class="hm9-row__go" aria-hidden="true">→</span></BookButton></li>
-          ))}</ul>
-          <div class="hm10-foot">
-            <div class="hm10-add">
-              <p class="hm10-add__h">{L('追加できるもの', 'ADD-ONS')}</p>
-              <ul>{c.add.map((a) => <li><span>{a.t}</span><b>{a.p}</b></li>)}</ul>
-            </div>
-            <a class="d9-link hm9-t__more" href={c.href}>{L(`${c.name} の値段をくわしく`, `All ${c.name} prices`)}<span aria-hidden="true"> →</span></a>
-          </div>
+    <div class="hp">
+      <div class="hp-c" id="price-chopper">
+        <div class="hp-top">
+          <div><h3 class="hp-n">{chopper.name}</h3><p class="hp-lic">{chopper.lic}</p></div>
+          <img class="hp-img" src="/assets/cut/cut-indigo.webp" alt={L('チョッパー（INDIGO）を横から', 'A chopper (INDIGO), side view')} width="1170" height="698" loading="lazy" decoding="async" />
         </div>
-      ))}
-      <div class="hm9-t hm9-t--ev" id="price-ebike">
-        <span id="price-emoped" class="hm9-anchor" aria-hidden="true"></span>
-        {cards.slice(1).map((c) => (
-          <div class="hm9-t__p" data-seg-group="hmprice" data-seg-panel={c.key}>
-            <div class="hm9-t__top"><h3 class="hm9-t__n">{c.name}</h3><p class="hm9-t__lic">{c.chip}</p></div>
-            <ul class="hm9-rows">{c.cells.map((r) => (
-              <li><BookButton target={r.target} class="hm9-row" data-book-at={`home-price-${c.key}`}><span class="hm9-row__k">{r.k}</span><span class="hm9-row__p">{r.pre && <small>{r.pre}</small>}{r.p}{r.pre && <small class="is-after">{L('から', 'AND UP')}</small>}</span><span class="hm9-row__go" aria-hidden="true">→</span></BookButton></li>
-            ))}</ul>
-          </div>
+        <div class="hp-sub"><b>DAY RIDE</b><span>{L('その日に返す', 'Back the same day')}</span></div>
+        <ul class="hp-l">{chopper.cells.map((r) => (
+          <li><BookButton target={r.target} class={r.rec ? 'hp-r is-rec' : 'hp-r'} data-book-at="home-price-chopper"><span class="hp-r__k"><b>{r.h}</b> HOURS</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span>{r.rec && <em class="hp-tag">{recT}</em>}</BookButton></li>
         ))}
-        <a class="hm9-row hm10-diff" href={lp('/ebike') + '#specs'}><span class="hm9-row__k">{L('E-BIKE と E-MOPED の違い', 'E-BIKE OR E-MOPED?')}</span><span></span><span class="hm9-row__go" aria-hidden="true">→</span></a>
-        {cards.slice(1).map((c) => (
-          <div class="hm10-foot" data-seg-group="hmprice" data-seg-panel={c.key}>
-            <div class="hm10-add">
-              <p class="hm10-add__h">{L('追加できるもの', 'ADD-ONS')}</p>
-              <ul>{c.add.map((a) => <li><span>{a.t}</span><b>{a.p}</b></li>)}</ul>
-            </div>
-            <a class="d9-link hm9-t__more" href={c.href}>{L(`${c.name} の値段をくわしく`, `All ${c.name} prices`)}<span aria-hidden="true"> →</span></a>
+          <li><BookButton target={{ cls: 'chopper', plan: 'chopper-multiday', lang }} class="hp-r" data-book-at="home-price-chopper"><span class="hp-r__k">MULTI-DAY</span><span class="hp-r__n">{L('泊まりで走る。2日から', 'Stay overnight. From 2 days')}</span><span class="hp-r__p">{yen(fromYen.chopperMulti)}<small>{L('から', '+')}</small></span><span class="hp-r__go" aria-hidden="true">→</span></BookButton></li>
+        </ul>
+        <div class="hp-foot">
+          <p class="hp-add__h">{L('追加できるもの', 'ADD-ONS')}</p>
+          <ul class="hp-add">{chopper.add.map((a) => <li><span>{a.t}</span><b>{a.p}</b></li>)}</ul>
+          <a class="d9-link hp-more" href={chopper.href}>{L('CHOPPER の値段をくわしく', 'All CHOPPER prices')}<span aria-hidden="true"> →</span></a>
+        </div>
+      </div>
+
+      <div class="hp-c" id="price-ebike">
+        <span id="price-emoped" class="hp-anchor" aria-hidden="true"></span>
+        <div class="hp-top">
+          <div>{ev.map((c) => <div data-seg-group="hmprice" data-seg-panel={c.key}><h3 class="hp-n">{c.name}</h3><p class="hp-lic">{c.lic}</p></div>)}</div>
+          <img class="hp-img is-e" src="/assets/ebike/d10/ebike_front34.webp" alt={L('E-BIKE を斜め前から', 'The e-bike, front three-quarter view')} width="800" height="635" loading="lazy" decoding="async" />
+        </div>
+        <div class="hp-sub hp-sub--seg"><Seg group="hmprice" label={L('E-BIKE か E-MOPED', 'E-BIKE or E-MOPED')} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'emoped', t: 'E-MOPED' }]} data-seg-hash="price-emoped:emoped" /></div>
+        {ev.map((c) => (
+          <ul class="hp-l" data-seg-group="hmprice" data-seg-panel={c.key}>{c.cells.map((r) => (
+            <li><BookButton target={r.target} class={r.rec ? 'hp-r is-rec' : 'hp-r'} data-book-at={`home-price-${c.key}`}><span class="hp-r__k"><b>{r.h}</b> HOURS</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span>{r.rec && <em class="hp-tag">{recT}</em>}</BookButton></li>
+          ))}
+            <li><a class="hp-r hp-r--link" href={lp('/ebike') + '#specs'}><span class="hp-r__k">{L('どちらに乗る？', 'WHICH ONE?')}</span><span class="hp-r__n">{L('E-BIKE と E-MOPED の違いを見る', 'E-BIKE and E-MOPED compared')}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
+          </ul>
+        ))}
+        {ev.map((c) => (
+          <div class="hp-foot" data-seg-group="hmprice" data-seg-panel={c.key}>
+            <p class="hp-add__h">{L('追加できるもの', 'ADD-ONS')}</p>
+            <ul class="hp-add">{c.add.map((a) => <li><span>{a.t}</span><b>{a.p}</b></li>)}</ul>
+            <a class="d9-link hp-more" href={c.href}>{L(`${c.name} の値段をくわしく`, `All ${c.name} prices`)}<span aria-hidden="true"> →</span></a>
           </div>
         ))}
       </div>
@@ -91,50 +90,66 @@ const cards: Card[] = [
   </div>
 </section>
 
-<style>
-  .hm9-tabs { display: grid; gap: 40px; }
-  .hm9-t { display: grid; gap: 0; align-content: start; }
-  .hm9-t--ev { position: relative; }
-  .hm9-anchor { position: absolute; top: 0; }
-  .hm9-t__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--br-ink); }
-  .hm9-t__n { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 22px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; color: var(--br-ink); }
-  .hm9-t__lic { margin: 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 13px; line-height: 1.3; color: var(--br-ink); text-align: right; }
-  :global(html:not([lang="ja"])) .hm9-t__lic { font-family: var(--br-font-d); font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }   /* 回5 B5: 英語も 13px（Libre Franklin 15px に落ちていた） */
-  .hm9-rows { margin: 0; padding: 0; list-style: none; }
-  .hm9-rows > li { border-bottom: 1px solid var(--br-line); }
-  .hm9-tabs :global(.hm9-row) { display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; align-items: center; gap: 12px; min-height: 64px; padding: 6px 0; color: var(--br-ink); text-decoration: none; background: transparent; border: 0; border-radius: 0; box-shadow: none; transition: background-color .18s ease; }
-  .hm9-tabs :global(.hm9-row__k) { font-family: var(--br-font-d); font-weight: 700; font-style: normal; font-size: 15px; letter-spacing: .04em; line-height: 1.1; text-transform: uppercase; }
-  .hm9-tabs :global(.hm9-row__p) { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: var(--br-fs-num-l); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-  .hm9-tabs :global(.hm9-row__p small) { margin-right: 8px; font-style: normal; font-weight: 700; font-size: 13px; letter-spacing: .06em; vertical-align: .45em; color: var(--br-ink-2); }
-  .hm9-tabs :global(.hm9-row__go) { justify-self: end; font-family: var(--br-font-d); font-weight: 800; font-size: 22px; line-height: 1; transition: transform .2s ease; }
-  .hm9-tabs :global(.hm9-row:focus-visible) { outline: 2px solid var(--br-ink); outline-offset: 2px; }
-  .hm9-tabs :global(.hm9-row:active) { background: var(--br-line); }
-  @media (hover: hover) {
-    .hm9-tabs :global(.hm9-row:hover .hm9-row__go) { transform: translateX(4px); }
-    .hm9-tabs :global(.hm9-row:hover .hm9-row__k) { color: var(--br-red); }
+<style is:global>
+  /* is:global: 予約のボタン（BookButton）の中の字にも当てるため。名前は hp- だけ */
+  .hp { display: grid; gap: 56px; }
+  .hp-c { position: relative; display: grid; align-content: start; min-width: 0; }
+  .hp-anchor { position: absolute; top: 0; }
+  /* 列の頭: 大きい名前と切り抜き。下の太い線に車輪が乗る */
+  .hp-top { position: relative; display: flex; align-items: flex-end; justify-content: space-between; height: 132px; border-bottom: 3px solid var(--br-ink); }
+  .hp-top > div { position: relative; z-index: 1; align-self: center; }
+  .hp-n { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 48px; line-height: .9; text-transform: uppercase; color: var(--br-ink); }
+  .hp-lic { margin: 8px 0 0; font-family: var(--br-font-b), var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--br-ink); }
+  .hp-img { display: block; flex: none; width: auto; height: 104px; margin-bottom: -2px; }
+  .hp-img.is-e { height: 122px; }
+  .hp-sub { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 14px 0 12px; font-family: var(--br-font-b), var(--br-font-jp); font-size: 14px; color: var(--br-ink-2); }
+  .hp-sub b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; color: var(--br-ink); }
+  .hp-sub--seg .d9-seg { width: 100%; max-width: 240px; min-height: 44px; }
+  .hp-sub--seg .d9-seg__b { min-height: 44px; font-size: 14px; }
+  .hp-l { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .hp-r { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; grid-template-areas: "k p g" "n p g"; align-items: center; gap: 5px 10px; min-height: 88px; padding: 14px 14px 14px 16px; box-sizing: border-box; border: 0; border-radius: var(--br-r-card); background: var(--br-paper); box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); text-align: left; text-decoration: none; transition: box-shadow .15s ease; }
+  .hp-r.is-rec { box-shadow: inset 0 0 0 2px var(--br-red); }
+  .hp-tag { position: absolute; right: 0; top: 0; padding: 4px 10px; border-radius: 0 4px 0 4px; background: var(--br-red); color: #fff; font-family: var(--br-font-d), var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: .02em; }
+  .hp-r__k { grid-area: k; align-self: end; font-family: var(--br-font-d), var(--br-font-jp); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; white-space: nowrap; }
+  .hp-r__k b { font-weight: 800; font-size: 30px; }
+  .hp-r__n { grid-area: n; align-self: start; font-family: var(--br-font-b), var(--br-font-jp); font-size: 13px; line-height: 1.4; color: var(--br-ink-2); }
+  .hp-r__p { grid-area: p; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hp-r__p small { margin-left: 3px; font-family: var(--br-font-d), var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 13px; }
+  .hp-r__go { grid-area: g; justify-self: end; font-family: var(--br-font-b); font-weight: 600; font-size: 18px; line-height: 1; transition: transform .15s ease; }
+  .hp-r--link { grid-template-columns: minmax(0, 1fr) 20px; grid-template-areas: "k g" "n g"; }
+  html[lang="ja"] .hp-r--link .hp-r__k { font-family: var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 17px; }
+  .hp-r:focus-visible { outline: 2px solid var(--br-red); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .hp-r:not(.is-rec):hover { box-shadow: inset 0 0 0 2px var(--br-ink); }
+    .hp-r.is-rec:hover { box-shadow: inset 0 0 0 3px var(--br-red); }
+    .hp-r:hover .hp-r__go { transform: translateX(4px); }
   }
-  .hm9-tabs :global(.hm9-row__p small.is-after) { margin: 0 0 0 6px; }
-  /* 切り替えは表の外（右の表の上）。いちばん下の行＝違いへのリンク（CHOPPER の「複数日」の行と同じ高さ） */
-  .hm10-seg { display: grid; gap: 8px; order: 1; }
-  .hm10-seg__t { margin: 0; font-family: var(--br-font-b); font-weight: 600; font-size: 14px; line-height: 1.5; color: var(--br-ink-2); }
-  .hm9-t { order: 0; }
-  .hm9-t--ev { order: 2; margin-top: -16px; }
-  .hm9-tabs .hm10-diff { border-bottom: 1px solid var(--br-line); box-sizing: border-box; min-height: 65px; }
-  .hm10-foot { display: grid; align-content: start; }
-  .hm10-add { padding: 18px 0 6px; }
-  .hm10-add__h { margin: 0 0 6px; font-family: var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--br-ink); }
-  html:not([lang="ja"]) .hm10-add__h { font-family: var(--br-font-d); font-size: 15px; letter-spacing: .06em; }
-  .hm10-add ul { display: grid; margin: 0; padding: 0; list-style: none; align-content: start; }
-  @media (min-width: 1024px) { .hm10-add ul { min-height: 56px; } }
-  .hm10-add li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 28px; font-family: var(--br-font-b); font-size: 15px; line-height: 1.6; color: var(--br-ink-2); }
-  .hm10-add b { font-weight: 700; color: var(--br-ink); font-variant-numeric: tabular-nums; }
-  .hm9-t__more { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; }
-  .hm9-t__p { display: grid; }
+  .hp-foot { padding-top: 20px; }
+  .hp-add__h { margin: 0 0 6px; font-family: var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--br-ink); }
+  html:not([lang="ja"]) .hp-add__h { font-family: var(--br-font-d); font-size: 15px; letter-spacing: .06em; }
+  .hp-add { display: grid; align-content: start; margin: 0; padding: 0; list-style: none; }
+  .hp-add li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 28px; font-family: var(--br-font-b), var(--br-font-jp); font-size: 15px; line-height: 1.6; color: var(--br-ink-2); }
+  .hp-add b { font-weight: 700; color: var(--br-ink); font-variant-numeric: tabular-nums; }
+  .hp-more { display: inline-flex; align-items: center; min-height: 44px; }
+  .hp-c [hidden] { display: none; }
+  @media (max-width: 359px) { .hp-n { font-size: 38px; } .hp-img { height: 84px; } .hp-img.is-e { height: 98px; } .hp-r__p { font-size: 32px; } }
   @media (min-width: 1024px) {
-    .hm9-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
-    .hm9-tabs { row-gap: 28px; }
-    .hm10-seg { grid-column: 2; order: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; gap: 20px; }
-    .hm9-t { order: 1; }
-    .hm9-t--ev { order: 2; margin-top: 0; }
+    .hp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
+    .hp-top { height: 220px; }
+    .hp-n { font-size: 72px; }
+    .hp-lic { margin-top: 12px; font-size: 16px; }
+    .hp-img { height: 168px; }
+    .hp-img.is-e { height: 206px; }
+    .hp-sub { margin: 18px 0 14px; }
+    .hp-l { gap: 12px; }
+    .hp-r { min-height: 104px; padding: 18px 20px 18px 24px; gap: 6px 18px; }
+    .hp-r__k { font-size: 24px; }
+    .hp-r__k b { font-size: 40px; }
+    .hp-r__n { font-size: 15px; }
+    .hp-r__p { font-size: 54px; }
+    .hp-r__p small { font-size: 15px; }
+    .hp-tag { font-size: 13px; padding: 5px 12px; }
+    html[lang="ja"] .hp-r--link .hp-r__k { font-size: 20px; }
+    .hp-add { min-height: 56px; }
   }
 </style>

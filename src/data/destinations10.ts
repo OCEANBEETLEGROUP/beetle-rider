@@ -40,6 +40,7 @@ export interface Dest10 {
   near: string[];
 }
 const dst = (n: string) => ({ src: `/assets/dest/${n}.webp`, srcset: `/assets/dest/${n}.webp 900w, /assets/dest/${n}@1800.webp 1800w` });
+const destp = (n: string) => ({ src: `/assets/dest/${n}.webp`, srcset: `/assets/dest/${n}.webp 900w, /assets/dest/${n}@1800.webp 1800w` });
 const route = (n: string) => ({ src: `/assets/route/${n}.webp`, srcset: rs(`/assets/route/${n}.webp`) });
 const d9 = (n: string) => ({ src: `/assets/d9/dest/${n}.webp`, srcset: `/assets/d9/dest/${n}.webp 800w, /assets/d9/dest/${n}@1600.webp 1600w` });
 const run = (n: string) => ({ src: `/assets/after-run/d8/${n}.webp`, srcset: `/assets/after-run/d8/${n}-800.webp 800w, /assets/after-run/d8/${n}.webp 1600w` });
@@ -429,7 +430,7 @@ export const dest10: Record<DestId, Dest10> = {
   },
 
   odawara: {
-    place: 'odawara', title: 'ODAWARA', og: '/assets/after-run/d8/run-p02.webp', map: 'odawara',
+    place: 'odawara', title: 'ODAWARA', og: '/assets/dest/odawara@1800.webp', map: 'odawara',
     meta: {
       title: { ja: '小田原ツーリング｜お城と漁港、西湘の海｜BEETLE RIDER 鎌倉', en: 'Odawara by Chopper: Castle & Fishing Port｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで小田原へ約60分。相模湾が見える小田原城、漁港の駅 TOTOCO小田原、石垣山一夜城。日帰りは6時間のプラン。', en: 'Ride about 60 minutes from Kamakura to Odawara: the castle with a view of Sagami Bay, the TOTOCO fishing port and Ishigakiyama. A 6-hour day.' },
@@ -439,6 +440,7 @@ export const dest10: Record<DestId, Dest10> = {
       ja: '134号線を西へ、海を左に見ながら走りつづけると、お城の町に着きます。天守閣の上からは相模湾が見え、漁港では魚の昼ごはんが食べられます。箱根や熱海へ行く道の分かれ目でもあるので、行きか帰りに寄るのもおすすめです。',
       en: 'Keep going west on Route 134 with the sea on your left, and you reach a castle town. From the top of the keep you can see Sagami Bay, and the fishing port is the place for a seafood lunch. The roads to Hakone and Atami split here, so it also makes a good stop on the way.',
     },
+    hero: { ...destp('odawara'), pos: '50% 32%', alt: { ja: '小田原城の天守閣と石垣', en: 'The keep and stone wall of Odawara Castle' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から片道 約40km・60分（西湘バイパスを使う道）', en: 'About 40km, 60 min one way by the Seisho Bypass' } },
       { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約1時間半', en: 'Part of the Seisho Bypass is tolled. Regular roads only: about 90 min.' } },
@@ -468,7 +470,7 @@ export const dest10: Record<DestId, Dest10> = {
   },
 
   atami: {
-    place: 'atami', title: 'ATAMI', og: '/assets/after-run/d8/run-p03.webp', map: 'atami',
+    place: 'atami', title: 'ATAMI', og: '/assets/dest/atami@1800.webp', map: 'atami',
     meta: {
       title: { ja: '熱海ツーリング｜海沿いの道と温泉の町｜BEETLE RIDER 鎌倉', en: 'Atami by Chopper: Coast Road & Hot Springs｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで熱海へ約90分。サンビーチ、來宮神社の大楠、起雲閣、錦ヶ浦。日帰りは8時間、温泉に泊まるなら2日のプラン。', en: 'Ride about 90 minutes from Kamakura to Atami: Sun Beach, the giant camphor tree at Kinomiya Shrine, Kiunkaku and Nishikigaura. 8 hours, or stay the night.' },
@@ -478,6 +480,7 @@ export const dest10: Record<DestId, Dest10> = {
       ja: '小田原を過ぎると、道は山と海の間に入ります。右に崖、左に相模湾を見ながら南へ下ると、砂浜のすぐ後ろに宿が並ぶ町が見えてきます。昼に着いて浜と神社をまわり、帰る前に温泉へ。泊まれば、夜に明かりのつく浜も歩けます。',
       en: 'After Odawara the road squeezes between the mountains and the sea. Cliffs on your right, Sagami Bay on your left, then a town of hotels rising right behind the beach. Arrive by noon, see the beach and the shrine, and take a hot spring bath before you ride home. Stay the night and you can walk the beach when it lights up.',
     },
+    hero: { ...destp('atami'), pos: '50% 58%', alt: { ja: '熱海の港に並ぶ船と山の上の城', en: 'Boats in Atami harbor below the hilltop castle' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から片道 約61km・90分（西湘バイパスを使う道）', en: 'About 61km, 90 min one way by the Seisho Bypass' } },
       { i: 'toll', t: { ja: '西湘バイパスは有料の区間があります。一般道だけなら約2時間', en: 'Part of the Seisho Bypass is tolled. Regular roads only: about 2 hours.' } },
@@ -508,7 +511,7 @@ export const dest10: Record<DestId, Dest10> = {
   },
 
   miura: {
-    place: 'miura', title: 'MIURA · MISAKI', og: '/assets/after-run/d8/run-p06.webp', map: 'miura',
+    place: 'miura', title: 'MIURA · MISAKI', og: '/assets/dest/miura@1800.webp', map: 'miura',
     meta: {
       title: { ja: '三浦・三崎ツーリング｜まぐろの港と城ヶ島｜BEETLE RIDER 鎌倉', en: 'Miura & Misaki by Chopper: Tuna Port & Jogashima｜BEETLE RIDER Kamakura' },
       desc: { ja: '鎌倉からチョッパーで三浦半島の南の端へ約70分。三崎港のまぐろ、城ヶ島の灯台と磯、宮川公園の風車、三浦海岸。料金所なし。', en: 'Ride about 70 minutes from Kamakura to the tip of the Miura Peninsula: tuna at Misaki Port, Jogashima island, the Miyagawa windmills and Miura Beach. No tolls.' },
@@ -518,6 +521,7 @@ export const dest10: Record<DestId, Dest10> = {
       ja: '葉山の先へ、134号線をそのまま南へ走ります。家が減って畑が増え、半島の終わりにまぐろの港が出てきます。昼は三崎でまぐろを食べ、橋を渡って城ヶ島へ。東京に近いのに、遠くまで来た気分になれる道です。',
       en: 'Past Hayama, stay on Route 134 and keep going south. Houses give way to fields, and at the end of the peninsula there is a tuna port. Eat tuna in Misaki, then cross the bridge to Jogashima. It is close to Tokyo, but it feels far away.',
     },
+    hero: { ...destp('miura'), pos: '50% 48%', alt: { ja: '三浦の崖と海', en: 'Cliffs and the sea in Miura' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から三崎港まで片道 約29km・70分（国道134号）', en: 'About 29km, 70 min one way to Misaki Port by Route 134' } },
       { i: 'toll', t: { ja: '料金所は通りません。城ヶ島の橋も無料です', en: 'No toll gates. The bridge to Jogashima is free too.' } },
@@ -548,7 +552,7 @@ export const dest10: Record<DestId, Dest10> = {
   },
 
   kamakura: {
-    place: 'kamakura', title: 'KAMAKURA', og: '/assets/route/KAMAKURA_BEACH1.webp',
+    place: 'kamakura', title: 'KAMAKURA', og: '/assets/dest/hachimangu@1800.webp',
     meta: {
       title: { ja: '鎌倉を E-BIKE とチョッパーで｜大仏・八幡宮・海｜BEETLE RIDER', en: 'Kamakura by E-Bike or Chopper: Great Buddha & the Sea｜BEETLE RIDER' },
       desc: { ja: '鎌倉駅から徒歩5分の BEETLE RIDER から、鶴岡八幡宮、鎌倉大仏、長谷寺、由比ヶ浜、鎌倉高校前の踏切へ。免許のいらない E-BIKE は2時間から。', en: 'From BEETLE RIDER, 5 minutes on foot from Kamakura Station: Hachimangu, the Great Buddha, Hasedera, Yuigahama and the Kamakura-Kokomae crossing. E-bikes need no license, from 2 hours.' },
@@ -558,7 +562,7 @@ export const dest10: Record<DestId, Dest10> = {
       ja: '店を出たら、もう鎌倉の真ん中です。北へ行けば鶴岡八幡宮、西へ行けば大仏と長谷寺、南へ行けば海。寺から寺までは歩くと遠いけれど、E-BIKE なら坂も楽です。4時間あれば大仏と海をまわれます。チョッパーなら、そのまま海沿いの134号線へ出られます。',
       en: 'Step out of the shop and you are in the middle of Kamakura. Hachimangu is to the north, the Great Buddha and Hasedera to the west, the sea to the south. The temples are a long walk apart. An e-bike makes the hills easy, and 4 hours covers the Great Buddha and the coast. On a chopper, head straight out to Route 134.',
     },
-    hero: { ...route('KAMAKURA_BEACH1'), pos: '50% 55%', alt: { ja: '砂浜の向こうに見える富士山', en: 'Mt. Fuji across a sandy beach' } },
+    hero: { ...destp('hachimangu'), pos: '40% 62%', alt: { ja: '鶴岡八幡宮の本宮と石段', en: 'The main hall and stone steps of Tsurugaoka Hachimangu' } },
     facts: [
       { i: 'walk', t: { ja: '店は鎌倉駅の東口から徒歩5分', en: 'The shop is 5 minutes on foot from the East Exit of Kamakura Station' } },
       { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } },
