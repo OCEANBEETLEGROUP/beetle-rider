@@ -13,7 +13,10 @@ const smap = [];
 for (const L of LANGS) {
   if (only && !only.includes(L.code)) continue;
   const f = `i18n/tm/${L.code}.json`; const tm = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
-  const look = (key) => tm[idOf(key)];
+  const look = (key) => { let t = tm[idOf(key)]; const h = /^(<1>\d+<\/1> HOURS)<2>/.exec(key), tag = h && t && /<2>.*<\/2>/.exec(t); if (tag) t = h[1] + tag[0];   // 時間のカードの「8 HOURS」は、どの言語でも同じ形（札だけ訳す）
+    return t && L.rtl ? t.replace(/→/g, '←').replace(/↗/g, '↖') : t; };
+  // 右から左の言語の中の英語（PRICE. など訳さない言葉）: 終わりの「.」が頭に飛ばないように、左から右のひとまとまりにする
+  const ltr = (u) => (u.k === 'html' && /[A-Za-z]/.test(u.key) ? (u.tags.length ? (u.tags.some((t) => t.a) ? null : `<bdi dir="ltr">${render(u, u.key, look)}</bdi>`) : `\u200e${render(u, u.key).trim()}\u200e`) : null);
   const path = (p) => (enOnly.test(p) ? null : `/${L.code}/${p}`);   // p＝/en/ の後ろ
   const str = (v) => { if (/^\/en\//.test(v)) return path(v.slice(4)) ?? v; const [k, y] = cut(v); const t = look(k); return t ? fill(t, y) : v; };
   const strip = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -25,11 +28,12 @@ for (const L of LANGS) {
       let r = null;
       if (u.k === 'json') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => str(v))).replace(/</g, '\\u003c');
       else if (u.k === 'ld') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => { if (v.startsWith('https://beetlerider.com/en/')) return 'https://beetlerider.com' + (path(v.slice(27)) ?? v.slice(23)); const [k, y] = cut(v); const t = look(k); return t ? strip(fill(t, y)) : v; })).replace(/</g, '\\u003c');
-      else { const t = look(u.key); r = t ? render(u, t, look) : u.tags?.some((x) => x.at?.length) ? render(u, u.key.replace(/&/g, '&'), look) : null; if (t && r === null) miss++; }
+      else { const t = look(u.key); r = t ? render(u, t, look) : u.tags?.some((x) => x.at?.length) ? render(u, u.key, look) : null; if (t && r === null) miss++; if (L.rtl && !t) r = ltr(u) ?? r; }
       if (r === null) continue;
       out += pg.html.slice(at, u.start) + r; at = u.end;
     }
     out += pg.html.slice(at);
+    if (L.rtl) out = out.replace(/>\s*→\s*</g, '>←<').replace(/>\s*↗\s*</g, '>↖<');
     out = out.replace(/<html lang="en"/, `<html lang="${L.tag}" data-tr${L.jl ? ' data-jl' : ''}${L.rtl ? ' dir="rtl"' : ''}`)
       .replace(/<(a|area|form|button)\b[^>]*>/g, (tag) => tag.replace(/ (href|action|data-src)="(https:\/\/beetlerider\.com)?\/en\/([^"?#]*)([^"]*)"/g, (m, k, o, p, q) => (/[?&;]lang=/.test(q) || path(p) === null ? m : ` ${k}="${o || ''}${path(p)}${q}"`))
         .replace(/(\/book(?:\/|\?)[^"]*?lang=)en\b/g, `$1${L.book}`).replace(/ lang="en"(?=[^>]*(?:bokunButton|d9-bar__pick))/, ''))

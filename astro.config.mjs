@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import assetHash from './scripts/asset_hash.mjs';
+import logical from './scripts/i18n/logical.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -37,5 +38,6 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    css: { postcss: { plugins: [logical()] } },
   },
 });
