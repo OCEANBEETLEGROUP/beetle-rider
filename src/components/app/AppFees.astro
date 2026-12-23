@@ -8,19 +8,17 @@
  * props: kind／lang／only（出す行の id: inc・not・gas・tandem・waiver・cancel）／ink（白い面の上＝墨の線）／tandem（タンデムの行を出す。既定 true。東京の夜は C1 で二人乗りができないので注を足す）／extra（最後に足す行 [見出し, 文]）／class
  */
 import { extras, yen } from '../../data/prices';
-import { tandemNames } from '../../data/tandem';
 interface Props { kind: 'chopper' | 'ebike'; lang?: string; tandem?: boolean; extra?: [string, string][]; only?: string[]; ink?: boolean; class?: string; }
 const { kind, lang = 'ja', tandem = true, extra = [], only, ink, class: klass } = Astro.props;
 const en = lang === 'en';
 const nw = (s: string) => `<span class="app-fees__nw">${s}</span>`;
-const names = tandemNames.split('・').map(nw);   // タンデムができる5台（data/tandem.ts から）
 type R = [string, string, string];
 const rows: R[] = kind === 'chopper'
   ? [
       ['inc', en ? 'INCLUDED' : '込み', en ? 'Helmet, gloves, liability insurance and a pre-ride briefing.' : 'ヘルメット・グローブ・対人対物の保険・出発前のレクチャー。'],
       ['not', en ? 'NOT INCLUDED' : '別にかかる', en ? 'Highway tolls and gas.' : '高速の料金とガソリン代。'],
       ['gas', en ? 'GAS' : 'ガソリン', en ? `Return it full (about 90% of the tank; don't fill to the brim). Otherwise a flat ${nw(yen(extras.chopperFuelFlat))}.` : `満タン（タンクの9割）で返す。届いていなければ一律 ${nw(yen(extras.chopperFuelFlat))}。`],
-      ...(tandem ? [['tandem', en ? 'TANDEM' : 'タンデム', en ? `${nw('+' + yen(extras.chopperTandem))} on 5 bikes (${names.join(', ')}).` : `5台で二人乗りができます（${nw('+' + yen(extras.chopperTandem))}）。${names.join('・')}。`] as R] : []),
+      ...(tandem ? [['tandem', en ? 'TANDEM' : 'タンデム', en ? `Some of our bikes take a passenger (${nw('+' + yen(extras.chopperTandem))}).` : `一部2人乗りができる車両もあります（${nw('+' + yen(extras.chopperTandem))}）。`] as R] : []),
       ['waiver', en ? 'DAMAGE WAIVER' : '免責補償', en ? `${nw(yen(extras.chopperWaiverPerDay) + ' a day')}, added when you book or at the shop on the day (QR code). Repairs cost you ¥0 (up to ${nw(yen(extras.chopperWaiverCap))} per incident). Theft is not covered.` : `1日 ${nw(yen(extras.chopperWaiverPerDay))}。予約のときか当日の店頭（QR コードで支払い）で付けると、修理代の負担は ¥0（1回 ${nw(yen(extras.chopperWaiverCap))} まで）。盗難は補償の外。`],
       ['cancel', en ? 'CANCELLATION' : 'キャンセル', en ? 'Free 5 or more days before. Your booking is confirmed as soon as you pay.' : '5日以上前は無料。支払いが済むと、その場で確定します。'],
     ]

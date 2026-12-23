@@ -1,139 +1,136 @@
 ---
 /**
- * chopper/CpPrice9：/chopper/ の PRICE.（#price・設計書 C3・d9・12/22 夜・係1）
- *   切り替え［DAY RIDE その日に返す｜MULTI-DAY 2日から］（Seg）。DAY も MULTI も同じ値段の行の形（d9/PriceRows・高さ 72・行ごと予約へ）。
- *   スマホは切り替えで1つずつ（既定 DAY）。PC（1024px から）は切り替えを出さず、同じ形・同じ高さの2列を左右に並べる。
- *   おすすめは 8H だけ墨の地に紙の字（FIX_r4 A6・d8 の形。前の「左に赤い線 3px」はやめた）。
- *   MULTI: 2〜7日（合計と1日あたり）＋ 8〜14日は開く行 ＋ 1行「15日目から 1日 +¥17,000（90日まで）」（M52・prices.ts の chopperLongStay）
- *   下に3行: 料金に入っている物／追加できる物（免責補償・タンデム）／別にかかる物（ガソリン・高速）＝「保険込み」と書かない（W69）
- *   値段は prices.ts から（ここに数字を書かない）。
- * props: lang／bikes（車両の数）
+ * chopper/CpPrice9：/chopper/ の PRICE.（#price・12/23・W107〜W110）
+ *   上段＝DAY RIDE の3枚のカード（主役）。カードごと予約へ。8時間だけ墨の地。
+ *   下段＝MULTI-DAY は1つの箱。日数を選ぶと、合計・1日あたり・ボタンの字が替わる（2〜14日は表の額・15日目からは 1日ごとに足す・90日まで）。
+ *   その下＝料金に含まれるもの6つ（W108）と、追加・別にかかるもの3つ（左右とも3段）。
+ *   値段は prices.ts から（ここに数字を書かない）。JS が無いときは2日の値段と15日目からの式が見える。
+ *   タンデムは「一部の車両」とだけ書く（W109）。免責補償は予約のときに付けてもらう（W110・当日の案内は書かない）。
+ * props: lang／bikes（車両の数）／bike（車両のページ＝その車両を選んだ状態で予約へ）／tandem（車両のページ: その車両が2人乗りできるか）／off（メンテナンス中＝押せない札にする）／at（data-book-at の頭）
  */
-import Seg from '../d9/Seg.astro';
-import PriceRows from '../d9/PriceRows.astro';
+import BookButton from '../BookButton.astro';
 import AppFees from '../app/AppFees.astro';
 import { chopperDay, chopperMulti, chopperLongStay, yen, perDay, extras } from '../../data/prices';
 
-interface Props { lang: 'ja' | 'en'; bikes?: number }
-const { lang, bikes = 8 } = Astro.props;
+interface Props { lang: 'ja' | 'en'; bikes?: number; bike?: string; tandem?: boolean; off?: boolean; at?: string }
+const { lang, bikes = 8, bike, tandem, off = false, at = 'chopper-price' } = Astro.props;
+const Btn = (off ? 'div' : BookButton) as any;
+const tgt = (o: Record<string, unknown>) => (off ? {} : { target: { cls: 'chopper', lang, ...(bike ? { bike } : {}), ...o } });
 const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
 
 const notes: Record<number, string> = {
-  4: L('江ノ島・逗子・葉山', 'Enoshima, Zushi, Hayama'),
-  6: L('海沿いをもっと先まで', 'Further down the coast'),
+  4: L('江ノ島・逗子・葉山へ', 'Enoshima, Zushi and Hayama'),
+  6: L('横浜・大黒・横須賀へ', 'Yokohama, Daikoku and Yokosuka'),
   8: L('箱根まで日帰り', 'Hakone and back in a day'),
 };
-const dayRows = chopperDay.map((p) => ({
-  k: `${p.hours} HOURS`,   // FIX_r4 A6: 日本語版も 4 HOURS（大きい数字の行）
-  n: notes[p.hours],
-  p: yen(p.yen),
-  rec: p.hours === 8,
-  target: { cls: 'chopper' as const, plan: 'chopper-day', hours: p.hours, lang },
-}));
-const mRow = (m: { days: number; yen: number }) => ({
-  k: `${m.days} DAYS`,
-  p: yen(m.yen),
-  sub: L(`1日あたり 約${yen(perDay(m))}`, `About ${yen(perDay(m))} a day`),
-  target: { cls: 'chopper' as const, plan: 'chopper-multiday', lang },
-});
-const first = chopperMulti.filter((m) => m.days <= 7);
-const rest = chopperMulti.filter((m) => m.days > 7);
-const firstRows = first.map((m, i) => ({ ...mRow(m), n: i === 0 ? L('箱根・富士・東京の夜。泊まりで走る', 'Hakone, Mt. Fuji, Tokyo by night') : undefined }));
-const restTitle = rest.length ? L(`${rest[0].days}〜${rest[rest.length - 1].days}日の料金`, `${rest[0].days} TO ${rest[rest.length - 1].days} DAYS`) : '';
 const ls = chopperLongStay;
-const longLine = L(`${ls.fromDay}日目から 1日 +${yen(ls.perDay)}（${ls.maxDays}日まで）`, `From day ${ls.fromDay}: +${yen(ls.perDay)} per day, up to ${ls.maxDays} days`);
-
-const segItems = [
-  { v: 'day', t: 'DAY RIDE', s: L('その日に返す', 'Back the same day') },
-  { v: 'multi', t: 'MULTI-DAY', s: L('2日から', 'From 2 days') },
+const table = chopperMulti.map((m) => ({ d: m.days, y: m.yen, a: perDay(m) }));
+const m0 = table[0];
+const lastDay = table[table.length - 1].d;
+const inc = [
+  L('出発前のレクチャー', 'Pre-ride lesson'), L('対人・対物の保険', 'Liability insurance'),
+  L('ヘルメット', 'Helmet'), L('グローブ', 'Gloves'),
+  L('シーシーバーバンド', 'Sissy bar strap'), L('スマホホルダー', 'Phone holder'),
 ];
-const money = [
-  { k: L('料金に入っている物', 'INCLUDED'), v: L('ヘルメット・グローブ・出発前のレクチャー', 'Helmet, gloves and a pre-ride briefing') },
-  { k: L('追加できる物', 'ADD-ONS'), v: L(`免責補償 1日 +${yen(extras.chopperWaiverPerDay)}・タンデム +${yen(extras.chopperTandem)}`, `Damage waiver +${yen(extras.chopperWaiverPerDay)} a day. Two-up +${yen(extras.chopperTandem)}`) },
-  { k: L('別にかかる物', 'NOT INCLUDED'), v: L(`ガソリン・高速の料金。9割まで入れずに返すと一律 ${yen(extras.chopperFuelFlat)}`, `Gas and tolls. Return below 90% fuel: flat ${yen(extras.chopperFuelFlat)}`) },
+const add = [
+  { t: L('免責補償', 'Damage waiver'), s: L('予約のときに付けられます', 'Add it when you book'), p: `+${yen(extras.chopperWaiverPerDay)}`, u: L('1日', 'a day') },
+  tandem === false
+    ? { t: L('タンデム', 'Two-up'), s: L('この車両は1人乗りです', 'This bike is for one rider'), p: L('なし', 'Not available'), u: '' }
+    : { t: L('タンデム', 'Two-up'), s: tandem ? L('この車両は2人乗りができます', 'This bike takes a passenger') : L('一部2人乗りができる車両もあります', 'Available on some of our bikes'), p: `+${yen(extras.chopperTandem)}`, u: '' },
+  { t: L('ガソリンと高速の料金', 'Gas and tolls'), s: L(`9割まで入れずに返すと ${yen(extras.chopperFuelFlat)}`, `${yen(extras.chopperFuelFlat)} if returned below 90% full`), p: L('実費', 'At cost'), u: '' },
 ];
 ---
-<div class="cpp9">
+<div class="cpp10" data-cpp10>
   <div class="d9-head">
     <h2 class="d9-h2" id="price-t">PRICE.</h2>
-    <p class="d9-lead">{L(`${bikes}台とも同じ料金。税込み。`, `${bikes} bikes. One price. Tax included.`)}</p>
+    <p class="d9-lead">{L(`${bikes}台とも同じ料金。税込みです。`, `${bikes} bikes. One price. Tax included.`)}</p>
   </div>
 
-  <Seg group="cpprice" items={segItems} label={L('借り方', 'Rental type')} class="cpp9__seg" />
+  <div class="cpp10__h"><h3>DAY RIDE</h3><p>{L('その日に返す', 'Back the same day')}</p></div>
+  <ul class="cpp10__days">
+    {chopperDay.map((p) => (
+      <li>
+        <Btn {...tgt({ plan: 'chopper-day', hours: p.hours })} class={p.hours === 8 ? 'cpp10__c is-ink' : 'cpp10__c'} data-book-at={`${at}-day`} data-testid={bike && !off ? 'widget-book-button' : undefined}>
+          <span class="cpp10__k"><b>{p.hours}</b> HOURS</span>
+          <span class="cpp10__n">{notes[p.hours]}</span>
+          <span class="cpp10__p">{yen(p.yen)}</span>
+          <span class="cpp10__go"><span>{off ? L('メンテナンス中', 'In maintenance') : L('空いてる日を見る', 'Check open dates')}</span>{!off && <i aria-hidden="true">→</i>}</span>
+        </Btn>
+      </li>
+    ))}
+  </ul>
 
-  <div class="cpp9__two">
-    <div class="cpp9__col" data-seg-group="cpprice" data-seg-panel="day">
-      <p class="d9-label cpp9__h">DAY RIDE<span>{L('その日に返す', 'Back the same day')}</span></p>
-      <PriceRows rows={dayRows} at="chopper-price-day" />
+  <div class="cpp10__h" id="multi"><h3>MULTI-DAY</h3><p>{L('泊まりで走る。2日から', 'Stay out overnight. From 2 days')}</p></div>
+  <div class="cpp10__m">
+    <div class="cpp10__pick">
+      <label for="cpp10-days">{L('何日借りますか', 'How many days?')}</label>
+      <div class="cpp10__step">
+        <button type="button" data-m-prev aria-label={L('1日へらす', 'One day less')} disabled>−</button>
+        <span class="cpp10__sel">
+          <select id="cpp10-days" data-m-days>
+            {table.map((r) => <option value={r.d}>{L(`${r.d}日`, `${r.d} days`)}</option>)}
+            <option value={ls.fromDay}>{L(`${ls.fromDay}日以上`, `${ls.fromDay} days or more`)}</option>
+          </select>
+          <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+        </span>
+        <button type="button" data-m-next aria-label={L('1日ふやす', 'One day more')}>＋</button>
+      </div>
     </div>
-    <div class="cpp9__col" id="multi" data-seg-group="cpprice" data-seg-panel="multi">
-      <p class="d9-label cpp9__h">MULTI-DAY<span>{L('2日から', 'From 2 days')}</span></p>
-      <PriceRows rows={firstRows} at="chopper-price-multi" />
-      {rest.length > 0 && (
-        <details class="cpp9__more">
-          <summary><span>{restTitle}</span><i aria-hidden="true"></i></summary>
-          <PriceRows rows={rest.map(mRow)} at="chopper-price-multi" class="cpp9__rest" />
-        </details>
-      )}
-      <p class="cpp9__long">{longLine}</p>
+    <div class="cpp10__sum" aria-live="polite">
+      <p class="cpp10__sp"><span data-m-total>{yen(m0.y)}</span><small data-m-from hidden>{L('から', 'and up')}</small></p>
+      <p class="cpp10__sa" data-m-avg>{L(`1日あたり 約${yen(m0.a)}`, `About ${yen(m0.a)} a day`)}</p>
     </div>
+    <Btn {...tgt({ plan: 'chopper-multiday' })} class:list={['cpp10__b', off && 'is-off']} data-book-at={`${at}-multi`} data-testid={bike && !off ? 'widget-book-button' : undefined}>
+      <span data-m-btn>{L(`${m0.d}日で空きを見る`, `Check dates for ${m0.d} days`)}</span><i aria-hidden="true">→</i>
+    </Btn>
+    <p class="cpp10__long">{L(`${lastDay}日をこえる日は 1日 +${yen(ls.perDay)}。${ls.maxDays}日まで借りられます。`, `After day ${lastDay}, each extra day is +${yen(ls.perDay)}. Up to ${ls.maxDays} days.`)}</p>
   </div>
 
-  <dl class="cpp9__money">
-    {money.map((m) => (<div><dt class="d9-label">{m.k}</dt><dd>{m.v}</dd></div>))}
-  </dl>
-  <details class="cpp9__more cpp9__det">
+  <div class="cpp10__two">
+    <div>
+      <h3 class="cpp10__sh">{L('料金に含まれるもの', 'INCLUDED')}</h3>
+      <ul class="cpp10__inc">{inc.map((t) => <li><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 10.5 8 15 16.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" /></svg><span>{t}</span></li>)}</ul>
+    </div>
+    <div>
+      <h3 class="cpp10__sh">{L('追加できるもの・別にかかるもの', 'ADD-ONS AND EXTRAS')}</h3>
+      <ul class="cpp10__add">{add.map((a) => <li><span><b>{a.t}</b><small>{a.s}</small></span><span class="cpp10__ap">{a.p}{a.u && <small>{en ? ` ${a.u}` : ` / ${a.u}`}</small>}</span></li>)}</ul>
+    </div>
+  </div>
+  <details class="cpp10__det">
     <summary><span>{L('補償とガソリンのくわしい決まり', 'Damage waiver and fuel, in detail')}</span><i aria-hidden="true"></i></summary>
-    <AppFees kind="chopper" lang={lang} only={['gas', 'tandem', 'waiver']} class="cpp9__fees" />
+    <AppFees kind="chopper" lang={lang} only={['gas', 'waiver']} class="cpp10__fees" />
   </details>
+  <script type="application/json" data-m-json set:html={JSON.stringify({ en, table, from: ls.fromDay, per: ls.perDay })} />
 </div>
 
 <script>
-  // PC（1024px から）は DAY と MULTI を左右に両方出す＝切り替え（Seg）が付けた hidden を外す。スマホに戻ったら選んでいる方だけに戻す
-  // （d9.css の [data-seg-panel][hidden] は層の中の !important なので、CSS では上書きできない）
-  const mq = matchMedia('(min-width: 1024px)');
-  const sync = () => {
-    const panels = document.querySelectorAll<HTMLElement>('[data-seg-group="cpprice"][data-seg-panel]');
-    if (mq.matches) { panels.forEach((p) => { p.hidden = false; }); return; }
-    const on = document.querySelector<HTMLButtonElement>('[data-seg="cpprice"] .d9-seg__b[aria-pressed="true"]')?.value ?? 'day';
-    panels.forEach((p) => { p.hidden = p.dataset.segPanel !== on; });
-  };
-  mq.addEventListener('change', sync);
-  requestAnimationFrame(sync);
+  document.querySelectorAll<HTMLElement>('[data-cpp10]').forEach((box) => {
+    const q = <T extends Element>(s: string) => box.querySelector<T>(s)!;
+    const cfg = JSON.parse(q('[data-m-json]').textContent || '{}') as { en: boolean; table: { d: number; y: number; a: number }[]; from: number; per: number };
+    const sel = q<HTMLSelectElement>('[data-m-days]');
+    const prev = q<HTMLButtonElement>('[data-m-prev]');
+    const next = q<HTMLButtonElement>('[data-m-next]');
+    const yen = (n: number) => '¥' + n.toLocaleString('en-US');
+    const paint = () => {
+      const d = Number(sel.value);
+      const long = d >= cfg.from;
+      const last = cfg.table[cfg.table.length - 1];
+      const total = long ? last.y + cfg.per * (d - last.d) : cfg.table.find((r) => r.d === d)!.y;
+      const avg = Math.round(total / d / 100) * 100;
+      q('[data-m-total]').textContent = yen(total);
+      q<HTMLElement>('[data-m-from]').hidden = !long;
+      q('[data-m-avg]').textContent = long
+        ? (cfg.en ? `${last.d} days ${yen(last.y)} + ${yen(cfg.per)} per extra day` : `${last.d}日 ${yen(last.y)} ＋ 1日ごとに ${yen(cfg.per)}`)
+        : (cfg.en ? `About ${yen(avg)} a day` : `1日あたり 約${yen(avg)}`);
+      q('[data-m-btn]').textContent = cfg.en ? `Check dates for ${d}${long ? '+' : ''} days` : `${d}日${long ? '以上' : ''}で空きを見る`;
+      prev.disabled = sel.selectedIndex <= 0;
+      next.disabled = sel.selectedIndex >= sel.options.length - 1;
+    };
+    const go = (n: number) => { sel.selectedIndex = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + n)); paint(); };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    sel.addEventListener('change', paint);
+    paint();
+  });
 </script>
-
-<style>
-  :global(.cpp9__seg) { margin-bottom: 16px; }
-  .cpp9__h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; color: var(--br-ink); font-size: 14px; }
-  @media (max-width: 1023px) { .cpp9__h { display: none; } }
-  .cpp9__h span { font-family: var(--br-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--br-ink-2); }
-  .cpp9__long { margin: 12px 0 0; padding-left: 12px; box-shadow: inset 2px 0 0 var(--br-ink); font-family: var(--br-font-b); font-weight: 600; font-size: 14px; line-height: 1.5; color: var(--br-ink); }
-  .cpp9__more { border-bottom: 1px solid var(--br-line); }
-  .cpp9__more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; font-family: var(--br-font-b); font-weight: 600; font-size: 15px; color: var(--br-ink); }
-  .cpp9__more > summary::-webkit-details-marker { display: none; }
-  .cpp9__more > summary i { position: relative; width: 14px; height: 14px; }
-  .cpp9__more > summary i::before, .cpp9__more > summary i::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: currentColor; }
-  .cpp9__more > summary i::after { transform: rotate(90deg); transition: transform .2s; }
-  .cpp9__more[open] > summary i::after { transform: rotate(0); }
-  .cpp9__more :global(.cpp9__rest) { border-top: 0; }
-  .cpp9__money { display: grid; gap: 0; margin: 32px 0 0; border-top: 1px solid var(--br-line); }
-  .cpp9__money > div { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--br-line); }
-  .cpp9__money dt { padding-top: 2px; color: var(--br-ink); }
-  html[lang="ja"] .cpp9__money dt { font-family: var(--br-font-jp); font-weight: 700; font-size: 13px; letter-spacing: 0; }
-  .cpp9__money dd { margin: 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.55; color: var(--br-ink-2); }
-  .cpp9__det :global(.cpp9__fees) { padding-bottom: 16px; }
-  /* FIX_r2 A1（長さ）: スマホは3行を「題 左・中身 右」の2列に（字は同じ）・上の余白 32→20 */
-  @media (max-width: 1023px) {
-    .cpp9__money { margin-top: 20px; }
-    .cpp9__money > div { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px 0; }
-    html:not([lang="ja"]) .cpp9__money > div { grid-template-columns: 84px minmax(0, 1fr); }
-    .cpp9__money dd { font-size: 14px; line-height: 1.5; }
-  }
-  @media (min-width: 1024px) {
-    :global(.cpp9__seg) { display: none; }
-    .cpp9__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
-    .cpp9__money { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; border-top: 0; }
-    .cpp9__money > div { grid-template-columns: 1fr; gap: 6px; border-top: 1px solid var(--br-line); }
-  }
-</style>
