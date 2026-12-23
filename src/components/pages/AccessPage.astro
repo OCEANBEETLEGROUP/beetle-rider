@@ -19,6 +19,7 @@
  *     3 LUGGAGE: 左4列に題・右8列に行2つ（ライド中・ライド前後）と線のボタン（Bounce）
  *     4 Pick Your Ride.: 写真のカード2枚（写真 16:9 → 下に名前・免許の1行・予約のボタン AppBook・ページへの字のリンク）。写真の上の字と幕はやめた
  *     スマホの下のバー: 「Google マップで開く」の線のボタン（前のまま店へ行くための1つ）
+ *   d10 段2（12/23・W132〜W134）: 事実の表の1行目に店の名前・表の中に荷物と話せる言葉。LUGGAGE と THE STORE の区画は無くし、INSIDE は 1F と 2F の2枚だけ
  *     直す回2（12/21 夜・REVIEW1_book 23）: 写真の下の小さい太字の行（徒歩5分・営業時間）を外し、徒歩5分は題の下の1行へ（営業時間は右の面にある）。
  *       「Google マップで開く」はページの中は地図の下の1つだけ（地図の中の「マップで開く」は Google の埋め込みの物・スマホの下のバーはその1つが隠れてから出る同じ物）
  *     字: 予約のボタンは「空いてる日を見る／CHECK OPEN DATES」・E-BIKE の札「免許なし」→「免許不要」（DESIGN_BRIEF 2 章 13）・CHOPPER の英語の札 Full motorcycle license + IDP → Motorcycle license needed（2 章 14・ホームと同じ）
@@ -34,10 +35,8 @@ import D8Btn from '../d8/D8Btn.astro';
 import { getSiteConfig } from '../../lib/microcms';
 import { storeFromCms, hoursText } from '../../data/store';
 import PlaceCard from '../d9/PlaceCard.astro';
-import StoreBand from '../d9/StoreBand.astro';
 import RideCta from '../d9/RideCta.astro';
 import Ask from '../d9/Ask.astro';
-import Picto from '../d9/Picto.astro';
 import { fromYen, yen } from '../../data/prices';
 import { d9ph } from '../../data/d9photos';
 import { bookingHomeUrl } from '../../lib/booking';
@@ -79,10 +78,6 @@ const L = en ? {
   kamakura: 'Kamakura Station (East Exit)', walkB: '5 MIN WALK',
   walkHtml: nwName('East Exit, then down Wakamiya-oji toward the sea: 5 minutes on foot. You’ll see the bikes lined up out front. That’s us.'),
   trainNote: nwName('JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line bound for Zushi. No transfers.'),
-  lugTitle: 'LUGGAGE', lugSub: '',
-  lugRide: ['While you ride:', 'We store your luggage at the shop for free.'],
-  lugBounce: ['Before / after:', 'Official Bounce partner. Book hourly storage ahead.'],
-  lugBtn: 'BOOK LUGGAGE STORAGE (BOUNCE)',
   // d5 sloppy_list 47: 英語のページは ja. の付かない bounce.com（同じ店の画面。言葉は見る人のブラウザに合わせて出る＝12/18 日本語のブラウザで開いて日本語で出た）
   lugHref: 'https://bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
   pickSub: 'Pick a ride, then see open dates.',  lugLink: 'Book on Bounce',
@@ -106,11 +101,6 @@ const L = en ? {
   kamakura: '鎌倉駅 東口', walkB: '徒歩5分',
   walkHtml: ph(['東口を出て、', '若宮大路を', '海の方向へ。', '歩いて5分。', '店頭に並んだ', 'バイクが', '見えたら、', 'そこが', 'ガレージです。']),
   trainNote: ph(['JR横須賀線で', '東京駅・品川駅から', '鎌倉駅まで直通。', '新宿・渋谷からは', '湘南新宿ラインの', '逗子行きで。', '乗り換えなしで', '着きます。']),
-  lugTitle: 'LUGGAGE', lugSub: '荷物預かり',
-  // 行の見出しとして組むので「：」は出さない（TEXT7.md 6-9。言葉は今のまま）
-  lugRide: ['ライド中', '店舗で無料でお預かりします。'],
-  lugBounce: ['ライド前後', '提携の Bounce で、時間単位で預けられます。'],
-  lugBtn: 'Bounceで荷物預かりを予約',
   lugHref: 'https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
   pickSub: '乗り物を選んで、空いてる日を見る。',  lugLink: 'Bounce で予約',
   chopperCta: '空いてる日を見る', chopperSub: '大型二輪免許',
@@ -146,10 +136,15 @@ const L = en ? {
           <D8Btn href={mapUrl} out block jp={!en}>{L.mapBtn}</D8Btn>
         </div>
       </div>
+      {/* W133: 1行目に店の名前。駐車場の下の空きに荷物（前の LUGGAGE の区画の中身）・話せる言葉。最寄りの出口は住所の下 */}
       <dl class="d8-panel ac8-rows">
         <div class="ac8-row">
+          <dt class:list={['d8-label', !en && 'd8-jp']}>{en ? 'Shop' : '店'}</dt>
+          <dd><span class="ac10-name">{store.name}</span><span class="ac10-name ac10-name--s">{store.place}</span></dd>
+        </div>
+        <div class="ac8-row">
           <dt class:list={['d8-label', !en && 'd8-jp']}>{L.rowAddr}</dt>
-          <dd><a class="d8-link" href={mapUrl} target="_blank" rel="noopener" set:html={L.addrHtml} /></dd>
+          <dd><a class="d8-link" href={mapUrl} target="_blank" rel="noopener" set:html={L.addrHtml} /><span class="ac10-sub">{en ? '5 minutes on foot from the East Exit of Kamakura Station.' : '鎌倉駅の東口から徒歩5分。'}</span></dd>
         </div>
         <div class="ac8-row">
           <dt class:list={['d8-label', !en && 'd8-jp']}>{L.rowHours}</dt>
@@ -158,6 +153,14 @@ const L = en ? {
         <div class="ac8-row">
           <dt class:list={['d8-label', !en && 'd8-jp']}>{L.rowTel}</dt>
           <dd><a class="d8-link" href={tel}>{phoneShown}</a></dd>
+        </div>
+        <div class="ac8-row">
+          <dt class:list={['d8-label', !en && 'd8-jp']}>{en ? 'Languages' : '話せる言葉'}</dt>
+          <dd>{en ? 'English and Japanese' : '日本語・英語'}</dd>
+        </div>
+        <div class="ac8-row" id="luggage">
+          <dt class:list={['d8-label', !en && 'd8-jp']}>{en ? 'Luggage' : '荷物'}</dt>
+          <dd>{en ? 'Free at the shop while you ride.' : '走っている間は、店で無料で預かります。'}<span class="ac10-sub">{en ? 'Before or after your ride, book hourly storage with our partner Bounce.' : '走る前と後は、提携の Bounce で時間ごとに預けられます。'}</span><a class="d8-link ac10-a" href={L.lugHref} target="_blank" rel="noopener">{L.lugLink}<span aria-hidden="true"> ↗</span></a></dd>
         </div>
         <div class="ac8-row">
           <dt class:list={['d8-label', !en && 'd8-jp']}>{L.rowPark}</dt>
@@ -203,35 +206,20 @@ const L = en ? {
     </div>
   </section>
 
-  {/* A5 店の中（d9・W84）: 横 1枚＋縦 2枚。1行は AI の文（違えば直す） */}
-  <section class="d9-sec ac9-in" aria-labelledby="ac9-in-t">
+  {/* INSIDE（W134）: 1F と 2F の2枚だけ。前の LUGGAGE の区画は上の表へ・THE STORE の区画はこの2枚目へ */}
+  <section class="d9-sec" id="store" aria-labelledby="ac9-in-t">
     <div class="d9-wrap">
       <div class="d9-head">
         <h2 class="d9-h2" id="ac9-in-t">INSIDE.</h2>
-        <p class="d9-lead">{en ? 'Rentals start at the counter on the first floor.' : '1階がレンタルの受付です。'}</p>
+        <p class="d9-lead">{en ? 'Rentals on the first floor, helmets and apparel on the second.' : '1階がレンタルの受付、2階がヘルメットと服の売り場です。'}</p>
       </div>
-      <ul class="d9-places">
-        <PlaceCard size="pw" {...d9ph('store', '674A2928')} alt={en ? 'Inside the shop, with choppers lined up' : '店の中・チョッパーが並ぶ1階'} name={en ? 'THE GARAGE' : 'THE GARAGE'} />
-        {/* r3 B1: THE FLOOR（2933）は3枚とも同じ部屋のチョッパーになった＝受付のカウンター（2931 を縦 3:4 に切り出し 674A2931a・たんすと案内の札・ヘルメットの棚）に。2933 の画像は残してある */}
-        <PlaceCard size="pm" {...d9ph('store', '674A2931a')} alt={en ? 'The front counter, with the helmet shelf' : '受付のカウンターとヘルメットの棚'} name={en ? 'THE COUNTER' : 'THE COUNTER'} />
-        <PlaceCard size="pm" {...d9ph('store', '674A2940')} alt={en ? 'Choppers lined up' : 'チョッパーの並び'} name={en ? 'THE BIKES' : 'THE BIKES'} />
+      <ul class="d9-places is-2">
+        <PlaceCard {...d9ph('store', '674A2928')} alt={en ? 'Choppers lined up in the garage on the first floor' : '1階のガレージに並ぶチョッパー'} name="1F THE GARAGE" desc={en ? 'Check in here and pick up your ride. The choppers live on this floor.' : 'レンタルの受付はこの階。チョッパーが並ぶガレージです。'} />
+        <PlaceCard {...d9ph('store', '674A2943')} alt={en ? 'Helmets and apparel on the second floor, with a sofa' : '2階のヘルメットと服の棚、ソファ'} name="2F THE STORE" desc={en ? 'OCEANBEETLE helmets and apparel, for sale.' : 'OCEANBEETLE のヘルメットと服を売っています。'} />
       </ul>
+      <p class="ac10-store"><a class="d9-link ac10-a" href="https://oceanbeetle.com/" target="_blank" rel="noopener">OCEANBEETLE ONLINE STORE<span aria-hidden="true"> ↗</span></a></p>
     </div>
   </section>
-
-  {/* 3 LUGGAGE 荷物預かり（B2）: 行の頭に Picto・Bounce は字のリンクを行の右に */}
-  <section class="d9-sec ac9-lug" aria-labelledby="ac-lug-t">
-    <div class="d9-wrap">
-      <div class="d9-head"><h2 class="d9-h2" id="ac-lug-t">{L.lugTitle}</h2>{L.lugSub && <p class="d9-lead">{L.lugSub}</p>}</div>
-      <ul class="ac9-lug__rows">
-        <li><Picto name="bag" size={40} /><div><b>{L.lugRide[0]}</b><span>{L.lugRide[1]}</span></div></li>
-        <li><Picto name="clock" size={40} /><div><b>{L.lugBounce[0]}</b><span>{L.lugBounce[1]}</span></div><a class="ac9-lug__a" href={L.lugHref} target="_blank" rel="noopener">{L.lugLink}<span aria-hidden="true"> ↗</span></a></li>
-      </ul>
-    </div>
-  </section>
-
-  {/* A7 物販（G10・茶色とベージュはこことホームだけ） */}
-  <StoreBand lang={lang} />
 
   {/* 4 PICK YOUR RIDE（C5・W103）: ホームの締めと同じ部品（写真入りの2枚） */}
   <RideCta lang={lang} at="access" title="PICK YOUR RIDE." sub={L.pickSub} />
@@ -420,22 +408,6 @@ const L = en ? {
   .ac-band .ac-tripcard { border-radius: 0; }
   .ac-band__head .d8-h2, .ac-band__head .d8-lead { color: var(--map-ink); }
 
-  /* ---- 3 LUGGAGE（B2・r3 B2: スマホも Bounce のリンクを行の右に＝説明は2行） ---- */
-  .ac9-lug__rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--br-line); }
-  .ac9-lug__rows > li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
-  .ac9-lug__rows b { display: block; font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.4; }
-  .ac9-lug__rows span { display: block; font-size: 14px; line-height: 1.6; color: var(--br-ink-2); }
-  .ac9-lug__a { grid-column: 3; justify-self: end; align-self: center; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; color: var(--br-ink); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
-  @media (min-width: 768px) { .ac9-lug__rows > li { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; } .ac9-lug__a { grid-column: 3; } }
-  /* r3 B2（スマホ）: 題（ライド前後）と同じ行の右に Bounce のリンク・説明は下に2列ぶん（＝2行） */
-  @media (max-width: 767px) {
-    .ac9-lug__rows > li > div { display: contents; }
-    .ac9-lug__rows > li > :global(svg), .ac9-lug__rows > li > :global(:first-child) { grid-row: 1 / span 2; }
-    .ac9-lug__rows b { grid-column: 2; grid-row: 1; align-self: center; }
-    .ac9-lug__rows span:not([aria-hidden]) { grid-column: 2 / 4; grid-row: 2; }
-    .ac9-lug__a { grid-row: 1; min-height: 32px; }
-  }
-
   /* スマホの下のバー: 線のボタン1つ */
   :global(.ac8-bar .d8-btn) { min-height: 52px; }
   /* d9（12/22 夜・3-8 A4・W64）: 深い赤茶の帯をやめ、紙の地に墨の字。駅のマスは線 1px・選んだマスは墨の地 */
@@ -444,7 +416,6 @@ const L = en ? {
   .ac-band .ac-oris :global(.app-chip[aria-pressed="true"]) { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
   .ac-band .ac-ori__q, .ac-band :global(.app-read), .ac-band :global(.app-read__cap), .ac-band .ac-band__note { color: var(--br-ink); }
   .ac-band .ac-tripcard { background: var(--br-card); color: var(--br-ink); box-shadow: inset 0 0 0 1px var(--br-line-2); border-radius: var(--br-r-card); }
-  .ac9-in .d9-places { margin-top: 0; }
   .ac-band .ac-tripcard :global(.app-trip__txt b), .ac-band .ac-tripcard :global(.app-trip__name) { color: var(--br-ink); }
   .ac-band .ac-tripcard :global(.app-trip__txt span) { color: var(--br-ink-2); }
   .ac-band .ac-tripcard :global(.app-trip__dot) { background: var(--br-ink); border-color: var(--br-ink); }
