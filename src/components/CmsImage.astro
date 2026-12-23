@@ -52,10 +52,15 @@ const height =
   naturalWidth && naturalHeight
     ? Math.round((width * naturalHeight) / naturalWidth)
     : undefined;
+/** W192: 車両の写真（/assets/bikes/…@1920.webp）は、作ってある3サイズから画面に合う物を選ばせる */
+const bike = cleanSrc.startsWith('/assets/bikes/') ? cleanSrc.replace(/@\d+\.webp$/, '') : '';
+const bikeSizes = width <= 200 ? '110px' : width >= 1600 ? '(min-width: 1024px) 900px, 135vw' : '(min-width: 1024px) 720px, 130vw';
 ---
 
 {
-  height !== undefined ? (
+  bike ? (
+    <img src={`${bike}@960.webp`} srcset={`${bike}@480.webp 480w, ${bike}@960.webp 960w, ${bike}@1920.webp 1920w`} sizes={bikeSizes} width={width} height={height ?? Math.round(width / 1.5)} alt={alt} class={className} loading={loading} decoding="async" />
+  ) : height !== undefined ? (
     <Image
       src={cleanSrc}
       width={width}

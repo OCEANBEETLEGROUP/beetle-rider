@@ -111,12 +111,10 @@ const specs = [
 
 // Gallery: hero (thumbnail) + gallery images
 // 写真の説明（alt）は日本語のページなら日本語（2026-12-02 点検の直し R3-R3-09）
-// 直す回3（REVIEW2_chopper_info 中3）: O.N.E だけ1枚目がタンクの寄りで車両が分からない＝車体の全体が写る gallery の頭を1枚目に（順だけ替える・写真は消さない。一覧のカードと同じ写真）
 const rawImages = [
   { url: vehicle.thumbnail.url, w: vehicle.thumbnail.width, h: vehicle.thumbnail.height },
   ...(vehicle.gallery || []).map((img) => ({ url: img.url, w: img.width, h: img.height })),
 ];
-if (vehicle.slug === 'one' && rawImages.length > 1) rawImages.splice(0, 2, rawImages[1], rawImages[0]);
 const allImages = rawImages.map((img, i) => ({
   ...img,
   alt: i === 0 ? (en ? `${vehicle.name}: main photo` : `${vehicle.name}：写真 1`) : (en ? `${vehicle.name}: photo ${i + 1}` : `${vehicle.name}：写真 ${i + 1}`),
@@ -126,7 +124,7 @@ const allImages = rawImages.map((img, i) => ({
 const slideLabel = en ? { prev: 'Previous', next: 'Next', dot: 'Photo', group: `${vehicle.name}: photos` } : { prev: '前の写真', next: '次の写真', dot: '写真', group: `${vehicle.name}の写真` };
 
 // 車両別OGP画像（1200×630・SNS/DMシェア時にこの車両の写真が出る）
-const ogGen = await getImage({
+const ogGen = vehicle.thumbnail.url.startsWith('/assets/bikes/') ? { src: `/assets/bikes/${vehicle.slug}-og.jpg` } : await getImage({
   src: vehicle.thumbnail.url.split('?')[0],
   inferSize: true,
   width: 1200,
@@ -147,9 +145,9 @@ const others = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt && v.slug !=
   base: v.base,
   kind: frameLabel(v.style, lang),
   // d5（一覧の 49）: O.N.E だけ一覧のカードは車体の全体が写る写真（gallery の頭）
-  img: (v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].url : v.thumbnail.url) + '?w=800&q=80',
-  imgW: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].width : v.thumbnail.width,
-  imgH: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].height : v.thumbnail.height,
+  img: v.thumbnail.url + '?w=800&q=80',
+  imgW: v.thumbnail.width,
+  imgH: v.thumbnail.height,
   price: chopperDay[0].yen,
   status: v.status?.[0] || 'active',
 }));

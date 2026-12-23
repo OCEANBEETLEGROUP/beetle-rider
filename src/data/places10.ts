@@ -107,7 +107,7 @@ export const homeChopper: Place10[] = [
 
 /** E-BIKE の6枚（E-BIKE のページが読む。ホームと SPOTS は下の ebikeSpots）。行き先は SPOTS の区画（id は spots.ts と同じ） */
 export const homeEbike: Place10[] = [
-  { id: 'daibutsu', href: '/spots#daibutsu', ...dest('daibutsu'), pos: '50% 10%', name: { ja: '鎌倉大仏', en: 'Great Buddha' },
+  { id: 'daibutsu', href: '/spots#daibutsu', ...dest('daibutsu'), pos: '26% 10%', name: { ja: '鎌倉大仏', en: 'Great Buddha' },
     desc: { ja: '高さ約13mの青銅の大仏。中にも入れます。', en: 'A 13-meter bronze Buddha. You can step inside.' },
     time: from('15分', '15 min'), plan: eb(1), alt: { ja: '鎌倉大仏', en: 'The Great Buddha of Kamakura' } },
   { id: 'hachimangu', href: '/spots#hachimangu', ...dest('hachimangu'), pos: '50% 50%', name: { ja: '鶴岡八幡宮', en: 'Hachimangu' },

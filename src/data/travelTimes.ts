@@ -42,6 +42,10 @@ export interface Station {
   readonly line: Text;
   /** 道のりの一言（3-5-3） */
   readonly sub: Text;
+  /** 大きい数字の横の字（W197）: 乗り換えの回数 */
+  readonly xfer: Text;
+  /** 乗り換え（W197・TAKE「乗り換えも書いた方がいい…一番無難な乗り換えの仕方でいいよ」）: 乗り換える駅と、そこからの路線・一言 */
+  readonly via?: { readonly stop: Text; readonly line: Text; readonly sub: Text };
   /** 読み上げの1文（3-5-5。東京駅の文は JS が無くても読めるように HTML に入れておく） */
   readonly say: Text;
   /** 地図の絵の中（3-5-4。日本語のページも英語のページも同じ英字）: cap＝上の字（data-mt="cap"）／from＝赤い線が始まる丸（data-o）。地図に丸が無い駅は from の丸から引く（12/11 からは全部の駅に丸がある） */
@@ -56,7 +60,8 @@ export const stations: readonly Station[] = [
     cap: { ja: '東京駅から直通', en: 'DIRECT FROM TOKYO STATION' },
     stop: { ja: '東京駅', en: 'Tokyo Station' },
     line: { ja: 'JR横須賀線', en: 'JR Yokosuka Line' },
-    sub: { ja: '鎌倉駅まで直通。', en: 'Straight to Kamakura Station.' },
+    sub: { ja: '逗子・久里浜行きで、鎌倉駅まで直通。', en: 'Trains for Zushi or Kurihama go straight to Kamakura.' },
+    xfer: { ja: '乗り換えなし', en: 'No transfers' },
     say: { ja: '東京駅から鎌倉駅まで、JR横須賀線で直通60分。', en: 'Tokyo Station to Kamakura Station: 60 minutes direct on the JR Yokosuka Line.' },
     map: { cap: 'JR YOKOSUKA LINE', from: 'tokyo' },
   },
@@ -66,7 +71,8 @@ export const stations: readonly Station[] = [
     cap: { ja: '品川駅から直通', en: 'DIRECT FROM SHINAGAWA STATION' },
     stop: { ja: '品川駅', en: 'Shinagawa Station' },
     line: { ja: 'JR横須賀線', en: 'JR Yokosuka Line' },
-    sub: { ja: '鎌倉駅まで直通。', en: 'Straight to Kamakura Station.' },
+    sub: { ja: '逗子・久里浜行きで、鎌倉駅まで直通。', en: 'Trains for Zushi or Kurihama go straight to Kamakura.' },
+    xfer: { ja: '乗り換えなし', en: 'No transfers' },
     say: { ja: '品川駅から鎌倉駅まで、JR横須賀線で直通50分。', en: 'Shinagawa Station to Kamakura Station: 50 minutes direct on the JR Yokosuka Line.' },
     map: { cap: 'JR YOKOSUKA LINE', from: 'shinagawa' },
   },
@@ -77,9 +83,10 @@ export const stations: readonly Station[] = [
     name: { ja: '新宿・渋谷', en: 'SHINJUKU / SHIBUYA' },
     cap: { ja: '新宿・渋谷から電車で', en: 'BY TRAIN FROM SHINJUKU OR SHIBUYA' },
     stop: { ja: '新宿駅・渋谷駅', en: 'Shinjuku or Shibuya Station' },
-    line: { ja: '湘南新宿ラインの逗子行き', en: 'Shonan-Shinjuku Line, bound for Zushi' },
-    sub: { ja: '乗り換えなしで着きます。', en: 'No transfers.' },
-    say: { ja: '新宿駅・渋谷駅から鎌倉駅まで、湘南新宿ラインの逗子行きで約60分。乗り換えなし。', en: 'Shinjuku or Shibuya Station to Kamakura Station: about 60 minutes on the Shonan-Shinjuku Line bound for Zushi. No transfers.' },
+    line: { ja: '湘南新宿ライン', en: 'Shonan-Shinjuku Line' },
+    sub: { ja: '逗子行きなら直通。ほかの行き先に乗ったら、大船駅でJR横須賀線に乗り換え。', en: 'Trains for Zushi go straight there. On any other train, change at Ofuna to the JR Yokosuka Line.' },
+    xfer: { ja: '逗子行きは直通', en: 'Direct on Zushi trains' },
+    say: { ja: '新宿駅・渋谷駅から鎌倉駅まで、湘南新宿ラインの逗子行きで約60分。乗り換えなし。ほかの行き先に乗ったら、大船駅で横須賀線に乗り換え。', en: 'Shinjuku or Shibuya Station to Kamakura Station: about 60 minutes on the Shonan-Shinjuku Line bound for Zushi, no transfers. On any other train, change at Ofuna to the Yokosuka Line.' },
     map: { cap: 'SHONAN-SHINJUKU LINE', from: 'shinjuku' },
   },
   {
@@ -88,7 +95,8 @@ export const stations: readonly Station[] = [
     cap: { ja: '横浜駅から直通', en: 'DIRECT FROM YOKOHAMA STATION' },
     stop: { ja: '横浜駅', en: 'Yokohama Station' },
     line: { ja: 'JR横須賀線', en: 'JR Yokosuka Line' },
-    sub: { ja: '鎌倉駅まで直通。', en: 'Straight to Kamakura Station.' },
+    sub: { ja: '逗子・久里浜行きで、鎌倉駅まで直通。', en: 'Trains for Zushi or Kurihama go straight to Kamakura.' },
+    xfer: { ja: '乗り換えなし', en: 'No transfers' },
     say: { ja: '横浜駅から鎌倉駅まで、JR横須賀線で直通25分。', en: 'Yokohama Station to Kamakura Station: 25 minutes direct on the JR Yokosuka Line.' },
     map: { cap: 'JR YOKOSUKA LINE', from: 'yokohama' },
   },
@@ -97,8 +105,10 @@ export const stations: readonly Station[] = [
     name: { ja: '羽田空港', en: 'HANEDA AIRPORT' },
     cap: { ja: '羽田空港から電車で', en: 'BY TRAIN FROM HANEDA AIRPORT' },
     stop: { ja: '羽田空港', en: 'Haneda Airport' },
-    line: { ja: '京急線で横浜駅へ', en: 'Keikyu Line to Yokohama Station' },
-    sub: { ja: '横浜駅で乗り換え1回。横浜駅からはJR横須賀線で25分。', en: 'One transfer at Yokohama Station. From there, 25 minutes on the JR Yokosuka Line.' },
+    line: { ja: '京急線', en: 'Keikyu Line' },
+    sub: { ja: '横浜方面の電車で、横浜駅へ。', en: 'Take a train toward Yokohama and get off at Yokohama Station.' },
+    xfer: { ja: '乗り換え1回', en: '1 transfer' },
+    via: { stop: { ja: '横浜駅で乗り換え', en: 'Change at Yokohama Station' }, line: { ja: 'JR横須賀線', en: 'JR Yokosuka Line' }, sub: { ja: '逗子・久里浜行きで25分。', en: '25 minutes. Take a train for Zushi or Kurihama.' } },
     say: { ja: '羽田空港から鎌倉駅まで、約65分。横浜駅で乗り換え1回。', en: 'Haneda Airport to Kamakura Station: about 65 minutes. One transfer at Yokohama Station.' },
     map: { cap: 'VIA YOKOHAMA', from: 'haneda' },
   },
@@ -110,9 +120,11 @@ export const stations: readonly Station[] = [
     name: { ja: '成田空港', en: 'NARITA AIRPORT' },
     cap: { ja: '成田空港から電車で', en: 'BY TRAIN FROM NARITA AIRPORT' },
     stop: { ja: '成田空港', en: 'Narita Airport' },
-    line: { ja: 'JR特急 成田エクスプレス', en: 'JR Narita Express' },
-    sub: { ja: '成田エクスプレスで品川または大船へ。横須賀線に乗り換え。', en: 'Narita Express to Shinagawa or Ofuna. Change to the JR Yokosuka Line.' },
-    say: { ja: '成田空港から鎌倉駅まで、約125分。成田エクスプレスで品川または大船へ行き、横須賀線に乗り換え。', en: 'Narita Airport to Kamakura Station: about 125 minutes. Narita Express to Shinagawa or Ofuna, then change to the JR Yokosuka Line.' },
+    line: { ja: '成田エクスプレス', en: 'Narita Express (N’EX)' },
+    sub: { ja: '東京駅へ。全席指定です。', en: 'To Tokyo Station. All seats are reserved.' },
+    xfer: { ja: '乗り換え1回', en: '1 transfer' },
+    via: { stop: { ja: '東京駅で乗り換え', en: 'Change at Tokyo Station' }, line: { ja: 'JR横須賀線', en: 'JR Yokosuka Line' }, sub: { ja: '同じ地下のホームから、逗子・久里浜行きで60分。', en: '60 minutes from the same underground platforms. Take a train for Zushi or Kurihama.' } },
+    say: { ja: '成田空港から鎌倉駅まで、約125分。成田エクスプレスで東京駅へ行き、横須賀線に乗り換え。', en: 'Narita Airport to Kamakura Station: about 125 minutes. Narita Express to Tokyo Station, then change to the JR Yokosuka Line.' },
     map: { cap: 'NARITA EXPRESS', from: 'narita' },
   },
 ];
@@ -129,10 +141,12 @@ export const stationAttrs = (s: Station, lang: TravelLang): Record<string, strin
   'data-ori': s.key,
   'data-min': String(s.min),
   'data-approx': s.approx ? s.approx[lang] : undefined,
-  'data-cap': s.cap[lang],
+  'data-xfer': s.xfer[lang],
+  'data-via': s.via?.stop[lang],
+  'data-via-line': s.via?.line[lang],
+  'data-via-sub': s.via?.sub[lang],
   'data-stop': s.stop[lang],
   'data-line': s.line[lang],
   'data-sub': s.sub[lang],
-  'data-mapcap': s.map.cap,
   'data-say': s.say[lang],
 });

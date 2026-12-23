@@ -672,13 +672,20 @@ html[lang="ja"] .d8-rv__text { word-break: normal; line-break: strict; overflow-
 .br-topbar b { font-weight: 700; color: #FFFFFF; }
 
 /* W186（TAKE 12/23 夜「2行使わないで、前みたいに白い枠で。左側にも切れ端が見えてるみたいなイメージ」）: 旗は画面の端から端まで1行で流れ、字は中身の左の位置に白い枠で重ねる＝枠の左にも旗の切れ端が見える。スマホは枠が画面の幅いっぱいになるので、枠を小さくして左に切れ端を残す */
-html .cb.cb--d9 { position: relative; display: block; padding: 0; height: 76px; }
+/* --br-band-h＝国の帯の高さ。ホーム・CHOPPER・E-BIKE の最初の画面は 画面の高さ − 頭 − 帯（スマホは下のバーも引く）＝帯の下の端が画面の下の端に来る（W193） */
+:root { --br-band-h: 76px; --br-under-h: 0px; }
+@media (max-width: 1023px) { :root { --br-band-h: 56px; --br-under-h: calc(72px + env(safe-area-inset-bottom, 0px)); } }   /* under＝ホームだけ（最初から下のバーが出ている） */
+html .cb.cb--d9 { position: relative; display: block; box-sizing: border-box; padding: 0; height: var(--br-band-h); border: 0; }
 html .cb.cb--d9 .cb-track { flex: none; }   /* 縮むと旗どうしがくっつく */
-@media (max-width: 767px) { html .cb.cb--d9 .cb-label { left: 32px; } html .cb.cb--d9 .cb-x { display: none; } }   /* スマホは字も1行に収める */
+@media (max-width: 767px) { html .cb.cb--d9 .cb-label { left: 40px; } html .cb.cb--d9 .cb-x { display: none; } }   /* スマホは字も1行に収める */
 html .cb.cb--d9 .cb-marquee { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; -webkit-mask-image: none; mask-image: none; }
-html .cb.cb--d9 .cb-label { position: absolute; z-index: 1; top: 0; bottom: 0; left: max(var(--br-x), calc((100% - var(--br-maxw-d9)) / 2)); display: flex; align-items: center; margin: 0; padding: 0 20px; background: var(--br-paper); border-inline: 1px solid var(--br-line-2); }
+html .cb.cb--d9 .cb-label { position: absolute; z-index: 1; top: 0; bottom: 0; left: max(var(--br-x), calc((100% - var(--br-maxw-d9)) / 2)); display: flex; align-items: center; margin: 0; padding: 0 20px; background: var(--br-paper); }
+/* 字の白い面の両側は線で切らず、白へぼかす（TAKE「縦線で切らないで…ぼやかしてください」） */
+html .cb.cb--d9 .cb-label::before, html .cb.cb--d9 .cb-label::after { content: ''; position: absolute; top: 0; bottom: 0; width: 72px; pointer-events: none; }
+html .cb.cb--d9 .cb-label::before { right: 100%; background: linear-gradient(to left, var(--br-paper), rgba(255, 255, 255, 0)); }
+html .cb.cb--d9 .cb-label::after { left: 100%; background: linear-gradient(to right, var(--br-paper), rgba(255, 255, 255, 0)); }
+@media (max-width: 767px) { html .cb.cb--d9 .cb-label::before, html .cb.cb--d9 .cb-label::after { width: 28px; } }
 @media (max-width: 1023px) {
-  html .cb.cb--d9 { height: 56px; }
   html .cb.cb--d9 .cb-label { gap: 8px; padding: 0 12px; font-size: 13px; line-height: 1.35; }
   html .cb.cb--d9 .cb-label--en { font-size: 15px; line-height: 1.15; }
   html .cb.cb--d9 .cb-num { font-size: 24px; }
