@@ -34,7 +34,7 @@ for (const p of files(root)) if (/\/bikes\/tallc\//.test(readFileSync(p, 'utf8')
 if (/\.hp-see[^{]*\{[^}]*background(-color)?:\s*(var\(--br-red|#c30e23)/i.test(readFileSync('src/components/home/HomePrice.astro', 'utf8'))) bad.push('HomePrice: 「車両とコース」が赤い四角になっている');
 // W239〜W241（12/23 夜 TAKE）: 地図の光る輪は付けない・THINK YOU CAN に「ボタン」「セル」「腰を浮かす」と書かない・ACCESS の鎌倉の鳥居は海岸線の内側（字は鳥居より下＝海の上）
 if (/class="app-o"/.test(readFileSync('src/components/home/home-map.svg', 'utf8')) || /ringAt\(/.test(readFileSync('src/components/home/HomeAccess.astro', 'utf8'))) bad.push('トップの地図: 光る輪が付いている');
-{ const h = readFileSync('src/components/chopper/HandleBand.astro', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''); if (/ボタンを|ボタンで|セルは|腰を浮か/.test(h)) bad.push('THINK YOU CAN: 「ボタン」「セル」「腰を浮かす」のどれかが戻っている'); }
+{ const h = readFileSync('src/components/chopper/HandleBand.astro', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''); if (/ボタンを|ボタンで|セルは|腰を浮か|hb10__ck|普段から乗っている/.test(h)) bad.push('THINK YOU CAN: 「ボタン」「セル」「腰を浮かす」か、外した確かめの3行（W243）が戻っている'); }
 for (const f of ['pc', 'm']) { const a = readFileSync(`src/components/info/access-${f}.svg`, 'utf8'); const t = a.match(/ac9-tr" transform="translate\([\d.-]+ ([\d.-]+)\)/), k = a.match(/ac9-goal__t" x="[\d.-]+" y="([\d.-]+)"/); if (!t || !k || +k[1] - +t[1] < 25) bad.push(`ACCESS の地図（${f}）: KAMAKURA の字が鳥居の横（海岸線の上）に戻っている`); }
 // 9) E-BIKE の地図で店から出る線は3本まで（W235）
 for (const f of ['town-pc', 'town-m']) {

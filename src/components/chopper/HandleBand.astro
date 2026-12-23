@@ -3,7 +3,7 @@
  * chopper/HandleBand：/chopper/ と車両のページの THINK YOU CAN HANDLE THIS?（#beforeYouRide）
  *   W239（12/23 夜 TAKE「C案で背景白で」）: 普通のレンタルバイクと並べて比べる表。地は白、OUR CHOPPER の列だけ墨。写真は使わない（W71・banned）。
  *   目的はクレームを防ぐこと（W78）。はじめての人は歓迎・教える、でもこの4つは頭に入れて来てもらう。
- *   PC の下の段は表の列とそろえる: 左＝歓迎の言葉とライドガイド、右＝印の3行と赤いボタン（印の間が遠すぎた・TAKE）。
+ *   PC の下の段は表の列とそろえる: 左＝歓迎の言葉、右＝赤いボタンとライドガイド。確かめる印の3行は W243 で外した（TAKE「言ってること一緒なので」）＝戻さない。
  *   「セルは1回1秒まで」「腰を浮かす」「ボタン」はここに書かない（TAKE）。「お前」は書かない。
  * props: lang／target（予約の行き先）／stock（サスペンション付きの車両＝1行目を替える・W113）／off（予約のボタンを出さない）
  */
@@ -32,9 +32,6 @@ const rows = en
 if (stock) rows[0] = en
   ? { k: 'Rear suspension', n: 'Fitted', t: 'Fitted, on this one only.', d: 'All our other choppers are rigid.' }
   : { k: '後ろのサス', n: '付いている', t: 'この車両だけ付いている', d: 'ほかの車両は全部リジッド。' };
-const checks = en
-  ? ['I ride a big bike regularly.', 'If it stalls, I can stay calm and restart it.', 'I have time to spare that day.']
-  : ['大型二輪に普段から乗っている', '止まっても慌てずにかけ直せる', '予定に余裕がある'];
 const drink = en
   ? 'No riding after drinking. If alcohol is detected, the ride is cancelled and fees apply.'
   : '飲酒後の乗車はできません。確認されたときは乗車をお断りし、キャンセル料がかかります。';
@@ -63,9 +60,6 @@ const drink = en
       <h3>{en ? 'New to choppers? You are welcome.' : 'はじめての人も、大歓迎。'}</h3>
       <p>{en ? 'We take our time and teach you how to ride it. Just keep the four points above in mind before you book.' : '乗り方は丁寧に教えます。そのうえで、上の4つは頭に入れて来てください。わかって乗れば、最高の1日になります。'}</p>
     </div>
-    <ul class="hb10__ck">
-      {checks.map((c) => (<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5" /></svg>{c}</li>))}
-    </ul>
     <div class="hb10__go">{!off && <AppBook target={target} lang={lang} block data-book-at="chopper-handle">{en ? 'I CAN. CHECK OPEN DATES' : '乗れる。空いてる日を見る'}</AppBook>}</div>
     <a class="d9-link hb10__link" href={guide}>{en ? 'Read the ride guide first' : 'ライドガイドを先に読む'}</a>
   </div>
@@ -97,9 +91,6 @@ const drink = en
   .hb10__bot { display: grid; gap: 24px; margin-top: 28px; }
   .hb10__wel h3 { margin: 0; font-weight: 800; font-size: 20px; line-height: 1.35; }
   .hb10__wel p { margin: 8px 0 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.75; }
-  .hb10__ck { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.4; }
-  .hb10__ck li { display: flex; align-items: center; gap: 10px; }
-  .hb10__ck svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--br-red); stroke-width: 4; stroke-linecap: square; }
   .hb10__link { justify-self: center; margin-top: -12px; }
   .hb10__drink { margin: 20px 0 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.6; color: #5C5750; }
 
@@ -115,14 +106,13 @@ const drink = en
     .hb10__tb thead .hb10__u { font-size: 34px; }
     .hb10__u b { font-size: 26px; }
     .hb10__u span { font-size: 16px; }
-    /* 下の段の右は、表の OUR CHOPPER の列（48%）と同じ幅・印は題の字の左にそろえる */
-    .hb10__bot { grid-template-columns: 52fr 48fr; gap: 24px 0; margin-top: 36px; align-items: start; }
-    .hb10__wel { grid-area: 1 / 1; padding-right: 56px; }
+    /* 下の段の右は、表の OUR CHOPPER の列（48%）と同じ幅・左の言葉の高さの真ん中に置く */
+    .hb10__bot { grid-template: auto 1fr / 52fr 48fr; gap: 14px 0; margin-top: 36px; }
+    .hb10__wel { grid-area: 1 / 1 / 3 / 2; align-self: center; padding-right: 56px; }
     .hb10__wel h3 { font-size: 24px; }
     .hb10__wel p { font-size: 16px; max-width: 30em; }
-    .hb10__ck { grid-area: 1 / 2; padding-left: 28px; font-size: 17px; }
-    .hb10__go { grid-area: 2 / 2; }
-    .hb10__link { grid-area: 2 / 1; justify-self: start; align-self: center; margin: 0; }
+    .hb10__go { grid-area: 1 / 2; }
+    .hb10__link { grid-area: 2 / 2; align-self: start; margin: 0; }
     .hb10__drink { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--br-line-2); }
   }
 </style>
