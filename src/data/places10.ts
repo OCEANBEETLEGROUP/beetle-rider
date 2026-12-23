@@ -130,7 +130,7 @@ export const homeEbike: Place10[] = [
 /** ホームと SPOTS の E-BIKE の7枚（W154）。鎌倉高校前と大仏が2マス＝9マス＝3列×3段。7枚目は鎌倉のページ（W148） */
 const ebs = (id: string): Place10 => homeEbike.find((p) => p.id === id)!;
 export const ebikeSpots: Place10[] = [
-  { ...big(ebs('crossing')), ...d9('kama_sea'), pos: '55% 78%', alt: { ja: '夕方の鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea at dusk' } }, tall(ebs('daibutsu')),
+  { ...big(ebs('crossing')), src: '/assets/d9/dest/kama_crossing.webp', srcset: '/assets/d9/dest/kama_crossing.webp 1000w, /assets/d9/dest/kama_crossing@1600.webp 2000w', pos: '26% 40%', alt: { ja: '夕方の鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea at dusk' } }, tall(ebs('daibutsu')),
   ebs('hachimangu'), ebs('yuigahama'),
   ebs('hasedera'), ebs('enoshima'),
   { id: 'kamakura', href: '/kamakura', ...d9('kama_enoden'), pos: '40% 50%', name: { ja: '鎌倉をひとまわり', en: 'All of Kamakura' },
