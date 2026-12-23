@@ -1,28 +1,45 @@
 ---
 /**
- * E-BIKE と E-MOPED を比べる表（12/23・W126・W135）。E-BIKE のページ（THE BIKE）と交通ルール（小さなルール）で使う。
- *   rows＝[行の名前, E-BIKE, E-MOPED]。同じことは E-MOPED を書かない＝1つのマスで「どちらも」。v＝太い字・u＝数字の単位（あるとき v は大きい数字）・s＝下の小さい1行
+ * E-BIKE と E-MOPED の表（12/23・W126・W135・W151・W153）。
+ *   比べる形（E-BIKE のページの THE BIKE）: rows＝[行の名前, E-BIKE, E-MOPED]。同じことは E-MOPED を書かない＝両方の列に同じ字を出す（左に寄って E-BIKE だけに見えないように・W151）
+ *   片方の形（交通ルールの「小さなルール」）: only="ebike" か "moped"。その乗り物の列だけを、名前・答え・説明の1行で出す
+ *   v＝太い字・u＝数字の単位（あるとき v は大きい数字）・s＝下の小さい1行
  */
 import { nw } from './nw';
 export type Cell = { v: string; u?: string; s?: string };
 export type Row = [string, Cell, Cell?];
-interface Props { rows: Row[]; lang: 'ja' | 'en'; compact?: boolean; label?: string }
-const { rows, lang, compact = false, label } = Astro.props;
+interface Props { rows: Row[]; lang: 'ja' | 'en'; only?: 'ebike' | 'moped'; label?: string }
+const { rows, only, label } = Astro.props;
 ---
-<table class:list={['duo', compact && 'duo--c']} aria-label={label}>
-  <thead><tr><td></td><th scope="col">E-BIKE</th><th scope="col">E-MOPED</th></tr></thead>
-  <tbody>
-    {rows.map(([k, a, b]) => (
-      <tr>
-        <th scope="row">{k}</th>
-        {(b ? [a, b] : [a]).map((c) => (
-          <td colspan={b ? undefined : 2}>
-            {!b && <span class="duo__both">{lang === 'en' ? 'Both' : 'どちらも'}</span>}
-            <span class:list={['duo__v', c.u && 'duo__v--n']}>{c.v}{c.u && <small> {c.u}</small>}</span>
-            {c.s && <span class="duo__s" set:html={nw(c.s)} />}
-          </td>
-        ))}
-      </tr>
-    ))}
-  </tbody>
-</table>
+{only ? (
+  <table class="duo duo--one" aria-label={label}>
+    <colgroup><col class="duo__c1" /><col class="duo__c2" /><col /></colgroup>
+    <thead><tr><td></td><th scope="col" colspan="2">{only === 'moped' ? 'E-MOPED' : 'E-BIKE'}</th></tr></thead>
+    <tbody>
+      {rows.map(([k, a, b]) => { const c = only === 'moped' ? (b ?? a) : a; return (
+        <tr>
+          <th scope="row">{k}</th>
+          <td><span class:list={['duo__v', c.u && 'duo__v--n']}>{c.v}{c.u && <small> {c.u}</small>}</span></td>
+          <td>{c.s && <span class="duo__s" set:html={nw(c.s)} />}</td>
+        </tr>
+      ); })}
+    </tbody>
+  </table>
+) : (
+  <table class="duo duo--c" aria-label={label}>
+    <thead><tr><td></td><th scope="col">E-BIKE</th><th scope="col">E-MOPED</th></tr></thead>
+    <tbody>
+      {rows.map(([k, a, b]) => (
+        <tr>
+          <th scope="row">{k}</th>
+          {[a, b ?? a].map((c) => (
+            <td>
+              <span class:list={['duo__v', c.u && 'duo__v--n']}>{c.v}{c.u && <small> {c.u}</small>}</span>
+              {c.s && <span class="duo__s" set:html={nw(c.s)} />}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
