@@ -9,6 +9,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Reviews from '../../components/Reviews.astro';
+import CountriesBar from '../../components/CountriesBar.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
 import AppBar from '../../components/app/AppBar.astro';
 import Ask from '../d9/Ask.astro';
@@ -69,14 +70,15 @@ const planName = ['QUICK RIDE', 'CRUISE RIDE', 'ALL DAY RIDE'];
 const planLine: Record<string, string> = en
   ? { quick: 'Hachimangu shrine and Yuigahama beach.', cruise: 'Great Buddha, Hasedera, Yuigahama, Enoshima.', allday: 'All day, all the way.' }
   : { quick: '八幡宮と由比ヶ浜へ。', cruise: '大仏・長谷寺・由比ヶ浜・江ノ島へ。', allday: 'まる一日。' };
+const recTag = en ? 'RECOMMENDED' : 'おすすめ';
 const planBtn = (h: number) => (en ? `CHECK ${h}-HOUR DATES` : `${h}時間の空いてる日を見る`);
 const pickItems = ebikePlans.map((p, i) => ({
   v: String(p.hours), n: planName[i], k: `${p.hours} HOURS`, d: planLine[p.key], p: yen(p.yen), label: planBtn(p.hours),
-  tag: p.key === 'cruise' ? 'POPULAR' : undefined, prices: { ebike: yen(p.yen), moped: yen(mopedPlans[i].yen) },
+  tag: p.key === 'cruise' ? recTag : undefined, prices: { ebike: yen(p.yen), moped: yen(mopedPlans[i].yen) },
 }));
 const feeLines: string[] = en
   ? [`Helmet included. Damage waiver can be added (+${yen(extras.ebikeWaiver)} per bike).`, `Extra time ${yen(extras.ebikeLatePer15min)} per 15 minutes.`, `${freeCancel}.`]
-  : [`ヘルメット込み。免責補償は追加できます（1台 +${yen(extras.ebikeWaiver)}）。`, `延長は15分ごとに ${yen(extras.ebikeLatePer15min)}。`, `${freeCancel}。`];
+  : [`ヘルメット込み。免責補償は追加できます（1台\u00a0+${yen(extras.ebikeWaiver)}）。`, `延長は15分ごとに ${yen(extras.ebikeLatePer15min)}。`, `${freeCancel}。`];
 
 // ---- E4 THE BIKE（12/23・W120・W135）: 左に斜めの写真1枚・右に E-BIKE と E-MOPED を比べる表（車体は同じ）。値段は prices.ts・交通ルールの行は /ebike-rules/ と同じ事実
 const per2 = en ? `/ ${ebikePlans[0].hours}H` : `/ ${ebikePlans[0].hours}時間`;
@@ -88,7 +90,7 @@ const bikeRows: Row[] = en
       ['RANGE', { v: '90', u: 'KM', s: 'Up to 180 km if you pedal.' }],
       ['RIDERS', { v: 'One per bike', s: 'No passengers, no children on board.' }],
       ['WHERE', { v: 'Road and blue bike lane' }, { v: 'Road only' }],
-      ['HELMET', { v: 'Please wear one', s: 'Free to borrow.' }, { v: 'Required by law', s: 'Free to borrow.' }],
+      ['HELMET', { v: 'Optional', s: 'Free to borrow.' }, { v: 'Required', s: 'Free to borrow.' }],
       ['RIGHT TURN', { v: 'Always two steps' }, { v: 'Depends on the road' }],
     ]
   : [
@@ -98,7 +100,7 @@ const bikeRows: Row[] = en
       ['走れる距離', { v: '90', u: 'KM', s: 'ペダルをこげば 180km。' }],
       ['人数', { v: '1台に1人', s: '二人乗りはできません。' }],
       ['走れる所', { v: '車道と、青い自転車の帯' }, { v: '車道だけ' }],
-      ['ヘルメット', { v: 'できるだけかぶる', s: '無料で貸します。' }, { v: '必ずかぶる', s: '無料で貸します。' }],
+      ['ヘルメット', { v: '任意', s: '無料で貸します。' }, { v: '必ず', s: '無料で貸します。' }],
       ['右折', { v: 'いつも二段階' }, { v: '道で変わる' }],
     ];
 const lp = (path: string, l: 'ja' | 'en') => localePath(path, l);
@@ -185,6 +187,9 @@ import { heroLqip } from '../../data/heroLqip';
       </div>
     </section>
 
+    {/* 国の帯（W156・12/23 夕）: CHOPPER のページと同じ位置（最初の画面のすぐ下・タブの上）・同じ形。数と旗は src/data/countries.ts の ebike */}
+    <CountriesBar lang={lang} ride="ebike" />
+
     {/* E2 タブ（丸いチップの形・選んだ物は赤＝d9.css の .v-ebike） */}
     <AppTabs label={en ? 'On this page' : 'このページの中'} pin items={[
       { label: 'PRICE', href: `#${anchors.price}` },
@@ -194,7 +199,7 @@ import { heroLqip } from '../../data/heroLqip';
       { label: 'FAQ', href: '#rules' },
     ]} />
 
-    {/* E3 値段（#price・#plans・#planCards・#emoped・W121・W122）: 切り替え → 値段が替わる3枚のカード → ボタン1本。E-MOPED を選ぶと、すぐ下に免許の判定 */}
+    {/* E3 値段（#price・#plans・#planCards・#emoped・W121・W122）: 切り替え（表の外の大きい2つのボタン・W138）→ 値段が替わる3枚のカード（おすすめは赤い線と札・W144）→ ボタン1本。E-MOPED を選ぶと、すぐ下に免許の判定 */}
     <section class="d9-sec" id="price" aria-labelledby="price-t">
       <div class="d9-wrap" id="plans">
         <div class="d9-head">
@@ -229,7 +234,7 @@ import { heroLqip } from '../../data/heroLqip';
             <img src="/assets/ebike/d10/ebike_front34.webp" srcset="/assets/ebike/d10/ebike_front34.webp 800w, /assets/ebike/d10/ebike_front34@1600.webp 1600w" sizes="(min-width: 1024px) 490px, 90vw" alt={en ? 'The e-bike, front three-quarter view' : 'E-BIKE を斜め前から'} width="800" height="635" loading="lazy" decoding="async" />
             <figcaption set:html={nw(en ? 'Fat tires and an electric motor. No license? E-BIKE. Moped or car license? E-MOPED goes faster.' : '太いタイヤと電動モーター。免許がなければ E-BIKE、原付か普通免許があれば速い E-MOPED。')} />
           </figure>
-          <DuoTable rows={bikeRows} lang={lang} compact label={en ? 'E-BIKE and E-MOPED compared' : 'E-BIKE と E-MOPED の比較'} />
+          <DuoTable rows={bikeRows} lang={lang} label={en ? 'E-BIKE and E-MOPED compared' : 'E-BIKE と E-MOPED の比較'} />
         </div>
       </div>
     </section>
@@ -264,7 +269,7 @@ import { heroLqip } from '../../data/heroLqip';
           <ul class="eb10-rules__l" aria-label={RC.label}>
             {ruleTitles.map((r, i) => <li><Picto name={['rules', 'road', 'arrow'][i] as any} size={40} /><span set:html={nw(r)} /></li>)}
           </ul>
-          <a class="eb10-rules__go" href={rulesHref + '/'}>{en ? 'SEE THE RULES IN PICTURES' : '交通ルールを図で見る'}<span aria-hidden="true">→</span></a>
+          <a class="eb10-rules__go" data-eb-rules href={rulesHref + '/'}>{en ? 'SEE THE RULES IN PICTURES' : '交通ルールを図で見る'}<span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -307,27 +312,14 @@ import { heroLqip } from '../../data/heroLqip';
   </AppBar>
 
   <script>
-    // E3 の切り替えで下のバーも E-MOPED に（名前・いちばん安い値段・行き先）
+    // 切り替えで下のバー（名前・いちばん安い値段・行き先）と、交通ルールへのリンク（E-MOPED なら #emoped）も替える。#emoped で開いたら E-MOPED を選ぶ
+    import { onRide, pickRideByHash, swapBar } from '../ebike/rideSwitch';
+    swapBar();
     {
-      const bar = document.querySelector<HTMLElement>('.app-bar');
-      const nm = bar?.querySelector('.d8-bar__t span');
-      const pr = bar?.querySelector('.d8-bar__t b');
-      const go = document.querySelector<HTMLAnchorElement>('#floating-cta');
-      const base = { name: nm?.textContent || '', price: pr?.textContent || '', href: go?.href || '' };
-      document.addEventListener('d9:seg', (e) => {
-        const d = (e as CustomEvent).detail;
-        if (d.group !== 'ebride' || !go) return;
-        const m = d.value === 'moped';
-        if (nm) nm.textContent = m ? 'E-MOPED' : base.name;
-        if (pr) pr.textContent = m ? (bar?.dataset.mopedPrice || base.price) : base.price;
-        try { const u = new URL(base.href); if (m) { u.searchParams.set('class', 'moped1'); u.searchParams.set('plan', 'moped1-hourly'); } go.href = u.toString(); go.dataset.bookPlan = m ? 'moped1-hourly' : 'ebike-hourly'; } catch {}
-      });
-    }
-    // #emoped で開いたら E-MOPED を選ぶ（ホームの扉・メニューの E-MOPED から）。上のバーの聞く側より後に置く（先に押すとバーが E-BIKE のまま残る）
-    {
-      const pickMoped = () => { if (location.hash === '#emoped') document.querySelector<HTMLButtonElement>('[data-seg="ebride"] .d9-seg__b[value="moped"]')?.click(); };
-      pickMoped();
-      window.addEventListener('hashchange', pickMoped);
+      const rules = document.querySelector<HTMLAnchorElement>('[data-eb-rules]');
+      const href = rules?.getAttribute('href') || '';
+      onRide((r) => rules?.setAttribute('href', href + (r === 'moped' ? '#emoped' : '')));
+      pickRideByHash({ emoped: 'moped' });
     }
     // FAQ の種類の字のタブ: 押した種類だけ残す（ALL で全部）
     // 直す回7（REVIEW3 15）: 「すべて」のときは最初の4つ＋「ほかの質問」。種類を押す・開く行を押す・#e-◯◯ で飛んで来ると全部出す

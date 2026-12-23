@@ -32,7 +32,8 @@ import { extras, yen } from '../../data/prices'; // sys-prices
  *   ・印: ○＝墨の丸に白い ✓／✕＝赤い丸の線に赤い ✕／!＝赤い丸に白い !／点＝墨の四角（紙の地の色に替えただけ・形は同じ）
  *   ・外した物（4-9）: 4つの決まりの白い線の小さい印（4-9 の 5）・線で囲んだ箱・絵が左から開く動きと線が伸びる動き（4-9 の 8）・電話と DM の丸い印・下のバーの赤い面のボタン（赤い面は予約だけ＝線のボタンに）
  * 12/23（W116〜W119）: 料金所＝まっすぐな道を真上から・レーンの色（緑・紫・オレンジ）／給油機＝ノズルの色（赤・黄・緑）／印は SignMark 1つ（緑の丸にチェック・赤の丸に ×）／
- *   アイドリングのスクリューは「くわしく」の中も外した／R（リザーブ）は一部の車両だけ／PC は左右半分ずつ・手順の写真は右に4枚・コックの写真は5枚を横に。上の 12/21 までの「色」「外した物」の書き方より、こちらが新しい
+ *   R（リザーブ）は一部の車両だけ／PC は左右半分ずつ・手順の写真は右に4枚・コックの写真は5枚を横に。上の 12/21 までの「色」「外した物」の書き方より、こちらが新しい
+ * 12/23 夕（W149・TAKE「エンジンのかけ方のところにスクリューの説明が抜けていませんか？」）: 昼に外したアイドリングのスクリューを「かからない時」の「すぐ止まる」の1行と写真1枚だけ戻した
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
@@ -100,6 +101,7 @@ const L = en ? {
   trTitle: 'Won\'t start?',
   tr: [
     { k: 'Smells of gas (flooded)', v: 'choke OFF, then 1 second on the starter.' },
+    { k: 'Starts, then dies', v: 'Turn the idle screw right to raise the idle. Left lowers it.', ph: { n: 'idle_screw', cap: 'IDLE SCREW' } },
     { k: 'Still nothing', v: 'Call us.', help: true },
   ] as { k: string; v: string; ph?: Photo; help?: boolean }[],
   r4: 'Fuel cock: <span class="rg-nw">keep it ON</span>',
@@ -171,6 +173,7 @@ const L = en ? {
   trTitle: 'かからない時',
   tr: [
     { k: 'ガソリン臭い（かぶった）', v: 'チョークを戻し、セル1秒押す' },
+    { k: 'すぐ止まる', v: 'アイドリングスクリューを右に回して回転を少し上げる（左に回すと下がる）', ph: { n: 'idle_screw', cap: 'アイドリングスクリュー' } },
     { k: 'それでもダメ', v: 'お店に連絡', help: true },
   ] as { k: string; v: string; ph?: Photo; help?: boolean }[],
   r4: '燃料コックは<span class="rg-nw">「ON」で走る</span>',
@@ -208,7 +211,7 @@ const b = (s: string) => {
 };
 // 写真: 幅 800 を基本に、大きく出す所だけ元の幅（1400 など）を読む
 const PW: Record<string, [number, number]> = {
-  starter_button: [1400, 1050], starter_key: [1400, 1050], choke_on: [1128, 846], choke_off: [1128, 846],
+  starter_button: [1400, 1050], starter_key: [1400, 1050], choke_on: [1128, 846], choke_off: [1128, 846], idle_screw: [1008, 755],
   cock_a_on: [1400, 1050], cock_a_off: [1400, 1050], cock_b_on: [1400, 1050], cock_b_off: [1400, 1050], cock_b_res: [1400, 1050],
 };
 const src = (n: string) => `/assets/ride-guide/${n}-800.jpg`;
@@ -369,14 +372,31 @@ const ART = {
         </ul>
       </div>
 
-      {/* かからない時（スクリューの調整は書かない・W119） */}
+      {/* かからない時。「すぐ止まる」＝アイドリングのスクリュー（W149）: スマホは行のすぐ下・PC は右に写真 */}
       <div class="rg-tr">
         <h3 class:list={['d8-h3', !en && 'd8-jp']}>{L.trTitle}</h3>
-        <ul class="rg-tr__l">
-          {L.tr.map((r) => (
-            <li><Mark k="info" /><p><strong>{r.k}</strong><span>{r.help ? <a class="d8-link" href="#help">{r.v}</a> : r.v}</span></p></li>
-          ))}
-        </ul>
+        <div class="rg-tr__in">
+          <ul class="rg-tr__l">
+            {L.tr.map((r) => (
+              <li><Mark k="info" /><p><strong>{r.k}</strong><span>{r.help ? <a class="d8-link" href="#help">{r.v}</a> : r.v}</span></p>
+                {r.ph && (
+                  <div class="rg-step__ph">
+                    <figure class="rg-fig">
+                      <span class="rg-fig__img"><img src={src(r.ph.n)} srcset={srcset(r.ph.n)} sizes="44vw" width="800" height="599" alt={r.ph.cap} loading="lazy" decoding="async" /></span>
+                      <figcaption class:list={['rg-cap', en && 'rg-cap--en']} set:html={r.ph.cap.replace('アイドリング', 'アイドリング<wbr>')} />
+                    </figure>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div class="rg-tr__ph" aria-hidden="true">
+            {L.tr.filter((r) => r.ph).map((r) => (
+              <div class="rg-fig"><span class="rg-fig__img"><img src={src(r.ph!.n)} srcset={srcset(r.ph!.n)} sizes="280px" width="800" height="599" alt="" loading="lazy" decoding="async" /></span>
+                <p class:list={['rg-cap', en && 'rg-cap--en']}>{r.ph!.cap}</p></div>
+            ))}
+          </div>
+        </div>
       </div>
     </D8Section>
 
@@ -524,6 +544,8 @@ const ART = {
   .rg-tr__l p { display: grid; gap: 2px; margin: 0; padding-top: 3px; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--br-ink); }
   .rg--en .rg-tr__l span::first-letter { text-transform: uppercase; }
   .rg-tr__l strong { font-weight: 700; }
+  .rg-tr__ph { display: none; }
+  .rg-tr__l .rg-cap { word-break: keep-all; }   /* 「アイドリング／スクリュー」の間だけで折る */
 
   /* ---- 4 燃料コック: 写真5枚（タイプA 2枚・タイプB 3枚）→ 行 ---- */
   .rg-cock { display: grid; gap: 28px; margin-bottom: 32px; }
@@ -608,10 +630,16 @@ const ART = {
     .rg-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin: 0; padding: 0; list-style: none; }
     .rg-cap--n { display: flex; align-items: center; gap: 10px; }
     .rg-cap--n .rg-n { font-size: 24px; }
-    .rg-tr__l, .rg-list--2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; border-top: 0; }
-    .rg-tr__l > li, .rg-list--2 > li { border-top: 1px solid var(--br-line-2); border-bottom: 0; }
+    /* かからない時: 左に3行・右の端に写真1枚（上の手順の写真の右の列と同じ幅） */
+    .rg-tr__in { display: grid; grid-template-columns: minmax(0, 1fr) calc((50% - 28px - 16px) / 2); gap: 56px; align-items: stretch; }
+    .rg-tr__l { display: grid; grid-auto-rows: 1fr; }
+    .rg-tr__l > li { align-items: center; align-content: center; }
+    .rg-tr__l > li > p { padding-top: 0; }
+    .rg-tr__l .rg-step__ph { display: none; }
+    .rg-tr__ph { display: block; }
+    .rg-list--2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; border-top: 0; }
+    .rg-list--2 > li { border-top: 1px solid var(--br-line-2); border-bottom: 0; }
     .rg-list--2 { border-bottom: 1px solid var(--br-line-2); }
-    .rg-tr__l { border-bottom: 1px solid var(--br-line-2); }
     .rg-cock { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 20px; margin-bottom: 36px; }
     .rg-cock__ph { gap: 20px; }
     .rg-cock { --c: calc((100% - 80px) / 5); grid-template-columns: calc(var(--c) * 2 + 20px) minmax(0, 1fr); }

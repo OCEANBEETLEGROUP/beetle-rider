@@ -51,16 +51,32 @@ html[lang="ja"] .rb-cap__d { font-family: var(--br-font-jp); word-break: auto-ph
   .rb-end__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--br-g-card); align-items: center; }
 }
 
+/* 選んだ乗り物だけを出す（W153） */
+.eb10-sw.rb-sw { margin: 24px 0 0; }
+.rb-v { display: block; }
+span.rb-who { display: block; margin: 0 0 4px; }
+body:has(.d9-seg.is-js) .rb-who { display: none; }   /* 選べるときは、どちらの話かは題の札でわかる。JS が無いときだけ図の下に出す */
+.rb-one + .rb-one { margin-top: 40px; }
+.rb-tabs .app-tabs__cta { display: none; }
+.rb-tabs.is-past .app-tabs__cta { display: flex; flex: none; }
+.rb-tabs.is-past .app-tabs__rail { margin-right: 0; padding-right: 0; }
+.rb-tabs .d9-seg { min-height: 44px; }
+.rb-tabs .d9-seg__b { min-height: 44px; padding: 0 9px; font-size: 14px; letter-spacing: .02em; }
+@media (min-width: 768px) {
+  .rb-figs:has(> .rb-fig[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 相手だけの図が消えた段は2枚＝空きマスを作らない */
+  .rb-end__b:has(> [hidden]) > :last-child { grid-column: auto; }
+}
+@media (min-width: 1024px) { .eb10-sw.rb-sw { margin-top: 28px; } .rb-tabs .d9-seg__b { padding: 0 20px; font-size: 15px; } }
+
 /* ---- 比べる表（E-BIKE と E-MOPED・DuoTable） ---- */
 .duo { width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 2px solid var(--br-ink); font-family: var(--br-font-b), var(--br-font-jp); color: var(--br-ink); }
 .duo thead th { padding: 12px 0; text-align: left; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 24px; line-height: 1; }
 .duo tr { border-bottom: 1px solid var(--br-line-2); }
 .duo tbody th { text-align: left; vertical-align: top; font-weight: 700; line-height: 1.4; }
 .duo tbody td { vertical-align: top; }
-.duo__both { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--br-ink-2); }
 .duo__v { display: block; font-weight: 700; font-size: 17px; line-height: 1.35; }
 .duo__v--n { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 40px; line-height: 1; }
-.duo__v--n small { font-size: 18px; }
+.duo__v--n small { margin-left: .2em; font-size: 18px; }
 .duo__s { display: block; margin-top: 4px; font-size: 14px; line-height: 1.55; color: var(--br-ink-2); text-wrap: pretty; }
 html[lang="ja"] .duo__s { word-break: auto-phrase; }
 @media (max-width: 767px) {
@@ -69,33 +85,51 @@ html[lang="ja"] .duo__s { word-break: auto-phrase; }
   .duo thead td { display: none; }
   .duo tbody th { grid-column: 1 / -1; padding: 16px 0 0; font-size: 13px; color: var(--br-ink-2); }
   .duo tbody td { padding: 6px 0 16px; }
-  .duo tbody td[colspan] { grid-column: 1 / -1; }
+  .duo--one tr { grid-template-columns: minmax(0, 1fr); }
+  .duo--one tbody td { padding: 4px 0 0; }
+  .duo--one tbody td:last-child { padding-bottom: 16px; }
+  .duo--one .duo__s { margin-top: 0; font-size: 15px; }
 }
 @media (min-width: 768px) {
-  .duo thead td { width: 20%; }
-  .duo tbody th { padding: 20px 16px 20px 0; font-size: 16px; }
-  .duo tbody td { padding: 18px 16px 18px 0; }
-  .duo--c thead td { width: 22%; }
-  .duo--c tbody th { padding: 13px 12px 13px 0; font-size: 14px; }
-  .duo--c tbody td { padding: 12px 12px 12px 0; }
-  .duo:not(.duo--c) .duo__v { font-size: 19px; }
-  .duo:not(.duo--c) .duo__v--n { font-size: 48px; }
+  .duo thead td { width: 22%; }
+  .duo tbody th { padding: 13px 12px 13px 0; font-size: 14px; }
+  .duo tbody td { padding: 12px 12px 12px 0; }
+  /* 片方の形（交通ルールの小さなルール）: 名前・答え・説明を1行に */
+  .duo--one .duo__c1 { width: 20%; }
+  .duo--one .duo__c2 { width: 32%; }
+  .duo--one tbody :is(th, td) { padding-block: 20px; vertical-align: middle; }
+  .duo--one tbody th { font-size: 16px; }
+  .duo--one .duo__v { font-size: 20px; }
+  .duo--one .duo__v--n { font-size: 48px; }
+  .duo--one .duo__s { margin-top: 0; font-size: 16px; color: var(--br-ink); }
 }
 
 /* ---- E-BIKE（W120〜W125・W135） ---- */
-.eb10-sw { margin-bottom: 20px; }
-.eb10-pick .d9-pick { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 104px; transition: background-color .18s ease, color .18s ease, box-shadow .15s; }
+/* 乗り物の切り替え（W138・W153）: 表やカードの行に見えないように、離れた2つの大きいボタンにして、下を大きく空ける */
+.eb10-sw { margin-bottom: 32px; }
+.eb10-sw .d9-seg { gap: 12px; box-shadow: none; }
+.eb10-sw .d9-seg__knob { display: none; }
+.eb10-sw .d9-seg__b { min-height: 68px; gap: 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--br-line-2); font-weight: 800; font-style: italic; font-size: 24px; letter-spacing: 0; line-height: 1; }
+.eb10-sw .d9-seg__b small { font-style: normal; font-size: 13px; line-height: 1.3; opacity: 1; }
+.eb10-sw .d9-seg__b[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
+@media (hover: hover) { .eb10-sw .d9-seg__b[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 2px var(--br-ink); } }
+.eb10-pick .d9-pick { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 104px; padding-left: 52px; transition: background-color .18s ease, color .18s ease, box-shadow .15s; }
 .eb10-pick .d9-pick__n { font-family: var(--br-font-d); font-weight: 700; font-size: 15px; letter-spacing: .04em; line-height: 1.2; grid-column: 1; }
 .eb10-pick .d9-pick__k { font-size: 32px; grid-column: 1; }
 .eb10-pick .d9-pick__p { grid-row: 1 / span 3; font-size: var(--br-fs-num-l); }
 .eb10-pick .d9-pick__d { font-size: 14px; }
-.eb10-pick .d9-pick[aria-pressed="true"] { background: var(--br-ink); color: var(--br-paper); box-shadow: none; }
-.eb10-pick .d9-pick[aria-pressed="true"] .d9-pick__d { color: rgba(250, 248, 245, .82); }
-.eb10-pick .d9-pick[aria-pressed="true"]::before { content: none; }
-.eb10-pick .d9-pick .d9-pick__tag { position: absolute; left: auto; right: 16px; top: 12px; min-height: 0; padding: 0; background: none; box-shadow: none; color: inherit; font-family: var(--br-font-d); font-weight: 700; font-size: 14px; letter-spacing: .04em; line-height: 1.2; }
-.eb10-fees { display: grid; gap: 4px 32px; margin: 20px 0 0; padding: 0; list-style: none; }
+/* 3枚とも同じ高さ（スマホで1枚だけ説明が2行になっても） */
+.eb10-pick .d9-picks { grid-auto-rows: 1fr; }
+.eb10-pick .d9-picks > li { display: grid; }
+/* おすすめ（W144）: 黒い面をやめ、白い地のまま赤い線でまっすぐ囲い、右上に赤い札。選んだ印は丸（おすすめと選んだ印を分ける） */
+.eb10-pick .d9-pick:has(.d9-pick__tag) { box-shadow: inset 0 0 0 2px var(--br-red); }
+.eb10-pick .d9-pick[aria-pressed="true"]:not(:has(.d9-pick__tag)) { box-shadow: inset 0 0 0 2px var(--br-ink); }
+.eb10-pick .d9-pick .d9-pick__tag { position: absolute; left: auto; right: 0; top: 0; min-height: 0; padding: 5px 12px; border-radius: 0 4px 0 4px; background: var(--br-red); box-shadow: none; color: #fff; font-family: var(--br-font-d), var(--br-font-jp); font-weight: 700; font-size: 13px; letter-spacing: .04em; line-height: 1.2; }
+.eb10-pick .d9-pick[aria-pressed]::before { content: ""; position: absolute; left: 18px; top: 50%; width: 20px; height: 20px; margin-top: -10px; box-sizing: border-box; border: 2px solid var(--br-line-2); border-radius: 50%; background: none; }
+.eb10-pick .d9-pick[aria-pressed="true"]::before { border: 6px solid var(--br-red); }
+.eb10-fees { display: grid; gap: 4px 32px; margin: 28px 0 0; padding: 0; list-style: none; }
 .eb10-fees li { margin: 0; word-break: auto-phrase; }
-.eb10-lic { margin-top: 32px; scroll-margin-top: 140px; }
+.eb10-lic { margin-top: 40px; scroll-margin-top: 140px; }
 /* 判定の枠を区画の幅いっぱいに（二重の余白を消す）。スマホは旗を小さくして国の名前を単語の途中で折らない */
 .eb10-lic .d9-wrap { width: 100%; max-width: none; margin-inline: 0; padding-inline: 0; }
 @media (max-width: 767px) {
@@ -121,11 +155,14 @@ html[lang="ja"] .eb10-rules__go { font-family: var(--br-font-jp); font-size: 17p
 @media (hover: hover) { .eb10-rules__go:hover span { transform: translateX(4px); } }
 @media (min-width: 768px) { .eb10-fees { grid-template-columns: repeat(3, auto); justify-content: start; } }
 @media (min-width: 1024px) {
-  .eb10-sw { max-width: 560px; }
+  .eb10-sw { max-width: 640px; margin-bottom: 44px; }
+  .eb10-sw .d9-seg__b { min-height: 76px; font-size: 28px; }
+  .eb10-sw .d9-seg__b small { font-size: 14px; }
+  .eb10-fees { margin-top: 40px; }
+  .eb10-lic { margin-top: 56px; }
   .eb10-pick .d9-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .eb10-pick .d9-picks > li { display: grid; }
   .eb10-pick .d9-pick { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; align-items: start; gap: 8px; padding: 24px; min-height: 244px; }
-  .eb10-pick .d9-pick .d9-pick__tag { right: 24px; top: 24px; }
+  .eb10-pick .d9-pick[aria-pressed]::before { left: auto; right: 24px; top: auto; bottom: 34px; margin: 0; }
   .eb10-pick .d9-pick__k { font-size: 48px; }
   .eb10-pick .d9-pick__p { grid-column: 1; grid-row: 4; font-size: 44px; }
   .eb10-pick .d9-pick__d { font-size: 15px; }
