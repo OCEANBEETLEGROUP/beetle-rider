@@ -101,12 +101,11 @@ const body = nw(noDash(t('home.access.body') as string, lang));
 </section>
 
 <script>
-  // 地図が画面に入ったら1回、東京から鎌倉へ赤い線を引く（../map/mapdraw.ts）。東京の丸に赤い輪
-  import { drawOnView, ringAt } from '../map/mapdraw';
+  // 地図が画面に入ったら1回、東京から鎌倉へ赤い線を引く（../map/mapdraw.ts）。光る輪は付けない（W240）
+  import { drawOnView } from '../map/mapdraw';
   document.querySelectorAll<HTMLElement>('[data-hm-band]').forEach((sec) => {
     const svg = sec.querySelector<SVGSVGElement>('svg.app-mapsvg--band');
     if (!svg) return;
-    ringAt(svg, 'tokyo');
     drawOnView(svg, () => 0, 1300);
   });
 </script>
@@ -290,9 +289,17 @@ const body = nw(noDash(t('home.access.body') as string, lang));
   .hm-band :global(.hm-mk) { fill: none; stroke: var(--map-ink); stroke-width: 1.5px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .hm-band :global(.hm-mk-f) { fill: var(--map-sea); }
   .hm-band :global(.m-thin) { stroke-width: 2.2px; }
+  /* W240（12/23 夜 TAKE）: 始まり＝東京は黒い札・着く所＝鎌倉は赤い札。ほかの地名は札なし */
+  .hm-band :global(.hm-tag rect) { fill: var(--map-ink); }
+  .hm-band :global(.hm-tag--to rect) { fill: var(--map-red); }
+  .hm-band :global(.app-mapsvg--band .hm-tag text) { font-size: 20px; letter-spacing: .05em; fill: #fff; }
+  .hm-band :global(.app-mapsvg--band .hm-tag text.hm-tag__s) { font-size: 16px; letter-spacing: .04em; fill: var(--map-red); }
+  .hm-band :global(.app-mapsvg--band .hm-from) { fill: var(--map-ink); }
   .hm-band :global(.app-mapsvg--band .hm-shonan) { letter-spacing: .3em; }
   @media (max-width: 767px) {
     .hm-band :global(.hm-nrt) { display: none; }
+    .hm-band :global(.hm-tag) { transform: scale(1.32); }
+    .hm-band :global(.hm-tag--to) { transform: translateY(-15px) scale(1.32); }
     .hm-band :global(.app-mapsvg--band text) { font-size: calc(28px * var(--map-fz)); }
     .hm-band :global(.app-mapsvg--band .m-l) { font-size: calc(38px * var(--map-fz)); }
     .hm-band :global(.app-mapsvg--band .m-s) { font-size: calc(24px * var(--map-fsm)); }
