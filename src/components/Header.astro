@@ -14,13 +14,14 @@
  *   d8（12/21 夜・DESIGN_BRIEF 5-0）: 上の黒い細い帯を外した・並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL・DM の印は出さない（メニューとフッターに残る）・
  *     右の予約のボタンは 48px（字は BOOK／予約）・高さは --br-head-h（スマホ 60px・PC 72px）。見た目の上書きは src/styles/d8.css の 3-2
  */
-import { localePath, alternateUrl } from '../i18n/config';
+import { localePath } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import type { Lang } from '../i18n/config';
 import { groupSites } from './groupSites';
 import { groupBadges } from './groupBadges';
 import AppIc from './app/AppIc.astro';
 import AppBook from './app/AppBook.astro';
+import LangButton from './LangButton.astro';
 import { fromYen, yen } from '../data/prices';
 
 interface Props {
@@ -43,11 +44,10 @@ const logoSrc = {
 
 // メニューの並び（PC とスマホで同じ）。行の下の一言はスマホのメニューだけ（どれもサイトにある言葉）
 // d7（decide_c C1・仮）: PC もスマホも CHOPPER を先に
-// d9（12/22 夜・G1・W83）: E-MOPED を足した（別ページは作らない＝E-BIKE のページの #emoped で E-MOPED が選ばれた形で開く）。行の下の小さい字は免許
+// C8（12/23・W90）: E-MOPED は E-BIKE に含める（外した）。行の下の小さい字は免許
 const rides = [
   { href: localePath('/chopper', lang), label: t('nav.chopper') as string, key: 'chopper', sub: en ? 'Motorcycle license' : '大型二輪免許', price: fromYen.chopper },
   { href: localePath('/ebike', lang), label: t('nav.ebike') as string, key: 'ebike', sub: en ? 'No license. Ages 16+' : '免許なし・16歳から', price: fromYen.ebike },
-  { href: localePath('/ebike', lang) + '#emoped', label: 'E-MOPED', key: 'emoped', sub: en ? 'Moped or car license' : '原付か普通免許', price: fromYen.moped },
 ];
 // 直す回2（REVIEW1_home H6）: メニューの乗り物の行の右の値段（prices.ts から）
 const fromTxt = (n: number) => (en ? `FROM ${yen(n)}` : `${yen(n)}〜`);
@@ -58,6 +58,8 @@ const infos = [
   { href: localePath('/faq', lang), label: t('nav.faq') as string, key: 'faq', sub: en ? 'Before you ride' : 'よくある質問' },
   { href: localePath('/journal', lang), label: 'Journal', key: 'journal', sub: en ? 'Kamakura routes & rider guides' : '鎌倉ルート＆ライダーガイド' },
 ];
+// C8（W90）: 物販は EC（外のサイト）へ
+const storeLink = { href: 'https://oceanbeetle.com/', label: 'ONLINE STORE' };
 // 直す回2（REVIEW1_ebike L6）: BEETLE RUN（/beetle-run/・過去の催しのページ）は CHOPPER のページではない＝メニューの印を付けない
 const isRunPage = /^\/(en\/)?beetle-run(\/|$)/.test(Astro.url.pathname);
 const navActive = (key: string) => !isRunPage && (activePage === key || (key === 'chopper' && activePage === 'touring'));
@@ -78,12 +80,6 @@ const bookLabel = en
 const groupName = t('footer.group') as string;   // 「OCEANBEETLE GROUP」（フッターの列の題と同じ）
 const groupSub = en ? 'Store / Motorcycle Sales / Parts' : 'ストア・バイク販売・パーツ';   // スマホのメニューの行の下の一言（12/11 BRIEF12b C2 の字）
 
-const altUrl = alternateUrl(Astro.url);
-// Add ?lang= param to set cookie via middleware
-// 直す回15（REVIEW8 9）: BEETLE RUN は英語だけ（/beetle-run/ は /en/beetle-run/ へ送る）＝前は JP を押しても同じページに戻った。JP は日本語のホームへ
-const jpUrl = isRunPage ? '/?lang=ja' : (lang === 'ja' ? Astro.url.pathname : altUrl) + '?lang=ja';
-const enUrl = (lang === 'en' ? Astro.url.pathname : altUrl) + '?lang=en';
-
 // 時間の幅は「10:00〜18:00」「10:00 to 18:00」（ダッシュは使わない決まり）
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
 const igEbike = siteConfig?.instagramEbike || 'https://instagram.com/beetlerider_ebike';
@@ -100,10 +96,11 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </a>
 
   <nav class="br-nav" aria-label={en ? 'Main' : '主なページ'}>
-    {/* d9（G1）: PC の並びは CHOPPER・E-BIKE・E-MOPED・SPOTS・ACCESS・FAQ（JOURNAL はメニューとフッター） */}
+    {/* C8（12/23・W90）: PC の並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・ONLINE STORE↗（JOURNAL はメニューとフッター） */}
     {[...rides, ...infos.filter((i) => i.key !== 'journal')].map((item) => (
       <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined}>{item.label}</a>
     ))}
+    <a class="br-nav__out" href={storeLink.href} target="_blank" rel="noopener">{storeLink.label}<span aria-hidden="true">↗</span></a>
     {/* グループのほかのサイト。乗せる（マウス）・Tab で入る（キーボード）・押す（タブレット）と下に3つが出る。開け閉めは下のスクリプト */}
     <div class="br-gm" data-gm>
       <button type="button" class="br-gm__btn" aria-expanded="false" aria-controls="br-gm-list">
@@ -126,15 +123,8 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </nav>
 
   <div class="br-header__tools">
-    {/* JP／EN の切り替え（1280px〜）。行き先は今のまま（?lang= でクッキーを書く） */}
-    {/* 直す回2（REVIEW1_home L2）: 箱とピルをやめ字だけ「JP / EN」（今の言語は白・もう一方は薄い字） */}
-    <div class="d8-lang br-hd__lang" role="group" aria-label={en ? 'Language' : '言語'}>
-      <a class="d8-lang__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a><span class="d8-lang__s" aria-hidden="true">/</span><a class="d8-lang__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
-    </div>
-    {/* 言語の丸（1279px まで）: 押すともう一方の言語のページへ */}
-    {en
-      ? <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={jpUrl} lang="ja" aria-label="日本語 (Japanese page)">JP</a>
-      : <a class="app-ibtn app-ibtn--sunk app-ibtn--s br-hd__lang1" href={enUrl} lang="en" aria-label="English（英語のページへ）">EN</a>}
+    {/* C8（W90）: 言語は EC と同じ形のボタン（押すと一覧） */}
+    <LangButton lang={lang} at="hd" />
     <div class="br-hd__cta">
       <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} small data-book-at="header"><Fragment set:html={bookLabel} /></AppBook>
     </div>
@@ -145,7 +135,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </div>
 </header>
 
-{/* d9（G1）: 上から全面に出る（見た目は d9.css）。項目は CHOPPER・E-BIKE・E-MOPED → SPOTS・ACCESS・FAQ・JOURNAL・DM → OCEANBEETLE GROUP。
+{/* d9（G1）: 上から全面に出る（見た目は d9.css）。項目は CHOPPER・E-BIKE → SPOTS・ACCESS・FAQ・ONLINE STORE・JOURNAL・DM → OCEANBEETLE GROUP。
     スマホのメニュー（前は下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト
     直す回2（REVIEW1_home H6・DESIGN_BRIEF 4-9）: 前のアプリの形（角丸の色のカード・箱で囲んだ一覧・四角の印・色の面の Instagram）をやめ、d8 の形に:
     地は深い赤茶・角 0。CHOPPER・E-BIKE は斜めの字 40px の行（右に値段）→ Spots・Access・FAQ・Journal・DM の行（20px 600・高さ 56px）→ OCEANBEETLE GROUP（開く行）
@@ -166,9 +156,10 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     </ul>
 
     <ul class="d8-dr__rows">
-      {infos.map((item) => (
+      {infos.map((item) => (<>
+        {item.key === 'journal' && <li><a href={storeLink.href} target="_blank" rel="noopener" class="d8-dr__row"><span>{storeLink.label}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>}
         <li><a href={item.href} class="d8-dr__row" aria-current={navActive(item.key) ? 'page' : undefined}><span>{item.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
-      ))}
+      </>))}
       <li><a href={dmUrl} target="_blank" rel="noopener" class="d8-dr__row"><span>{en ? 'DM us on Instagram' : 'InstagramでDMする'}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>
       {/* OCEANBEETLE GROUP（12/11 BRIEF12b C2）: 押すと下に3つのリンクが開く。初めは閉じている・メニューを閉じたら閉じた形に戻す（下のスクリプト） */}
       <li class="br-mgrp d8-dr__grp" data-mgrp>
@@ -192,9 +183,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     <div class="br-drawer__foot d8-dr__foot">
       <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
       <div class="d8-dr__meta">
-        <div class="d8-lang" role="group" aria-label={en ? 'Language' : '言語'}>
-          <a class="d8-lang__b" href={jpUrl} aria-current={lang === 'ja' ? 'page' : undefined} lang="ja">JP</a><span class="d8-lang__s" aria-hidden="true">/</span><a class="d8-lang__b" href={enUrl} aria-current={lang === 'en' ? 'page' : undefined} lang="en">EN</a>
-        </div>
+        <LangButton lang={lang} at="menu" />
         <div class="d8-dr__ig">
           <a href={igChopper} target="_blank" rel="noopener">Instagram: Chopper</a>
           <a href={igEbike} target="_blank" rel="noopener">Instagram: E-Bike</a>

@@ -1,0 +1,29 @@
+---
+/**
+ * C8 言語の切り替えボタン（12/23・W90）。形は EC（oceanbeetle.com）のヘッダーのボタンと同じ（見た目は d9.css の .d9-loc）。押すと言語の一覧が開く。
+ * 言語は src/i18n/config.ts の languages だけを見る＝そこに足せば一覧に増える。無い言語は出ない。
+ *   <LangButton lang={lang} at="hd" />   at: hd＝ヘッダー（1279px まで短い字）／menu＝スマホのメニュー（上に開く）／foot＝フッター（上に開く）
+ */
+import { languages, langUrl, type Lang } from '../i18n/config';
+interface Props { lang: Lang; at?: 'hd' | 'menu' | 'foot'; }
+const { lang, at = 'hd' } = Astro.props;
+const SHORT: Partial<Record<string, string>> = { ja: 'JP' };   // ほかは2文字の大文字（EN・KO…）
+const short = (c: string) => SHORT[c] ?? c.toUpperCase();
+const codes = Object.keys(languages) as Lang[];
+const label = lang === 'ja' ? '言語を選ぶ' : 'Choose a language';
+---
+<details class:list={['d9-loc', `d9-loc--${at}`, at !== 'hd' && 'd9-loc--up']} data-loc>
+  <summary class="d9-loc__b" aria-label={`${label}: ${languages[lang]}`}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z" /></svg>
+    <span class="d9-loc__n">{languages[lang]}</span><span class="d9-loc__s">{short(lang)}</span><i aria-hidden="true"></i>
+  </summary>
+  <ul class="d9-loc__l">
+    {codes.map((c) => <li><a href={langUrl(Astro.url, c)} lang={c} hreflang={c} aria-current={c === lang ? 'true' : undefined}>{languages[c]}</a></li>)}
+  </ul>
+</details>
+<script>
+  // 外を押す・Esc で閉じる
+  const all = () => Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-loc][open]'));
+  document.addEventListener('click', (e) => all().forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; all().forEach((d) => { d.open = false; d.querySelector('summary')?.focus(); }); });
+</script>

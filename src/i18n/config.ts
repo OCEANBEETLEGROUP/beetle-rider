@@ -29,3 +29,11 @@ export function alternateUrl(url: URL): string {
   // Add /en prefix
   return `/en${url.pathname}`;
 }
+
+/** そのページの、指した言語の URL（?lang= で middleware がクッキーを書く）。英語だけのページ（BEETLE RUN）の日本語はホームへ。languages に足した言語もそのまま使える */
+export function langUrl(url: URL, to: Lang): string {
+  const codes = Object.keys(languages).filter((c) => c !== defaultLang).join('|');
+  const bare = url.pathname.replace(new RegExp(`^/(${codes})(?=/|$)`), '') || '/';
+  if (to === defaultLang && /^\/beetle-run(\/|$)/.test(bare)) return `/?lang=${to}`;
+  return `${to === defaultLang ? bare : `/${to}${bare}`}?lang=${to}`;
+}

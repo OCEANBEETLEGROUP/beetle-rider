@@ -12,6 +12,8 @@ export interface StoreInfo {
   key: string;
   /** 店の名前（日英とも同じ。「鎌倉」を付けない＝TAKE 12/10） */
   name: string;
+  /** 店の名前の2行目（どの店か・W105）。店舗情報と ACCESS の表だけ。地名は area から */
+  place: string;
   /** 今の場所の名前（地名として書くときだけ使う） */
   area: { ja: string; en: string };
   zip: string;
@@ -40,6 +42,7 @@ export interface StoreInfo {
 export const STORE: StoreInfo = {
   key: 'kamakura',
   name: 'BEETLE RIDER',
+  place: 'OCEANBEETLE KAMAKURA',
   area: { ja: '鎌倉', en: 'Kamakura' },
   zip: '248-0006',
   address: { ja: '神奈川県鎌倉市小町1-15-2', en: '1-15-2 Komachi, Kamakura, Kanagawa' },
