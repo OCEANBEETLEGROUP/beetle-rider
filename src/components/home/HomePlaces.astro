@@ -1,18 +1,18 @@
 ---
 /**
- * home/HomePlaces：ホームの行き先（#places・W96・12/23）。切り替えは CHOPPER / E-BIKE（by は付けない）。同じ大きさの6枚ずつ。
+ * home/HomePlaces：ホームの行き先（#places・W96・12/23）。切り替えは CHOPPER / E-BIKE（by は付けない）。7枚ずつ・重要な2枚は2マス（W154: 箱根と大黒／鎌倉高校前と大仏）。
  *   写真の中に 名前 → 説明 → 鎌倉からの時間と、合う長さの値段。中身は src/data/places10.ts（写真は行き先の景色だけ・バイクは写らない）
  */
 import Seg from '../d9/Seg.astro';
 import PlaceCard from '../d9/PlaceCard.astro';
-import { homeChopper, homeEbike, card10 } from '../../data/places10';
+import { homeChopper, ebikeSpots, card10 } from '../../data/places10';
 import { localePath, type Lang } from '../../i18n/config';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
-const sets = [{ v: 'chopper', l: homeChopper }, { v: 'ebike', l: homeEbike }];
+const sets = [{ v: 'chopper', l: homeChopper }, { v: 'ebike', l: ebikeSpots }];
 ---
 <section class="d9-sec hm9-places" id="places" aria-labelledby="hm9-places-t">
   <div class="d9-wrap">
@@ -25,7 +25,7 @@ const sets = [{ v: 'chopper', l: homeChopper }, { v: 'ebike', l: homeEbike }];
     </div>
     {sets.map((s) => (
       <div data-seg-group="hmplaces" data-seg-panel={s.v}>
-        <ul class="d9-places is-3">{s.l.map((p) => <PlaceCard {...card10(p, lang, localePath as any)} />)}</ul>
+        <ul class="d9-places is-3 has-big" data-tile-ok="重要な場所は写真2枚分（W154）">{s.l.map((p) => <PlaceCard {...card10(p, lang, localePath as any)} />)}</ul>
       </div>
     ))}
     <p class="hm9-places__all"><a class="d9-link" href={localePath('/spots', lang) + '/'}>{L('行ける場所をすべて見る', 'See all places')}<span aria-hidden="true"> →</span></a></p>

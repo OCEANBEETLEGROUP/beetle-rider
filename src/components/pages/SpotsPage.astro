@@ -1,7 +1,7 @@
 ---
 /**
  * 行く場所（/spots/・/en/spots/）。d10 段2（12/23・W131）で組み直した。前の歴史（d5〜d9）は git の履歴に。
- *   上から: パンくず → 題と1行 → 横いっぱいの写真 → タブ → CHOPPER（写真のカード 9枚＝3×3）→ E-BIKE（6枚＝3×2）→ ASK → RideCta
+ *   上から: パンくず → 題と1行 → 横いっぱいの写真 → タブ → CHOPPER（写真のカード13枚・箱根と大黒は2マス）→ E-BIKE（7枚・鎌倉高校前と大仏は2マス）→ ASK → RideCta
  *   ・題は CHOPPER と E-BIKE だけ。「4時間で」などの小分け・時間ごとの表・字だけの行はやめ、名前・説明・鎌倉からの時間・プランを全部カードの写真の中に入れた
  *   ・カードは共通の PlaceCard・中身はホームと同じ src/data/places10.ts（CHOPPER は押すと行き先のページ）
  *   ・id（chopper・ebike・eno・zus・suka・hak・fuji・c1・shi・hachimangu…）は前のまま＝地図やほかのページから飛んで来る先
@@ -16,7 +16,7 @@ import PlaceCard from '../d9/PlaceCard.astro';
 import Ask from '../d9/Ask.astro';
 import RideCta from '../d9/RideCta.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
-import { chopperPlaces, homeEbike, card10 } from '../../data/places10';
+import { spotsChopper, ebikeSpots, card10 } from '../../data/places10';
 import { bookingHomeUrl } from '../../lib/booking';
 import { fromYen, yen } from '../../data/prices';
 import { rs } from '../../lib/rs';
@@ -28,15 +28,15 @@ const bookC = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 const book = L('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
 const title = L('行く場所｜鎌倉・江ノ島・箱根・富士｜BEETLE RIDER', 'Places to Ride: Kamakura, Enoshima, Hakone, Mt. Fuji｜BEETLE RIDER');
-const desc = L('BEETLE RIDER の E-BIKE とチョッパーで行ける場所。鶴岡八幡宮・鎌倉大仏・長谷寺・由比ヶ浜・鎌倉高校前の踏切・江ノ島、箱根・富士・東京の夜。', 'Where to ride from BEETLE RIDER in Kamakura: Tsurugaoka Hachimangu, the Great Buddha, Hasedera, Yuigahama, Enoshima by e-bike. Hakone, Mt. Fuji and Tokyo by chopper.');
+const desc = L('BEETLE RIDER の E-BIKE とチョッパーで行ける場所。鶴岡八幡宮・鎌倉大仏・長谷寺・由比ヶ浜・鎌倉高校前の踏切・江ノ島、箱根・小田原・熱海・三浦・富士・東京の夜。', 'Where to ride from BEETLE RIDER in Kamakura: Tsurugaoka Hachimangu, the Great Buddha, Hasedera, Yuigahama, Enoshima by e-bike. Hakone, Odawara, Atami, Miura, Mt. Fuji and Tokyo by chopper.');
 const lp = (path: string, l: 'ja' | 'en') => localePath(path, l);
 const groups = [
   { id: 'chopper', t: 'CHOPPER', at: 'spots-chopper', target: bookC,
     lead: L(`${yen(fromYen.chopper)}から。大型二輪の免許が要ります。時間は片道の目安です。`, `From ${yen(fromYen.chopper)}. Motorcycle license needed. Times are one way.`),
-    cards: chopperPlaces.map((p) => ({ ...card10(p, lang, lp), id: p.g })) },
+    cards: spotsChopper.map((p) => ({ ...card10(p, lang, lp), id: p.g })) },
   { id: 'ebike', t: 'E-BIKE', at: 'spots-ebike', target: bookE,
     lead: L(`${yen(fromYen.ebike)}から。免許不要・16歳から。時間は片道の目安です。`, `From ${yen(fromYen.ebike)}. No license needed. Ages 16 and up. Times are one way.`),
-    cards: homeEbike.map((p) => ({ ...card10(p, lang, lp), id: p.id, href: undefined })) },
+    cards: ebikeSpots.map((p) => { const c = card10(p, lang, lp); return { ...c, id: p.id, href: p.id === 'kamakura' ? c.href : undefined }; }) },
 ];
 ---
 <BaseLayout title={title} description={desc} activePage="spots" headerLogo="chopper" theme="paper">
@@ -54,7 +54,7 @@ const groups = [
     <section class="d9-sec" id={g.id} aria-labelledby={`sp-${g.id}-t`}>
       <div class="d9-wrap">
         <div class="d9-head"><h2 class="d9-h2" id={`sp-${g.id}-t`}>{g.t}</h2><p class="d9-lead">{g.lead}</p></div>
-        <ul class="d9-places is-3">{g.cards.map((c) => <PlaceCard {...c} />)}</ul>
+        <ul class="d9-places is-3 has-big" data-tile-ok="重要な場所は写真2枚分（W154）">{g.cards.map((c) => <PlaceCard {...c} />)}</ul>
         <div class="sp10-book"><AppBook target={g.target as any} lang={lang} block data-book-at={g.at}>{book}</AppBook></div>
       </div>
     </section>
