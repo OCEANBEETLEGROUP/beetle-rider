@@ -28,6 +28,18 @@ for (const l of ['', 'en/']) {
 }
 // 6) E-BIKE の返す時刻は 18:00 まで（営業時間と同じ・M57）。19:00 と書かない
 for (const p of files(root)) if (/19:00/.test(text(readFileSync(p, 'utf8')))) bad.push(`${p}: 19:00 と書いてある（返すのは 18:00 まで）`);
+// 7) 車両の縦の写真は「真ん中より少し下」の版だけ（W234）。前の版の置き場所（tallc）を指さない
+for (const p of files(root)) if (/\/bikes\/tallc\//.test(readFileSync(p, 'utf8'))) bad.push(`${p}: 前の版の車両の写真（tallc）を指している`);
+// 8) PRICE の「車両とコース」に赤い四角の矢印を付けない（W233）
+if (/\.hp-see[^{]*\{[^}]*background(-color)?:\s*(var\(--br-red|#c30e23)/i.test(readFileSync('src/components/home/HomePrice.astro', 'utf8'))) bad.push('HomePrice: 「車両とコース」が赤い四角になっている');
+// 9) E-BIKE の地図で店から出る線は3本まで（W235）
+for (const f of ['town-pc', 'town-m']) {
+  const v = readFileSync(`src/components/chopper/${f}.svg`, 'utf8'), h = v.match(/t1-shop" transform="translate\(([\d.]+) ([\d.]+)/), d = [...v.matchAll(/class="t1-rd"[^>]*? d="([^"]+)"/g)].map((m) => m[1]).join('');
+  if (!h || !d) { bad.push(`${f}: 店の印か道が見つからない（点検が空回り）`); continue; }
+  let c = 0; for (const m of d.split('M').filter(Boolean)) { const q = [...m.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)]; for (const e of [q[0], q.at(-1)]) if (e && Math.hypot(e[1] - h[1], e[2] - h[2]) < 14) c++; }
+  if (c > 3) bad.push(`${f}: 店から線が ${c} 本出ている（3本まで）`);
+  if (process.env.V) console.log(f, '店から', c);
+}
 if (!n) bad.push('ヘッダーを1つも見つけられなかった（点検が空回り）');
 if (bad.length) { console.error(`TAKE の決まり: NG ${bad.length}\n` + bad.slice(0, 20).join('\n')); process.exit(1); }
 console.log(`TAKE の決まり: OK ${n} ページ`);
