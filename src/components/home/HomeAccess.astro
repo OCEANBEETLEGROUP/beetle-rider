@@ -25,6 +25,7 @@ import { localePath, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import { travelTimes, stationOf } from '../../data/travelTimes';
 import mapRaw from './home-map.svg?raw';
+import { mapSvg as mapLang } from '../map/mapText';
 import { noDash } from '../text/noDash';
 import '../map/mapband.css';
 import { STORE } from '../../data/store';
@@ -38,11 +39,11 @@ const en = lang === 'en';
 const train = STORE.trainFromTokyoMin;
 const walk = STORE.station.walkMin;
 // 地図の絵（gen_home7.py が書く）。中の説明の行は公開する HTML に残さない。読み上げの文は TEXT7.md 3-2（数は travelTimes.ts）
-const mapSvg = mapRaw.replace(/<!--[\s\S]*?-->/g, '').trim()
+const mapSvg = mapLang(mapRaw.replace(/<!--[\s\S]*?-->/g, '').trim()
   .replace(/aria-label="[^"]*"/, `aria-label="${en
     ? `Map: Tokyo Station to Kamakura Station, ${train} minutes on the JR Yokosuka Line. BEETLE RIDER in Kamakura, Route 134 to Enoshima and Odawara`
     : `地図: 東京駅から鎌倉駅まで JR横須賀線で${train}分。鎌倉の BEETLE RIDER から134号線で江ノ島・小田原へ`}"`)
-  .replace(/(data-mt="min">)\d+( MIN<)/, `$1${train}$2`);
+  .replace(/(data-mt="min">)\d+( MIN<)/, `$1${train}$2`), lang);
 // 折れ止め: 日本語は語の途中・数と単位の間で折らない（LEAD.md E）。英語の「Wakamiya-oji」「Shonan-Shinjuku」は「-」で折らない
 const NW = en ? /([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/ : /(JR横須賀線|湘南新宿ライン|逗子行きで。|若宮大路を|海の方向へ。|[0-9]+分。?|風情|バイク|並んでいます。|乗り換えなしで|着きます。)/;
 const nw = (s: string) => s.split(NW).map((x, i) => (i % 2 ? `<span class="hm-nw">${x}</span>` : x)).join('');
@@ -188,11 +189,11 @@ const body = nw(noDash(t('home.access.body') as string, lang));
     }
     /* 8回目（12/10・TAKE「文字が全部デカすぎてごちゃごちゃしている」）: 地図の字を約 70% に（1440px で 駅の名前 31 → 21px・東京と鎌倉 43 → 30px。6回目に近い）。
        大きいのは題と「60 MIN」だけ（「60 MIN」も 102 → 86px）。字の置き場所（絵の単位）は変えない＝点・線とのすき間は広がるだけ。1199px までは今のまま */
-    .hm-band :global(.app-mapsvg--band text) { font-size: 18px; }
-    .hm-band :global(.app-mapsvg--band .m-l) { font-size: 25px; }
-    .hm-band :global(.app-mapsvg--band .m-s) { font-size: 16px; }
-    .hm-band :global(.app-mapsvg--band .app-map__cap) { font-size: 18px; }
-    .hm-band :global(.app-mapsvg--band .app-map__min) { font-size: 72px; }
+    .hm-band :global(.app-mapsvg--band text) { font-size: calc(18px * var(--map-fz)); }
+    .hm-band :global(.app-mapsvg--band .m-l) { font-size: calc(25px * var(--map-fz)); }
+    .hm-band :global(.app-mapsvg--band .m-s) { font-size: calc(16px * var(--map-fsm)); }
+    .hm-band :global(.app-mapsvg--band .app-map__cap) { font-size: calc(18px * var(--map-fz)); }
+    .hm-band :global(.app-mapsvg--band .app-map__min) { font-size: calc(72px * var(--map-fz)); }
     .app-band__side { grid-column: 2; grid-row: 1 / span 2; align-self: start; justify-self: end; width: 100%; max-width: var(--side); padding-top: var(--app-sec-y); margin-top: 0; gap: 18px; }
     /* 右の列は区切りの下の辺まで伸ばし、店の写真のカードを縦に伸ばして下の空きを埋める（区切りの下＝80px のまま。TAKE「余白は少し広すぎかもね」・LEAD.md 09:37 の 3）。
        字の多い英語で列が地図より高くなっても、grid の段が伸びるだけで切れない */

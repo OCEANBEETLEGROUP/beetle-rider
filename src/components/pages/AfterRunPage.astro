@@ -72,51 +72,14 @@ const know = [
 ];
 
 // THE RIDE（12/21 夜・W44・DESIGN_BRIEF 5-4）: 走った日の動画と写真。ポスターのすぐ下に置く。
-// 動画は IG のリール（https://www.instagram.com/reel/Dg9PlqOT9CD/・12/15）と同じ編集の 4K の本編から作った 720p（PHOTOS.md）。
+// 動画は IG のリール（https://www.instagram.com/reel/Dg9PlqOT9CD/・12/15）と同じ編集の 4K の本編（04_ASSETS の 20261215_BeetleRun_本編_確定版2_4K.mov）から作った 1080p・720p。
 // 元が横 16:9 なので、紙の面いっぱいに横長で置く（DESIGN_BRIEF は縦 9:16 を想定していた）。
 // 曲の権利が分からないので、サイトでは音なしの版だけを流す（画面に入ってから読み込み・音なしで自動再生・止めるボタン）。音ありは IG へのリンクで。
-// 写真は動画から抜いた 16:9 の10場面（run-01〜10）から9枚（run-05 は動画の止め絵と同じ場面なので外した）。どれも 16:9 のまま置き、大きい枠も 16:9 に近い形にして顔を切らない。
 const RIDE_IG = 'https://www.instagram.com/reel/Dg9PlqOT9CD/';
-const RIDE_DIR = '/assets/after-run/d8/';
-// 直す回7（12/21 夜・REVIEW3 の 11・TAKE「前回の画像の Google ドライブを入れておく」）: 写真は12/8 当日の実写 run-p01〜p10（江ノ島の Drive の 261208_beetle run・PHOTOS.md）を主にした。
-//   動画から抜いた run-01〜10 は実写と同じ場面なので外した（run-01＝p10 夜の集合・run-06＝p04 霧の駐車場・run-08＝p07 ハンバーガー・run-02〜05 と 07 は走りと霧の寄り＝p02・p03・p06）。
-//   実写に無い場面の run-10（ガソリンスタンドの握手）だけ残した。
-//   並べ方: 1行ごとに写真の元の縦横の比のまま高さをそろえる（切らない＝顔が切れない）。縦（p03・p05・p06・p10）は各行に散らす。
-//   PC は4行（2枚 → 3枚 → 3枚 → 3枚・上の行ほど大きい）。スマホは 1枚 → 縦2枚 → 横2枚 … の7行（order で並べ替える）。
-//   r＝幅÷高さ・pc／sp＝その幅での並び順（10 刻み）。行の切れ目は ridePcBreaks／rideSpBreaks（その順の値の後で改行）
-const R_L = 1600 / 1067, R_P = 1067 / 1600, R_V = 16 / 9;
-const ridePhotos = [
-  { f: 'run-p01', r: R_L, pc: 10, sp: 10, alt: 'Everyone together in the Hakone fog' },
-  { f: 'run-p06', r: R_P, pc: 20, sp: 20, alt: 'Two riders laughing on one chopper by the sea' },
-  { f: 'run-p03', r: R_P, pc: 30, sp: 30, alt: 'A chopper riding toward the camera on the coast road, the pack behind' },
-  { f: 'run-p02', r: R_L, pc: 40, sp: 40, alt: 'Our choppers lined up on the coast road above Sagami Bay' },
-  { f: 'run-p05', r: R_P, pc: 50, sp: 60, alt: 'The pack riding home at sunset, headlights on' },
-  { f: 'run-p07', r: R_L, pc: 60, sp: 50, alt: 'Two riders with burgers and a Coke at lunch' },
-  { f: 'run-p10', r: R_P, pc: 70, sp: 70, alt: 'The whole crew with their choppers in the parking lot at night, seen from above' },
-  { f: 'run-p04', r: R_L, pc: 80, sp: 80, alt: 'Choppers and riders gathered in a foggy parking lot in Hakone' },
-  { f: 'run-p08', r: R_L, pc: 90, sp: 90, alt: 'Filling up the choppers at the gas station' },
-  { f: 'run-10', r: R_V, pc: 100, sp: 110, w: 1600, h: 900, alt: 'Two riders in helmets shaking hands at the gas station' },
-  { f: 'run-p09', r: R_L, pc: 110, sp: 100, alt: 'The pack riding through the dusk, headlights on' },
-];
-const ridePcBreaks = [25, 55, 85];
-const rideSpBreaks = [15, 35, 55, 75, 95];
-// 行ごとの比の合計（srcset の sizes を出すため）。PC の中身の幅は紙の面の内側 約 964px、スマホは 約 322px
-const rowSum = (key: 'pc' | 'sp', brk: number[]) => (o: number) => {
-  const lo = [0, ...brk].filter((b) => b < o).pop() ?? 0;
-  const hi = [...brk, 1e9].find((b) => b > o) ?? 1e9;
-  return ridePhotos.filter((x) => x[key] > lo && x[key] < hi).reduce((a, x) => a + x.r, 0);
-};
-const pcSum = rowSum('pc', ridePcBreaks), spSum = rowSum('sp', rideSpBreaks);
-const rideItems = ridePhotos.map((p) => ({
-  ...p,
-  w: p.w ?? (p.r > 1 ? 1600 : 1067),
-  h: p.h ?? (p.r > 1 ? 1067 : 1600),
-  sizes: `(max-width: 760px) ${Math.ceil((p.r / spSum(p.sp)) * 86)}vw, ${Math.ceil((p.r / pcSum(p.pc)) * 964)}px`,
-}));
+// 写真の並び（11枚）は外した（12/23 TAKE「写真複数枚は消して」）
 
 const metaTitle ='BEETLE RUN · Hot Rod Show After Run · Tue, Dec 8｜BEETLE RIDER Kamakura';
 const metaDesc = 'The Hot Rod Show after run. Ride to Hakone on our choppers with JOSE and TSUGUMI, eat lunch, ride back. Tuesday, December 8. Meet 10:00 am in Kamakura. ¥32,000 all in.';
-import { rs } from '../../lib/rs';
 ---
 
 <BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage="/assets/after-run/og.jpg" noindex={true}>
@@ -210,17 +173,18 @@ import { rs } from '../../lib/rs';
           <div class="ride-frame">
             <video
               class="ride-video"
+              data-dir="/assets/video/run/"
               data-src="/assets/video/BEETLE_RUN_muted.mp4#t=10"
               muted
               playsinline
               loop
               preload="none"
-              width="1280"
-              height="720"
+              width="1920"
+              height="1080"
               aria-label="BEETLE RUN, December 8, 2026: the ride from Kamakura to Hakone (video, no sound)"
             ></video>
             {/* 直す回1（CHECK1 の 34）: 止め絵は img でも重ねる。動画が実際に進む（currentTime が動く）まで消さない＝読み込み中・再生できない環境で黒い面にならない */}
-            <img class="ride-poster" src="/assets/video/BEETLE_RUN_poster.webp" srcset={rs('/assets/video/BEETLE_RUN_poster.webp')} sizes="(min-width: 1024px) 964px, 86vw" alt="" width="1280" height="720" aria-hidden="true" />
+            <img class="ride-poster" src="/assets/video/run/poster-960.webp" srcset="/assets/video/run/poster-960.webp 960w, /assets/video/run/poster.webp 1920w" sizes="(min-width: 1024px) 964px, 86vw" alt="" width="1920" height="1080" aria-hidden="true" />
             {/* 直す回2（REVIEW1_ebike H7）: 止まっている間は動画の真ん中に大きい紙の札「Play」（動画と分かるように）。流れ始めたら右下の小さい「Pause」へ（.ride-frame.is-paused で切り替え） */}
             <button class="ride-toggle" type="button" aria-pressed="false" hidden><svg class="ride-tri" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2.5 C 3 2, 3.6 1.7, 4.1 2 L 18 10.4 C 18.6 10.8, 18.6 11.4, 18 11.8 L 4 20.1 C 3.5 20.4, 2.9 20.1, 2.9 19.6 Z" /></svg><span class="ride-tl">Pause</span></button>
           </div>
@@ -230,25 +194,6 @@ import { rs } from '../../lib/rs';
             <a class="inline-link ride-ig" href={RIDE_IG} target="_blank" rel="noopener">Watch with sound on Instagram</a>
           </figcaption>
         </figure>
-
-        <ul class="ride-grid">
-          {rideItems.map((p) => (
-            <li class="ride-ph" style={`--r:${p.r.toFixed(4)};--o-pc:${p.pc};--o-sp:${p.sp}`}>
-              <img
-                src={`${RIDE_DIR}${p.f}-800.webp`}
-                srcset={rs(`${RIDE_DIR}${p.f}-800.webp`, `${RIDE_DIR}${p.f}-800.webp 800w, ${RIDE_DIR}${p.f}.webp 1600w`)}
-                sizes={p.sizes}
-                alt={p.alt}
-                width={p.w}
-                height={p.h}
-                loading="lazy"
-                decoding="async"
-              />
-            </li>
-          ))}
-          {ridePcBreaks.map((o) => <li class="ride-brk ride-brk-pc" style={`--o-pc:${o}`} aria-hidden="true"></li>)}
-          {rideSpBreaks.map((o) => <li class="ride-brk ride-brk-sp" style={`--o-sp:${o}`} aria-hidden="true"></li>)}
-        </ul>
       </div>
       {/* 直す回7（REVIEW3 の 8）: 動画と写真を見た所に、次に乗る出口（CHOPPER のページへ・次の回は Instagram で）。下の締めの2つと同じ行き先を、ここにも置く（足すだけ）。
            ボタンは赤い面の形（このページでお客さんが押せる物はこれだけ）。予約の画面ではなく CHOPPER のページへ行くので AppBook は使わない（字に BOOK を書かない） */}
@@ -286,12 +231,12 @@ import { rs } from '../../lib/rs';
         <div class="photos">
           <figure class="polaroid pol-1">
             <span class="tape tape-top" aria-hidden="true"></span>
-            <img src="/assets/after-run/hero.webp" srcset={rs('/assets/after-run/hero.webp', undefined, 1.29)} sizes="(min-width: 1024px) 380px, 75vw" alt="Our choppers lined up by the sea, with Enoshima and Mt. Fuji behind" loading="lazy" width="2000" height="1333" />
+            <img src="/assets/after-run/pack-fog-800.webp" srcset="/assets/after-run/pack-fog-800.webp 800w, /assets/after-run/pack-fog.webp 1600w" sizes="(min-width: 1024px) 380px, 75vw" alt="Riders and their choppers together in the Hakone fog" loading="lazy" width="1600" height="1200" />
             <figcaption>our choppers</figcaption>
           </figure>
           <figure class="polaroid pol-2">
             <span class="tape tape-top" aria-hidden="true"></span>
-            <img src="/assets/after-run/ride.webp" srcset={rs('/assets/after-run/ride.webp', undefined, 1.29)} sizes="(min-width: 1024px) 380px, 75vw" alt="Riding together on our choppers" loading="lazy" width="1600" height="1067" />
+            <img src="/assets/after-run/coast-800.webp" srcset="/assets/after-run/coast-800.webp 800w, /assets/after-run/coast.webp 1600w" sizes="(min-width: 1024px) 380px, 75vw" alt="Our choppers lined up along the sea wall on the coast road" loading="lazy" width="1600" height="1200" />
             <figcaption>the pack</figcaption>
           </figure>
         </div>
@@ -473,7 +418,50 @@ import { rs } from '../../lib/rs';
       if (!v || !btn) return;
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var userPaused = reduce;
-      function load() { if (!v.getAttribute('src')) { v.setAttribute('src', v.getAttribute('data-src')); } }
+      // 動画は 4K の元から作り直した 1080p と 720p（12/23 TAKE「画質荒い」）。1ファイル 25MB の上限があるので4秒ずつに分けて置く。
+      //   HLS をそのまま流せるブラウザ（Safari・iPhone・新しい Chrome）は m3u8、ほかは MediaSource でつなぐ。どちらも無いときだけ前の mp4
+      function load() {
+        if (v.getAttribute('src')) return;
+        var dir = v.getAttribute('data-dir'), old = v.getAttribute('data-src');
+        var px = v.clientWidth * (window.devicePixelRatio || 1);
+        var save = navigator.connection && navigator.connection.saveData;
+        var q = px > 1300 && !save ? 'h' : 'm', mime = 'video/mp4; codecs="' + (q === 'h' ? 'avc1.640029' : 'avc1.64001f') + '"';
+        var START = 10;
+        if (v.canPlayType('application/vnd.apple.mpegurl')) {
+          v.addEventListener('loadedmetadata', function () { v.currentTime = START; }, { once: true });
+          v.src = dir + q + '.m3u8';
+          return;
+        }
+        if (!window.MediaSource || !MediaSource.isTypeSupported(mime)) { v.src = old; return; }
+        var ms = new MediaSource(), sb, segs = [], busy = false, AHEAD = 24;
+        v.src = URL.createObjectURL(ms);
+        ms.addEventListener('sourceopen', function () {
+          if (sb) return;
+          sb = ms.addSourceBuffer(mime);
+          fetch(dir + q + '.m3u8').then(function (r) { return r.text(); }).then(function (t) {
+            var at = 0, m, re = /#EXTINF:([\d.]+),[^\n]*\n(\S+)/g;
+            while ((m = re.exec(t))) { segs.push({ u: dir + m[2], a: at, b: at + (+m[1]) }); at += +m[1]; }
+            ms.duration = at;
+            return add(dir + q + '_init.mp4');
+          }).then(function () { v.currentTime = START; pump(); }).catch(function () { v.src = old; play(); });
+        });
+        function done(fn) { return new Promise(function (ok, ng) { sb.addEventListener('updateend', ok, { once: true }); sb.addEventListener('error', ng, { once: true }); fn(); }); }
+        function add(u) { return fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (b) { return done(function () { sb.appendBuffer(b); }); }); }
+        function has(s) { var mid = (s.a + s.b) / 2; for (var i = 0; i < sb.buffered.length; i++) if (sb.buffered.start(i) <= mid && sb.buffered.end(i) >= mid) return true; return false; }
+        function pump() {
+          if (busy || !segs.length || v.error) return;
+          var t = v.currentTime, s = segs.filter(function (x) { return x.b > t && x.a < t + AHEAD && !has(x); })[0];
+          if (!s) { if (ms.readyState === 'open' && has(segs[segs.length - 1]) && t + AHEAD > segs[segs.length - 1].a) ms.endOfStream(); return; }
+          busy = true;
+          // 見終わった所は捨てる（メモリを使いすぎない）
+          var cut = t - 20, st = sb.buffered.length ? sb.buffered.start(0) : 0;
+          (cut > st + 8 ? done(function () { sb.remove(st, cut); }) : Promise.resolve())
+            .then(function () { return add(s.u); })
+            .then(function () { busy = false; pump(); }, function () { busy = false; setTimeout(pump, 3000); });
+        }
+        v.addEventListener('timeupdate', pump);
+        v.addEventListener('seeking', pump);
+      }
       var frame = v.closest('.ride-frame');
       var label = btn.querySelector('.ride-tl');
       function setBtn() {
@@ -617,7 +605,7 @@ import { rs } from '../../lib/rs';
     .card-ride { max-width: 1040px; margin: 0 auto; transform: rotate(-0.3deg); }
     .ride-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 22px; }
     .scrawl-ride { font-size: 22px; transform: rotate(-3deg); display: inline-block; margin: 0 0 18px; }
-    .ride-film { margin: 0 0 28px; }
+    .ride-film { margin: 0; }
     .ride-frame { position: relative; background: #FBF8F1; padding: 10px; box-shadow: 0 14px 22px -12px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.2); transform: rotate(0.4deg); }
     .ride-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--ink); object-fit: cover; cursor: pointer; }
     .ride-poster { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; pointer-events: none; transition: opacity .4s ease; }
@@ -634,13 +622,6 @@ import { rs } from '../../lib/rs';
     .ride-frame.is-paused .ride-toggle:hover { background: var(--red); color: #FBF6EA; }
     .ride-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 0; margin-top: 14px; font-family: var(--type); font-size: 15px; line-height: 1.5; }
     .ride-cap .inline-link { font-size: 18px; }
-    /* 直す回7: 1行ごとに高さをそろえ、写真は元の比のまま（切らない）。幅は比（--r）で分ける＝同じ行の写真は同じ高さ。
-       行の切れ目は幅 100% の高さ 0 の li（.ride-brk）。PC とスマホで並びは order（--o-pc／--o-sp）で替える */
-    .ride-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
-    .ride-ph { position: relative; flex: var(--r) 1 0; min-width: 0; aspect-ratio: var(--r); margin-bottom: 8px; overflow: hidden; background: rgba(26, 17, 16, 0.12); order: var(--o-pc); }
-    .ride-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ride-brk { flex: 0 0 100%; height: 0; margin: 0; padding: 0; order: var(--o-pc, 999); }
-    .ride-brk-sp { display: none; }
 
     /* 締めのチラシの下の出口（紙の外） */
     .after-out { max-width: 860px; margin: 44px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
@@ -763,10 +744,6 @@ import { rs } from '../../lib/rs';
       .note { justify-self: start; }
     }
     @media (max-width: 760px) {
-      .ride-grid { column-gap: 6px; }
-      .ride-ph { order: var(--o-sp); margin-bottom: 6px; }
-      .ride-brk-pc { display: none; }
-      .ride-brk-sp { display: block; order: var(--o-sp); }
       .hero-row { flex-direction: column; gap: 30px; margin-top: 26px; }
       .apply-wrap { display: flex; flex-direction: column-reverse; align-items: center; }
       .scrawl-cta { position: static; display: block; padding-left: 0; margin-bottom: 12px; font-size: 19px; transform: rotate(-4deg); }

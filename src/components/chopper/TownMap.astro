@@ -5,6 +5,9 @@
  *   カードの絵（public/assets/dest/town_*.webp）もこの部品を撮った物（道具 ~/brdesign_tools/maps/town1/cards.js）。写真が来たら destinations10.ts に hero を書く。
  */
 import svg from './town-pc.svg?raw';
+import { getLangFromUrl } from '../../i18n/config';
+import { mapT } from '../map/mapText';
+const lang = getLangFromUrl(Astro.url);
 interface Props { place: string; label: string; time: string }
 const { place, label, time } = Astro.props;
 const pick = (re: RegExp) => svg.match(re)?.[1] ?? '';
@@ -20,6 +23,11 @@ const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(..
 const W = Math.max(300, bw * 1.7, (bh * 1.95) / .75), H = W * .75, u = W / 520;
 const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
 const up = q.y < shop.y;
+// 名前と分は、道が来ていない側に置く（道が印の上から来る所は下に）
+// 点と点の間も見る（曲がり角の点だけだと、銭洗弁財天の字が赤い線に触れた）
+const fine = nums.flatMap((n, i) => i ? [0, .25, .5, .75].map((k) => [nums[i - 1][0] + (n[0] - nums[i - 1][0]) * k, nums[i - 1][1] + (n[1] - nums[i - 1][1]) * k]) : [n]);
+const busy = fine.some((n) => Math.abs(n[0] - q.x) < 80 * u && n[1] < q.y - 12 * u && n[1] > q.y - 75 * u);
+const nameUp = up && !busy;
 const seal = 'M-25,-21L-17,-16.5L17,-16.5L25,-21L23.5,-13L-23.5,-13ZM-19,-13L19,-13L19,-9.5L-19,-9.5ZM-18,-3.5L18,-3.5L18,.5L-18,.5ZM-14.5,-9.5L-10,-9.5L-9.2,22L-14.8,22ZM10,-9.5L14.5,-9.5L14.8,22L9.2,22Z';
 ---
 <svg class="tm10" viewBox={`${(cx - W / 2).toFixed(1)} ${(cy - H / 2).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`} preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={label} style={`--u:${u.toFixed(3)}`}>
@@ -28,8 +36,8 @@ const seal = 'M-25,-21L-17,-16.5L17,-16.5L25,-21L23.5,-13L-23.5,-13ZM-19,-13L19,
   <path class="tm10-way" d={way} />
   <g transform={`translate(${q.x} ${q.y}) scale(${u.toFixed(3)})`}>
     <circle class="tm10-ring" r="20" /><circle class="tm10-pin" r="10" />
-    <text x="0" y={up ? -50 : 52} text-anchor="middle">{q.n}</text>
-    <text class="tm10-t" x="0" y={up ? -29 : 73} text-anchor="middle">{time}</text>
+    <text x="0" y={nameUp ? -50 : 52} text-anchor="middle">{mapT(q.n, lang)}</text>
+    <text class="tm10-t" x="0" y={nameUp ? -29 : 73} text-anchor="middle">{mapT(time, lang)}</text>
   </g>
   <g transform={`translate(${shop.x} ${shop.y}) scale(${(u * 1.1).toFixed(3)})`}>
     <path class="tm10-su" d={seal} /><path class="tm10-pin" d={seal} />
@@ -43,7 +51,7 @@ const seal = 'M-25,-21L-17,-16.5L17,-16.5L25,-21L23.5,-13L-23.5,-13ZM-19,-13L19,
   .tm10-way { fill: none; stroke: var(--map-red); stroke-width: calc(8px * var(--u)); stroke-linecap: round; stroke-linejoin: round; }
   .tm10-ring { fill: var(--map-red-ring); } .tm10-pin { fill: var(--map-red); }
   .tm10-su { fill: none; stroke: var(--map-land); stroke-width: 8; stroke-linejoin: round; }
-  .tm10 text { font-family: var(--font-map); font-size: 30px; letter-spacing: var(--map-ls); text-transform: uppercase; fill: var(--map-ink); paint-order: stroke; stroke: var(--map-land); stroke-width: 7px; stroke-linejoin: round; }
-  .tm10 .tm10-s { font-size: 22px; }
-  .tm10 .tm10-t { font-family: var(--font-body); font-weight: 600; font-size: 17px; letter-spacing: .02em; }
+  .tm10 text { font-family: var(--br-font-d); font-weight: 700; font-size: calc(30px * var(--map-fz)); letter-spacing: var(--map-ls); text-transform: uppercase; fill: var(--map-ink); paint-order: stroke; stroke: var(--map-land); stroke-width: 7px; stroke-linejoin: round; }
+  .tm10 .tm10-s { font-size: calc(22px * var(--map-fz)); }
+  .tm10 .tm10-t { font-size: calc(16px * var(--map-ft)); }
 </style>

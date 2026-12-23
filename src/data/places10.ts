@@ -129,15 +129,15 @@ export const homeEbike: Place10[] = [
 
 /** 鎌倉の6か所（W188・12/23 夜 TAKE「報国寺、小町通、延長寺（竹林）、銭洗、円覚寺、稲村ヶ崎もページ作っていれて」）。
  *   「延長寺（竹林）」は 英勝寺（竹の庭がある扇ガ谷の寺）と読んだ。時間は店からの道の長さで出した AI の目安（既にある 15分＝大仏 2.8km などと同じ速さ）。
- *   写真はまだ無い＝カードは地図の絵（dest/town_*.webp・道具 ~/brdesign_tools/maps/town1/）。写真が来たら src を替えて noPhoto を消す */
+ *   小町通りと稲村ヶ崎は TAKE の写真（12/23 夜・稲村ヶ崎は Gemini で夕日に）。ほかの4か所は写真がまだ無い＝カードは地図の絵（dest/town_*.webp・道具 ~/brdesign_tools/maps/town1/）。写真が来たら src を替えて noPhoto を消す */
 const town = (n: string) => ({ src: `/assets/dest/town_${n}.webp`, srcset: `/assets/dest/town_${n}.webp 900w`, pos: '50% 50%', noPhoto: true as const });
 export const townSpots: Place10[] = [
   { id: 'hokokuji', href: '/hokokuji', ...town('hokokuji'), name: { ja: '報国寺', en: 'Hokokuji' },
     desc: { ja: '約2千本の竹の庭で知られる寺。', en: 'A temple known for its garden of 2,000 bamboo.' },
     time: from('10分', '10 min'), plan: eb(0), alt: { ja: '店から報国寺までの地図', en: 'Map from the shop to Hokokuji' } },
-  { id: 'komachi', href: '/komachi-street', ...town('komachi'), name: { ja: '小町通り', en: 'Komachi Street' },
+  { id: 'komachi', href: '/komachi-street', ...dest('komachi'), pos: '50% 72%', name: { ja: '小町通り', en: 'Komachi Street' },
     desc: { ja: '鎌倉駅から八幡宮へ続く、食べ歩きと土産の通り。', en: 'Food and souvenirs, from the station to the shrine.' },
-    time: from('5分', '5 min'), plan: eb(0), alt: { ja: '店から小町通りまでの地図', en: 'Map from the shop to Komachi Street' } },
+    time: from('5分', '5 min'), plan: eb(0), alt: { ja: '人でにぎわう小町通りと赤い看板', en: 'Crowds under the red sign on Komachi Street' } },
   { id: 'eishoji', href: '/eishoji', ...town('eishoji'), name: { ja: '英勝寺', en: 'Eishoji' },
     desc: { ja: '竹林のある静かな尼寺。', en: 'A quiet convent temple with a bamboo grove.' },
     time: from('10分', '10 min'), plan: eb(0), alt: { ja: '店から英勝寺までの地図', en: 'Map from the shop to Eishoji' } },
@@ -147,9 +147,9 @@ export const townSpots: Place10[] = [
   { id: 'engakuji', href: '/engakuji', ...town('engakuji'), name: { ja: '円覚寺', en: 'Engakuji' },
     desc: { ja: '北鎌倉駅のすぐ前にある、大きな禅の寺。', en: 'A great Zen temple by Kita-Kamakura Station.' },
     time: from('15分', '15 min'), plan: eb(1), alt: { ja: '店から円覚寺までの地図', en: 'Map from the shop to Engakuji' } },
-  { id: 'inamura', href: '/inamuragasaki', ...town('inamura'), name: { ja: '稲村ヶ崎', en: 'Inamuragasaki' },
+  { id: 'inamura', href: '/inamuragasaki', ...dest('inamura'), pos: '30% 45%', name: { ja: '稲村ヶ崎', en: 'Inamuragasaki' },
     desc: { ja: '江ノ島と富士山が並んで見える岬。夕日の名所です。', en: 'A cape facing Enoshima and Mt. Fuji. Come at sunset.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '店から稲村ヶ崎までの地図', en: 'Map from the shop to Inamuragasaki' } },
+    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '稲村ヶ崎から見る夕日と江ノ島', en: 'Sunset and Enoshima seen from Inamuragasaki' } },
 ];
 /** E-BIKE の地図の13（W187）。印の id は地図の絵（town-pc.svg・town-m.svg）と同じ */
 const zushiE: Place10 = { ...chopperPlaces.find((p) => p.id === 'hayama')!, id: 'zushi', time: from('20分', '20 min'), plan: eb(1) };

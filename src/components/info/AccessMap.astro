@@ -1,21 +1,21 @@
 ---
 /**
  * AccessMap（W197・12/23 夜 TAKE「地図のところの文字がごちゃついてる…路線の名前は地名じゃない…新宿と渋谷も東京もめっちゃ近いので、もうちょっと拡大して下に下げて」）
- *   絵: ~/brdesign_tools/maps/access9/gen_access9.py が書く access-pc.svg（768px〜・1単位＝1px・右の端にそろえる）と access-m.svg（〜767px・真ん中にそろえる）。手で直さない
- *   字は地名だけ。路線の名前と分は右（スマホは下）の道のりに出す。駅の点を押しても選べる（読み上げとキーボードは道のりの上の選ぶ欄が受け持つ）
+ *   絵: ~/brdesign_tools/maps/access10/gen_access10.py が書く access-pc.svg（768px〜・1単位＝1px・右の端にそろえる）と access-m.svg（〜767px・真ん中にそろえる）。手で直さない
+ *   字は地名だけ。路線の名前と分は右（スマホは下）の道のりに出す。駅の点を押しても選べる（読み上げとキーボードは道のりの上の駅のボタンが受け持つ）
  *   合図: document の br:station（detail.key）を受けて赤い線を替える。駅を押したら br:pick（detail.key）を送る
- *   海岸線＝© OpenStreetMap
+ *   海岸線＝Natural Earth（公有＝出典の表記が要らない）。W205 TAKE「OpenStreetMap のコピーライトはいらない」で替えた
  */
 import pc from './access-pc.svg?raw';
 import m from './access-m.svg?raw';
+import { mapSvg } from '../map/mapText';
 interface Props { lang: 'ja' | 'en' }
 const { lang } = Astro.props;
 ---
 
 <div class="ac9-map" data-ac9 role="img" aria-label={lang === 'en' ? 'Map: train lines from Tokyo, Shinjuku, Shibuya, Shinagawa, Haneda, Narita and Yokohama to Kamakura' : '地図: 東京・新宿・渋谷・品川・羽田・成田・横浜から鎌倉までの電車の道'}>
-  <Fragment set:html={pc} />
-  <Fragment set:html={m} />
-  <a class="ac9-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+  <Fragment set:html={mapSvg(pc, lang)} />
+  <Fragment set:html={mapSvg(m, lang)} />
 </div>
 
 <script>
@@ -51,7 +51,7 @@ const { lang } = Astro.props;
 <style is:global>
   .ac9-map { position: relative; overflow: hidden; background: var(--br-beige, #E4DED3); }
   .ac9-svg { display: block; position: absolute; top: 0; }
-  .ac9-svg--pc { right: 0; width: 1600px; height: 860px; }
+  .ac9-svg--pc { right: 0; width: 1600px; height: 980px; }
   .ac9-svg--m { left: 50%; width: min(790px, 202.6vw); height: auto; transform: translateX(-50%); }
   @media (min-width: 768px) { .ac9-svg--m { display: none; } }
   @media (max-width: 767px) { .ac9-svg--pc { display: none; } }
@@ -64,15 +64,14 @@ const { lang } = Astro.props;
   .ac9-st { cursor: pointer; }
   .ac9-st circle { fill: #fff; stroke: #0A0A0A; stroke-width: 2; }
   .ac9-st.is-on circle { fill: var(--br-red); stroke: var(--br-red); }
-  .ac9-svg text { font-family: var(--br-font-d); font-weight: 700; font-size: 22px; letter-spacing: .03em; fill: #0A0A0A; }
+  .ac9-svg text { font-family: var(--br-font-d); font-weight: 700; font-size: calc(22px * var(--map-fa)); letter-spacing: .03em; fill: #0A0A0A; }
   .ac9-st.is-on text { fill: var(--br-red); }
   @media (hover: hover) { .ac9-st:hover text { fill: var(--br-red); } }
-  .ac9-svg text.ac9-goal__t { font-weight: 800; font-size: 30px; }
-  .ac9-svg--m text { font-size: 16px; }
+  .ac9-svg text.ac9-goal__t { font-size: calc(30px * var(--map-fa)); }
+  .ac9-svg--m text { font-size: calc(16px * var(--map-fa)); }
   .ac9-svg--m .ac9-st circle { stroke-width: 1.6; }
   .ac9-svg--m .ac9-red { stroke-width: 5; }
-  .ac9-svg--m text.ac9-goal__t { font-size: 21px; }
+  .ac9-svg--m text.ac9-goal__t { font-size: calc(21px * var(--map-fa)); }
   .ac9-goal path { fill: var(--br-red); }
   .ac9-goal .ac9-tr-u { fill: #E4DED3; stroke: #E4DED3; stroke-width: 9; stroke-linejoin: round; }
-  .ac9-osm { position: absolute; z-index: 2; right: 8px; bottom: 6px; font-size: 11px; line-height: 1.4; color: #0A0A0A; text-decoration: none; }
 </style>

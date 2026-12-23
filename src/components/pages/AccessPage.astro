@@ -76,7 +76,8 @@ const L = en ? {
   rowAddr: 'Location', rowHours: 'Hours', rowTel: 'Tel', rowPark: 'PARKING',
   addrHtml: `<span class="hm-nw">${store.address.en.split(', ')[0]},</span> ${store.address.en.split(', ').slice(1).join(', ')} <span class="hm-nw">${store.zip}</span>`,
   parkHtml: nwEn('No private lot: coin parking within a 2-minute walk.'),
-  oriGroup: 'Departure station', unit: 'MIN',
+  oriQ: 'WHERE ARE YOU COMING FROM?', oriGroup: 'Departure station', unit: 'MIN',
+  trainNote: nwName('JR Yokosuka Line from Tokyo / Shinagawa straight to Kamakura. From Shinjuku or Shibuya, take the Shonan-Shinjuku Line bound for Zushi. No transfers.'),
   kamakura: 'Kamakura Station (East Exit)', walkB: '5 MIN WALK',
   walkHtml: nwName('East Exit, then down Wakamiya-oji toward the sea: 5 minutes on foot. You’ll see the bikes lined up out front. That’s us.'),
   // d5 sloppy_list 47: 英語のページは ja. の付かない bounce.com（同じ店の画面。言葉は見る人のブラウザに合わせて出る＝12/18 日本語のブラウザで開いて日本語で出た）
@@ -98,7 +99,8 @@ const L = en ? {
   rowAddr: '所在地', rowHours: '営業時間', rowTel: '電話', rowPark: '駐車場',
   addrHtml: `${ph([`〒${store.zip}`])} ${ph(store.address.ja.match(/^(.+?[都道府県])(.+?[市区町村])(.+)$/)?.slice(1) ?? [store.address.ja])}`,
   parkHtml: ph(['専用駐車場は', 'ありません。', '徒歩2分圏内の', 'コインパーキングへ。']),
-  oriGroup: '出発の駅', unit: '分',
+  oriQ: 'どこから来る？', oriGroup: '出発の駅', unit: '分',
+  trainNote: ph(['JR横須賀線で', '東京駅・品川駅から', '鎌倉駅まで直通。', '新宿・渋谷からは', '湘南新宿ラインの', '逗子行きで。', '乗り換えなしで', '着きます。']),
   kamakura: '鎌倉駅 東口', walkB: '徒歩5分',
   walkHtml: ph(['東口を出て、', '若宮大路を', '海の方向へ。', '歩いて5分。', '店頭に並んだ', 'バイクが', '見えたら、', 'そこが', 'ガレージです。']),
   lugHref: 'https://ja.bounce.com/s/location/5685d419-8bdb-49d6-a342-ddfb3f59ef44',
@@ -121,14 +123,11 @@ const L = en ? {
       <AccessMap lang={lang} />
     </div>
     <div class="ac9-side" data-ori-box>
-      {/* 駅を選ぶ（W197）: 札6つをやめ、文の中の駅の名前を替える形に。地図の駅を押しても同じ */}
-      <p class="ac9-from">
-        {en && <span>From</span>}
-        <span class="ac9-sel"><select aria-label={L.oriGroup} data-r="sel">
-          {stations.map((s) => <option value={s.key} selected={s.key === 'tokyo'} {...stationAttrs(s, lang)}>{s.stop[lang].replace(/ Shibuya Station$/, ' Shibuya')}</option>)}
-        </select><i aria-hidden="true"></i></span>
-        {!en && <span>から</span>}
-      </p>
+      {/* 駅を選ぶ（W204・TAKE「プルダウン、めっちゃ分かりづらいしダサい」「さっきの方がマシ」）: 駅のボタン6つに戻した。地図の駅を押しても同じ */}
+      <p class="ac9-q">{L.oriQ}</p>
+      <div class:list={['ac9-chips', en && 'ac9-chips--en']} role="group" aria-label={L.oriGroup}>
+        {stations.map((s) => <button type="button" aria-pressed={s.key === 'tokyo' ? 'true' : 'false'} {...stationAttrs(s, lang)}>{s.name[lang]}</button>)}
+      </div>
       <p class="ac9-time" data-r="read"><small data-r="pre" hidden></small><b data-r="n">{tokyo.min}</b><small>{L.unit}</small><span data-r="xfer">{tokyo.xfer[lang]}</span></p>
       <p class="app-vh" aria-live="polite" data-r="say"></p>
       <div class="app-trip ac9-trip">
@@ -140,6 +139,7 @@ const L = en ? {
         <div class="app-trip__leg"><span class="app-trip__line app-trip__line--walk"></span><p class="app-trip__txt"><b>{L.walkB}</b><span set:html={L.walkHtml} /></p></div>
         <div class="app-trip__stop"><span class="app-trip__dot app-trip__dot--goal"><AppIc name="torii" /></span><span class="app-trip__name app-trip__name--en">BEETLE RIDER</span></div>
       </div>
+      <p class="ac9-note" set:html={L.trainNote} />
     </div>
   </section>
 
@@ -230,11 +230,11 @@ const L = en ? {
 </BaseLayout>
 
 <script>
-  // 出発の駅を選ぶ部品（TEXT7.md 3-5）。字は option の data- 属性から読むだけ（このファイルに日本語・英語を書かない）。
+  // 出発の駅を選ぶ部品（TEXT7.md 3-5）。字は駅のボタンの data- 属性から読むだけ（このファイルに日本語・英語を書かない）。
   // 選んだ駅の数字・乗り換え・道のり・読み上げを替え、'br:station' を送る（地図が受ける）
   const box = document.querySelector<HTMLElement>('[data-ori-box]');
   if (box) {
-    const sel = box.querySelector<HTMLSelectElement>('select');
+    const chips = Array.from(box.querySelectorAll<HTMLButtonElement>('button[data-ori]'));
     const pick = (r: string) => box.querySelector<HTMLElement>(`[data-r="${r}"]`);
     const n = pick('n'), pre = pick('pre'), xfer = pick('xfer'), say = pick('say');
     const v1 = pick('v1'), v2 = pick('v2'), vName = pick('v-name'), vLine = pick('v-line'), vSub = pick('v-sub');
@@ -262,9 +262,10 @@ const L = en ? {
       };
       raf = requestAnimationFrame(step);
     };
-    const choose = () => {
-      const d = sel?.selectedOptions[0]?.dataset;
-      if (!d) return;
+    const choose = (b?: HTMLButtonElement) => {
+      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      const d = b.dataset;
+      chips.forEach((c) => c.setAttribute('aria-pressed', c === b ? 'true' : 'false'));
       countTo(parseInt(d.min || '0', 10));
       if (pre) { pre.textContent = d.approx || ''; pre.hidden = !d.approx; }
       if (xfer) xfer.textContent = d.xfer || '';
@@ -279,11 +280,9 @@ const L = en ? {
       if (oLeg) { oLeg.classList.remove('is-go'); void oLeg.offsetWidth; oLeg.classList.add('is-go'); }
       document.dispatchEvent(new CustomEvent('br:station', { detail: { key: d.ori } }));
     };
-    sel?.addEventListener('change', choose);
+    chips.forEach((b) => b.addEventListener('click', () => choose(b)));
     // 地図の駅を押したとき
-    document.addEventListener('br:pick', (e) => { if (sel) { sel.value = (e as CustomEvent<{ key: string }>).detail.key; choose(); } });
-    // 戻るで開いたときに、ブラウザが前に選んだ駅を残していることがある＝中身をそろえる
-    if (sel && sel.value !== 'tokyo') choose();
+    document.addEventListener('br:pick', (e) => choose(chips.find((c) => c.dataset.ori === (e as CustomEvent<{ key: string }>).detail.key)));
   }
 </script>
 
@@ -323,29 +322,33 @@ const L = en ? {
     .ac-gmap iframe { position: absolute; inset: 0; height: 100%; }
   }
 
-  /* ---- 1 地図と道のり（W197）: PC＝左が地図（画面の左の端から）・右が道のり／〜1199px＝縦に並べる ---- */
-  .ac9 { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--br-paper); color: var(--br-ink); }
-  .ac9-stage { position: relative; min-width: 0; height: 660px; overflow: hidden; }
+  /* ---- 1 地図と道のり（W204: 地図を小さく・右の列を元の厚みに）: PC＝地図の右の海の上に部品の列／〜1199px＝縦に並べる ---- */
+  .ac9 { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; overflow: clip; background: var(--br-paper); color: var(--br-ink); }
+  .ac9-stage { position: relative; min-width: 0; height: 620px; overflow: hidden; }
   .ac9-stage :global(.ac9-map) { position: absolute; inset: 0; }
-  .ac9-stage :global(.ac9-svg--m) { top: 140px; overflow: visible; }
+  .ac9-stage :global(.ac9-svg--m) { top: 130px; overflow: visible; }
   .ac9-head { position: relative; z-index: 2; padding: 36px var(--br-x) 0; pointer-events: none; }
-  .ac9-side { min-width: 0; padding: 32px var(--br-x) 56px; }
-  .ac9-from { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-family: var(--br-font-b); font-weight: 700; font-size: 18px; line-height: 1.4; }
-  .ac9-sel { position: relative; display: inline-flex; align-items: center; max-width: 100%; border-bottom: 2px solid var(--br-ink); }
-  .ac9-sel select { appearance: none; -webkit-appearance: none; field-sizing: content; max-width: 100%; min-height: 48px; margin: 0; padding: 0 30px 0 0; border: 0; border-radius: 0; background: none; font: inherit; font-size: 26px; font-weight: 700; color: var(--br-red); cursor: pointer; }
-  .ac9-sel select:focus-visible { outline: 3px solid var(--br-red); outline-offset: 3px; }
-  .ac9-sel option { color: #0A0A0A; font-size: 16px; }
-  .ac9-sel i { position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -8px; border: solid var(--br-red); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
-  .ac9-time { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin: 18px 0 14px; font-family: var(--br-font-b); font-weight: 700; }
-  .ac9-time b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 76px; line-height: .95; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .ac9-time small { font-size: 20px; }
+  .ac9-side { position: relative; z-index: 3; min-width: 0; padding: 28px var(--br-x) 56px; }
+  .ac9-q { margin: 0 0 12px; font-family: var(--br-font-b); font-weight: 700; font-size: 18px; line-height: 1.3; }
+  :global(html[lang="en"]) .ac9-q { font-family: var(--br-font-d); font-size: 22px; letter-spacing: .01em; }
+  .ac9-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ac9-chips--en { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac9-chips button { min-width: 0; min-height: 48px; margin: 0; padding: 4px 6px; border: 1px solid var(--br-line-2); border-radius: var(--d8-r); background: var(--br-card); color: var(--br-ink); font: 700 15px/1.2 var(--br-font-b); cursor: pointer; }
+  .ac9-chips--en button { font: 700 17px/1.1 var(--br-font-d); letter-spacing: .03em; }
+  .ac9-chips button[aria-pressed="true"] { border-color: var(--br-ink); background: var(--br-ink); color: var(--br-paper); }
+  .ac9-chips button:focus-visible { outline: 3px solid var(--br-red); outline-offset: 2px; }
+  @media (hover: hover) { .ac9-chips button:not([aria-pressed="true"]):hover { border-color: var(--br-ink); } }
+  .ac9-time { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin: 24px 0 14px; font-family: var(--br-font-b); font-weight: 700; }
+  .ac9-time b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 84px; line-height: .9; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .ac9-time small { font-size: 22px; }
   .ac9-time span { margin-left: 8px; font-size: 16px; }
-  .ac9-trip { padding: 18px 0 0; border-top: 2px solid var(--br-ink); }
+  .ac9-trip { padding: 18px 0 14px; border-top: 2px solid var(--br-ink); border-bottom: 1px solid var(--br-line); }
   .ac9-trip [hidden] { display: none; }
-  @media (min-width: 768px) and (max-width: 1199px) { .ac9-stage { height: 840px; } .ac9-head { padding-top: 56px; } .ac9-side { max-width: 640px; } }
+  .ac9-note { margin: 16px 0 0; font-size: 14px; line-height: 1.7; }
+  @media (min-width: 768px) and (max-width: 1199px) { .ac9-stage { height: 760px; } .ac9-head { padding-top: 56px; } .ac9-side { max-width: 640px; } }
   @media (min-width: 1200px) {
-    .ac9 { --ac9-w: clamp(330px, 26.4vw, 380px); --ac9-in: max(var(--br-x), calc((100vw - var(--br-maxw-d9)) / 2)); grid-template-columns: minmax(0, 1fr) var(--ac9-w); column-gap: clamp(36px, 4.4vw, 64px); padding-right: var(--ac9-in); }
-    .ac9-stage { height: auto; min-height: 860px; }
+    .ac9 { --ac9-w: clamp(340px, 27vw, 420px); --ac9-in: max(var(--br-x), calc((100vw - var(--br-maxw-d9)) / 2)); grid-template-columns: minmax(0, 1fr) var(--ac9-w); column-gap: clamp(36px, 3.4vw, 56px); padding-right: var(--ac9-in); }
+    .ac9-stage { height: auto; min-height: 780px; }
     .ac9-head { padding: 64px 0 0 var(--ac9-in); }
     .ac9-side { padding: 64px 0 56px; }
   }

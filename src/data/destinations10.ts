@@ -621,7 +621,8 @@ export const dest10: Record<DestId, Dest10> = {
     near: ['engakuji', 'eishoji', 'kamakura'],
   },
   komachi: {
-    place: 'komachi', title: 'KOMACHI STREET', og: '/assets/dest/town_komachi.webp', town: 'komachi',
+    place: 'komachi', title: 'KOMACHI STREET', og: '/assets/dest/komachi@1800.webp', town: 'komachi',
+    hero: { ...destp('komachi'), pos: '50% 78%', alt: { ja: '人でにぎわう小町通りと赤い看板', en: 'Crowds under the red sign on Komachi Street' } },
     meta: { title: { ja: '小町通りと E-BIKE｜鎌倉の食べ歩きと土産｜BEETLE RIDER', en: 'Komachi Street and an E-Bike Ride｜Kamakura｜BEETLE RIDER' }, desc: { ja: '鎌倉駅から鶴岡八幡宮へ続く小町通り。BEETLE RIDER の店からすぐ。人の多い通りなので、停めて歩くか、降りて押します。', en: 'Komachi Street runs from Kamakura Station to Hachimangu, right by BEETLE RIDER. It is a walking street: park, or get off and push.' } },
     tag: { ja: '食べ歩きと土産の、にぎやかな通り', en: 'Street food, sweets and souvenirs.' },
     intro: { ja: '鎌倉駅の東口から鶴岡八幡宮の近くまで、まっすぐ続く通りです。せんべい、抹茶、だんご、着物、雑貨の店が並びます。BEETLE RIDER の店からも歩いてすぐです。昼は人でいっぱいになるので、E-BIKE では走らず、返したあとや出発の前に歩くのがおすすめです。', en: 'A straight street from the East Exit of Kamakura Station almost to Hachimangu, lined with rice crackers, matcha, dango, kimono and craft shops. It is a short walk from our shop. It gets packed by midday, so do not ride here. Walk it before you pick up the bike, or after you bring it back.' },
@@ -681,7 +682,8 @@ export const dest10: Record<DestId, Dest10> = {
     near: ['hokokuji', 'eishoji', 'kamakura'],
   },
   inamura: {
-    place: 'inamura', title: 'INAMURAGASAKI', og: '/assets/dest/town_inamura.webp', town: 'inamura',
+    place: 'inamura', title: 'INAMURAGASAKI', og: '/assets/dest/inamura@1800.webp', town: 'inamura',
+    hero: { ...destp('inamura'), pos: '40% 48%', alt: { ja: '稲村ヶ崎から見る夕日と江ノ島', en: 'Sunset and Enoshima seen from Inamuragasaki' } },
     meta: { title: { ja: '稲村ヶ崎へ E-BIKE で｜江ノ島と富士山の夕日｜BEETLE RIDER', en: 'Inamuragasaki by E-Bike: Sunset over Enoshima and Mt. Fuji｜BEETLE RIDER' }, desc: { ja: '江ノ島と富士山が並んで見える岬、稲村ヶ崎。BEETLE RIDER から海沿いを E-BIKE で約15分。夕日の時間と返す時間の合わせ方。', en: 'A cape with Enoshima and Mt. Fuji side by side. About 15 minutes along the sea by e-bike from BEETLE RIDER, with tips on sunset and return times.' } },
     tag: { ja: '江ノ島と富士山が、並んで見える岬', en: 'Enoshima and Mt. Fuji, side by side.' },
     intro: { ja: '由比ヶ浜から134号線を西へ走った先の岬です。公園になっていて、江ノ島と、晴れた日は富士山が並んで見えます。1333年に新田義貞がここから鎌倉に入ったと伝わる、国の史跡でもあります。夕日で知られる場所なので、冬は店に戻る時間に合わせやすく、4時間のプランが向いています。', en: 'Follow Route 134 west from Yuigahama to this cape. It is a free seaside park with Enoshima and, on clear days, Mt. Fuji side by side. In 1333 Nitta Yoshisada is said to have entered Kamakura from here, and it is a national historic site. It is known for sunsets. In winter the sun goes down before we close, so the 4 hour plan fits well.' },
