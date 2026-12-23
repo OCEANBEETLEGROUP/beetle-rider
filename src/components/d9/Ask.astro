@@ -2,7 +2,7 @@
 /**
  * C7 ASK（STILL NOT SURE? DM US.・12/23・W102）。PC は左に題と DM のボタン・右に行（値段・免許・空き・行き方）。
  *   <Ask lang={lang} links={{ price, license, avail, access }} />                       FAQ・行き先など
- *   <Ask lang={lang} ride="all" links={{ …, ebike: '/ebike/' }} />                       ホーム: 「CHOPPER 自分の免許で乗れるか」「E-BIKE 免許不要」の2行になる
+ *   <Ask lang={lang} ride="all" links={{ …, ebike: '/ebike/' }} />                       ホーム: 免許の行が「チョッパーに自分の免許で乗れるか」「E-BIKE は免許がいるか」の2行になる
  *   <Ask lang={lang} joined … />                                                        FAQ の区画のすぐ後ろ（線と上の余白を取り、題を小さく＝FAQ の続き）
  *   <Ask lang={lang} dms={['ebike']} … />                                               E-BIKE のページ: license を渡しても免許の行は出ない（免許がいらないのが売り）
  * links に無い行は出ない。文は src/data/copyHome.ts の askRows。id は既定 anchors.ask（ページに1つ）
@@ -13,7 +13,8 @@ interface Props { lang: 'ja' | 'en'; links: Partial<Record<Key, string>>; ride?:
 const { lang, links, dms = ['chopper', 'ebike'], ride = dms.length === 1 && dms[0] === 'ebike' ? 'ebike' : 'chopper', joined = false, id = anchors.ask, class: klass, title, sub, headingAs = 'h2' } = Astro.props;
 const H = headingAs;
 const keys = (['price', 'license', 'ebike', 'avail', 'access'] as const).filter((k) => links[k] && !(k === 'license' && ride === 'ebike') && !(k === 'ebike' && ride !== 'all'));
-const tagOf = (k: Key) => (ride === 'all' && k === 'license' ? 'CHOPPER' : k === 'ebike' ? 'E-BIKE' : '');
+// W142（12/23 夕）: 頭の CHOPPER / E-BIKE の札をやめ、どの行も同じ字・同じ形の1文にした
+const rowT = (k: Key) => tx(askRows[ride === 'all' && k === 'license' ? 'licenseAll' : k], lang);
 ---
 <section class:list={['d9-sec d9-ask', joined && 'is-joined', klass]} id={id} aria-labelledby={`${id}-t`}>
   <div class="d9-wrap d9-ask__in">
@@ -29,7 +30,7 @@ const tagOf = (k: Key) => (ride === 'all' && k === 'license' ? 'CHOPPER' : k ===
       </div>
     </div>
     <ul class="d9-ask__rows">
-      {keys.map((k) => <li><a class="d9-ask__row" href={links[k]}><span>{tagOf(k) && <b>{tagOf(k)}</b>}{tx(askRows[k], lang)}</span></a></li>)}
+      {keys.map((k) => <li><a class="d9-ask__row" href={links[k]}><span>{rowT(k)}</span></a></li>)}
     </ul>
   </div>
 </section>

@@ -1,7 +1,7 @@
 ---
 /**
  * home/HomePrice：ホームの値段（#price・W94・12/23）。左 CHOPPER・右 E-BIKE（E-MOPED）で、頭の行・4つの行・追加できるもの・くわしく の高さを1行ずつそろえる。
- *   左の4行＝4・6・8時間＋複数日（MULTI-DAY）。右の4行＝2・4・8時間＋いちばん下に E-BIKE｜E-MOPED の切り替え（TAKE「切り替えは下に配置」）。
+ *   左の4行＝4・6・8時間＋複数日（MULTI-DAY）。右の4行＝2・4・8時間＋「E-BIKE と E-MOPED の違い」へのリンク。E-BIKE｜E-MOPED の切り替えは表の外（右の表の上・W138・12/23 夕 TAKE「独立させて、表の外に」）。
  *   両方の下に「追加できるもの」（免責補償・タンデム／免責補償）。
  *   値段は src/data/prices.ts から（ここに数字を書かない）。行ごと押せる＝その時間で予約へ。
  *   #price・#price-ebike・#price-emoped は外から直に飛ぶ行き先（id を変えない）
@@ -50,6 +50,7 @@ const cards: Card[] = [
       <p class="d9-lead">{L('値段は税込み。ヘルメットとグローブ込み。行を押すと、空いている日が見られます。', 'Tax, helmet and gloves included. Tap a row to see open dates.')}</p>
     </div>
     <div class="hm9-tabs">
+      <div class="hm10-seg"><p class="hm10-seg__t">{L('電動は2種類', 'Two electric rides')}</p><Seg group="hmprice" label={L('E-BIKE か E-MOPED', 'E-BIKE or E-MOPED')} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'emoped', t: 'E-MOPED' }]} data-seg-hash="price-emoped:emoped" /></div>
       {cards.slice(0, 1).map((c) => (
         <div class="hm9-t" id={`price-${c.key}`}>
           <div class="hm9-t__top"><h3 class="hm9-t__n">{c.name}</h3><p class="hm9-t__lic">{c.chip}</p></div>
@@ -75,7 +76,7 @@ const cards: Card[] = [
             ))}</ul>
           </div>
         ))}
-        <div class="hm10-seg"><Seg group="hmprice" label={L('E-BIKE か E-MOPED', 'E-BIKE or E-MOPED')} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'emoped', t: 'E-MOPED' }]} data-seg-hash="price-emoped:emoped" /></div>
+        <a class="hm9-row hm10-diff" href={lp('/ebike') + '#specs'}><span class="hm9-row__k">{L('E-BIKE と E-MOPED の違い', 'E-BIKE OR E-MOPED?')}</span><span></span><span class="hm9-row__go" aria-hidden="true">→</span></a>
         {cards.slice(1).map((c) => (
           <div class="hm10-foot" data-seg-group="hmprice" data-seg-panel={c.key}>
             <div class="hm10-add">
@@ -113,8 +114,12 @@ const cards: Card[] = [
     .hm9-tabs :global(.hm9-row:hover .hm9-row__k) { color: var(--br-red); }
   }
   .hm9-tabs :global(.hm9-row__p small.is-after) { margin: 0 0 0 6px; }
-  /* いちばん下の段＝切り替え。値段の行と同じ高さ（64px）で、CHOPPER の「複数日」の行の横に来る */
-  .hm10-seg { display: grid; align-items: center; height: 65px; border-bottom: 1px solid var(--br-line); box-sizing: border-box; }
+  /* 切り替えは表の外（右の表の上）。いちばん下の行＝違いへのリンク（CHOPPER の「複数日」の行と同じ高さ） */
+  .hm10-seg { display: grid; gap: 8px; order: 1; }
+  .hm10-seg__t { margin: 0; font-family: var(--br-font-b); font-weight: 600; font-size: 14px; line-height: 1.5; color: var(--br-ink-2); }
+  .hm9-t { order: 0; }
+  .hm9-t--ev { order: 2; margin-top: -16px; }
+  .hm9-tabs .hm10-diff { border-bottom: 1px solid var(--br-line); box-sizing: border-box; min-height: 65px; }
   .hm10-foot { display: grid; align-content: start; }
   .hm10-add { padding: 18px 0 6px; }
   .hm10-add__h { margin: 0 0 6px; font-family: var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--br-ink); }
@@ -127,6 +132,9 @@ const cards: Card[] = [
   .hm9-t__p { display: grid; }
   @media (min-width: 1024px) {
     .hm9-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
-    .hm9-t--ev { margin-top: 0; }
+    .hm9-tabs { row-gap: 28px; }
+    .hm10-seg { grid-column: 2; order: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; gap: 20px; }
+    .hm9-t { order: 1; }
+    .hm9-t--ev { order: 2; margin-top: 0; }
   }
 </style>

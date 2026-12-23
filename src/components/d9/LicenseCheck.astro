@@ -1,11 +1,11 @@
 ---
 /**
- * C4 免許チェック（CAN YOU RIDE?・12/23・W97・W122）。1カラム・四角い枠1つ。日英・全ページで同じ形。IdpChecker.astro の variant="d9" から呼ばれる（直に置いてもよい）。
- *   題 → 主な国の大きい国旗 8つ（アメリカと在日米軍は隣）→ その他の国（国旗と名前の小さいマス・全部）→ 答え（同じ枠の中の下）
+ * C4 免許チェック（CAN YOU RIDE?・W97・W122・W141 12/23 夕）。四角い枠1つ。日英・全ページで同じ形。IdpChecker.astro の variant="d9" から呼ばれる（直に置いてもよい）。
+ *   左に題・右に主な国の小さい国旗 8つ（アメリカと在日米軍は隣）→ その他の国は普通のプルダウン → 答えは国を選んだときだけ同じ枠の中の下に開く
+ *   前は「その他の国」を国旗つきで全部並べていて、画面1つ分の高さがあった（TAKE「もっと画面を小さく・主な国だけ出して、ほかはプルダウン・四角に囲まれているのは良い」）
  *   <LicenseCheck lang={lang} vehicle="chopper" />            vehicle＝そのページの乗り物（chopper・emoped。前の ride と同じ物）＝表の行が太くなり、ボタンの行き先もその乗り物
  *   <LicenseCheck lang={lang} vehicle="emoped" id="mopedLicense" headingAs="h3" />   同じページに2つ置くときは id を替える
- *   <LicenseCheck lang={lang} vehicle="chopper" short />     行き先・車両のページ: その他の国は PC でも「ほかの国を見る」で開く・表はその乗り物の1行だけ
- * その他の国: 768px〜 はいつも出す・スマホ（と short）は「ほかの国を見る」で同じ場所に開く。プルダウンと、下から出る板（前の sheet）はやめた（sheet は渡しても何も起きない）
+ *   <LicenseCheck lang={lang} vehicle="chopper" short />     行き先・車両のページ: 表はその乗り物の1行だけ
  * 国の一覧＝licenseRules.ts と countries.ts の全部。日本語の名前は countries.ts に無ければ Intl.DisplayNames から（JA_FIX で短く）。国旗は public/assets/flags/
  * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts のまま。ここで決まりを書き換えない。表に無い国（グアムなど）は前の「リストにない」と同じ答え（確かめます＝DM）
  */
@@ -58,8 +58,6 @@ const A: Record<string, { v: string; no?: boolean; bring: [string, string, strin
 const ebikeRow: Row = { ok: true, t: en ? 'No license. Ages 16 and up.' : '免許なし・16歳から。' };
 const rideTarget = ride === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : ride === 'emoped' ? { cls: 'moped1' as const, plan: 'moped1-hourly', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 const subLine = sub ?? (en ? 'Tap the country that issued your license.' : '免許を取った国を押してください。');
-const wait = en ? 'Your answer shows up here.' : '国を押すと、ここに答えが出ます。';
-const moreT = en ? `See other countries (${others.length})` : `ほかの国を見る（${others.length}）`;
 // short（行き先・車両のページ）は、そのページの乗り物の1行だけ
 const rowsOf = (k: string) => [
   { key: 'chopper', n: 'CHOPPER', r: A[k].chopper },
@@ -70,21 +68,26 @@ const rowsOf = (k: string) => [
 <section class:list={['d9-sec d9-lc', klass]} id={id} aria-labelledby={`${uid}-t`} data-lc>
   <div class="d9-wrap">
     <div class:list={['d9-lcf', short && 'is-short']}>
-      <div class="d9-head">
-        <H class="d9-h2" id={`${uid}-t`}>{heading}</H>
-        <p class="d9-lead">{subLine}</p>
+      <div class="d9-lcq">
+        <div class="d9-head">
+          <H class="d9-h2" id={`${uid}-t`}>{heading}</H>
+          <p class="d9-lead">{subLine}</p>
+        </div>
+        <div>
+          <ul class="d9-lcm" aria-label={en ? 'Country that issued your license' : '免許を取った国'}>
+            {MAIN.map((c) => <li><button type="button" class="d9-lcm__b" aria-pressed="false" data-lc-b={basisOf[c] ?? 'other'}><img src={flagOf(c)} alt="" width="32" height="24" loading="lazy" /><span>{nameOf(c)}</span></button></li>)}
+          </ul>
+          <label class="d9-lco">
+            <span class="sr-only">{en ? 'Other countries' : 'その他の国'}</span>
+            <select data-lc-sel>
+              <option value="">{en ? `Other countries (${others.length})` : `その他の国から選ぶ（${others.length}）`}</option>
+              {others.map((c) => <option value={basisOf[c] ?? 'other'} data-flag={flagOf(c)}>{nameOf(c)}</option>)}
+              <option value="other">{en ? 'Not listed' : 'リストにない'}</option>
+            </select>
+          </label>
+        </div>
       </div>
-      <ul class="d9-lcm" aria-label={en ? 'Country that issued your license' : '免許を取った国'}>
-        {MAIN.map((c) => <li><button type="button" class="d9-lcm__b" aria-pressed="false" data-lc-b={basisOf[c] ?? 'other'}><img src={flagOf(c)} alt="" width="72" height="54" loading="lazy" /><span>{nameOf(c)}</span></button></li>)}
-      </ul>
-      <button type="button" class="d9-lco__more" aria-expanded="false" aria-controls={`${uid}-o`} data-lc-more>{moreT}</button>
-      <p class="d9-label d9-lco__h">{en ? 'Other countries' : 'その他の国'}</p>
-      <ul class="d9-lco" id={`${uid}-o`} aria-label={en ? 'Other countries' : 'その他の国'}>
-        {others.map((c) => <li><button type="button" class="d9-lco__b" aria-pressed="false" data-lc-b={basisOf[c] ?? 'other'}><img src={flagOf(c)} alt="" width="24" height="18" loading="lazy" decoding="async" /><span>{nameOf(c)}</span></button></li>)}
-        <li><button type="button" class="d9-lco__b" aria-pressed="false" data-lc-b="other"><span class="d9-lco__q" aria-hidden="true">?</span><span>{en ? 'Not listed' : 'リストにない'}</span></button></li>
-      </ul>
-      <div class="d9-ans" aria-live="polite" data-lc-ans>
-        <p class="d9-ans__wait" data-lc-wait>{wait}</p>
+      <div class="d9-ans" aria-live="polite" data-lc-ans hidden>
         {Object.keys(A).map((k) => (
           <div class="d9-ans__p" data-lc-a={k} hidden>
             <p class="d9-ans__c" data-lc-c></p>
@@ -121,30 +124,34 @@ const rowsOf = (k: string) => [
     if (box.dataset.lcJs) return;
     box.dataset.lcJs = '1';
     const btns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-lc-b]'));
+    const sel = box.querySelector<HTMLSelectElement>('[data-lc-sel]');
     const ans = box.querySelector<HTMLElement>('[data-lc-ans]');
-    const wait = box.querySelector<HTMLElement>('[data-lc-wait]');
-    const more = box.querySelector<HTMLButtonElement>('[data-lc-more]');
-    const list = more ? document.getElementById(more.getAttribute('aria-controls') || '') : null;
-    more?.addEventListener('click', () => {
-      const open = more.getAttribute('aria-expanded') !== 'true';
-      more.setAttribute('aria-expanded', String(open));
-      list?.classList.toggle('is-open', open);
-    });
-    btns.forEach((b) => b.addEventListener('click', () => {
-      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      if (wait) wait.hidden = true;
+    const show = (basis: string, name: string, flag?: string) => {
+      if (!ans) return;
+      ans.hidden = !basis;
+      if (!basis) return;
       box.querySelectorAll<HTMLElement>('[data-lc-a]').forEach((a) => {
-        a.hidden = a.dataset.lcA !== b.dataset.lcB;
+        a.hidden = a.dataset.lcA !== basis;
         const c = a.querySelector<HTMLElement>('[data-lc-c]');
         if (a.hidden || !c) return;
         // 答えの頭に、選んだ国の旗と名前
-        const img = b.querySelector('img')?.cloneNode() as HTMLImageElement | undefined;
-        c.replaceChildren(...(img ? [img] : []), (b.textContent || '').trim());
+        const img = flag ? Object.assign(new Image(32, 24), { src: flag, alt: '' }) : null;
+        c.replaceChildren(...(img ? [img] : []), name);
       });
       // 答えが画面の外なら、見える所まで送る
-      if (!ans) return;
       const r = ans.getBoundingClientRect();
       if (r.top > innerHeight * 0.55 || r.top < 80) ans.scrollIntoView({ block: r.height > innerHeight * 0.7 ? 'start' : 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (sel) { sel.selectedIndex = 0; sel.parentElement?.classList.remove('is-on'); }
+      show(b.dataset.lcB || '', (b.textContent || '').trim(), b.querySelector('img')?.getAttribute('src') || undefined);
     }));
+    sel?.addEventListener('change', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      const o = sel.selectedOptions[0];
+      sel.parentElement?.classList.toggle('is-on', !!sel.value);
+      show(sel.value, (o?.textContent || '').trim(), o?.dataset.flag);
+    });
   });
 </script>

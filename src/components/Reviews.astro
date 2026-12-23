@@ -44,13 +44,13 @@ const shown = product === 'all' ? mixed : product === 'ebike' ? ebike.slice(0, 3
 const quote = (r: (typeof REVIEWS)[number]) => noDash(en ? r.text : (r.textJa || r.text), en ? 'en' : (r.textJa ? 'ja' : 'en'), { en: ', ', ja: '、' });
 const parts = (s: string) => s.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/);   // 「E-bike」「8-hour」を折らない塊に
 
-// 12/23（W92）: CHOPPER のページの上の国の帯が全体の 41 になったので、ここも全体の数でそろえる（同じページに 26 と 41 を並べない）
-const who = product === 'chopper' ? 'all' : product;
+// W157（12/23 夕・TAKE「チョッパーと E-BIKE の合計なので、正確なチョッパーの数じゃない」）: CHOPPER のページは上の帯もここもチョッパーのお客さんだけの数（26）
+const who = product;
 const nCountries = countries ?? COUNTRY_COUNT[who];
 const flagCodes = (codes ?? COUNTRY_CODES[who]).slice(0, 8);
 const countLine = en ? `${GOOGLE_REVIEW_LABEL} reviews` : `レビュー ${GOOGLE_REVIEW_LABEL.replace('+', '')}件以上`;
-const rideEn = product === 'ebike' ? 'E-bike riders' : 'Riders';
-const rideJa = product === 'ebike' ? 'E-BIKE には' : '';
+const rideEn = product === 'ebike' ? 'E-bike riders' : product === 'chopper' ? 'Chopper riders' : 'Riders';
+const rideJa = product === 'ebike' ? 'E-BIKE には' : product === 'chopper' ? 'チョッパーには' : '';
 const countryLine = en ? `${rideEn} from ${nCountries} countries and regions so far` : `これまで${rideJa}${nCountries}の国と地域から乗りに来ています`;
 const toneClass = tone === 'band' ? 'd8-sec--band' : tone === 'white' ? 'd8-sec--white' : '';
 ---
