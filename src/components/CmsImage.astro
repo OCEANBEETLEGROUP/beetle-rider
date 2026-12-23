@@ -54,11 +54,15 @@ const height =
     : undefined;
 /** W192: 車両の写真（/assets/bikes/…@1920.webp）は、作ってある3サイズから画面に合う物を選ばせる */
 const bike = cleanSrc.startsWith('/assets/bikes/') ? cleanSrc.replace(/@\d+\.webp$/, '') : '';
+/** W221: 管理画面から上げた車両の写真（{予約システム}/fleet-photo/<id>/1920）。同じ3サイズがある */
+const up = /\/fleet-photo\/[^/]+\/1920$/.test(cleanSrc) ? cleanSrc.replace(/1920$/, '') : '';
 const bikeSizes = width <= 200 ? '110px' : width >= 1600 ? '(min-width: 1024px) 900px, 135vw' : '(min-width: 1024px) 720px, 130vw';
 ---
 
 {
-  bike ? (
+  up ? (
+    <img src={`${up}960`} srcset={`${up}480 480w, ${up}960 960w, ${up}1920 1920w`} sizes={bikeSizes} width={width} height={height ?? Math.round(width / 1.5)} alt={alt} class={className} loading={loading} decoding="async" />
+  ) : bike ? (
     <img src={`${bike}@960.webp`} srcset={`${bike}@480.webp 480w, ${bike}@960.webp 960w, ${bike}@1920.webp 1920w`} sizes={bikeSizes} width={width} height={height ?? Math.round(width / 1.5)} alt={alt} class={className} loading={loading} decoding="async" />
   ) : height !== undefined ? (
     <Image

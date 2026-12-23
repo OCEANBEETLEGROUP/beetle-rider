@@ -68,15 +68,15 @@ const heroLine: [string, string, string] = en
   : ['免許なしで、鎌倉の寺と海へ。', '', '当日の予約もできます。'];
 
 // ---- E3 値段（設計書 3-3 E3・W83・W85・W69）: 切り替え［E-BIKE｜E-MOPED］＋選ぶ式のカード3枚＋ボタン1本。値段は prices.ts（ebikePlans・mopedPlans）
-const planName = ['QUICK RIDE', 'CRUISE RIDE', 'ALL DAY RIDE'];
+const planName = ['QUICK RIDE', 'CRUISE RIDE', en ? 'BACK BY 19:00' : '19:00 まで'];   // M56（12/23 夜・TAKE）: いちばん上の段は「ALL DAY」（13:00 までの受け取り・19:00 までに返す）
 const planLine: Record<string, string> = en
-  ? { quick: 'Hachimangu shrine and Yuigahama beach.', cruise: 'Great Buddha, Hasedera, Yuigahama, Enoshima.', allday: 'All day, all the way.' }
-  : { quick: '八幡宮と由比ヶ浜へ。', cruise: '大仏・長谷寺・由比ヶ浜・江ノ島へ。', allday: 'まる一日。' };
-const recTag = en ? 'RECOMMENDED' : 'おすすめ';
-const planBtn = (h: number) => (en ? `CHECK ${h}-HOUR DATES` : `${h}時間の空いてる日を見る`);
+  ? { quick: 'Hachimangu shrine and Yuigahama beach.', cruise: 'Great Buddha, Hasedera, Yuigahama, Enoshima.', allday: 'As long as you like. Pick up by 13:00.' }
+  : { quick: '八幡宮と由比ヶ浜へ。', cruise: '大仏・長谷寺・由比ヶ浜・江ノ島へ。', allday: '時間を気にせず、まる一日。13:00 までの受け取りで。' };
+const tagOf: Record<string, string | undefined> = { cruise: en ? 'POPULAR' : '人気', allday: en ? 'BEST VALUE' : 'いちばんお得' };
+const planBtn = (h: number) => h === 8 ? (en ? 'CHECK ALL DAY DATES' : 'ALL DAY の空いてる日を見る') : (en ? `CHECK ${h}-HOUR DATES` : `${h}時間の空いてる日を見る`);
 const pickItems = ebikePlans.map((p, i) => ({
-  v: String(p.hours), n: planName[i], k: `${p.hours} HOURS`, d: planLine[p.key], p: yen(p.yen), label: planBtn(p.hours),
-  tag: p.key === 'cruise' ? recTag : undefined, prices: { ebike: yen(p.yen), moped: yen(mopedPlans[i].yen) },
+  v: String(p.hours), n: planName[i], k: p.key === 'allday' ? 'ALL DAY' : `${p.hours} HOURS`, d: planLine[p.key], p: yen(p.yen), label: planBtn(p.hours),
+  tag: tagOf[p.key], prices: { ebike: yen(p.yen), moped: yen(mopedPlans[i].yen) },
 }));
 const feeLines: string[] = en
   ? [`Helmet included. Damage waiver can be added (+${yen(extras.ebikeWaiver)} per bike).`, `Extra time ${yen(extras.ebikeLatePer15min)} per 15 minutes.`, `${freeCancel}.`]

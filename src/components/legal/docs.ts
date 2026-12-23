@@ -21,7 +21,7 @@
 import { chopperDay, ebikePlans, extras, chopperLongStay, yen } from '../../data/prices'; // sys-prices
 import { STORE } from '../../data/store'; // d9（12/22 夜・W87）: 店の住所と電話は store.ts の1か所から
 import { tandemNames, tandemNamesEn } from '../../data/tandem';
-const EB_NAME: Record<string, string> = { quick: 'QUICK RIDE', cruise: 'CRUISE RIDE', allday: 'ALL DAY RIDE' };
+const EB_NAME: Record<string, string> = { quick: 'QUICK RIDE', cruise: 'CRUISE RIDE', allday: 'ALL DAY' };
 
 export type LegalKey = 'privacy' | 'tokushoho' | 'important';
 export type Lang = 'ja' | 'en';
@@ -279,7 +279,7 @@ const tokushohoJa: LegalDoc = {
       { id: 'price', k: '利用料金', blocks: [
         { t: 'p', html: 'チョッパーと E-BIKE のページに<strong>税込価格</strong>で表示しています。' },
         { t: 'tables', tables: [
-          { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours}時間`]) }, // sys-prices: 値段は予約システムの値
+          { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? '19:00 まで（受け取りは 13:00 まで）' : `${p.hours}時間`]) }, // sys-prices: 値段は予約システムの値
           { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_JA[i], yen(d.yen)]) },
         ] },
         { t: 'note', html: `※ MULTI-DAY（連泊）プランあり。${chopperLongStay.fromDay}日目からは1日 +${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。詳細は各車両ページをご確認ください。` },   // M52（12/22）
@@ -341,7 +341,7 @@ const tokushohoEn: LegalDoc = {
       { id: 'price', k: 'Prices', blocks: [
         { t: 'p', html: 'Prices are shown <strong>including tax</strong> on the chopper and E-BIKE pages.' },
         { t: 'tables', tables: [
-          { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), `${p.hours} hours`]) },
+          { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? 'Until 19:00 (pick-up by 13:00)' : `${p.hours} hours`]) },
           { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_EN[i], yen(d.yen)]) },
         ] },
         { t: 'note', html: `MULTI-DAY plans are also available. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days). See each vehicle page for details.` },   // M52（12/22）

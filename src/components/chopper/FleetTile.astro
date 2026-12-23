@@ -16,11 +16,11 @@
  *     前の白い VIEW DETAILS のボタンは赤い四角の矢印に替えた（字はカードの読み上げ「車両の名前 VIEW DETAILS」に残る）。車両の一言は作らない（事実を作らない）。
  *     shelf="br"（車両のページの「ほかの車両」）は前のまま。
  */
-import { existsSync } from 'node:fs';
 import CmsImage from '../CmsImage.astro';
 import { localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 import { isTandem } from '../../data/tandem';
+import { getFleet, fleetSet } from '../../lib/fleet';
 interface Props {
   v: {
     slug: string;
@@ -50,15 +50,16 @@ const li = shelf === 'br' ? 'br-shelf__item fl-i' : 'fl-i fl-i--app';
 const price = priceLabel ?? (v.price ? (en ? `FROM ¥${v.price.toLocaleString()}` : `¥${v.price.toLocaleString()}〜`) : '');
 const tandem = isTandem(v.slug);
 // 12/23 夜（W219・TAKE「車両を選ぶところの写真は、全部縦画像を使いましょう」）: 縦に撮った写真（public/assets/bikes/tall・3:4）。まだ無い新しい車両だけ microCMS の写真
-const tall = existsSync(`public/assets/bikes/tall/${v.slug}@800.webp`) ? `/assets/bikes/tall/${v.slug}` : null;
+const f = (await getFleet()).find((x) => x.slug === v.slug); // W221: 縦の写真・足回り・タンデムは管理画面の「写真・スペック」
+const tall = f?.tall ?? null;
 ---
-<li class={li}>
+<li class={li} data-fleet={v.slug} data-rev={f?.rev}>
   {(() => {
     const Tag = soon ? 'div' : 'a';
     return (
       <Tag href={soon ? undefined : localePath('/chopper/' + v.slug, lang)} class:list={['fl-card', soon && 'fl-card--soon']} aria-label={soon ? undefined : `${v.name} ${more}`}>
         {tall
-          ? <img src={`${tall}@800.webp`} srcset={`${tall}@480.webp 480w, ${tall}@800.webp 800w, ${tall}@1200.webp 1200w`} sizes="(min-width: 1024px) 360px, 80vw" width="800" height="1067" alt={v.name} loading="lazy" decoding="async" class={soon ? 'blur-[6px] brightness-50' : v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />
+          ? <img src={tall.src[1]?.url ?? tall.src[0].url} srcset={fleetSet(tall)} sizes="(min-width: 1024px) 360px, 80vw" width="800" height="1067" alt={v.name} loading="lazy" decoding="async" class={soon ? 'blur-[6px] brightness-50' : v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />
           : <CmsImage src={v.img} width={800} naturalWidth={v.imgW} naturalHeight={v.imgH} alt={v.name} loading="lazy" class={soon ? 'blur-[6px] brightness-50' : v.status === 'maintenance' ? 'brightness-75 saturate-50' : undefined} />}
         <span class="fl-tags">
           {soon && <span class="app-tag app-tag--ink">COMING SOON</span>}
@@ -67,7 +68,7 @@ const tall = existsSync(`public/assets/bikes/tall/${v.slug}@800.webp`) ? `/asset
         </span>
         <span class="fl-in">
           <h3 class="fl-n">{v.name}</h3>
-          <span class="fl-s">{v.base}</span>
+          <span class="fl-s fl-base">{v.base}</span>
           <span class="fl-s fl-k">{v.kind}</span>
           {!soon && showPrice && price && <span class="fl-p">{price}</span>}
         </span>
@@ -77,11 +78,14 @@ const tall = existsSync(`public/assets/bikes/tall/${v.slug}@800.webp`) ? `/asset
   })()}
 </li>
 
+<script>import '../../scripts/fleetLive';</script>
+
 <style>
   /* d5（2026-12-18・FOUNDATION 2-5・一覧の 6・34・50・92）: 車両のカードを1つの形に（/chopper/ の棚・行き先の Pick Your Ride・車両のページの下の棚）。
      写真 4:5・角 8px・線 1px。字は写真の中の下 1/3（下からの暗がりの上）。左上に札（タンデム OK・COMING SOON・MAINTENANCE）・右下に赤い四角の矢印。カード全体が車両のページへのリンク。
      免許の札はカードに出さない（区切りの題の横に1回） */
   .fl-i { list-style: none; min-width: 0; }
+  .fl-i[hidden] { display: none; }
   .fl-card { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--app-r-card); background: var(--app-ink); color: #FAF8F5; text-decoration: none; isolation: isolate; outline: var(--app-line-w) solid var(--app-line); outline-offset: calc(var(--app-line-w) * -1); }
   .fl-card :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s var(--app-ease); }
   .fl-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0A0A0A00 52%, #0A0A0A99 74%, #0A0A0AE0 100%); pointer-events: none; }

@@ -36,6 +36,7 @@ import { getLangFromUrl, localePath } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import type { Vehicle } from '../../lib/microcms';
 import { noDash } from '../text/noDash';
+import { existsSync } from 'node:fs';
 import { isTandem } from '../../data/tandem';
 import { chopperDay } from '../../data/prices';
 import { isStock } from '../../data/frame';
@@ -73,7 +74,7 @@ const metaDesc = en
     ? `${vehicle.base}。サスペンション付きのスポーツスター「${vehicle.name}」を鎌倉でレンタル。4時間 ¥${dayPriceFormatted}。5日以上前は無料キャンセル。大型二輪免許が必要です。`
     : `${vehicle.base}ベースの世界に1台のカスタムチョッパー「${vehicle.name}」を鎌倉でレンタル。4時間 ¥${dayPriceFormatted}。5日以上前は無料キャンセル。大型二輪免許が必要です。`);
 // d5（W24・一覧の 108）: タンデムの5台・写真の下の1行（今ある事実だけで組む＝年式と型・フレーム・タンデム）
-const tandem = isTandem(vehicle.slug);
+const tandem = vehicle.fleet?.tandem_ok ?? isTandem(vehicle.slug);
 // 12/23（W113・TAKE）: 足回りは RILEY＝サスペンション・ほかは全部リジッド（ハードテール）
 const frame = frameLabel(vehicle.style, lang);
 const oneLine = en
@@ -100,13 +101,13 @@ const vehicleNo = String(index).padStart(2, '0');
 // 値が無いときの印（長いダッシュは使わない決まり＝ハイフンにした・2026-11-29）
 const NONE = '-';
 const specs = [
-  { label: t('detail.specs.model') as string, value: vehicle.base },
-  { label: t('detail.specs.engine') as string, value: vehicle.engine || 'Evolution Sportster' },
-  { label: t('detail.specs.transmission') as string, value: vehicle.transmission || NONE },
-  { label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || NONE },
-  { label: t('detail.specs.tires') as string, value: vehicle.tires || NONE },
+  { k: 'base', label: t('detail.specs.model') as string, value: vehicle.base },
+  { k: 'engine', label: t('detail.specs.engine') as string, value: vehicle.engine || 'Evolution Sportster' },
+  { k: 'transmission', label: t('detail.specs.transmission') as string, value: vehicle.transmission || NONE },
+  { k: 'fuel_tank', label: t('detail.specs.fuelTank') as string, value: vehicle.fuelTank || NONE },
+  { k: 'tires', label: t('detail.specs.tires') as string, value: vehicle.tires || NONE },
   // d5（一覧の 11）: WEIGHT（310kg など）は車検証の車両総重量と見られるが確かめられていない＝出さない（microCMS は触らない・NOTES に要確認）
-  { label: en ? 'REAR END' : '足回り', value: frame },
+  { k: 'frame', label: en ? 'REAR END' : '足回り', value: frame },
 ];
 
 // Gallery: hero (thumbnail) + gallery images
@@ -124,7 +125,7 @@ const allImages = rawImages.map((img, i) => ({
 const slideLabel = en ? { prev: 'Previous', next: 'Next', dot: 'Photo', group: `${vehicle.name}: photos` } : { prev: '前の写真', next: '次の写真', dot: '写真', group: `${vehicle.name}の写真` };
 
 // 車両別OGP画像（1200×630・SNS/DMシェア時にこの車両の写真が出る）
-const ogGen = vehicle.thumbnail.url.startsWith('/assets/bikes/') ? { src: `/assets/bikes/${vehicle.slug}-og.jpg` } : await getImage({
+const ogGen = vehicle.fleet && existsSync(`public/assets/bikes/${vehicle.slug}-og.jpg`) ? { src: `/assets/bikes/${vehicle.slug}-og.jpg` } : vehicle.thumbnail.url.includes('/fleet-photo/') ? { src: vehicle.thumbnail.url } : await getImage({
   src: vehicle.thumbnail.url.split('?')[0],
   inferSize: true,
   width: 1200,
@@ -171,7 +172,7 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
 <BaseLayout title={metaTitle} description={metaDesc} activePage="chopper" headerLogo="chopper" ogImage={ogGen.src} theme="paper">
 
   {/* 1. トップ: パンくず → PC は 7:5（左に写真・右に名前と値段と予約）。スマホは 名前 → 写真 → 値段と予約。この区画が見えている間は下のバーを出さない */}
-  <section class="cd8-top" data-bar-away>
+  <section class="cd8-top" data-bar-away data-fleet-page={vehicle.slug} data-rev={vehicle.fleet?.rev}>
     <div class="d8-wrap">
       <AppCrumb items={[{ label: 'CHOPPER', href: localePath('/chopper', lang) + '/' }, { label: vehicle.name }]} class="cd8-crumb" />
       <div class="cd8-top__g">
@@ -257,10 +258,10 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
     <D8Head title="SPECIFICATIONS." id="specs-t" />
     <dl class="cd8-specs">
       {specs.map((spec) => (
-        <div class="cd8-specs__r"><dt class="d8-label">{spec.label}</dt><dd>{spec.value}</dd></div>
+        <div class="cd8-specs__r"><dt class="d8-label">{spec.label}</dt><dd data-spec={spec.k}>{spec.value}</dd></div>
       ))}
-      <div class="cd8-specs__r"><dt class="d8-label">{t('detail.specs.build')}</dt><dd>{builderIg ? <a class="cd8-specs__a" href={builderIg.url} target="_blank" rel="noopener noreferrer">{igParts(builderIg.handle).map((part) => <>{part}<wbr /></>)}<span aria-hidden="true"> ↗</span></a> : (vehicle.builder || NONE)}</dd></div>
-      <div class="cd8-specs__r"><dt class="d8-label">{t('detail.specs.painter')}</dt><dd>{painterIg ? <a class="cd8-specs__a" href={painterIg.url} target="_blank" rel="noopener noreferrer">{igParts(painterIg.handle).map((part) => <>{part}<wbr /></>)}<span aria-hidden="true"> ↗</span></a> : (vehicle.painter || NONE)}</dd></div>
+      <div class="cd8-specs__r"><dt class="d8-label">{t('detail.specs.build')}</dt><dd data-spec="builder">{builderIg ? <a class="cd8-specs__a" href={builderIg.url} target="_blank" rel="noopener noreferrer">{igParts(builderIg.handle).map((part) => <>{part}<wbr /></>)}<span aria-hidden="true"> ↗</span></a> : (vehicle.builder || NONE)}</dd></div>
+      <div class="cd8-specs__r"><dt class="d8-label">{t('detail.specs.painter')}</dt><dd data-spec="painter">{painterIg ? <a class="cd8-specs__a" href={painterIg.url} target="_blank" rel="noopener noreferrer">{igParts(painterIg.handle).map((part) => <>{part}<wbr /></>)}<span aria-hidden="true"> ↗</span></a> : (vehicle.painter || NONE)}</dd></div>
     </dl>
   </D8Section>
 
@@ -304,6 +305,8 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
 
 {/* Slider Scripts */}
   <script>
+    import { frameText } from '../../scripts/fleetLive';
+    import type { FleetVehicle } from '../../lib/fleet';
     // 下のバーの予約のボタン（id は今のまま）: 押すと料金のカードへ。
     // 2026-12-09: 止まる位置はページの中のタブと同じ（土台の scroll-padding-top＝ヘッダー＋タブの下）。前は「上の端の 100px 上」で、タブに題が隠れた
     // d5: 予約へ行くリンク（a）のときは何もしない（メンテナンス中のボタンだけ料金のカードへ）
@@ -312,8 +315,8 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    // Photo Slider
-    (function initSlider() {
+    // Photo Slider（W221: 管理画面で写真が変わっていたら、組み直してもう1回つなぐ）
+    function initSlider() {
       const track = document.getElementById('sliderTrack');
       const prevBtn = document.getElementById('sliderPrev');
       const nextBtn = document.getElementById('sliderNext');
@@ -419,7 +422,49 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
         if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
         if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
       });
-    })();
+    }
+    initSlider();
+    document.addEventListener('fleet:vehicle', (e) => {
+      const v = (e as CustomEvent<FleetVehicle>).detail, $ = (q: string) => document.querySelector<HTMLElement>(q);
+      const text = (q: string, s: string) => { const el = $(q); if (el) el.textContent = s; };
+      text('.cd8-title', v.name);
+      const vals: Record<string, string | null> = { base: v.base, engine: v.engine, transmission: v.transmission, fuel_tank: v.fuel_tank, tires: v.tires, frame: frameText(v.frame) };
+      for (const [k, s] of Object.entries(vals)) text(`[data-spec="${k}"]`, s || '-');
+      const one = $('.cd8-one');
+      if (one) one.textContent = document.documentElement.lang.startsWith('en') ? `${v.base} · ${frameText(v.frame)}${v.tandem_ok ? '' : ' · solo only'}` : `${v.base}・${frameText(v.frame)}${v.tandem_ok ? '' : '・1人乗り'}`;
+      for (const k of ['builder', 'painter'] as const) {
+        const dd = $(`[data-spec="${k}"]`), a = dd?.querySelector('a'), h = v[k];
+        if (!dd || (dd.textContent ?? '').trim().startsWith(h ?? '-')) continue;
+        if (a && h?.startsWith('@')) { a.href = `https://instagram.com/${h.slice(1)}`; const mark = a.querySelector('span'); a.replaceChildren(h, ...(mark ? [mark] : [])); }
+        else dd.textContent = h ?? '-';
+      }
+      const old = $('#slider'), strip = $('#thumbStrip');
+      const now = [...document.querySelectorAll<HTMLImageElement>('#sliderTrack img')].map((i) => (i.getAttribute('src') ?? '').split('?')[0]);
+      const next = v.photos.map((p) => p.src[1]?.url ?? p.src[0].url);
+      if (!old || !v.photos.length || now.join() === next.join()) return;
+      const box = old.cloneNode(true) as HTMLElement;   // 前のつなぎ（listener）を外す
+      const track = box.querySelector<HTMLElement>('#sliderTrack')!, slide0 = track.children[0] as HTMLElement;
+      const put = (img: HTMLImageElement, p: FleetVehicle['photos'][number]) => { img.srcset = p.src.map((s) => `${s.url} ${s.w}w`).join(', '); img.src = p.src[1]?.url ?? p.src[0].url; };
+      track.style.width = `${v.photos.length * 100}%`; track.style.transform = '';
+      track.replaceChildren(...v.photos.map((p, i) => {
+        const s = slide0.cloneNode(true) as HTMLElement, img = s.querySelector('img')!;
+        s.style.width = `${100 / v.photos.length}%`; img.loading = i ? 'lazy' : 'eager'; img.alt = `${v.name} ${i + 1}`; put(img, p);
+        return s;
+      }));
+      box.querySelector('#sliderDots')?.replaceChildren();
+      box.querySelector('#sliderCurrent')!.textContent = '1';
+      old.replaceWith(box);
+      const dots = document.getElementById('sliderDots'); dots?.replaceChildren();
+      if (strip?.children[0]) {
+        const t0 = strip.children[0] as HTMLElement;
+        strip.replaceChildren(...v.photos.map((p, i) => {
+          const b = t0.cloneNode(true) as HTMLElement; b.dataset.thumbIndex = String(i); b.classList.toggle('is-on', i === 0);
+          b.setAttribute('aria-pressed', i ? 'false' : 'true'); b.setAttribute('aria-label', `${v.name} ${i + 1}`); put(b.querySelector('img')!, p);
+          return b;
+        }));
+      }
+      initSlider();
+    });
 
     // 約束ごとの開く・閉じるは部品 chopper/RideRules のスクリプト（2026-12-02 点検の直し）
   </script>

@@ -21,25 +21,24 @@ const L = (ja: string, e: string) => (en ? e : ja);
 
 const lp = (x: string) => localePath(x, lang) + '/';
 const cNote: Record<number, string> = { 4: L('江ノ島・逗子・葉山へ', 'Enoshima, Zushi, Hayama'), 6: L('横浜・大黒・横須賀へ', 'Yokohama, Daikoku, Yokosuka'), 8: L('箱根まで日帰り', 'Hakone and back') };
-const eNote: Record<number, string> = { 2: L('八幡宮と由比ヶ浜へ', 'Hachimangu, Yuigahama'), 4: L('大仏・長谷寺・江ノ島へ', 'Great Buddha, Enoshima'), 8: L('まる一日', 'All day') };
-type Cell = { h: number; n: string; p: string; rec?: boolean };
+const eNote: Record<number, string> = { 2: L('八幡宮と由比ヶ浜へ', 'Hachimangu, Yuigahama'), 4: L('大仏・長谷寺・江ノ島へ', 'Great Buddha, Enoshima'), 8: L('19:00 までに返せばOK', 'Back by 19:00') };
+type Cell = { h: number; all?: boolean; tag?: string; n: string; p: string; rec?: boolean };
 type Ride = { key: string; name: string; lic: string; cells: Cell[]; add: { t: string; p: string }[]; href: string; page: string };
 const chopper: Ride = {
   key: 'chopper', name: 'CHOPPER', lic: L('大型二輪免許で乗る', 'Motorcycle license'),
-  cells: chopperDay.map((d) => ({ h: d.hours, n: cNote[d.hours], p: yen(d.yen), rec: d.hours === 8 })),
+  cells: chopperDay.map((d) => ({ h: d.hours, n: cNote[d.hours], p: yen(d.yen), rec: d.hours === 8, tag: L('おすすめ', 'BEST VALUE') })),
   add: [{ t: L('免責補償', 'Damage waiver'), p: L(`1日 +${yen(extras.chopperWaiverPerDay)}`, `+${yen(extras.chopperWaiverPerDay)} a day`) }, { t: L('タンデム（2人乗り）', 'Tandem (two up)'), p: `+${yen(extras.chopperTandem)}` }],
   href: lp('/chopper') + '#price', page: lp('/chopper'),
 };
 const ev: Ride[] = [
   { key: 'ebike', name: 'E-BIKE', lic: L('免許なし・16歳から', 'No license. Ages 16+'),
-    cells: ebikePlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), rec: p.hours === 4 })),
+    cells: ebikePlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), all: p.key === 'allday', rec: p.key === 'allday', tag: L('いちばんお得', 'BEST VALUE') })),
     add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }], href: lp('/ebike') + '#price', page: lp('/ebike') },
   { key: 'emoped', name: 'E-MOPED', lic: L('原付か普通免許で乗る', 'Moped or car license'),
-    cells: mopedPlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), rec: p.hours === 4 })),
+    cells: mopedPlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), all: p.key === 'allday', rec: p.key === 'allday', tag: L('いちばんお得', 'BEST VALUE') })),
     add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }], href: lp('/ebike') + '#emoped', page: lp('/ebike') + '#emoped' },
 ];
 const seeT = L('ページを見る', 'SEE THE BIKES');
-const recT = L('おすすめ', 'BEST VALUE');
 ---
 <section class="d9-sec hm9-price" id={anchors.price} aria-labelledby="hm9-price-t">
   <div class="d9-wrap">
@@ -52,7 +51,7 @@ const recT = L('おすすめ', 'BEST VALUE');
         <h3 class="hp-top"><a class="hp-door" href={chopper.page}><span class="hp-n">{chopper.name}</span><span class="hp-lic">{chopper.lic}</span><span class="hp-see">{seeT}<i aria-hidden="true">→</i></span></a></h3>
         <div class="hp-sub"><b>DAY RIDE</b><span>{L('その日に返す', 'Back the same day')}</span></div>
         <ul class="hp-l">{chopper.cells.map((r) => (
-          <li><a href={chopper.href} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k"><b>{r.h}</b> HOURS</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span>{r.rec && <em class="hp-tag">{recT}</em>}</a></li>
+          <li><a href={chopper.href} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k">{r.all ? <b>ALL DAY</b> : <span><b>{r.h}</b> HOURS</span>}{r.rec && <em class="hp-tag">{r.tag}</em>}</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
         ))}
           <li><a href={chopper.href} class="hp-r"><span class="hp-r__k">MULTI-DAY</span><span class="hp-r__n">{L('泊まりで走る。2日から', 'Stay overnight. From 2 days')}</span><span class="hp-r__p">{yen(fromYen.chopperMulti)}<small>{L('から', '+')}</small></span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
         </ul>
@@ -69,7 +68,7 @@ const recT = L('おすすめ', 'BEST VALUE');
         <div class="hp-sub hp-sub--seg"><Seg group="hmprice" label={L('E-BIKE か E-MOPED', 'E-BIKE or E-MOPED')} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'emoped', t: 'E-MOPED' }]} data-seg-hash="price-emoped:emoped" /></div>
         {ev.map((c) => (
           <ul class="hp-l" data-seg-group="hmprice" data-seg-panel={c.key}>{c.cells.map((r) => (
-            <li><a href={c.href} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k"><b>{r.h}</b> HOURS</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span>{r.rec && <em class="hp-tag">{recT}</em>}</a></li>
+            <li><a href={c.href} class={r.rec ? 'hp-r is-rec' : 'hp-r'}><span class="hp-r__k">{r.all ? <b>ALL DAY</b> : <span><b>{r.h}</b> HOURS</span>}{r.rec && <em class="hp-tag">{r.tag}</em>}</span><span class="hp-r__n">{r.n}</span><span class="hp-r__p">{r.p}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
           ))}
             <li><a class="hp-r hp-r--link" href={lp('/ebike') + '#specs'}><span class="hp-r__k">{L('どちらに乗る？', 'WHICH ONE?')}</span><span class="hp-r__n">{L('E-BIKE と E-MOPED の違いを見る', 'E-BIKE and E-MOPED compared')}</span><span class="hp-r__go" aria-hidden="true">→</span></a></li>
           </ul>
@@ -87,67 +86,69 @@ const recT = L('おすすめ', 'BEST VALUE');
 </section>
 
 <style is:global>
-  /* is:global: 予約のボタン（予約のボタン）の中の字にも当てるため。名前は hp- だけ */
-  .hp { display: grid; gap: 56px; }
-  .hp-c { position: relative; display: grid; align-content: start; min-width: 0; }
+  /* is:global: 切り替え（Seg）の中にも当てるため。名前は hp- だけ
+     W220 の続き（12/23 夜・TAKE「黒くしなくていい。両方とも2個のカードに見えるような感じ。中に表というか、時間ごとのやつが書いてあるみたいな感じ」）:
+     カード2枚。頭（名前・免許・ページへ）→ 時間ごとの表（線で区切る・押すと料金へ）→ 追加できるもの → ページへのボタン。高さは2枚で同じ */
+  .hp { display: grid; gap: 24px; }
+  .hp-c { position: relative; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border: 2px solid var(--br-ink); border-radius: var(--br-r-card); background: var(--br-paper); overflow: hidden; }
   .hp-anchor { position: absolute; top: 0; }
-  /* 列の頭: 黒い板ごと、その乗り物のページへの入口 */
   .hp-top { margin: 0; }
-  .hp-door { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n s" "l s"; align-items: center; gap: 6px 14px; padding: 18px 16px; border-radius: var(--br-r-card); background: var(--br-ink); color: #fff; text-decoration: none; }
+  .hp-door { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n s" "l s"; align-items: center; gap: 6px 14px; padding: 20px 16px 18px; border-bottom: 2px solid var(--br-ink); color: var(--br-ink); text-decoration: none; }
   .hp-n { grid-area: n; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 46px; line-height: .9; text-transform: uppercase; }
-  .hp-lic { grid-area: l; font-family: var(--br-font-b), var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; }
+  .hp-lic { grid-area: l; font-family: var(--br-font-b), var(--br-font-jp); font-weight: 600; font-size: 14px; line-height: 1.4; color: var(--br-ink-2); }
   .hp-see { grid-area: s; display: inline-flex; align-items: center; gap: 10px; font-family: var(--br-font-d), var(--br-font-jp); font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; }
-  .hp-see i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--br-r-card); background: var(--br-red); font-family: var(--br-font-b); font-style: normal; font-weight: 600; font-size: 20px; transition: transform .15s ease; }
-  .hp-door:focus-visible, .hp-more:focus-visible { outline: 2px solid var(--br-red); outline-offset: 3px; }
-  .hp-sub { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 0 12px; font-family: var(--br-font-b), var(--br-font-jp); font-size: 14px; color: var(--br-ink-2); }
+  .hp-see i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--br-r-card); background: var(--br-red); color: #fff; font-family: var(--br-font-b); font-style: normal; font-weight: 600; font-size: 20px; transition: transform .15s ease; }
+  .hp-door:focus-visible, .hp-r:focus-visible { outline: 3px solid var(--br-red); outline-offset: -4px; }
+  .hp-more:focus-visible { outline: 2px solid var(--br-red); outline-offset: 3px; }
+  .hp-sub { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 16px; font-family: var(--br-font-b), var(--br-font-jp); font-size: 14px; color: var(--br-ink-2); }
   .hp-sub b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; color: var(--br-ink); }
   .hp-sub--seg .d9-seg { width: 100%; min-height: 48px; }
   .hp-sub--seg .d9-seg__b { flex: 1; min-height: 48px; font-size: 17px; }
-  .hp-l { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .hp-r { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; grid-template-areas: "k p g" "n p g"; align-items: center; gap: 5px 10px; min-height: 88px; padding: 14px 14px 14px 16px; box-sizing: border-box; border: 0; border-radius: var(--br-r-card); background: var(--br-paper); box-shadow: inset 0 0 0 1px var(--br-line-2); color: var(--br-ink); text-align: left; text-decoration: none; transition: box-shadow .15s ease; }
-  .hp-r.is-rec { box-shadow: inset 0 0 0 2px var(--br-red); }
-  .hp-tag { position: absolute; right: 0; top: 0; padding: 4px 10px; border-radius: 0 4px 0 4px; background: var(--br-red); color: #fff; font-family: var(--br-font-d), var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: .02em; }
-  .hp-r__k { grid-area: k; align-self: end; font-family: var(--br-font-d), var(--br-font-jp); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; white-space: nowrap; }
+  .hp-l { display: block; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line-2); }
+  .hp-l li + li { border-top: 1px solid var(--br-line-2); }
+  .hp-r { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; grid-template-areas: "k p g" "n p g"; align-items: center; gap: 5px 10px; min-height: 80px; padding: 12px 16px; box-sizing: border-box; color: var(--br-ink); text-align: left; text-decoration: none; transition: background .15s ease; }
+  .hp-tag { padding: 4px 8px; border-radius: 4px; background: var(--br-red); color: #fff; font-family: var(--br-font-d), var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: .02em; white-space: nowrap; }
+  .hp-r__k { grid-area: k; align-self: end; display: flex; align-items: center; gap: 8px; font-family: var(--br-font-d), var(--br-font-jp); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; white-space: nowrap; }
   .hp-r__k b { font-weight: 800; font-size: 30px; }
   .hp-r__n { grid-area: n; align-self: start; font-family: var(--br-font-b), var(--br-font-jp); font-size: 13px; line-height: 1.4; color: var(--br-ink-2); }
-  .hp-r__p { grid-area: p; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hp-r__p { grid-area: p; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hp-r.is-rec .hp-r__p { color: var(--br-red); }
   .hp-r__p small { margin-left: 3px; font-family: var(--br-font-d), var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 13px; }
   .hp-r__go { grid-area: g; justify-self: end; font-family: var(--br-font-b); font-weight: 600; font-size: 18px; line-height: 1; transition: transform .15s ease; }
   .hp-r--link { grid-template-columns: minmax(0, 1fr) 20px; grid-template-areas: "k g" "n g"; }
   html[lang="ja"] .hp-r--link .hp-r__k { font-family: var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 17px; }
-  .hp-r:focus-visible { outline: 2px solid var(--br-red); outline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) {
-    .hp-r:not(.is-rec):hover { box-shadow: inset 0 0 0 2px var(--br-ink); }
-    .hp-r.is-rec:hover { box-shadow: inset 0 0 0 3px var(--br-red); }
+    .hp-r:hover, .hp-door:hover { background: rgb(0 0 0 / .04); }
     .hp-r:hover .hp-r__go, .hp-door:hover .hp-see i { transform: translateX(4px); }
     .hp-more:hover { background: var(--br-ink); color: #fff; }
   }
-  .hp-foot { padding-top: 20px; }
+  .hp-foot { display: flex; flex-direction: column; flex: 1; padding: 18px 16px 16px; border-top: 2px solid var(--br-ink); }
   .hp-add__h { margin: 0 0 6px; font-family: var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--br-ink); }
   html:not([lang="ja"]) .hp-add__h { font-family: var(--br-font-d); font-size: 15px; letter-spacing: .06em; }
-  .hp-add { display: grid; align-content: start; margin: 0; padding: 0; list-style: none; }
+  .hp-add { display: grid; align-content: start; margin: 0 0 16px; padding: 0; list-style: none; }
   .hp-add li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 28px; font-family: var(--br-font-b), var(--br-font-jp); font-size: 15px; line-height: 1.6; color: var(--br-ink-2); }
   .hp-add b { font-weight: 700; color: var(--br-ink); font-variant-numeric: tabular-nums; }
-  .hp-more { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-top: 16px; padding: 0 20px; box-sizing: border-box; border: 2px solid var(--br-ink); border-radius: var(--br-r-card); background: var(--br-paper); color: var(--br-ink); font-family: var(--br-font-d), var(--br-font-jp); font-weight: 700; font-size: 18px; text-decoration: none; transition: background .15s ease, color .15s ease; }
+  .hp-more { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-top: auto; padding: 0 20px; box-sizing: border-box; border: 2px solid var(--br-ink); border-radius: var(--br-r-card); color: var(--br-ink); font-family: var(--br-font-d), var(--br-font-jp); font-weight: 700; font-size: 18px; text-decoration: none; transition: background .15s ease, color .15s ease; }
   .hp-c [hidden] { display: none; }
-  @media (max-width: 359px) { .hp-n { font-size: 36px; } .hp-see { font-size: 0; gap: 0; } .hp-r__p { font-size: 32px; } }
+  @media (max-width: 374px) { .hp-r__k { gap: 5px; } .hp-r__k b { font-size: 26px; } .hp-r__p { font-size: 30px; } .hp-tag { padding-inline: 5px; } .hp-r { gap: 5px 6px; } }
+  @media (max-width: 359px) { .hp-n { font-size: 36px; } .hp-see { font-size: 0; gap: 0; } }
   @media (min-width: 1024px) {
-    .hp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: start; }
-    .hp-door { padding: 22px 24px; gap: 8px 20px; }
+    .hp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: stretch; }
+    .hp-door { padding: 26px 28px 22px; gap: 8px 20px; }
     .hp-n { font-size: 68px; }
     .hp-lic { font-size: 16px; }
     .hp-see { font-size: 18px; }
     .hp-see i { width: 52px; height: 52px; font-size: 24px; }
-    .hp-sub { margin: 18px 0 14px; }
-    .hp-l { gap: 12px; }
-    .hp-r { min-height: 104px; padding: 18px 20px 18px 24px; gap: 6px 18px; }
+    .hp-sub { margin: 16px 28px; }
+    .hp-r { min-height: 92px; padding: 14px 28px; gap: 6px 18px; }
     .hp-r__k { font-size: 24px; }
-    .hp-r__k b { font-size: 40px; }
+    .hp-r__k b { font-size: 38px; }
     .hp-r__n { font-size: 15px; }
-    .hp-r__p { font-size: 54px; }
+    .hp-r__p { font-size: 48px; }
     .hp-r__p small { font-size: 15px; }
-    .hp-tag { font-size: 13px; padding: 5px 12px; }
+    .hp-r__k { gap: 14px; }
+    .hp-tag { font-size: 13px; padding: 5px 10px; }
     html[lang="ja"] .hp-r--link .hp-r__k { font-size: 20px; }
-    .hp-add { min-height: 56px; }
+    .hp-foot { padding: 22px 28px 28px; }
   }
 </style>

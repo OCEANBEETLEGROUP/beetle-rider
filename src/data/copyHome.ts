@@ -28,7 +28,7 @@ const ebikeTo: Record<string, T> = {
 
 /** E-BIKE の値段の並び（2H・4H・8H） */
 export const ebikeFare = (lang: D4Lang): FareCell[] =>
-  ebikePlans.map((c) => ({ key: c.key, k: hoursLabel(c.hours), p: yen(c.yen), d: pick(ebikeTo[c.key], lang) }));
+  ebikePlans.map((c) => ({ key: c.key, k: c.key === 'allday' ? 'ALL DAY' : hoursLabel(c.hours), p: yen(c.yen), d: pick(ebikeTo[c.key], lang) }));
 
 /** 予約の仕方の3ステップ */
 export const howSteps = (lang: D4Lang) => {

@@ -3,6 +3,7 @@ import { createClient } from 'microcms-js-sdk';
 import type { MicroCMSImage, MicroCMSListContent, MicroCMSObjectContent } from 'microcms-js-sdk';
 import { cmsSnapshot } from '../data/cmsSnapshot';
 import bikePhotos from '../data/bikePhotos.json';
+import { getFleet, fleetLarge, type FleetVehicle } from './fleet'; // W221
 
 /** 車両の写真（W192・12/23 夜 TAKE「画質荒いから、使うならドライブのしゃしんから」）: Drive の元の写真から作った物（scripts/build_bike_photos.py・3サイズ）に差し替える。横 3:2・1枚目が表紙 */
 const bikeImgs = (slug: string): MicroCMSImage[] => Array.from({ length: (bikePhotos as Record<string, number>)[slug] ?? 0 }, (_, i) => ({ url: `/assets/bikes/${slug}-${i + 1}@1920.webp`, width: 1920, height: 1280 }));
@@ -55,6 +56,8 @@ export type Vehicle = {
   bokunMultiDayId?: string;
   status?: string[];
   order: number;
+  /** W221: 管理画面の「写真・スペック」の中身（縦の写真・差し替えの印） */
+  fleet?: FleetVehicle;
   /** microCMS公開終了日時（公開終了アイテムはAPIキーによっては返るため必ず除外に使う） */
   closedAt?: string;
 } & MicroCMSListContent;
@@ -101,7 +104,21 @@ export async function getVehicles() {
   }), () => cmsSnapshot.vehicles as any);
   // sys-prices（2026-12-18）: 値段は予約システムが正。microCMS の dayRidePrice・multiDayPrice は使わず、src/data/prices.ts の値で上書きする
   //   （8 台とも同じ値段・予約の値段とサイトの値段をずらさない）
-  return { ...r, contents: r.contents.map((v) => ({ ...v, ...(bikeImgs(v.slug).length ? { thumbnail: bikeImgs(v.slug)[0], gallery: bikeImgs(v.slug).slice(1) } : {}), dayRidePrice: chopperDay[0].yen, multiDayPrice: chopperMulti[0].yen })) };
+  // W221: 写真・スペック・名前・公開は予約システムの管理画面が正。microCMS の控えは、あちらに無い項目（Bokun の id など）だけに使う
+  const fleet = await getFleet();
+  const base = r.contents.map((v) => ({ ...v, ...(bikeImgs(v.slug).length ? { thumbnail: bikeImgs(v.slug)[0], gallery: bikeImgs(v.slug).slice(1) } : {}), dayRidePrice: chopperDay[0].yen, multiDayPrice: chopperMulti[0].yen }));
+  const img = (p: FleetVehicle['photos'][number]): MicroCMSImage => ({ url: fleetLarge(p), width: p.width, height: p.height });
+  const contents = fleet.filter((f) => f.photos.length || base.some((v) => v.slug === f.slug)).map((f, i): Vehicle => {
+    const b = base.find((v) => v.slug === f.slug);
+    return {
+      ...(b ?? { id: f.slug, createdAt: '', updatedAt: '', publishedAt: '', revisedAt: '', dayRidePrice: chopperDay[0].yen, multiDayPrice: chopperMulti[0].yen }),
+      slug: f.slug, name: f.name, base: f.base ?? b?.base ?? '', engine: f.engine ?? undefined, transmission: f.transmission ?? undefined, fuelTank: f.fuel_tank ?? undefined, tires: f.tires ?? undefined,
+      style: f.frame === 'suspension' ? 'Stock' : 'Chopper', builder: f.builder ?? undefined, painter: f.painter ?? undefined,
+      ...(f.photos.length ? { thumbnail: img(f.photos[0]), gallery: f.photos.slice(1).map(img) } : { thumbnail: b!.thumbnail, gallery: b!.gallery }),
+      status: b?.status?.[0] === 'hidden' ? b.status : [f.status], order: b?.order ?? 100 + i, fleet: f,
+    };
+  }).sort((a, b) => a.order - b.order);
+  return { ...r, contents, totalCount: contents.length };
 }
 
 /** Destinations, optionally filtered by category */

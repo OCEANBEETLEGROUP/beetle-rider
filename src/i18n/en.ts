@@ -78,8 +78,8 @@ export default {
   'ebike.plans.cruise.price': yen(ebikePlans[1].yen),
   'ebike.plans.cruise.desc': 'Explore Kamakura at your pace',
   'ebike.plans.cruise.badge': 'POPULAR',
-  'ebike.plans.allday.name': 'ALL DAY RIDE',
-  'ebike.plans.allday.time': 'MAX 8 Hours',
+  'ebike.plans.allday.name': 'ALL DAY',
+  'ebike.plans.allday.time': 'Until 19:00',
   'ebike.plans.allday.price': yen(ebikePlans[2].yen),
   'ebike.plans.allday.desc': 'The ultimate freedom',
 

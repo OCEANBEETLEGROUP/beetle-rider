@@ -154,15 +154,13 @@ export const townSpots: Place10[] = [
 const zushiE: Place10 = { ...chopperPlaces.find((p) => p.id === 'hayama')!, id: 'zushi', time: from('20分', '20 min'), plan: eb(1) };
 export const ebikeMap: Place10[] = [...homeEbike, ...townSpots, zushiE].map((p) => ({ ...p, g: p.id }));
 
-/** ホームと SPOTS の E-BIKE の7枚（W154）。鎌倉高校前と大仏が2マス＝9マス＝3列×3段。7枚目は鎌倉のページ（W148） */
+/** ホームと SPOTS の E-BIKE の7枚（W154）。鎌倉高校前と大仏が2マス＝9マス＝3列×3段。7枚目は報国寺 */
 const ebs = (id: string): Place10 => homeEbike.find((p) => p.id === id)!;
 export const ebikeSpots: Place10[] = [
   { ...big(ebs('crossing')), src: '/assets/d9/dest/kama_crossing.webp', srcset: '/assets/d9/dest/kama_crossing.webp 1000w, /assets/d9/dest/kama_crossing@1600.webp 2000w', pos: '26% 40%', alt: { ja: '夕方の鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea at dusk' } }, tall(ebs('daibutsu')),
   ebs('hachimangu'), ebs('yuigahama'),
   ebs('hasedera'), ebs('enoshima'),
-  { id: 'kamakura', href: '/kamakura', ...d9('kama_enoden'), pos: '40% 50%', name: { ja: '鎌倉をひとまわり', en: 'All of Kamakura' },
-    desc: { ja: '寺と海を1日で。まわり方と値段を1ページにまとめました。', en: 'Temples and the sea in one day. The route and prices on one page.' },
-    time: { ja: '店を出てすぐ', en: 'Right outside the shop' }, plan: eb(2), alt: { ja: '海沿いの駅に入る江ノ電', en: 'An Enoden train at a station by the sea' } },
+  townSpots[0], // 報国寺（12/23 夜・TAKE「オール・オブ・鎌倉はいらない」＝/kamakura のカードを外した。ページは残す）
 ];
 
 /** PlaceCard に渡す形にする */
@@ -176,5 +174,6 @@ export const card10 = (p: Place10, lang: 'ja' | 'en', lp: (path: string, l: 'ja'
   };
 };
 
-/** SPOTS の E-BIKE の13枚（W188）。7枚（9マス）＋鎌倉の6か所＝15マス＝3列×5段 */
-export const spotsEbike: Place10[] = [...ebikeSpots, ...townSpots];
+/** SPOTS の E-BIKE の12枚（W188・12/23 夜 TAKE「報国寺を2段に」）。報国寺を縦2マス＝15マス＝3列×5段。竹の写真の2枚（報国寺・英勝寺）は離す */
+const tw = (id: string): Place10 => townSpots.find((p) => p.id === id)!;
+export const spotsEbike: Place10[] = [...ebikeSpots.slice(0, 4), tall(tw('hokokuji')), ebs('hasedera'), ebs('enoshima'), tw('komachi'), tw('zeniarai'), tw('engakuji'), tw('inamura'), tw('eishoji')];
