@@ -1,51 +1,40 @@
 ---
 /**
- * DestinationPage：行き先のページ（/hakone/・/fuji/・/night-run/ と英語）
- * /touring を廃止し、行き先ごとに魅力を伝える専用ページに分割（TAKE指示 2026-07-07）。車両の棚は microCMS getVehicles() 由来。
- * 2026-12-21 夜（d8・DESIGN_BRIEF 5-5 の 2・紙の地）: 区画の順は前のまま、地と部品を d8 に替えた。前の歴史（r7・段 4・d5・d7）は git の履歴に。
- *   上から: パンくず → 1 トップ（写真の上に 鎌倉からの時間・行き先の名前・札の1行・予約。幕は下半分だけ）→ 2 タブ（6つ・右に値段と小さい予約）→
- *   3 ABOUT #route（7:5＝左に語り・右に要点の行）→ 4 PRICE #price（帯の色・白い面2枚・込みと足すとき・Details）→ 5 THE SPOTS #spots（4つの字の列）→
- *   6 ON THE ROAD #care（D8Steps＝chopper/DestCare）→ 7 PICK YOUR RIDE #pick（車両の棚）→ 8 免許 #licenseCheck（帯の色・LicenseCard variant="d8"）→
- *   9 GOOD TO KNOW（開く行2つ）→ 10 予約の流れ（D8BookFlow）と締めの1行 → 11 DM #ask → 下のバー
- *   直す回2（REVIEW1_chopper 高1・高2・中7）: D8Cta を外した／THE RIDE は左に走りの写真・右に文と事実（7:5）／THE SPOTS の字を大きく／富士のトップは fuji2
- *   ・変えていないもの: DATA の文と数（語り・場所・要点の行・planNote）・<title> と説明・行き先ごとの値段の長さ（plansD5）と予約の行き先（箱根は 8時間を選んだ状態）・車両の棚の FleetTile
- *   ・外した物: 写真の右上の縦書きの明朝の看板（箱根・富士・首都高。飾り。明朝は E-BIKE の「鎌倉散策」だけ＝4-3）・距離の数が増える動き（4-9 の 8）・AppProgress（D8BookFlow に）・AppClose（D8Cta に）
- *   ・富士のトップの写真は明るくした版（home/d8/fuji・写真の係）。OGP は前の写真のまま
+ * DestinationPage：行き先のページ9つ（箱根・富士・東京の夜・横浜・大黒・江ノ島・逗子葉山・横須賀・下田と英語・12/23 W114）
+ *   中身は全部 src/data/destinations10.ts（文・写真・道のり・長さ）。名前と時間は places10.ts、値段は prices.ts。ここは並べ方だけ。
+ *   上から: パンくず → トップ（写真の上に 時間・名前・1行・予約）→ タブ → THE RIDE（文と要点／写真＋鎌倉からの道のり）→ THE SPOTS（大きい写真1枚＋4つの場所。写真の無い行き先は4つを横に）
+ *   → PRICE（この行き先に合う長さ3枚・/chopper/ と同じカード）→ ON THE ROAD（気をつける3つ）→ 車両の棚 → 免許（短い形）→ 予約の流れ → MORE PLACES（ほかの行き先3枚）→ DM → 下のバー
+ *   前の版（d9 まで）は git の履歴に。
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LicenseCard from '../../components/chopper/LicenseCard.astro';
 import AppIbtn from '../../components/app/AppIbtn.astro';
 import AppBar from '../../components/app/AppBar.astro';
 import AppCrumb from '../../components/app/AppCrumb.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
 import AppBook from '../../components/app/AppBook.astro';
+import BookButton from '../../components/BookButton.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
-import DestCare from '../../components/chopper/DestCare.astro';
-import D8Section from '../../components/d8/D8Section.astro';
-import D8Head from '../../components/d8/D8Head.astro';
-import D8BookFlow from '../../components/d8/D8BookFlow.astro';
-import PriceRows from '../../components/d9/PriceRows.astro';
+import HowToBook10 from '../../components/chopper/HowToBook10.astro';
 import PlaceCard from '../../components/d9/PlaceCard.astro';
 import Picto from '../../components/d9/Picto.astro';
-import Steps from '../../components/d9/Steps.astro';
 import LicenseCheck from '../../components/d9/LicenseCheck.astro';
 import Ask from '../../components/d9/Ask.astro';
-import { d9ph } from '../../data/d9photos';
-import { d8BookFlow, d9BookSteps } from '../../data/bookingSteps';
 import { bookingHomeUrl } from '../../lib/booking';
-import { dm } from '../../data/d4copy';
-import { chopperDay, chopperMulti, fromYen, yen as yenP, yen, extras, perDay } from '../../data/prices';
+import { chopperDay, chopperMulti, yen, perDay } from '../../data/prices';
 import { getVehicles } from '../../lib/microcms';
+import { frameLabel } from '../../data/frame';
+import { dest10, type DestId } from '../../data/destinations10';
+import { place10, card10 } from '../../data/places10';
 import { getLangFromUrl, localePath } from '../../i18n/config';
-import { t } from '../../i18n/index';
-import { noDash as noDashFor } from '../text/noDash';
 
-interface Props {
-  dest: 'hakone' | 'fuji' | 'nightrun';
-}
+interface Props { dest: DestId }
 const { dest } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
+const D = dest10[dest];
+const nb = (t: string) => t.replace(/(\d)-(day|hour)/g, '$1\u2060-\u2060$2');   // 「2-day」を行の途中で折らない
+const P = place10(D.place);
 
 const { contents: vehiclesRaw } = await getVehicles();
 // メンテナンス中も表示する（TAKE指示 2026-07-10）。hidden(COMING SOON)のみ除外
@@ -58,399 +47,280 @@ const vehicles = vehiclesRaw
     img: (v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].url : v.thumbnail.url) + '?w=800&q=80',
     imgW: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].width : v.thumbnail.width,
     imgH: v.slug === 'one' && v.gallery?.[0] ? v.gallery[0].height : v.thumbnail.height,
-    kind: v.style === 'Stock' ? 'Stock' : `Hard Tail ${v.style || 'Chopper'}`,
+    kind: frameLabel(v.style, lang),
     status: v.status?.[0] || 'active',
     maintenance: (v.status?.[0] || 'active') === 'maintenance',
   }));
-// スマホの下のバーの CHOPPER の値段: prices.ts の 4時間（CHOPPER の一覧の「¥28,000〜 / 4H」と同じ出し方）
-const dayPrices = vehicles.map((v) => v.day).filter((n): n is number => typeof n === 'number' && n > 0);
-const minDay = dayPrices.length ? Math.min(...dayPrices) : fromYen.chopper; // sys-prices
 
-type Spot = { name: string; desc: string };
-type D = {
-  metaTitle: string; metaDesc: string;
-  tag: string; title: string; intro: string;
-  hero: string;
-  spots: Spot[];
-  facts: string[];
-  planNote: string;
-};
-
-const DATA: Record<string, { ja: D; en: D }> = {
-  hakone: {
-    ja: {
-      metaTitle: '箱根ツーリング｜ターンパイクと温泉｜BEETLE RIDER 鎌倉',
-      metaDesc: '鎌倉からチョッパーで箱根へ。ターンパイクのワインディング、大観山の絶景、タトゥーOKの天山湯治郷。日帰りでも1泊でも。',
-      tag: '温泉・日帰りできます',
-      title: 'HAKONE',
-      intro: '134号線を西へ約45km。海を離れて峠に入り、ターンパイクを上ると、芦ノ湖と相模湾が見えます。日帰りで温泉に入って帰ることも、湖のそばに1泊することもできます。',
-      hero: '/assets/route/HAKONE.webp',
-      spots: [
-        { name: '箱根ターンパイク', desc: '全長約14km、標高1,000mまで上る有料の道です。朝がおすすめです。' },
-        { name: '大観山展望台', desc: 'ターンパイクの頂上で、富士山と芦ノ湖が見えます。週末の朝はバイクが並びます。' },
-        { name: '天山湯治郷', desc: '山あいの日帰り温泉。タトゥーがあっても入れます。' },
-        { name: '芦ノ湖', desc: '泊まるなら湖のそばへ。朝は静かな湖と富士が見えます。' },
-      ],
-      facts: ['鎌倉から片道 約45km・90分', 'ターンパイクなどの料金所は、現金も持っていってください', '日帰りは8時間。泊まるなら2日のプランです'],
-      planNote: '日帰りは8時間、泊まるなら2日のプランで予約します。<span class="hm-nw">5日以上前</span>は無料でキャンセルできます。',
-    },
-    en: {
-      metaTitle: 'Hakone by Chopper: Turnpike & Onsen｜BEETLE RIDER Kamakura',
-      metaDesc: 'Ride from Kamakura to Hakone: the Turnpike climb, Taikanzan lookout, tattoo-friendly Tenzan onsen. Day trip or overnight.',
-      tag: 'ONSEN · DAY TRIP OK',
-      title: 'HAKONE',
-      intro: 'Forty-five kilometers west on Route 134, then the road leaves the sea and climbs. Up the Turnpike, Lake Ashi and Sagami Bay spread out below. Soak in an onsen and ride home, or stay the night by the lake.',
-      hero: '/assets/route/HAKONE.webp',
-      spots: [
-        { name: 'Hakone Turnpike', desc: 'A 14km toll road that climbs to 1,000m. Best in the morning.' },
-        { name: 'Taikanzan Lookout', desc: 'The top of the Turnpike, with Mt. Fuji over Lake Ashi. Riders gather here on weekend mornings.' },
-        { name: 'Tenzan Tojikyo', desc: 'A day-use hot spring in the hills. Guests with tattoos are welcome.' },
-        { name: 'Lake Ashi', desc: 'Staying overnight? Sleep by the lake. Calm water and Mt. Fuji at dawn.' },
-      ],
-      facts: ['About 45km, 90 min one way from Kamakura', 'Carry cash: some toll gates are cash-only', 'Day trip: 8 hours. Stay the night: 2-day plan.'],
-      planNote: 'Day trip: 8 hours. Staying overnight: the 2-day plan. Free cancellation 5 or more days before.',
-    },
-  },
-  fuji: {
-    ja: {
-      metaTitle: '富士ツーリング 1泊2日｜BEETLE RIDER 鎌倉',
-      metaDesc: '鎌倉からチョッパーで富士五湖へ。河口湖・大石公園、山中湖パノラマ台、本栖湖。',
-      tag: '1泊2日',
-      title: 'MT. FUJI',
-      intro: '箱根を越えた先に富士山があります。夕方に湖に着き、観光バスが来る前の早朝に湖のまわりを走ります。',
-      hero: '/assets/route/MT FUJI VIEW.webp',
-      spots: [
-        { name: '河口湖・大石公園', desc: '湖の向こうに富士が見える定番の場所です。早朝は逆さ富士が見られることがあります。' },
-        { name: '山中湖パノラマ台', desc: '湖と富士を見下ろす高台です。夕方がおすすめです。' },
-        { name: '本栖湖', desc: '前の千円札の裏の富士は、ここから見た形です。五湖でいちばん静かな湖です。' },
-        { name: '忍野八海', desc: '富士の湧き水が池になった集落です。冷たい水と蕎麦でひと休みできます。' },
-      ],
-      facts: ['鎌倉から片道 約100km・2時間から（箱根経由）', '料金所と山のあたりは、現金も持っていってください', '2日のプランから（1泊2日・2泊3日）'],
-      planNote: '富士は2日のプラン（1泊2日から）で予約します。<span class="hm-nw">5日以上前</span>は無料でキャンセルできます。',
-    },
-    en: {
-      metaTitle: 'Mt. Fuji Overnight Tour by Chopper｜BEETLE RIDER Kamakura',
-      metaDesc: 'Ride from Kamakura to the Fuji Five Lakes: Oishi Park, Lake Yamanaka Panorama-dai, Lake Motosu.',
-      tag: 'OVERNIGHT · 2 DAYS',
-      title: 'MT. FUJI',
-      intro: 'Mt. Fuji is just past Hakone. Reach the lake by evening and ride the shore at dawn, before the tour buses arrive.',
-      hero: '/assets/route/MT FUJI VIEW.webp',
-      spots: [
-        { name: 'Lake Kawaguchi · Oishi Park', desc: 'The classic view of Mt. Fuji over the lake. Early mornings can bring a mirror reflection.' },
-        { name: 'Yamanaka Panorama-dai', desc: 'A hilltop over Lake Yamanaka and Mt. Fuji. Best at dusk.' },
-        { name: 'Lake Motosu', desc: 'The Fuji on the old ¥1,000 bill is drawn from here. The quietest of the five lakes.' },
-        { name: 'Oshino Hakkai', desc: "Ponds fed by Mt. Fuji's spring water. Stop for cold water and soba." },
-      ],
-      facts: ['About 100km, 2 hours or more from Kamakura via Hakone', 'Carry cash for tolls and mountain areas', 'The 2-day plan or longer'],
-      planNote: 'Fuji: the 2-day plan or longer. Free cancellation 5 or more days before.',
-    },
-  },
-  nightrun: {
-    ja: {
-      metaTitle: 'TOKYO NIGHT RUN｜夜の首都高を走る｜BEETLE RIDER 鎌倉',
-      metaDesc: '鎌倉からチョッパーで夜の首都高へ。横浜みなとみらい、ベイブリッジ、湾岸線、C1環状線、銀座の光、大黒PA。1泊2日のナイトラン。',
-      tag: 'ナイトラン・1泊2日',
-      title: 'TOKYO NIGHT RUN',
-      intro: '日が落ちてからが本番です。みなとみらいの光を背にベイブリッジを渡り、ビルの谷間を縫う C1、汐留の高架へ。夜の東京を、自分のペースで走ります。',
-      hero: '/assets/chopper/promo/SHUTOKO_NIGHT.webp',
-      spots: [
-        { name: 'C1 環状線', desc: '東京の中心を回る全長14.8kmの環状線です。ビルの谷間とトンネルが続きます。' },
-        { name: '銀座・汐留の谷間', desc: '高いビルの間を通る高架の区間です。頭の上をネオンが流れます。' },
-        { name: 'ベイブリッジ', desc: '横浜港の上を渡る橋です。後ろにみなとみらいの光が見えます。' },
-        { name: '大黒PA', desc: '湾岸線の有名な集合スポット。深夜、日本中のカスタムカーとバイクが集まります。コーヒー1杯で、東京の車文化を最前列で見られます。' },
-      ],
-      facts: ['鎌倉から横浜を通って C1 まで約60km', '車両に ETC はありません。料金所は緑の「一般」のレーンで、現金かカードで払います。', '帰りは深夜になります。1泊2日で借りてください。', 'タンデムでは C1（都心環状線）を走れません（二人乗り禁止の区間）。'],
-      planNote: '夜に出て深夜に戻るので、2日のプランで予約します。',
-    },
-    en: {
-      metaTitle: 'TOKYO NIGHT RUN: Shuto Expressway After Dark｜BEETLE RIDER Kamakura',
-      metaDesc: 'Ride the Shuto Expressway at night: Yokohama lights, the Bay Bridge, the Bayshore Route, the C1 loop, Ginza canyons and Daikoku PA. An overnight night run.',
-      tag: 'NIGHT RUN · OVERNIGHT / 2 DAYS',
-      title: 'TOKYO NIGHT RUN',
-      intro: 'It starts when the sun goes down. Cross the Bay Bridge with the lights of Minato Mirai behind you, then follow the C1 loop between the towers and the elevated curves of Shiodome. Tokyo at night, at your own pace.',
-      hero: '/assets/chopper/promo/SHUTOKO_NIGHT.webp',
-      spots: [
-        { name: 'The C1 Loop', desc: 'A 14.8km loop around central Tokyo. Building canyons and tunnels all the way.' },
-        { name: 'Ginza & Shiodome Canyons', desc: 'Elevated sections between the towers, with neon overhead.' },
-        { name: 'The Bay Bridge', desc: "The crossing over Yokohama harbor, with Minato Mirai's lights behind you." },
-        { name: 'Daikoku PA', desc: 'The famous meeting spot on the Bayshore Route. Late at night, custom cars and bikes from all over Japan gather here. One coffee, front-row seats.' },
-      ],
-      facts: ['Kamakura to Yokohama to the C1: about 60km', 'The bikes have no ETC. Use the GREEN 一般 (General) lane and pay by cash or card.', 'You return late at night. Rent for 2 days.', 'No two-up riding on the C1 loop (passengers are not allowed on that section).'],
-      planNote: 'You go out at dusk and return after midnight, so book the 2-day plan.',
-    },
-  },
-};
-
-const L = DATA[dest][en ? 'en' : 'ja'];
-// d5（一覧の 32）: 料金所とガソリンは On The Road だけ＝ここは免許とキャンセルの2つ
-const faqSubset = ['license', 'cancel'] as const;
-// d5（FOUNDATION 4-5）: 値段の白いカード（この行き先に合う長さ）・車両のカードの値段・予約の行き先
+const book = L('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
 const bookDay = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const bookMulti = { cls: 'chopper' as const, plan: 'chopper-multiday', lang };
-const m2 = chopperMulti[0], m3 = chopperMulti[1];
-const plansD5 = dest === 'hakone'
-  ? [
-      { name: '8 HOURS', price: yenP(chopperDay[2].yen), text: en ? 'A day trip.' : '日帰りで。', target: { ...bookDay, hours: 8 } },
-      { name: '2 DAYS', price: yenP(m2.yen), text: en ? `One night. ${yenP(perDay(m2))} per day.` : `1泊2日。1日あたり ${yenP(perDay(m2))}。`, target: bookMulti },
-    ]
-  : dest === 'fuji'
-  ? [
-      { name: '2 DAYS', price: yenP(m2.yen), text: en ? `One night. ${yenP(perDay(m2))} per day.` : `1泊2日。1日あたり ${yenP(perDay(m2))}。`, target: bookMulti },
-      { name: '3 DAYS', price: yenP(m3.yen), text: en ? `Two nights. ${yenP(perDay(m3))} per day.` : `2泊3日。1日あたり ${yenP(perDay(m3))}。`, target: bookMulti },
-    ]
-  : [
-      // 直しの回（review_A 13）: 東京の夜も富士と同じ2枚に（右に浮いていた1行は外した）
-      { name: '2 DAYS', price: yenP(m2.yen), text: en ? `One night. Go out at dusk, return the next day. ${yenP(perDay(m2))} per day.` : `1泊2日。夜に出て、返すのは次の日。1日あたり ${yenP(perDay(m2))}。`, target: bookMulti },
-      { name: '3 DAYS', price: yenP(m3.yen), text: en ? `Two nights. ${yenP(perDay(m3))} per day.` : `2泊3日。1日あたり ${yenP(perDay(m3))}。`, target: bookMulti },
-    ];
-const fleetPrice = dest === 'hakone' ? `${yenP(chopperDay[2].yen)} / 8H` : `${yenP(m2.yen)} / 2 DAYS`;
-const destTabs = [
-  // FIX_r2 A6: ABOUT（#route）は最初の画面がそれなので外した＝5つで 390 に近く収まる
-  { label: 'PRICE', href: '#price' },
+const plans = D.plans.map((x) => {
+  if (x.h) {
+    const r = chopperDay.find((c) => c.hours === x.h)!;
+    return { n: x.h, u: 'HOURS', yen: r.yen, t: x.t[lang], per: '', target: { ...bookDay, hours: x.h }, short: `${yen(r.yen)} / ${x.h}H` };
+  }
+  const r = chopperMulti.find((c) => c.days === x.d)!;
+  return { n: x.d!, u: 'DAYS', yen: r.yen, t: x.t[lang], per: L(`1日あたり 約${yen(perDay(r))}`, `About ${yen(perDay(r))} a day`), target: bookMulti, short: `${yen(r.yen)} / ${x.d} DAYS` };
+});
+const first = plans[0];
+const guide = localePath('/chopper/ride-guide', lang) + '/';
+const tabs = [
+  { label: 'THE RIDE', href: '#route' },
   { label: 'SPOTS', href: '#spots' },
-  { label: 'ON THE ROAD', href: '#care' },
+  { label: 'PRICE', href: '#price' },
   { label: 'MACHINES', href: '#pick' },
   { label: 'LICENSE', href: '#licenseCheck' },
 ];
-const crumbName = { hakone: 'HAKONE', fuji: 'MT. FUJI', nightrun: 'TOKYO NIGHT RUN' }[dest];
-// d5 直し（別の目 12）: 頭に「チョッパーで行く」を出す（時間は地図の字と同じ）
-const TIME_TAG = en ? { hakone: 'BY CHOPPER FROM KAMAKURA · 90 MIN', fuji: 'BY CHOPPER FROM KAMAKURA · 2 HRS', nightrun: 'BY CHOPPER FROM KAMAKURA · 70 MIN' }[dest] : { hakone: '鎌倉からチョッパーで90分', fuji: '鎌倉からチョッパーで2時間', nightrun: '鎌倉からチョッパーで70分' }[dest];
-const bookFirst = dest === 'hakone' ? { ...bookDay, hours: 8 } : bookMulti;   // 直しの回（review_A 2・check_ops）: 箱根は 8時間を選んだ状態で
-// 終わりの締めの面（AppClose）: 行き先に合う値段と行き先（review_A 1）
-const closeLine = dest === 'hakone'
-  ? (en ? `${yenP(chopperDay[2].yen)} / 8H for a day trip. Free cancellation 5 or more days before.` : `日帰りの8時間で ${yenP(chopperDay[2].yen)}。5日以上前は無料でキャンセルできます。`)
-  : (en ? `From ${yenP(m2.yen)} / 2 days. Free cancellation 5 or more days before.` : `1泊2日 ${yenP(m2.yen)} から。5日以上前は無料でキャンセルできます。`);
-const bookLabel = en ? 'CHECK OPEN DATES' : '空いてる日を見る';   // 直す回18: 入口の字はサイトで1つ（今はこのページで使っていない）
-const fromDest = dest === 'hakone' ? (en ? `FROM ${yenP(chopperDay[2].yen)}` : `${yenP(chopperDay[2].yen)}〜`) : (en ? `FROM ${yenP(m2.yen)}` : `${yenP(m2.yen)}〜`);
-
-
-// ---- 見た目だけの足しもの（2026-11-29・EC とそろえた回）。上の DATA の文は1文字も変えていない ----
-// 縦書きの明朝の看板（行き先の日本語の名前）。写真の右上に置く
-const SIGN = { hakone: '箱根', fuji: '富士', nightrun: '首都高' }[dest];
-// 事実の行（点線）の左の小さい英字。右は DATA の facts をそのまま
-const FACT_LABELS = {
-  hakone: ['Distance', 'Cash', 'Plan'],
-  fuji: ['Distance', 'Cash', 'Plan'],
-  nightrun: ['Route', 'Tolls', 'Plan', 'Tandem'],
-}[dest];
-// 2026-12-01: 遊び心 2 以上で出していた手書きの一言（ride first. onsen after.／stay the night.／after dark only.）は外した（新しく作った言葉。決まりのようにも読めた）
-// 事実の行の文は1文字も変えず、「MULTI-DAY」の途中（ハイフン）で行が折れないように包むだけ（スマホで「MULTI- / DAYプラン」になっていた）
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const keepWords = (s: string) => esc(s).replace(/\b([A-Za-z0-9]+-[A-Za-z0-9]+)\b/g, '<span class="dp-nw">$1</span>')   // MULTI-DAY・cash-only・2-day をハイフンで折らない
-  // 12/10 直しの2回目（別の目・LEAD E）: 日本語の区切りの記号を行末に残さない＝「約45km・90分」「約100km・2時間〜」「現金/カード」「（1泊2日〜）」「1泊2日」を1つの塊に（字は同じ）
-  .replace(/(約\d+km・\d+(?:分|時間〜))/g, '<span class="dp-nw">$1</span>')
-  .replace(/(現金\/カード)/g, '<span class="dp-nw">$1</span>')
-  .replace(/(（1泊2日〜）|1泊2日(?!〜))/g, '<span class="dp-nw">$1</span>');   // d8: 距離の数が増える動きは外した（4-9 の 8）
-// FAQ の答え（i18n）のダッシュは、出すときだけ外す（共通の部品 ../text/noDash: 数の間の「–」は範囲＝英語は to・日本語は〜／文の中の「—」は英語は「: 」か「, 」・日本語は「：」）
-const noDash = (s: string) => noDashFor(s, lang);
-// ---- d8（12/21 夜）: ここから下で使う物 ----
-const LL = (ja: string, e: string) => (en ? e : ja);
-const book8 = LL('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
-const heroImg = dest === 'fuji' ? '/assets/home/d8/fuji2.webp' : L.hero;   // 直す回2（REVIEW1 中7）: 富士は明るい fuji2（青い海と雪の富士・/chopper/ のカードと同じ）
-// 直す回2（REVIEW1 高2）: THE RIDE の左に走っている自社の写真1枚（public/assets/chopper/promo/ の今ある物から。トップと同じ写真は使わない）
-const RIDE_PH = {
-  // 直す回3（REVIEW2_chopper_info 中6）: 箱根は BEETLE RUN（2026-12-08・鎌倉から箱根）の動画から抜いた箱根の山の道の写真（after-run/d8/run-05・自社）。写真の下に場所の1行
-  hakone: { src: '/assets/after-run/d8/run-05.webp', w: 1600, h: 900, pos: '50% 50%', alt: { ja: '箱根の山の道を列になって走るチョッパー', en: 'A line of choppers on a mountain road in Hakone' }, cap: { ja: '箱根の山の道。BEETLE RUN（2026年12月8日）', en: 'A mountain road in Hakone. BEETLE RUN, Dec 8, 2026.' } },
-  // FIX_r1 A8: 富士・夜は行き先そのものの自社の写真がまだ無い＝写真の下に「何の写真か」を必ず書く（朝の報告で写真を頼む）
-  fuji: { src: '/assets/chopper/promo/2512080008.webp', w: 4500, h: 3000, pos: '50% 40%', alt: { ja: '江ノ島と富士山を背に並んだチョッパー', en: 'Choppers lined up with Enoshima and Mt. Fuji behind' }, cap: { ja: '出発は鎌倉の海沿いから。江ノ島の向こうに、これから向かう富士。', en: 'You start on the Kamakura coast, with Mt. Fuji ahead past Enoshima.' } },
-  // FIX_r2 A3: 夜の話の区画に昼の写真は置かない（要点4行で成り立つ・上の写真は夜の高架・すぐ下の THE SPOTS に夜の写真2枚）。夜の出発か夜の PA の自社の写真が来たらここに戻す
-  nightrun: null as null | { src: string; w: number; h: number; pos: string; alt: { ja: string; en: string }; cap?: { ja: string; en: string } },
-  nightrun_day: { src: '/assets/chopper/promo/IMG_9513_1.webp', w: 1920, h: 1280, pos: '50% 60%', alt: { ja: '海沿いの道を列になって走るチョッパー', en: 'A line of choppers on the coast road' }, cap: { ja: '出発は鎌倉の海沿いから（写真は昼）。横浜を抜けて C1 へ。', en: 'You start on the Kamakura coast (shot by day), then through Yokohama to the C1.' } },
-}[dest];
-const heroPos = dest === 'hakone' ? '50% 45%' : '50% 55%';
-// ---- d9（12/22 夜・設計書 3-5 D1〜D8・係1）----
-// D1 上の写真（Unsplash・設計書 8章 8）: 箱根 hak_torii／富士 fuji_snow／夜 night_elev
-const HERO9 = d9ph('dest', { hakone: 'hak_torii', fuji: 'fuji_snow', nightrun: 'night_elev' }[dest]);
-// D2 要点の行のピクト（距離・現金・プラン・タンデム）
-const FACT_ICONS = { hakone: ['road', 'tag', 'clock'], fuji: ['road', 'tag', 'clock'], nightrun: ['road', 'toll', 'clock', 'ng'] }[dest];
-// D3 値段の行（C3 と同じ行の形で2行）
-const priceRows9 = plansD5.map((p, i) => ({ k: p.name, n: p.text, p: p.price, rec: i === 0, target: p.target }));
-// D4 THE SPOTS: 写真 PM 2枚（写っている場所の名前だけ）＋ 4つの字の行（DATA のまま）
-// FIX_r1 A8: 写真の名前は下の字の行の場所に合わせる（写っている物と合う名前だけ）。写真にした場所は字の行から外す（同じ場所を2回言わない）
-const SPOT_PH = {
-  hakone: [{ n: 'hak_lake', t: LL('芦ノ湖', 'Lake Ashi'), drop: 3 }, { n: 'hak_mtn', t: LL('大涌谷', 'Owakudani') }],
-  fuji: [{ n: 'fuji_sunrise', t: LL('河口湖', 'Lake Kawaguchi'), drop: 0 }, { n: 'fuji_a', t: LL('新倉山の五重塔', 'Chureito Pagoda') }],
-  nightrun: [{ n: 'night_hwy', t: LL('C1 環状線', 'The C1 Loop'), drop: 0 }, { n: 'night_trail', t: LL('銀座・汐留の谷間', 'Ginza & Shiodome'), drop: 1 }],
-}[dest] as { n: string; t: string; drop?: number }[];
-const spotRows = L.spots.filter((_, i) => !SPOT_PH.some((x) => x.drop === i));
-// D5 ON THE ROAD: 3つの行のリンク（料金所・ガソリン・現金）。赤い字は各1行まで。くわしくはライドガイドへ
-const guide9 = localePath('/chopper/ride-guide', lang) + '/';
-const road9 = [
-  { i: 'toll', t: LL('料金所', 'Toll gates'), d: LL('ETC は無い。緑の「一般」で、現金かカード。', 'No ETC. GREEN 一般 lane, cash or card.'), w: LL('紫の ETC には入らない。', 'Never the PURPLE ETC lane.'), h: guide9 + '#toll' },
-  { i: 'fuel', t: LL('ガソリン', 'Fuel'), d: LL('タンクは小さい（6〜8.5L）。こまめに入れる。', 'Small tank (6 to 8.5 L). Fill up often.'), w: LL('ハイオク（黄色のノズル）だけ。', 'High-octane only: the YELLOW nozzle.'), h: guide9 + '#fuel' },
-  // FIX_r1 A8: 夜は3つ目に「タンデムは C1 を走れない」（DATA の facts と同じ事実）
-  ...(dest === 'nightrun' ? [{ i: 'ng', t: LL('タンデム', 'Two-up'), d: LL('二人乗りは C1（都心環状線）を走れない。', 'No passengers on the C1 loop.'), w: '', h: guide9 }] : [{ i: 'tag', t: LL('現金を持つ', 'Carry cash'), d: dest === 'fuji' ? LL('箱根・富士方面は、カードが使えない料金所や店がある。', 'Some toll gates and shops near Hakone and Fuji are cash-only.') : LL('箱根方面は、カードが使えない料金所や店がある。', 'Some toll gates and shops near Hakone are cash-only.'), w: '', h: guide9 + '#toll' }]),
-];
-// D8 予約の流れ（H5 の形）
-const bf = d8BookFlow[lang];
-const how9 = d9BookSteps[lang].map(({ i, ...x }) => ({ ...x }));   // FIX_r5 A1: ホームと同じ形（アイコンなし・罫線と赤い数字）   // FIX_r1 A4: 3つとも題1行＋下の字1行
+const near = D.near.map((id) => card10(place10(id), lang, localePath));
 ---
 
-<BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="chopper" headerLogo="chopper" ogImage={L.hero} theme="paper">
+<BaseLayout title={D.meta.title[lang]} description={D.meta.desc[lang]} activePage="chopper" headerLogo="chopper" ogImage={D.og} theme="paper">
 
-  {/* パンくず（紙の地） */}
-  <div class="d8-wrap dp8-crumb"><AppCrumb items={[{ label: 'SPOTS', href: localePath('/spots', lang) + '/#chopper' }, { label: crumbName }]} /></div>
+  <div class="d9-wrap dp8-crumb"><AppCrumb items={[{ label: 'CHOPPER', href: localePath('/chopper', lang) + '/#places' }, { label: D.title }]} /></div>
 
-  {/* 1. トップ: 写真の上に字（左下）。幕は下半分だけ。見えている間はスマホの下のバーを出さない */}
+  {/* 1. トップ */}
   <section class="dp8-top" aria-labelledby="dpTitle" data-bar-away>
-    <img class="dp8-top__img" src={HERO9.src} srcset={HERO9.srcset} sizes="100vw" alt={dest === 'nightrun' ? (en ? 'Tokyo streets at night from above' : '夜の東京の街') : L.title} loading="eager" style={`object-position:${heroPos}`} />
-    <div class="d8-wrap dp8-top__in">
-      <p class="d8-kicker dp8-top__k">{TIME_TAG}</p>
-      <h1 class="d8-h1 dp8-top__t" id="dpTitle">{L.title}</h1>
-      <p class="dp8-top__s">{L.tag}</p>
+    <img class="dp8-top__img" src={D.hero.src} srcset={D.hero.srcset} sizes="100vw" alt={D.hero.alt[lang]} loading="eager" style={`object-position:${D.hero.pos}`} />
+    <div class="d9-wrap dp8-top__in">
+      <p class="dp10-k">{P.time[lang]}</p>
+      <h1 class="d8-h1 dp8-top__t" id="dpTitle">{D.title}</h1>
+      <p class="dp8-top__s">{D.tag[lang]}</p>
       <div class="dp8-top__go">
-        <AppBook target={bookFirst} lang={lang} data-book-at="dest-hero">{book8}</AppBook>
-        <a class="d8-link dp8-top__l" href="#price">{en ? 'Prices for this trip' : 'この行き先の料金'}</a>
+        <AppBook target={first.target} lang={lang} data-book-at="dest-hero">{book}</AppBook>
+        <a class="d8-link dp8-top__l" href="#price">{L('この行き先の料金', 'Prices for this trip')}</a>
       </div>
     </div>
   </section>
 
-  {/* そろえる C（12/22）: /chopper/ と同じ pin＝スマホはタブの行の右に値段を止める（ボタンは下のバー）。直す回18（REVIEW10 1）: PC の小さい予約（book）は外した＝ヘッダーの予約の真下に同じ赤が並ぶため。値段の字は残す */}
-  <AppTabs label={en ? 'On this page' : 'このページの中'} items={destTabs} price={fromDest} pin>
-    <AppBook target={bookFirst} lang={lang} small data-book-at="dest-tabs">{book8}</AppBook>
+  <AppTabs label={L('このページの中', 'On this page')} items={tabs} price={first.short} pin>
+    <AppBook target={first.target} lang={lang} small data-book-at="dest-tabs">{book}</AppBook>
   </AppTabs>
 
-  {/* D2 ABOUT: 語り＋要点の行（ピクトつき）＋自社の走りの写真1枚（今のまま） */}
-  <section class="d9-sec" id="route" aria-labelledby="route-t">
-    <div class="d9-wrap dp9-about">
-      <div class="dp9-about__r">
-        <h2 class="d9-h2" id="route-t">THE RIDE.</h2>
-        <p class="dp9-about__text">{L.intro}</p>
-        <ul class="dp9-facts">
-          {L.facts.map((f, i) => (<li><Picto name={FACT_ICONS[i] ?? 'check'} /><span set:html={keepWords(f)} /></li>))}
-        </ul>
-      </div>
-      {RIDE_PH && <figure class="dp9-about__ph">
-        <img src={RIDE_PH.src} width={RIDE_PH.w} height={RIDE_PH.h} alt={en ? RIDE_PH.alt.en : RIDE_PH.alt.ja} loading="lazy" decoding="async" style={`object-position:${RIDE_PH.pos}`} />
-        {'cap' in RIDE_PH && RIDE_PH.cap && <figcaption class="dp9-about__cap">{en ? RIDE_PH.cap.en : RIDE_PH.cap.ja}</figcaption>}
-      </figure>}
-    </div>
-  </section>
-
-  {/* D3 値段: この行き先に合う長さを C3 と同じ行の形で2行 */}
-  <section class="d9-sec" id="price" aria-labelledby="price-t">
+  {/* 2. THE RIDE: 左に文と要点・右に写真（高さは左にそろう）・下に鎌倉からの道のり */}
+  <section class="d9-sec is-noline" id="route" aria-labelledby="route-t">
     <div class="d9-wrap">
-      <div class="d9-head dp9-h">
-        <div><h2 class="d9-h2" id="price-t">PRICE.</h2><p class="d9-lead">{en ? 'The lengths that fit this trip. Tax included.' : 'この行き先に合う長さ。税込み。'}</p></div>
-        <a class="d9-link" style="white-space: nowrap; flex: none" href={localePath('/chopper', lang) + '/#price'}>{en ? 'All prices' : 'すべての料金'}</a>
+      <div class="dp10-ride">
+        <div class="dp10-ride__b">
+          <h2 class="d9-h2" id="route-t">THE RIDE.</h2>
+          <p class="dp10-ride__t">{D.intro[lang]}</p>
+          <ul class="dp10-facts">
+            {D.facts.map((f) => (<li><Picto name={f.i} /><span>{nb(f.t[lang])}</span></li>))}
+          </ul>
+        </div>
+        <figure class="dp10-ride__ph">
+          <img src={D.ride.src} srcset={D.ride.srcset} sizes="(min-width: 1024px) 540px, 100vw" alt={D.ride.alt[lang]} loading="lazy" decoding="async" style={`object-position:${D.ride.pos}`} width="800" height="533" />
+          {D.ride.cap && <figcaption>{D.ride.cap[lang]}</figcaption>}
+        </figure>
       </div>
-      <PriceRows rows={priceRows9} at="dest-price" />
-      <p class="d9-note dp9-cancel">{LL('5日以上前は無料でキャンセル。支払いが済むと、その場で確定する。', 'Free cancellation 5 or more days before. Confirmed as soon as you pay.')}</p>
+      <ol class="dp10-way" style={`--n:${D.way.length}`} aria-label={L('鎌倉からの道のり', 'The way from Kamakura')}>
+        {D.way.map((w) => (<li><b>{w.t[lang]}</b><small>{w.s[lang]}</small></li>))}
+      </ol>
     </div>
   </section>
 
-  {/* D4 THE SPOTS: 写真 PM 2枚＋字の行（DATA の名前と説明のまま） */}
+  {/* 3. THE SPOTS */}
   <section class="d9-sec" id="spots" aria-labelledby="spots-t">
     <div class="d9-wrap">
-      <div class="d9-head dp9-h">
-        <div><h2 class="d9-h2" id="spots-t">THE SPOTS.</h2><p class="d9-lead">{en ? 'You start from our shop.' : '店から出発する。'}</p></div>
-        <a class="d9-link" href={localePath('/spots', lang) + '/#chopper'}>{en ? 'All places' : 'すべての場所'}</a>
+      <div class="d9-head"><h2 class="d9-h2" id="spots-t">THE SPOTS.</h2><p class="d9-lead">{L('立ち寄る場所。', 'Where to stop.')}</p></div>
+      <div class:list={['dp10-spots', !D.shot && 'is-flat']}>
+        {D.shot && (
+          <figure class="dp10-shot">
+            <img src={D.shot.src} srcset={D.shot.srcset} sizes="(min-width: 1024px) 540px, 100vw" alt={D.shot.alt[lang]} loading="lazy" decoding="async" style={`object-position:${D.shot.pos}`} width="800" height="1000" />
+            <figcaption><b>{D.shot.name[lang]}</b><span>{D.shot.desc[lang]}</span></figcaption>
+          </figure>
+        )}
+        <ol class="dp10-list">
+          {D.spots.map((s, i) => (
+            <li>
+              <span class="dp10-list__n">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{s.name[lang]}</h3>
+                <p>{s.desc[lang]}</p>
+                {s.href && <a class="d9-link" href={localePath(s.href, lang) + '/'}>{L('このページを見る', 'Open the page')}</a>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ul class="d9-places dp9-ph">
-        {SPOT_PH.map((x) => { const ph = d9ph('dest', x.n); const sp = x.drop !== undefined ? L.spots[x.drop] : undefined; return <PlaceCard size="pm" src={ph.src} srcset={ph.srcset} name={x.t} jp={!en} alt={x.t} below={sp?.desc} />; })}
-      </ul>
-      <ul class="dp9-spots">
-        {spotRows.map((sp) => (<li><Picto name="pin" /><div><h3 class:list={['dp9-spots__t', !en && 'is-jp']}>{sp.name}</h3><p>{sp.desc}</p></div></li>))}
-      </ul>
     </div>
   </section>
 
-  {/* D5 ON THE ROAD: 3つの行のリンク。くわしくはライドガイドへ */}
-  <section class="d9-sec d9-band" id="care" aria-labelledby="care-t">
+  {/* 4. PRICE: この行き先に合う長さ3枚（/chopper/ と同じカード） */}
+  <section class="d9-sec" id="price" aria-labelledby="price-t">
     <div class="d9-wrap">
-      <div class="d9-head"><h2 class="d9-h2" id="care-t">ON THE ROAD.</h2><p class="d9-lead">{en ? 'What to watch for on this road.' : 'この道で気をつけること。'}</p></div>
-      <ul class="dp9-road">
-        {road9.map((r) => (
-          <li><a href={r.h}><Picto name={r.i} size={40} /><span class="dp9-road__b"><b>{r.t}</b><span>{r.d}</span>{r.w && <em>{r.w}</em>}</span><i aria-hidden="true">→</i></a></li>
+      <div class="d9-head dp10-h">
+        <div><h2 class="d9-h2" id="price-t">PRICE.</h2><p class="d9-lead">{L('この行き先に合う長さ。どの車両も同じ料金で、税込みです。', 'Lengths that fit this trip. Same price for every bike, tax included.')}</p></div>
+        <a class="d9-link" href={localePath('/chopper', lang) + '/#price'}>{L('すべての料金', 'All prices')}</a>
+      </div>
+      <ul class="cpp10__days dp10-plans">
+        {plans.map((x, i) => (
+          <li>
+            <BookButton target={x.target} class={i === 0 ? 'cpp10__c is-ink' : 'cpp10__c'} data-book-at="dest-price">
+              <span class="cpp10__k"><b>{x.n}</b> {x.u}</span>
+              <span class="cpp10__n">{x.t}</span>
+              <span class="cpp10__p">{yen(x.yen)}</span>
+              <span class="cpp10__go"><span>{L('空いてる日を見る', 'Check open dates')}</span><i aria-hidden="true">→</i></span>
+            </BookButton>
+          </li>
         ))}
       </ul>
-      <a class="d9-link" href={guide9}>{en ? 'Read the ride guide' : 'ライドガイドを読む'}</a>
+      <p class="d9-note dp10-note">{L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride lesson are included. Gas and tolls are extra.')}</p>
     </div>
   </section>
 
-  {/* D6 車両の棚（C5 と同じ部品） */}
+  {/* 5. ON THE ROAD: この道で気をつける3つ */}
+  <section class="d9-sec" id="care" aria-labelledby="care-t">
+    <div class="d9-wrap">
+      <div class="d9-head dp10-h">
+        <div><h2 class="d9-h2" id="care-t">ON THE ROAD.</h2><p class="d9-lead">{L('この道で気をつけること。', 'What to watch for on this road.')}</p></div>
+        <a class="d9-link" href={guide}>{L('ライドガイドを読む', 'Read the ride guide')}</a>
+      </div>
+      <ul class="dp10-road">
+        {D.road.map((r) => (
+          <li><Picto name={r.i} size={48} /><div><h3>{r.t[lang]}</h3><p>{r.d[lang]}</p>{r.w && <p class="dp10-road__w">{r.w[lang]}</p>}</div></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 6. 車両の棚（/chopper/ と同じ部品） */}
   <section class="d9-sec dp8-pick" id="pick" aria-labelledby="pick-t" data-bar-away>
     <div class="d9-wrap">
-      <div class="d9-head dp9-h">
-        <div><h2 class="d9-h2" id="pick-t">PICK YOUR RIDE.</h2><p class="d9-lead" set:html={L.planNote} /></div>
+      <div class="d9-head dp10-h">
+        <div><h2 class="d9-h2" id="pick-t">PICK YOUR RIDE.</h2><p class="d9-lead">{nb(D.pick[lang])}</p></div>
         <div class="dp8-pick__ctl">
           <span class="dp8-pick__n" data-shelf-count="dpBikes" aria-hidden="true"><b>1</b> <span>/ {vehicles.length}</span></span>
-          <AppIbtn icon="left" label={en ? 'Previous' : '前へ'} data-prev="dpBikes" class="dp8-pick__arr" />
-          <AppIbtn icon="chev" label={en ? 'Next' : '次へ'} data-next="dpBikes" class="dp8-pick__arr" />
+          <AppIbtn icon="left" label={L('前へ', 'Previous')} data-prev="dpBikes" class="dp8-pick__arr" />
+          <AppIbtn icon="chev" label={L('次へ', 'Next')} data-next="dpBikes" class="dp8-pick__arr" />
         </div>
       </div>
-      <ul class="app-shelf dp8-pick__sh" data-shelf="dpBikes" aria-label="Pick Your Ride." tabindex="0">
-        {vehicles.map((v) => <FleetTile v={{ ...v, price: v.day }} lang={lang} shelf="app" priceLabel={fleetPrice} />)}
+      <ul class="app-shelf dp8-pick__sh" data-shelf="dpBikes" aria-label={L('車両の一覧', 'Our bikes')} tabindex="0">
+        {vehicles.map((v) => <FleetTile v={{ ...v, price: v.day }} lang={lang} shelf="app" priceLabel={first.short} />)}
       </ul>
       <div class="dp8-pick__bar" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
-  {/* D7 免許（G6 の短い版＝国のマスと答えだけ） */}
+  {/* 7. 免許（短い形） */}
   <LicenseCheck lang={lang} vehicle="chopper" short />
 
-  {/* D8 予約の流れ（H5 の形: ピクト＋番号＋題・入力欄の見本は置かない） */}
+  {/* 8. 予約の流れ */}
   <section class="d9-sec" id="how" aria-labelledby="how-t">
+    <div class="d9-wrap"><HowToBook10 lang={lang} target={first.target} at="dest-how" /></div>
+  </section>
+
+  {/* 9. ほかの行き先 */}
+  <section class="d9-sec" id="more" aria-labelledby="more-t">
     <div class="d9-wrap">
-      <div class="d9-head"><h2 class="d9-h2" id="how-t">HOW TO BOOK.</h2><p class="d9-lead">{closeLine}</p></div>
-      <Steps form="row" class="d9-steps--ruled" items={how9} />
-      <div class="dp9-how__go"><AppBook target={bookFirst} lang={lang} block data-book-at="dest-how">{book8}</AppBook></div>
+      <div class="d9-head dp10-h">
+        <div><h2 class="d9-h2" id="more-t">MORE PLACES.</h2><p class="d9-lead">{L('鎌倉から行ける、ほかの場所。', 'Other rides from Kamakura.')}</p></div>
+        <a class="d9-link" href={localePath('/chopper', lang) + '/#routeMap'}>{L('地図で見る', 'See the map')}</a>
+      </div>
+      <ul class="d9-places">{near.map((c) => <PlaceCard {...c} />)}</ul>
     </div>
   </section>
 
-  {/* G5 ASK */}
+  {/* 10. DM */}
   <Ask lang={lang} links={{ price: '#price', license: '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={['chopper']} />
 
-  {/* スマホの下のバー（1023px まで） */}
-  <AppBar label={en ? 'Booking' : '予約'} name="CHOPPER" price={fromDest}>
-    <AppBook target={bookFirst} lang={lang} data-book-at="dest-bar">{book8}</AppBook>
+  <AppBar label={L('予約', 'Booking')} name="CHOPPER" price={first.short}>
+    <AppBook target={first.target} lang={lang} data-book-at="dest-bar">{book}</AppBook>
   </AppBar>
 
   <style is:global>
-    /* ===== d9（12/22 夜・設計書 3-5）: .dp9-* ===== */
-    .dp9-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-    .dp9-about { display: grid; gap: 24px; }
-    .dp9-about__text { margin: 16px 0 0; font-family: var(--br-font-b); font-size: var(--br-fs-body); line-height: 1.75; color: var(--br-ink); }
-    .dp9-facts { margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
-    .dp9-facts li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.5; }
-    .dp9-about__ph { margin: 0; }
-    .dp9-about__ph img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--br-r-photo); }
-    .dp9-about__cap { margin-top: 8px; font-family: var(--br-font-b); font-size: 13px; color: var(--br-ink-3); }
-    .dp9-cancel { margin-top: 14px; font-size: 14px; color: var(--br-ink-2); }   /* FIX_r3 A4: 1段大きく・濃く */
-    .dp9-h > .d9-link { white-space: nowrap; flex: none; }   /* FIX_r3 A4: 英語の「All prices」が2行に折れない */
-    .dp9-ph { margin-bottom: 24px; }
-    .dp9-spots { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
-    .dp9-spots li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--br-line); }
-    .dp9-spots li > .d9-picto { margin-top: 2px; }
-    .dp9-spots__t { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1.1; text-transform: uppercase; }
-    html[lang="ja"] .dp9-spots__t.is-jp { font-family: var(--br-font-jp); font-style: normal; font-weight: 700; font-size: 16px; text-transform: none; }
-    .dp9-spots p { margin: 4px 0 0; font-family: var(--br-font-b); font-size: 14px; line-height: 1.6; color: var(--br-ink-2); }
-    .dp9-road { margin: 0 0 8px; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
-    .dp9-road a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 72px; padding: 12px 0; border-bottom: 1px solid var(--br-line); color: var(--br-ink); text-decoration: none; }
-    .dp9-road a:active { background: rgba(10, 10, 10, .06); }
-    .dp9-road__b { display: grid; gap: 2px; }
-    .dp9-road__b b { font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; }
-    html:not([lang="ja"]) .dp9-road__b b { font-family: var(--br-font-d); font-style: italic; font-weight: 800; font-size: 20px; text-transform: uppercase; }
-    .dp9-road__b span { font-family: var(--br-font-b); font-size: 14px; line-height: 1.5; color: var(--br-ink-2); }
-    .dp9-road__b em { font-style: normal; font-family: var(--br-font-b); font-weight: 700; font-size: 13px; color: var(--br-red); }
-    .dp9-road i { font-style: normal; font-size: 18px; }
-    .dp9-how__go { margin-top: 32px; }
+    /* 行き先のページの並べ方（.dp10-*＝12/23・.dp8-*＝トップと車両の棚）。カード（cpp10）と予約の流れ（h2b10）は src/styles/d10a.css */
+    .dp10-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .dp10-h > .d9-link { flex: none; white-space: nowrap; }
+    .dp10-k { margin: 0 0 10px; font-family: var(--br-font-b); font-weight: 700; font-size: 15px; line-height: 1.4; color: var(--br-on-ink); }
+
+    .dp10-ride { display: grid; gap: 24px; }
+    .dp10-ride__t { margin: 16px 0 0; font-family: var(--br-font-b); font-size: 16px; line-height: 1.75; color: var(--br-ink); text-wrap: pretty; }
+    html[lang="ja"] .dp10-ride__t { line-height: 1.95; line-break: strict; }
+    .dp10-facts { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
+    .dp10-facts li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; align-items: start; padding: 13px 0; border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+    .dp10-ride__ph { display: flex; flex-direction: column; margin: 0; }
+    .dp10-ride__ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--br-r-photo); }
+    .dp10-ride__ph figcaption { margin-top: 8px; font-family: var(--br-font-b); font-size: 13px; line-height: 1.5; color: var(--br-ink-3); }
+
+    /* 鎌倉からの道のり: スマホは縦の線・PC は横の線。始まりと終わりの印だけ赤 */
+    .dp10-way { display: grid; margin: 28px 0 0; padding: 0; list-style: none; }
+    .dp10-way li { position: relative; display: grid; gap: 2px; padding: 0 0 18px 30px; }
+    .dp10-way li:last-child { padding-bottom: 0; }
+    .dp10-way li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 4px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--br-paper, #fff); border: 3px solid var(--br-ink); }
+    .dp10-way li:first-child::before, .dp10-way li:last-child::before { background: var(--br-red); border-color: var(--br-red); }
+    .dp10-way li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 12px; bottom: -8px; width: 2px; background: var(--br-ink); }
+    .dp10-way b { font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; line-height: 1.4; color: var(--br-ink); }
+    html:not([lang="ja"]) .dp10-way b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1.1; text-transform: uppercase; }
+    .dp10-way small { font-family: var(--br-font-b); font-size: 14px; line-height: 1.45; color: var(--br-ink-2); }
+
+    .dp10-spots { display: grid; gap: 20px; }
+    .dp10-shot { position: relative; margin: 0; border-radius: var(--br-r-photo); overflow: hidden; background: var(--br-ph); }
+    .dp10-shot img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+    .dp10-shot figcaption { position: absolute; inset: auto 0 0; display: grid; gap: 6px; padding: 72px 18px 16px; background: linear-gradient(to top, rgba(10, 10, 10, .86), rgba(10, 10, 10, .6) 50%, rgba(10, 10, 10, 0)); color: var(--br-on-ink); }
+    .dp10-shot b { font-family: var(--br-font-jp); font-weight: 700; font-size: 21px; line-height: 1.3; }
+    html:not([lang="ja"]) .dp10-shot b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 28px; line-height: 1; text-transform: uppercase; }
+    .dp10-shot span { font-family: var(--br-font-b); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
+    .dp10-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--br-ink); }
+    .dp10-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
+    .dp10-list__n { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 24px; line-height: 1.1; color: var(--br-red); }
+    .dp10-list h3, .dp10-road h3 { margin: 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 17px; line-height: 1.45; color: var(--br-ink); }
+    html:not([lang="ja"]) :is(.dp10-list, .dp10-road) h3 { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 23px; line-height: 1.1; text-transform: uppercase; }
+    .dp10-list p, .dp10-road p { margin: 4px 0 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.65; color: var(--br-ink-2); text-wrap: pretty; }
+    .dp10-plans { margin-bottom: 18px; }
+    .dp10-note { margin: 0; font-size: 14px; line-height: 1.6; color: var(--br-ink-2); }
+
+    .dp10-road { display: grid; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--br-ink); }
+    .dp10-road li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 18px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--br-line); }
+    .dp10-road .dp10-road__w { font-weight: 700; color: var(--br-red); }
+
     @media (min-width: 1024px) {
-      .dp9-about { grid-template-columns: 7fr 5fr; gap: 64px; align-items: start; }
-      .dp9-about:not(:has(.dp9-about__ph)) { grid-template-columns: minmax(0, 1fr); max-width: 820px; }   /* FIX_r2 A3: 写真の無い行き先（夜）は字だけ */
-      .dp9-road { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; border-top: 0; }
-      .dp9-road a { border-top: 1px solid var(--br-line); }
-      .dp9-how__go { max-width: 420px; }
+      .dp10-k { font-size: 17px; }
+      .dp10-ride { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+      .dp10-ride__t { font-size: 17px; }
+      .dp10-facts li { font-size: 16px; }
+      .dp10-ride__ph img { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+      .dp10-way { grid-template-columns: repeat(calc(var(--n) - 1), minmax(0, 1fr)) auto; margin-top: 48px; }
+      .dp10-way li { align-content: start; padding: 32px 16px 0 0; }
+      .dp10-way li:last-child { padding-right: 0; }
+      .dp10-way li::before { top: 0; width: 18px; height: 18px; }
+      .dp10-way li:not(:last-child)::after { left: 9px; right: -9px; top: 8px; bottom: auto; width: auto; height: 2px; }
+      .dp10-way b { font-size: 18px; }
+      html:not([lang="ja"]) .dp10-way b { font-size: 24px; }
+      .dp10-way small { font-size: 15px; }
+      .dp10-spots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+      .dp10-shot img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+      .dp10-shot { min-height: 460px; }
+      .dp10-shot figcaption { padding: 96px 28px 26px; }
+      .dp10-shot b { font-size: 26px; }
+      html:not([lang="ja"]) .dp10-shot b { font-size: 38px; }
+      .dp10-shot span { font-size: 16px; }
+      .dp10-list { grid-auto-rows: 1fr; }
+      .dp10-list li { grid-template-columns: 52px minmax(0, 1fr); align-items: center; padding: 18px 0; }
+      .dp10-list__n { align-self: center; font-size: 32px; }
+      .dp10-list h3, .dp10-road h3 { font-size: 19px; }
+      html:not([lang="ja"]) :is(.dp10-list, .dp10-road) h3 { font-size: 26px; }
+      .dp10-spots.is-flat { grid-template-columns: minmax(0, 1fr); }
+      .is-flat .dp10-list { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; border-bottom: 1px solid var(--br-line-2); }
+      .is-flat .dp10-list li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 14px; padding: 26px 22px 30px; border-bottom: 0; }
+      .is-flat .dp10-list li:first-child { padding-left: 0; }
+      .is-flat .dp10-list li:last-child { padding-right: 0; }
+      .is-flat .dp10-list li + li { border-left: 1px solid var(--br-line-2); }
+      .is-flat .dp10-list__n { align-self: start; font-size: 40px; }
+      .dp10-road { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--br-line-2); }
+      .dp10-road li { grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; padding: 28px 24px 30px; border-bottom: 0; }
+      .dp10-road li:first-child { padding-left: 0; }
+      .dp10-road li:last-child { padding-right: 0; }
+      .dp10-road li + li { border-left: 1px solid var(--br-line-2); }
     }
 
-    /* ===== 行き先のページ（d8・12/21 夜・紙の地）。部品の形は src/styles/d8.css と d8/*。ここは並べ方だけ（.dp8-*）。
-       is:global: 予約のボタンに data-astro-cid-… を足さないため ===== */
     .dp8-crumb .d5-crumb { padding: 2px 0; }   /* そろえる C: リンクを 44px にしたぶん上下を詰めた（前の 16px＋字 17px とほぼ同じ高さ） */
     .dp8-crumb .d5-crumb a { color: var(--d8-ink2); display: inline-flex; align-items: center; min-height: 44px; }   /* そろえる C（12/22）: 押せる所 44px（/spots/ と同じ） */
     .dp8-crumb .d5-crumb a:hover { color: var(--d8-ink); }
     .dp8-crumb .d5-crumb [aria-current="page"] { color: var(--d8-ink); }
 
-    /* ---- 1. トップ ---- */
+
+    /* ---- トップ ---- */
     .dp8-top { position: relative; display: flex; align-items: flex-end; height: 72svh; min-height: 460px; max-height: 720px; overflow: hidden; background: var(--d8-deep); color: #FAF8F5; }
     .dp8-top__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .dp8-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0) 55%); pointer-events: none; }
@@ -463,52 +333,6 @@ const how9 = d9BookSteps[lang].map(({ i, ...x }) => ({ ...x }));   // FIX_r5 A1:
     .dp8-top__l { display: inline-flex; align-items: center; min-height: 44px; color: #FAF8F5; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
     .dp8-top__l:focus-visible { outline-color: #FAF8F5; }
 
-    /* ---- 3. ABOUT（直す回2: 左7列に写真 16:9・角 0・幕なし／右5列に文と事実。スマホは写真 → 文 → 事実） ---- */
-    .dp8-about__ph { margin: 0; }
-    .dp8-about__ph img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-    .dp8-about__r .dp8-kv { margin-top: 28px; }
-    .dp8-about__cap { margin: 10px 0 0; font-family: var(--d8-font-b); font-size: 13px; line-height: 1.5; color: var(--d8-ink3); }
-    .dp8-about__h { margin: 0 0 20px; }
-    .dp8-about__text { margin: 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 19px; line-height: 1.7; color: var(--d8-ink); }
-    html[lang="ja"] .dp8-about__text { font-size: 18px; line-height: 2; line-break: strict; word-break: auto-phrase; }
-    html[lang="en"] .dp8-about__text { max-width: 36em; }
-    .dp8-kv { margin: 0; border-top: 2px solid var(--d8-rule); }
-    .dp8-kv__r { display: grid; gap: 6px; padding: 16px 0; border-bottom: 1px solid var(--d8-line); }
-    .dp8-kv__r dt { color: var(--d8-ink2); }
-    .dp8-kv__r dd { margin: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 17px; line-height: 1.5; word-break: auto-phrase; }
-    .dp8-kv__r dd .dp-nw { white-space: nowrap; }
-
-    /* ---- 4. PRICE ---- */
-    .dp8-aside { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
-    .dp8-plan { display: flex; flex-direction: column; }
-    .dp8-plan .d8-panel__h { margin-bottom: 20px; }
-    .dp8-plan__yen { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 48px; line-height: 1; padding-right: .06em; }
-    .dp8-plan__d { margin: 10px 0 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
-    .dp8-plan__btn { margin-top: auto; padding-top: 28px; }
-    .dp8-cancel { margin-top: 20px; }
-    .dp8-more .d8-panel__h { border-bottom-width: 2px; margin-bottom: 0; }
-    .dp8-ex td { padding-block: 16px; }
-    .dp8-ex td small { margin-left: 6px; font-weight: 400; font-size: 14px; color: var(--d8-ink2); }
-    .dp8-ex td.is-r { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 22px; white-space: nowrap; }
-    html[lang="ja"] .dp8-ex td.is-r { font-size: 20px; }
-    .dp8-more .d8-det { border-top: 0; }
-    .dp8-fees { margin: 0; max-width: none; border-top: 0; }
-    .dp8-fees .app-fees__r { grid-template-columns: 1fr; gap: 2px 0; padding: 10px 0; border-bottom: 1px solid var(--d8-line); }
-    .dp8-fees .app-fees__r:last-child { border-bottom: 0; }
-    .dp8-fees .app-fees__k { font-family: var(--d8-font-d); font-size: 14px; color: var(--d8-ink); }
-    .dp8-fees .app-fees__v { font-family: var(--d8-font-b); font-size: 15px; line-height: 1.6; color: var(--d8-ink2); }
-
-    /* ---- 5. THE SPOTS（直す回3・REVIEW2 中8）: 1列の行。PC は左に題 26px・右に説明 16px・行の高さ 72px 以上・線は上だけ。スマホは題 → 説明 ---- */
-    .dp8-spots { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-    .dp8-spot { display: grid; gap: 6px; padding: 18px 0; border-top: 1px solid var(--d8-line); }
-    .dp8-spot:first-child { border-top: 2px solid var(--d8-rule); }
-    .dp8-spot__t { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 24px; line-height: 1.05; text-transform: uppercase; padding-right: .06em; }
-    .dp8-spot__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 20px; line-height: 1.4; text-transform: none; }
-    .dp8-spot__d { margin: 0; max-width: 40em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
-    html[lang="ja"] .dp8-spot__d { font-size: 15px; line-height: 1.8; }
-
-    /* DM と FAQ の字のリンク（予約の帯のすぐ下） */
-    .dp8-ask { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 28px 0 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
 
     /* ---- 7. PICK YOUR RIDE（/chopper/ の棚と同じ形） ---- */
     .dp8-pick__ctl { display: flex; align-items: center; gap: 8px; }
@@ -524,34 +348,17 @@ const how9 = d9BookSteps[lang].map(({ i, ...x }) => ({ ...x }));   // FIX_r5 A1:
     .dp8-pick__bar { display: none; position: relative; height: 2px; margin-top: 24px; background: var(--d8-line); overflow: hidden; }
     .dp8-pick__bar > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--seen, .3) * 100%); background: var(--d8-ink); transform: translateX(calc(var(--at, 0) * (100% / var(--seen, .3) - 100%))); }
 
-    /* ---- 9. GOOD TO KNOW ---- */
-    .dp8-gtk__links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 20px 0 0; }
-    .dp8-gtk__links .d8-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; }
 
-    @media (max-width: 767px) {
-      .dp8-pick__n, .dp8-pick .dp8-pick__arr { display: none; }
-      .dp8-gtk .d8-dets { margin-top: 28px; }
-    }
+    @media (max-width: 767px) { .dp8-pick__n, .dp8-pick .dp8-pick__arr { display: none; } }
     @media (min-width: 768px) {
       .dp8-top__go { flex-direction: row; align-items: center; gap: 28px; }
       .dp8-top__go .d5-book.app-btn { width: auto; }
-      .dp8-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-      .dp8-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
     }
     @media (min-width: 1024px) {
       .dp8-crumb .d5-crumb { padding: 6px 0; }
       .dp8-top { height: min(78vh, 720px); min-height: 560px; }
       .dp8-top__in { padding-bottom: 64px; }
       .dp8-top__s { font-size: 19px; }
-      .dp8-about__h { margin-bottom: 24px; }
-      .dp8-plan__yen { font-size: 56px; }
-      .dp8-spot { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 48px; min-height: 72px; padding: 16px 0; box-sizing: border-box; }
-      .dp8-spot__t { font-size: 26px; }
-      .dp8-spot__t--jp { font-size: 22px; }
-      html[lang="ja"] .dp8-spot__d { font-size: 16px; }
-      .dp8-ask { margin-top: 36px; }
-      .dp8-about__r .dp8-kv { margin-top: 32px; }
-
       .dp8-pick__sh { gap: 14px; }
       .dp8-pick__sh > * { width: calc((100% - 14px * 3) / 3.4); }
       .dp8-pick__bar { display: block; }
