@@ -15,6 +15,7 @@ import AppTabs from '../../components/app/AppTabs.astro';
 import AppBook from '../../components/app/AppBook.astro';
 import BookButton from '../../components/BookButton.astro';
 import FleetTile from '../../components/chopper/FleetTile.astro';
+import TownMap from '../../components/chopper/TownMap.astro';
 import DestMap from '../../components/chopper/DestMap.astro';
 import RideCta from '../../components/d9/RideCta.astro';
 import HowToBook10 from '../../components/chopper/HowToBook10.astro';
@@ -58,7 +59,7 @@ const vehicles = vehiclesRaw
 const book = L('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
 const bookDay = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const bookMulti = { cls: 'chopper' as const, plan: 'chopper-multiday', lang };
-const plans = D.plans.map((x) => {
+const plans = (D.plans.length ? D.plans : dest10.kamakura.plans).map((x) => {
   if (x.h) {
     const r = chopperDay.find((c) => c.hours === x.h)!;
     return { n: x.h, u: 'HOURS', yen: r.yen, t: x.t[lang], per: '', target: { ...bookDay, hours: x.h }, short: `${yen(r.yen)} / ${x.h}H` };
@@ -76,6 +77,7 @@ const town = !!eb;   // 鎌倉（E-BIKE も主役）
 const groups = town
   ? [{ id: 'price-ebike', t: 'E-BIKE', d: L('免許不要・16歳から。', 'No license needed. Ages 16 and up.'), l: eb!, rec: Math.max(0, eb!.findIndex((x) => x.rec)), at: 'dest-price-ebike' }, { id: 'price-chopper', t: 'CHOPPER', d: L('大型二輪の免許が要ります。', 'Motorcycle license needed.'), l: plans, rec: -1, at: 'dest-price' }]
   : [{ id: '', t: '', d: '', l: plans, rec: recI, at: 'dest-price' }];
+if (D.town) groups.splice(1);   // 鎌倉の6か所（W188）は E-BIKE の値段だけ
 const barPrice = town ? L(`${yen(fromYen.ebike)}〜`, `FROM ${yen(fromYen.ebike)}`) : first.short;
 const guide = localePath('/chopper/ride-guide', lang) + '/';
 const tabs = [
@@ -95,6 +97,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   {/* 1. トップ */}
   <section class:list={['dp8-top', !D.hero && 'is-map']} aria-labelledby="dpTitle" data-bar-away>
     {D.hero && <img class="dp8-top__img" src={D.hero.src} srcset={D.hero.srcset} sizes="100vw" alt={D.hero.alt[lang]} loading="eager" style={`object-position:${D.hero.pos}`} />}
+    {!D.hero && D.town && <div class="dp10-map"><TownMap place={D.town} label={P.alt[lang]} time={P.time.en.replace(/^(\d+) min.*$/, '$1 MIN')} /></div>}
     {!D.hero && D.map && <div class="dp10-map"><DestMap place={D.map} label={P.alt[lang]} /></div>}
     <div class="d9-wrap dp8-top__in">
       <p class="dp10-k">{P.time[lang]}</p>
@@ -185,7 +188,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
           ))}
         </ul>
       </Fragment>))}
-      <p class="d9-note dp10-note">{town ? L('どちらもヘルメットが入っています。CHOPPER はガソリンと高速の料金が別です。', 'A helmet is included with both. For the chopper, gas and tolls are extra.') : L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride lesson are included. Gas and tolls are extra.')}</p>
+      <p class="d9-note dp10-note">{D.town ? L('ヘルメットの貸し出しが入っています。', 'A helmet is included.') : town ? L('どちらもヘルメットが入っています。CHOPPER はガソリンと高速の料金が別です。', 'A helmet is included with both. For the chopper, gas and tolls are extra.') : L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride lesson are included. Gas and tolls are extra.')}</p>
     </div>
   </section>
 
@@ -237,7 +240,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
     <div class="d9-wrap">
       <div class="d9-head dp10-h">
         <div><h2 class="d9-h2" id="more-t">MORE PLACES.</h2><p class="d9-lead">{L('鎌倉から行ける、ほかの場所。', 'Other rides from Kamakura.')}</p></div>
-        <a class="d9-link" href={localePath('/chopper', lang) + '/#routeMap'}>{L('地図で見る', 'See the map')}</a>
+        <a class="d9-link" href={localePath(D.town ? '/ebike' : '/chopper', lang) + '/#routeMap'}>{L('地図で見る', 'See the map')}</a>
       </div>
       <ul class="d9-places">{near.map((c) => <PlaceCard {...c} />)}</ul>
     </div>

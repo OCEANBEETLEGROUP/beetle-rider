@@ -76,7 +76,7 @@ export const morePlaces: Place10[] = [
 ];
 /** 地図の印とそのページ、全部で13 */
 export const allPlaces: Place10[] = [...chopperPlaces, ...morePlaces];
-export const place10 = (id: string): Place10 => allPlaces.find((p) => p.id === id)!;
+export const place10 = (id: string): Place10 => (allPlaces.find((p) => p.id === id) ?? townSpots.find((p) => p.id === id) ?? homeEbike.find((p) => p.id === id))!;
 const big = (p: Place10): Place10 => ({ ...p, big: true });
 /** 縦に2マス（W170・12/23 夜 TAKE「箱根と鎌倉大仏は縦に2マス使うのどう？」） */
 const tall = (p: Place10): Place10 => ({ ...p, tall: true });
@@ -127,6 +127,34 @@ export const homeEbike: Place10[] = [
     time: from('25〜30分', '25 to 30 min'), plan: eb(1), alt: { ja: '昼の江ノ島', en: 'Enoshima by day' } },
 ];
 
+/** 鎌倉の6か所（W188・12/23 夜 TAKE「報国寺、小町通、延長寺（竹林）、銭洗、円覚寺、稲村ヶ崎もページ作っていれて」）。
+ *   「延長寺（竹林）」は 英勝寺（竹の庭がある扇ガ谷の寺）と読んだ。時間は店からの道の長さで出した AI の目安（既にある 15分＝大仏 2.8km などと同じ速さ）。
+ *   写真はまだ無い＝カードは地図の絵（dest/town_*.webp・道具 ~/brdesign_tools/maps/town1/）。写真が来たら src を替えて noPhoto を消す */
+const town = (n: string) => ({ src: `/assets/dest/town_${n}.webp`, srcset: `/assets/dest/town_${n}.webp 900w`, pos: '50% 50%', noPhoto: true as const });
+export const townSpots: Place10[] = [
+  { id: 'hokokuji', href: '/hokokuji', ...town('hokokuji'), name: { ja: '報国寺', en: 'Hokokuji' },
+    desc: { ja: '約2千本の竹の庭で知られる寺。', en: 'A temple known for its garden of 2,000 bamboo.' },
+    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '店から報国寺までの地図', en: 'Map from the shop to Hokokuji' } },
+  { id: 'komachi', href: '/komachi-street', ...town('komachi'), name: { ja: '小町通り', en: 'Komachi Street' },
+    desc: { ja: '鎌倉駅から八幡宮へ続く、食べ歩きと土産の通り。', en: 'Food and souvenirs, from the station to the shrine.' },
+    time: from('5分', '5 min'), plan: eb(0), alt: { ja: '店から小町通りまでの地図', en: 'Map from the shop to Komachi Street' } },
+  { id: 'eishoji', href: '/eishoji', ...town('eishoji'), name: { ja: '英勝寺', en: 'Eishoji' },
+    desc: { ja: '竹林のある静かな尼寺。', en: 'A quiet convent temple with a bamboo grove.' },
+    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '店から英勝寺までの地図', en: 'Map from the shop to Eishoji' } },
+  { id: 'zeniarai', href: '/zeniarai-benten', ...town('zeniarai'), name: { ja: '銭洗弁財天', en: 'Zeniarai Benten' },
+    desc: { ja: '岩のトンネルの先の神社。洞窟の水でお金を洗います。', en: 'Through a rock tunnel, a shrine where you wash your money.' },
+    time: from('15分', '15 min'), plan: eb(0), alt: { ja: '店から銭洗弁財天までの地図', en: 'Map from the shop to Zeniarai Benten' } },
+  { id: 'engakuji', href: '/engakuji', ...town('engakuji'), name: { ja: '円覚寺', en: 'Engakuji' },
+    desc: { ja: '北鎌倉駅のすぐ前にある、大きな禅の寺。', en: 'A great Zen temple by Kita-Kamakura Station.' },
+    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '店から円覚寺までの地図', en: 'Map from the shop to Engakuji' } },
+  { id: 'inamura', href: '/inamuragasaki', ...town('inamura'), name: { ja: '稲村ヶ崎', en: 'Inamuragasaki' },
+    desc: { ja: '江ノ島と富士山が並んで見える岬。夕日の名所です。', en: 'A cape facing Enoshima and Mt. Fuji. Come at sunset.' },
+    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '店から稲村ヶ崎までの地図', en: 'Map from the shop to Inamuragasaki' } },
+];
+/** E-BIKE の地図の13（W187）。印の id は地図の絵（town-pc.svg・town-m.svg）と同じ */
+const zushiE: Place10 = { ...chopperPlaces.find((p) => p.id === 'hayama')!, id: 'zushi', time: from('20分', '20 min'), plan: eb(1) };
+export const ebikeMap: Place10[] = [...homeEbike, ...townSpots, zushiE].map((p) => ({ ...p, g: p.id }));
+
 /** ホームと SPOTS の E-BIKE の7枚（W154）。鎌倉高校前と大仏が2マス＝9マス＝3列×3段。7枚目は鎌倉のページ（W148） */
 const ebs = (id: string): Place10 => homeEbike.find((p) => p.id === id)!;
 export const ebikeSpots: Place10[] = [
@@ -148,3 +176,6 @@ export const card10 = (p: Place10, lang: 'ja' | 'en', lp: (path: string, l: 'ja'
     sizes: p.tall ? '(min-width: 1024px) 860px, (min-width: 768px) 110vw, 190vw' : p.big ? '(min-width: 1248px) 776px, (min-width: 1024px) 66vw, 100vw' : '(min-width: 1248px) 368px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw',
   };
 };
+
+/** SPOTS の E-BIKE の13枚（W188）。7枚（9マス）＋鎌倉の6か所＝15マス＝3列×5段 */
+export const spotsEbike: Place10[] = [...ebikeSpots, ...townSpots];

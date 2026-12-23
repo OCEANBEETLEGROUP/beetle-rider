@@ -10,7 +10,7 @@
  */
 import { rs } from '../lib/rs';
 type T = { ja: string; en: string };
-export type DestId = 'hakone' | 'fuji' | 'nightrun' | 'yokohama' | 'daikoku' | 'enoshima' | 'zushihayama' | 'yokosuka' | 'shimoda' | 'odawara' | 'atami' | 'miura' | 'kamakura';
+export type DestId = 'hakone' | 'fuji' | 'nightrun' | 'yokohama' | 'daikoku' | 'enoshima' | 'zushihayama' | 'yokosuka' | 'shimoda' | 'odawara' | 'atami' | 'miura' | 'kamakura' | 'hokokuji' | 'komachi' | 'eishoji' | 'zeniarai' | 'engakuji' | 'inamura';
 interface Photo { src: string; srcset?: string; pos: string; alt: T; cap?: T }
 export interface Dest10 {
   /** places10.ts の id（名前・時間・値段のカード） */
@@ -23,6 +23,8 @@ export interface Dest10 {
   /** トップの写真。無いときは map（DestMap の場所）を書く */
   hero?: Photo;
   map?: 'odawara' | 'atami' | 'miura';
+  /** 鎌倉の町の地図（TownMap・W188）。印の id は E-BIKE の地図と同じ。値段は E-BIKE だけ出す */
+  town?: string;
   /** E-BIKE でも行ける場所（鎌倉）。長さ3つ */
   ebike?: { h: 2 | 4 | 8; rec?: true; t: T }[];
   /** 要点の行（ピクトの名前と文） */
@@ -600,5 +602,97 @@ export const dest10: Record<DestId, Dest10> = {
     ],
     pick: { ja: '', en: '' },
     near: ['enoshima', 'hayama', 'miura'],
+  },
+
+  // ---- 鎌倉の6か所（W188・12/23 夜）。事実の出どころは各寺・神社・鎌倉市の公式の案内（2026-12-23）。店からの時間は AI の目安 ----
+  hokokuji: {
+    place: 'hokokuji', title: 'HOKOKUJI', og: '/assets/dest/town_hokokuji.webp', town: 'hokokuji',
+    meta: { title: { ja: '報国寺へ E-BIKE で｜鎌倉の竹の庭｜BEETLE RIDER', en: 'Hokokuji by E-Bike: Kamakura’s Bamboo Temple｜BEETLE RIDER' }, desc: { ja: '鎌倉駅から徒歩5分の BEETLE RIDER から報国寺まで、E-BIKE で約10分。約2千本の竹の庭と抹茶、拝観時間と料金、まわり方。免許はいりません。', en: 'About 10 minutes by e-bike from BEETLE RIDER near Kamakura Station. The bamboo garden, matcha, hours, fees and what to see nearby. No license needed.' } },
+    tag: { ja: '約2千本の竹の庭と、抹茶の寺', en: 'A garden of 2,000 bamboo, and a bowl of matcha.' },
+    intro: { ja: '八幡宮の前から東へ、金沢街道を走った先にある禅の寺です。本堂の裏に、約2千本の孟宗竹の庭があります。竹を見ながら抹茶を飲む席もあります。駅からは歩くと30分ほどかかる所なので、E-BIKE が向いています。朝の開門のころは人が少なく、竹の音が聞こえます。', en: 'Ride east from Hachimangu along Kanazawa Kaido to this Zen temple. Behind the main hall is a garden of about 2,000 bamboo, with a place to sit and drink matcha. It is around 30 minutes on foot from the station, so an e-bike makes sense. Come at opening time, when it is quiet enough to hear the leaves.' },
+    facts: [{ i: 'clock', t: { ja: '9:00〜16:00・12/29〜1/3は休み', en: '9:00 to 16:00. Closed Dec 29 to Jan 3' } }, { i: 'tag', t: { ja: '大人 400円・小中学生 200円、抹茶 600円', en: 'Adults ¥400, children ¥200. Matcha ¥600' } }, { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } }],
+    way: [{ t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } }, { t: { ja: '鶴岡八幡宮', en: 'Hachimangu' }, s: { ja: '店から5分', en: '5 min from the shop' } }, { t: { ja: '報国寺', en: 'Hokokuji' }, s: { ja: '店から10分', en: '10 min from the shop' } }],
+    ride: { src: '/assets/ebike/ebike0010.webp', srcset: rs('/assets/ebike/ebike0010.webp'), pos: '50% 60%', alt: { ja: '鎌倉の緑の坂道を E-BIKE で走る4人', en: 'Four riders on e-bikes on a leafy lane in Kamakura' }, cap: { ja: '緑の坂道も、E-BIKE なら楽に走れます。', en: 'Leafy hills are easy on an e-bike.' } },
+    spots: [{ name: { ja: '竹の庭', en: 'The bamboo garden' }, desc: { ja: '石の道が竹の中を通ります。三脚と一脚は使えません。', en: 'Stone paths run through the bamboo. No tripods or monopods.' } }, { name: { ja: '抹茶の席', en: 'The matcha seats' }, desc: { ja: '竹に向かって座ります。受付は15時30分まで。工事で休むことがあるので、行く前に確かめてください。', en: 'Sit facing the bamboo. Last order 15:30. It may close for works, so check before you go.' } }, { name: { ja: '枯山水の庭', en: 'The raked garden' }, desc: { ja: '本堂の裏にある、石と砂の小さな庭です。', en: 'A small garden of stone and sand behind the main hall.' } }, { name: { ja: '帰りに鶴岡八幡宮', en: 'Hachimangu on the way back' }, desc: { ja: '同じ道を戻る途中にあります。', en: 'It is on the same road back.' } }],
+    ebike: [{ h: 2, rec: true, t: { ja: '報国寺と八幡宮', en: 'Hokokuji and Hachimangu' } }, { h: 4, t: { ja: '大仏と海もまわる', en: 'Add the Great Buddha and the sea' } }, { h: 8, t: { ja: '円覚寺や江ノ島まで1日', en: 'A full day, to Engakuji or Enoshima' } }],
+    plans: [],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '金沢街道', en: 'Kanazawa Kaido' }, d: { ja: '道が細く、車とバスが多い所です。左の端を1列で走ります。', en: 'A narrow road with cars and buses. Keep left, in single file.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    pick: { ja: '', en: '' },
+    near: ['engakuji', 'eishoji', 'kamakura'],
+  },
+  komachi: {
+    place: 'komachi', title: 'KOMACHI STREET', og: '/assets/dest/town_komachi.webp', town: 'komachi',
+    meta: { title: { ja: '小町通りと E-BIKE｜鎌倉の食べ歩きと土産｜BEETLE RIDER', en: 'Komachi Street and an E-Bike Ride｜Kamakura｜BEETLE RIDER' }, desc: { ja: '鎌倉駅から鶴岡八幡宮へ続く小町通り。BEETLE RIDER の店からすぐ。人の多い通りなので、停めて歩くか、降りて押します。', en: 'Komachi Street runs from Kamakura Station to Hachimangu, right by BEETLE RIDER. It is a walking street: park, or get off and push.' } },
+    tag: { ja: '食べ歩きと土産の、にぎやかな通り', en: 'Street food, sweets and souvenirs.' },
+    intro: { ja: '鎌倉駅の東口から鶴岡八幡宮の近くまで、まっすぐ続く通りです。せんべい、抹茶、だんご、着物、雑貨の店が並びます。BEETLE RIDER の店からも歩いてすぐです。昼は人でいっぱいになるので、E-BIKE では走らず、返したあとや出発の前に歩くのがおすすめです。', en: 'A straight street from the East Exit of Kamakura Station almost to Hachimangu, lined with rice crackers, matcha, dango, kimono and craft shops. It is a short walk from our shop. It gets packed by midday, so do not ride here. Walk it before you pick up the bike, or after you bring it back.' },
+    facts: [{ i: 'walk', t: { ja: 'BEETLE RIDER の店から歩いてすぐ', en: 'A short walk from our shop' } }, { i: 'rules', t: { ja: '人の多い時間は、降りて押す', en: 'When it is busy, get off and push' } }, { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } }],
+    way: [{ t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } }, { t: { ja: '小町通り', en: 'Komachi Street' }, s: { ja: '店から5分', en: '5 min from the shop' } }, { t: { ja: '鶴岡八幡宮', en: 'Hachimangu' }, s: { ja: '通りの北の先', en: 'At the north end' } }],
+    ride: { src: '/assets/ebike/ebike0039.webp', srcset: rs('/assets/ebike/ebike0039.webp'), pos: '50% 50%', alt: { ja: 'カフェの前で休む2人と E-BIKE', en: 'Two riders at a cafe with their e-bikes' }, cap: { ja: '停めて、ひと休み。', en: 'Park up and take a break.' } },
+    spots: [{ name: { ja: '食べ歩き', en: 'Street food' }, desc: { ja: '買った店の前か、決められた場所で食べます。歩きながら食べるのは、鎌倉市が控えるように呼びかけています。', en: 'Eat in front of the shop or in the marked spots. The city asks visitors not to eat while walking.' } }, { name: { ja: '赤い鳥居', en: 'The red torii' }, desc: { ja: '駅の側の入口に立っています。待ち合わせの目印になります。', en: 'It stands at the station end. A good place to meet.' } }, { name: { ja: '朝の通り', en: 'Early in the day' }, desc: { ja: '10時を過ぎると店が開き始め、昼に混みます。写真は朝が撮りやすいです。', en: 'Shops open from around 10:00 and it fills up by noon. Mornings are better for photos.' } }, { name: { ja: '鶴岡八幡宮', en: 'Hachimangu' }, desc: { ja: '通りを北へ抜けると、神社の入口です。', en: 'Keep north and you reach the shrine gate.' } }],
+    ebike: [{ h: 2, rec: true, t: { ja: '小町通りのあとに由比ヶ浜', en: 'Komachi, then Yuigahama Beach' } }, { h: 4, t: { ja: '大仏と長谷寺もまわる', en: 'Add the Great Buddha and Hasedera' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
+    plans: [],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'walk', t: { ja: '人の多い所', en: 'Crowds' }, d: { ja: '歩く人が優先です。降りて押すか、若宮大路を走ります。', en: 'People on foot come first. Get off and push, or ride on Wakamiya-oji instead.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    pick: { ja: '', en: '' },
+    near: ['eishoji', 'zeniarai', 'kamakura'],
+  },
+  eishoji: {
+    place: 'eishoji', title: 'EISHOJI', og: '/assets/dest/town_eishoji.webp', town: 'eishoji',
+    meta: { title: { ja: '英勝寺へ E-BIKE で｜鎌倉の静かな竹林｜BEETLE RIDER', en: 'Eishoji by E-Bike: a Quiet Bamboo Grove｜BEETLE RIDER' }, desc: { ja: '鎌倉でただ一つの尼寺、英勝寺。BEETLE RIDER から E-BIKE で約10分。竹林、拝観時間と料金、近くの銭洗弁財天へのまわり方。', en: 'Eishoji, the only convent temple left in Kamakura, is about 10 minutes by e-bike from BEETLE RIDER. The bamboo grove, hours, fees and the way on to Zeniarai Benten.' } },
+    tag: { ja: '静かな竹林のある、鎌倉でただ一つの尼寺', en: 'A quiet bamboo grove, at Kamakura’s only convent temple.' },
+    intro: { ja: '線路の西側、扇ガ谷の静かな道にある寺です。1636年に英勝院が開いた、鎌倉で今も続くただ一つの尼寺です。奥に小さな竹林があり、報国寺より人が少なく、ゆっくり歩けます。すぐ先に銭洗弁財天があるので、一緒にまわれます。', en: 'This temple sits on a quiet lane in Ogigayatsu, west of the tracks. Founded in 1636 by the nun Eishoin, it is the only convent temple still active in Kamakura. At the back is a small bamboo grove, with far fewer people than Hokokuji. Zeniarai Benten is just up the road, so see both.' },
+    facts: [{ i: 'clock', t: { ja: '9:00〜16:00・木曜と12/30〜1/2は休み', en: '9:00 to 16:00. Closed Thursdays and Dec 30 to Jan 2' } }, { i: 'tag', t: { ja: '大人 300円・高校生 200円・中学生以下 100円', en: 'Adults ¥300, high school ¥200, younger ¥100' } }, { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } }],
+    way: [{ t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } }, { t: { ja: '英勝寺', en: 'Eishoji' }, s: { ja: '店から10分', en: '10 min from the shop' } }, { t: { ja: '銭洗弁財天', en: 'Zeniarai Benten' }, s: { ja: '店から15分', en: '15 min from the shop' } }],
+    ride: { src: '/assets/ebike/ebike0023.webp', srcset: rs('/assets/ebike/ebike0023.webp'), pos: '50% 40%', alt: { ja: '石段の前で E-BIKE に乗る人', en: 'A rider on an e-bike at the foot of stone steps' }, cap: { ja: '寺の多い静かな道を行きます。', en: 'Quiet lanes between the temples.' } },
+    spots: [{ name: { ja: '竹林', en: 'The bamboo grove' }, desc: { ja: '境内の奥にあります。三脚は使えません。', en: 'At the back of the grounds. No tripods.' } }, { name: { ja: '江戸時代の建物', en: 'Buildings from the 1600s' }, desc: { ja: '仏殿や山門など、開いたころの建物が残っています。', en: 'The main hall and gate date from the early days of the temple.' } }, { name: { ja: '四季の花', en: 'Flowers all year' }, desc: { ja: '境内の花が、季節ごとに替わります。', en: 'Something different is in bloom each season.' } }, { name: { ja: '銭洗弁財天へ', en: 'On to Zeniarai Benten' }, desc: { ja: 'そのまま西へ。最後は急な坂です。', en: 'Keep going west. The last part is a steep hill.' }, href: '/zeniarai-benten' }],
+    ebike: [{ h: 2, rec: true, t: { ja: '英勝寺と銭洗弁財天', en: 'Eishoji and Zeniarai Benten' } }, { h: 4, t: { ja: '大仏と長谷寺もまわる', en: 'Add the Great Buddha and Hasedera' } }, { h: 8, t: { ja: '円覚寺や江ノ島まで1日', en: 'A full day, to Engakuji or Enoshima' } }],
+    plans: [],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '線路の近くの道', en: 'Lanes by the tracks' }, d: { ja: '家の前の細い道です。ゆっくり、静かに走ります。', en: 'Narrow lanes past people’s homes. Ride slowly and quietly.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    pick: { ja: '', en: '' },
+    near: ['zeniarai', 'hokokuji', 'engakuji'],
+  },
+  zeniarai: {
+    place: 'zeniarai', title: 'ZENIARAI BENTEN', og: '/assets/dest/town_zeniarai.webp', town: 'zeniarai',
+    meta: { title: { ja: '銭洗弁財天へ E-BIKE で｜お金を洗う神社｜BEETLE RIDER', en: 'Zeniarai Benten by E-Bike: the Money-Washing Shrine｜BEETLE RIDER' }, desc: { ja: '岩のトンネルを抜けた先、洞窟の水でお金を洗う銭洗弁財天。BEETLE RIDER から E-BIKE で約15分。急な坂も電動なら楽です。', en: 'Through a tunnel in the rock, wash your money in a cave spring. About 15 minutes by e-bike from BEETLE RIDER, and the steep hill is easy with a motor.' } },
+    tag: { ja: '岩のトンネルの先で、お金を洗う神社', en: 'Through the rock tunnel, wash your money.' },
+    intro: { ja: '山に囲まれた、岩のトンネルから入る神社です。奥の洞窟にわく水でお金を洗うと、増えて返ってくると言われています。駅からは歩くと25分ほどで、最後の坂がかなり急です。E-BIKE なら、いちばんつらい坂をモーターが助けてくれます。', en: 'You enter this shrine in the hills through a tunnel in the rock. Wash your money in the spring inside the cave and, they say, it comes back multiplied. It is about 25 minutes on foot from the station and the last hill is really steep. On an e-bike, the motor does the hard part.' },
+    facts: [{ i: 'tag', t: { ja: '入るのは無料。ろうそくと線香は100円', en: 'Free to enter. Candle and incense ¥100' } }, { i: 'clock', t: { ja: '社務所は8:00〜16:30', en: 'Shrine office 8:00 to 16:30' } }, { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } }],
+    way: [{ t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } }, { t: { ja: '英勝寺', en: 'Eishoji' }, s: { ja: '店から10分', en: '10 min from the shop' } }, { t: { ja: '銭洗弁財天', en: 'Zeniarai Benten' }, s: { ja: '店から15分', en: '15 min from the shop' } }],
+    ride: { src: '/assets/ebike/ebike0010.webp', srcset: rs('/assets/ebike/ebike0010.webp'), pos: '50% 60%', alt: { ja: '鎌倉の緑の坂道を E-BIKE で走る4人', en: 'Four riders on e-bikes on a leafy lane in Kamakura' }, cap: { ja: '緑の坂道も、E-BIKE なら楽に走れます。', en: 'Leafy hills are easy on an e-bike.' } },
+    spots: [{ name: { ja: '岩のトンネル', en: 'The rock tunnel' }, desc: { ja: '入口です。抜けると、崖に囲まれた境内に出ます。', en: 'The way in. It opens into a yard walled by cliffs.' } }, { name: { ja: 'お金を洗う', en: 'Washing money' }, desc: { ja: '社務所でろうそくと線香を買い、ざるを借りて、洞窟の水で洗います。お札は端を少しだけ。', en: 'Buy a candle and incense at the office, take a basket and wash your money in the cave. For notes, just wet a corner.' } }, { name: { ja: '洗ったお金の使い道', en: 'What to do with it' }, desc: { ja: 'しまっておかずに、使うのがよいと言われています。', en: 'Do not save it. They say you should spend it.' } }, { name: { ja: '英勝寺の竹林', en: 'The bamboo at Eishoji' }, desc: { ja: '坂を下りた先にあります。', en: 'At the bottom of the hill.' }, href: '/eishoji' }],
+    ebike: [{ h: 2, rec: true, t: { ja: '銭洗弁財天と英勝寺', en: 'Zeniarai Benten and Eishoji' } }, { h: 4, t: { ja: '大仏と海もまわる', en: 'Add the Great Buddha and the sea' } }, { h: 8, t: { ja: '円覚寺や江ノ島まで1日', en: 'A full day, to Engakuji or Enoshima' } }],
+    plans: [],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '急な坂', en: 'The steep hill' }, d: { ja: '上りはモーターが助けます。下りは早めに、前と後ろのブレーキを両方かけます。', en: 'The motor helps on the way up. Coming down, brake early with both brakes.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    pick: { ja: '', en: '' },
+    near: ['eishoji', 'komachi', 'engakuji'],
+  },
+  engakuji: {
+    place: 'engakuji', title: 'ENGAKUJI', og: '/assets/dest/town_engakuji.webp', town: 'engakuji',
+    meta: { title: { ja: '円覚寺へ E-BIKE で｜北鎌倉の禅の寺｜BEETLE RIDER', en: 'Engakuji by E-Bike: the Great Zen Temple of Kita-Kamakura｜BEETLE RIDER' }, desc: { ja: '北鎌倉の円覚寺まで、BEETLE RIDER から E-BIKE で約15分。1282年に開かれた禅の大寺の見どころと、拝観時間、料金。', en: 'About 15 minutes by e-bike from BEETLE RIDER to Engakuji in Kita-Kamakura. What to see at this great Zen temple founded in 1282, with hours and fees.' } },
+    tag: { ja: '北鎌倉の山に続く、大きな禅の寺', en: 'A great Zen temple climbing into the hills.' },
+    intro: { ja: '北鎌倉駅のすぐ前にある、1282年に開かれた禅の寺です。大きな山門をくぐると、建物が山の奥へ続きます。春は桜、秋は紅葉。鎌倉の中心からは巨福呂坂の坂を越えて行くので、E-BIKE がちょうどよい距離です。', en: 'Founded in 1282, this Zen temple stands right by Kita-Kamakura Station. Pass the huge gate and the halls run on up the valley. Cherry blossom in spring, maples in autumn. From central Kamakura the road climbs over the Kobukurozaka hill, a good distance for an e-bike.' },
+    facts: [{ i: 'clock', t: { ja: '3〜11月 8:30〜16:30、12〜2月は16:00まで', en: 'Mar to Nov 8:30 to 16:30. Dec to Feb until 16:00' } }, { i: 'tag', t: { ja: '大人 500円・小中学生 200円', en: 'Adults ¥500, children ¥200' } }, { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } }],
+    way: [{ t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } }, { t: { ja: '鶴岡八幡宮', en: 'Hachimangu' }, s: { ja: '店から5分', en: '5 min from the shop' } }, { t: { ja: '円覚寺', en: 'Engakuji' }, s: { ja: '店から15分', en: '15 min from the shop' } }],
+    ride: { src: '/assets/ebike/ebike0035.webp', srcset: rs('/assets/ebike/ebike0035.webp'), pos: '60% 60%', alt: { ja: '寺の門の前に E-BIKE で着いた2人', en: 'Two riders arriving at a temple gate' }, cap: { ja: '寺は、停めてから歩いて入ります。', en: 'Park first, then walk into the temple.' } },
+    spots: [{ name: { ja: '山門', en: 'The main gate' }, desc: { ja: '1780年代に建て直された、2階建ての大きな門です。', en: 'A huge two-story gate, rebuilt in the 1780s.' } }, { name: { ja: '国宝の鐘', en: 'The great bell' }, desc: { ja: '洪鐘（おおがね）は、石段を上った高い所にあります。', en: 'A National Treasure, up a flight of stone steps.' } }, { name: { ja: '舎利殿', en: 'The Shariden' }, desc: { ja: '国宝の建物です。ふだんは中に入れず、外の門の前から見ます。', en: 'A National Treasure hall. Normally closed, so you look from outside its gate.' } }, { name: { ja: '帰りに鶴岡八幡宮', en: 'Hachimangu on the way back' }, desc: { ja: '坂を下りると、八幡宮の横に出ます。', en: 'Roll down the hill and you come out beside the shrine.' } }],
+    ebike: [{ h: 2, t: { ja: '円覚寺まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '円覚寺と竹の寺', en: 'Engakuji and a bamboo temple' } }, { h: 8, t: { ja: '大仏と海も1日で', en: 'A full day with the Buddha and the sea' } }],
+    plans: [],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '巨福呂坂', en: 'Kobukurozaka' }, d: { ja: '鎌倉街道は車とバスが多い坂道です。左の端を1列で走ります。', en: 'A busy hill with cars and buses. Keep left, in single file.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    pick: { ja: '', en: '' },
+    near: ['hokokuji', 'eishoji', 'kamakura'],
+  },
+  inamura: {
+    place: 'inamura', title: 'INAMURAGASAKI', og: '/assets/dest/town_inamura.webp', town: 'inamura',
+    meta: { title: { ja: '稲村ヶ崎へ E-BIKE で｜江ノ島と富士山の夕日｜BEETLE RIDER', en: 'Inamuragasaki by E-Bike: Sunset over Enoshima and Mt. Fuji｜BEETLE RIDER' }, desc: { ja: '江ノ島と富士山が並んで見える岬、稲村ヶ崎。BEETLE RIDER から海沿いを E-BIKE で約15分。夕日の時間と返す時間の合わせ方。', en: 'A cape with Enoshima and Mt. Fuji side by side. About 15 minutes along the sea by e-bike from BEETLE RIDER, with tips on sunset and return times.' } },
+    tag: { ja: '江ノ島と富士山が、並んで見える岬', en: 'Enoshima and Mt. Fuji, side by side.' },
+    intro: { ja: '由比ヶ浜から134号線を西へ走った先の岬です。公園になっていて、江ノ島と、晴れた日は富士山が並んで見えます。1333年に新田義貞がここから鎌倉に入ったと伝わる、国の史跡でもあります。夕日で知られる場所なので、冬は店に戻る時間に合わせやすく、4時間のプランが向いています。', en: 'Follow Route 134 west from Yuigahama to this cape. It is a free seaside park with Enoshima and, on clear days, Mt. Fuji side by side. In 1333 Nitta Yoshisada is said to have entered Kamakura from here, and it is a national historic site. It is known for sunsets. In winter the sun goes down before we close, so the 4 hour plan fits well.' },
+    facts: [{ i: 'pin', t: { ja: '海沿いの公園。入るのは無料', en: 'A free park by the sea' } }, { i: 'clock', t: { ja: '店は18時まで。夏は日が沈む前に戻ります', en: 'We close at 18:00. In summer, head back before sunset' } }, { i: 'nolicense', t: { ja: 'E-BIKE は免許不要・16歳から', en: 'E-BIKE: no license needed, ages 16 and up' } }],
+    way: [{ t: { ja: '店', en: 'The shop' }, s: { ja: 'E-BIKE で出発', en: 'Leave by e-bike' } }, { t: { ja: '由比ヶ浜', en: 'Yuigahama' }, s: { ja: '店から10分', en: '10 min from the shop' } }, { t: { ja: '稲村ヶ崎', en: 'Inamuragasaki' }, s: { ja: '店から15分', en: '15 min from the shop' } }, { t: { ja: '鎌倉高校前', en: 'Kamakura-Kokomae' }, s: { ja: '店から20分', en: '20 min from the shop' } }],
+    ride: { src: '/assets/d9/dest/eno_sunset.webp', srcset: '/assets/d9/dest/eno_sunset.webp 800w, /assets/d9/dest/eno_sunset@1600.webp 1600w', pos: '40% 50%', alt: { ja: '夕焼けの江ノ島', en: 'Enoshima at sunset' }, cap: { ja: '夕方の江ノ島。', en: 'Enoshima in the evening.' } },
+    spots: [{ name: { ja: '岬の公園', en: 'The park on the cape' }, desc: { ja: '階段を上ると、海が広く見えます。', en: 'Climb the steps for the wide view of the sea.' } }, { name: { ja: '夕日', en: 'Sunset' }, desc: { ja: '晴れた冬の夕方は、富士山の形がはっきり見えます。', en: 'On clear winter evenings the shape of Mt. Fuji is sharp.' } }, { name: { ja: '海の見える温泉', en: 'A hot spring with a view' }, desc: { ja: '公園の向かいに稲村ヶ崎温泉があります。9:00〜21:00、13歳未満は入れません。', en: 'Inamuragasaki Onsen is across the road. 9:00 to 21:00, ages 13 and up.' } }, { name: { ja: '鎌倉高校前の踏切', en: 'The Kokomae crossing' }, desc: { ja: 'さらに西へ5分です。', en: '5 minutes further west.' } }],
+    ebike: [{ h: 2, t: { ja: '稲村ヶ崎まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '大仏と長谷寺、稲村ヶ崎', en: 'Great Buddha, Hasedera, the cape' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
+    plans: [],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '134号線', en: 'Route 134' }, d: { ja: '車の多い道です。左の端を1列で走り、砂の浮いた所では急に曲がりません。', en: 'A busy road. Keep left in single file, and do not turn sharply on sand.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    pick: { ja: '', en: '' },
+    near: ['enoshima', 'kamakura', 'zeniarai'],
   },
 };
