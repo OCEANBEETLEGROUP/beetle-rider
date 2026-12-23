@@ -26,6 +26,8 @@ export interface Dest10 {
   /** 鎌倉の町の地図（TownMap・W188）。印の id は E-BIKE の地図と同じ。値段は E-BIKE だけ出す */
   town?: string;
   /** E-BIKE でも行ける場所（鎌倉）。長さ3つ */
+  /** E-BIKE の値段も出すが、チョッパーの車両の棚・免許・予約の流れも残す（江ノ島） */
+  keep?: true;
   ebike?: { h: 2 | 4 | 8; rec?: true; t: T }[];
   /** 要点の行（ピクトの名前と文） */
   facts: { i: string; t: T }[];
@@ -296,6 +298,7 @@ export const dest10: Record<DestId, Dest10> = {
       { name: { ja: '江の島シーキャンドル', en: 'Enoshima Sea Candle' }, desc: { ja: '島の上に立つ展望灯台です。富士山と相模湾が見えます。', en: 'The lighthouse and lookout on top of the island. See Mt. Fuji and Sagami Bay.' } },
       { name: { ja: '江の島岩屋', en: 'Iwaya Sea Caves' }, desc: { ja: '波がけずった2つの洞窟です。島のいちばん奥にあります。', en: 'Two caves cut by the waves, at the far end of the island.' } },
     ],
+    keep: true,
     ebike: [
       { h: 2, t: { ja: '江ノ島の手前まで', en: 'As far as the coast before Enoshima' } },
       { h: 4, rec: true, t: { ja: '江ノ島まで行って帰る', en: 'Enoshima and back' } },

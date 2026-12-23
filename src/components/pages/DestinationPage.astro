@@ -84,7 +84,7 @@ const tabs = [
   { label: 'THE RIDE', href: '#route' },
   { label: 'SPOTS', href: '#spots' },
   { label: 'PRICE', href: '#price' },
-  ...(town ? [{ label: 'BOOK', href: '#dest-two' }] : [{ label: 'MACHINES', href: '#pick' }, { label: 'LICENSE', href: '#licenseCheck' }]),
+  ...(town && !D.keep ? [{ label: 'BOOK', href: '#dest-two' }] : [{ label: 'MACHINES', href: '#pick' }, { label: 'LICENSE', href: '#licenseCheck' }]),
 ];
 const top = town ? { home: true } : { target: first.target };   // 鎌倉は乗り物を決めずに予約の画面へ
 const near = D.near.map((id) => card10(place10(id), lang, localePath));
@@ -208,7 +208,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   </section>
 
   {/* 6. 車両の棚（/chopper/ と同じ部品）。鎌倉は乗り物の2枚のカード */}
-  {town ? <RideCta lang={lang} at="dest" title="PICK YOUR RIDE." sub={L('乗り物を選んで、空いてる日を見る。', 'Pick a ride and check open dates.')} /> : (<Fragment>
+  {town && !D.keep ? <RideCta lang={lang} at="dest" title="PICK YOUR RIDE." sub={L('乗り物を選んで、空いてる日を見る。', 'Pick a ride and check open dates.')} /> : (<Fragment>
   <section class="d9-sec dp8-pick" id="pick" aria-labelledby="pick-t" data-bar-away>
     <div class="d9-wrap">
       <div class="d9-head dp10-h">
@@ -247,7 +247,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   </section>
 
   {/* 10. DM */}
-  <Ask lang={lang} links={{ price: '#price', license: town ? localePath('/chopper', lang) + '/#licenseCheck' : '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={town ? ['chopper', 'ebike'] : ['chopper']} />
+  <Ask lang={lang} links={{ price: '#price', license: town && !D.keep ? localePath('/chopper', lang) + '/#licenseCheck' : '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={town ? ['chopper', 'ebike'] : ['chopper']} />
 
   {town ? <AppBar pick lang={lang} label={L('予約', 'Booking')} /> : (
     <AppBar label={L('予約', 'Booking')} name="CHOPPER" price={first.short}>
