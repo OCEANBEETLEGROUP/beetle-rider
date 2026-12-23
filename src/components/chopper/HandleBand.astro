@@ -1,11 +1,11 @@
 ---
 /**
- * chopper/HandleBand：/chopper/ の THINK YOU CAN HANDLE THIS?（#beforeYouRide・設計書 C7・d9・12/22 夜・係1）
- *   墨の帯（横いっぱい）。目的はクレームを防ぐこと（W78）＝普通のレンタルと何が違うかを事実で出し、自分で確かめてから予約へ。
- *   事実4つ（何が起きる → あなたがすること）。FIX_r4 A8: アイコンをやめ、頭に赤い斜めの数字 01〜04（24px）・題 20px 太字。写真は使わない（W71・banned）。
- *   12/23 W111・W112: 自分で確かめる3つは最初から印の入った3行（押せない・ただの一覧）→ 赤いボタン → 字のリンク「ライドガイドを先に読む」。
- *   PC は左（題・3行・ボタン）と右（事実4つの 2×2）の上と下をそろえる。飲酒の決まりは下に小さく1行。「お前」は書かない。
- * props: lang／target（予約の行き先）／stock（サスペンション付きの車両＝1つ目の事実を替える・W113）／off（予約のボタンを出さない）
+ * chopper/HandleBand：/chopper/ と車両のページの THINK YOU CAN HANDLE THIS?（#beforeYouRide）
+ *   W239（12/23 夜 TAKE「C案で背景白で」）: 普通のレンタルバイクと並べて比べる表。地は白、OUR CHOPPER の列だけ墨。写真は使わない（W71・banned）。
+ *   目的はクレームを防ぐこと（W78）。はじめての人は歓迎・教える、でもこの4つは頭に入れて来てもらう。
+ *   PC の下の段は表の列とそろえる: 左＝歓迎の言葉とライドガイド、右＝印の3行と赤いボタン（印の間が遠すぎた・TAKE）。
+ *   「セルは1回1秒まで」「腰を浮かす」「ボタン」はここに書かない（TAKE）。「お前」は書かない。
+ * props: lang／target（予約の行き先）／stock（サスペンション付きの車両＝1行目を替える・W113）／off（予約のボタンを出さない）
  */
 import AppBook from '../app/AppBook.astro';
 import { localePath } from '../../i18n/config';
@@ -16,22 +16,22 @@ const { lang, target, stock = false, off = false } = Astro.props;
 const en = lang === 'en';
 const guide = localePath('/chopper/ride-guide', lang) + '/';
 
-const facts = en
+const rows = en
   ? [
-      { i: 'vibe', t: 'Rigid frame.', d: 'No rear suspension. You feel every bump.', a: 'Lift off the seat before a bump.' },
-      { i: 'engine', t: 'An 80s or 90s Sportster.', d: 'You start it yourself. Starter: 1 second at a time.', a: 'We teach you before you leave.' },
-      { i: 'tool', t: 'It can stall.', d: 'Fuel cock, a flooded engine, an empty tank.', a: 'Tools are on the bike. Check first, then call us.' },
-      { i: 'clock', t: 'Plans slip.', d: 'Some days do not go to plan.', a: 'Do not ride on a packed schedule.' },
+      { k: 'Rear suspension', n: 'Fitted', t: 'None.', d: 'You feel the engine’s heartbeat straight through your body.' },
+      { k: 'Engine', n: 'Starts right away', t: 'You only get a few tries.', d: 'There is a knack to it. We teach you before you leave.' },
+      { k: 'On the road', n: 'Rarely stops', t: 'It stops now and then.', d: 'Tools are on the bike. Check first, then call us.' },
+      { k: 'Your plans', n: 'Go to plan', t: 'They may not go to plan.', d: 'Do not ride on a packed schedule.' },
     ]
   : [
-      { i: 'vibe', t: 'リジッドフレーム', d: 'リアサスが無い。路面の振動がそのまま来る。', a: '段差の前で腰を浮かす。' },
-      { i: 'engine', t: '80〜90年代の車両', d: 'エンジンは自分でかける。セルは1回1秒まで。', a: '出発前に教える。覚えてから出る。' },
-      { i: 'tool', t: '止まることがある', d: '燃料コック・かぶり・ガス欠。', a: '工具は車両にある。まず自分で見る。直らなければ店に連絡。' },
-      { i: 'clock', t: '予定どおりにいかない', d: '寄り道も止まるのも、この乗り物のうち。', a: '予定を詰めた日には乗らない。' },
+      { k: '後ろのサス', n: '付いている', t: '無い', d: 'エンジンの鼓動が、体にダイレクトに伝わる。' },
+      { k: 'エンジン', n: 'すぐかかる', t: 'チャンスは数回しかない', d: 'かけ方にはコツがある。出発前に教える。' },
+      { k: '走っている途中', n: 'めったに止まらない', t: '止まることもたまにある', d: '工具は車両にある。まず自分で見る。直らなければ店に連絡。' },
+      { k: 'その日の予定', n: '予定どおり', t: '予定通りに行くとは限らない', d: '予定を詰めた日には乗らない。' },
     ];
-if (stock) facts[0] = en
-  ? { i: 'vibe', t: 'Rear suspension.', d: 'The only bike here with it. All the others are rigid.', a: 'Still, slow down before a bump.' }
-  : { i: 'vibe', t: 'サスペンション付き', d: 'リアサスが付いているのはこの車両だけ。ほかは全部リジッド。', a: 'それでも、段差の前では速度を落とす。' };
+if (stock) rows[0] = en
+  ? { k: 'Rear suspension', n: 'Fitted', t: 'Fitted, on this one only.', d: 'All our other choppers are rigid.' }
+  : { k: '後ろのサス', n: '付いている', t: 'この車両だけ付いている', d: 'ほかの車両は全部リジッド。' };
 const checks = en
   ? ['I ride a big bike regularly.', 'If it stalls, I can stay calm and restart it.', 'I have time to spare that day.']
   : ['大型二輪に普段から乗っている', '止まっても慌てずにかけ直せる', '予定に余裕がある'];
@@ -39,76 +39,90 @@ const drink = en
   ? 'No riding after drinking. If alcohol is detected, the ride is cancelled and fees apply.'
   : '飲酒後の乗車はできません。確認されたときは乗車をお断りし、キャンセル料がかかります。';
 ---
-<div class="hb9">
-  <div class="hb9__head">
-    <h2 class="d9-h2 hb9__t" id="byr-t"><span>THINK YOU CAN</span> <em>HANDLE THIS?</em></h2>
-    <p class="hb9__lead">{en ? 'This is no ordinary rental bike. Can you really ride it?' : 'これは普通のレンタルバイクではない。あなたは本当に乗れるのか？'}</p>
-  </div>
+<div class="hb10">
+  <h2 class="d9-h2 hb10__t" id="byr-t"><span>THINK YOU CAN</span> <em>HANDLE THIS?</em></h2>
+  <p class="hb10__lead">{en ? 'This is no ordinary rental bike. Can you really ride it?' : 'これは普通のレンタルバイクではない。あなたは本当に乗れるのか？'}</p>
 
-  <ul class="hb9__facts">
-    {facts.map((f, n) => (
-      <li class="hb9__f">
-        <span class="hb9__no" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span>
-        <h3 class="hb9__ft">{f.t}</h3>
-        <p class="hb9__fd">{f.d}</p>
-        <p class="hb9__fa"><span aria-hidden="true">→</span>{f.a}</p>
-      </li>
-    ))}
-  </ul>
+  <table class="hb10__tb">
+    <thead>
+      <tr><td class="hb10__k"></td><th class="hb10__n" scope="col">{en ? 'Ordinary rental' : <>普通の<wbr />レンタルバイク</>}</th><th class="hb10__u" scope="col">OUR CHOPPER</th></tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th class="hb10__k" scope="row">{r.k}</th>
+          <td class="hb10__n"><small aria-hidden="true">{r.k}</small>{r.n}</td>
+          <td class="hb10__u"><b>{r.t}</b><span>{r.d}</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 
-  <div class="hb9__self">
-    <p class="d9-label hb9__sh">{en ? 'CHECK YOURSELF' : '自分で確かめる'}</p>
-    <ul class="hb9__checks">
-      {checks.map((c) => (<li class="hb9__c"><span class="hb9__box" aria-hidden="true"></span><span>{c}</span></li>))}
-    </ul>
-    <div class="hb9__go">
-      {!off && <AppBook target={target} lang={lang} block data-book-at="chopper-handle">{en ? 'I CAN. CHECK OPEN DATES' : '乗れる。空いてる日を見る'}</AppBook>}
-      <a class="d9-link hb9__link" href={guide}>{en ? 'Read the ride guide first' : 'ライドガイドを先に読む'}</a>
+  <div class="hb10__bot">
+    <div class="hb10__wel">
+      <h3>{en ? 'New to choppers? You are welcome.' : 'はじめての人も、大歓迎。'}</h3>
+      <p>{en ? 'We take our time and teach you how to ride it. Just keep the four points above in mind before you book.' : '乗り方は丁寧に教えます。そのうえで、上の4つは頭に入れて来てください。わかって乗れば、最高の1日になります。'}</p>
     </div>
+    <ul class="hb10__ck">
+      {checks.map((c) => (<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5" /></svg>{c}</li>))}
+    </ul>
+    <div class="hb10__go">{!off && <AppBook target={target} lang={lang} block data-book-at="chopper-handle">{en ? 'I CAN. CHECK OPEN DATES' : '乗れる。空いてる日を見る'}</AppBook>}</div>
+    <a class="d9-link hb10__link" href={guide}>{en ? 'Read the ride guide first' : 'ライドガイドを先に読む'}</a>
   </div>
 
-  <p class="hb9__drink">{drink}</p>
+  <p class="hb10__drink">{drink}</p>
 </div>
 
 <style>
-  .hb9 { color: var(--br-paper); }
-  .hb9__t span { display: block; }
-  .hb9__t em { display: block; color: var(--br-red-hot, #E11B2E); }
-  .hb9__lead { margin: 12px 0 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 16px; line-height: 1.6; color: var(--br-paper); }
-  html:not([lang="ja"]) .hb9__lead { font-family: var(--br-font-b); }
-  /* FIX_r2 A1（長さ）: スマホは 2×2 のマスをやめ、ピクト 28 を左に置いた4行（字は同じ・折れが減る） */
-  .hb9__facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
-  .hb9__f { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-content: start; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .24); }
-  .hb9__no { grid-row: 1 / span 3; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 24px; line-height: 1.05; color: var(--br-red-hot, #E11B2E); padding-right: .06em; }
-  .hb9__f > :not(.hb9__no) { grid-column: 2; }
-  .hb9__ft { margin: 0; font-family: var(--br-font-jp); font-weight: 700; font-size: 20px; line-height: 1.3; }
-  html:not([lang="ja"]) .hb9__ft { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; text-transform: uppercase; line-height: 1.05; }
-  .hb9__fd { margin: 0; font-family: var(--br-font-b); font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, .78); }
-  .hb9__fa { display: flex; gap: 6px; margin: 2px 0 0; font-family: var(--br-font-b); font-weight: 600; font-size: 14px; line-height: 1.55; color: var(--br-paper); }
-  .hb9__fa span { color: var(--br-red-hot, #E11B2E); }
-  .hb9__self { margin-top: 28px; }
-  .hb9__sh { color: var(--br-paper); margin-bottom: 8px; }
-  html[lang="ja"] .hb9__sh { font-family: var(--br-font-jp); letter-spacing: 0; }
-  .hb9__checks { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255, 255, 255, .24); }
-  .hb9__c { display: flex; align-items: center; gap: 14px; min-height: 52px; border-bottom: 1px solid rgba(255, 255, 255, .24); font-family: var(--br-font-b); font-weight: 600; font-size: 16px; line-height: 1.4; }
-  .hb9__box { flex: none; position: relative; width: 24px; height: 24px; border-radius: 4px; background: var(--br-red); }
-  .hb9__box::after { content: ""; position: absolute; left: 8px; top: 4px; width: 6px; height: 11px; border: solid var(--br-paper); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
-  .hb9__go { display: grid; gap: 4px; margin-top: 16px; }
-  .hb9__link { justify-self: start; color: var(--br-paper); }
-  .hb9__drink { margin: 24px 0 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.6; color: rgba(255, 255, 255, .72); }
-  @media (min-width: 1024px) {
-    .hb9 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr auto; gap: 0 64px; }
-    .hb9__head { grid-column: 1; grid-row: 1; }
-    .hb9__self { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; margin-top: 36px; }
-    .hb9__facts { grid-column: 2; grid-row: 1 / span 2; margin: 0; gap: 0 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
-    .hb9__f { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding: 20px 0 28px; }
-    .hb9__no { grid-row: auto; margin-bottom: 6px; font-size: 34px; }
-    .hb9__f > :not(.hb9__no) { grid-column: 1; }
-    .hb9__ft { font-size: 22px; }
-    html:not([lang="ja"]) .hb9__ft { font-size: 28px; }
-    .hb9__fd, .hb9__fa { font-size: 16px; line-height: 1.6; }
-    .hb9__lead { font-size: 18px; }
-    .hb9__go { justify-items: stretch; margin-top: auto; padding-top: 24px; }
-    .hb9__drink { grid-column: 1 / -1; grid-row: 3; margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .24); }
+  .hb10 { color: var(--br-ink); word-break: auto-phrase; }
+  .hb10__t.d9-h2 { font-size: clamp(50px, 15.4vw, 60px); line-height: .9; }
+  .hb10__t span, .hb10__t em { display: block; }
+  .hb10__t em { color: var(--br-red); }
+  .hb10__lead { margin: 16px 0 0; font-family: var(--br-font-b); font-weight: 700; font-size: 17px; line-height: 1.6; }
+  html[lang="ja"] .hb10__lead, html[lang="ja"] .hb10 b, html[lang="ja"] .hb10__wel h3 { font-family: var(--br-font-jp); }
+
+  .hb10__tb { width: 100%; margin: 28px 0 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-family: var(--br-font-b); }
+  .hb10__tb th, .hb10__tb td { padding: 16px 14px; border: 0; border-top: 1px solid var(--br-line-2); text-align: left; vertical-align: middle; font-weight: 500; }
+  .hb10__tb thead > tr > * { border-top: 0; }
+  .hb10__tb .hb10__k { display: none; }
+  .hb10__tb .hb10__n { width: 37%; padding-left: 0; font-size: 15px; line-height: 1.45; color: #5C5750; }
+  .hb10__tb thead .hb10__n { font-weight: 700; font-size: 14px; }
+  .hb10__n small { display: block; margin-bottom: 2px; font-weight: 700; font-size: 13px; color: var(--br-ink); }
+  .hb10__tb .hb10__u { background: var(--br-ink); color: var(--br-paper); border-top-color: rgba(255, 255, 255, .22); }
+  .hb10__tb thead .hb10__u { background: var(--br-red); border-radius: var(--br-r-card) var(--br-r-card) 0 0; font-family: var(--br-font-d); font-style: italic; font-weight: 800; font-size: 26px; line-height: 1; }
+  .hb10__tb tr:last-child td.hb10__u { border-radius: 0 0 var(--br-r-card) var(--br-r-card); }
+  .hb10__u b { display: block; text-wrap: balance; font-weight: 800; font-size: 19px; line-height: 1.35; }
+  .hb10__u span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.55; color: #E9E4DB; }
+
+  .hb10__bot { display: grid; gap: 24px; margin-top: 28px; }
+  .hb10__wel h3 { margin: 0; font-weight: 800; font-size: 20px; line-height: 1.35; }
+  .hb10__wel p { margin: 8px 0 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.75; }
+  .hb10__ck { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.4; }
+  .hb10__ck li { display: flex; align-items: center; gap: 10px; }
+  .hb10__ck svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--br-red); stroke-width: 4; stroke-linecap: square; }
+  .hb10__link { justify-self: center; margin-top: -12px; }
+  .hb10__drink { margin: 20px 0 0; font-family: var(--br-font-b); font-size: 13px; line-height: 1.6; color: #5C5750; }
+
+  @media (min-width: 768px) {
+    .hb10__t.d9-h2 { font-size: clamp(84px, 8vw, 112px); line-height: .88; text-align: center; }
+    .hb10__lead { margin-top: 20px; font-size: 20px; text-align: center; }
+    .hb10__tb { margin-top: 44px; }
+    .hb10__tb th, .hb10__tb td { padding: 22px 28px; }
+    .hb10__tb .hb10__k { display: table-cell; width: 20%; padding-left: 0; font-weight: 700; font-size: 17px; }
+    .hb10__tb .hb10__n { width: 32%; padding-left: 0; font-size: 18px; }
+    .hb10__tb thead .hb10__n { font-size: 18px; }
+    .hb10__n small { display: none; }
+    .hb10__tb thead .hb10__u { font-size: 34px; }
+    .hb10__u b { font-size: 26px; }
+    .hb10__u span { font-size: 16px; }
+    /* 下の段の右は、表の OUR CHOPPER の列（48%）と同じ幅・印は題の字の左にそろえる */
+    .hb10__bot { grid-template-columns: 52fr 48fr; gap: 24px 0; margin-top: 36px; align-items: start; }
+    .hb10__wel { grid-area: 1 / 1; padding-right: 56px; }
+    .hb10__wel h3 { font-size: 24px; }
+    .hb10__wel p { font-size: 16px; max-width: 30em; }
+    .hb10__ck { grid-area: 1 / 2; padding-left: 28px; font-size: 17px; }
+    .hb10__go { grid-area: 2 / 2; }
+    .hb10__link { grid-area: 2 / 1; justify-self: start; align-self: center; margin: 0; }
+    .hb10__drink { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--br-line-2); }
   }
 </style>
