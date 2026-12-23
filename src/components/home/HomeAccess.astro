@@ -25,7 +25,6 @@ import { localePath, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/index';
 import { travelTimes, stationOf } from '../../data/travelTimes';
 import mapRaw from './home-map.svg?raw';
-import { mapSvg as mapLang } from '../map/mapText';
 import { noDash } from '../text/noDash';
 import '../map/mapband.css';
 import { STORE } from '../../data/store';
@@ -39,11 +38,10 @@ const en = lang === 'en';
 const train = STORE.trainFromTokyoMin;
 const walk = STORE.station.walkMin;
 // 地図の絵（gen_home7.py が書く）。中の説明の行は公開する HTML に残さない。読み上げの文は TEXT7.md 3-2（数は travelTimes.ts）
-const mapSvg = mapLang(mapRaw.replace(/<!--[\s\S]*?-->/g, '').trim()
+const mapSvg = (mapRaw.replace(/<!--[\s\S]*?-->/g, '').trim()
   .replace(/aria-label="[^"]*"/, `aria-label="${en
     ? `Map: Tokyo Station to Kamakura Station, ${train} minutes on the JR Yokosuka Line. BEETLE RIDER in Kamakura, Route 134 to Enoshima and Odawara`
-    : `地図: 東京駅から鎌倉駅まで JR横須賀線で${train}分。鎌倉の BEETLE RIDER から134号線で江ノ島・小田原へ`}"`)
-  .replace(/(data-mt="min">)\d+( MIN<)/, `$1${train}$2`), lang);
+    : `地図: 東京駅から鎌倉駅まで JR横須賀線で${train}分。鎌倉の BEETLE RIDER から134号線で江ノ島・小田原へ`}"`));
 // 折れ止め: 日本語は語の途中・数と単位の間で折らない（LEAD.md E）。英語の「Wakamiya-oji」「Shonan-Shinjuku」は「-」で折らない
 const NW = en ? /([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/ : /(JR横須賀線|湘南新宿ライン|逗子行きで。|若宮大路を|海の方向へ。|[0-9]+分。?|風情|バイク|並んでいます。|乗り換えなしで|着きます。)/;
 const nw = (s: string) => s.split(NW).map((x, i) => (i % 2 ? `<span class="hm-nw">${x}</span>` : x)).join('');

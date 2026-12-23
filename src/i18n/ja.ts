@@ -269,7 +269,7 @@ export default {
   'footer.privacy': 'Privacy Policy',
   'footer.tokushoho': '特定商取引法に基づく表記',
   'footer.important': '重要事項説明',
-  'footer.copyright': '© 2026 OCEANBEETLE Inc. All rights reserved.',
+  'footer.copyright': '© OCEANBEETLE Inc. / Kamakura, Japan.',
 
   // === Common ===
   'common.bookNow': 'BOOK NOW',

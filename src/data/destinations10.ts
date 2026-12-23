@@ -224,7 +224,7 @@ export const dest10: Record<DestId, Dest10> = {
   },
 
   daikoku: {
-    place: 'daikoku', title: 'DAIKOKU PA', og: '/assets/dest/daikoku@1800.webp',
+    place: 'daikoku', title: 'DAIKOKU PA', og: '/assets/dest/daikoku_night@1800.webp',
     meta: {
       title: { ja: '大黒PAへチョッパーで｜ベイブリッジを渡って40分｜BEETLE RIDER 鎌倉', en: 'Daikoku PA by Chopper: 40 Min from Kamakura｜BEETLE RIDER' },
       desc: { ja: '鎌倉からチョッパーで大黒パーキングエリアへ40分。首都高湾岸線とベイブリッジを通る道、料金所の払い方、夜に行くときの注意。', en: 'Ride 40 minutes from Kamakura to Daikoku Parking Area over the Bay Bridge. The route, how to pay the tolls, and what to know about going at night.' },
@@ -234,7 +234,7 @@ export const dest10: Record<DestId, Dest10> = {
       ja: '首都高の高架の下にある、世界中の車好きが知っているパーキングです。鎌倉からは湾岸線に乗り、ベイブリッジを渡って40分。自分のチョッパーを停めて、並んだ車を見て歩けます。車が集まるのは夜なので、夜に行くなら2日で借りてください。',
       en: 'A parking area under the expressway loops, known to car fans all over the world. From Kamakura, take the Bayshore Route over the Bay Bridge: 40 minutes. Park your chopper and walk the rows. The cars come out at night, so to go at night, rent for 2 days.',
     },
-    hero: { ...dst('daikoku'), pos: '50% 60%', alt: { ja: '大黒パーキングエリアに並ぶ車', en: 'Cars at Daikoku Parking Area' } },
+    hero: { ...dst('daikoku_night'), pos: '50% 60%', alt: { ja: '大黒パーキングエリアに並ぶ車', en: 'Cars at Daikoku Parking Area' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から片道 約32km・40分（首都高 湾岸線）', en: 'About 32km, 40 min one way on the Bayshore Route' } },
       { i: 'toll', t: { ja: '首都高の料金がかかります。車両に ETC はありません', en: 'Expressway tolls apply. The bikes have no ETC.' } },
@@ -247,7 +247,7 @@ export const dest10: Record<DestId, Dest10> = {
       { t: { ja: '大黒PA', en: 'Daikoku PA' }, s: { ja: '鎌倉から40分', en: '40 min from Kamakura' } },
     ],
     ride: { ...dst('yokohama_bridge'), pos: '50% 80%', alt: { ja: '夜の横浜ベイブリッジ', en: 'The Yokohama Bay Bridge at night' }, cap: { ja: '大黒PAの手前で渡る横浜ベイブリッジ。', en: 'The Yokohama Bay Bridge, just before Daikoku PA.' } },
-    shot: { src: '/assets/dest/daikoku_tall.webp', srcset: '/assets/dest/daikoku_tall.webp 600w, /assets/dest/daikoku_tall@1800.webp 1200w', pos: '50% 30%', alt: { ja: '大黒パーキングエリアの車', en: 'Cars at Daikoku Parking Area' }, name: { ja: '並ぶ車を見て歩く', en: 'Walk the rows' }, desc: { ja: '昔のスポーツカーからカスタムカーまで。何が来るかは、その日しだいです。', en: 'Old sports cars, custom builds and more. What shows up changes every day.' } },
+    shot: { src: '/assets/dest/daikoku_night_tall.webp', srcset: '/assets/dest/daikoku_night_tall.webp 600w, /assets/dest/daikoku_night_tall@1800.webp 1200w', pos: '50% 30%', alt: { ja: '大黒パーキングエリアの車', en: 'Cars at Daikoku Parking Area' }, name: { ja: '並ぶ車を見て歩く', en: 'Walk the rows' }, desc: { ja: '昔のスポーツカーからカスタムカーまで。何が来るかは、その日しだいです。', en: 'Old sports cars, custom builds and more. What shows up changes every day.' } },
     spots: [
       { name: { ja: '高架の下のパーキング', en: 'Under the loops' }, desc: { ja: '上りと下りの両方から入れる、約400台の大きなパーキングです。', en: 'A big parking area for about 400 vehicles, open to both directions of traffic.' } },
       { name: { ja: '24時間のコンビニ', en: '24-hour convenience store' }, desc: { ja: '飲み物と軽い食べ物が買えます。ひと休みに使えます。', en: 'Grab a drink and a snack, and take a break.' } },
@@ -606,7 +606,8 @@ export const dest10: Record<DestId, Dest10> = {
 
   // ---- 鎌倉の6か所（W188・12/23 夜）。事実の出どころは各寺・神社・鎌倉市の公式の案内（2026-12-23）。店からの時間は AI の目安 ----
   hokokuji: {
-    place: 'hokokuji', title: 'HOKOKUJI', og: '/assets/dest/town_hokokuji.webp', town: 'hokokuji',
+    place: 'hokokuji', title: 'HOKOKUJI', og: '/assets/dest/hokokuji@1800.webp', town: 'hokokuji',
+    hero: { ...destp('hokokuji'), pos: '50% 45%', alt: { ja: '日の光が差す報国寺の竹', en: 'Sun through the bamboo at Hokokuji' } },
     meta: { title: { ja: '報国寺へ E-BIKE で｜鎌倉の竹の庭｜BEETLE RIDER', en: 'Hokokuji by E-Bike: Kamakura’s Bamboo Temple｜BEETLE RIDER' }, desc: { ja: '鎌倉駅から徒歩5分の BEETLE RIDER から報国寺まで、E-BIKE で約10分。約2千本の竹の庭と抹茶、拝観時間と料金、まわり方。免許はいりません。', en: 'About 10 minutes by e-bike from BEETLE RIDER near Kamakura Station. The bamboo garden, matcha, hours, fees and what to see nearby. No license needed.' } },
     tag: { ja: '約2千本の竹の庭と、抹茶の寺', en: 'A garden of 2,000 bamboo, and a bowl of matcha.' },
     intro: { ja: '八幡宮の前から東へ、金沢街道を走った先にある禅の寺です。本堂の裏に、約2千本の孟宗竹の庭があります。竹を見ながら抹茶を飲む席もあります。駅からは歩くと30分ほどかかる所なので、E-BIKE が向いています。朝の開門のころは人が少なく、竹の音が聞こえます。', en: 'Ride east from Hachimangu along Kanazawa Kaido to this Zen temple. Behind the main hall is a garden of about 2,000 bamboo, with a place to sit and drink matcha. It is around 30 minutes on foot from the station, so an e-bike makes sense. Come at opening time, when it is quiet enough to hear the leaves.' },
@@ -637,7 +638,8 @@ export const dest10: Record<DestId, Dest10> = {
     near: ['eishoji', 'zeniarai', 'kamakura'],
   },
   eishoji: {
-    place: 'eishoji', title: 'EISHOJI', og: '/assets/dest/town_eishoji.webp', town: 'eishoji',
+    place: 'eishoji', title: 'EISHOJI', og: '/assets/dest/eishoji@1800.webp', town: 'eishoji',
+    hero: { ...destp('eishoji'), pos: '50% 60%', alt: { ja: '英勝寺の竹林', en: 'The bamboo grove at Eishoji' } },
     meta: { title: { ja: '英勝寺へ E-BIKE で｜鎌倉の静かな竹林｜BEETLE RIDER', en: 'Eishoji by E-Bike: a Quiet Bamboo Grove｜BEETLE RIDER' }, desc: { ja: '鎌倉でただ一つの尼寺、英勝寺。BEETLE RIDER から E-BIKE で約10分。竹林、拝観時間と料金、近くの銭洗弁財天へのまわり方。', en: 'Eishoji, the only convent temple left in Kamakura, is about 10 minutes by e-bike from BEETLE RIDER. The bamboo grove, hours, fees and the way on to Zeniarai Benten.' } },
     tag: { ja: '静かな竹林のある、鎌倉でただ一つの尼寺', en: 'A quiet bamboo grove, at Kamakura’s only convent temple.' },
     intro: { ja: '線路の西側、扇ガ谷の静かな道にある寺です。1636年に英勝院が開いた、鎌倉で今も続くただ一つの尼寺です。奥に小さな竹林があり、報国寺より人が少なく、ゆっくり歩けます。すぐ先に銭洗弁財天があるので、一緒にまわれます。', en: 'This temple sits on a quiet lane in Ogigayatsu, west of the tracks. Founded in 1636 by the nun Eishoin, it is the only convent temple still active in Kamakura. At the back is a small bamboo grove, with far fewer people than Hokokuji. Zeniarai Benten is just up the road, so see both.' },
@@ -652,7 +654,8 @@ export const dest10: Record<DestId, Dest10> = {
     near: ['zeniarai', 'hokokuji', 'engakuji'],
   },
   zeniarai: {
-    place: 'zeniarai', title: 'ZENIARAI BENTEN', og: '/assets/dest/town_zeniarai.webp', town: 'zeniarai',
+    place: 'zeniarai', title: 'ZENIARAI BENTEN', og: '/assets/dest/zeniarai@1800.webp', town: 'zeniarai',
+    hero: { ...destp('zeniarai'), pos: '55% 45%', alt: { ja: '銭洗弁財天の池と赤い橋の社', en: 'A small shrine across a red bridge at Zeniarai Benten' } },
     meta: { title: { ja: '銭洗弁財天へ E-BIKE で｜お金を洗う神社｜BEETLE RIDER', en: 'Zeniarai Benten by E-Bike: the Money-Washing Shrine｜BEETLE RIDER' }, desc: { ja: '岩のトンネルを抜けた先、洞窟の水でお金を洗う銭洗弁財天。BEETLE RIDER から E-BIKE で約15分。急な坂も電動なら楽です。', en: 'Through a tunnel in the rock, wash your money in a cave spring. About 15 minutes by e-bike from BEETLE RIDER, and the steep hill is easy with a motor.' } },
     tag: { ja: '岩のトンネルの先で、お金を洗う神社', en: 'Through the rock tunnel, wash your money.' },
     intro: { ja: '山に囲まれた、岩のトンネルから入る神社です。奥の洞窟にわく水でお金を洗うと、増えて返ってくると言われています。駅からは歩くと25分ほどで、最後の坂がかなり急です。E-BIKE なら、いちばんつらい坂をモーターが助けてくれます。', en: 'You enter this shrine in the hills through a tunnel in the rock. Wash your money in the spring inside the cave and, they say, it comes back multiplied. It is about 25 minutes on foot from the station and the last hill is really steep. On an e-bike, the motor does the hard part.' },
@@ -667,7 +670,8 @@ export const dest10: Record<DestId, Dest10> = {
     near: ['eishoji', 'komachi', 'engakuji'],
   },
   engakuji: {
-    place: 'engakuji', title: 'ENGAKUJI', og: '/assets/dest/town_engakuji.webp', town: 'engakuji',
+    place: 'engakuji', title: 'ENGAKUJI', og: '/assets/dest/engakuji@1800.webp', town: 'engakuji',
+    hero: { ...destp('engakuji'), pos: '50% 62%', alt: { ja: '円覚寺の山門', en: 'The Sanmon gate of Engakuji' } },
     meta: { title: { ja: '円覚寺へ E-BIKE で｜北鎌倉の禅の寺｜BEETLE RIDER', en: 'Engakuji by E-Bike: the Great Zen Temple of Kita-Kamakura｜BEETLE RIDER' }, desc: { ja: '北鎌倉の円覚寺まで、BEETLE RIDER から E-BIKE で約15分。1282年に開かれた禅の大寺の見どころと、拝観時間、料金。', en: 'About 15 minutes by e-bike from BEETLE RIDER to Engakuji in Kita-Kamakura. What to see at this great Zen temple founded in 1282, with hours and fees.' } },
     tag: { ja: '北鎌倉の山に続く、大きな禅の寺', en: 'A great Zen temple climbing into the hills.' },
     intro: { ja: '北鎌倉駅のすぐ前にある、1282年に開かれた禅の寺です。大きな山門をくぐると、建物が山の奥へ続きます。春は桜、秋は紅葉。鎌倉の中心からは巨福呂坂の坂を越えて行くので、E-BIKE がちょうどよい距離です。', en: 'Founded in 1282, this Zen temple stands right by Kita-Kamakura Station. Pass the huge gate and the halls run on up the valley. Cherry blossom in spring, maples in autumn. From central Kamakura the road climbs over the Kobukurozaka hill, a good distance for an e-bike.' },

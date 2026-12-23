@@ -42,7 +42,7 @@ export const chopperPlaces: Place10[] = [
   { id: 'yokohama', g: 'yoko', href: '/yokohama', ...dest('yokohama'), pos: '50% 50%', name: { ja: '横浜', en: 'Yokohama' },
     desc: { ja: '赤レンガ倉庫とベイブリッジ。海沿いの大きな港町です。', en: 'Red brick warehouses, the harbor and the Bay Bridge.' },
     time: from('45分', '45 min'), plan: day(1), alt: { ja: '横浜の港の夜景', en: 'The Yokohama harbor skyline' } },
-  { id: 'daikoku', g: 'dai', href: '/daikoku', ...dest('daikoku'), pos: '50% 72%', name: { ja: '大黒PA', en: 'Daikoku PA' },
+  { id: 'daikoku', g: 'dai', href: '/daikoku', ...dest('daikoku_night'), pos: '50% 72%', name: { ja: '大黒PA', en: 'Daikoku PA' },
     desc: { ja: '車好きが集まる首都高のパーキング。世界中で有名です。', en: 'The expressway car park known to car fans worldwide.' },
     time: from('40分', '40 min'), plan: day(1), alt: { ja: '大黒パーキングエリアに並ぶ車', en: 'Cars at Daikoku Parking Area' } },
   { id: 'enoshima', g: 'eno', href: '/enoshima', ...dest('enoshima'), pos: '50% 50%', name: { ja: '江ノ島', en: 'Enoshima' },
@@ -129,24 +129,23 @@ export const homeEbike: Place10[] = [
 
 /** 鎌倉の6か所（W188・12/23 夜 TAKE「報国寺、小町通、延長寺（竹林）、銭洗、円覚寺、稲村ヶ崎もページ作っていれて」）。
  *   「延長寺（竹林）」は 英勝寺（竹の庭がある扇ガ谷の寺）と読んだ。時間は店からの道の長さで出した AI の目安（既にある 15分＝大仏 2.8km などと同じ速さ）。
- *   小町通りと稲村ヶ崎は TAKE の写真（12/23 夜・稲村ヶ崎は Gemini で夕日に）。ほかの4か所は写真がまだ無い＝カードは地図の絵（dest/town_*.webp・道具 ~/brdesign_tools/maps/town1/）。写真が来たら src を替えて noPhoto を消す */
-const town = (n: string) => ({ src: `/assets/dest/town_${n}.webp`, srcset: `/assets/dest/town_${n}.webp 900w`, pos: '50% 50%', noPhoto: true as const });
+ *   小町通りと稲村ヶ崎は TAKE の写真（12/23 夜・稲村ヶ崎は Gemini で夕日に）。ほかの4か所は自由に使える写真（CC BY・CC BY-SA。撮った人と許諾は LegalPage の一番下 PHOTO_CREDITS に書く） */
 export const townSpots: Place10[] = [
-  { id: 'hokokuji', href: '/hokokuji', ...town('hokokuji'), name: { ja: '報国寺', en: 'Hokokuji' },
+  { id: 'hokokuji', href: '/hokokuji', ...dest('hokokuji'), pos: '50% 45%', name: { ja: '報国寺', en: 'Hokokuji' },
     desc: { ja: '約2千本の竹の庭で知られる寺。', en: 'A temple known for its garden of 2,000 bamboo.' },
-    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '店から報国寺までの地図', en: 'Map from the shop to Hokokuji' } },
+    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '日の光が差す報国寺の竹', en: 'Sun through the bamboo at Hokokuji' } },
   { id: 'komachi', href: '/komachi-street', ...dest('komachi'), pos: '50% 72%', name: { ja: '小町通り', en: 'Komachi Street' },
     desc: { ja: '鎌倉駅から八幡宮へ続く、食べ歩きと土産の通り。', en: 'Food and souvenirs, from the station to the shrine.' },
     time: from('5分', '5 min'), plan: eb(0), alt: { ja: '人でにぎわう小町通りと赤い看板', en: 'Crowds under the red sign on Komachi Street' } },
-  { id: 'eishoji', href: '/eishoji', ...town('eishoji'), name: { ja: '英勝寺', en: 'Eishoji' },
+  { id: 'eishoji', href: '/eishoji', ...dest('eishoji'), pos: '50% 60%', name: { ja: '英勝寺', en: 'Eishoji' },
     desc: { ja: '竹林のある静かな尼寺。', en: 'A quiet convent temple with a bamboo grove.' },
-    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '店から英勝寺までの地図', en: 'Map from the shop to Eishoji' } },
-  { id: 'zeniarai', href: '/zeniarai-benten', ...town('zeniarai'), name: { ja: '銭洗弁財天', en: 'Zeniarai Benten' },
+    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '英勝寺の竹林', en: 'The bamboo grove at Eishoji' } },
+  { id: 'zeniarai', href: '/zeniarai-benten', ...dest('zeniarai'), pos: '55% 50%', name: { ja: '銭洗弁財天', en: 'Zeniarai Benten' },
     desc: { ja: '岩のトンネルの先の神社。洞窟の水でお金を洗います。', en: 'Through a rock tunnel, a shrine where you wash your money.' },
-    time: from('15分', '15 min'), plan: eb(0), alt: { ja: '店から銭洗弁財天までの地図', en: 'Map from the shop to Zeniarai Benten' } },
-  { id: 'engakuji', href: '/engakuji', ...town('engakuji'), name: { ja: '円覚寺', en: 'Engakuji' },
+    time: from('15分', '15 min'), plan: eb(0), alt: { ja: '銭洗弁財天の池と赤い橋の社', en: 'A small shrine across a red bridge at Zeniarai Benten' } },
+  { id: 'engakuji', href: '/engakuji', ...dest('engakuji'), pos: '50% 62%', name: { ja: '円覚寺', en: 'Engakuji' },
     desc: { ja: '北鎌倉駅のすぐ前にある、大きな禅の寺。', en: 'A great Zen temple by Kita-Kamakura Station.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '店から円覚寺までの地図', en: 'Map from the shop to Engakuji' } },
+    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '円覚寺の山門', en: 'The Sanmon gate of Engakuji' } },
   { id: 'inamura', href: '/inamuragasaki', ...dest('inamura'), pos: '30% 45%', name: { ja: '稲村ヶ崎', en: 'Inamuragasaki' },
     desc: { ja: '江ノ島と富士山が並んで見える岬。夕日の名所です。', en: 'A cape facing Enoshima and Mt. Fuji. Come at sunset.' },
     time: from('15分', '15 min'), plan: eb(1), alt: { ja: '稲村ヶ崎から見る夕日と江ノ島', en: 'Sunset and Enoshima seen from Inamuragasaki' } },

@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import assetHash from './scripts/asset_hash.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,6 +26,7 @@ export default defineConfig({
       priority: 0.7,
       lastmod: new Date(),
     }),
+    assetHash(),
   ],
   i18n: {
     defaultLocale: 'ja',
