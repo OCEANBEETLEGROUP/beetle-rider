@@ -34,7 +34,8 @@ const idx = Math.max(0, items.findIndex((i) => i.v === value));
     btns.forEach((b) => b.addEventListener('click', () => set(b.value)));
     // ページの頭の #emoped などで開いたとき、その値を選ぶ（data-seg-hash="emoped:moped" の形）
     const hm = (seg.dataset.segHash || '').split(',').map((x) => x.split(':')).find(([h]) => h && location.hash === '#' + h);
-    if (hm) set(hm[1]);
+    const late = (v: string) => { set(v, false); if (document.readyState === 'complete') set(v); else window.addEventListener('load', () => { if (btns.find((b) => b.getAttribute('aria-pressed') === 'true')?.value === v) set(v); }, { once: true }); };   // 値段のカードの準備ができてから知らせる
+    if (hm) late(hm[1]);
     // W244: ?ride=moped のように、値段から選んで来たとき（data-seg-query="ride"）。値段のカードの準備ができてから知らせる
     const qv = seg.dataset.segQuery && new URLSearchParams(location.search).get(seg.dataset.segQuery);
     if (qv && btns.some((b) => b.value === qv)) { set(qv, false); if (document.readyState === 'complete') set(qv); else window.addEventListener('load', () => { if (btns.find((b) => b.getAttribute('aria-pressed') === 'true')?.value === qv) set(qv); }, { once: true }); }

@@ -16,7 +16,7 @@ West from Kamakura on Route 134. Cruise the coast past Enoshima, Chigasaki and O
 
 ## The Turnpike: a 14 km Climb
 
-Fourteen kilometers, 1,000 meters of elevation, zero traffic lights: a dedicated uphill winding road. Corner after corner powered by V-twin torque; one of the best motorcycle roads in Japan. Go early (7 to 9 AM) and it's nearly empty.
+Fourteen kilometers, 1,000 meters of elevation, zero traffic lights: a dedicated uphill winding road. Corner after corner powered by V-twin torque; one of the best motorcycle roads in Japan. It's quietest early in the morning, so if you're out for more than one day, go first thing.
 
 Toll gates are **cash-friendly territory**: our bikes carry no ETC device, so read the [tolls section of the FAQ](/en/faq/) before you leave.
 

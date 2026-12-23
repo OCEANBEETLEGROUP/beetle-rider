@@ -20,7 +20,7 @@ Japan recognizes an International Driving Permit issued under the **1949 Geneva 
 2. **Your home license**: the physical original
 3. **Your passport**
 
-Some countries never issued the 1949 version: Germany, Switzerland, Monaco, Estonia, Slovenia and Taiwan among them. You're not shut out: an official Japanese translation of your licence works instead, and we've had plenty of German and Swiss riders come through on exactly that. The [full breakdown is here](/en/journal/japan-license-idp-guide/).
+Some countries never issued the 1949 version: Germany, France, Switzerland, Belgium, Monaco and Taiwan among them. You're not shut out: an official Japanese translation of your licence works instead, and we've had plenty of German and Swiss riders come through on exactly that. The [full breakdown is here](/en/journal/japan-license-idp-guide/).
 
 Sort this out at home. It's the only part of the trip you can't fix once you've landed.
 

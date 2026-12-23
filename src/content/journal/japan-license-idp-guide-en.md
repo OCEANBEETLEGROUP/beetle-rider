@@ -28,11 +28,11 @@ Check the booklet before you leave home. It takes ten seconds and saves your who
 
 ## Germany, Switzerland, Taiwan & Friends
 
-A handful of places don't issue Geneva IDPs but have a special arrangement with Japan: **Germany, Switzerland, Monaco, Estonia, Slovenia and Taiwan**. Riders from these places can ride with their **home license + an official Japanese translation** (issued by JAF in Japan, or designated bodies abroad). France and Belgium issue Geneva IDPs too, so riders there can use either path.
+A handful of places don't issue Geneva IDPs but have a special arrangement with Japan: **Germany, France, Switzerland, Belgium, Monaco and Taiwan**. Riders from these places can ride with their **home license + an official Japanese translation** (issued by JAF in Japan, or designated bodies abroad). An IDP from any of these six is not valid in Japan, so get the translation.
 
 ## The Hard No List
 
-China (mainland), Vietnam, Indonesia, Brazil and several other countries only issue the 1968 Vienna Convention IDP, **which Japan does not accept**. No workaround exists, including "renting a license" schemes you may read about online. They're illegal here.
+China (mainland), Vietnam, Indonesia, Brazil, Russia and several other countries only issue the 1968 Vienna Convention IDP, **which Japan does not accept**. No workaround exists, including "renting a license" schemes you may read about online. They're illegal here.
 
 **But your Kamakura ride isn't dead:** our [e-bikes require no license at all](/en/ebike/): 16 and older, book today, ride today. The coast doesn't care how many wheels you're on.
 

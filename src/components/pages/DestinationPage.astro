@@ -28,7 +28,7 @@ import { chopperDay, chopperMulti, ebikePlans, fromYen, yen, perDay } from '../.
 import { getVehicles } from '../../lib/microcms';
 import { frameLabel } from '../../data/frame';
 import { dest10, type DestId } from '../../data/destinations10';
-import { place10, card10 } from '../../data/places10';
+import { place10, card10, homeEbike } from '../../data/places10';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 
 interface Props { dest: DestId }
@@ -37,7 +37,7 @@ const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
 const D = dest10[dest];
-const nb = (t: string) => t.replace(/(\d)-(day|hour)/g, '$1\u2060-\u2060$2');   // 「2-day」を行の途中で折らない
+const nb = (t: string) => t.replace(/(\d)-(day|hour)/g, '$1\u2060-\u2060$2').replace(/\bE-(BIKE|MOPED)\b/g, lang === 'ja' ? 'E\u2060-\u2060$1' : '$&');   // 「2-day」を行の途中で折らない
 const P = place10(D.place);
 
 const { contents: vehiclesRaw } = await getVehicles();
@@ -87,7 +87,7 @@ const tabs = [
   ...(town && !D.keep ? [{ label: 'BOOK', href: '#dest-two' }] : [{ label: 'MACHINES', href: '#pick' }, { label: 'LICENSE', href: '#licenseCheck' }]),
 ];
 const top = town ? { home: true } : { target: first.target };   // 鎌倉は乗り物を決めずに予約の画面へ
-const near = D.near.map((id) => card10(place10(id), lang, localePath));
+const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.find((p) => p.id === id)! : place10(id), lang, localePath));
 ---
 
 <BaseLayout title={D.meta.title[lang]} description={D.meta.desc[lang]} activePage={town ? 'spots' : 'chopper'} headerLogo="chopper" ogImage={D.og} theme="paper">
@@ -120,7 +120,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
       <div class="dp10-ride">
         <div class="dp10-ride__b">
           <h2 class="d9-h2" id="route-t">THE RIDE.</h2>
-          <p class="dp10-ride__t">{D.intro[lang]}</p>
+          <p class="dp10-ride__t">{nb(D.intro[lang])}</p>
           <ul class="dp10-facts">
             {D.facts.map((f) => (<li><Picto name={f.i} /><span>{nb(f.t[lang])}</span></li>))}
           </ul>
@@ -258,6 +258,7 @@ const near = D.near.map((id) => card10(place10(id), lang, localePath));
   <style is:global>
     /* 行き先のページの並べ方（.dp10-*＝12/23・.dp8-*＝トップと車両の棚）。カード（cpp10）と予約の流れ（h2b10）は src/styles/d10a.css */
     .dp10-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    @media (max-width: 599px) { .dp10-h { flex-wrap: wrap; gap: 10px 16px; } .dp10-h > div { flex: 1 1 100%; } }
     .dp10-h > .d9-link { flex: none; white-space: nowrap; }
     .dp10-k { margin: 0 0 10px; font-family: var(--br-font-b); font-weight: 700; font-size: 15px; line-height: 1.4; color: var(--br-on-ink); text-shadow: 0 0 10px rgba(10, 10, 10, .7); }
 

@@ -77,7 +77,7 @@ export function storeFromCms(cms?: { address?: string; phone?: string; businessH
 /** 営業時間の1行（10:00〜18:00／10:00 to 18:00） */
 export const hoursText = (s: StoreInfo, lang: string): string => (lang === 'en' ? `${s.open} to ${s.close}` : `${s.open}〜${s.close}`);
 /** 住所の1行（日本語は〒つき） */
-export const addressText = (s: StoreInfo, lang: string): string => (lang === 'en' ? `${s.address.en} ${s.zip}` : `〒${s.zip} ${s.address.ja}`);
+export const addressText = (s: StoreInfo, lang: string): string => (lang === 'en' ? `${s.address.en} ${s.zip.replace('-', '\u2011')}` : `〒${s.zip} ${s.address.ja}`);
 /** 駅から歩いて（鎌倉駅 東口から徒歩5分／5 min walk from Kamakura Station (East Exit)） */
 export const walkText = (s: StoreInfo, lang: string): string =>
   lang === 'en' ? `${s.station.walkMin} min walk from ${s.station.en} (${s.station.exit.en})` : `${s.station.ja} ${s.station.exit.ja}から徒歩${s.station.walkMin}分`;

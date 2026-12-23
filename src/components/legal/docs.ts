@@ -103,11 +103,11 @@ const FUEL_JA = `チョッパーはガソリンを<strong>9割まで入れて</s
 const FUEL_EN = `Choppers must be returned with the tank <strong>refilled to about 90%</strong> (a brim-full tank can overflow). If it is below 90%, a <strong>flat ${yen(W.chopperFuelFlat)}</strong> applies.`;
 const TANDEM_JA = `チョッパーの2人乗り（タンデム）：<strong>+${yen(W.chopperTandem)}</strong>（タンデムできる車両は ${tandemNames}）`;
 const TANDEM_EN = `Two-up riding (tandem) on a chopper: <strong>+${yen(W.chopperTandem)}</strong> (tandem bikes: ${tandemNamesEn})`;
-const JAF_JA = 'ドイツ・スイス・台湾・モナコ・エストニア・スロベニアの方は、IDPの代わりに「母国の運転免許証（原本）＋JAF発行の日本語翻訳文」で乗車できます。フランス・ベルギーの方は、IDPと翻訳文のどちらでも乗車できます。';
+const JAF_JA = 'ドイツ・フランス・スイス・ベルギー・モナコ・台湾の方は、IDPでは乗車できません。IDPの代わりに「母国の運転免許証（原本）＋JAF発行の日本語翻訳文」をお持ちください。';
 // 2026-12-21 台帳 I9「免許に米軍の免許もいけるよね？それもいれといて」: 在日米軍の運転許可証。チョッパーは二輪の区分があるものだけ
 const USFJ_JA = '在日米軍の方は、米軍の運転許可証（USFJ Form 4EJ）でも乗車できます。二輪（大型のバイク）の区分があるものに限ります（店でカードの区分を確かめます）。';
 const USFJ_EN = 'US Forces Japan personnel can also ride with a US Forces Japan driving permit (USFJ Form 4EJ), only if it includes a motorcycle class (we check the class on your card at the shop).';
-const JAF_EN = 'Riders from Germany, Switzerland, Taiwan, Monaco, Estonia and Slovenia can ride with their home license (original) plus an official Japanese translation issued by JAF instead of an IDP. Riders from France and Belgium may use either an IDP or a translation.';
+const JAF_EN = 'IDPs from Germany, France, Switzerland, Belgium, Monaco and Taiwan are not valid in Japan. Riders from these places need their home license (original) plus an official Japanese translation issued by JAF instead of an IDP.';
 const CHOPPER_HOURS_JA = chopperDay.map((d) => `${d.hours}時間`);
 const CHOPPER_HOURS_EN = chopperDay.map((d) => `${d.hours} hours`);
 

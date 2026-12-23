@@ -14,7 +14,7 @@ for (const L of LANGS) {
   if (only && !only.includes(L.code)) continue;
   const f = `i18n/tm/${L.code}.json`; const tm = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
   const look = (key) => { let t = tm[idOf(key)]; const h = /^(<1>\d+<\/1> HOURS)<2>/.exec(key), tag = h && t && /<2>.*<\/2>/.exec(t); if (tag) t = h[1] + tag[0];   // 時間のカードの「8 HOURS」は、どの言語でも同じ形（札だけ訳す）
-    return t && L.rtl ? t.replace(/→/g, '←').replace(/↗/g, '↖') : t; };
+    return t && L.rtl ? t.replace(/→/g, '←').replace(/↗/g, '↖').replace(/[+＋]?\s?¥\s?[\d,]+(?:\+)?/g, '\u2066$&\u2069') : t; };   // 「¥3,500」が「3,500¥」に並び替わらないように囲む
   // 右から左の言語の中の英語（PRICE. など訳さない言葉）: 終わりの「.」が頭に飛ばないように、左から右のひとまとまりにする
   const ltr = (u) => (u.k === 'html' && /[A-Za-z]/.test(u.key) ? (u.tags.length ? (u.tags.some((t) => t.a) ? null : `<bdi dir="ltr">${render(u, u.key, look)}</bdi>`) : `\u200e${render(u, u.key).trim()}\u200e`) : null);
   const path = (p) => (enOnly.test(p) ? null : `/${L.code}/${p}`);   // p＝/en/ の後ろ
