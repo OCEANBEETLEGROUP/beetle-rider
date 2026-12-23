@@ -1,35 +1,32 @@
 ---
 /**
- * G7 行き先のカード（d9・12/22 夜・段0）。3つの大きさ:
- *   size="pl" 大: 幅いっぱい（左右の余白なし）・4:5。名前は H2 の字。1区画に1枚だけ
- *   size="pm" 中: 2列・3:4。名前は写真の中の左下（20px）。写真の下に1行だけ（below＝時間と値段）
- *   size="pw" 横: 幅いっぱい（余白あり）・16:9。名前は写真の中。右に矢印
- * 並べ方: <ul class="d9-places"> の中に <li class="is-pl|is-pm|is-pw"> で入れる（PlaceCard が li を作る）。「PL 1 → PM 2 → PW 1 → PM 2」のように大きさを混ぜる。同じ大きさを4枚以上続けない
- * 添える情報は meta（FIX_r4 A3: アイコンは描かず「鎌倉から90分 · 8時間 ¥34,000」の字の1行。i は残してよいが使わない）。説明の文（desc）は SPOTS と行き先のページだけ
- *   <PlaceCard size="pl" href="/hakone/" src="/assets/d9/dest/hak_lake.webp" srcset={…} name="HAKONE" meta={[{ i: 'clock', t: '鎌倉から 90分' }, { i: 'tag', t: '8時間 ¥34,000' }]} />
- * 写真: public/assets/d9/ の webp（スマホ用 800・PC 用 1600）。srcset を渡せば両方。eager は最初の画面の1枚だけ
- * 🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）は値段・車両の名前・予約のボタンと同じカードに置かない（S5 だけ）
+ * C3 行き先のカード（12/23・W96・W114・W125・W131）。全ページで1つの形・1つの大きさ。
+ *   写真1枚の中に 名前 → 短い説明（2行まで）→ 時間とプラン を全部入れる。写真の外に字を置かない。カード全体が押せる（href）。
+ *   <ul class="d9-places"> の中に並べる（PlaceCard が li を作る）。スマホ1列の横長・PC 3列（4枚は 2×2・8枚は 4列）。列を決めたいときは class="d9-places is-4" など
+ *   <PlaceCard href="/hakone/" src="/assets/d9/dest/hak_lake.webp" srcset={…} name="HAKONE" desc="Lake Ashi and mountain passes" time="90 min from Kamakura" plan="8H ¥34,000" alt="…" />
+ * time＝鎌倉からの時間（「鎌倉から90分」「90 min from Kamakura」と、どこからかを書く）・plan＝プランの時間（と値段）。前の meta（[{t}]）・below も同じ1行に出る
+ * size（pl・pm・pw）は前の呼び方のために受け取るだけ（形は変わらない）
+ * 🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）は値段・車両の名前・予約のボタンと同じカードに置かない
  */
 interface Meta { i?: string; t: string; }
-interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; meta?: Meta[]; below?: string; desc?: string; eager?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
-const { size = 'pm', href, src, srcset, pos, sizes, alt = '', name, jp = false, meta = [], below, desc, eager = false, tag = 'li', class: klass, ...rest } = Astro.props;
+interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; desc?: string; time?: string; plan?: string; meta?: Meta[]; below?: string; eager?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
+const { size: _size, href, src, srcset, pos, sizes, alt = '', name, jp = false, desc, time, plan, meta = [], below, eager = false, tag = 'li', class: klass, ...rest } = Astro.props;
 const Wrap = tag;
 const Inner = href ? 'a' : 'div';
-const sz = sizes ?? (size === 'pm' ? '(min-width: 1024px) 40vw, 50vw' : '(min-width: 1024px) 60vw, 100vw');
+const sz = sizes ?? '(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw';
+const parts = [time, plan].filter(Boolean) as string[];
+const line = parts.length ? parts.join(' · ') : meta.length ? meta.map((m) => m.t).join(' · ') : below;
 ---
-<Wrap class:list={[`is-${size}`, klass]}>
-  <Inner class:list={['d9-place', `is-${size}`]} href={href} {...rest}>
+<Wrap class={klass}>
+  <Inner class="d9-place" href={href} {...rest}>
     <span class="d9-place__ph">
-      <img src={src} srcset={srcset} style={pos ? `object-position: ${pos}` : undefined} sizes={srcset ? sz : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height={size === 'pw' ? 450 : size === 'pl' ? 1000 : 1067} />
+      <img src={src} srcset={srcset} style={pos ? `object-position: ${pos}` : undefined} sizes={srcset ? sz : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height="600" />
     </span>
     <span class="d9-place__in">
       <b class:list={['d9-place__t', jp && 'd9-jp']}>{name}</b>
-      {meta.length > 0 && size !== 'pm' && (
-        <p class="d9-place__meta">{meta.map((m) => m.t).join(' · ')}</p>
-      )}
+      {desc && <span class="d9-place__d">{desc}</span>}
+      {line && <span class="d9-place__meta">{line}</span>}
     </span>
     {href && <span class="d9-place__go" aria-hidden="true">→</span>}
   </Inner>
-  {size === 'pm' && (below || meta.length > 0) && <p class="d9-place__below">{below ?? meta.map((m) => m.t).join(' · ')}</p>}
-  {desc && <p class="d9-place__d">{desc}</p>}
 </Wrap>

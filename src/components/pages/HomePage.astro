@@ -33,6 +33,8 @@ import Steps from '../d9/Steps.astro';
 import Picto from '../d9/Picto.astro';
 import Ask from '../d9/Ask.astro';
 import StoreBand from '../d9/StoreBand.astro';
+import RideCta from '../d9/RideCta.astro';
+import CountriesBar from '../CountriesBar.astro';
 import LicenseCheck from '../d9/LicenseCheck.astro';
 import { bookingHomeUrl } from '../../lib/booking';
 import AppBar from '../app/AppBar.astro';
@@ -119,6 +121,9 @@ import { heroLqip } from '../../data/heroLqip';
     ))}
   </section>
 
+  {/* C6 国の帯（W92） */}
+  <CountriesBar lang={lang} />
+
   {/* アフターラン（12/8）の入口。満員で外した（AfterRunBanner の FULL）。部品はそのまま置いておく */}
   <AfterRunBanner lang={lang} />
 
@@ -129,7 +134,7 @@ import { heroLqip } from '../../data/heroLqip';
   <HomePlaces lang={lang} />
 
   {/* H4 免許（W70・B44）: 部品は d9/LicenseCheck（id licenseCheck） */}
-  <div class="hm9-lic"><LicenseCheck lang={lang} ride="chopper" /></div>
+  <LicenseCheck lang={lang} vehicle="chopper" />
 
   {/* H5 予約の流れ（#how・W61・W41・W43）: 入力欄の見本をやめ、ピクト＋番号＋題＋1行の3つ。押せる物に見える箱を置かない */}
   <section class="d9-sec d9-band hm9-how" id={anchors.how} aria-labelledby="hm9-how-t">
@@ -159,24 +164,10 @@ import { heroLqip } from '../../data/heroLqip';
   <HomeJournal lang={lang} />
 
   {/* H10 ASK（#ask・W65） */}
-  <Ask lang={lang} links={{ price: '#' + anchors.price, license: '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} />
+  <Ask lang={lang} ride="all" links={{ price: '#' + anchors.price, license: '#licenseCheck', ebike: localePath('/ebike', lang) + '/', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} />
 
-  {/* H11 締め（W54）: 題＋横に2つの小さめのボタン（各 高さ 48・幅半分ずつ） */}
-  <section class="d9-sec d9-band hm9-two" aria-labelledby="hm9-two-t" data-bar-away>
-    <div class="d9-wrap">
-      <h2 class="d9-h2" id="hm9-two-t">TWO ROADS.<br /> ONE OBSESSION.</h2>
-      <div class="hm9-two__btns">
-        <div>
-          <AppBook target={bookC} lang={lang} small block data-book-at="home-two-chopper">CHOPPER</AppBook>
-          <p class="d9-note">{L(`4時間 ${pC} から`, `From ${pC} / 4H`)}</p>
-        </div>
-        <div>
-          <AppBook target={bookE} lang={lang} small block data-book-at="home-two-ebike">E-BIKE</AppBook>
-          <p class="d9-note">{L(`2時間 ${pE} から`, `From ${pE} / 2H`)}</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  {/* H11 締め（C5・W103）: 写真入りの2枚（d9/RideCta） */}
+  <RideCta lang={lang} at="home" />
 
   {/* G2 下のバー（ホームは「乗り物を選ぶ」→ 下から板） */}
   <AppBar pick lang={lang} door=".hm9-doors" downTo=".hm9-price" label={L('予約', 'Book')} name="CHOPPER · E-BIKE" price={L(`${pE}〜`, `FROM ${pE}`)} />
@@ -264,12 +255,4 @@ import { heroLqip } from '../../data/heroLqip';
     .hm9-rv :global(.d8-rv) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 72px; }
   }
 
-  /* ---- H11 締め ---- */
-  .hm9-two .d9-h2 { margin: 0; }
-  .hm9-two__btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
-  .hm9-two__btns .d9-note { margin: 8px 0 0; }
-  @media (min-width: 1024px) {
-    .hm9-two .d9-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
-    .hm9-two__btns { margin-top: 0; gap: 20px; }
-  }
 </style>

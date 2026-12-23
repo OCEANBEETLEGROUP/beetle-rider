@@ -50,6 +50,7 @@ export const howSteps = (lang: D4Lang) => {
 export const askRows = {
   price: { ja: '値段', en: 'Prices' },
   license: { ja: '自分の免許で乗れるか', en: 'Can I ride with my license?' },
+  ebike: { ja: '免許不要・16歳から', en: 'No license needed. Ages 16+' },
   avail: { ja: '空いている日', en: 'Open dates' },
   access: { ja: '店までの行き方', en: 'How to get here' },
   first: { ja: '先に、ここを見てください', en: 'Check these first' },

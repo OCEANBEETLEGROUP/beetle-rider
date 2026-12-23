@@ -1,0 +1,43 @@
+---
+/**
+ * C5 乗り物を選ぶ CTA（12/23・W103・W132）。本番の TWO ROADS. ONE OBSESSION.（写真入りの大きいカード2枚）が土台。CHOPPER と E-BIKE。
+ * 写真の中に 札 → 題 → 1行と値段 → 幅いっぱいの赤いボタン。ホーム・ACCESS（PICK YOUR RIDE）・SPOTS で同じ物を使う。
+ *   <RideCta lang={lang} at="home" />
+ *   <RideCta lang={lang} at="access" title="PICK YOUR RIDE." sub="…" />
+ * at＝計測の名前の頭（data-book-at="<at>-two-chopper"／"<at>-two-ebike"。前と同じ名前）・photoC／photoE＝写真を替える（すぐ上や下の区画と同じ写真になるとき）
+ */
+import AppBook from '../app/AppBook.astro';
+import { fromYen, yen } from '../../data/prices';
+import { rs } from '../../lib/rs';
+interface Ph { src: string; srcset?: string; alt: string; pos?: string; }
+interface Props { lang: 'ja' | 'en'; at: string; title?: string; sub?: string; id?: string; photoC?: Ph; photoE?: Ph; class?: string; }
+const { lang, at, title, sub, id = `${at}-two`, photoC, photoE, class: klass } = Astro.props;
+const en = lang === 'en';
+const C: Ph = photoC ?? { src: '/assets/chopper/promo/R0006459.webp', alt: en ? 'A rider on a chopper' : 'チョッパーに乗るライダー', pos: '50% 42%' };
+const E: Ph = photoE ?? { src: '/assets/ebike/ebike0035.webp', alt: en ? 'Riding an e-bike in Kamakura' : 'E-BIKE で鎌倉を走る' };
+const cards = [
+  { k: 'chopper', ph: C, kick: 'CHOPPER', t: '1 OF 1. YOUR MACHINE AWAITS.', l: en ? 'Motorcycle license required.' : '大型二輪免許で乗れます。', p: yen(fromYen.chopper), u: en ? ' / 4H' : ' / 4時間', b: en ? 'BOOK A CHOPPER' : 'チョッパーを予約する', target: { cls: 'chopper' as const, plan: 'chopper-day', lang } },
+  { k: 'ebike', ph: E, kick: 'E-BIKE', t: 'NO LICENSE. JUST RIDE.', l: en ? 'Ages 16 and up. Same-day booking OK.' : '16歳から。当日の予約もできます。', p: yen(fromYen.ebike), u: en ? ' / 2H' : ' / 2時間', b: en ? 'BOOK AN E-BIKE' : 'E-BIKE を予約する', target: { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang } },
+];
+---
+<section class:list={['d9-sec d9-rc', klass]} id={id} aria-labelledby={`${id}-t`} data-bar-away>
+  <div class="d9-wrap">
+    <div class="d9-head">
+      <h2 class="d9-h2" id={`${id}-t`}>{title ?? <><span>TWO ROADS.</span> <span>ONE OBSESSION.</span></>}</h2>
+      {sub && <p class="d9-lead">{sub}</p>}
+    </div>
+    <ul class="d9-rc__g">
+      {cards.map((c) => (
+        <li class={`d9-rc__c d9-rc__c--${c.k}`}>
+          <img src={c.ph.src} srcset={c.ph.srcset ?? rs(c.ph.src)} sizes="(min-width: 1024px) 550px, (min-width: 768px) 48vw, 100vw" alt={c.ph.alt} style={c.ph.pos ? `object-position: ${c.ph.pos}` : undefined} loading="lazy" decoding="async" width="1200" height="1100" />
+          <div class="d9-rc__in" data-tile-ok="写真の下の端は墨に溶ける（字は墨の上）">
+            <p class="d9-rc__k">{c.kick}</p>
+            <h3 class="d9-rc__t">{c.t}</h3>
+            <p class="d9-rc__l"><span>{c.l}</span><span class="d9-rc__p"><small>{en ? 'From ' : ''}</small>{c.p}<small>{c.u}{en ? '' : 'から'}</small></span></p>
+            <div class="d9-rc__go"><AppBook target={c.target} lang={lang} block data-book-at={`${at}-two-${c.k}`}>{c.b}</AppBook></div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

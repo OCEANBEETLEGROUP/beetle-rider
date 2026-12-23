@@ -28,6 +28,7 @@ import HandleBand from '../../components/chopper/HandleBand.astro';
 import OnTheDay from '../../components/chopper/OnTheDay.astro';
 import CpPrice9 from '../../components/chopper/CpPrice9.astro';
 import PlaceCard from '../../components/d9/PlaceCard.astro';
+import CountriesBar from '../../components/CountriesBar.astro';
 import LicenseCheck from '../../components/d9/LicenseCheck.astro';
 import Ask from '../../components/d9/Ask.astro';
 import { d9ph } from '../../data/d9photos';
@@ -216,6 +217,9 @@ const chopperSchema = [
   {/* アフターラン（12/8）の入口。満員で外した（AfterRunBanner の FULL）。部品はそのまま置いておく */}
   <AfterRunBanner lang={lang} />
 
+  {/* C6 国の帯（W92）: チョッパーのお客さんの国の数 */}
+  <CountriesBar lang={lang} ride="chopper" />
+
   {/* 2. タブの行（C2）: 紙の地・上に貼り付く。右に値段 */}
   <AppTabs label={en ? 'On this page' : 'このページの中'} items={tabs} price={fromPrice} pin>
     <AppBook target={bookTarget} lang={lang} small data-book-at="chopper-tabs">{book}</AppBook>
@@ -227,7 +231,7 @@ const chopperSchema = [
   </section>
 
   {/* 4. 免許（C4・G6・W70・W51・B44）: CHOPPER の行を太く */}
-  <LicenseCheck lang={lang} ride="chopper" sheet class="d9-band" />
+  <LicenseCheck lang={lang} vehicle="chopper" />
 
   {/* 5. 車両（C5・W48・W49）: 棚は今のまま */}
   <section class="d9-sec cp8-fleet" id="gallery" aria-labelledby="cp-fleet-t" data-bar-away>
@@ -296,7 +300,7 @@ const chopperSchema = [
   </section>
 
   {/* 11. ASK（C11・G5・W65） */}
-  <Ask lang={lang} links={{ price: '#price', license: '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} class="d9-band" />
+  <Ask lang={lang} links={{ price: '#price', license: '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} joined />
 
   {/* 下のバー（G2）: 左に CHOPPER と値段・右に予約 */}
   <AppBar label={en ? 'Booking' : '予約'} name="CHOPPER" price={fromPrice}>
@@ -423,19 +427,9 @@ const chopperSchema = [
     .cp9-places__row:active { background: rgba(10, 10, 10, .06); }
     /* FIX_r2 A1（長さ）: スマホは PL 4:3（ホームと同じ）・PM 1:1・PW 2:1。写真・名前・時間・値段は同じ */
     @media (max-width: 767px) {
-      :global(.cp9-places__list .d9-place.is-pl .d9-place__ph) { aspect-ratio: 4 / 3; }
-      :global(.cp9-places__list .d9-place.is-pm .d9-place__ph) { aspect-ratio: 1 / 1; }
-      :global(.cp9-places__list .d9-place.is-pw .d9-place__ph) { aspect-ratio: 2 / 1; }
     }
     @media (min-width: 1024px) {
       .cp9-places { padding-top: 32px; }
-      :global(.d9-places.cp9-places__list) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-      :global(.d9-places.cp9-places__list > .is-pl) { grid-column: 1 / 8; grid-row: 1 / 3; }
-      :global(.d9-places.cp9-places__list > .is-pm) { grid-column: span 5; }
-      :global(.d9-places.cp9-places__list > .is-pm .d9-place__ph) { aspect-ratio: 16 / 10; }
-      :global(.d9-places.cp9-places__list > .is-pw) { grid-column: span 6; }
-      :global(.cp9-places__list .d9-place.is-pl) { margin-inline: 0; height: 100%; }
-      :global(.cp9-places__list .d9-place.is-pl .d9-place__ph) { height: 100%; aspect-ratio: auto; min-height: 480px; border-radius: var(--br-r-photo); }
     }
   </style>
 
