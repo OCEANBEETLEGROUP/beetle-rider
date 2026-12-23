@@ -21,7 +21,7 @@ const L = (ja: string, e: string) => (en ? e : ja);
 
 const lp = (x: string) => localePath(x, lang) + '/';
 const cNote: Record<number, string> = { 4: L('江ノ島・逗子・葉山へ', 'Enoshima, Zushi, Hayama'), 6: L('横浜・大黒・横須賀へ', 'Yokohama, Daikoku, Yokosuka'), 8: L('箱根まで日帰り', 'Hakone and back') };
-const eNote: Record<number, string> = { 2: L('八幡宮と由比ヶ浜へ', 'Hachimangu, Yuigahama'), 4: L('大仏・長谷寺・江ノ島へ', 'Great Buddha, Enoshima'), 8: L('19:00 までに返せばOK', 'Back by 19:00') };
+const eNote: Record<number, string> = { 2: L('八幡宮と由比ヶ浜へ', 'Hachimangu, Yuigahama'), 4: L('大仏・長谷寺・江ノ島へ', 'Great Buddha, Enoshima'), 8: L('18:00 までに返せばOK', 'Back by 18:00') };
 type Cell = { h: number; all?: boolean; tag?: string; n: string; p: string; rec?: boolean };
 type Ride = { key: string; name: string; lic: string; cells: Cell[]; add: { t: string; p: string }[]; href: string; page: string };
 const chopper: Ride = {
@@ -38,7 +38,8 @@ const ev: Ride[] = [
     cells: mopedPlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), all: p.key === 'allday', rec: p.key === 'allday', tag: L('いちばんお得', 'BEST VALUE') })),
     add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }], href: lp('/ebike') + '#emoped', page: lp('/ebike') + '#emoped' },
 ];
-const seeT = L('ページを見る', 'SEE THE BIKES');
+// 12/23 夜 TAKE「もうちょっとなにか書き方を変えてほしい」: 「ページを見る」→ 中に何があるかを書く。カードの下のページへのボタンは外した（「いらない」）
+const seeT = L('車両とコース', 'BIKES & ROUTES');
 ---
 <section class="d9-sec hm9-price" id={anchors.price} aria-labelledby="hm9-price-t">
   <div class="d9-wrap">
@@ -58,7 +59,6 @@ const seeT = L('ページを見る', 'SEE THE BIKES');
         <div class="hp-foot">
           <p class="hp-add__h">{L('追加できるもの', 'ADD-ONS')}</p>
           <ul class="hp-add">{chopper.add.map((a) => <li><span>{a.t}</span><b>{a.p}</b></li>)}</ul>
-          <a class="hp-more" href={chopper.page}>{L('CHOPPER のページへ', 'GO TO CHOPPER')}<span aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -77,7 +77,6 @@ const seeT = L('ページを見る', 'SEE THE BIKES');
           <div class="hp-foot" data-seg-group="hmprice" data-seg-panel={c.key}>
             <p class="hp-add__h">{L('追加できるもの', 'ADD-ONS')}</p>
             <ul class="hp-add">{c.add.map((a) => <li><span>{a.t}</span><b>{a.p}</b></li>)}</ul>
-            <a class="hp-more" href={c.page}>{L(`${c.name} のページへ`, `GO TO ${c.name}`)}<span aria-hidden="true">→</span></a>
           </div>
         ))}
       </div>
@@ -88,7 +87,7 @@ const seeT = L('ページを見る', 'SEE THE BIKES');
 <style is:global>
   /* is:global: 切り替え（Seg）の中にも当てるため。名前は hp- だけ
      W220 の続き（12/23 夜・TAKE「黒くしなくていい。両方とも2個のカードに見えるような感じ。中に表というか、時間ごとのやつが書いてあるみたいな感じ」）:
-     カード2枚。頭（名前・免許・ページへ）→ 時間ごとの表（線で区切る・押すと料金へ）→ 追加できるもの → ページへのボタン。高さは2枚で同じ */
+     カード2枚。頭（名前・免許・ページへ）→ 時間ごとの表（線で区切る・押すと料金へ）→ 追加できるもの。高さは2枚で同じ */
   .hp { display: grid; gap: 24px; }
   .hp-c { position: relative; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border: 2px solid var(--br-ink); border-radius: var(--br-r-card); background: var(--br-paper); overflow: hidden; }
   .hp-anchor { position: absolute; top: 0; }
@@ -99,7 +98,6 @@ const seeT = L('ページを見る', 'SEE THE BIKES');
   .hp-see { grid-area: s; display: inline-flex; align-items: center; gap: 10px; font-family: var(--br-font-d), var(--br-font-jp); font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap; }
   .hp-see i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--br-r-card); background: var(--br-red); color: #fff; font-family: var(--br-font-b); font-style: normal; font-weight: 600; font-size: 20px; transition: transform .15s ease; }
   .hp-door:focus-visible, .hp-r:focus-visible { outline: 3px solid var(--br-red); outline-offset: -4px; }
-  .hp-more:focus-visible { outline: 2px solid var(--br-red); outline-offset: 3px; }
   .hp-sub { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 16px; font-family: var(--br-font-b), var(--br-font-jp); font-size: 14px; color: var(--br-ink-2); }
   .hp-sub b { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 20px; line-height: 1; color: var(--br-ink); }
   .hp-sub--seg .d9-seg { width: 100%; min-height: 48px; }
@@ -120,15 +118,13 @@ const seeT = L('ページを見る', 'SEE THE BIKES');
   @media (hover: hover) and (pointer: fine) {
     .hp-r:hover, .hp-door:hover { background: rgb(0 0 0 / .04); }
     .hp-r:hover .hp-r__go, .hp-door:hover .hp-see i { transform: translateX(4px); }
-    .hp-more:hover { background: var(--br-ink); color: #fff; }
   }
   .hp-foot { display: flex; flex-direction: column; flex: 1; padding: 18px 16px 16px; border-top: 2px solid var(--br-ink); }
   .hp-add__h { margin: 0 0 6px; font-family: var(--br-font-jp); font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--br-ink); }
   html:not([lang="ja"]) .hp-add__h { font-family: var(--br-font-d); font-size: 15px; letter-spacing: .06em; }
-  .hp-add { display: grid; align-content: start; margin: 0 0 16px; padding: 0; list-style: none; }
+  .hp-add { display: grid; align-content: start; margin: 0; padding: 0; list-style: none; }
   .hp-add li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 28px; font-family: var(--br-font-b), var(--br-font-jp); font-size: 15px; line-height: 1.6; color: var(--br-ink-2); }
   .hp-add b { font-weight: 700; color: var(--br-ink); font-variant-numeric: tabular-nums; }
-  .hp-more { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-top: auto; padding: 0 20px; box-sizing: border-box; border: 2px solid var(--br-ink); border-radius: var(--br-r-card); color: var(--br-ink); font-family: var(--br-font-d), var(--br-font-jp); font-weight: 700; font-size: 18px; text-decoration: none; transition: background .15s ease, color .15s ease; }
   .hp-c [hidden] { display: none; }
   @media (max-width: 374px) { .hp-r__k { gap: 5px; } .hp-r__k b { font-size: 26px; } .hp-r__p { font-size: 30px; } .hp-tag { padding-inline: 5px; } .hp-r { gap: 5px 6px; } }
   @media (max-width: 359px) { .hp-n { font-size: 36px; } .hp-see { font-size: 0; gap: 0; } }

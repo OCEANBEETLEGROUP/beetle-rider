@@ -83,7 +83,7 @@ export const ebikeSpots: Spot[] = [
     id: 'crossing', ride: 'ebike',
     name: { ja: '鎌倉高校前の踏切', en: 'Kamakura-Kokomae Crossing' },
     time: null,
-    text: { ja: '海の前を江ノ電が横切る踏切です。江ノ島へ行く途中にあります。', en: 'The Enoden crosses with the sea behind it. On the way to Enoshima.' },
+    text: { ja: 'スラムダンクのオープニングで知られる、海の前の踏切です。江ノ島へ行く途中にあります。', en: 'The crossing from the opening of Slam Dunk, right by the sea. On the way to Enoshima.' },
     img: '/assets/spots/spot-crossing.webp', pos: '50% 50%',
     alt: { ja: '海の前の踏切を通る江ノ電', en: 'The Enoden train at the crossing by the sea' },
     tags: [from4],

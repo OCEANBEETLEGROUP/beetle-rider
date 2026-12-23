@@ -79,7 +79,7 @@ export default {
   'ebike.plans.cruise.desc': '自分のペースで鎌倉を巡る、いちばん人気の4時間。',
   'ebike.plans.cruise.badge': 'POPULAR',
   'ebike.plans.allday.name': 'ALL DAY',
-  'ebike.plans.allday.time': '19:00 まで',
+  'ebike.plans.allday.time': '18:00 まで',
   'ebike.plans.allday.price': yen(ebikePlans[2].yen),
   'ebike.plans.allday.desc': '丸一日、鎌倉と湘南を走り尽くす自由を。',
 

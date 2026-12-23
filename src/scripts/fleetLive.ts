@@ -21,7 +21,11 @@ async function run() {
     const text = (sel: string, s: string) => { const e = c.querySelector(sel); if (e) e.textContent = s; };
     text('.fl-n', v.name); text('.fl-base', v.base ?? ''); text('.fl-k', frameText(v.frame));
     const p = v.tall ?? v.photos[0], img = c.querySelector('img');
-    if (p && img) { img.srcset = p.src.map((s) => `${s.url} ${s.w}w`).join(', '); img.src = p.src[1]?.url ?? p.src[0].url; img.alt = v.name; }
+    if (p && img) {   // 読めた写真だけ差し替える（読めないときは組み立てたときの写真のまま。黒いカードにしない）
+      const src = p.src[1]?.url ?? p.src[0].url, set = p.src.map((s) => `${s.url} ${s.w}w`).join(', '), t = new Image();
+      t.onload = () => { img.srcset = set; img.src = src; img.alt = v.name; };
+      t.src = src;
+    }
     const tags = c.querySelector('.fl-tags');
     if (tags) {
       const s = document.createElement('span');

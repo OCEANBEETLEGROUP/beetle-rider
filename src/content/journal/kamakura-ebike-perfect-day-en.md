@@ -34,6 +34,6 @@ Kamakura's sights are spread in a triangle: the station area, the Great Buddha t
 
 - **Quick Ride (2h, ¥3,500):** Hachimangu + Yuigahama beach, tight and sweet.
 - **Cruise (4h, ¥5,000):** the route above. Most popular for a reason.
-- **All Day (until 19:00, ¥7,000):** add Zushi and Hayama's quiet coves, or simply go slower everywhere.
+- **All Day (until 18:00, ¥7,000):** add Zushi and Hayama's quiet coves, or simply go slower everywhere.
 
 Free cancellation until 24 hours before, full refund on weather cancellations. The [FAQ](/en/faq/) has everything. See you at the garage.
