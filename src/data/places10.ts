@@ -144,7 +144,7 @@ export const card10 = (p: Place10, lang: 'ja' | 'en', lp: (path: string, l: 'ja'
   return {
     href: lp(path, lang).replace(/\/$/, '') + '/' + (hash ? '#' + hash : ''),
     src: p.src, srcset: p.srcset, pos: p.pos, alt: p.alt[lang], name: p.name[lang], jp: lang === 'ja',
-    desc: p.desc[lang], time: p.time[lang], plan: p.plan[lang], big: p.big, tall: p.tall,
+    desc: p.desc[lang], time: p.time[lang], /* W177（TAKE「おすすめのプラン書かなくていいや。所要時間だけで」）: 値段とプランは写真の上に出さない */ big: p.big, tall: p.tall,
     sizes: p.tall ? '(min-width: 1024px) 860px, (min-width: 768px) 110vw, 190vw' : p.big ? '(min-width: 1248px) 776px, (min-width: 1024px) 66vw, 100vw' : '(min-width: 1248px) 368px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw',
   };
 };
