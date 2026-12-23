@@ -31,6 +31,8 @@ import { extras, yen } from '../../data/prices'; // sys-prices
  *   ・区切りの題は D8Head の h2（頭に赤い斜めの番号）。○× の行は箱をやめ、上に 2px の墨の線・行の間は 1px の線
  *   ・印: ○＝墨の丸に白い ✓／✕＝赤い丸の線に赤い ✕／!＝赤い丸に白い !／点＝墨の四角（紙の地の色に替えただけ・形は同じ）
  *   ・外した物（4-9）: 4つの決まりの白い線の小さい印（4-9 の 5）・線で囲んだ箱・絵が左から開く動きと線が伸びる動き（4-9 の 8）・電話と DM の丸い印・下のバーの赤い面のボタン（赤い面は予約だけ＝線のボタンに）
+ * 12/23（W116〜W119）: 料金所＝まっすぐな道を真上から・レーンの色（緑・紫・オレンジ）／給油機＝ノズルの色（赤・黄・緑）／印は SignMark 1つ（緑の丸にチェック・赤の丸に ×）／
+ *   アイドリングのスクリューは「くわしく」の中も外した／R（リザーブ）は一部の車両だけ／PC は左右半分ずつ・手順の写真は右に4枚・コックの写真は5枚を横に。上の 12/21 までの「色」「外した物」の書き方より、こちらが新しい
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppTabs from '../../components/app/AppTabs.astro';
@@ -39,7 +41,7 @@ import AppBar from '../../components/app/AppBar.astro';
 import D8Section from '../d8/D8Section.astro';
 import D8Head from '../d8/D8Head.astro';
 import D8Btn from '../d8/D8Btn.astro';
-import Mark from '../ride/RideMark.astro';
+import Mark from '../ride/SignMark.astro';
 import Picto from '../d9/Picto.astro';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 
@@ -60,7 +62,6 @@ const L = en ? {
   lead: 'Follow these four and you\'ll avoid most trouble on the road.',
   four: ['GREEN lane at tolls.', 'YELLOW nozzle for fuel.', 'Starter: 1 second max.', 'Fuel cock: ON.'],
   tag: 'THIS ONE',
-  sec1sec: '1 SEC',
   r1: 'Tolls: the GREEN lane only',
   tollWhen: 'Enoshima, Zushi and Hayama are all on ordinary roads along Route 134. No tolls.',
   r1rows: [
@@ -74,7 +75,6 @@ const L = en ? {
     { k: 'info', t: 'Carry cash too. Around Hakone, some toll booths are cash-only.' },
     { k: 'warn', t: 'Pass a toll gate without paying and the bill comes to us later. We will charge it to you.' },
   ] as Row[],
-  r1lg: [['ok', '一般', 'GREEN'], ['ng', 'ETC', 'PURPLE'], ['ng', 'OTHERS', 'ORANGE etc.']],
   r1alt: 'A toll gate with three lanes. From the left: the GREEN 一般 (General) lane, the PURPLE ETC lane and an ORANGE lane. Take the GREEN 一般 lane.',
   r2: 'Fuel: the YELLOW nozzle only',
   r2rows: [
@@ -100,19 +100,18 @@ const L = en ? {
   trTitle: 'Won\'t start?',
   tr: [
     { k: 'Smells of gas (flooded)', v: 'choke OFF, then 1 second on the starter.' },
-    { k: 'Starts, then dies', v: 'turn the idle screw right to raise the idle (left lowers it).', ph: { n: 'idle_screw', cap: 'IDLE SCREW' } },
-    { k: 'Still nothing', v: 'call us.', help: true },
+    { k: 'Still nothing', v: 'Call us.', help: true },
   ] as { k: string; v: string; ph?: Photo; help?: boolean }[],
   r4: 'Fuel cock: <span class="rg-nw">ride on ON</span>',
   r4rows: [
     { k: 'ok', t: 'Ride on <b>ON</b> (lever pointing down, as in the photos)' },
     { k: 'ng', t: 'On <b>OFF</b>, no fuel flows and the bike stops.' },
-    { k: 'info', t: 'Bikes with <b>R (reserve)</b>: about to run dry? Switch to R. You get about 8 km, so fill up right away.' },
-    { k: 'warn', t: 'After filling up, ALWAYS switch back to ON. Left on R, you run dry next time with no reserve.' },
+    { k: 'info', t: 'Only some bikes have <b>R (reserve)</b>. If yours does and you are about to run dry, switch to R. You get about 8 km, so fill up right away.' },
+    { k: 'warn', t: 'Used R? After filling up, ALWAYS switch back to ON. Left on R, you run dry next time with no reserve.' },
   ] as Row[],
   cock: [
     { type: 'TYPE A (ON/OFF)', ph: [{ n: 'cock_a_on', cap: 'ON', k: 'ok' }, { n: 'cock_a_off', cap: 'OFF', k: 'ng' }] },
-    { type: 'TYPE B (with R)', ph: [{ n: 'cock_b_on', cap: 'ON', k: 'ok' }, { n: 'cock_b_off', cap: 'OFF', k: 'ng' }, { n: 'cock_b_res', cap: 'R reserve', k: 'info' }] },
+    { type: 'TYPE B (with R, some bikes only)', ph: [{ n: 'cock_b_on', cap: 'ON', k: 'ok' }, { n: 'cock_b_off', cap: 'OFF', k: 'ng' }, { n: 'cock_b_res', cap: 'R reserve', k: 'info' }] },
   ],
   otherTitle: 'Other',
   other: [
@@ -134,7 +133,6 @@ const L = en ? {
   lead: 'この4つを守れば、ほとんどのトラブルは防げます。',
   four: ['料金所は緑のレーン。', 'ガソリンは黄色のハイオク。', 'セルは1秒まで。', 'コックはON。'],
   tag: 'これ！',
-  sec1sec: '1秒',
   r1: '料金所は<span class="rg-nw">「緑の一般レーン」だけ</span>',
   tollWhen: '江ノ島・逗子・葉山は、海沿いの一般道（134号線）だけで行けます。料金所は通りません。',
   r1rows: [
@@ -148,7 +146,6 @@ const L = en ? {
     { k: 'info', t: '現金も持っていく（箱根方面は、カードが使えない料金所もあります）' },
     { k: 'warn', t: '払わずに通過すると、後日お店に請求が届きます。その金額をお客様にご請求します。' },
   ] as Row[],
-  r1lg: [['ok', '一般', '緑'], ['ng', 'ETC', '紫'], ['ng', 'その他', 'オレンジなど']],
   r1alt: '料金所の3つのレーンの絵。左から緑の「一般」、紫の「ETC」、オレンジのレーン。緑の「一般」に入る',
   r2: 'ガソリンは<span class="rg-nw">「黄色のハイオク」だけ</span>',
   r2rows: [
@@ -174,19 +171,18 @@ const L = en ? {
   trTitle: 'かからない時',
   tr: [
     { k: 'ガソリン臭い（かぶった）', v: 'チョークを戻し、セル1秒押す' },
-    { k: 'すぐ止まる', v: 'アイドリングスクリューを右に回して回転を少し上げる（左に回すと下がる）', ph: { n: 'idle_screw', cap: 'アイドリングスクリュー' } },
     { k: 'それでもダメ', v: 'お店に連絡', help: true },
   ] as { k: string; v: string; ph?: Photo; help?: boolean }[],
   r4: '燃料コックは<span class="rg-nw">「ON」で走る</span>',
   r4rows: [
     { k: 'ok', t: '<b>ON</b>で走る（写真のとおりレバーが下向き）' },
     { k: 'ng', t: '<b>OFF</b>のままではガソリンが流れず、走れません' },
-    { k: 'info', t: '<b>R（リザーブ）</b>付きの車両は、ガス欠しそうになったらRへ。約8km走れるので、すぐ給油' },
-    { k: 'warn', t: '給油したら必ずONに戻す。Rのままだと、次はリザーブ無しでガス欠します。' },
+    { k: 'info', t: '<b>R（リザーブ）</b>が付いているのは、一部の車両だけです。付いている車両は、ガス欠しそうになったらRへ。約8km走れるので、すぐ給油' },
+    { k: 'warn', t: 'Rを使ったら、給油のあと必ずONに戻す。Rのままだと、次はリザーブ無しでガス欠します。' },
   ] as Row[],
   cock: [
     { type: 'タイプA（ON/OFF）', ph: [{ n: 'cock_a_on', cap: 'ON', k: 'ok' }, { n: 'cock_a_off', cap: 'OFF', k: 'ng' }] },
-    { type: 'タイプB（R付き）', ph: [{ n: 'cock_b_on', cap: 'ON', k: 'ok' }, { n: 'cock_b_off', cap: 'OFF', k: 'ng' }, { n: 'cock_b_res', cap: 'R 予備', k: 'info' }] },
+    { type: 'タイプB（R付き・一部の車両だけ）', ph: [{ n: 'cock_b_on', cap: 'ON', k: 'ok' }, { n: 'cock_b_off', cap: 'OFF', k: 'ng' }, { n: 'cock_b_res', cap: 'R 予備', k: 'info' }] },
   ],
   otherTitle: 'その他',
   other: [
@@ -212,7 +208,7 @@ const b = (s: string) => {
 };
 // 写真: 幅 800 を基本に、大きく出す所だけ元の幅（1400 など）を読む
 const PW: Record<string, [number, number]> = {
-  starter_button: [1400, 1050], starter_key: [1400, 1050], choke_on: [1128, 846], choke_off: [1128, 846], idle_screw: [1008, 755],
+  starter_button: [1400, 1050], starter_key: [1400, 1050], choke_on: [1128, 846], choke_off: [1128, 846],
   cock_a_on: [1400, 1050], cock_a_off: [1400, 1050], cock_b_on: [1400, 1050], cock_b_off: [1400, 1050], cock_b_res: [1400, 1050],
 };
 const src = (n: string) => `/assets/ride-guide/${n}-800.jpg`;
@@ -227,19 +223,11 @@ const TABS = en
   : ['料金所', 'ガソリン', 'エンジンのかけ方', '燃料コック', L.otherTitle, L.helpTitle];
 // 絵（下絵2の手・透過）。中身は gen_guide.py が書き出した SVG（viewBox は下の ART_BOX）。字は入っていない
 const ART = {
-  toll: "<path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"21\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"#0A0A0A\"/><path d=\"M450 372 L450 668\" stroke=\"#FAF8F5\" stroke-width=\"10\" stroke-dasharray=\"40 36\" stroke-linecap=\"round\"/><path d=\"M750 372 L750 668\" stroke=\"#FAF8F5\" stroke-width=\"10\" stroke-dasharray=\"40 36\" stroke-linecap=\"round\"/><path d=\"M110 40 Q 180.0 24.0 250.0 40 Q 320.0 56.0 390.0 40 Q 460.0 24.0 530.0 40 Q 600.0 56.0 670.0 40 Q 740.0 24.0 810.0 40 Q 880.0 56.0 950.0 40 Q 1020.0 24.0 1090.0 40 L1090 690 Q 1020.0 706.0 950.0 690 Q 880.0 674.0 810.0 690 Q 740.0 706.0 670.0 690 Q 600.0 674.0 530.0 690 Q 460.0 706.0 390.0 690 Q 320.0 674.0 250.0 690 Q 180.0 706.0 110.0 690 Z\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"120\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"134\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FAF8F5\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"420\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"434\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FAF8F5\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"720\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"734\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FAF8F5\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"1020\" y=\"160\" width=\"60\" height=\"180\" rx=\"30\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"1034\" y=\"196\" width=\"32\" height=\"46\" rx=\"10\" fill=\"#0A0A0A\" stroke=\"#FAF8F5\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M180 268 L265 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M180 268 L265 268\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M480 268 L565 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M480 268 L565 268\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M780 268 L865 268\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M780 268 L865 268\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"185\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#0A0A0A\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"485\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"785\" y=\"60\" width=\"230\" height=\"72\" rx=\"24\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-go\"><path class=\"il-go__l\" pathLength=\"1\" d=\"M300 420 L300 230\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path id=\"rgTollRoute\" class=\"il-go__l\" pathLength=\"1\" d=\"M300 420 L300 230\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon class=\"il-go__h\" points=\"300.0,194.0 322.0,224.0 278.0,224.0\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(300 566) rotate(0)\" class=\"il-chopper\"><rect x=\"-14.0\" y=\"-135.0\" width=\"28\" height=\"50\" rx=\"14.0\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 -123.0 L0 -97.0\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"-20.0\" y=\"49.0\" width=\"40\" height=\"58\" rx=\"20.0\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 61.0 L0 95.0\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M0 -86 L0 -52\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 -86 L0 -52\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-16\" y=\"22\" width=\"32\" height=\"52\" rx=\"15\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 -60 C 24 -56 24 -8 0 0 C -24 -8 -24 -56 0 -60 Z\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M-52 -40 Q -46 -68 -16 -62 L16 -62 Q 46 -68 52 -40\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-52 -40 Q -46 -68 -16 -62 L16 -62 Q 46 -68 52 -40\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"28\" rx=\"33\" ry=\"20\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"0\" cy=\"22\" r=\"17\" fill=\"#0A0A0A\" stroke=\"#FAF8F5\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M0 13 L0 31\" stroke=\"#FAF8F5\" stroke-width=\"6\" stroke-linecap=\"round\"/></g><circle class=\"rg-dot\" data-scrub-path=\"#rgTollRoute\" transform=\"translate(300 420)\" r=\"15\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-ok \"><circle cx=\"369\" cy=\"222\" r=\"30\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"356.4,222.6 366.0,231.6 382.2,213.0\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.0\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"il-ng \"><circle cx=\"669\" cy=\"222\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M660.8 213.8 L677.2 230.2 M677.2 213.8 L660.8 230.2\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g><g class=\"il-ng \"><circle cx=\"969\" cy=\"222\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M960.8 213.8 L977.2 230.2 M977.2 213.8 L960.8 230.2\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g>",
-  fuel: "<rect x=\"210\" y=\"40\" width=\"780\" height=\"620\" rx=\"60\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"250\" y=\"100\" width=\"700\" height=\"120\" rx=\"30\" fill=\"#0A0A0A\" stroke=\"#FAF8F5\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M386 380 C 400 470 330 520 360 650\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M386 380 C 400 470 330 520 360 650\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M616 380 C 630 470 560 520 590 650\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M616 380 C 630 470 560 520 590 650\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M846 380 C 860 470 790 520 820 650\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M846 380 C 860 470 790 520 820 650\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g transform=\"translate(370 330) rotate(0)\" ><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-34\" y=\"-66\" width=\"76\" height=\"40\" rx=\"18\" fill=\"#E11B2E\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"-4\" y=\"-40\" width=\"40\" height=\"100\" rx=\"18\" fill=\"#E11B2E\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(600 330) rotate(0)\" ><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-34\" y=\"-66\" width=\"76\" height=\"40\" rx=\"18\" fill=\"#0A0A0A\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"-4\" y=\"-40\" width=\"40\" height=\"100\" rx=\"18\" fill=\"#0A0A0A\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><g transform=\"translate(830 330) rotate(0)\" ><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"32\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30 -46 Q -58 -46 -60 -14\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-34\" y=\"-66\" width=\"76\" height=\"40\" rx=\"18\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"-4\" y=\"-40\" width=\"40\" height=\"100\" rx=\"18\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g><rect x=\"170\" y=\"650\" width=\"860\" height=\"40\" rx=\"20\" fill=\"#0A0A0A\" stroke=\"#FAF8F5\" stroke-width=\"14\" paint-order=\"stroke\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><g class=\"il-ok \"><circle cx=\"600\" cy=\"470\" r=\"36\" fill=\"#FAF8F5\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><polyline points=\"584.9,470.7 596.4,481.5 615.8,459.2\" fill=\"none\" stroke=\"#0A0A0A\" stroke-width=\"7.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"il-ng \"><circle cx=\"370\" cy=\"470\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M361.8 461.8 L378.2 478.2 M378.2 461.8 L361.8 478.2\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g><g class=\"il-ng \"><circle cx=\"830\" cy=\"470\" r=\"24\" fill=\"#C30E23\" stroke=\"#0A0A0A\" stroke-width=\"7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><path d=\"M821.8 461.8 L838.2 478.2 M838.2 461.8 L821.8 478.2\" fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"7.0\" stroke-linecap=\"round\"/></g>",
+  // 料金所: まっすぐな道を真上から（下から上へ走る）。屋根の看板とレーンの色は標識の色（一般＝緑・ETC＝紫・その他＝オレンジ・W117）
+  toll: `<rect x="60" y="0" width="1080" height="900" fill="#55575A"/><path d="M78 0V900M1122 0V900" stroke="#fff" stroke-width="7"/><rect x="138" y="232" width="224" height="430" fill="#1B8A3C"/><rect x="488" y="232" width="224" height="430" fill="#6B3FA0"/><rect x="838" y="232" width="224" height="430" fill="#E8780C"/><path d="M425 700V900" stroke="#fff" stroke-width="8" stroke-dasharray="52 34"/><path d="M425 0V40" stroke="#fff" stroke-width="8"/><path d="M775 700V900" stroke="#fff" stroke-width="8" stroke-dasharray="52 34"/><path d="M775 0V40" stroke="#fff" stroke-width="8"/><rect x="61" y="214" width="68" height="470" rx="34" fill="#E9E4DA" stroke="#0A0A0A" stroke-width="5"/><rect x="71" y="380" width="48" height="118" rx="5" fill="#fff" stroke="#0A0A0A" stroke-width="5"/><rect x="99" y="410" width="20" height="56" fill="#0A0A0A"/><rect x="391" y="214" width="68" height="470" rx="34" fill="#E9E4DA" stroke="#0A0A0A" stroke-width="5"/><rect x="401" y="380" width="48" height="118" rx="5" fill="#fff" stroke="#0A0A0A" stroke-width="5"/><rect x="429" y="410" width="20" height="56" fill="#0A0A0A"/><rect x="741" y="214" width="68" height="470" rx="34" fill="#E9E4DA" stroke="#0A0A0A" stroke-width="5"/><rect x="751" y="380" width="48" height="118" rx="5" fill="#fff" stroke="#0A0A0A" stroke-width="5"/><rect x="779" y="410" width="20" height="56" fill="#0A0A0A"/><rect x="1071" y="214" width="68" height="470" rx="34" fill="#E9E4DA" stroke="#0A0A0A" stroke-width="5"/><rect x="40" y="54" width="1120" height="176" rx="5" fill="#fff" stroke="#0A0A0A" stroke-width="6"/><path d="M40 206H1160" stroke="#0A0A0A" stroke-width="4"/><rect x="110" y="76" width="280" height="108" rx="5" fill="#1B8A3C"/><rect x="460" y="76" width="280" height="108" rx="5" fill="#6B3FA0"/><rect x="810" y="76" width="280" height="108" rx="5" fill="#E8780C"/><g stroke="#0A0A0A" stroke-width="4"><rect x="120" y="318" width="22" height="22" fill="#fff"/><rect x="450" y="318" width="22" height="22" fill="#fff"/><rect x="800" y="318" width="22" height="22" fill="#fff"/></g><path d="M131 318V262" stroke="#fff" stroke-width="12"/><path d="M131 318V262" stroke="#C30E23" stroke-width="12" stroke-dasharray="14 14"/><path d="M472 329h252" stroke="#fff" stroke-width="16"/><path d="M472 329h252" stroke="#C30E23" stroke-width="16" stroke-dasharray="28 28"/><path d="M822 329h252" stroke="#fff" stroke-width="16"/><path d="M822 329h252" stroke="#C30E23" stroke-width="16" stroke-dasharray="28 28"/><path d="M250 640V424M212 462l38-42 38 42" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(250 772)" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-104" width="16" height="58" rx="8" fill="#0A0A0A" stroke="#fff" stroke-width="4"/><path d="M-6-52-9 0M6-52 9 0" stroke="#fff" stroke-width="5"/><rect x="-15" y="46" width="30" height="64" rx="10" fill="#0A0A0A" stroke="#fff" stroke-width="4"/><path d="M-58 14-46-10H46L58 14" fill="none" stroke="#fff" stroke-width="13"/><path d="M-58 14-46-10H46L58 14" fill="none" stroke="#0A0A0A" stroke-width="6"/><path d="M0-14c15 0 19 20 15 40H-15c-4-20 0-40 15-40Z" fill="#C30E23" stroke="#fff" stroke-width="4"/><path d="M-34 66c-8-34 8-46 34-46s42 12 34 46c-14 10-54 10-68 0Z" fill="#0A0A0A" stroke="#fff" stroke-width="4"/><path d="M-32 44-52 14M32 44 52 14" stroke="#fff" stroke-width="17"/><path d="M-32 44-52 14M32 44 52 14" stroke="#0A0A0A" stroke-width="11"/><circle cy="40" r="22" fill="#fff" stroke="#0A0A0A" stroke-width="5"/></g><g transform="translate(250 296) scale(2.533)"><circle r="16.500" fill="#fff"/><circle r="15" fill="#1B8A3C"/><path d="M-6.500 .5-2 5l8.500-9.500" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(600 480) scale(3.067)"><circle r="16.500" fill="#fff"/><circle r="15" fill="#C30E23"/><path d="M-5-5 5 5M5-5-5 5" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(950 480) scale(3.067)"><circle r="16.500" fill="#fff"/><circle r="15" fill="#C30E23"/><path d="M-5-5 5 5M5-5-5 5" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  // 給油機: ノズルの色（レギュラー＝赤・ハイオク＝黄・軽油＝緑・W118）
+  fuel: `<rect x="150" y="30" width="900" height="720" rx="10" fill="#fff" stroke="#0A0A0A" stroke-width="8"/><rect x="110" y="750" width="980" height="44" rx="5" fill="#0A0A0A"/><rect x="170" y="58" width="260" height="112" rx="5" fill="#D7141A"/><rect x="208" y="212" width="184" height="330" rx="8" fill="#EFEBE3" stroke="#0A0A0A" stroke-width="5"/><path d="M334 452C334 560 410 590 410 660C410 730 320 730 300 742" fill="none" stroke="#0A0A0A" stroke-width="18" stroke-linecap="round"/><path d="M286 300 248 318 234 384" fill="none" stroke="#0A0A0A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M286 300 248 318 234 384" fill="none" stroke="#C9CCCF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M288 352c-24 34-14 74 28 82" fill="none" stroke="#0A0A0A" stroke-width="9" stroke-linecap="round"/><path d="M304 352l-2 52" stroke="#0A0A0A" stroke-width="10" stroke-linecap="round"/><path d="M272 262h64c20 0 30 12 30 30l-10 152c-1 12-8 18-20 18h-6c-12 0-18-7-18-18l-4-96h-36c-10 0-16-6-16-16v-54c0-10 6-16 16-16Z" fill="#D7141A" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round"/><g transform="translate(300 618) scale(2.933)"><circle r="16.500" fill="#fff"/><circle r="15" fill="#C30E23"/><path d="M-5-5 5 5M5-5-5 5" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="470" y="58" width="260" height="112" rx="5" fill="#F5B700"/><rect x="508" y="212" width="184" height="330" rx="8" fill="#EFEBE3" stroke="#0A0A0A" stroke-width="5"/><path d="M634 452C634 560 710 590 710 660C710 730 620 730 600 742" fill="none" stroke="#0A0A0A" stroke-width="18" stroke-linecap="round"/><path d="M586 300 548 318 534 384" fill="none" stroke="#0A0A0A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M586 300 548 318 534 384" fill="none" stroke="#C9CCCF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M588 352c-24 34-14 74 28 82" fill="none" stroke="#0A0A0A" stroke-width="9" stroke-linecap="round"/><path d="M604 352l-2 52" stroke="#0A0A0A" stroke-width="10" stroke-linecap="round"/><path d="M572 262h64c20 0 30 12 30 30l-10 152c-1 12-8 18-20 18h-6c-12 0-18-7-18-18l-4-96h-36c-10 0-16-6-16-16v-54c0-10 6-16 16-16Z" fill="#F5B700" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round"/><g transform="translate(600 618) scale(2.933)"><circle r="16.500" fill="#fff"/><circle r="15" fill="#1B8A3C"/><path d="M-6.500 .5-2 5l8.500-9.500" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="770" y="58" width="260" height="112" rx="5" fill="#1B8A3C"/><rect x="808" y="212" width="184" height="330" rx="8" fill="#EFEBE3" stroke="#0A0A0A" stroke-width="5"/><path d="M934 452C934 560 1010 590 1010 660C1010 730 920 730 900 742" fill="none" stroke="#0A0A0A" stroke-width="18" stroke-linecap="round"/><path d="M886 300 848 318 834 384" fill="none" stroke="#0A0A0A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M886 300 848 318 834 384" fill="none" stroke="#C9CCCF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M888 352c-24 34-14 74 28 82" fill="none" stroke="#0A0A0A" stroke-width="9" stroke-linecap="round"/><path d="M904 352l-2 52" stroke="#0A0A0A" stroke-width="10" stroke-linecap="round"/><path d="M872 262h64c20 0 30 12 30 30l-10 152c-1 12-8 18-20 18h-6c-12 0-18-7-18-18l-4-96h-36c-10 0-16-6-16-16v-54c0-10 6-16 16-16Z" fill="#1B8A3C" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round"/><g transform="translate(900 618) scale(2.933)"><circle r="16.500" fill="#fff"/><circle r="15" fill="#C30E23"/><path d="M-5-5 5 5M5-5-5 5" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></g>`,
 };
-// 4つの決まりの頭の小さい印（48 の箱・線 3）。並びは決まりと同じ（料金所 → ガソリン → セル → コック）。
-// 2026-12-07: 3（セルの時計）と 4（コック）の印は外した（TAKE 12/07「タイマーの図」「燃料コックの図」が「何を示しているか分かりづらい」）。
-// 1（料金所）と 2（ガソリン）は TAKE が名前を挙げていないので残す（12/07 夜に一度4つとも外したのを戻した。外すかは TAKE に聞いている）。
-// 3・4 は同じ大きさの空きを置いて、字の高さを 1・2 とそろえる
-// 2026-12-18（d5・sloppy_list 57）: 一覧は「4つとも絵なし」だったが、12/07 夜に4つとも外して戻した経緯（TAKE が名前を挙げたのは 3・4 だけ）があるので今のまま。TAKE に聞く
-// 2026-12-09（r7・LEAD.md O-5）: 黒い面（--app-ink）の上に載せる白い線の版にした＝#0A0A0A と #FAF8F5 を同時に入れ替えただけ（形・緑と黄・線の太さ・rect と path の数は同じ）
-const IC = [
-  "<g fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"18\" width=\"16\" height=\"27\" rx=\"4\" fill=\"#0A0A0A\"/><rect x=\"7\" y=\"23\" width=\"8\" height=\"8\" rx=\"2\" fill=\"#FAF8F5\"/><path d=\"M19 36 L44 12\" stroke-width=\"9\"/><path d=\"M19 36 L44 12\" stroke=\"#0A0A0A\" stroke-width=\"3\"/><rect x=\"2\" y=\"4\" width=\"24\" height=\"11\" rx=\"4\" fill=\"#0A0A0A\"/></g>",
-  "<g fill=\"none\" stroke=\"#FAF8F5\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"6\" width=\"24\" height=\"38\" rx=\"6\" fill=\"#0A0A0A\"/><rect x=\"10\" y=\"11\" width=\"14\" height=\"9\" rx=\"3\" fill=\"#FAF8F5\"/><path d=\"M29 32 C 41 32 42 22 39 14\"/><rect x=\"33\" y=\"5\" width=\"11\" height=\"17\" rx=\"4\" fill=\"#0A0A0A\"/></g>",
-];
 ---
 
 <BaseLayout title={L.metaTitle} description={L.metaDesc} activePage="chopper" headerLogo="chopper" theme="paper">
@@ -251,51 +239,40 @@ const IC = [
     <D8Section class="rg-top" labelledby="rg-t" data-room="head">
       <AppCrumb items={[{ label: 'CHOPPER', href: localePath('/chopper', lang) + '/' }, { label: 'RIDE GUIDE' }]} class="rg-crumb" />
       <D8Head as="h1" size="h1" title={`${L.title}.`} sub={en ? `${L.sub}.` : `${L.jp}。${L.sub}。`} id="rg-t" />
-      <div class="d8-split d8-split--57 rg-four">
-        <p class:list={['d8-h3 rg-four__lead', !en && 'd8-jp']}>{L.lead}</p>
-        <ol class="d8-panel rg-kv">
-          {L.four.map((txt, i) => (
-            <li>
-              <a class="rg-kv__r" href={`#${FOUR_ID[i]}`}>
-                <span class="rg-n rg-kv__n">{i + 1}</span>
-                <span class:list={['rg-kv__t', !en && 'rg-kv__t--jp']}>{en ? txt : txt.split(/(?<=は)/).map((w) => <span class="hm-nw">{w}</span>)}</span>
-                <span class="rg-kv__go" aria-hidden="true">↓</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <p class="rg-four__lead">{L.lead}</p>
+      <ol class="rg-kv">
+        {L.four.map((txt, i) => (
+          <li>
+            <a class="rg-kv__r" href={`#${FOUR_ID[i]}`}>
+              <span class="rg-n rg-kv__n">{i + 1}</span>
+              <span class:list={['rg-kv__t', !en && 'rg-kv__t--jp']}>{en ? txt : txt.split(/(?<=は)/).map((w) => <span class="hm-nw">{w}</span>)}</span>
+              <span class="rg-kv__go" aria-hidden="true">↓</span>
+            </a>
+          </li>
+        ))}
+      </ol>
     </D8Section>
 
     {/* ページの中のタブ（ヘッダーの下に張り付く）。字は下の区切りの題の頭の言葉（前のまま） */}
     <AppTabs label={en ? 'On this page' : 'このページの中'} items={TABS.map((label, i) => ({ label, href: `#${TAB_ID[i]}` }))} />
 
     {/* ===== 1. 料金所 ===== */}
-    <D8Section id="toll" class="rg-sec" labelledby="rg-toll-t">
+    <D8Section id="toll" class="rg-sec d9-sec is-noline" labelledby="rg-toll-t">
       <D8Head title={`<span class="rg-n">1</span>${L.r1}`} sub={L.tollWhen} jp={!en} id="rg-toll-t" />
       <div class="rg-pair">
         <figure class="rg-art">
           {/* 料金所の絵（真上から・下絵2の手）。看板の字は HTML で重ねる（前のまま） */}
           <div class="rg-plate">
             <div class="rg-pic">
-              <svg class="rg-svg" viewBox="0 0 1200 720" role="img" aria-label={L.r1alt} set:html={ART.toll} />
-              <span class="rg-sign" style="left:25%;top:13.33%" aria-hidden="true">一般</span>
-              <span class="rg-sign rg-sign--en" style="left:50%;top:13.33%" aria-hidden="true">ETC</span>
+              <svg class="rg-svg" data-sign-colors viewBox="0 0 1200 900" role="img" aria-label={L.r1alt} set:html={ART.toll} />
+              <span class="rg-sign" style="left:20.83%;top:14.44%" aria-hidden="true">一般{en && <small>GENERAL</small>}</span>
+              <span class="rg-sign rg-sign--en" style="left:50%;top:14.44%" aria-hidden="true">ETC</span>
               {/* d9（R2・G9）: 3つ目の白い看板に字が無く、何の札か分からなかった＝字を足した（色の名前は下の行に字で） */}
-              <span class="rg-sign rg-sign--dark" style="left:75%;top:13.33%" aria-hidden="true">{en ? 'OTHER' : 'その他'}</span>
+              <span class:list={['rg-sign', en && 'rg-sign--en']} style="left:79.17%;top:14.44%" aria-hidden="true">{en ? 'OTHER' : 'その他'}</span>
             </div>
-            <ul class="rg-legend rg-legend--toll">
-              {L.r1lg.map(([k, a, c]) => (
-                <li>
-                  <span class:list={['rg-mk', `rg-mk--${k}`]} role="img" aria-label={k === 'ok' ? 'OK' : 'NG'}>{k === 'ok' ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7" /></svg> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>}</span>
-                  <b>{a}</b>
-                  <span class="rg-legend__c">{c}</span>
-                  {k === 'ok' && <span class="rg-this">{L.tag}</span>}
-                </li>
-              ))}
-            </ul>
           </div>
         </figure>
+        <div>
         {/* FIX_r1 A9: ○× の4行だけ出し、残りの5行は「くわしく」の中へ */}
         <ul class="rg-list">
           {L.r1rows.slice(0, 4).map((r) => (
@@ -316,34 +293,23 @@ const IC = [
             ))}
           </ul>
         </details>
+        </div>
       </div>
     </D8Section>
 
     {/* ===== 2. ガソリン ===== */}
-    <D8Section id="fuel" class="rg-sec" labelledby="rg-fuel-t" flush="top">
+    <D8Section id="fuel" class="rg-sec d9-sec" labelledby="rg-fuel-t">
       <D8Head title={`<span class="rg-n">2</span>${L.r2}`} jp={!en} id="rg-fuel-t" />
       <div class="rg-pair">
         <figure class="rg-art">
           <div class="rg-plate">
             <div class="rg-pic">
-              <svg class="rg-svg" viewBox="0 0 1200 720" role="img" aria-label={L.r2alt} set:html={ART.fuel} />
-              {L.r2lg.map(([, a], i) => (
-                <span class="rg-sign rg-sign--pump" style={`left:${[30.83, 50, 69.17][i]}%;top:22.22%`} aria-hidden="true">{a}</span>
+              <svg class="rg-svg" data-sign-colors viewBox="0 0 1200 800" role="img" aria-label={L.r2alt} set:html={ART.fuel} />
+              {L.r2lg.map(([, a, c], i) => (
+                <span class:list={['rg-sign', 'rg-sign--pump', i === 1 && 'rg-sign--dark']} style={`left:${[25, 50, 75][i]}%;top:14.25%`} aria-hidden="true">{a}{en && <small>{c}</small>}</span>
               ))}
             </div>
-            <ul class="rg-legend rg-legend--fuel">
-              {L.r2lg.map(([k, a, c]) => (
-                <li>
-                  <span class:list={['rg-mk', `rg-mk--${k}`]} role="img" aria-label={k === 'ok' ? 'OK' : 'NG'}>{k === 'ok' ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7" /></svg> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>}</span>
-                  <b>{a}</b>
-                  <span class="rg-legend__c">{c}</span>
-                  {k === 'ok' && <span class="rg-this">{L.tag}</span>}
-                </li>
-              ))}
-            </ul>
           </div>
-          {/* 例外の注意書き（12/08 TAKE「注意書き程度でいい。イラストいらない」・文は前のまま） */}
-          <figcaption class="rg-note"><Mark k="warn" /><span set:html={b(L.red)} /></figcaption>
         </figure>
         {/* FIX_r2 A9: ○×の2行（ハイオク・レギュラーと軽油）＋注意の1行（入れ間違い）だけ出し、残りの4行は料金所と同じ「くわしく」の中へ */}
         <div>
@@ -354,6 +320,8 @@ const IC = [
                 <p set:html={b(r.t)} />
               </li>
             ))}
+            {/* 例外の注意書き（12/08 TAKE「注意書き程度でいい。イラストいらない」） */}
+            <li class="rg-row"><Mark k="info" /><p set:html={b(L.red)} /></li>
           </ul>
           <details class="rg-more">
             <summary>{en ? 'More: tank size, returning full, nearest station' : 'くわしく（タンクの大きさ・9割で返す・近くのスタンド）'}</summary>
@@ -371,8 +339,9 @@ const IC = [
     </D8Section>
 
     {/* ===== 3. エンジンのかけ方（手順: 番号・文・その手順の写真） ===== */}
-    <D8Section id="start" class="rg-sec" labelledby="rg-start-t" tone="band">
+    <D8Section id="start" class="rg-sec d9-sec" labelledby="rg-start-t">
       <D8Head title={`<span class="rg-n">3</span>${L.r3}`} jp={!en} id="rg-start-t" />
+      <div class="rg-startg">
       <ol class="rg-steps">
         {L.steps.map((s, i) => (
           <li class:list={['rg-step', s.ph && 'rg-step--ph']}>
@@ -391,85 +360,53 @@ const IC = [
           </li>
         ))}
       </ol>
-
-      {/* かからない時（手順と同じ並び: 印・文・写真） */}
-      <div class="rg-tr">
-        <h3 class:list={['d8-h3', !en && 'd8-jp']}>{L.trTitle}</h3>
-        {/* FIX_r2 A9: 最初の1行と「それでもダメ」だけ出し、写真つきの「すぐ止まる」は「くわしく」の中へ */}
-        <ul class="rg-steps">
-          {L.tr.filter((r, n) => n === 0 || r.help).map((r) => (
-            <li class:list={['rg-step', r.ph && 'rg-step--ph']}>
-              <Mark k="info" />
-              <p class="rg-step__t"><strong>{r.k}</strong>{en ? ': ' : '：'}{r.help ? <a class="d8-link" href="#help">{r.v}</a> : r.v}</p>
-              {r.ph && (
-                <div class="rg-step__ph">
-                  <figure class="rg-fig">
-                    <span class="rg-fig__img"><img src={src(r.ph.n)} srcset={srcset(r.ph.n)} sizes="(min-width: 1024px) 280px, 44vw" width="800" height="599" alt={r.ph.cap} loading="lazy" decoding="async" /></span>
-                    <figcaption class:list={['rg-cap', en && 'rg-cap--en']}>{r.ph.cap}</figcaption>
-                  </figure>
-                </div>
-              )}
-            </li>
+        {/* PC: 写真は右に4枚まとめて（手順の番号つき）。スマホは手順のすぐ下に出る */}
+        <ul class="rg-shots" aria-hidden="true">
+          {L.steps.flatMap((x, i) => (x.ph ?? []).map((p) => ({ ...p, i: i + 1 }))).map((p) => (
+            <li class="rg-fig"><span class="rg-fig__img"><img src={src(p.n)} srcset={srcset(p.n)} sizes="280px" width="800" height="600" alt="" loading="lazy" decoding="async" /></span>
+              <p class:list={['rg-cap', 'rg-cap--n', en && 'rg-cap--en']}><span class="rg-n">{p.i}</span>{p.cap}</p></li>
           ))}
         </ul>
-        <details class="rg-more">
-          <summary>{en ? 'More: if it stalls right away' : 'くわしく（すぐ止まるとき）'}</summary>
-          <ul class="rg-steps">
-            {L.tr.filter((r, n) => n !== 0 && !r.help).map((r) => (
-              <li class:list={['rg-step', r.ph && 'rg-step--ph']}>
-                <Mark k="info" />
-                <p class="rg-step__t"><strong>{r.k}</strong>{en ? ': ' : '：'}{r.v}</p>
-                {r.ph && (
-                  <div class="rg-step__ph">
-                    <figure class="rg-fig">
-                      <span class="rg-fig__img"><img src={src(r.ph.n)} srcset={srcset(r.ph.n)} sizes="(min-width: 1024px) 280px, 44vw" width="800" height="599" alt={r.ph.cap} loading="lazy" decoding="async" /></span>
-                      <figcaption class:list={['rg-cap', en && 'rg-cap--en']}>{r.ph.cap}</figcaption>
-                    </figure>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
+      </div>
+
+      {/* かからない時（スクリューの調整は書かない・W119） */}
+      <div class="rg-tr">
+        <h3 class:list={['d8-h3', !en && 'd8-jp']}>{L.trTitle}</h3>
+        <ul class="rg-tr__l">
+          {L.tr.map((r) => (
+            <li><Mark k="info" /><p><strong>{r.k}</strong><span>{r.help ? <a class="d8-link" href="#help">{r.v}</a> : r.v}</span></p></li>
+          ))}
+        </ul>
       </div>
     </D8Section>
 
     {/* ===== 4. 燃料コック ===== */}
-    <D8Section id="cock" class="rg-sec" labelledby="rg-cock-t">
+    <D8Section id="cock" class="rg-sec d9-sec" labelledby="rg-cock-t">
       <D8Head title={`<span class="rg-n">4</span>${L.r4}`} jp={!en} id="rg-cock-t" />
-      <div class="rg-pair">
-        {/* 写真: タイプA（2枚）とタイプB（3枚）を同じ3列にそろえる（ON・OFF・R が縦にそろう） */}
-        <div class="rg-art rg-cock">
-          {L.cock.map((g) => (
-            <div class="rg-cock__grp">
-              <p class:list={['d8-label rg-cock__type', !en && 'd8-jp']}>{g.type}</p>
-              <div class="rg-cock__ph">
-                {g.ph.map((p) => (
-                  <figure class="rg-fig">
-                    <span class="rg-fig__img"><img src={src(p.n)} srcset={srcset(p.n)} sizes="(min-width: 1024px) 180px, 45vw" width="800" height="600" alt={`${g.type} ${p.cap}`} loading="lazy" decoding="async" /></span>
-                    <figcaption class="rg-cap rg-cap--mk">
-                      {p.k !== 'info' && <Mark k={p.k} s />}
-                      <span>{p.cap}</span>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <ul class="rg-list">
-          {L.r4rows.map((r) => (
-            <li class:list={['rg-row', `rg-row--${r.k}`]}>
-              <Mark k={r.k} />
-              <p set:html={b(r.t)} />
-            </li>
-          ))}
-        </ul>
+      <div class="rg-cock">
+        {L.cock.map((g) => (
+          <div class={`rg-cock__grp is-${g.ph.length}`}>
+            <p class:list={['rg-cock__type', en && 'rg-cock__type--en']}>{g.type}</p>
+            <ul class="rg-cock__ph">
+              {g.ph.map((p) => (
+                <li class="rg-fig">
+                  <span class="rg-fig__img"><img src={src(p.n)} srcset={srcset(p.n)} sizes="(min-width: 1024px) 208px, 45vw" width="800" height="600" alt={`${g.type} ${p.cap}`} loading="lazy" decoding="async" /></span>
+                  <p class="rg-cap rg-cap--mk">{p.k !== 'info' && <Mark k={p.k} size={28} />}<span>{p.cap}</span></p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
+      <ul class="rg-list rg-list--2">
+        {L.r4rows.map((r) => (
+          <li class:list={['rg-row', `rg-row--${r.k}`]}><Mark k={r.k} /><p set:html={b(r.t)} /></li>
+        ))}
+      </ul>
     </D8Section>
 
     {/* ===== その他（9割まで入れて返す・延滞料金・事故・故障）: 左に題・右に答えの行（スマホは上下） ===== */}
-    <D8Section id="other" class="rg-sec" labelledby="rg-other-t" flush="top">
+    <D8Section id="other" class="rg-sec d9-sec" labelledby="rg-other-t">
       <D8Head title={L.otherTitle} jp={!en} id="rg-other-t" />
       <dl class="rg-other">
         {L.other.map(([k, v], i) => (
@@ -483,9 +420,9 @@ const IC = [
     </D8Section>
 
     {/* ===== 困ったときは（電話・Instagram の DM）: 白い面1枚に2つの行。見えている間は下のバーが引っこむ ===== */}
-    <D8Section id="help" class="rg-sec rg-help" labelledby="rg-help-t" tone="band" data-bar-away>
-      <div class="d8-split d8-split--57">
-        <D8Head title={L.helpTitle} jp={!en} id="rg-help-t" noMargin />
+    <D8Section id="help" class="rg-sec rg-help d9-sec" labelledby="rg-help-t" data-bar-away>
+      <div class="rg-helpg">
+        <D8Head title={L.helpTitle} jp={!en} id="rg-help-t" />
         <div class="d8-panel rg-call">
           <a class="rg-call__r" href={L.telHref}>
             <span class="d8-label">TEL</span>
@@ -525,20 +462,18 @@ const IC = [
   .rg :global(.rg-n) { display: inline-block; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; line-height: 1; letter-spacing: 0; color: var(--d8-red); font-variant-numeric: tabular-nums; }
   .rg :global(.d8-head .rg-n) { margin-right: .3em; font-family: var(--d8-font-d); font-style: italic; }
 
-  /* ---- 4つの決まり: 左に一言・右に白い面（押すとその区切りへ） ---- */
-  .rg-four { align-items: start; }
-  .rg-four__lead { margin: 0; max-width: 16em; }
-  :global(html[lang="ja"]) .rg-four__lead { line-height: 1.5; }
-  .rg-kv { list-style: none; margin: 0; padding-block: 8px; }
-  .rg-kv > li + li { border-top: 1px solid var(--d8-line); }
-  .rg-kv__r { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 72px; color: var(--d8-ink); text-decoration: none; }
-  .rg-kv__n { font-size: 40px; }
+  /* ---- 4つの決まり: PC は横に4つ・スマホは縦の行（押すとその区切りへ） ---- */
+  .rg-four__lead { margin: 0 0 20px; font-family: var(--br-font-b); font-weight: 700; font-size: 17px; line-height: 1.6; color: var(--br-ink); }
+  .rg-kv { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--br-ink); }
+  .rg-kv > li { border-bottom: 1px solid var(--br-line); }
+  .rg-kv__r { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 68px; color: var(--br-ink); text-decoration: none; }
+  .rg-kv__n { font-size: 36px; }
   .rg-kv__t { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 26px; line-height: 1.05; text-transform: uppercase; }
-  .rg-kv__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-size: 19px; line-height: 1.45; text-transform: none; }
+  .rg-kv__t--jp { font-family: var(--d8-font-jp); font-style: normal; font-weight: 700; font-size: 18px; line-height: 1.45; text-transform: none; }
   .rg-kv__go { font-family: var(--d8-font-b); font-weight: 600; font-size: 20px; transition: transform .2s ease; }
-  .rg-kv__r:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
+  .rg-kv__r:focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
   @media (hover: hover) and (pointer: fine) {
-    .rg-kv__r:hover .rg-kv__t { color: var(--d8-red); }
+    .rg-kv__r:hover .rg-kv__t { color: var(--br-red); }
     .rg-kv__r:hover .rg-kv__go { transform: translateY(4px); }
   }
 
@@ -555,71 +490,53 @@ const IC = [
   .rg-row--ok > p, .rg-row--ng > p, .rg-row--warn > p { font-weight: 600; }
   .rg-row--warn > p { color: var(--d8-red); }
 
-  /* 印（RideMark）を紙の地の色に: ○＝墨の丸に白い ✓／✕＝赤い丸の線に赤い ✕／!＝赤い丸に白い !／点＝墨（形は同じ） */
-  .rg :global(.rm--ok .rm__c) { fill: var(--d8-ink); }
-  .rg :global(.rm--ok .rm__p) { stroke: #FAF8F5; }
-  .rg :global(.rm--ng .rm__c) { stroke: var(--d8-red); }
-  .rg :global(.rm--ng .rm__p) { stroke: var(--d8-red); }
-  .rg :global(.rm--warn .rm__c) { fill: var(--d8-red); }
-  .rg :global(.rm--info::before) { background: var(--d8-ink); }
-
   /* 絵（料金所・給油機）: 絵は前のまま。看板の字は HTML で重ねる */
   .rg-art { margin: 0; }
   .rg-pic { position: relative; display: block; container-type: inline-size; }
   .rg-svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .rg-plate :global(.rg-dot) { display: none; }
-  .rg-sign { position: absolute; translate: -50% -50%; font-family: var(--d8-font-jp); font-weight: 800; font-style: normal; font-size: clamp(13px, 1.9vw, 22px); font-size: 4.1cqw; line-height: 1; letter-spacing: .02em; color: #FAF8F5; white-space: nowrap; pointer-events: none; }
-  .rg-sign--en { font-family: var(--d8-font-d); font-weight: 700; letter-spacing: .06em; font-size: clamp(15px, 2.1vw, 25px); font-size: 4.7cqw; padding-top: .08em; }
+  .rg-sign { position: absolute; translate: -50% -50%; font-family: var(--d8-font-jp); font-weight: 800; font-style: normal; font-size: clamp(13px, 1.9vw, 22px); font-size: 5.4cqw; line-height: 1; letter-spacing: .02em; color: #FAF8F5; white-space: nowrap; pointer-events: none; }
+  .rg-sign--en { font-family: var(--d8-font-d); font-weight: 700; letter-spacing: .06em; font-size: clamp(15px, 2.1vw, 25px); font-size: 6.4cqw; padding-top: .08em; }
   .rg-sign--dark { color: #0A0A0A; }
-  .rg-sign--pump { font-size: clamp(13px, 1.5vw, 17px); font-size: clamp(13px, 3.5cqw, 17px); letter-spacing: 0; }
-  .rg-legend { list-style: none; margin: 16px 0 0; padding: 0 var(--pad, 0%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; color: var(--d8-ink); }
-  .rg-legend--toll { --pad: 12.5%; }
-  .rg-legend--fuel { --pad: 21.25%; }
-  .rg-legend li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-family: var(--d8-font-jp); font-size: 15px; font-weight: 700; line-height: 1.3; }
-  .rg--en .rg-legend li { font-family: var(--d8-font-b); }
-  .rg-legend li b { font-weight: 800; }
-  .rg-legend__c { font-size: 13px; font-weight: 500; color: var(--d8-ink2); }
-  /* 給油機の下の3つ（REVIEW2 中11）: スマホで「レギュラー」が2行に折れない。列は絵のノズルの真下のまま、字は折らずに 13px */
-  @media (max-width: 767px) {
-    .rg-legend--fuel li { font-size: 13px; white-space: nowrap; }
-    .rg-legend--fuel li b { letter-spacing: -.02em; }
-    .rg--en .rg-legend--fuel .rg-legend__c { font-family: var(--d8-font-d); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
-  }
-  .rg-mk { display: grid; place-items: center; flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; }
-  .rg-mk svg { width: 20px; height: 20px; stroke-width: 2.8; }
-  .rg-mk--ok { background: var(--d8-ink); color: #FAF8F5; }
-  .rg-mk--ng { background: var(--d8-red); color: #FAF8F5; }
-  .rg-this { display: inline-flex; align-items: center; min-height: 26px; margin-top: 2px; padding: 0 8px; border-radius: var(--d8-r); background: var(--d8-ink); color: #FAF8F5; font-size: 13px; font-weight: 800; line-height: 1; white-space: nowrap; }
-  .rg--en .rg-this { font-family: var(--d8-font-d); font-weight: 700; letter-spacing: .06em; font-size: 14px; }
-  .rg-note { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; margin: 24px 0 0; font-family: var(--d8-font-b); font-size: 15px; line-height: 1.7; color: var(--d8-ink2); }
-  .rg-note > span { padding-top: 3px; }
-  .rg-note :global(strong) { font-weight: 700; color: var(--d8-ink); }
+  .rg-sign small { display: block; margin-top: .35em; font-family: var(--d8-font-d); font-weight: 700; font-size: .56em; letter-spacing: .04em; line-height: 1; text-align: center; }
+  .rg-sign--pump { font-size: clamp(13px, 1.5vw, 17px); font-size: 3.9cqw; letter-spacing: 0; }
+  .rg--en .rg-sign:not(.rg-sign--en, .rg-sign--pump) { font-size: 4.1cqw; }
 
-  /* 写真（角 0） */
+  /* 写真（角 4px）と名前 */
   .rg-fig { margin: 0; }
-  .rg-fig__img { display: block; overflow: hidden; aspect-ratio: 4 / 3; background: var(--d8-band); }
+  .rg-fig__img { display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--br-r-photo); background: var(--br-ph); }
   .rg-fig__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .rg-cap { margin-top: 8px; font-family: var(--d8-font-jp); font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--d8-ink); }
-  .rg-cap--en { font-family: var(--d8-font-d); letter-spacing: .06em; text-transform: uppercase; font-size: 15px; }
-  .rg-cap--mk { display: flex; align-items: center; gap: 8px; font-family: var(--d8-font-d); letter-spacing: .06em; text-transform: uppercase; font-size: 17px; }
+  .rg-cap { margin: 8px 0 0; font-family: var(--d8-font-jp); font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--br-ink); }
+  .rg-cap--en { font-family: var(--d8-font-d); letter-spacing: .04em; text-transform: uppercase; font-size: 15px; }
+  .rg-cap--mk { display: flex; align-items: center; gap: 8px; min-height: 28px; font-family: var(--d8-font-d); letter-spacing: .04em; text-transform: uppercase; font-size: 17px; }
 
-  /* ---- 3 エンジンのかけ方: 手順の行（左に番号・文・右に写真） ---- */
-  .rg-steps { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--d8-rule); }
-  .rg-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px 16px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--d8-line); }
+  /* ---- 3 エンジンのかけ方: スマホは手順のすぐ下に写真・PC は左に手順／右に写真4枚 ---- */
+  .rg-steps { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--br-ink); }
+  .rg-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px 16px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--br-line); }
   .rg-step__n { font-size: 32px; text-align: center; }
-  .rg-step__t { margin: 0; padding-top: 4px; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--d8-ink); }
+  .rg-step__t { margin: 0; padding-top: 4px; font-family: var(--d8-font-b); font-size: var(--d8-fs-body); line-height: var(--d8-lh-body); color: var(--br-ink); }
   .rg-step__t :global(strong) { font-weight: 700; }
-  .rg-step__ph { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* FIX_r1 A9: 1枚は幅いっぱい・2枚組は半分ずつ（段ごとに大きさを変えない） */
-  .rg-step__ph--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
-  .rg-tr { margin-top: var(--d8-gap-block); }
-  .rg-tr > h3 { margin: 0 0 24px; }
+  .rg-step__ph { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* 1枚でも2枚組と同じ大きさ */
+  .rg-shots { display: none; }
+  .rg-tr { margin-top: 36px; }
+  .rg-tr > h3 { margin: 0 0 14px; }
+  .rg-tr__l { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--br-ink); }
+  .rg-tr__l > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--br-line); }
+  .rg-tr__l p { display: grid; gap: 2px; margin: 0; padding-top: 3px; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--br-ink); }
+  .rg--en .rg-tr__l span::first-letter { text-transform: uppercase; }
+  .rg-tr__l strong { font-weight: 700; }
 
-  /* ---- 4 燃料コック ---- */
-  .rg-cock { display: grid; gap: 28px; }
-  .rg-cock__type { margin: 0 0 12px; color: var(--d8-ink2); }
-  .rg-cock__ph { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  /* FIX_r3 A5: スマホは2列（1枚 約 170px）。タイプB の R だけ次の段＝ON・OFF は縦にそろったまま、写真で ON／OFF／R の違いが読める大きさに */
-  @media (max-width: 1023px) { .rg-cock__ph { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* ---- 4 燃料コック: 写真5枚（タイプA 2枚・タイプB 3枚）→ 行 ---- */
+  .rg-cock { display: grid; gap: 28px; margin-bottom: 32px; }
+  .rg-cock__type { margin: 0 0 12px; font-family: var(--d8-font-jp); font-weight: 700; font-size: 16px; line-height: 1.4; color: var(--br-ink); }
+  .rg-cock__type--en { font-family: var(--d8-font-b); }
+  .rg-cock__ph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; margin: 0; padding: 0; list-style: none; }
+  /* スマホ: R の写真は同じ大きさのまま、右に名前（空きマスを作らない） */
+  @media (max-width: 1023px) {
+    .is-3 .rg-fig:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+    .is-3 .rg-fig:last-child .rg-cap { margin: 0; }
+    .rg-step__ph:not(.rg-step__ph--2) .rg-fig { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+    .rg-step__ph:not(.rg-step__ph--2) .rg-cap { margin: 0; }
+  }
 
   /* FIX_r2 A9: その他のピクトを 28px に（前は 20px ほどで小さかった） */
   .rg-other :global(.d9-picto) { width: 28px; height: 28px; flex: none; }
@@ -630,7 +547,7 @@ const IC = [
   .rg-other__row dd { grid-column: 2; }
   /* FIX_r1 A9: 料金所の「くわしく」 */
   .rg-more { margin-top: 0; border-bottom: 1px solid var(--d8-line); }
-  .rg-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; color: var(--d8-ink); }
+  .rg-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 8px 0; box-sizing: border-box; cursor: pointer; list-style: none; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; color: var(--d8-ink); }
   .rg-more > summary::-webkit-details-marker { display: none; }
   .rg-more > summary::after { content: "+"; font-size: 22px; font-weight: 400; }
   .rg-more[open] > summary::after { content: "−"; }
@@ -642,8 +559,8 @@ const IC = [
   /* ---- 困ったときは ---- */
   .rg-call { display: grid; padding-block: 8px; }
   /* FIX_r5 A8: 「この4つ」「困ったときは」は線で囲んだ箱をやめ、墨 2px の頭の線と行の間 1px の表に（回4 の決まり「箱で囲むのは押して選ぶ物だけ」・フッターの事実の行と同じ形） */
-  .rg-kv.d8-panel, .rg-call.d8-panel { padding: 0; background: none; box-shadow: none; border-radius: 0; border-top: 2px solid var(--br-ink); }
-  .rg-kv.d8-panel > li:last-child, .rg-call.d8-panel > a:last-of-type { border-bottom: 1px solid var(--br-line); }
+  .rg-call.d8-panel { padding: 0; background: none; box-shadow: none; border-radius: 0; border-top: 2px solid var(--br-ink); }
+  .rg-call.d8-panel > a:last-of-type { border-bottom: 1px solid var(--br-line); }
   .rg-call.d8-panel .rg-faq { padding-top: 8px; }
   .rg-call__r { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k go" "v go"; align-items: center; gap: 4px 16px; min-height: 72px; padding: 12px 0; border-bottom: 1px solid var(--d8-line); color: var(--d8-ink); text-decoration: none; }
   .rg-call__r > .d8-label { grid-area: k; color: var(--d8-ink2); }
@@ -666,20 +583,41 @@ const IC = [
     .rg-step__n { font-size: 40px; }
   }
   @media (min-width: 1024px) {
-    .rg-top { padding-top: 72px; }
-    .rg-four__lead { padding-top: 16px; }
-    /* 行（左 7）と絵（右 5・付いてくる） */
-    .rg-pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 72px; align-items: start; }
-    .rg-pair > .rg-list { grid-column: 1; grid-row: 1; }
-    .rg-pair > .rg-art { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--br-head-h) + var(--app-tabs-h, 56px) + 24px); }
-    /* 手順: 文（左）と写真（右 280px か 2枚） */
-    .rg-step--ph { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 576px); }
-    .rg-step--ph > .rg-step__ph { grid-column: 3; grid-row: 1; max-width: 280px; }
-    .rg-step--ph > .rg-step__ph--2 { max-width: none; }
-    .rg-kv__t { font-size: 28px; }
+    .rg-top { padding-top: 40px; }
+    .rg-four__lead { font-size: 20px; }
+    .rg-kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--br-line); }
+    .rg-kv > li { border-bottom: 0; }
+    .rg-kv > li + li { border-left: 1px solid var(--br-line); }
+    .rg-kv__r { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n g" "t t"; align-content: start; gap: 16px 12px; height: 100%; box-sizing: border-box; padding: 22px 20px 24px; }
+    .rg-kv > li:first-child .rg-kv__r { padding-left: 0; }
+    .rg-kv > li:last-child .rg-kv__r { padding-right: 0; }
+    .rg-kv__n { grid-area: n; font-size: 48px; }
+    .rg-kv__go { grid-area: g; }
+    .rg-kv__t { grid-area: t; font-size: 28px; }
     .rg-kv__t--jp { font-size: 20px; }
-    /* 手順の文（REVIEW2 中12）: 赤い番号と写真に負けないよう 17px・600 */
-    .rg-step__t { font-size: 17px; font-weight: 600; line-height: 1.7; }
+    /* 絵と行: 半分ずつ */
+    .rg-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; align-items: start; }
+    .rg-pair > .rg-art { grid-column: 2; grid-row: 1; }
+    .rg-pair > div { grid-column: 1; grid-row: 1; }
+    .rg-startg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+    .rg-step { grid-template-columns: 48px minmax(0, 1fr); align-content: center; align-items: center; }
+    .rg-startg .rg-step__ph { display: none; }
+    .rg-startg .rg-steps { display: grid; grid-auto-rows: 1fr; }
+    .rg-step__t { padding: 0; font-size: 17px; font-weight: 600; line-height: 1.65; }
     .rg-step__t :global(strong) { font-weight: 800; }
+    .rg-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin: 0; padding: 0; list-style: none; }
+    .rg-cap--n { display: flex; align-items: center; gap: 10px; }
+    .rg-cap--n .rg-n { font-size: 24px; }
+    .rg-tr__l, .rg-list--2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; border-top: 0; }
+    .rg-tr__l > li, .rg-list--2 > li { border-top: 1px solid var(--br-line-2); border-bottom: 0; }
+    .rg-list--2 { border-bottom: 1px solid var(--br-line-2); }
+    .rg-tr__l { border-bottom: 1px solid var(--br-line-2); }
+    .rg-cock { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 20px; margin-bottom: 36px; }
+    .rg-cock__ph { gap: 20px; }
+    .rg-cock { --c: calc((100% - 80px) / 5); grid-template-columns: calc(var(--c) * 2 + 20px) minmax(0, 1fr); }
+    .is-3 .rg-cock__ph { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rg-call.d8-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; border-top: 0; }
+    .rg-call.d8-panel > .rg-call__r { border-top: 2px solid var(--br-ink); border-bottom: 1px solid var(--br-line); }
+    .rg-call.d8-panel .rg-faq { grid-column: 1 / -1; }
   }
 </style>

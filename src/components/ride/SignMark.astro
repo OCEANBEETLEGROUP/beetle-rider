@@ -1,0 +1,22 @@
+---
+/**
+ * ride/SignMark：ライドガイドの印（12/23・W118「チェックマークが白と黒で混在して分かりにくい」）。絵の中・行・写真の下で全部これ1つ
+ *   ok＝緑の丸に白いチェック ／ ng＝赤の丸に白い × ／ warn＝墨の丸に白い ! ／ info＝墨の小さい四角
+ *   色は標識の色なので SVG の中に直接書く（palettecheck の除外は data-sign-colors の付いた SVG の中だけ）
+ * props: k／size（既定 32）
+ */
+interface Props { k: string; size?: number }
+const { k, size = 32 } = Astro.props;
+---
+<span class="sgm" style={`--s:${size}px`} aria-hidden="true">
+  <svg data-sign-colors viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    {k === 'ok' && <Fragment><circle cx="16" cy="16" r="15" fill="#1B8A3C" /><path d="M9.5 16.5 14 21l8.500-9.500" stroke="#fff" stroke-width="3.200" /></Fragment>}
+    {k === 'ng' && <Fragment><circle cx="16" cy="16" r="15" fill="#C30E23" /><path d="M11 11l10 10M21 11 11 21" stroke="#fff" stroke-width="3.200" /></Fragment>}
+    {k === 'warn' && <Fragment><circle cx="16" cy="16" r="15" fill="#0A0A0A" /><path d="M16 8.500v9.500M16 23v.5" stroke="#fff" stroke-width="3.200" /></Fragment>}
+    {k === 'info' && <rect x="12" y="12" width="8" height="8" fill="#0A0A0A" />}
+  </svg>
+</span>
+<style>
+  .sgm { display: grid; flex: none; width: var(--s); height: var(--s); }
+  .sgm svg { display: block; width: 100%; height: 100%; }
+</style>
