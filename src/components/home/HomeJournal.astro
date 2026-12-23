@@ -1,22 +1,11 @@
 ---
 /**
- * home/HomeJournal：トップの FROM THE ROAD.（#journal）。d8（12/21 夜・DESIGN_BRIEF 5-1 の区画 7・3-2 の 10・2 章の 20）
- *   JOURNAL の新しい記事3つ＋過去の企画 BEETLE RUN 1つを、同じ形の写真のカード4枚に（写真 4:5・幕なし → 種類のラベル・題 600 18px・日付 13px）。
- *   PC 4列・768〜 2列・スマホ 2列×2段（横に送らない）。題の右に字のリンク「All stories」「Past rides」。
- *   記事の取り方は前と同じ（同じ言語・日付の新しい順・3つ）。写真の見せる位置は journalCover の coverStyle（一覧と同じ）。
- *   題の「 — 」の後ろ（題の下の1行）はホームでは出さない（記事のページに全部ある）。
- *   BEETLE RUN の写真は写真の係の after-run/d8/run-card-45.webp（本編の動画の箱根の森の列・カラー）。
- *   BEETLE RUN の2文と「次の会は Instagram で」は /journal/#events（app/AppEvent）に残る
- *   直す回1（12/21 夜・点検の所見「PC では同じ形の区画が上から続くだけで単調」・CHECK1 の 9）:
- *     PLACES の4列の写真のカードのすぐ後に、同じ4列のカードが続いていた＝形を変えた。
- *     PC: 左7列に BEETLE RUN を大きく（写真 3:2・走っている列）、右5列に記事3つを行で（左に 112px の写真・右に種類・題・日付。行の間は 1px の線）。
- *     スマホ: BEETLE RUN（写真 3:2・幅いっぱい）→ 記事3つの行（左に 88px の写真）。
- *     記事の写真が PLACES と同じになる時は替える（箱根の鳥居が PLACES と2回出ていた＝箱根の記事は BEETLE RUN の本編の道を走る3台 run-03）
+ * home/HomeJournal：トップの FROM THE ROAD.（#journal・W101・12/23）
+ *   左＝BEETLE RUN の写真1枚（霧の中のバイクと人の集合・字は写真の中）、右＝新しい記事3つの行。左右の高さは同じ（右の3行を同じ高さにして、左の写真がその高さまで伸びる）。
+ *   「すべて見る」は題の行の右。スマホは 写真 → 3行。
+ *   記事の取り方は前と同じ（同じ言語・日付の新しい順・3つ）。箱根の記事は表紙の鳥居が PLACES と重なるので、走っている写真（run-03）に替える
  */
 import { getCollection } from 'astro:content';
-import D8Section from '../d8/D8Section.astro';
-import D8Head from '../d8/D8Head.astro';
-import D8PhotoCard from '../d8/D8PhotoCard.astro';
 import { localePath, type Lang } from '../../i18n/config';
 import { splitDash } from '../text/noDash';
 import { photo } from './photos';
@@ -48,97 +37,65 @@ const cards = posts.map((p) => {
   const ph = ov ? { src: ov.src, srcset: ov.srcset } : photo(p.data.cover);
   return { href: localePath('/journal/' + slugOf(p.id), lang), src: ph.src, srcset: ph.srcset, alt: ov ? L(ov.alt.ja, ov.alt.en) : tt.main, title: tt.main, kicker: `${prod(p.data.product)} · ${p.data.category}`, date: fmt(p.data.date), pos: ov ? ov.pos : posOf(p.data.cover) };
 });
-// 直す回2: 海沿いの列（run-04）は料金の CHOPPER のカードへ移した（REVIEW1_home M1）＝ここは晴れた道の2台（run-02・ライトが点いた正面）
-// 直す回2（REVIEW1_home M10）: 日本語の注「・英語のページ」は言い訳に見える＝日付の横の「英語」の札1つに（下の lang）
-// 直す回7（REVIEW3・TAKE「前回の画像の Google ドライブを入れておく」）: 動画から抜いた run-02 → 12/8 当日の実写 run-p01（箱根の霧の中の全員の集合・3:2 のまま切らない）
 const run = {
-  // 直す回14（REVIEW7 A7）: 霧の集合（p01・灰色で人が小さい）→ 海沿いの道で笑う2人乗り（p06・同じ日の実写）。縦の写真を 3:2 に切るので顔の高さに合わせる。霧の集合は BEETLE RUN のページの1枚目に残る
-  href: '/en/beetle-run/', src: '/assets/after-run/d8/run-p06.webp', srcset: '/assets/after-run/d8/run-p06-800.webp 533w, /assets/after-run/d8/run-p06.webp 1067w',
-  alt: L('海沿いの道で、1台のチョッパーに2人で乗って笑う', 'Two riders laughing on one chopper by the sea'),
-  title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: KAMAKURA TO HAKONE'), kicker: L('過去の企画', 'PAST RIDE'),
-  date: '2026.12.08', lang: en ? '' : '英語', pos: '50% 24%',
+  href: '/en/beetle-run/', src: '/assets/dest/beetle_run_fog.webp', srcset: '/assets/dest/beetle_run_fog.webp 800w, /assets/dest/beetle_run_fog@1600.webp 1600w',
+  alt: L('霧の中に並ぶチョッパーと、走った仲間たち', 'Riders and their choppers lined up in the fog'),
+  title: L('BEETLE RUN 鎌倉から箱根へ', 'BEETLE RUN: KAMAKURA TO HAKONE'), d: L('店のみんなとお客さんで、箱根まで走った日の写真と動画です。（英語のページ）', 'Photos and film from the day we rode to Hakone together.'), date: '2026.12.08',
 };
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// 直す回3（REVIEW2_home_ebike N9）: 日本語の大きい題は 700 24px でも、英語の斜めの題（800 italic 32px）や右の記事の題より弱く見えた。
-//   「BEETLE RUN」は英語と同じ斜めの字のまま（jp を付けない）、後ろの「鎌倉から箱根へ」だけ和文の太い字（Hiragino Sans W8）で並べる
-const runTitle = en ? esc(run.title) : '<span class="hj-run-l">BEETLE RUN</span> <span class="hj-run-j">鎌倉から箱根へ</span>';
 ---
-<D8Section id="journal" labelledby="hj-t" class="hj">
-  <D8Head title="FROM THE ROAD." sub={L('走って確かめた、ルートとガイドとTips。', 'Routes, guides and tips we rode and checked ourselves.')} id="hj-t">
-  </D8Head>
-  <div class="hj-grid">
-    <div class="hj-feat">
-      <D8PhotoCard href={run.href} src={run.src} srcset={run.srcset} sizes="(min-width: 1248px) 690px, (min-width: 1024px) 56vw, 100vw" alt={run.alt} ratio="16/9" size="l"
-        title={runTitle} kicker={run.kicker} objectPosition={run.pos}>
-        {/* 直す回14（REVIEW7 A7）: 札「英語」は日付の右の同じ行に（縦3段 → 2段） */}
-        <span class="hj-meta"><span class="d8-label hj-date">{run.date}</span>{run.lang && <span class="d8-label hj-lang">{run.lang}</span>}</span>
-      </D8PhotoCard>
+<section class="d9-sec hj" id="journal" aria-labelledby="hj-t">
+  <div class="d9-wrap">
+    <div class="hm10-hd">
+      <div class="d9-head">
+        <h2 class="d9-h2" id="hj-t">FROM THE ROAD.</h2>
+        <p class="d9-lead">{L('走って確かめた、道とガイドの読みもの。', 'Routes, guides and tips we rode and checked ourselves.')}</p>
+      </div>
+      <a class="d9-link hm10-hd__all" href={localePath('/journal', lang) + '/'}>{L('読みものをすべて見る', 'All stories')}<span aria-hidden="true"> →</span></a>
     </div>
-    <ul class="hj-list">
-      {cards.map((c, i) => (
-        <li class:list={[i >= 2 && 'hj-li--3']}>
-          <a class="hj-row" href={c.href}>
-            <span class="hj-row__ph"><img src={c.src} srcset={rs(c.src, c.srcset, .8)} sizes="112px" alt={c.alt} loading="lazy" decoding="async" style={c.pos ? `object-position:${c.pos}` : undefined} /></span>
-            <span class="hj-row__b">
-              <span class="d8-label hj-row__k">{c.kicker}</span>
-              <span class="hj-row__t" set:html={esc(c.title)} />
-              <span class="hj-row__d">{c.date}</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class="hj10">
+      <a class="d9-place hj10-run" href={run.href} hreflang="en">
+        <span class="d9-place__ph"><img src={run.src} srcset={run.srcset} sizes="(min-width: 1024px) 550px, 100vw" alt={run.alt} style="object-position: 40% 80%" loading="lazy" decoding="async" width="800" height="533" /></span>
+        <span class="d9-place__in"><b class="d9-place__t">BEETLE RUN</b><span class="d9-place__d">{run.d}</span><span class="d9-place__meta">{run.date}</span></span>
+        <span class="d9-place__go" aria-hidden="true">→</span>
+      </a>
+      <ul class="hj10-l">
+        {cards.map((c) => (
+          <li><a class="hj10-r" href={c.href}>
+            <span class="hj10-r__ph"><img src={c.src} srcset={rs(c.src, c.srcset, 1)} sizes="150px" alt={c.alt} loading="lazy" decoding="async" style={c.pos ? `object-position:${c.pos}` : undefined} /></span>
+            <span class="hj10-r__b"><span class="hj10-r__k">{c.kicker}</span><span class="hj10-r__t" set:html={esc(c.title)} /><span class="hj10-r__d">{c.date}</span></span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
   </div>
-  {/* B6: 題の下の字のリンク2つをやめ、区画の下に1つ */}
-  <p class="hj-all"><a class="d9-link" href={localePath('/journal', lang) + '/'}>{L('読みものをすべて見る', 'All stories')}<span aria-hidden="true"> →</span></a></p>
-</D8Section>
+</section>
 
 <style>
-  .hj-all { margin: 16px 0 0; }
-  .hj-all .d9-link { display: inline-flex; align-items: center; min-height: 44px; }
-  @media (max-width: 1023px) { :global(.d8-sec.hj) { padding-top: 48px; padding-bottom: 48px; } }
-  .hj-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .hj :global(.hj-feat .d8-card__meta .d8-label) { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
-  .hj :global(.hj-feat .d8-card__k) { color: var(--d8-ink2); }
-  /* 直す回3（REVIEW2_home_ebike N9）: 日本語の題は「BEETLE RUN」を斜めの字のまま、後ろだけ和文の太い字（W8）。大きさは斜めの字の見た目の高さに合わせる */
-  .hj :global(.hj-run-j) { font-family: 'Hiragino Sans', var(--d8-font-jp); font-style: normal; font-weight: 800; font-size: .8em; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
-  .hj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-  .hj-date { font-family: var(--d8-font-b); font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--d8-ink3); }
-  .hj-lang { display: inline-block; width: fit-content; padding: 4px 8px; border-radius: var(--d8-r); background: var(--d8-band); color: var(--d8-ink2); font-size: 13px; }
-  /* 直す回14（REVIEW7 A10）: スマホは記事の行を2つに（3つ目は「読みものをすべて見る」に任せる） */
-  @media (max-width: 767px) {
-    .hj-li--3 { display: none; }
-  }
-  .hj-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--d8-rule); }
-  .hj-list > li { border-bottom: 1px solid var(--d8-line); }
-  .hj-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 16px 0; color: var(--d8-ink); text-decoration: none; }
-  .hj-row__ph { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--d8-band); }
-  .hj-row__ph img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
-  .hj-row__b { display: grid; gap: 6px; min-width: 0; }
-  .hj-row__k { color: var(--d8-ink2); }
-  .hj-row__t { font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
-  html[lang="ja"] .hj-row__t { font-family: var(--d8-font-jp); font-weight: 700; font-size: 15px; line-height: 1.6; word-break: auto-phrase; line-break: strict; }
-  .hj-row__d { font-family: var(--d8-font-b); font-size: 13px; line-height: 1.4; color: var(--d8-ink3); }
-  @media (hover: hover) and (pointer: fine) {
-    .hj-row:hover .hj-row__ph img { transform: scale(1.03); }
-    .hj-row:hover .hj-row__t { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  }
-  @media (min-width: 768px) {
-    .hj-row { grid-template-columns: 112px minmax(0, 1fr); column-gap: 20px; }
-    .hj-row__t { font-size: 18px; }
-    html[lang="ja"] .hj-row__t { font-size: 16px; }
-  }
+  /* 霧の空（写真の上半分）に墨の字を置く＝下の人とバイクに字も幕も掛けない */
+  .hj10-run .d9-place__ph::after { background: none; }
+  .hj10-run .d9-place__in { top: 0; bottom: auto; padding-right: 16px; color: var(--br-ink); }
+  .hj10-run :is(.d9-place__d, .d9-place__meta) { color: var(--br-ink); }
+  .hj10-run .d9-place__go { top: 14px; bottom: auto; color: var(--br-ink); }
+  .hj10 { display: grid; gap: 8px; }
+  .hj10-l { display: grid; margin: 0; padding: 0; list-style: none; }
+  .hj10-l > li { border-bottom: 1px solid var(--br-line); }
+  .hj10-r { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 16px; height: 100%; padding: 12px 0; box-sizing: border-box; color: var(--br-ink); text-decoration: none; }
+  .hj10-r__ph { display: block; overflow: hidden; aspect-ratio: 1; border-radius: var(--br-r-photo); background: var(--br-ph); }
+  .hj10-r__ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hj10-r__b { display: grid; gap: 6px; min-width: 0; }
+  .hj10-r__k { font-family: var(--br-font-d); font-weight: 700; font-size: 13px; line-height: 1.3; letter-spacing: .04em; text-transform: uppercase; color: var(--br-ink-2); }
+  .hj10-r__t { font-family: var(--br-font-b); font-weight: 700; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+  html[lang="ja"] .hj10-r__t { font-family: var(--br-font-jp); font-size: 15px; line-height: 1.6; word-break: auto-phrase; line-break: strict; }
+  .hj10-r__d { font-family: var(--br-font-b); font-size: 13px; line-height: 1.4; color: var(--br-ink-2); }
+  @media (hover: hover) { .hj10-r:hover .hj10-r__t { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } }
   @media (min-width: 1024px) {
-    /* 左7列に BEETLE RUN・右5列に記事の行（7:5・4-4） */
-    .hj-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; }
-    .hj-row { padding: 20px 0; }
-    .hj-list > li:first-child .hj-row { padding-top: 24px; }
-  }
-  /* r2 B2（ページの長さ・スマホだけ）: 記事の行の写真を 88×110 → 72×72 に、行の上下を 16 → 12 に（記事も写真も減らさない） */
-  @media (max-width: 767px) {
-    .hj-grid { gap: 20px; }
-    .hj-row { grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; padding: 12px 0; }
-    .hj-row__ph { aspect-ratio: 1 / 1; }
-    .hj-row__b { gap: 4px; }
+    /* 左右は同じ幅・同じ高さ。右は3行を等分、左の写真は行の高さまで伸びる */
+    .hj10 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-card); align-items: stretch; }
+    .hj10-run .d9-place__ph { height: 100%; aspect-ratio: auto; }
+    .hj10-l { grid-template-rows: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--br-ink); }
+    .hj10-r { grid-template-columns: 124px minmax(0, 1fr); gap: 20px; padding: 14px 0; }
+    .hj10-r__t { font-size: 18px; }
+    html[lang="ja"] .hj10-r__t { font-size: 16px; }
   }
 </style>

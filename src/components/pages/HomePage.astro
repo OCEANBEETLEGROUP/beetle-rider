@@ -29,7 +29,6 @@ import HomeAccess from '../home/HomeAccess.astro';
 import HomeJournal from '../home/HomeJournal.astro';
 import HomePrice from '../home/HomePrice.astro';
 import HomePlaces from '../home/HomePlaces.astro';
-import Steps from '../d9/Steps.astro';
 import Picto from '../d9/Picto.astro';
 import Ask from '../d9/Ask.astro';
 import StoreBand from '../d9/StoreBand.astro';
@@ -37,10 +36,9 @@ import RideCta from '../d9/RideCta.astro';
 import CountriesBar from '../CountriesBar.astro';
 import LicenseCheck from '../d9/LicenseCheck.astro';
 import { bookingHomeUrl } from '../../lib/booking';
+import { rs } from '../../lib/rs';
 import AppBar from '../app/AppBar.astro';
 import AppBook from '../app/AppBook.astro';
-import D8Section from '../d8/D8Section.astro';
-import { bookingUrl } from '../../lib/booking';
 import { fromYen, yen } from '../../data/prices';
 import { t as tt } from '../../i18n/index';
 import { anchors } from '../../data/d4copy';
@@ -60,69 +58,55 @@ const pE = yen(fromYen.ebike);
 
 // 1 扉の動画と止め絵（直す回1・CHECK1 の 8「扉が暗い」）: posterSp・videoSp はスマホ（767px まで）の縦の扉の版
 type DoorMedia = { poster: string; posterSet?: string; posterSp: string; video: string; videoSp: string };
-const V = '/assets/video/d8/';
-// 写真2の係（12/21 夜）が作った明るい走りの場面から始まる動画と止め絵。PC＝16:9（1280x720）・スマホ＝4:5（720x900）
-const D_E: DoorMedia = { poster: V + 'ebike-hero.webp', posterSet: `${V}ebike-hero-800.webp 800w, ${V}ebike-hero.webp 1600w`, posterSp: V + 'ebike-hero-45.webp', video: V + 'ebike-hero.mp4', videoSp: V + 'ebike-hero-45.mp4' };
-const D_C: DoorMedia = { poster: V + 'chopper-hero.webp', posterSet: `${V}chopper-hero-800.webp 800w, ${V}chopper-hero.webp 1600w`, posterSp: V + 'chopper-hero-45.webp', video: V + 'chopper-hero.mp4', videoSp: V + 'chopper-hero-45.mp4' };
+const V = '/assets/video/d10/';
+// 12/23（W106・TAKE「冒頭で使用している動画は以前の動画のままでOKです（トップも）」）: 本番と同じ動画の全編。画面の大きさに合わせて軽くした写し（PC 1280・スマホ 854）。止め絵も本番と同じ写真
+const PH_E = '/assets/ebike/ebike0010.webp', PH_C = '/assets/chopper/promo/R0006459.webp';
+const D_E: DoorMedia = { poster: PH_E, posterSet: rs(PH_E, undefined, .95), posterSp: '/assets/ebike/_r/ebike0010-800.webp', video: V + 'ebike-full.mp4', videoSp: V + 'ebike-full-sp.mp4' };
+const D_C: DoorMedia = { poster: PH_C, posterSet: rs(PH_C, undefined, .95), posterSp: '/assets/chopper/promo/_r/R0006459-800.webp', video: V + 'chopper-full.mp4', videoSp: V + 'chopper-full-sp.mp4' };
 
-// 1 扉の1行（W45: 値段と免許をこの1行に入れる。値段は prices.ts）
-// 直す回18（REVIEW10 2）: 扉の写真の下絵（20px のぼかし・data URI）。写真が読み終わるまで扉の地に出す（前は黒い面）
-const lq = (k: 'ebike' | 'chopper') => `--lq:${heroLqip[k].img};--lq-sp:${heroLqip[k === 'ebike' ? 'ebikeSp' : 'chopperSp'].img}`;
-// d9（12/22 夜・設計書 H1・W45・W83・W87）: 上の扉 CHOPPER・下の扉 E-BIKE & E-MOPED（スマホは縦に2つ・各 46svh）。写真（動画と止め絵）は今のまま。
-//   名前は H1 の字・1行・免許の札。白いボタンはやめ、扉ごと押せる＋右下に矢印の丸。下の扉の中に「E-MOPED を見る」の字のリンク。題に鎌倉を入れない（W87）
-const pM = yen(fromYen.moped);
+// 12/23（W91・W93）: 左右の題は同じ大きさ・同じ高さ、下は2行ずつ。免許の話はこの2行で言う（札と「E-MOPED を見る」はやめた）
 const doors = [
-  {
-    key: 'c', k: 'chopper', name: 'CHOPPER', href: localePath('/chopper', lang) + '/',
-    line: L(`大型二輪で、海沿いを。${pC}から。`, `Ride a chopper. From ${pC}.`),
-    chip: L('大型二輪免許', 'MOTORCYCLE LICENSE'),
-    ...D_C, aria: L('海沿いを走るチョッパー', 'Choppers riding by the sea'),
-  },
-  {
-    key: 'e', k: 'ebike', name: 'E-BIKE & E-MOPED', href: localePath('/ebike', lang) + '/',
-    line: L(`免許なしで乗れる E-BIKE ${pE}から。原付の免許があれば E-MOPED も。`, `No license e-bike from ${pE}. E-moped with a license.`),
-    chip: L('E-BIKE は免許なし', 'E-BIKE: NO LICENSE'),
-    sub: { href: localePath('/ebike', lang) + '/#emoped', t: L('E-MOPED を見る', 'SEE E-MOPED') },
-    ...D_E, aria: L('E-BIKEで寺と海へ', 'Riding an e-bike to temples and the sea'),
-  },
+  { key: 'c', k: 'chopper', name: 'CHOPPER', href: localePath('/chopper', lang) + '/',
+    lines: en ? ['Ride with a motorcycle license.', 'Coast roads to Tokyo at night.'] : ['大型二輪免許で乗るチョッパー。', '海沿いの道から、夜の首都高まで。'],
+    ...D_C, aria: L('チョッパーで走る', 'Riding a chopper') },
+  { key: 'e', k: 'ebike', name: 'E-BIKE', href: localePath('/ebike', lang) + '/',
+    lines: en ? ['No license needed for the e-bike.', 'Moped license? Take the faster e-moped.'] : ['免許なしで乗れる E-BIKE。', '原付免許で乗る、もっと速い eモペット。'],
+    ...D_E, aria: L('E-BIKE で鎌倉を走る', 'Riding an e-bike in Kamakura') },
 ];
 
 const bookC = { cls: 'chopper' as const, plan: 'chopper-day', lang };
 const bookE = { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
-import { rs } from '../../lib/rs';
-const cancelLine = L(`${tt(lang, 'common.freeCancelChopper')}（E-BIKE と E-MOPED は24時間前まで）。`, `${tt(lang, 'common.freeCancelChopper')} (E-BIKE and E-MOPED: up to 24 hours before).`);
 const howItems = en
-  ? [{ i: 'calendar', t: 'Pick a date', d: 'Open dates only' }, { i: 'person', t: 'Your details', d: 'Name + license' }, { i: 'card', t: 'Pay by card', d: 'Instant booking' }]
-  : [{ i: 'calendar', t: '日にちを選ぶ', d: '空いた日だけ表示' }, { i: 'person', t: '名前を入れる', d: '乗る人と免許' }, { i: 'card', t: 'カードで払う', d: 'その場で確定' }];
-import { heroLqip } from '../../data/heroLqip';
+  ? [{ i: 'ride', t: 'Pick a ride', d: 'Chopper or e-bike' }, { i: 'calendar', t: 'Pick a date', d: 'Only open dates show' }, { i: 'license', t: 'Name and license', d: 'E-BIKE needs no license' }, { i: 'card', t: 'Pay by card', d: 'Confirmed on the spot' }]
+  : [{ i: 'ride', t: '車両を選ぶ', d: 'チョッパーか E-BIKE' }, { i: 'calendar', t: '日を選ぶ', d: '空いている日だけ出ます' }, { i: 'license', t: '名前と免許', d: 'E-BIKE は免許なし' }, { i: 'card', t: 'カードで払う', d: 'その場で予約が確定' }];
 ---
 
 <BaseLayout title={t('meta.home.title') as string} description={t('meta.home.desc') as string} activePage="home" headerLogo="chopper">
 
   <h1 class="hm-h1">{h1}</h1>
 
-  {/* H1 扉（W45・W83）: 上 CHOPPER・下 E-BIKE & E-MOPED。扉ごと押せる（中の大きいリンク）。下の扉の「E-MOPED を見る」は別のリンク（リンクの中にリンクを入れない） */}
-  <section class="hm9-doors" aria-label={L('乗り物を選ぶ', 'Choose your ride')}>
-    {doors.map((d, i) => (
-      <div class:list={['hm-door', `hm-door--${d.key}`]} style={lq(d.k as 'ebike' | 'chopper')}>
-        <video muted loop playsinline preload="none" data-src={d.video} data-src-sp={d.videoSp} aria-hidden="true"></video>
-        <picture class="hm-door__poster">
-          <source media="(max-width: 767px)" srcset={d.posterSp} />
-          <img src={d.poster} srcset={rs(d.poster, d.posterSet, 1)} sizes="(min-width: 768px) 50vw, 100vw" alt={d.aria} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
-        </picture>
-        <div class="hm-door__in">
-          <span class="hm-door__chip">{d.chip}</span>
-          <h2 class="hm-door__t"><a class="hm-door__a" href={d.href} data-vt={d.k}>{d.name}</a></h2>
-          <p class="hm-door__s" set:html={d.line.replace(/E-(BIKE|MOPED)/gi, (m: string) => `<span class="hm-nw">${m}</span>`)} />
-          {d.sub && <a class="hm-door__sub" href={d.sub.href}>{d.sub.t}</a>}
-        </div>
-        <span class="hm-door__go" aria-hidden="true">→</span>
-      </div>
-    ))}
-  </section>
-
-  {/* C6 国の帯（W92） */}
-  <CountriesBar lang={lang} />
+  {/* H1 扉（W91〜W93・W106）: 左 CHOPPER・右 E-BIKE。PC は国の帯まででちょうど1画面・スマホは扉2つと下のバーでちょうど1画面。
+      マウスを乗せた側が広がる動きは本番と同じ（flex 1 → 1.15・0.6秒） */}
+  <div class="hm10-top">
+    <section class="hm9-doors" aria-label={L('乗り物を選ぶ', 'Choose your ride')}>
+      {doors.map((d, i) => (
+        <a class:list={['hm-door', `hm-door--${d.key}`]} href={d.href} data-vt={d.k}>
+          <video muted loop playsinline preload="none" data-src={d.video} data-src-sp={d.videoSp} aria-hidden="true"></video>
+          <picture class="hm-door__poster">
+            <source media="(max-width: 767px)" srcset={d.posterSp} />
+            <img src={d.poster} srcset={d.posterSet} sizes="(min-width: 768px) 50vw, 100vw" alt={d.aria} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" />
+          </picture>
+          <div class="hm-door__in">
+            <h2 class="hm-door__t">{d.name}</h2>
+            <p class="hm-door__s">{d.lines.map((x) => <span>{x}</span>)}</p>
+          </div>
+          <span class="hm-door__go" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </section>
+    {/* C6 国の帯（W92） */}
+    <CountriesBar lang={lang} />
+  </div>
 
   {/* アフターラン（12/8）の入口。満員で外した（AfterRunBanner の FULL）。部品はそのまま置いておく */}
   <AfterRunBanner lang={lang} />
@@ -136,18 +120,26 @@ import { heroLqip } from '../../data/heroLqip';
   {/* H4 免許（W70・B44）: 部品は d9/LicenseCheck（id licenseCheck） */}
   <LicenseCheck lang={lang} vehicle="chopper" />
 
-  {/* H5 予約の流れ（#how・W61・W41・W43）: 入力欄の見本をやめ、ピクト＋番号＋題＋1行の3つ。押せる物に見える箱を置かない */}
-  <section class="d9-sec d9-band hm9-how" id={anchors.how} aria-labelledby="hm9-how-t">
+  {/* H5 予約の流れ（#how・W98）: 4段（車両 → 日 → 名前と免許 → カード）。ボタンは CHOPPER と E-BIKE の2つ */}
+  <section class="d9-sec hm9-how" id={anchors.how} aria-labelledby="hm9-how-t">
     <div class="d9-wrap">
       <div class="d9-head">
         <h2 class="d9-h2" id="hm9-how-t">HOW TO BOOK.</h2>
-        <p class="d9-lead">{L('予約は3つで済みます。', 'Three steps. That is it.')}</p>
+        <p class="d9-lead">{L('4つ選ぶだけ。その場で予約が決まります。', 'Four steps. Your booking is confirmed on the spot.')}</p>
       </div>
-      {/* 回4 B5: アイコンと間の矢印をやめ、頭に墨 2px・3列を縦の線 1px で分ける。赤い斜めの数字 28px → 題 15px → 1行 13px */}
-      <div class="hm9-steps"><Steps form="row" items={howItems.map(({ i, ...x }) => x)} /></div>
-      {/* B4: 取り消しは安心の材料＝灰色の小さい字にせず、Picto（check）つきの行に上げる */}
-      <p class="hm9-how__c"><Picto name="check" /><span set:html={cancelLine.replace(/(E-BIKE|E-MOPED)/g, '<span class="hm-nw">$1</span>')} /></p>
-      <div class="hm9-how__go"><AppBook home lang={lang} block data-book-at="home-how">{L('空いてる日を見る', 'CHECK OPEN DATES')}</AppBook></div>
+      <ol class="hm10-how">
+        {howItems.map((s, n) => (
+          <li><span class="hm10-how__n">{n + 1}</span><Picto name={s.i} size={40} /><span class="hm10-how__b"><b>{s.t}</b><small>{s.d}</small></span></li>
+        ))}
+      </ol>
+      <div class="hm10-how__go">
+        {[{ k: 'chopper', n: 'CHOPPER', p: pC, tg: bookC }, { k: 'ebike', n: 'E-BIKE', p: pE, tg: bookE }].map((b) => (
+          <div>
+            <AppBook target={b.tg} lang={lang} block data-book-at={`home-how-${b.k}`}>{L(`${b.n} の空きを見る`, `${b.n}: OPEN DATES`)}</AppBook>
+            <p class="d9-note">{L(b.k === 'chopper' ? `4時間 ${b.p}から。${tt(lang, 'common.freeCancelChopper')}。` : `2時間 ${b.p}から。24時間前まで無料でキャンセルできます。`, b.k === 'chopper' ? `From ${b.p} for 4 hours. ${tt(lang, 'common.freeCancelChopper')}.` : `From ${b.p} for 2 hours. Free cancellation up to 24 hours before.`)}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -196,59 +188,60 @@ import { heroLqip } from '../../data/heroLqip';
   /* ---- ページの見出し（h1）: 画面には出さない（読み上げと検索のため） ---- */
   .hm-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* ---- H1 扉: スマホは縦に2つ（各 46svh・左右の余白なし）。PC は横に2つ ---- */
-  .hm9-doors { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .hm-door { position: relative; height: max(300px, calc((var(--br-svh, 100svh) - 56px - 72px - env(safe-area-inset-bottom, 0px)) / 2));   /* 回5 B2: 下のバーを最初から出すので、扉2枚＋ヘッダー＋バーで最初の画面に収める */ overflow: hidden; color: var(--br-paper); background: var(--br-ink) var(--lq, none) 50% 50% / cover no-repeat; isolation: isolate; }
-  @media (max-width: 767px) { .hm-door { background-image: var(--lq-sp, var(--lq, none)); } }
+  /* ---- H1 扉（W93）: スマホ＝縦に2つで画面から頭と下のバーを引いた高さ／PC＝国の帯まで入れて画面から頭を引いた高さ ---- */
+  .hm9-doors { display: flex; flex-direction: column; height: max(440px, calc(var(--br-svh, 100svh) - 56px - 72px - env(safe-area-inset-bottom, 0px))); }
+  .hm-door { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; color: var(--br-paper); background: var(--br-ink); text-decoration: none; isolation: isolate; }
   .hm-door > video, .hm-door__poster, .hm-door__poster > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hm-door__poster > img { transition: opacity .5s ease, transform .3s ease; }
+  .hm-door > video, .hm-door__poster { transition: transform .8s cubic-bezier(.25, .46, .45, .94); }
+  .hm-door__poster > img { transition: opacity .5s ease; }
   .hm-door__poster.is-off > img { opacity: 0; }
-  .hm-door::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(10, 10, 10, .74) 0%, rgba(10, 10, 10, .45) 30%, rgba(10, 10, 10, 0) 58%); }
-  .hm-door__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 76px 20px var(--br-x, 20px); }
-  /* 回4 B7: 線の札をやめ字だけ（12px 太字・紙の色・題の上） */
-  .hm-door__chip { display: block; font-family: var(--br-font-jp); font-weight: 700; font-size: 12px; line-height: 1.3; letter-spacing: .04em; color: var(--br-paper); text-shadow: 0 1px 2px rgba(10, 10, 10, .5); }
-  :global(html:not([lang="ja"])) .hm-door__chip { font-family: var(--br-font-d); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-  .hm-door__t { margin: 10px 0 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 44px; line-height: .95; letter-spacing: -.005em; text-transform: uppercase; }
-  .hm-door--e .hm-door__t { font-size: 38px; }
-  .hm-door__a { color: inherit; text-decoration: none; }
-  /* 扉ごと押せる: 題のリンクを扉いっぱいに広げる */
-  .hm-door__a::after { content: ""; position: absolute; inset: 0; z-index: 3; }
-  .hm-door__s :global(.hm-nw) { white-space: nowrap; }   /* FIX_r6 C4: E-BIKE・E-MOPED を語の途中で折らない */
-  .hm-door__s { margin: 8px 0 0; max-width: 30em; font-family: var(--br-font-b); font-weight: 500; font-size: 15px; line-height: 1.5; text-shadow: 0 1px 12px rgba(0, 0, 0, .45); text-wrap: pretty; }
-  html[lang="ja"] .hm-door__s { font-size: 14px; line-height: 1.65; word-break: auto-phrase; }
-  .hm-door__sub { position: relative; z-index: 4; display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; color: var(--br-paper); font-family: var(--br-font-b); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
-  .hm-door__go { position: absolute; right: var(--br-x, 20px); bottom: 20px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 0; background: transparent; color: var(--br-paper); font-size: 22px; font-weight: 600;   /* 回4 B0: 白い丸をやめ矢印の字だけ（d9.css の A3 と同じ形） */ transition: transform .2s ease; }
+  .hm-door::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgba(10, 10, 10, .78) 0%, rgba(10, 10, 10, .48) 32%, rgba(10, 10, 10, .08) 66%); transition: opacity .6s ease; }
+  .hm-door__in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 64px 20px var(--br-x, 20px); }
+  .hm-door__t { margin: 0; font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 52px; line-height: .95; letter-spacing: -.005em; text-transform: uppercase; }
+  .hm-door__s { margin: 10px 0 0; font-family: var(--br-font-b); font-weight: 500; font-size: 14px; line-height: 1.6; }
+  .hm-door__s span { display: block; white-space: nowrap; }
+  .hm-door__go { position: absolute; right: var(--br-x, 20px); bottom: 20px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; color: var(--br-paper); font-size: 24px; font-weight: 600; transition: transform .2s ease; }
   .hm-door:active .hm-door__go { transform: translateX(3px); }
-  @media (hover: hover) and (pointer: fine) {
-    .hm-door:hover .hm-door__go { transform: translateX(4px); background: transparent; color: var(--br-paper); }
-    .hm-door:hover .hm-door__poster > img { transform: scale(1.02); }
-  }
-  .hm-door__a:focus-visible { outline: none; }
-  .hm-door:has(.hm-door__a:focus-visible) { outline: 3px solid var(--br-red); outline-offset: -3px; }
+  .hm-door:focus-visible { outline: 3px solid var(--br-red); outline-offset: -3px; }
   @media (min-width: 768px) {
-    .hm9-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .hm-door { height: max(520px, min(78svh, 720px)); }
-    .hm-door__in { padding: 0 96px 40px 40px; }
-    .hm-door__t, .hm-door--e .hm-door__t { font-size: 56px; }
-    .hm-door__s { font-size: 17px; }
-    html[lang="ja"] .hm-door__s { font-size: 16px; }
-    .hm-door__go { right: 40px; bottom: 40px; width: 52px; height: 52px; }
+    .hm10-top { display: flex; flex-direction: column; height: max(560px, calc(var(--br-svh, 100svh) - 56px)); }
+    .hm9-doors { flex: 1 1 0; min-height: 0; height: auto; flex-direction: row; }
+    .hm-door { transition: flex .6s cubic-bezier(.25, .46, .45, .94); }
+    .hm-door__in { padding: 0 88px 40px 40px; }
+    .hm-door__t { font-size: 72px; }
+    .hm-door__s { margin-top: 14px; font-size: 16px; }
+    .hm-door__go { right: 40px; bottom: 40px; width: 52px; height: 52px; font-size: 28px; }
   }
-  @media (min-width: 1280px) { .hm-door__t, .hm-door--e .hm-door__t { font-size: 72px; } }
+  @media (min-width: 1280px) { .hm-door__t { font-size: 96px; } .hm-door__s { font-size: 17px; } }
+  @media (hover: hover) and (pointer: fine) {
+    .hm-door:hover > video, .hm-door:hover .hm-door__poster { transform: scale(1.05); }
+    .hm-door:hover .hm-door__go { transform: translateX(4px); }
+    .hm-door:hover::after { opacity: .85; }
+  }
+  @media (min-width: 768px) and (hover: hover) and (pointer: fine) { .hm-door:hover { flex: 1.15 1 0; } }
+  @media (prefers-reduced-motion: reduce) { .hm-door, .hm-door > video, .hm-door__poster { transition: none; } }
 
-  /* ---- H5 予約の流れ ---- */
-  .hm9-how__c { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; margin: 24px 0 0; padding: 14px 0; border-top: 1px solid var(--br-line); border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.55; color: var(--br-ink); }
-  .hm9-how__go { margin-top: 16px; }
-  .hm9-steps :global(.d9-steps) { gap: 0; border-top: 2px solid var(--br-ink); }
-  .hm9-steps :global(.d9-step) { gap: 6px; padding: 14px 10px 16px; }
-  .hm9-steps :global(.d9-step:first-child) { padding-left: 0; }
-  .hm9-steps :global(.d9-step + .d9-step) { border-left: 1px solid var(--br-line); }
-  .hm9-steps :global(.d9-step__top::before), .hm9-steps :global(.d9-step__top::after) { content: none !important; }
-  .hm9-steps :global(.d9-step__n) { font-size: 28px; }
-  .hm9-steps :global(.d9-step__t) { font-size: 15px; }
-  :global(html:not([lang="ja"])) .hm9-steps :global(.d9-step__t) { font-size: 17px; }
-  @media (min-width: 1024px) { .hm9-steps :global(.d9-step) { padding: 20px 24px 22px; } .hm9-steps :global(.d9-step:first-child) { padding-left: 0; } }
-  @media (min-width: 1024px) { .hm9-how__go { max-width: 420px; } }
+  /* ---- H5 予約の流れ（W98）: スマホは縦に4行・PC は横に4列 ---- */
+  .hm10-how { display: grid; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--br-ink); }
+  .hm10-how > li { display: grid; grid-template-columns: 24px 40px minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--br-line); color: var(--br-ink); }
+  .hm10-how__n { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 32px; line-height: 1; color: var(--br-red); }
+  .hm10-how__b { display: grid; gap: 4px; min-width: 0; }
+  .hm10-how__b b { font-family: var(--br-font-jp); font-weight: 700; font-size: 17px; line-height: 1.3; }
+  html:not([lang="ja"]) .hm10-how__b b { font-family: var(--br-font-b); }
+  .hm10-how__b small { font-family: var(--br-font-b); font-size: 14px; line-height: 1.5; color: var(--br-ink-2); }
+  .hm10-how__go { display: grid; gap: 20px; margin-top: 24px; }
+  .hm10-how__go .d9-note { margin: 8px 0 0; }
+  @media (min-width: 768px) {
+    .hm10-how { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--br-line); }
+    .hm10-how > li { grid-template-columns: auto 1fr; grid-template-areas: "n p" "b b"; align-items: center; align-content: start; gap: 14px 12px; padding: 22px 20px 24px; border-bottom: 0; }
+    .hm10-how > li + li { border-left: 1px solid var(--br-line); }
+    .hm10-how > li:first-child { padding-left: 0; }
+    .hm10-how__n { grid-area: n; font-size: 40px; }
+    .hm10-how > li > :global(.d9-picto) { grid-area: p; justify-self: end; }
+    .hm10-how__b { grid-area: b; }
+    .hm10-how__b b { font-size: 18px; }
+    .hm10-how__go { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--br-g-card); margin-top: 28px; }
+  }
 
   /* ---- H6 レビュー（W62）: PC は左（点数と国旗）と右（レビュー）の間を 64px 以上 ---- */
   @media (min-width: 1024px) {
