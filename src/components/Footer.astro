@@ -19,6 +19,7 @@
 import type { Lang } from '../i18n/config';
 import { localePath } from '../i18n/config';
 import LangButton from './LangButton.astro';
+import { bookingManageUrl } from '../lib/booking';
 import { useTranslations } from '../i18n/index';
 import CmsImage from './CmsImage.astro';
 import AppIc from './app/AppIc.astro';
@@ -60,6 +61,7 @@ const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetler
 // ACCESS のページと同じ URL（AccessPage.astro の mapUrl と同じ出どころと既定）
 const mapUrl = siteConfig?.mapUrl || 'https://maps.app.goo.gl/BiByu9Q6iXXFKN9E9';
 // お問い合わせDM: E-BIKE系ページ（/ebike, /ebike-rules）はE-BIKEアカウントへ
+const manageUrl = bookingManageUrl(lang);   // B67: 番号かメールで予約を見る・変える・取り消す
 const contactDm = activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'https://ig.me/m/beetlerider_japan';
 
 // Instagram photos from props (fetched in BaseLayout)
@@ -206,6 +208,7 @@ const showFollowD9 = activePage !== 'legal' && follow.length > 0;
       <div class="d9-foot__end">
         <LangButton lang={lang} at="foot" />
         <div class="d9-foot__legal">
+          {manageUrl && <a href={manageUrl}>{en ? 'My booking' : '予約を見る'}</a>}
           <a href={contactDm} target="_blank" rel="noopener">{en ? `${t('footer.contact')} (Instagram DM)` : `${t('footer.contact')}（DM）`}</a>
           {legal.map((l) => <a href={l.href}>{l.label}</a>)}
         </div>

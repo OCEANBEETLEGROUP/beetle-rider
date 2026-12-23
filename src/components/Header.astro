@@ -14,6 +14,7 @@
  *   d8（12/21 夜・DESIGN_BRIEF 5-0）: 上の黒い細い帯を外した・並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL・DM の印は出さない（メニューとフッターに残る）・
  *     右の予約のボタンは 48px（字は BOOK／予約）・高さは --br-head-h（スマホ 60px・PC 72px）。見た目の上書きは src/styles/d8.css の 3-2
  */
+import { bookingManageUrl } from '../lib/booking';
 import { localePath } from '../i18n/config';
 import { useTranslations } from '../i18n/index';
 import type { Lang } from '../i18n/config';
@@ -81,6 +82,7 @@ const groupName = t('footer.group') as string;   // 「OCEANBEETLE GROUP」（�
 
 // 時間の幅は「10:00〜18:00」「10:00 to 18:00」（ダッシュは使わない決まり）
 const hours = (siteConfig?.businessHours || '10:00 - 18:00').replace(/\s*[-–—〜~]\s*/, en ? ' to ' : '〜');
+const manageUrl = bookingManageUrl(lang);
 const igEbike = siteConfig?.instagramEbike || 'https://instagram.com/beetlerider_ebike';
 const igChopper = siteConfig?.instagramChopper || 'https://instagram.com/beetlerider_japan';
 // DM（Instagram）の行き先: E-BIKE のページ（/ebike/・/ebike-rules/ と英語）は E-BIKE のアカウント・ほかは CHOPPER のアカウント（今のまま）
@@ -170,7 +172,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
       <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
       <a href={dmUrl} target="_blank" rel="noopener" class="d8-dr__dm"><AppIc name="dm" size="s" /><span>{en ? 'ASK US BY DM' : 'DMで質問する'}</span></a>
       <div class="d8-dr__meta">
-        <LangButton lang={lang} at="menu" />
+        <div class="d8-dr__set"><LangButton lang={lang} at="menu" />{manageUrl && <a class="d9-link" href={manageUrl} data-menu-manage>{en ? 'My booking' : '予約を見る'}</a>}</div>
         <div class="d8-dr__ig">
           <a href={igChopper} target="_blank" rel="noopener">Instagram: Chopper</a>
           <a href={igEbike} target="_blank" rel="noopener">Instagram: E-Bike</a>

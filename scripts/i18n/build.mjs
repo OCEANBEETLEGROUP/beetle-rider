@@ -36,7 +36,7 @@ for (const L of LANGS) {
     if (L.rtl) out = out.replace(/>\s*→\s*</g, '>←<').replace(/>\s*↗\s*</g, '>↖<');
     out = out.replace(/<html lang="en"/, `<html lang="${L.tag}" data-tr${L.jl ? ' data-jl' : ''}${L.rtl ? ' dir="rtl"' : ''}`)
       .replace(/<(a|area|form|button)\b[^>]*>/g, (tag) => tag.replace(/ (href|action|data-src)="(https:\/\/beetlerider\.com)?\/en\/([^"?#]*)([^"]*)"/g, (m, k, o, p, q) => (/[?&;]lang=/.test(q) || path(p) === null ? m : ` ${k}="${o || ''}${path(p)}${q}"`))
-        .replace(/(\/book(?:\/|\?)[^"]*?lang=)en\b/g, `$1${L.book}`).replace(/ lang="en"(?=[^>]*(?:bokunButton|d9-bar__pick))/, ''))
+        .replace(/(\/(?:book|manage)(?:\/|\?)[^"]*?lang=)en\b/g, `$1${L.book}`).replace(/ lang="en"(?=[^>]*(?:bokunButton|d9-bar__pick))/, ''))
       .replace(/(<link rel="canonical" href="https:\/\/beetlerider\.com)\/en\//, `$1/${L.code}/`)
       .replace(/(<meta property="og:url" content="https:\/\/beetlerider\.com)\/en\//, `$1/${L.code}/`)
       .replace(/<details[^>]*data-loc[\s\S]*?<\/details>/g, (d) => d.replace(/aria-label="Language: [^"]*"/, `aria-label="Language: ${L.name}"`).replace(/(<span class="d9-loc__s"[^>]*>)EN(<)/, `$1${L.s}$2`).replace(/ aria-current="true"/, '').replace(`data-c="${L.code}"`, `data-c="${L.code}" aria-current="true"`));

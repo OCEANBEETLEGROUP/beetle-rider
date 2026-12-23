@@ -57,6 +57,11 @@ export function bookingHomeUrl(lang: string): string {
   return `${BOOKING_BASE_URL.replace(/\/+$/, '')}/book?lang=${lang === 'ja' ? 'ja' : 'en'}`;
 }
 
+/** 「予約を見る」（番号かメールで見る・変える・取り消す・B67）。Bokun のときは無い */
+export function bookingManageUrl(lang: string): string | undefined {
+  return BOOKING_USES_BOKUN ? undefined : `${BOOKING_BASE_URL.replace(/\/+$/, '')}/manage?lang=${lang === 'ja' ? 'ja' : 'en'}`;
+}
+
 /** Bokun のウィジェットの URL（BOOKING_USES_BOKUN のときだけ使う） */
 export function bokunWidgetUrl(t: BookingTarget): string | undefined {
   return t.bokunId ? `${BOKUN_WIDGET_BASE}${t.bokunId}?partialView=1&lang=${t.lang}` : undefined;
