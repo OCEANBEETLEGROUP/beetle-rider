@@ -13,7 +13,7 @@ export const headsHome = {
   routesEbike: { title: 'Ways to Play.', sub: { ja: '免許なしで、鎌倉をこう遊ぶ。', en: 'No license. Here is how to spend it.' } },
   how: { title: 'How It Works.', sub: { ja: '予約は3ステップ。', en: 'Three steps. That is it.' } },
   firstRideEbike: { title: 'First Time? Step by Step.', sub: { ja: 'はじめてでも、この順で。', en: 'Never ridden one? Follow this.' } },
-  ask: { title: 'Still Not Sure? DM Us.', sub: { ja: 'ここまで読んで分からなければ、Instagram の DM で。', en: 'Read this far and still not sure? Message us on Instagram.' } },
+  ask: { title: 'Still Not Sure? DM Us.', sub: { ja: 'ここまで読んで分からなければ、Instagram の DM で。', en: 'Read this far and still not sure? Message us on Instagram.' } },
 } as const;
 
 export const reqEbike: T = { ja: '免許は要らない。16歳から。', en: 'No license. Ages 16 and up.' };
