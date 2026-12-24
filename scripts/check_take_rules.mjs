@@ -46,6 +46,13 @@ for (const f of ['town-pc', 'town-m']) {
   if (c > 3) bad.push(`${f}: 店から線が ${c} 本出ている（3本まで）`);
   if (process.env.V) console.log(f, '店から', c);
 }
+// 10) トップの値段の行に説明の文を足さない（W265・12/25 TAKE「プライスのところにはいらないです。長くなっちゃうので」）。乗り換えの一文は CHOPPER と車両のページだけ
+for (const l of ['', 'en/']) {
+  const m = readFileSync(join(root, l + 'index.html'), 'utf8').match(/<a [^>]*class="hp-r[ "][\s\S]*?<\/a>/g) ?? [];
+  if (m.length < 6) bad.push(`${l}index.html: 値段の行が見つからない（点検が空回り）`);
+  for (const r of m) if (text(r).length > 80) bad.push(`${l}index.html: 値段の行が長い「${text(r).slice(0, 60)}…」`);
+  if (!/埋まっている日だけ|booked on some of your days/.test(text(readFileSync(join(root, l + 'chopper/index.html'), 'utf8')))) bad.push(`${l}chopper: 乗り換えの一文が無い`);
+}
 if (!n) bad.push('ヘッダーを1つも見つけられなかった（点検が空回り）');
 if (bad.length) { console.error(`TAKE の決まり: NG ${bad.length}\n` + bad.slice(0, 20).join('\n')); process.exit(1); }
 console.log(`TAKE の決まり: OK ${n} ページ`);
