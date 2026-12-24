@@ -1,8 +1,9 @@
 ---
 /**
  * E-BIKE・E-MOPED のページ（/ebike/・/en/ebike/）。d10 段2（12/23・W120〜W125・W135）。E-MOPED は別ページを作らず、このページの切り替えで（#emoped で開くと E-MOPED が選ばれた形）。
- *   並び: E1 最初の画面（前のまま）→ E2 タブ → E3 値段（切り替え・3枚のカード・E-MOPED のときは免許の判定）→ E4 THE BIKE（左に写真・右に比べる表）→ E5 EXPLORE（場所ごとに6枚）
+ *   並び: E1 最初の画面（前のまま）→ E2 タブ → E3 値段（切り替え・3枚のカード・E-MOPED のときは免許の判定）→ E5a 地図（下に「行ける場所をすべて見る」）→ E4 THE BIKE（左に写真・右に比べる表・右折の行に「図で見る」）
  *        → E6 ON THE DAY（手順4つ・RIDE RULES の案内）→ E7 レビュー → E8 RULES & FAQ → E9 ASK（免許の行なし）
+ *   W264（12/24 TAKE「提案の順番にして大丈夫です」）: EXPLORE の写真の一覧をやめた（行き先は全部、地図の印にある）・地図を THE BIKE の前へ・タブは PRICE／MAP／THE BIKE／RULES／FAQ
  *   変えていないもの: 予約のボタンの属性（ebike-cv-btn・data-testid・data-book-at）・
  *     id（price・plans・planCards・emoped・specs・routes・destinations・spots・ride-rules・firstRide・rules・accordion・e-<key>・ask・floating-cta）
  *   見た目の CSS は src/styles/d10b.css（eb10-・duo）と、このファイルの下（最初の画面・手順・FAQ）
@@ -16,13 +17,11 @@ import Ask from '../d9/Ask.astro';
 import Seg from '../d9/Seg.astro';
 import PickCards from '../d9/PickCards.astro';
 import FxPick from '../d9/FxPick.astro';
-import PlaceCard from '../d9/PlaceCard.astro';
 import Picto from '../d9/Picto.astro';
 import Steps from '../d9/Steps.astro';
 import { nw } from '../ebike/nw';
 import DuoTable, { type Row } from '../ebike/DuoTable.astro';
 import LicenseCheck from '../d9/LicenseCheck.astro';
-import { ebikeSpots, card10 } from '../../data/places10';
 import RouteMap from '../chopper/RouteMap.astro';
 import AppHead from '../app/AppHead.astro';
 import { rulesCopy, splitRule } from '../ebike/rulesCopy';
@@ -83,6 +82,8 @@ const feeLines: string[] = en
   ? [`Helmet included. Damage waiver can be added (+${yen(extras.ebikeWaiver)} per bike).`, `Extra time ${yen(extras.ebikeLatePer15min)} per 15 minutes.`, `${freeCancel}.`]
   : [`ヘルメット込み。免責補償は追加できます（1台\u00a0+${yen(extras.ebikeWaiver)}）。`, `延長は15分ごとに ${yen(extras.ebikeLatePer15min)}。`, `${freeCancel}。`];
 
+// 右折の行の「図で見る」（W264・12/24 TAKE「2段階右折ってどういうことだろう？って思わない？」）
+const turnHref = localePath('/ebike-rules', lang) + '/#rule-4';
 // ---- E4 THE BIKE（12/23・W120・W135）: 左に斜めの写真1枚・右に E-BIKE と E-MOPED を比べる表（車体は同じ）。値段は prices.ts・交通ルールの行は /ebike-rules/ と同じ事実
 const per2 = en ? `/ ${ebikePlans[0].hours}H` : `/ ${ebikePlans[0].hours}時間`;
 const bikeRows: Row[] = en
@@ -94,7 +95,7 @@ const bikeRows: Row[] = en
       ['RIDERS', { v: 'One per bike', s: 'No passengers, no children on board.' }],
       ['WHERE', { v: 'Road and blue bike lane' }, { v: 'Road only', same: true }],
       ['HELMET', { v: 'Optional', s: 'Free to borrow.' }, { v: 'Required', s: 'Free to borrow.' }],
-      ['RIGHT TURN', { v: 'Always two-step (hook turn)' }, { v: 'Depends on the road', same: true }],
+      ['RIGHT TURN', { v: 'Always two-step (hook turn)' }, { v: 'Depends on the road', same: true }, { t: 'See it in pictures', href: turnHref }],
     ]
   : [
       ['免許', { v: 'いりません', s: '16歳から。' }, { v: '原付か普通免許', s: '国際免許は [[A か B]]。16歳から。' }],
@@ -104,9 +105,8 @@ const bikeRows: Row[] = en
       ['人数', { v: '1台に1人', s: '二人乗りはできません。' }],
       ['走れる所', { v: '車道と、青い自転車の帯' }, { v: '車道だけ', same: true }],
       ['ヘルメット', { v: '任意', s: '無料で貸します。' }, { v: '必ず', s: '無料で貸します。' }],
-      ['右折', { v: 'いつも二段階' }, { v: '道で変わる', same: true }],
+      ['右折', { v: 'いつも二段階' }, { v: '道で変わる', same: true }, { t: '図で見る', href: turnHref }],
     ];
-const lp = (path: string, l: 'ja' | 'en') => localePath(path, l);
 
 // ---- E6 ON THE DAY（W74・W73・W75）: 2列×2段のマス＋ルールの絵3つ ----
 const rulesHref = localePath('/ebike-rules', lang);
@@ -197,10 +197,9 @@ import { heroLqip } from '../../data/heroLqip';
     {/* E2 タブ（丸いチップの形・選んだ物は赤＝d9.css の .v-ebike） */}
     <AppTabs label={en ? 'On this page' : 'このページの中'} pin items={[
       { label: 'PRICE', href: `#${anchors.price}` },
-      { label: 'THE BIKE', href: '#specs' },
       { label: 'MAP', href: '#routeMap' },
-      { label: 'EXPLORE', href: `#${anchors.routes}` },
-      { label: 'ON THE DAY', href: '#ride-rules' },
+      { label: 'THE BIKE', href: '#specs' },
+      { label: 'RULES', href: '#rideRules' },
       { label: 'FAQ', href: '#rules' },
     ]} />
 
@@ -227,6 +226,18 @@ import { heroLqip } from '../../data/heroLqip';
       </div>
     </section>
 
+    {/* E5a 地図（W187）: CHOPPER の THE ROAD と同じ形の、鎌倉・江ノ島・逗子の町の地図 */}
+    <section class="br-sec cp-sec cp-route cp8-route is-town" id="routeMap" aria-labelledby="town-t">
+      <div class="br-wrap">
+        {/* 前の EXPLORE の行き先の id（ほかのページや広告から来るリンクが切れないように残す） */}
+        <span id={anchors.routes}></span><span id="destinations"></span><span id="spots"></span>
+        <AppHead title="The Town." sub={en ? 'Kamakura to Enoshima and Zushi.' : '鎌倉から、江ノ島と逗子まで。'} id="town-t" class="br-sec-head" />
+        <p class:list={['cp-route__lead', !en && 'br-mt']}>{en ? 'Tap a red pin for the place and the time from our shop.' : '赤い印を押すと、その場所と店からの時間が見られます。'}</p>
+        <RouteMap map="town" />
+        <p class="eb10-more is-map"><a class="d9-link" href={localePath('/spots', lang) + '/#ebike'}>{en ? 'All places to ride' : '行ける場所をすべて見る'}<span aria-hidden="true"> →</span></a></p>
+      </div>
+    </section>
+
     {/* E4 THE BIKE（#specs・W120・W135）: 左に写真・右に比べる表（左右の高さは同じ） */}
     <section class="d9-sec" id="specs" aria-labelledby="specs-t">
       <div class="d9-wrap">
@@ -242,29 +253,6 @@ import { heroLqip } from '../../data/heroLqip';
       </div>
     </section>
 
-    {/* E5a 地図（W187）: CHOPPER の THE ROAD と同じ形の、鎌倉・江ノ島・逗子の町の地図 */}
-    <section class="br-sec cp-sec cp-route cp8-route is-town" id="routeMap" aria-labelledby="town-t">
-      <div class="br-wrap">
-        <AppHead title="The Town." sub={en ? 'Kamakura to Enoshima and Zushi.' : '鎌倉から、江ノ島と逗子まで。'} id="town-t" class="br-sec-head" />
-        <p class:list={['cp-route__lead', !en && 'br-mt']}>{en ? 'Tap a red pin for the place and the time from our shop.' : '赤い印を押すと、その場所と店からの時間が見られます。'}</p>
-        <RouteMap map="town" />
-      </div>
-    </section>
-
-    {/* E5 EXPLORE（#routes・#destinations・#spots・W124）: 場所ごとに6枚。時間の切り替えはやめた。中身はホームと同じ places10.ts */}
-    <section class="d9-sec" id={anchors.routes} aria-labelledby="routes-t">
-      <div class="d9-wrap" id="destinations">
-        <div class="d9-head">
-          <h2 class="d9-h2" id="routes-t">EXPLORE.</h2>
-          <p class="d9-lead">{en ? 'Temples and the sea: seven places in reach.' : '鎌倉の寺と海。E-BIKE で行ける7つの場所です。'}</p>
-        </div>
-        <ul class="d9-places is-3 has-big" id="spots" data-tile-ok="重要な場所は写真2枚分（W154）">
-          {ebikeSpots.map((x) => <PlaceCard {...card10(x, lang, lp)} />)}
-        </ul>
-        <p class="eb10-more"><a class="d9-link" href={localePath('/spots', lang) + '/#ebike'}>{en ? 'All places to ride' : '行ける場所をすべて見る'}<span aria-hidden="true"> →</span></a></p>
-      </div>
-    </section>
-
     {/* E6 ON THE DAY（#ride-rules・#firstRide）: 手順4つ → RIDE RULES の大きい案内（W123: CTA をもっとわかりやすく） */}
     <section class="d9-sec eb9-day" id="ride-rules" aria-labelledby="day-t">
       <div class="d9-wrap">
@@ -273,7 +261,7 @@ import { heroLqip } from '../../data/heroLqip';
           <p class="d9-lead">{en ? 'First time? Just follow these four.' : 'はじめてでも、この4つで。'}</p>
         </div>
         <div id={anchors.firstRide} class="eb9-steps"><Steps form="grid" items={daySteps.map(({ i, ...x }) => x)} /></div>
-        <div class="eb10-rules">
+        <div class="eb10-rules" id="rideRules">
           <div>
             <h3 class="eb10-rules__t">RIDE RULES.</h3>
             <p class="eb10-rules__d">{en ? 'Never ridden in Japan? See the rules in pictures before you ride.' : '日本の道が初めてでも、図で見ればすぐわかります。乗る前に見てください。'}</p>

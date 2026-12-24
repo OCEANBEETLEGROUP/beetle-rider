@@ -9,7 +9,8 @@
 import { nw } from './nw';
 /** same＝違うが赤くしない（値段）・hot＝下の小さい字も赤（30km/h の制限） */
 export type Cell = { v: string; u?: string; s?: string; same?: boolean; hot?: boolean };
-export type Row = [string, Cell, Cell?];
+/** 4つ目＝行の名前の下に出すリンク（W264: 右折の「図で見る」） */
+export type Row = [string, Cell, Cell?, { t: string; href: string }?];
 interface Props { rows: Row[]; lang: 'ja' | 'en'; only?: 'ebike' | 'moped'; label?: string }
 const { rows, only, label } = Astro.props;
 ---
@@ -31,9 +32,9 @@ const { rows, only, label } = Astro.props;
   <table class="duo duo--c" aria-label={label}>
     <thead><tr><td></td><th scope="col">E-BIKE</th><th scope="col">E-MOPED</th></tr></thead>
     <tbody>
-      {rows.map(([k, a, b]) => (
+      {rows.map(([k, a, b, l]) => (
         <tr>
-          <th scope="row">{k}</th>
+          <th scope="row">{k}{l && <a class="duo__l" href={l.href}>{l.t}<span aria-hidden="true"> →</span></a>}</th>
           {[a, b ?? a].map((c, i) => (
             <td class:list={[i === 1 && b && !b.same && 'is-diff', c.hot && 'is-hot']}>
               <span class:list={['duo__v', c.u && 'duo__v--n']}>{c.v}{c.u && <small> {c.u}</small>}</span>

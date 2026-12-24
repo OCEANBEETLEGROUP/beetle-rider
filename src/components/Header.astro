@@ -60,6 +60,12 @@ const infos = [
   { href: localePath('/faq', lang), label: t('nav.faq') as string, key: 'faq', sub: en ? 'Before you ride' : 'よくある質問' },
   { href: localePath('/journal', lang), label: 'Journal', key: 'journal', sub: en ? 'Kamakura routes & rider guides' : '鎌倉ルート＆ライダーガイド' },
 ];
+// W264（12/24 TAKE「上のメニュー表にライドガイドがないから、それがわからない」）: 乗り方の説明2つ。PC は「RIDE GUIDE」に乗せると下に出る・スマホのメニューは2つの行。名前はフッターと同じ
+const guides = [
+  { href: localePath('/chopper/ride-guide', lang) + '/', label: 'Chopper Ride Guide', sub: en ? 'Engine, toll gates and fuel' : 'エンジン・料金所・ガソリン' },
+  { href: localePath('/ebike-rules', lang) + '/', label: 'E-Bike Rules', sub: en ? 'Road rules in pictures' : '交通ルールを図で' },
+];
+const onGuide = (h: string) => Astro.url.pathname.replace(/\/?$/, '/') === h;
 // C8（W90）: 物販は EC（外のサイト）へ
 const storeLink = { href: 'https://oceanbeetle.com/', label: 'ONLINE STORE' };
 // 直す回2（REVIEW1_ebike L6）: BEETLE RUN（/beetle-run/・過去の催しのページ）は CHOPPER のページではない＝メニューの印を付けない
@@ -105,7 +111,18 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
   <nav class="br-nav" aria-label={en ? 'Main' : '主なページ'}>
     {/* PC の並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL・ONLINE STORE↗（JOURNAL は W90 で AI が外していた。12/23 夜 TAKE「ジャーナルのページがなくない？」で戻した・W215） */}
-    {[...rides, ...infos].map((item) => (
+    {rides.map((item) => (
+      <a href={item.href} aria-current={navActive(item.key) && !guides.some((g) => onGuide(g.href)) ? 'page' : undefined}>{item.label}</a>
+    ))}
+    <div class="br-gm br-gd" data-gm>
+      <button type="button" class:list={['br-gm__btn', guides.some((g) => onGuide(g.href)) && 'is-here']} aria-expanded="false" aria-controls="br-gd-list">Ride Guide<AppIc name="down" size="s" class="br-gm__chev" /></button>
+      <div class="br-gm__panel" id="br-gd-list">
+        <ul class="br-gd__l">
+          {guides.map((g) => <li><a href={g.href} aria-current={onGuide(g.href) ? 'page' : undefined}><b>{g.label}</b><small>{g.sub}</small></a></li>)}
+        </ul>
+      </div>
+    </div>
+    {infos.map((item) => (
       <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined}>{item.label}</a>
     ))}
     <a class="br-nav__out" href={storeLink.href} target="_blank" rel="noopener">{storeLink.label}<span aria-hidden="true">↗</span></a>
@@ -165,6 +182,9 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
     <ul class="d8-dr__rows">
       {/* W248（12/23 深夜・TAKE）: ONLINE STORE はいちばん下・DM は下の CTA へ・OCEANBEETLE GROUP はメニューから外した（PC のヘッダーとフッターには残る） */}
+      {guides.map((g) => (
+        <li><a href={g.href} class="d8-dr__row" aria-current={onGuide(g.href) ? 'page' : undefined}><span>{g.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
+      ))}
       {infos.map((item) => (
         <li><a href={item.href} class="d8-dr__row" aria-current={navActive(item.key) ? 'page' : undefined}><span>{item.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
       ))}
