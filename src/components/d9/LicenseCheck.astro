@@ -7,11 +7,12 @@
  *   <LicenseCheck lang={lang} vehicle="emoped" id="mopedLicense" headingAs="h3" />   同じページに2つ置くときは id を替える
  *   <LicenseCheck lang={lang} vehicle="chopper" short />     行き先・車両のページ: 表はその乗り物の1行だけ
  * 国の一覧＝licenseRules.ts と countries.ts の全部。名前は countryNative.json（英語・現地の言葉）。はじめは、選んだ通貨・言葉から当てた国を選んでおく（W252・lib/fxClient.ts の guessCountry）。国旗は public/assets/flags/
- * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts のまま。ここで決まりを書き換えない。表に無い国（グアムなど）は前の「リストにない」と同じ答え（確かめます＝DM）
+ * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts のまま。ここで決まりを書き換えない。全部の国と地域が表にある（B71・12/24 TAKE「ちゃんと乗れる免許をどのくにでも説明して」）。「確かめます・DM で送って」の答えは作らない
  */
 import Picto from './Picto.astro';
 import AppBook from '../app/AppBook.astro';
-import { OK, TR, BOTH, NG, ASK } from '../../data/licenseRules';
+import { existsSync } from 'node:fs';
+import { OK, TR, FORM, NG, TERR } from '../../data/licenseRules';
 import { COUNTRY_NAMES } from '../../data/countries';
 import NATIVE from '../../data/countryNative.json';
 import { localePath } from '../../i18n/config';
@@ -26,11 +27,15 @@ const uid = `lc-${id}`;
 const basisOf: Record<string, string> = { JP: 'jp', USFJ: 'usfj' };
 for (const [c] of OK) basisOf[c] = 'ok';
 for (const [c] of TR) basisOf[c] = 'tr';
-for (const [c] of BOTH) basisOf[c] = 'both';
+for (const [c] of FORM) basisOf[c] = 'form';
 for (const [c] of NG) basisOf[c] = 'ng';
-const EN: Record<string, string> = Object.fromEntries([...Object.entries(COUNTRY_NAMES).map(([c, n]) => [c.toUpperCase(), n]), ...OK, ...TR, ...BOTH, ...NG, ...ASK, ['JP', 'Japan'], ['USFJ', 'US Forces Japan']]);
+for (const [c, home] of Object.entries(TERR)) basisOf[c] = basisOf[home];
+const EN: Record<string, string> = Object.fromEntries([...Object.entries(COUNTRY_NAMES).map(([c, n]) => [c.toUpperCase(), n]), ...OK, ...TR, ...FORM, ...NG, ...Object.keys(TERR).map((c) => [c, c]), ['JP', 'Japan'], ['USFJ', 'US Forces Japan']]);
+const none = Object.keys(EN).filter((c) => !basisOf[c]);
+if (none.length) throw new Error('免許の答えが無い国: ' + none.join(' '));
 // W252（12/24 TAKE「英語と現地語の両方で書くスタイルが一番親切」）: どの言葉のページでも同じ。マスは 現地の言葉＋英語（言葉の一覧と同じ）、選ぶ欄は「Germany · Deutschland」を英語の順に
 const nat = (c: string): string[] => (c === 'USFJ' ? ['US Forces Japan', '在日米軍'] : (NATIVE as Record<string, string[]>)[c] ?? [EN[c]]);
+const hasFlag = (c: string) => existsSync(`public${flagOf(c)}`);   // 国旗の絵が無い国は、答えの頭に名前だけ
 const optOf = (c: string) => nat(c).join(' · ');
 const flagOf = (c: string) => `/assets/flags/${c === 'USFJ' ? 'us' : c.toLowerCase()}.svg`;
 // 主な国 8つ。地理の順（W160・12/23 夜）: 日本（米軍）→ 北アメリカ → オーストラリア → ヨーロッパ（→ 台湾）。4列でも2列でも アメリカは在日米軍とカナダの隣
@@ -41,20 +46,18 @@ const others = Object.keys(EN).filter((c) => !MAIN.includes(c)).sort((a, b) => n
 type Row = { ok: boolean; t: string };
 const A: Record<string, { v: string; no?: boolean; bring: [string, string, string?][]; chopper: Row; emoped: Row }> = en ? {
   ok: { v: 'YOU CAN RIDE.', bring: [['idp', 'IDP', '1949 Geneva'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP with Category A (motorcycle).' }, emoped: { ok: true, t: 'IDP with Category A (motorcycle) or B (car).' } },
-  both: { v: 'YOU CAN RIDE. TWO WAYS.', bring: [['idp', 'IDP or JAF translation'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP Category A, or JAF translation with a motorcycle class.' }, emoped: { ok: true, t: 'IDP Category A or B, or JAF translation.' } },
+  form: { v: 'YOU CAN RIDE IF YOUR IDP SAYS 1949.', bring: [['idp', 'IDP', '1949 Geneva'], ['license', 'Home license', 'Original'], ['passport', 'Passport']], chopper: { ok: true, t: 'IDP with Category A (motorcycle), and 1949 on the cover. IDPs that say 1926 or 1968 are not valid in Japan.' }, emoped: { ok: true, t: 'Category A (motorcycle) or B (car), with the same 1949 cover.' } },
   tr: { v: 'YOU CAN RIDE, WITH A JAF TRANSLATION.', bring: [['license', 'Home license', 'Original'], ['jaf', 'JAF translation', 'Official Japanese'], ['passport', 'Passport']], chopper: { ok: true, t: 'JAF translation, with a full motorcycle class.' }, emoped: { ok: true, t: 'JAF translation, with a motorcycle or car class.' } },
   jp: { v: 'YOU CAN RIDE.', bring: [['license', 'Japanese license', 'Original']], chopper: { ok: true, t: '大型二輪 (large motorcycle) only. 普通二輪 is not enough.' }, emoped: { ok: true, t: 'Moped (原付), car (普通) or motorcycle license.' } },
   usfj: { v: 'YOU CAN RIDE.', bring: [['usfj', 'USFJ Form 4EJ'], ['passport', 'ID']], chopper: { ok: true, t: 'USFJ Form 4EJ with a class for large motorcycles.' }, emoped: { ok: true, t: 'USFJ Form 4EJ with a class that covers mopeds.' } },
-  ng: { v: 'NOT ON A CHOPPER OR E-MOPED.', no: true, bring: [], chopper: { ok: false, t: 'Licenses and IDPs from this country are not valid in Japan.' }, emoped: { ok: false, t: 'Same as the chopper.' } },
-  other: { v: 'LET US CHECK.', bring: [], chopper: { ok: false, t: 'DM us your country and license type. We reply within a day.' }, emoped: { ok: false, t: 'Same as the chopper.' } },
+  ng: { v: 'NOT ON A CHOPPER OR E-MOPED.', no: true, bring: [], chopper: { ok: false, t: 'Licenses and IDPs from this country are not valid in Japan. You need a Japanese 大⁠型⁠二⁠輪 license, or a 1949 IDP (Category A) from another country.' }, emoped: { ok: false, t: 'You need a Japanese moped or car license, or a 1949 IDP (Category A or B) from another country.' } },
 } : {
   ok: { v: '乗れます。', bring: [['idp', '国際免許', '1949年ジュネーブ'], ['license', '自国の免許', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: '国際免許の A（二輪）が要ります。' }, emoped: { ok: true, t: '国際免許の A（二輪）か B（車）で乗れます。' } },
-  both: { v: '乗れます。方法は2通り。', bring: [['idp', '国際免許か翻訳文'], ['license', '自国の免許', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: '国際免許の A か、二輪の区分の JAF 翻訳文。' }, emoped: { ok: true, t: '国際免許の A か B、または JAF 翻訳文。' } },
+  form: { v: '国際免許の表紙に「1949」とあれば乗れます。', bring: [['idp', '国際免許', '1949年ジュネーブ'], ['license', '自国の免許', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: 'A（二輪）の印があり、表紙に「1949」とある国際免許。「1926」「1968」の国際免許では乗れません。' }, emoped: { ok: true, t: 'A（二輪）か B（車）の印。表紙は同じ「1949」。' } },
   tr: { v: '乗れます。翻訳文が要ります。', bring: [['license', '自国の免許', '原本'], ['jaf', 'JAF の翻訳文', '公式の日本語'], ['passport', 'パスポート']], chopper: { ok: true, t: 'JAF 翻訳文で、大型二輪にあたる区分。' }, emoped: { ok: true, t: 'JAF 翻訳文で、二輪か車の区分。' } },
   jp: { v: '乗れます。', bring: [['license', '運転免許証', '原本']], chopper: { ok: true, t: '大型二輪免許。普通二輪では乗れません。' }, emoped: { ok: true, t: '原付か普通免許で乗れます（二輪の免許でも）。' } },
   usfj: { v: '乗れます。', bring: [['usfj', '米軍の運転許可証', 'USFJ Form 4EJ'], ['passport', '身分証']], chopper: { ok: true, t: 'USFJ Form 4EJ の二輪（大型）の区分があるもの。' }, emoped: { ok: true, t: 'USFJ Form 4EJ の原付を運転できる区分。' } },
-  ng: { v: 'この免許では、チョッパーと E-MOPED に乗れません。', no: true, bring: [], chopper: { ok: false, t: 'この国の免許・国際免許は日本で認められていません。' }, emoped: { ok: false, t: 'チョッパーと同じ。' } },
-  other: { v: '確かめます。', bring: [], chopper: { ok: false, t: '国名と免許の種類を DM で送ってください。1日以内に返します。' }, emoped: { ok: false, t: 'チョッパーと同じ。' } },
+  ng: { v: 'この免許では、チョッパーと E-MOPED に乗れません。', no: true, bring: [], chopper: { ok: false, t: 'この国の免許・国際免許は日本で認められていません。乗れるのは、日本の大型二輪免許か、ほかの国で取った1949年の国際免許（A）を持つ方です。' }, emoped: { ok: false, t: '乗れるのは、日本の原付か普通免許、またはほかの国で取った1949年の国際免許（A か B）を持つ方です。' } },
 };
 const ebikeRow: Row = { ok: true, t: en ? 'No license. Ages 16 and up.' : '免許なし・16歳から。' };
 const rideTarget = ride === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : ride === 'emoped' ? { cls: 'moped1' as const, plan: 'moped1-hourly', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
@@ -76,14 +79,13 @@ const rowsOf = (k: string) => [
         </div>
         <div>
           <ul class="d9-lcm" aria-label={en ? 'Country that issued your license' : '免許を取った国'}>
-            {MAIN.map((c) => <li><button type="button" class="d9-lcm__b" aria-pressed="false" data-lc-b={basisOf[c] ?? 'other'} data-cc={c} data-n={optOf(c)}><img src={flagOf(c)} alt="" width="32" height="24" loading="lazy" /><span translate="no"><bdi>{nat(c)[1] ?? nat(c)[0]}</bdi>{nat(c)[1] && <small lang="en">{nat(c)[0]}</small>}</span></button></li>)}
+            {MAIN.map((c) => <li><button type="button" class="d9-lcm__b" aria-pressed="false" data-lc-b={basisOf[c]} data-cc={c} data-n={optOf(c)}><img src={flagOf(c)} alt="" width="32" height="24" loading="lazy" /><span translate="no"><bdi>{nat(c)[1] ?? nat(c)[0]}</bdi>{nat(c)[1] && <small lang="en">{nat(c)[0]}</small>}</span></button></li>)}
           </ul>
           <label class="d9-lco">
             <span class="sr-only">{en ? 'Other countries' : 'その他の国'}</span>
             <select data-lc-sel>
               <option value="">{en ? `Other countries (${others.length})` : `その他の国から選ぶ（${others.length}）`}</option>
-              {others.map((c) => <option value={basisOf[c] ?? 'other'} data-flag={flagOf(c)} data-cc={c} translate="no">{optOf(c)}</option>)}
-              <option value="other">{en ? 'Not listed' : 'リストにない'}</option>
+              {others.map((c) => <option value={basisOf[c]} data-flag={hasFlag(c) ? flagOf(c) : undefined} data-cc={c} translate="no">{optOf(c)}</option>)}
             </select>
           </label>
         </div>
@@ -106,9 +108,7 @@ const rowsOf = (k: string) => [
                 </tbody>
               </table>
             </div>
-            {k === 'other' ? (
-              <a class="d9-link" href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener">{en ? 'DM @beetlerider_japan ↗' : 'DM する（@beetlerider_japan）↗'}</a>
-            ) : k === 'ng' ? (
+            {k === 'ng' ? (
               <a class="d9-link" href={localePath('/ebike', lang) + '/'}>{en ? 'The e-bike needs no license →' : 'E-BIKE なら免許なしで乗れます →'}</a>
             ) : (
               <div class="d9-ans__go"><AppBook target={rideTarget} lang={lang} block data-book-at="license">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook></div>

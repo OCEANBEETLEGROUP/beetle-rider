@@ -37,11 +37,16 @@ const hTag = headingAs ?? (size === 'section' ? 'h2' : 'h3');
 const en = lang === 'en';
 
 // d9（12/22 夜・段0）: 国の表は src/data/licenseRules.ts に出した（G6 の新しい部品 d9/LicenseCheck.astro と同じ表を読む）
-import { OK, TR, BOTH, NG } from '../data/licenseRules';
+import { OK, TR, FORM, NG } from '../data/licenseRules';
+import NATIVE from '../data/countryNative.json';
+const BOTH: [string, string][] = [];
+// 国の名前は、どの言葉のページでも 英語＋現地の言葉（LicenseCheck と同じ・W252）
+const nat = (c: string, n: string) => (NATIVE as Record<string, string[]>)[c]?.join(' · ') ?? n;
 const all = [
   ...OK.map(([c, n]) => ({ c, n, b: 'ok' })),
   ...TR.map(([c, n]) => ({ c, n, b: 'tr' })),
   ...BOTH.map(([c, n]) => ({ c, n, b: 'both' })),
+  ...FORM.map(([c, n]) => ({ c, n, b: 'form' })),
   ...NG.map(([c, n]) => ({ c, n, b: 'ng' })),
 ].sort((a, b2) => a.n.localeCompare(b2.n));
 // 直す回3（REVIEW2_chopper_info 高1）: 日本の免許の答え（jp）を足した。中身は今の FAQ（chopper.faq.license）・重要事項説明の事実だけ
@@ -68,9 +73,8 @@ const jpBring = en ? { k: 'BRING THIS', b: 'JAPANESE LICENSE', s: 'Original' } :
       <slot name="q" />
       <div class="idp__field idp8__field">
         <select id="idpSelect" class="idp__select" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
-          <option value="">{en ? 'Select your country' : '国を選択（国名は英語です）'}</option>
-          {opts.map((o) => <option value={o.b} data-c={o.c}>{o.n}</option>)}
-          <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
+          <option value="">{en ? 'Select your country' : '国を選択'}</option>
+          {opts.map((o) => <option value={o.b} data-c={o.c} translate="no">{nat(o.c, o.n)}</option>)}
         </select>
       </div>
     </div>
@@ -140,12 +144,9 @@ const jpBring = en ? { k: 'BRING THIS', b: 'JAPANESE LICENSE', s: 'Original' } :
             : 'この国発行の免許・IDPは日本の公道では認められていません（日本が承認する1949年ジュネーブ条約の枠外のため）。E-BIKE なら免許なしで乗れます。'}</p>
           <a href={localePath('/ebike', lang)} class="d8-btn idp8__cta"><span>{en ? 'SEE THE E-BIKE' : 'E-BIKE を見る'}</span><span class="d8-btn__go" aria-hidden="true">→</span></a>
         </div>
-        <div data-verdict="other" class="idp__verdict hidden">
-          <p class="idp8__v">{en ? 'LET US CHECK.' : '確かめます。'}</p>
-          <p class="idp8__t">{en
-            ? 'Rules vary by country. DM us on Instagram with your country and license type: we’ll confirm within a day.'
-            : '国によって扱いが異なります。Instagram の DM で国名と免許種別を送ってください。1日以内に確認して返信します。'}</p>
-          <a href="https://ig.me/m/beetlerider_japan" target="_blank" rel="noopener" class="d8-btn idp8__cta"><span>{en ? 'DM @beetlerider_japan' : 'DM する（@beetlerider_japan）'}</span><span class="d8-btn__go" aria-hidden="true">→</span></a>
+        <div data-verdict="form" class="idp__verdict hidden">
+          <p class="idp8__v">{en ? 'YOU CAN RIDE IF YOUR IDP SAYS 1949.' : '国際免許の表紙に「1949」とあれば乗れます。'}</p>
+          <p class="idp8__t">{en ? 'IDP with Category A (motorcycle), and 1949 on the cover. IDPs that say 1926 or 1968 are not valid in Japan.' : 'A（二輪）の印があり、表紙に「1949」とある国際免許。「1926」「1968」の国際免許では乗れません。'}</p>
         </div>
         <p class="idp8__last">{en
           ? 'Final confirmation is made at check-in with your physical documents. IDP must be issued in your home country before travel.'
@@ -180,9 +181,8 @@ const jpBring = en ? { k: 'BRING THIS', b: 'JAPANESE LICENSE', s: 'Original' } :
 
   <div class="idp__field">
     <select id="idpSelect" class="idp__select" aria-label={en ? 'Country that issued your license' : '免許を発行した国'}>
-      <option value="">{en ? 'Select your country' : '国を選択（国名は英語です）'}</option>
-      {opts.map((o) => <option value={o.b}>{o.n}</option>)}
-      <option value="other">{en ? 'Other / Not listed' : 'その他・リストにない'}</option>
+      <option value="">{en ? 'Select your country' : '国を選択'}</option>
+      {opts.map((o) => <option value={o.b} translate="no">{nat(o.c, o.n)}</option>)}
     </select>
   </div>
   <p class="idp__note">
@@ -229,11 +229,9 @@ const jpBring = en ? { k: 'BRING THIS', b: 'JAPANESE LICENSE', s: 'Original' } :
         {en ? 'RIDE THE E-BIKE: NO LICENSE NEEDED' : 'E-BIKEなら免許不要'}
       </a>
     </div>
-    <div data-verdict="other" class="idp__verdict hidden">
-      <p class="idp__status"><span class="br-chip br-chip--line idp__chip">{en ? '? LET US CHECK FOR YOU' : '? 確認します'}</span></p>
-      <p class="idp__text">{en
-        ? 'Rules vary by country. DM us on Instagram (@beetlerider_japan) with your country and license type: we’ll confirm within a day.'
-        : '国によって扱いが異なります。Instagram（@beetlerider_japan）のDMで国名と免許種別を送ってください。1日以内に確認して返信します。'}</p>
+    <div data-verdict="form" class="idp__verdict hidden">
+      <p class="idp__status"><span class="br-chip br-chip--line idp__chip">{en ? 'YOU CAN RIDE IF YOUR IDP SAYS 1949.' : '国際免許の表紙に「1949」とあれば乗れます。'}</span></p>
+      <p class="idp__text">{en ? 'IDP with Category A (motorcycle), and 1949 on the cover. IDPs that say 1926 or 1968 are not valid in Japan.' : 'A（二輪）の印があり、表紙に「1949」とある国際免許。「1926」「1968」の国際免許では乗れません。'}</p>
     </div>
     <p class="idp__note idp__note--last">{en
       ? '* Final confirmation is made at check-in with your physical documents. IDP must be issued in your home country before travel.'
