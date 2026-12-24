@@ -21,7 +21,7 @@ const cur = list.find((l) => l.code === lang)!;
     <span class="d9-loc__s">{cur.s}</span><span class="d9-loc__c" data-cur-now hidden></span><i aria-hidden="true"></i>
   </summary>
   <div class="d9-loc__l">
-    {!BOOKING_USES_BOKUN && <label class="d9-loc__cur" data-cur={BOOKING_BASE_URL} hidden><b>{lang === 'ja' ? '通貨（目安）' : 'Currency'}</b><select data-cur-sel></select></label>}
+    {!BOOKING_USES_BOKUN && <label class="d9-loc__cur" data-cur={BOOKING_BASE_URL} hidden><b>{lang === 'ja' ? '通貨（目安）' : 'Currency (approx.)'}</b><select data-cur-sel></select></label>}
   <ul>
     {list.map((l) => <li><a href={langUrl(Astro.url, l.code)} lang={l.tag} hreflang={l.tag} data-c={l.code} dir="ltr" aria-current={l.code === lang ? 'true' : undefined}><bdi>{l.name}</bdi>{l.name !== l.en && <small lang="en">{l.en}</small>}</a></li>)}
   </ul>
@@ -29,6 +29,7 @@ const cur = list.find((l) => l.code === lang)!;
 </details>
 <script>
   import { currency, loadFx, rates, setCurrency } from '../lib/fxClient';
+  import curLabel from '../data/curLabel.json'; // 見出し「通貨（目安）」の29言語（予約の画面の訳と同じ）
   // 通貨: 相場が読めたら選ぶ欄を出す。どのボタンで替えても全部のボタンと値段の目安が替わる
   const curs = Array.from(document.querySelectorAll<HTMLElement>('[data-cur]'));
   const show = () => {
@@ -43,6 +44,7 @@ const cur = list.find((l) => l.code === lang)!;
       const sel = b.querySelector('select')!;
       sel.append(...all.map((c) => new Option(`${c} · ${nm?.of(c) ?? c}`, c)));
       sel.addEventListener('change', () => { setCurrency(sel.value); const d = sel.closest('details'); if (d) d.open = false; });
+      const lb = (curLabel as Record<string, string>)[document.documentElement.lang.toLowerCase()]; if (lb) b.querySelector('b')!.textContent = lb;
       b.hidden = false;
     });
     show(); document.addEventListener('br:cur', show);
