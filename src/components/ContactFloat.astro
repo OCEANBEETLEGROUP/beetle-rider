@@ -42,7 +42,10 @@ const en = lang === 'en';
     const b = btn.getBoundingClientRect();
     return labels.some((t) => { const r = t.getBoundingClientRect(); return r.width > 0 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; });
   };
-  const sync = () => cf?.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.5 && !onLabel());
+  // ページのいちばん下では、規約のリンクと著作権の字に重なるので引っこめる（12/25 夜）
+  const foot = document.querySelector('.d9-foot__legal');
+  const atFoot = () => !!foot && foot.getBoundingClientRect().top < window.innerHeight;
+  const sync = () => cf?.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.5 && !onLabel() && !atFoot());
   window.addEventListener('scroll', sync, { passive: true });
   window.addEventListener('resize', sync, { passive: true });
   sync();
