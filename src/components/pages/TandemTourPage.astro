@@ -1,0 +1,302 @@
+---
+/**
+ * 三浦 ガイドツアー（/ride-with-us/・/en/ride-with-us/）。台帳 W283（12/25 夜 TAKE「後ろに乗るプランをサイトに実際に実装した場合…もうすぐ公開できるところまで」）・P27。
+ *   🔴 まだ表に出していない: 公開の印は scripts/tandem_public.mjs の TANDEM_PUBLIC（false の間は noindex・サイトマップなし・hreflang なし・どこからもリンクしない）。
+ *   🔴 法令の線（資料/20261217_法令の確認_料金の届け出とタンデム.md「後ろに乗るプランの道を全部探す」）:
+ *     ・商品は「ガイドの案内と撮影のツアー」。値段は案内と撮影の値段で、1つだけ（乗り方で変わらない）。
+ *     ・「運ぶ」「乗車料金」「送迎」「タクシー」と読める言い方をしない。見出しと meta は案内と撮影を主役にする（後ろの席は本文で言う）。
+ *     ・ガイドの資格の名前は、決まるまで画面に書かない（下の「公開の前に」の注）。
+ *   決まっている値は src/data/guidedTour.ts（3時間・13:00・1人の料金・5台）。予約の行き先は tourTarget（?class=chopper&plan=miura-guided-tour&hours=3）。
+ *   形は今ある部品だけ: トップ・THE RIDE の2列・道のりの線・写真の枠・3つのマス（src/styles/dest10.css＝行き先のページと同じ）／値段のカード（cpp10）／車両の棚（FleetTile）／
+ *     開く行（d8/D8Details）／地図（chopper/DestMap）／DM（d9/Ask）／下のバー（app/AppBar）。このファイルの CSS は地図の枠の大きさと値段の並びだけ（.rw-*）。
+ *   写真: 二人乗りの写真はサイトにある物（R0006463・run-p06）。ガイドとお客さんの写真が撮れたら差し替える。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/dest10.css';
+import AppIbtn from '../app/AppIbtn.astro';
+import AppBar from '../app/AppBar.astro';
+import AppCrumb from '../app/AppCrumb.astro';
+import AppTabs from '../app/AppTabs.astro';
+import AppBook from '../app/AppBook.astro';
+import BookButton from '../BookButton.astro';
+import FleetTile from '../chopper/FleetTile.astro';
+import DestMap from '../chopper/DestMap.astro';
+import D8Details from '../d8/D8Details.astro';
+import Picto from '../d9/Picto.astro';
+import Ask from '../d9/Ask.astro';
+import { bookingUrl } from '../../lib/booking';
+import { yen } from '../../data/prices';
+import { getVehicles } from '../../lib/microcms';
+import { frameLabel } from '../../data/frame';
+import { rs } from '../../lib/rs';
+import { TANDEM_PUBLIC, TOUR_BIKES, TOUR_START, TOUR_END, TOUR_HOURS, tourTarget, tourYen } from '../../data/guidedTour';
+import { isTandem } from '../../data/tandem';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+import { t } from '../../i18n/index';
+
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
+const price = yen(tourYen);
+const target = tourTarget(lang);
+const book = L('空いてる日を見る', 'CHECK OPEN DATES');   // W54: 予約へ行くボタンの字はサイトで1つ
+const short = `${price} / ${TOUR_HOURS}H`;
+
+const { contents: vehiclesRaw } = await getVehicles();
+const vehicles = vehiclesRaw
+  .filter((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden' && TOUR_BIKES.includes(v.slug) && isTandem(v.slug))
+  .map((v) => ({ slug: v.slug, name: v.name, base: v.base, kind: frameLabel(v.style, lang), img: v.thumbnail.url + '?w=800&q=80', imgW: v.thumbnail.width, imgH: v.thumbnail.height, price: null, status: v.status?.[0] || 'active' }));
+const nBikes = vehicles.length;
+
+const HERO = '/assets/chopper/promo/R0006463.webp';
+const hero = { src: HERO, srcset: rs(HERO), alt: L('チョッパーの後ろの席でふり返って笑う人', 'A passenger smiling back from the rear seat of a chopper') };
+const ride = { src: '/assets/after-run/d8/run-p06.webp', srcset: '/assets/after-run/d8/run-p06-800.webp 800w, /assets/after-run/d8/run-p06.webp 1067w', alt: L('海沿いの道を2人で走るチョッパー', 'Two people on one chopper on the coast road') };
+const cliff = { src: '/assets/dest/miura.webp', srcset: '/assets/dest/miura.webp 900w, /assets/dest/miura@1800.webp 1800w', alt: L('三浦の崖と海', 'Cliffs and the sea in Miura') };
+
+const tabs = [
+  { label: 'THE TOUR', href: '#tour' },
+  { label: 'THE ROUTE', href: '#route' },
+  { label: 'MACHINES', href: '#pick' },
+  { label: 'PRICE', href: '#price' },
+  { label: 'FAQ', href: '#faq' },
+];
+
+const facts = [
+  { i: 'clock', t: L(`${TOUR_START} に店を出て、${TOUR_END} に戻る3時間`, `Three hours: out at ${TOUR_START}, back at ${TOUR_END}`) },
+  { i: 'nolicense', t: L('免許がなくても参加できます', 'No license needed to join') },
+  { i: 'camera', t: L('撮影込み。ガイドが撮った写真をお渡しします', 'Photos included, taken by your guide') },
+  { i: 'person', t: L('ガイドは TSUGUMI か JOSE', 'Your guide: TSUGUMI or JOSE') },
+];
+
+/* 公開の前に: 立ち寄る場所が決まったら、3つ目に場所の名前を入れる（今は「三浦」だけ。中身は仮＝台帳 P27） */
+const way = [
+  { t: L(`${TOUR_START} 鎌倉の店`, `${TOUR_START} The shop`), s: L('ヘルメットを選び、乗り方を教わります', 'Pick a helmet and learn how to sit') },
+  { t: L('逗子・葉山', 'Zushi & Hayama'), s: L('海沿いの134号線を南へ', 'South on coastal Route 134') },
+  { t: L('三浦', 'Miura'), s: L('バイクを降りて、海を見ながら写真を', 'Off the bike for the sea and photos') },
+  { t: L('帰り道', 'The way back'), s: L('同じ海を、今度は左手に', 'The same sea, now on your left') },
+  { t: L(`${TOUR_END} 鎌倉の店`, `${TOUR_END} The shop`), s: L('店に戻ります', 'Back where you started') },
+];
+
+const included = [
+  { i: 'person', t: L('ガイドの案内', 'Your guide'), d: L('道と土地を知るスタッフが、出発から帰りまで一緒です。', 'A staff member who knows these roads is with you from start to finish.') },
+  { i: 'camera', t: L('撮影', 'Photos'), d: L('走っているところも、止まった場所でも撮ります。', 'On the move and at every stop.') },
+  { i: 'helmet', t: L('ヘルメットとグローブ', 'Helmet and gloves'), d: L('店でお貸しします。サイズは当日に合わせます。', 'We lend both at the shop and fit them on the day.') },
+];
+
+/* 公開の前に: 参加の条件（年齢・身長・体重・お酒）は決まっていない＝決まったら4つ目として足す。今は規約と FAQ にある事だけ */
+const before = [
+  { i: 'alert', t: L('服装', 'What to wear'), d: L('長袖・長ズボンに、スニーカーかブーツで。寒い日は上着も。', 'Long sleeves, long pants, and sneakers or boots. Bring a jacket on cold days.'), w: L('サンダルやハーフパンツでは参加できないことがあります。', 'We may turn you away in sandals or shorts.') },
+  { i: 'one', t: L('乗り方', 'How to sit'), d: L('足はステップに。グリップかガイドの腰につかまります。出発の前に店で練習します。', 'Feet on the pegs, hands on the grab strap or your guide\'s waist. We practice at the shop before leaving.') },
+  { i: 'bag', t: L('荷物', 'Your bags'), d: L('手荷物は店で預かります。貴重品はご自身でお持ちください。', 'Leave your bags at the shop. Keep your valuables with you.') },
+];
+
+const rain = [
+  { i: 'calendar', t: L('キャンセル', 'Cancellation'), d: L('5日以上前は無料です。5〜3日前は料金の50%、3〜1日前は70%、24時間を切ると100%です。', 'Free 5 or more days before. 5 to 3 days before: 50% of the price. 3 to 1 days before: 70%. Less than 24 hours before: 100%.') },
+  { i: 'alert', t: L('雨と荒天', 'Rain and storms'), d: L('鎌倉市に大雨・暴風などの警報が出た日と、店が荒天と判断した日は、当日でも無料で日を変えるか、全額返金で取り消せます。', 'On days with a weather warning for Kamakura, or days we judge unsafe, you can move your date for free or cancel for a full refund, even on the day.') },
+  { i: 'check', t: L('店が中止にしたとき', 'If we cancel'), d: L('全額を返金します。', 'You get a full refund.') },
+];
+
+const chopperUrl = localePath('/chopper', lang) + '/';
+const faq = [
+  { id: 'license', q: L('免許は要りますか？', 'Do I need a license?'), a: [L('要りません。運転はガイドがします。予約のときに名前を入れて、規約に同意するだけです。', 'No. Your guide does the riding. When you book, you enter your name and agree to the terms. That is all.')] },
+  { id: 'first', q: L('バイクに乗ったことがなくても大丈夫ですか？', 'I have never been on a motorcycle. Is that OK?'), a: [L('大丈夫です。出発の前に、乗り方とつかまる所をガイドが教えます。途中で休みたくなったら、ガイドに伝えてください。', 'Yes. Before you leave, your guide shows you how to sit and where to hold on. If you want a break along the way, just tell your guide.')] },
+  { id: 'photos', q: L('写真はもらえますか？', 'Do I get the photos?'), a: [L('はい。撮影は料金に入っています。ガイドが撮った写真をお渡しします。', 'Yes. Photos are part of the price. Your guide takes them and we hand them over to you.')] },
+  { id: 'group', q: L('2人で参加できますか？', 'Can two of us join?'), a: [L('1回の予約は1名です。お二人で来たいときは、Instagram の DM でご相談ください。', 'Each booking is for one person. If two of you want to come, message us on Instagram.')] },
+  { id: 'self', q: L('自分で運転したいときは？', 'What if I want to ride myself?'), a: [L(`大型二輪の免許があれば、チョッパーを借りて自分で走れます。<a class="d9-link" href="${chopperUrl}">CHOPPER のページ</a>をご覧ください。`, `With a full motorcycle license you can rent a chopper and ride it yourself. See the <a class="d9-link" href="${chopperUrl}">CHOPPER page</a>.`)] },
+  { id: 'meet', q: L('どこに、何時に行けばいいですか？', 'Where and when do we meet?'), a: [L(`鎌倉の店に、${TOUR_START} の15分前にお越しください。鎌倉駅から歩いて5分です。`, `At our Kamakura shop, 15 minutes before ${TOUR_START}. It is a 5-minute walk from Kamakura Station.`)] },
+];
+---
+
+<BaseLayout
+  title={L('三浦 ガイドツアー｜ガイドと走る3時間・撮影込み｜BEETLE RIDER 鎌倉', 'Miura Guided Tour: 3 Hours with a Guide, Photos Included｜BEETLE RIDER Kamakura')}
+  description={L(`鎌倉の店から三浦半島へ、ガイドの案内で走る3時間。免許がなくても参加できます。撮影込みで1人 ${price}。${TOUR_START} 出発。`, `Three hours from our Kamakura shop to the Miura Peninsula with a guide. No license needed. ${price} per person, photos included. Leaves at ${TOUR_START}.`)}
+  activePage="chopper" headerLogo="chopper" theme="paper" ogImage="/assets/dest/miura@1800.webp"
+  noindex={!TANDEM_PUBLIC} hreflang={TANDEM_PUBLIC}>
+
+  <div class="d9-wrap dp8-crumb"><AppCrumb items={[{ label: 'CHOPPER', href: chopperUrl }, { label: 'RIDE WITH US' }]} /></div>
+
+  {/* 1. トップ: 写真が主役。題は RIDE WITH US.（案内と一緒に走る）。予約のボタンと、値段へ行く字のリンク */}
+  <section class="dp8-top rw-top" aria-labelledby="rwTitle" data-bar-away>
+    <img class="dp8-top__img" src={hero.src} srcset={hero.srcset} sizes="100vw" alt={hero.alt} loading="eager" fetchpriority="high" />
+    <div class="d9-wrap dp8-top__in">
+      <p class="dp10-k">{L('三浦 ガイドツアー・3時間', 'MIURA GUIDED TOUR · 3 HOURS')}</p>
+      <h1 class="d8-h1 dp8-top__t" id="rwTitle">RIDE WITH US.</h1>
+      <p class="dp8-top__s">{L('免許がなくても、チョッパーで海へ。', 'No license? Come to the sea on a chopper anyway.')}</p>
+      <div class="dp8-top__go">
+        <AppBook target={target} lang={lang} data-book-at="tour-hero">{book}</AppBook>
+        <a class="d8-link dp8-top__l" href="#price">{L(`1人 ${price}・撮影込み`, `${price} per person, photos included`)}</a>
+      </div>
+    </div>
+  </section>
+
+  <AppTabs label={L('このページの中', 'On this page')} items={tabs} price={short} pin>
+    <AppBook target={target} lang={lang} small data-book-at="tour-tabs">{book}</AppBook>
+  </AppTabs>
+
+  {/* 2. THE TOUR: どんな3時間か。左に文と要点・右に写真・下に時間の流れ */}
+  {/* 公開の前に: ガイドの資格の名前が決まったら、要点の「ガイドは…」の行に入れる（例「ガイドは◯◯の資格を持つ TSUGUMI か JOSE」）。決まるまで資格とは書かない */}
+  <section class="d9-sec is-noline" id="tour" aria-labelledby="tour-t">
+    <div class="d9-wrap">
+      <div class="dp10-ride">
+        <div class="dp10-ride__b">
+          <h2 class="d9-h2" id="tour-t">THE TOUR.</h2>
+          <p class="dp10-ride__t">{L(
+            '鎌倉の店から三浦半島まで、ガイドと一緒に海沿いを走ります。運転はガイド。あなたは後ろの席で、チョッパーの音と風を楽しんでください。途中でバイクを降りて、ガイドがこの土地の話をし、写真を撮ります。',
+            'From our Kamakura shop to the Miura Peninsula, along the coast with your guide. The guide rides. You take the seat behind and enjoy the sound and the wind. Along the way you get off the bike, hear about the place from your guide, and have your photo taken.')}</p>
+          <ul class="dp10-facts">
+            {facts.map((f) => (<li><Picto name={f.i} /><span>{f.t}</span></li>))}
+          </ul>
+        </div>
+        <figure class="dp10-ride__ph">
+          <img src={ride.src} srcset={ride.srcset} sizes="(min-width: 1024px) 540px, 100vw" alt={ride.alt} loading="lazy" decoding="async" style="object-position:50% 34%" width="800" height="533" />
+        </figure>
+      </div>
+      <ol class="dp10-way" style={`--n:${way.length}`} aria-label={L('3時間の流れ', 'How the three hours go')}>
+        {way.map((w) => (<li><b>{w.t}</b><small>{w.s}</small></li>))}
+      </ol>
+    </div>
+  </section>
+
+  {/* 3. THE ROUTE: 地図（行き先の三浦のページと同じ部品）と、三浦の写真 */}
+  <section class="d9-sec" id="route" aria-labelledby="route-t">
+    <div class="d9-wrap">
+      <div class="d9-head">
+        <h2 class="d9-h2" id="route-t">THE ROUTE.</h2>
+        <p class="d9-lead">{L('海沿いの134号線を、半島の先へ。', 'Coastal Route 134, down the peninsula.')}</p>
+      </div>
+      <div class="dp10-spots">
+        <div class="rw-map"><DestMap place="miura" label={L('鎌倉から三浦までの道の地図', 'Map of the road from Kamakura to Miura')} /></div>
+        <figure class="dp10-shot">
+          <img src={cliff.src} srcset={cliff.srcset} sizes="(min-width: 1024px) 540px, 100vw" alt={cliff.alt} loading="lazy" decoding="async" style="object-position:50% 48%" width="800" height="1000" />
+          <figcaption><b>{L('三浦', 'Miura')}</b><span>{L('家が減って、畑と海が増えていきます。東京から近いのに、遠くまで来た気分になれる場所です。', 'Fewer houses, more fields and more sea. Close to Tokyo, yet it feels far away.')}</span></figcaption>
+        </figure>
+      </div>
+      <p class="d9-note dp10-note rw-note">{L('立ち寄る場所は、その日の天気と道の様子を見て、ガイドが決めます。', 'Your guide picks the stops on the day, by the weather and the road.')}</p>
+    </div>
+  </section>
+
+  {/* 4. 車両: 後ろの席がある車両（行き先のページ・/chopper/ と同じ棚） */}
+  <section class="d9-sec dp8-pick" id="pick" aria-labelledby="pick-t" data-bar-away>
+    <div class="d9-wrap">
+      <div class="d9-head dp10-h">
+        <div><h2 class="d9-h2" id="pick-t">THE MACHINES.</h2><p class="d9-lead">{L(`後ろの席がある${nBikes}台。その日の1台は、店が選びます。`, `${nBikes} bikes with a rear seat. We pick yours on the day.`)}</p></div>
+        <div class="dp8-pick__ctl">
+          <span class="dp8-pick__n" data-shelf-count="dpBikes" aria-hidden="true"><b>1</b> <span>/ {nBikes}</span></span>
+          <AppIbtn icon="left" label={L('前へ', 'Previous')} data-prev="dpBikes" class="dp8-pick__arr" />
+          <AppIbtn icon="chev" label={L('次へ', 'Next')} data-next="dpBikes" class="dp8-pick__arr" />
+        </div>
+      </div>
+      <ul class="app-shelf dp8-pick__sh" data-shelf="dpBikes" aria-label={L('車両の一覧', 'Our bikes')} tabindex="0">
+        {vehicles.map((v) => <FleetTile v={v} lang={lang} shelf="app" price={false} />)}
+      </ul>
+      <div class="dp8-pick__bar" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  {/* 5. PRICE: 値段は1つ（案内と撮影の値段）。カードは /chopper/ と同じ形。下に含まれる物3つ */}
+  <section class="d9-sec" id="price" aria-labelledby="price-t">
+    <div class="d9-wrap">
+      <div class="d9-head">
+        <h2 class="d9-h2" id="price-t">PRICE.</h2>
+        <p class="d9-lead">{L('ガイドの案内と撮影の料金です。1人の料金で、税込みです。', 'The price is for your guide and the photos. Per person, tax included.')}</p>
+      </div>
+      <ul class="cpp10__days dp10-plans rw-plan">
+        <li>
+          <BookButton target={target} class="cpp10__c is-rec" data-book-at="tour-price">
+            <span class="cpp10__k"><b>{TOUR_HOURS}</b> HOURS</span>
+            <span class="cpp10__n">{L(`三浦 ガイドツアー・${TOUR_START} 出発`, `Miura Guided Tour, leaves at ${TOUR_START}`)}</span>
+            <span class="cpp10__p">{price}</span>
+            <span class="cpp10__go"><span>{L('空いてる日を見る', 'Check open dates')}</span><i aria-hidden="true">→</i></span>
+          </BookButton>
+        </li>
+      </ul>
+      <ul class="dp10-road">
+        {included.map((r) => (<li><Picto name={r.i} size={48} /><div><h3>{r.t}</h3><p>{r.d}</p></div></li>))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 6. 来る前に: 着て来る物・乗り方・荷物 */}
+  <section class="d9-sec" id="before" aria-labelledby="before-t">
+    <div class="d9-wrap">
+      <div class="d9-head">
+        <h2 class="d9-h2" id="before-t">BEFORE YOU COME.</h2>
+        <p class="d9-lead">{L('当日までに知っておくこと。', 'What to know before the day.')}</p>
+      </div>
+      <ul class="dp10-road">
+        {before.map((r) => (<li><Picto name={r.i} size={48} /><div><h3>{r.t}</h3><p>{r.d}</p>{r.w && <p class="dp10-road__w">{r.w}</p>}</div></li>))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 7. 雨とキャンセル: チョッパーと同じ決まり（予約システムの cp-chopper-2026・FAQ の文と同じ） */}
+  <section class="d9-sec" id="rain" aria-labelledby="rain-t">
+    <div class="d9-wrap">
+      <div class="d9-head">
+        <h2 class="d9-h2" id="rain-t">RAIN &amp; CANCELLATION.</h2>
+        <p class="d9-lead">{t(lang, 'common.freeCancelChopper')}{L('。', '.')}</p>
+      </div>
+      <ul class="dp10-road">
+        {rain.map((r) => (<li><Picto name={r.i} size={48} /><div><h3>{r.t}</h3><p>{r.d}</p></div></li>))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 8. FAQ */}
+  <section class="d9-sec" id="faq" aria-labelledby="faq-t">
+    <div class="d9-wrap">
+      <div class="d9-head">
+        <h2 class="d9-h2" id="faq-t">FAQ.</h2>
+        {!en && <p class="d9-lead">よくある質問</p>}
+      </div>
+      <div class="d8-dets">
+        {faq.map((f) => (<D8Details title={f.q} id={`faq-${f.id}`}>{f.a.map((p) => <p set:html={p} />)}</D8Details>))}
+      </div>
+      <div class="rw-go">
+        <AppBook target={target} lang={lang} data-book-at="tour-faq">{book}</AppBook>
+        <p class="d9-note">{L(`${TOUR_HOURS}時間 ${price}。${t(lang, 'common.freeCancelChopper')}。`, `${price} for ${TOUR_HOURS} hours. ${t(lang, 'common.freeCancelChopper')}.`)}</p>
+      </div>
+    </div>
+  </section>
+
+  {/* 9. DM */}
+  <Ask lang={lang} links={{ price: '#price', avail: bookingUrl(target), access: localePath('/access', lang) + '/' }} dms={['chopper']} joined />
+
+  <AppBar label={L('予約', 'Booking')} name="GUIDED TOUR" price={short}>
+    <AppBook target={target} lang={lang} data-book-at="tour-bar">{book}</AppBook>
+  </AppBar>
+
+  <style is:global>
+    /* このページだけの並べ方（部品の形は dest10.css・d10a.css・d9.css のまま） */
+    .rw-top .dp8-top__img { object-position: 50% 42%; }
+    .rw-map { aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--br-r-photo); box-shadow: inset 0 0 0 1px var(--br-line); }
+    .rw-note { margin-top: 18px; }
+    .rw-plan { margin-bottom: 28px; }
+    .rw-go { display: grid; gap: 12px; justify-items: start; margin-top: 32px; }
+    .rw-go .d9-note { margin: 0; }
+    #faq .d8-det__a p { margin: 0 0 12px; }
+    #faq .d8-det__a p:last-child { margin-bottom: 0; }
+    @media (max-width: 767px) { .rw-go { justify-items: stretch; } .rw-top .dp8-top__img { object-position: 46% 40%; } }
+    @media (min-width: 1024px) {
+      .rw-map { aspect-ratio: auto; min-height: 460px; }
+      .rw-plan { grid-template-columns: minmax(0, 560px); }
+    }
+  </style>
+  <script>
+    /* 車両の棚の進みの線（行き先のページと同じ） */
+    (() => {
+      const sh = document.querySelector<HTMLElement>('[data-shelf="dpBikes"]');
+      const bar = document.querySelector<HTMLElement>('.dp8-pick__bar');
+      if (!sh || !bar) return;
+      const paint = () => {
+        const max = sh.scrollWidth - sh.clientWidth;
+        bar.style.setProperty('--seen', (sh.scrollWidth > 0 ? Math.min(1, sh.clientWidth / sh.scrollWidth) : 1).toFixed(4));
+        bar.style.setProperty('--at', (max > 0 ? Math.max(0, Math.min(1, sh.scrollLeft / max)) : 0).toFixed(4));
+      };
+      sh.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+      window.addEventListener('resize', paint);
+      window.addEventListener('load', paint);
+      paint();
+    })();
+  </script>
+</BaseLayout>

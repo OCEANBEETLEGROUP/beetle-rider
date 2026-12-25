@@ -32,4 +32,5 @@ export const LANGS = [
   { code: 'ar', tag: 'ar', book: 'ar', name: 'العربية', en: 'Arabic', s: 'AR', jl: 1, rtl: 1, og: 'ar_AR' },
 ];
 /** 訳さないページ（英語のまま /en/ へ送る）: 部品の見本だけ。規約3ページと BEETLE RUN も訳す（W256・12/24 TAKE「規約なども同様に」。正式な文は日本語とページに書く） */
-export const EN_ONLY = ['d8-kit', 'd9-kit', 'd4-kit'];
+// 12/26 W283: 三浦 ガイドツアー（ride-with-us）は日本語と英語だけ。29言語の訳を入れたら外す（scripts/tandem_public.mjs の 4）
+export const EN_ONLY = ['d8-kit', 'd9-kit', 'd4-kit', 'ride-with-us'];

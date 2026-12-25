@@ -59,6 +59,8 @@ interface Props {
    * 第2波の係がページを紙の地に組み直したら、そのページで theme="paper" を渡す（ここの表に足してもよい）。BEETLE RUN は 'deep' のまま
    */
   theme?: 'paper' | 'deep';
+  /** false = hreflang を出さない（まだ表に出していないページ・W283） */
+  hreflang?: boolean;
 }
 
 const {
@@ -71,6 +73,7 @@ const {
   ogImage,
   noindex = false,
   theme: themeProp,
+  hreflang = true,
 } = Astro.props;
 
 // d8: 紙の地のページ（言語の /en を外した道）。ここに無いページは前の深い赤茶の地（t-deep）
@@ -326,10 +329,10 @@ const websiteLd = {
   <script src="/utm-tracker.js" defer></script>
 
   {/* i18n (absolute URLs required for hreflang) */}
-  {alternates.map((a) => <link rel="alternate" hreflang={a.tag} href={`https://beetlerider.com${a.path}`} />)}
+  {hreflang && alternates.map((a) => <link rel="alternate" hreflang={a.tag} href={`https://beetlerider.com${a.path}`} />)}
   {/* x-default は英語版を指す（2026-08-10）。指名検索の実測で US/AU/CA の brand クリック33件が
        日本語トップに着地していたため。日本語話者は hreflang="ja" で従来どおり / に誘導される。 */}
-  <link rel="alternate" hreflang="x-default" href={`https://beetlerider.com${lang === 'en' ? Astro.url.pathname : '/en' + (Astro.url.pathname === '/' ? '/' : Astro.url.pathname)}`} />
+  {hreflang && <link rel="alternate" hreflang="x-default" href={`https://beetlerider.com${lang === 'en' ? Astro.url.pathname : '/en' + (Astro.url.pathname === '/' ? '/' : Astro.url.pathname)}`} />}
 
   {/* JSON-LD Structured Data */}
   <script type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
