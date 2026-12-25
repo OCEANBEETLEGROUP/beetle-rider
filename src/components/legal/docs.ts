@@ -59,8 +59,8 @@ export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokus
  *  2026-12-21（台帳 W27「規約は任せるよ」）: 特商法と重要事項を版1（d6 の書き直しの案＋I9・M50 の2行）の日に。プライバシーは変えていないので 12-18 のまま */
 export const LEGAL_UPDATED: Record<LegalKey, string> = {
   privacy: '2026-12-21', // 12/21: 免許証・旅券の写しの収集・目的・保存を足した（TAKE「パスポートとか免許証をコピーできない…ってことはないよね？」）
-  tokushoho: '2026-12-21',
-  important: '2026-12-21',
+  tokushoho: '2026-12-25',
+  important: '2026-12-25',
 };
 
 // ---- どのページにも出る事実（元の3ページで同じ値） -------------------------------------------
@@ -116,11 +116,44 @@ const CANCEL_EBIKE_JA: Table = { cap: 'E-BIKE・E-MOPED', kind: 'ebike', head: [
 const cancelChopperJa = (cap: string): Table => ({ cap, kind: 'chopper', head: ['タイミング', 'キャンセル料'], rows: [['5日より前<span class="nw">（120時間以上前）</span>', '無料'], ['5〜4日前<span class="nw">（120〜72時間前）</span>', '料金の50%'], ['3〜2日前<span class="nw">（72〜24時間前）</span>', '料金の70%'], ['24時間を切ってから', '料金の100%']] });   // 2026-12-21 W27: 予約システムの段の名前（版1・決めること #31）
 // 荒天（2026-12-17 site-copy）: 台帳 3 章の 18（TAKE 12/16 OK）と P19。予約システムは鎌倉市に警報・特別警報が出た日（気象庁）と店が付けた日に「荒天の印」を付け、
 // その日にかかる予約は当日でも日の変更が無料・取り消しは全額返金（予約システム cancellation.ts・change.ts・weather.ts）。店の中止（weather）も全額返金
-const WEATHER_JA = '<strong>荒天時：</strong>鎌倉市に大雨・暴風などの警報が出た日、または当店が荒天と判断した日のご予約は、当日でも無料で日にちを変更するか、<span class="nw">全額返金</span>でキャンセルできます。当店の判断で催行を中止した場合も<span class="nw">全額返金</span>いたします。';
+// 2026-12-25 TAKE 追加106（台帳 W273）: 雨の予報・荒天の日・日付の変更。予約システムの規約の版2（seeds/launch/0160_terms_v2.sql）と同じ文。数字を変えるときは両方
+const CHANGE_JA: Block[] = [
+  { t: 'p', html: '<strong>日付の変更</strong>（空いている日へ。長さを変えるときは料金の差額があります）' },
+  { t: 'list', items: [
+    'E-BIKE・E-MOPED：24時間前までは何回でも無料。24時間前〜2時間前は1回まで無料。それ以外は料金の100%',
+    'チョッパー：5日前（120時間前）までは何回でも無料。5日前〜24時間前は1回まで無料、2回目からは上のキャンセル料と同じ率。24時間を切ってからは料金の100%',
+    'キャンセル料がかかる時期に日付を変えたご予約は、そのあとキャンセルするときの率が、変えた時点の率を下回りません。',
+  ] },
+];
+const WEATHER_JA: Block[] = [
+  { t: 'p', html: '<strong>雨・荒天のとき</strong>' },
+  { t: 'list', items: [
+    '<strong>雨の予報：</strong>前日17時以降の気象庁の発表で、ご利用時間（連泊は1日目の開始から18時まで）の半分以上が雨の予報で、降水確率が60%以上のときは、受け取りの時刻まで<span class="nw">無料で日にちを変更</span>できます。対象のご予約には前日にメールでお知らせします。小雨や短い時間だけの雨の予報は対象になりません。この変更をしたあとは、お客様のご都合でキャンセルしても返金はありません。新しい日も前日に雨の予報になったときは、もう一度無料で変更できます。',
+    '<strong>警報：</strong>鎌倉市に大雨・暴風などの警報が出た日のご予約は、当日でも無料で日にちを変更するか、<span class="nw">全額返金</span>でキャンセルできます。',
+    '<strong>荒天で店を閉める日：</strong>日帰りは<span class="nw">全額返金</span>します。連泊は、1日目にあたるときは次の営業日からの開始に変更し（その次の営業日からも選べます）、短くなった分を返金します。返却日にあたるときはその日の分を返金し、返却日を次の営業日まで延ばします（追加の料金はかかりません）。途中の日にあたるときは、そのままご利用いただけます。ご利用いただける日が残らないときは、全額返金します。',
+    '上のほか、当店の判断で催行を中止した場合も<span class="nw">全額返金</span>いたします。',
+  ] },
+];
 // 英語は重要事項説明の英語の文（元のページ）。「5 と 3 days」の間のダッシュだけ「5 to 3 days」に
 const CANCEL_EBIKE_EN: Table = { cap: 'E-BIKE and E-MOPED', kind: 'ebike', head: ['When you cancel', 'Cancellation fee'], rows: [['24 hours or more before', 'Free'], ['Less than 24 hours before', '100% of the rental fee']] };
 const CANCEL_CHOPPER_EN: Table = { cap: 'Chopper', kind: 'chopper', head: ['When you cancel', 'Cancellation fee'], rows: [['More than 5 days before <span class="nw">(120 h or more)</span>', 'Free'], ['5 to 4 days before <span class="nw">(120 to 72 h)</span>', '50% of the rental fee'], ['3 to 2 days before <span class="nw">(72 to 24 h)</span>', '70% of the rental fee'], ['Less than 24 hours before', '100% of the rental fee']] };   // 2026-12-21 W27: 版1
-const WEATHER_EN = '<strong>Severe weather:</strong> For a booking on a day when a weather warning (heavy rain, storm or similar) has been issued for Kamakura City, or on a day we judge to be severe weather, you may change the date free of charge or cancel for a <span class="nw">full refund</span>, even on the day itself. If we cancel the rental at our own discretion, we will also refund you in full.';
+const CHANGE_EN: Block[] = [
+  { t: 'p', html: '<strong>Date changes</strong> (to an available day; a price difference applies if you change the length)' },
+  { t: 'list', items: [
+    'E-BIKE and E-MOPED: free as often as you like until 24 hours before, and free once from 24 to 2 hours before. Otherwise, 100% of the rental fee',
+    'Chopper: free as often as you like until 5 days (120 h) before. From 5 days to 24 hours before, free once; from the second change, the same rate as the cancellation fee above. Less than 24 hours before, 100% of the rental fee',
+    'If you change the date at a time when a cancellation fee applies, the rate for a later cancellation will not go below the rate at the time of that change.',
+  ] },
+];
+const WEATHER_EN: Block[] = [
+  { t: 'p', html: '<strong>Rain and severe weather</strong>' },
+  { t: 'list', items: [
+    '<strong>Rain forecast:</strong> If the Japan Meteorological Agency forecast issued at or after 5 pm on the day before shows rain, with a 60% or higher chance of precipitation, for at least half of your rental time (for multi-day rentals, from the start until 6 pm on the first day), you may <span class="nw">change the date free</span> of charge until your pick-up time. We will email you the day before if your booking qualifies. Light rain and short showers do not qualify. After this change, there is no refund if you cancel for your own reasons. If rain is forecast again the day before your new date, you may change it free of charge once more.',
+    '<strong>Weather warnings:</strong> For a booking on a day when a warning (heavy rain, storm or similar) has been issued for Kamakura City, you may change the date free of charge or cancel for a <span class="nw">full refund</span>, even on the day itself.',
+    '<strong>Days we close for severe weather:</strong> Day rentals are refunded in full. For multi-day rentals: if it is your first day, your booking starts on our next open day instead (you may also choose the open day after that) and we refund the difference for the shorter rental; if it is your return day, we refund that day and extend your return to our next open day at no extra charge; if it is a day in between, your rental continues as planned. If no rental days remain, we refund you in full.',
+    'If we cancel the rental at our own discretion for any other reason, we will also <span class="nw">refund you in full</span>.',
+  ] },
+];
 
 // =====================================================================================
 // プライバシーポリシー
@@ -299,7 +332,7 @@ const tokushohoJa: LegalDoc = {
       ] },
       { id: 'cancel', k: 'キャンセルポリシー', blocks: [
         { t: 'tables', tables: [CANCEL_EBIKE_JA, cancelChopperJa('CHOPPER')] },
-        { t: 'p', html: WEATHER_JA },
+        ...CHANGE_JA, ...WEATHER_JA,
       ] },
       { id: 'refund', k: '返品・返金について', blocks: [
         { t: 'p', html: 'サービスの性質上、<strong>ご利用後の返金には応じられません。</strong>キャンセルについては上記キャンセルポリシーに準じます。' },
@@ -361,7 +394,7 @@ const tokushohoEn: LegalDoc = {
       ] },
       { id: 'cancel', k: 'Cancellation policy', blocks: [
         { t: 'tables', tables: [CANCEL_EBIKE_EN, { ...CANCEL_CHOPPER_EN, cap: 'CHOPPER' }] },
-        { t: 'p', html: WEATHER_EN },
+        ...CHANGE_EN, ...WEATHER_EN,
       ] },
       { id: 'refund', k: 'Returns & refunds', blocks: [
         { t: 'p', html: 'Due to the nature of the service, <strong>no refund can be given once the service has been used.</strong> Cancellations are subject to the cancellation policy above.' },
@@ -428,7 +461,7 @@ const importantJa: LegalDoc = {
     ] }] },
     { id: 'cancel', title: '4. キャンセルポリシー', blocks: [
       { t: 'tables', tables: [CANCEL_EBIKE_JA, cancelChopperJa('チョッパー')] },
-      { t: 'p', html: WEATHER_JA },
+      ...CHANGE_JA, ...WEATHER_JA,
     ] },
     { id: 'accident', title: '5. 事故・故障時の対応', blocks: [{ t: 'list', items: [
       '事故が起きた場合は、<strong>必ず警察（110）と当店にご連絡</strong>ください。',
@@ -489,7 +522,7 @@ const importantEn: LegalDoc = {
     ] }] },
     { id: 'cancel', title: '4. Cancellation Policy', blocks: [
       { t: 'tables', tables: [CANCEL_EBIKE_EN, CANCEL_CHOPPER_EN] },
-      { t: 'p', html: WEATHER_EN },
+      ...CHANGE_EN, ...WEATHER_EN,
     ] },
     { id: 'accident', title: '5. Accidents &amp; Breakdowns', blocks: [{ t: 'list', items: [
       'In the event of an accident, <strong>you must contact both the police (110) and our shop.</strong>',
