@@ -29,4 +29,4 @@ Leave Kamakura at dusk and head north to Yokohama. Pass the Minato Mirai ferris 
 
 This is not a road to blitz on a sportbike. Rolling it slow on a V-twin is the whole point: neon flowing overhead, the exhaust note echoing off the elevated concrete. As a machine for *feeling* Tokyo at night, nothing else comes close.
 
-Full route and spots on the [SHUTO NIGHT RUN page](/en/night-run/).
+Full route and spots on the [TOKYO NIGHT RUN page](/en/night-run/).

@@ -38,7 +38,7 @@ China (mainland), Vietnam, Indonesia, Brazil, Russia and several other countries
 
 ## Check Yourself in 10 Seconds
 
-We built a [license checker on our FAQ page](/en/faq/): pick your country, see your documents. When in doubt, DM us on Instagram (@beetlerider_japan) with your country and license type; we confirm within a day.
+We built a [license checker on our FAQ page](/en/faq/): pick your country, see your documents.
 
 ## One Last Thing
 

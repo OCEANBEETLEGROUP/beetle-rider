@@ -20,7 +20,7 @@ Japan recognizes an International Driving Permit issued under the **1949 Geneva 
 2. **Your home license**: the physical original
 3. **Your passport**
 
-Some countries never issued the 1949 version: Germany, France, Switzerland, Belgium, Monaco and Taiwan among them. You're not shut out: an official Japanese translation of your license works instead, and we've had plenty of German and Swiss riders come through on exactly that. The [full breakdown is here](/en/journal/japan-license-idp-guide/).
+Some countries never issued the 1949 version: Germany, France, Switzerland, Belgium, Monaco and Taiwan. You're not shut out: an official Japanese translation of your license works instead, and we've had plenty of German and Swiss riders come through on exactly that. The [full breakdown is here](/en/journal/japan-license-idp-guide/).
 
 Sort this out at home. It's the only part of the trip you can't fix once you've landed.
 
@@ -29,7 +29,7 @@ Sort this out at home. It's the only part of the trip you can't fix once you've 
 Every machine in the garage is a one-off custom chopper. Not a rental-fleet commuter with a sticker on the tank.
 
 - **Evolution Sportster 883, ’88 to ’99.** Among the more manageable Harleys, and easy enough to live with day to day.
-- **Hardtail rigids.** Rear suspension removed, the whole bike resolving into a single line. You feel the road. That's the point.
+- **Hardtail rigids.** Rear suspension removed, the whole bike resolving into a single line. You feel the road. That's the point. RILEY is the one exception: it has rear suspension.
 - **Named builders, named painters.** Each bike credits the people who made it. If you want the background on why Japan builds these the way it does, we wrote [a piece on it](/en/journal/japanese-chopper-culture/).
 
 You will not see another one of these on the road. That's not marketing. They're one-offs.
@@ -51,7 +51,7 @@ If you take the bike for more than a day, the other direction is worth it too: *
 The site, the booking, the paperwork, the briefing: all of it in English. No Japanese needed at any point, and no Japanese phone number or address required.
 
 - **Day rides from ¥28,000.** Multi-day gets cheaper per day the longer you ride (2 days ¥64,000, 14 days ¥322,000).
-- **5 or more days before: free cancellation** (5 to 3 days before: 50% of the rental fee; 3 to 1 days before: 70% of the rental fee; less than 24 hours before: 100% of the rental fee), so booking early costs you nothing.
+- **5 or more days before: free cancellation** (5 to 4 days before: 50% of the rental fee; 3 to 2 days before: 70% of the rental fee; less than 24 hours before: 100% of the rental fee), so booking early costs you nothing.
 - **Book before you fly**: partly for availability on weekends, mostly because the IDP has to be issued at home anyway.
 
 ## A Day, Start to Finish

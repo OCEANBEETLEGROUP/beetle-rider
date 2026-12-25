@@ -25,4 +25,4 @@ You don't need a full day. Our favorite version of this is the **2-hour plan lea
 
 The ten minutes back along the Zaimokuza shoreline, with street lights flickering on over the water, is secretly the best part of this route. Lights on, keep left, take it slow ([riding rules here](/en/ebike-rules/)).
 
-Sunset time swings widely with the seasons. Check it before you book, and count back two hours.
+Sunset time swings widely with the seasons. Check it before you book, and count back two hours. The shop closes at 18:00, so you can wait for the sunset itself from mid-October to around February. In spring and summer, ride in the late-afternoon light and be back by 18:00.

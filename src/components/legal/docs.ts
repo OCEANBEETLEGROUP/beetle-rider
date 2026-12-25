@@ -18,7 +18,7 @@
  *
  *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
  */
-import { chopperDay, ebikePlans, extras, chopperLongStay, yen } from '../../data/prices'; // sys-prices
+import { chopperDay, ebikePlans, mopedPlans, extras, chopperLongStay, yen } from '../../data/prices'; // sys-prices
 import { STORE } from '../../data/store'; // d9（12/22 夜・W87）: 店の住所と電話は store.ts の1か所から
 import { tandemNames, tandemNamesEn } from '../../data/tandem';
 const EB_NAME: Record<string, string> = { quick: 'QUICK RIDE', cruise: 'CRUISE RIDE', allday: 'ALL DAY' };
@@ -313,12 +313,13 @@ const tokushohoJa: LegalDoc = {
         { t: 'p', html: 'チョッパーと E-BIKE のページに<strong>税込価格</strong>で表示しています。' },
         { t: 'tables', tables: [
           { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? '18:00 まで（受け取りは 13:30 まで）' : `${p.hours}時間`]) }, // sys-prices: 値段は予約システムの値
+          { cap: 'E-MOPED', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: mopedPlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? '18:00 まで（受け取りは 13:30 まで）' : `${p.hours}時間`]) },
           { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_JA[i], yen(d.yen)]) },
         ] },
         { t: 'note', html: `※ MULTI-DAY（連泊）プランあり。${chopperLongStay.fromDay}日目からは1日 +${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。詳細は各車両ページをご確認ください。` },   // M52（12/22）
         { t: 'list', items: [TANDEM_JA] },
       ] },
-      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE・E-MOPED：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
       { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
         '<strong>事前オンライン決済</strong>（本サイトの予約画面で予約し、クレジットカードで決済）',   // 2026-12-17 site-copy: 新しい予約システムへの切り替え（予約の決済は台帳 3 章の 4・M15）
         '店舗でのオプション追加分は現地決済が可能です。',
@@ -375,12 +376,13 @@ const tokushohoEn: LegalDoc = {
         { t: 'p', html: 'Prices are shown <strong>including tax</strong> on the chopper and E-BIKE pages.' },
         { t: 'tables', tables: [
           { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? 'Until 18:00 (pick-up by 13:30)' : `${p.hours} hours`]) },
+          { cap: 'E-MOPED', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: mopedPlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? 'Until 18:00 (pick-up by 13:30)' : `${p.hours} hours`]) },
           { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_EN[i], yen(d.yen)]) },
         ] },
         { t: 'note', html: `MULTI-DAY plans are also available. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days). See each vehicle page for details.` },   // M52（12/22）
         { t: 'list', items: [TANDEM_EN] },
       ] },
-      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the vehicle with the tank filled to 90% (filling it to the brim makes it overflow). If it is below that level, a flat charge of ${yen(extras.chopperFuelFlat)} applies`] }] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE and E-MOPED: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the vehicle with the tank filled to 90% (filling it to the brim makes it overflow). If it is below that level, a flat charge of ${yen(extras.chopperFuelFlat)} applies`] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
         '<strong>Advance online payment</strong> (book on the booking page of this site and pay by credit card)',
         'Extras added at the shop can be paid for at the shop.',

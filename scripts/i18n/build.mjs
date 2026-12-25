@@ -7,6 +7,9 @@ import { LANGS, EN_ONLY } from './langs.mjs';
 const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : f === 'index.html' ? [p] : []; });
 const pages = files('dist/en').map((f) => f.slice(8)).filter((f) => !EN_ONLY.includes(f.split('/')[0]));
 const src = pages.map((f) => { const html = readFileSync('dist/en/' + f, 'utf8'); return { f, html, us: units(html).sort((a, b) => a.start - b.start) }; });
+// 構造化データ（FAQ の答えなど）は印の無い字だけなので、太字や改行のある文は字だけで引けるようにする（引けないと英語のまま残っていた・12/25 夜）
+const bald = (t) => t.replace(/<\/?\d+\/?>/g, '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, '');
+const byText = new Map(); for (const pg of src) for (const u of pg.us) if (u.k === 'html' && u.tags?.length) byText.set(bald(u.key), u.key);
 const only = process.argv[2]?.split(',');
 const enOnly = new RegExp(`^(${EN_ONLY.join('|')})(/|$)`);
 const smap = [];
@@ -20,6 +23,10 @@ for (const L of LANGS) {
   const path = (p) => (enOnly.test(p) ? null : `/${L.code}/${p}`);   // p＝/en/ の後ろ
   const str = (v) => { if (/^\/en\//.test(v)) return path(v.slice(4)) ?? v; const [k, y] = cut(v); const t = look(k); return t ? fill(t, y) : v; };
   const strip = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  // 構造化データの答え: ページでは段落ごとに分かれている文が1つにつながっているので、そのまま無ければ文の切れ目で分けて引く
+  const seg = (v) => { const one = seg1(v); if (one) return one;
+    for (const m of [...v.matchAll(/[.!?] (?=[A-Z])/g)].reverse()) { const a = seg1(v.slice(0, m.index + 1)); if (a) { const b = seg(v.slice(m.index + 2)); if (b) return `${a} ${b}`; } } return null; };
+  const seg1 = (v) => { const [k, y] = cut(v); const t = look(k) ?? look(byText.get(bald(k)) ?? ''); return t ? strip(fill(t.replace(/<\d+\/>/g, ' '), y)) : null; };
   let miss = 0;
   for (const pg of src) {
     let out = '', at = 0;
@@ -27,7 +34,7 @@ for (const L of LANGS) {
       if (u.start < at) continue;
       let r = null;
       if (u.k === 'json') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => str(v))).replace(/</g, '\\u003c');
-      else if (u.k === 'ld') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => { if (v.startsWith('https://beetlerider.com/en/')) return 'https://beetlerider.com' + (path(v.slice(27)) ?? v.slice(23)); const [k, y] = cut(v); const t = look(k); return t ? strip(fill(t, y)) : v; })).replace(/</g, '\\u003c');
+      else if (u.k === 'ld') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => { if (v.startsWith('https://beetlerider.com/en/')) return 'https://beetlerider.com' + (path(v.slice(27)) ?? v.slice(23)); return seg(v) ?? v; })).replace(/</g, '\\u003c');
       else { const t = look(u.key); r = t ? render(u, t, look) : u.tags?.some((x) => x.at?.length) ? render(u, u.key, look) : null; if (t && r === null) miss++; if (L.rtl && !t) r = ltr(u) ?? r; }
       if (r === null) continue;
       out += pg.html.slice(at, u.start) + r; at = u.end;
@@ -41,6 +48,7 @@ for (const L of LANGS) {
         .replace(/(\/(?:book|manage)(?:\/|\?)[^"]*?lang=)en\b/g, `$1${L.book}`).replace(/ lang="en"(?=[^>]*(?:bokunButton|d9-bar__pick))/, ''))
       .replace(/(<link rel="canonical" href="https:\/\/beetlerider\.com)\/en\//, `$1/${L.code}/`)
       .replace(/(<meta property="og:url" content="https:\/\/beetlerider\.com)\/en\//, `$1/${L.code}/`)
+      .replace(/(<meta property="og:locale" content=")en_US/, `$1${L.og}`)
       .replace(/<details[^>]*data-loc[\s\S]*?<\/details>/g, (d) => d.replace(/aria-label="Language: [^"]*"/, `aria-label="Language: ${L.name}"`).replace(/(<span class="d9-loc__s"[^>]*>)EN(<)/, `$1${L.s}$2`).replace(/ aria-current="true"/, '').replace(`data-c="${L.code}"`, `data-c="${L.code}" aria-current="true"`));
     const o = `dist/${L.code}/${pg.f}`; mkdirSync(dirname(o), { recursive: true }); writeFileSync(o, out);
     if (!/name="robots" content="noindex/.test(out)) smap.push(`https://beetlerider.com/${L.code}/${pg.f.replace(/index\.html$/, '')}`);

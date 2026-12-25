@@ -83,7 +83,9 @@ const altUrl = alternateUrl(Astro.url);
 const altLang = lang === 'ja' ? 'en' : 'ja';
 // U9（12/24）: ほかの29言語のページは、組み立てのあと scripts/i18n/build.mjs が英語のページから作る。hreflang はここで全部並べる（日本語と英語だけのページは2つ）
 const bare = pathNoLang;
-const alternates = [{ tag: 'ja', path: bare }, { tag: 'en', path: `/en${bare}` }, ...(EN_ONLY.includes(bare.split('/')[1]) ? [] : LANGS.map((l) => ({ tag: l.tag, path: `/${l.code}${bare}` })))].filter((a) => a.tag !== 'ja' || !/^\/beetle-run/.test(bare));
+// 404 は「無いページ」に出る紙＝正しい URL もほかの言語の版も無い（canonical・hreflang を出さない・12/25 夜）
+const is404 = /^\/404\/?$/.test(bare);
+const alternates = is404 ? [] : [{ tag: 'ja', path: bare }, { tag: 'en', path: `/en${bare}` }, ...(EN_ONLY.includes(bare.split('/')[1]) ? [] : LANGS.map((l) => ({ tag: l.tag, path: `/${l.code}${bare}` })))].filter((a) => a.tag !== 'ja' || !/^\/beetle-run/.test(bare));
 // ブラウザの中の仕掛けが書く言葉（値段の計算・質問の数・車両の札）。ここに置けば、ほかの言語のページでも訳した言葉が出る
 const T = (ja: string, en: string) => (lang === 'ja' ? ja : en);
 const jsText = {
@@ -246,7 +248,7 @@ const websiteLd = {
   {noindex && <meta name="robots" content="noindex">}
 
   {/* Canonical (always apex domain to prevent www/pages.dev duplicates) */}
-  <link rel="canonical" href={canonicalUrl}>
+  {!is404 && <link rel="canonical" href={canonicalUrl}>}
 
   {/* Favicon (Google search results require square, min 48x48)
        E-BIKE系ページ=E-BIKEロゴのB(ピンク)、他=BEETLE RIDERの赤B。全て透明背景（TAKE指示 2026-07-10） */}
@@ -271,6 +273,7 @@ const websiteLd = {
   <meta property="og:image" content={ogImageUrl}>
   <meta property="og:url" content={ogUrl}>
   <meta property="og:site_name" content="BEETLE RIDER">
+  <meta property="og:locale" content={lang === 'ja' ? 'ja_JP' : 'en_US'}>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content={title}>
   <meta name="twitter:description" content={description}>
@@ -329,7 +332,7 @@ const websiteLd = {
   {alternates.map((a) => <link rel="alternate" hreflang={a.tag} href={`https://beetlerider.com${a.path}`} />)}
   {/* x-default は英語版を指す（2026-08-10）。指名検索の実測で US/AU/CA の brand クリック33件が
        日本語トップに着地していたため。日本語話者は hreflang="ja" で従来どおり / に誘導される。 */}
-  <link rel="alternate" hreflang="x-default" href={`https://beetlerider.com${lang === 'en' ? Astro.url.pathname : '/en' + (Astro.url.pathname === '/' ? '/' : Astro.url.pathname)}`} />
+  {!is404 && <link rel="alternate" hreflang="x-default" href={`https://beetlerider.com${lang === 'en' ? Astro.url.pathname : '/en' + (Astro.url.pathname === '/' ? '/' : Astro.url.pathname)}`} />}
 
   {/* JSON-LD Structured Data */}
   <script type="application/ld+json" set:html={JSON.stringify(organizationLd)} />

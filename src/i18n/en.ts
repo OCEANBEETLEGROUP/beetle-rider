@@ -101,7 +101,7 @@ export default {
   'ebike.faq.alcohol.title': 'Never Drink and Ride',
   'ebike.faq.alcohol.content': 'Riding under the influence is illegal in Japan. If alcohol is detected, your ride will be cancelled immediately with no refund.',
   'ebike.faq.weather.title': 'Weather Cancellations',
-  'ebike.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
+  'ebike.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.<br><br>Rain in the forecast? If the forecast the day before shows rain for at least half of your rental time, with a 60% or higher chance of rain, you can move your date for free until your pick-up time. We email you the day before if your booking qualifies. After that change, there is no refund if you cancel for your own reasons.',
   'ebike.faq.insurance.title': 'Insurance & Damage Waiver',
   'ebike.faq.insurance.content': `Liability insurance (injury to others and property damage) is included in the price. You can add a damage waiver (+${yen(extras.ebikeWaiver)} per bike) when you book. With it, you pay ¥0 for repairs and punctures, and no more than ${yen(extras.ebikeTheftMax)} if the bike is stolen (only if all three apply: the bike was locked, you can return the key and you reported the theft to the police). Without it, you pay the full cost of any repairs or theft.`,
   'ebike.faq.checkin.title': 'Check-in',
@@ -153,7 +153,7 @@ export default {
   'chopper.faq.alcohol.title': 'Never Drink and Ride',
   'chopper.faq.alcohol.content': 'If alcohol is detected, your ride will be cancelled immediately. Cancellation fees apply.',
   'chopper.faq.weather.title': 'Weather Cancellations',
-  'chopper.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.',
+  'chopper.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.<br><br>Rain in the forecast? If the forecast the day before shows rain for at least half of your rental time, with a 60% or higher chance of rain, you can move your date for free until your pick-up time. We email you the day before if your booking qualifies. After that change, there is no refund if you cancel for your own reasons.<br><br>Multi-day rentals, when we close the shop for severe weather: if it is your first day, you start on our next open day and we refund the difference. If it is your return day, we refund that day and you return on our next open day. On the days in between, your rental continues.',
   'chopper.faq.equipment.title': 'What Gear Is Available?',
   'chopper.faq.equipment.content': 'Helmets, gloves, phone holders and a strap for tying luggage to the sissy bar are all included in the price. There is no extra charge.<br>If rental equipment is not returned or is damaged beyond use, you will be charged per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000.<br>Note: O.N.E has no sissy bar, so the luggage strap is not available for that bike.',
   'chopper.faq.clothing.title': 'What Should I Wear?',
@@ -173,7 +173,7 @@ export default {
   'chopper.faq.extension.title': 'Extension Fees',
   'chopper.faq.extension.content': `Extra time is charged at ${yen(extras.chopperLatePer15min)} per 15 minutes. Please tell our staff if you need more time.`,
   'chopper.faq.cancel.title': 'Cancellation Policy',
-  'chopper.faq.cancel.content': '5 or more days before: Free cancellation<br>5 to 3 days before: 50% of the rental fee<br>3 to 1 days before: 70% of the rental fee<br>Less than 24 hours before: 100% of the rental fee',
+  'chopper.faq.cancel.content': '5 or more days before: Free cancellation<br>5 to 4 days before (120 to 72 h): 50% of the rental fee<br>3 to 2 days before (72 to 24 h): 70% of the rental fee<br>Less than 24 hours before: 100% of the rental fee',
 
   // === CHOPPER DETAIL ===
   'detail.backToFleet': 'Back to Fleet',

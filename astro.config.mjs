@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import assetHash from './scripts/asset_hash.mjs';
+import slashLinks from './scripts/slash_links.mjs';
 import logical from './scripts/i18n/logical.mjs';
 
 // https://astro.build/config
@@ -27,6 +28,7 @@ export default defineConfig({
       priority: 0.7,
       lastmod: new Date(),
     }),
+    slashLinks(),
     assetHash(),
   ],
   i18n: {

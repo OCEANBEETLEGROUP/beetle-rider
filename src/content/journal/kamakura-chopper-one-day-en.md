@@ -37,7 +37,7 @@ Feeling ambitious? [Multi-day riders](/en/hakone/) push all the way to Hakone or
 
 ## 17:00 — The Golden Hour Run
 
-Whatever you chose, time your return so you're back on 134 an hour before sunset. The bay turns copper, Fuji goes silhouette, and the shutter of every phone on the beach points at the water. You just get to ride through it.
+Whatever you chose, be back on Route 134 by 5 PM. The bay turns copper, Fuji goes silhouette, and the shutter of every phone on the beach points at the water. You just get to ride through it.
 
 ## 18:00 — Return
 
@@ -45,4 +45,4 @@ Tank 90% full, stories fuller. We're five minutes from Kamakura Station ([access
 
 ---
 
-**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is not included (refill to about 90% before you return: high-octane, the YELLOW nozzle; there's a gas station two minutes away). Otherwise a flat ¥3,000. Cancellation policy: 5 or more days before, free cancellation; 5 to 3 days before, 50% of the rental fee; 3 to 1 days before, 70% of the rental fee; less than 24 hours before, 100% of the rental fee. Full rules on the [FAQ page](/en/faq/).
+**The practical stuff:** helmets, gloves, phone holders and liability insurance are all included. Fuel is not included (refill to about 90% before you return: high-octane, the YELLOW nozzle; there's a gas station two minutes away). Otherwise a flat ¥3,000. Cancellation policy: 5 or more days before, free cancellation; 5 to 4 days before, 50% of the rental fee; 3 to 2 days before, 70% of the rental fee; less than 24 hours before, 100% of the rental fee. Full rules on the [FAQ page](/en/faq/).
