@@ -43,6 +43,7 @@ for (const L of LANGS) {
     // 右から左の言語: 金額（¥3,500・+¥10,000・¥64,000+）を左から右の字として囲む（訳の後から数字が入る所も含めて、最後にまとめて）
     if (L.rtl) out = out.split(/(<(?:script|style)\b[\s\S]*?<\/(?:script|style)>)/).map((x, i) => (i % 2 ? x : x.replace(/>([^<]*¥[^<]*)</g, (m, t) => '>' + t.replace(/[\u2066\u2069]/g, '').replace(/[+＋]?¥\s?[\d,]+\+?/g, '\u2066$&\u2069') + '<'))).join('');
     if (L.rtl) out = out.replace(/>\s*→\s*</g, '>←<').replace(/>\s*↗\s*</g, '>↖<');
+    if (L.rtl) out = out.replace(/<bdi dir="ltr">(?:(?!<\/bdi>).)*<\/bdi>/gs, (m) => m.replace(/←/g, '→').replace(/↖/g, '↗'));   // 英字だけの名前は左から右に組むので、矢印も英語と同じ向き
     out = out.replace(/<html lang="en"/, `<html lang="${L.tag}" data-tr${L.jl ? ' data-jl' : ''}${L.rtl ? ' dir="rtl"' : ''}`)
       .replace(/<(a|area|form|button)\b[^>]*>/g, (tag) => tag.replace(/ (href|action|data-src)="(https:\/\/beetlerider\.com)?\/en\/([^"?#]*)([^"]*)"/g, (m, k, o, p, q) => (/[?&;]lang=/.test(q) || path(p) === null ? m : ` ${k}="${o || ''}${path(p)}${q}"`))
         .replace(/(\/(?:book|manage)(?:\/|\?)[^"]*?lang=)en\b/g, `$1${L.book}`).replace(/ lang="en"(?=[^>]*(?:bokunButton|d9-bar__pick))/, ''))

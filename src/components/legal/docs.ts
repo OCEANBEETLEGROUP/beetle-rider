@@ -316,7 +316,7 @@ const tokushohoJa: LegalDoc = {
           { cap: 'E-MOPED', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: mopedPlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? '18:00 まで（受け取りは 13:30 まで）' : `${p.hours}時間`]) },
           { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_JA[i], yen(d.yen)]) },
         ] },
-        { t: 'note', html: `※ MULTI-DAY（連泊）プランあり。${chopperLongStay.fromDay}日目からは1日 +${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。詳細は各車両ページをご確認ください。` },   // M52（12/22）
+        { t: 'note', html: `※ MULTI-DAY（連泊）プランあり。${chopperLongStay.fromDay}日目からは1日 +\u2060${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。詳細は各車両ページをご確認ください。` },   // M52（12/22）
         { t: 'list', items: [TANDEM_JA] },
       ] },
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE・E-MOPED：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
@@ -455,7 +455,7 @@ const importantJa: LegalDoc = {
     ] }] },
     { id: 'fees', title: '3. 料金・延長・返却', blocks: [{ t: 'rows', rows: [
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：<strong>15分あたり ${yen(W.chopperLatePer15min)}</strong>`, `E-BIKE・E-MOPED：<strong>15分あたり ${yen(W.ebikeLatePer15min)}</strong>`] }] },
-      { k: '連泊', blocks: [{ t: 'list', items: [`チョッパーの MULTI-DAY は2日から${chopperLongStay.fromDay - 1}日まで予約できます。${chopperLongStay.fromDay}日目からは1日 +${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。`] }] },   // M52（12/22 夜）
+      { k: '連泊', blocks: [{ t: 'list', items: [`チョッパーの MULTI-DAY は2日から${chopperLongStay.fromDay - 1}日まで予約できます。${chopperLongStay.fromDay}日目からは1日 +\u2060${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。`] }] },   // M52（12/22 夜）
       { k: 'タンデム', blocks: [{ t: 'list', items: [TANDEM_JA] }] },
       { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKE・E-MOPEDは充電不要で返却可能です。'] }] },
       { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品が戻らない・壊れて使えなくなったときは、1つあたり ヘルメット ¥25,000・グローブ ¥10,000・スマホホルダー ¥10,000・シーシーバーバンド ¥3,000（税込）をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
