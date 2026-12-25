@@ -78,14 +78,14 @@ const way = [
 ];
 
 const included = [
-  { i: 'person', t: L('ガイドの案内', 'Your guide'), d: L('道と土地を知るスタッフが、出発から帰りまで一緒です。', 'A staff member who knows these roads is with you from start to finish.') },
-  { i: 'camera', t: L('撮影', 'Photos'), d: L('走っているところも、止まった場所でも撮ります。', 'On the move and at every stop.') },
-  { i: 'helmet', t: L('ヘルメットとグローブ', 'Helmet and gloves'), d: L('店でお貸しします。サイズは当日に合わせます。', 'We lend both at the shop and fit them on the day.') },
+  { i: 'person', t: L('ガイドの案内。出発から帰りまで一緒です', 'Your guide, with you from start to finish') },
+  { i: 'camera', t: L('撮影。走っているところも、止まった場所でも', 'Photos, on the move and at every stop') },
+  { i: 'helmet', t: L('ヘルメットとグローブの貸し出し', 'Helmet and gloves to borrow') },
 ];
 
 /* 公開の前に: 参加の条件（年齢・身長・体重・お酒）は決まっていない＝決まったら4つ目として足す。今は規約と FAQ にある事だけ */
 const before = [
-  { i: 'alert', t: L('服装', 'What to wear'), d: L('長袖・長ズボンに、スニーカーかブーツで。寒い日は上着も。', 'Long sleeves, long pants, and sneakers or boots. Bring a jacket on cold days.'), w: L('サンダルやハーフパンツでは参加できないことがあります。', 'We may turn you away in sandals or shorts.') },
+  { i: 'person', t: L('服装', 'What to wear'), d: L('長袖・長ズボンに、スニーカーかブーツで。寒い日は上着も。', 'Long sleeves, long pants, and sneakers or boots. Bring a jacket on cold days.'), w: L('サンダルやハーフパンツでは参加できないことがあります。', 'We may turn you away in sandals or shorts.') },
   { i: 'one', t: L('乗り方', 'How to sit'), d: L('足はステップに。グリップかガイドの腰につかまります。出発の前に店で練習します。', 'Feet on the pegs, hands on the grab strap or your guide\'s waist. We practice at the shop before leaving.') },
   { i: 'bag', t: L('荷物', 'Your bags'), d: L('手荷物は店で預かります。貴重品はご自身でお持ちください。', 'Leave your bags at the shop. Keep your valuables with you.') },
 ];
@@ -200,19 +200,24 @@ const faq = [
         <h2 class="d9-h2" id="price-t">PRICE.</h2>
         <p class="d9-lead">{L('ガイドの案内と撮影の料金です。1人の料金で、税込みです。', 'The price is for your guide and the photos. Per person, tax included.')}</p>
       </div>
-      <ul class="cpp10__days dp10-plans rw-plan">
-        <li>
-          <BookButton target={target} class="cpp10__c is-rec" data-book-at="tour-price">
-            <span class="cpp10__k"><b>{TOUR_HOURS}</b> HOURS</span>
-            <span class="cpp10__n">{L(`三浦 ガイドツアー・${TOUR_START} 出発`, `Miura Guided Tour, leaves at ${TOUR_START}`)}</span>
-            <span class="cpp10__p">{price}</span>
-            <span class="cpp10__go"><span>{L('空いてる日を見る', 'Check open dates')}</span><i aria-hidden="true">→</i></span>
-          </BookButton>
-        </li>
-      </ul>
-      <ul class="dp10-road">
-        {included.map((r) => (<li><Picto name={r.i} size={48} /><div><h3>{r.t}</h3><p>{r.d}</p></div></li>))}
-      </ul>
+      <div class="rw-price">
+        <ul class="cpp10__days rw-plan">
+          <li>
+            <BookButton target={target} class="cpp10__c is-rec" data-book-at="tour-price">
+              <span class="cpp10__k"><b>{TOUR_HOURS}</b> HOURS</span>
+              <span class="cpp10__n">{L(`三浦 ガイドツアー・${TOUR_START} 出発`, `Miura Guided Tour, leaves at ${TOUR_START}`)}</span>
+              <span class="cpp10__p">{price}</span>
+              <span class="cpp10__go"><span>{L('空いてる日を見る', 'Check open dates')}</span><i aria-hidden="true">→</i></span>
+            </BookButton>
+          </li>
+        </ul>
+        <div>
+          <h3 class="rw-inc">{L('料金に入っているもの', 'INCLUDED')}</h3>
+          <ul class="dp10-facts rw-facts">
+            {included.map((f) => (<li><Picto name={f.i} /><span>{f.t}</span></li>))}
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -271,7 +276,11 @@ const faq = [
     .rw-top .dp8-top__img { object-position: 50% 42%; }
     .rw-map { aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--br-r-photo); box-shadow: inset 0 0 0 1px var(--br-line); }
     .rw-note { margin-top: 18px; }
-    .rw-plan { margin-bottom: 28px; }
+    .rw-price { display: grid; gap: 24px; }
+    .rw-plan { margin: 0; }
+    .rw-inc { margin: 0 0 12px; font-family: var(--br-font-jp); font-weight: 700; font-size: 17px; line-height: 1.45; color: var(--br-ink); }
+    html:not([lang="ja"], [data-jl]) .rw-inc { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 23px; line-height: 1.1; }
+    .rw-facts { margin-top: 0; }
     .rw-go { display: grid; gap: 12px; justify-items: start; margin-top: 32px; }
     .rw-go .d9-note { margin: 0; }
     #faq .d8-det__a p { margin: 0 0 12px; }
@@ -279,7 +288,8 @@ const faq = [
     @media (max-width: 767px) { .rw-go { justify-items: stretch; } .rw-top .dp8-top__img { object-position: 46% 40%; } }
     @media (min-width: 1024px) {
       .rw-map { aspect-ratio: auto; min-height: 460px; }
-      .rw-plan { grid-template-columns: minmax(0, 560px); }
+      .rw-price { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start; }
+      .rw-price .rw-plan { grid-template-columns: minmax(0, 1fr); margin: 0; }
     }
   </style>
   <script>
