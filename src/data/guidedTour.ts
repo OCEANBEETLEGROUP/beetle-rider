@@ -5,6 +5,7 @@
  *   それまで（非公開の間）は下の控えの額。控えは 0096 の price_rows と同じ（12/17 夜の案・TAKE が決める）。
  */
 import BP from './booking_prices.json';
+import fleet from './fleet.json';
 import { TANDEM_PUBLIC, TANDEM_PATH } from '../../scripts/tandem_public.mjs';
 import type { BookingTarget } from '../lib/booking';
 
@@ -16,7 +17,7 @@ export const TOUR_END = '16:00';
 const KEPT_AMOUNT = 32000;
 const live = (BP.plans as Record<string, { rows: { qty: number; amount: number }[] } | undefined>)[TOUR_PLAN]?.rows.find((r) => r.qty === TOUR_HOURS)?.amount;
 export const tourYen: number = live ?? KEPT_AMOUNT;
-/** 後ろの席がある車両（h.md の5台）。その日の車両は店が決める（予約システムの pick_mode auto） */
-export const TOUR_BIKES = ['hellfire', 'coke', 'shogun', 'riley', 'indigo'];
+/** 後ろの席がある車両＝予約システムの tandem_ok と同じ元（控え fleet.json・node scripts/sync_fleet.mjs で写す。12/26 まとめ役: O.N.E も入る＝6台）。その日の車両は店が決める（pick_mode auto） */
+export const TOUR_BIKES: string[] = fleet.filter((v) => v.tandem_ok).map((v) => v.slug);
 /** 予約の行き先: {予約システム}/book?class=chopper&plan=miura-guided-tour&hours=3&lang=… */
 export const tourTarget = (lang: string): BookingTarget => ({ cls: 'chopper', plan: TOUR_PLAN, hours: TOUR_HOURS, lang });

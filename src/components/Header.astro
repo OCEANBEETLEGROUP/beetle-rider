@@ -66,7 +66,7 @@ const guides = [
   { href: localePath('/chopper/ride-guide', lang) + '/', label: 'Chopper Ride Guide', sub: en ? 'Engine, toll gates and fuel' : 'エンジン・料金所・ガソリン' },
   { href: localePath('/ebike-rules', lang) + '/', label: 'E-Bike Rules', sub: en ? 'Road rules in pictures' : '交通ルールを図で' },
 ];
-// W283: 三浦 ガイドツアー（公開の印 scripts/tandem_public.mjs が立つまで出ない）。PC は E-BIKE の右・スマホのメニューは行のいちばん上
+// W283: 三浦 ガイドツアー（公開の印 scripts/tandem_public.mjs が立つまで出ない）。スマホのメニューの行のいちばん上だけ。PC の上のメニューには入れない（入れると 1440 で「予約を見る」が絵だけになる＝12/26 まとめ役）
 const tour = TANDEM_PUBLIC ? { href: localePath(TANDEM_PATH, lang) + '/', label: 'Guided Tour' } : null;
 const onTour = !!tour && Astro.url.pathname.replace(/\/?$/, '/') === tour.href;
 const onGuide = (h: string) => Astro.url.pathname.replace(/\/?$/, '/') === h;
@@ -116,9 +116,8 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   <nav class="br-nav" aria-label={en ? 'Main' : '主なページ'}>
     {/* PC の並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL・ONLINE STORE↗（JOURNAL は W90 で AI が外していた。12/23 夜 TAKE「ジャーナルのページがなくない？」で戻した・W215） */}
     {rides.map((item) => (
-      <a href={item.href} aria-current={navActive(item.key) && !onTour && !guides.some((g) => onGuide(g.href)) ? 'page' : undefined}>{item.label}</a>
+      <a href={item.href} aria-current={navActive(item.key) && !guides.some((g) => onGuide(g.href)) ? 'page' : undefined}>{item.label}</a>
     ))}
-    {tour && <a href={tour.href} aria-current={onTour ? 'page' : undefined}>{tour.label}</a>}
     <div class="br-gm br-gd" data-gm>
       <button type="button" class:list={['br-gm__btn', guides.some((g) => onGuide(g.href)) && 'is-here']} aria-expanded="false" aria-controls="br-gd-list">Ride Guide<AppIc name="down" size="s" class="br-gm__chev" /></button>
       <div class="br-gm__panel" id="br-gd-list">
