@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import assetHash from './scripts/asset_hash.mjs';
 import slashLinks from './scripts/slash_links.mjs';
 import logical from './scripts/i18n/logical.mjs';
+import { TANDEM_PUBLIC, TANDEM_PATH } from './scripts/tandem_public.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -16,7 +17,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // 期間限定の特設ページ（noindex）と、部品の見本（/d4-kit/・/d8-kit/・noindex・本番に出す前に消すかはまとめ役）はサイトマップに載せない
-      filter: (page) => !page.includes('/beetle-run') && !page.includes('/d4-kit') && !page.includes('/d8-kit/') && !page.includes('/d9-kit/'),
+      filter: (page) => !page.includes('/beetle-run') && !page.includes('/d4-kit') && !page.includes('/d8-kit/') && !page.includes('/d9-kit/') && (TANDEM_PUBLIC || !page.includes(TANDEM_PATH + '/')),   // 三浦 ガイドツアーは公開の印が立つまで載せない（W283）
       i18n: {
         defaultLocale: 'ja',
         locales: {

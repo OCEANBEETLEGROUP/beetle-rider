@@ -25,6 +25,7 @@ import AppIc from './app/AppIc.astro';
 import AppBook from './app/AppBook.astro';
 import LangButton from './LangButton.astro';
 import { fromYen, yen } from '../data/prices';
+import { TANDEM_PUBLIC, TANDEM_PATH } from '../data/guidedTour';
 
 interface Props {
   /** 'legal'＝規約の3ページ（どれも赤くしない） */
@@ -65,6 +66,9 @@ const guides = [
   { href: localePath('/chopper/ride-guide', lang) + '/', label: 'Chopper Ride Guide', sub: en ? 'Engine, toll gates and fuel' : 'エンジン・料金所・ガソリン' },
   { href: localePath('/ebike-rules', lang) + '/', label: 'E-Bike Rules', sub: en ? 'Road rules in pictures' : '交通ルールを図で' },
 ];
+// W283: 三浦 ガイドツアー（公開の印 scripts/tandem_public.mjs が立つまで出ない）。スマホのメニューの行のいちばん上だけ。PC の上のメニューには入れない（入れると 1440 で「予約を見る」が絵だけになる＝12/26 まとめ役）
+const tour = TANDEM_PUBLIC ? { href: localePath(TANDEM_PATH, lang) + '/', label: 'Guided Tour' } : null;
+const onTour = !!tour && Astro.url.pathname.replace(/\/?$/, '/') === tour.href;
 const onGuide = (h: string) => Astro.url.pathname.replace(/\/?$/, '/') === h;
 // C8（W90）: 物販は EC（外のサイト）へ
 const storeLink = { href: 'https://oceanbeetle.com/', label: 'ONLINE STORE' };
@@ -199,6 +203,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
     <ul class="d8-dr__rows">
       {/* W248（12/23 深夜・TAKE）: ONLINE STORE はいちばん下・DM は下の CTA へ・OCEANBEETLE GROUP はメニューから外した（PC のヘッダーとフッターには残る） */}
+      {tour && <li><a href={tour.href} class="d8-dr__row" aria-current={onTour ? 'page' : undefined}><span>{tour.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>}
       {guides.map((g) => (
         <li><a href={g.href} class="d8-dr__row" aria-current={onGuide(g.href) ? 'page' : undefined}><span>{g.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
       ))}

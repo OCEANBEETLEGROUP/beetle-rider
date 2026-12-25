@@ -27,6 +27,7 @@ import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 import { noDash as noDashFor } from '../text/noDash';
+import { TANDEM_PUBLIC, TANDEM_PATH, TOUR_HOURS } from '../../data/guidedTour';
 
 const lang = getLangFromUrl(Astro.url);
 const en = lang === 'en';
@@ -40,6 +41,14 @@ const chopperFaq = chopperKeys.map(k => ({
   title: t(lang, `chopper.faq.${k}.title` as any) as string,
   content: t(lang, `chopper.faq.${k}.content` as any) as string,
 }));
+// W283: 三浦 ガイドツアーの質問（公開の印 scripts/tandem_public.mjs が立つまで出ない）。いちばん後ろに足す＝今ある質問の id（fqa-chopper-番号）は変わらない
+if (TANDEM_PUBLIC) chopperFaq.push({
+  key: 'guided',
+  title: en ? 'Can I join without a license?' : '免許がなくても参加できるプランはありますか？',
+  content: en
+    ? `Yes. On the Miura Guided Tour our guide does the riding, so you need no license. It runs ${TOUR_HOURS} hours and includes photos. <a href="${localePath(TANDEM_PATH, lang)}/">See the Miura Guided Tour</a>.`
+    : `あります。「三浦 ガイドツアー」は運転をガイドがするので、免許は要りません。${TOUR_HOURS}時間で、撮影込みです。<a href="${localePath(TANDEM_PATH, lang)}/">三浦 ガイドツアーを見る</a>`,
+});
 const ebikeFaq = ebikeKeys.map(k => ({
   key: k as string,
   title: t(lang, `ebike.faq.${k}.title` as any) as string,
@@ -54,7 +63,7 @@ const paras = (html: string) => noDash(html).split(BR2).map(trimBr).filter(Boole
 
 // 質問の種類（前のまま）
 const CAT: Record<'chopper' | 'ebike', Record<string, string>> = {
-  chopper: { license: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money' },
+  chopper: { license: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money', guided: 'rule' },
   ebike: { license: 'rule', tandem: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', helmet: 'gear', insurance: 'money', extension: 'money', cancel: 'money' },
 };
 const CATS: [string, string][] = en

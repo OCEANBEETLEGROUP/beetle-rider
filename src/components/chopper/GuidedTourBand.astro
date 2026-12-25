@@ -1,0 +1,34 @@
+---
+/**
+ * 三浦 ガイドツアー（/ride-with-us/）への入口の帯（W283）。scripts/tandem_public.mjs の TANDEM_PUBLIC が true のときだけ出る（false の間は何も出さない）。
+ *   形は /chopper/ のタンデムの帯（.cp8-two）と同じ: 上下 1px の線・題・1行・字のリンク。ホーム（PRICE の下）と /chopper/（タンデムの帯の下）で使う。
+ * props: lang／joined（すぐ上が同じ形の帯のとき＝上の線と余白を重ねない）
+ */
+import { TANDEM_PUBLIC, TANDEM_PATH, TOUR_HOURS, tourYen } from '../../data/guidedTour';
+import { yen } from '../../data/prices';
+import { localePath } from '../../i18n/config';
+interface Props { lang: 'ja' | 'en'; joined?: boolean }
+const { lang, joined = false } = Astro.props;
+const en = lang === 'en';
+const href = localePath(TANDEM_PATH, lang) + '/';
+---
+{TANDEM_PUBLIC && (
+  <div class:list={['gtb', joined && 'is-joined']}>
+    <p class="gtb__t">{en ? 'NO MOTORCYCLE LICENSE? RIDE WITH US.' : '免許がなくても、チョッパーで'}</p>
+    <p class="gtb__d">{en ? `Join our guide for ${TOUR_HOURS} hours to Miura, photos included. ${yen(tourYen)} per person.` : `ガイドと走る${TOUR_HOURS}時間の三浦 ガイドツアー。撮影込みで1人 ${yen(tourYen)} です。`}</p>
+    <a class="d9-link gtb__l" href={href}>{en ? 'See the tour' : 'ツアーを見る'}</a>
+  </div>
+)}
+<style>
+  .gtb { display: grid; gap: 6px; margin-top: 24px; padding: 16px 0; border-block: 1px solid var(--d8-line); }
+  .gtb.is-joined { margin-top: 0; border-top: 0; }
+  .gtb__t { margin: 0; font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 24px; line-height: 1; text-transform: uppercase; padding-right: .06em; }
+  :global(html:is([lang="ja"], [data-jl])) .gtb__t { font-family: var(--d8-font-jp); font-style: normal; font-size: 18px; line-height: 1.4; }
+  .gtb__d { margin: 0; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.5; color: var(--d8-ink2); }
+  .gtb__l { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-block: 0; margin-block: 0; font-family: var(--d8-font-b); font-weight: 600; font-size: 15px; }
+  @media (min-width: 1024px) { .gtb { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 32px; min-height: 72px; padding: 0; } }
+  @media (max-width: 767px) {
+    .gtb { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 8px 0 16px; }
+    .gtb__t { grid-column: 1; grid-row: 1; } .gtb__l { grid-column: 2; grid-row: 1; } .gtb__d { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
