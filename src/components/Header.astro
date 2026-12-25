@@ -149,6 +149,8 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 
   <div class="br-header__tools">
     {/* C8（W90）: 言語は EC と同じ形のボタン（押すと一覧） */}
+    {/* W266（12/25 TAKE「ヘッダーにも予約を見るいれて。スマホだとハンバーガーメニュー内に」）: 600px〜は予約の画面（guest-ui の .toplink）と同じ形・それより狭いとメニューの行 */}
+    {manageUrl && <a class="br-hd__mng" href={manageUrl} data-hd-manage><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 5h13v2.6a1.5 1.5 0 000 2.8V13h-13v-2.6a1.5 1.5 0 000-2.8z" /><path d="M11 5v8" stroke-dasharray="1.6 1.6" /></svg><span>{en ? 'My booking' : '予約を見る'}</span></a>}
     <LangButton lang={lang} at="hd" />
     <div class="br-hd__cta">
       <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} small data-book-at="header"><Fragment set:html={bookLabel} /></AppBook>
@@ -159,6 +161,21 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     </button>
   </div>
 </header>
+{/* W266: PC のヘッダーが幅に入らないとき（字の長い言語・1024px 前後）だけ順に詰める: 1 予約を見るを印だけに → 2 項目の間を詰める → 3 ONLINE STORE を隠す（メニューの中とフッターに残る） */}
+<script is:inline>
+  (function () {
+    var h = document.getElementById('site-header'), q = matchMedia('(min-width: 1024px)');
+    function fit() {
+      h.removeAttribute('data-fit');
+      if (!q.matches) return;
+      for (var i = 1; i < 4 && h.scrollWidth > h.clientWidth; i++) h.setAttribute('data-fit', i);
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    addEventListener('resize', fit);
+    addEventListener('load', fit);
+  })();
+</script>
 
 {/* W248: 下から全面に出る（見た目は d9.css）。項目は CHOPPER・E-BIKE → SPOTS・ACCESS・FAQ・JOURNAL・ONLINE STORE → 予約と DM のボタン。
     スマホのメニュー（前は下から出る板・後ろに幕）。開け閉め・フォーカス・閉じてからページへ、は下のスクリプト
@@ -188,6 +205,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
       {infos.map((item) => (
         <li><a href={item.href} class="d8-dr__row" aria-current={navActive(item.key) ? 'page' : undefined}><span>{item.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
       ))}
+      {manageUrl && <li><a href={manageUrl} class="d8-dr__row" data-menu-manage><span>{en ? 'My booking' : '予約を見る'}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>}
       <li><a href={storeLink.href} target="_blank" rel="noopener" class="d8-dr__row"><span>{storeLink.label}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>
     </ul>
 
@@ -195,7 +213,7 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
       <AppBook target={bookTarget} home={!bookTarget} lang={lang} tone={bookTone} block data-book-at="drawer">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook>
       <a href={dmUrl} target="_blank" rel="noopener" class="d8-dr__dm"><AppIc name="dm" size="s" /><span>{en ? 'ASK US BY DM' : 'DMで質問する'}</span></a>
       <div class="d8-dr__meta">
-        <div class="d8-dr__set"><LangButton lang={lang} at="menu" />{manageUrl && <a class="d9-link" href={manageUrl} data-menu-manage>{en ? 'My booking' : '予約を見る'}</a>}</div>
+        <div class="d8-dr__set"><LangButton lang={lang} at="menu" /></div>
         <div class="d8-dr__ig">
           <a href={igChopper} target="_blank" rel="noopener">Instagram: Chopper</a>
           <a href={igEbike} target="_blank" rel="noopener">Instagram: E-Bike</a>

@@ -16,6 +16,7 @@ for (const p of files(root)) {
   if (!h.includes('data-loc')) continue; // 頭の無い特別なページ
   n++;
   for (const u of NAV) if (!new RegExp(`href="${LP}${u}/?"`).test(h)) bad.push(`${p}: ヘッダーに ${u} が無い`);
+  if (!h.includes('data-hd-manage') || !s.includes('data-menu-manage')) bad.push(`${p}: ヘッダーかスマホのメニューに「予約を見る」が無い（W266）`);
   const sm = text(h.slice(h.indexOf('data-loc')).match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? '');
   if (!SH.test(sm)) bad.push(`${p}: 言語ボタンが長い「${sm}」`);
 }
