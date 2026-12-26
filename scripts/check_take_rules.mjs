@@ -54,9 +54,17 @@ for (const l of ['', 'en/']) {
   for (const r of m) if (text(r).length > (l ? 70 : 45) || /乗り換え|switch to another/.test(text(r))) bad.push(`${l}index.html: 値段の行が長い「${text(r).slice(0, 60)}…」`);
   if (!/埋まっている日だけ|booked on some of your days/.test(text(readFileSync(join(root, l + 'chopper/index.html'), 'utf8')))) bad.push(`${l}chopper: 乗り換えの一文が無い`);
 }
-// 11) 12/26 TAKE: 「CHOPPER ORGASM」は使わない・E-MOPED は「法定速度 30km」・ボタンの角は全部同じ（W314〜W316）
+// 11) 12/26 TAKE: 「CHOPPER ORGASM」は使わない・E-MOPED は「法定速度 30km」・ボタンの角は使い分け（W314〜W316）
 for (const p of files(root)) { const t = text(readFileSync(p, 'utf8')); if (/orgasm/i.test(t)) bad.push(`${p}: ORGASM の字がある`); if (/法律で出(せるの|してよいの|していいの)は/.test(t)) bad.push(`${p}: 「法律で出せるのは」→「法定速度 30km」`); }
-{ const c = ['d8', 'd9', 'd10a', 'd10b'].map((f) => readFileSync(`src/styles/${f}.css`, 'utf8')).join('\n'), b = c.match(/\.d9-loc__b \{[^}]*\}/)?.[0] ?? ''; if (!/border-radius: var\(--br-r-btn\)/.test(b)) bad.push('言語と通貨のボタンの角が、ほかのボタンと違う'); }
+// 角は使い分け（W315・12/26 TAKE「メインのCTA以外は四角でいい」「Can You Rideとか価格表とかが角丸なのはすごくいい」「写真も角丸」）
+{ const css = ['app', 'd8', 'd9', 'd10a', 'd10b'].map((f) => readFileSync(`src/styles/${f}.css`, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const v = (n) => css.match(new RegExp(`${n}: *([^;]+);`))?.[1].trim();
+  for (const n of ['--br-r-btn', '--br-r-chip']) if (parseFloat(v(n)) !== 0) bad.push(`${n} が 0 でない（メインの CTA・カード・価格表・写真のほかは四角）`);
+  for (const n of ['--br-r-cta', '--br-r-card', '--br-r-photo']) if (!(parseFloat(v(n)) > 0)) bad.push(`${n} が丸くない（メインの CTA・カード・価格表・写真は角丸）`);
+  const rad = (sel) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].split(',').some((x) => x.trim() === sel)).map((m) => m[2].match(/border-radius: *([^;]+)/)?.[1].trim()).filter(Boolean).at(-1);
+  const sq = ['.d9-loc__b', '.d9-loc__l', '.d9-loc__cur select', '.d8-dr__dm', '.d8-dr__mng', '.d8-btn', '.d9-ask__b', '.d9-bar__pick', '.otd10__gb', '.eb10-rules__go'];
+  const cta = ['.d5-book.app-btn', '.app-btn--red', '.d8-fm-ok', '.cpp10__b', '.cpp10__c.is-on .cpp10__go'], card = ['.d9-lcf', '.d9-lcm__b', '.d9-lco select', '.cpp10__c', '.cpp10__m', '.cpp10__step', '.d9-pick', '.d9-card'];
+  for (const [l, w] of [[sq, '--br-r-btn'], [cta, '--br-r-cta'], [card, '--br-r-card']]) for (const x of l) if (rad(x) !== `var(${w})`) bad.push(`${x} の角が ${rad(x) ?? '（指定なし）'}（決まりは ${w}）`); }
 if (!n) bad.push('ヘッダーを1つも見つけられなかった（点検が空回り）');
 if (bad.length) { console.error(`TAKE の決まり: NG ${bad.length}\n` + bad.slice(0, 20).join('\n')); process.exit(1); }
 console.log(`TAKE の決まり: OK ${n} ページ`);

@@ -14,6 +14,7 @@
  *   🔴 12/26 夜（W310・追加141）: 陸の形を本物の海岸線（OpenStreetMap）をならした形に替えた。TAKE「大陸の形は一番最後の案でいいです。ただ、ピクトグラムとかは元々のほうに合わせてほしい」「大黒のところの橋も元のやつみたいに」「C1は確かにこれくらい大きく」「ターンパイクのくねくねも」。
  *     絵は road-pc.svg・road-m.svg（手で直さない）。書き出し: ~/brdesign_work/1226maps/tools_w309/gen_road.py（置き場所は conf.py）。出典は、町の地図（W205）と同じで「重要事項」のページにもうある1行（地図の上には出さない）。DestMap は前の RoadBase のまま。
  *   🔴 12/26 深夜（追加142）: 海岸線を細かいまま（港のけばだけ取る）・道は本物の道のりをなめらかに。TAKE「細かい地図にする」「道がガタガタしすぎている」。PC 1200×830・スマホ 390×545。書き出し: ~/brdesign_work/1226maps/tools_142/gen_road2.py（置き場所は conf.py）。標高の色は無し。
+ *   🔴 12/26 23:28（追加151）: 広い地図の道は抽象的に（少ない点の太い線・大きな弧）。海岸線は細かいまま・海を大きく・C1 は大きい輪・ベイブリッジの絵を大きく・ターンパイクだけくねくね。書き出し: ~/brdesign_work/1226maps/tools_m4/gen_road4.py（置き場所は conf4.py）。上の gen_road2.py は使わない。
  *   色は global.css の --map-* だけ。題と文は ChopperPage の <section id="routeMap"> の中・1024px からは地図の左上の陸に重ねる。
  *   動き（段 2 以上）: 画面に入ったとき1回だけ道が伸びる（2.6 秒）→ 印の輪が3回広がる。撮るとき（br:finish）と JS なしは描き終えた形。
  */
@@ -225,6 +226,13 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
   .r4-map .r4-u { fill: none; stroke: var(--map-land); stroke-width: calc(9px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
   .r4-map .r4-seg--main .r4-u, .r4-map .r4-seg.is-on .r4-u { stroke-width: calc(12px * var(--mu)); }
   .r4-map .r4-seg--main .r4-o { stroke: var(--map-red); stroke-width: calc(7.5px * var(--mu)); }
+  /* 12/26 23:28 TAKE「道は抽象的に」（W302・W310）: THE ROAD だけ、少ない点の太い線に。THE TOWN（.r4-map--town）は前のまま */
+  @media (min-width: 768px) {
+    .r4-map--pc:not(.r4-map--town) .r4-o { stroke-width: calc(6.5px * var(--mu)); }
+    .r4-map--pc:not(.r4-map--town) .r4-u { stroke-width: calc(12px * var(--mu)); }
+    .r4-map--pc:not(.r4-map--town) .r4-seg--main .r4-o, .r4-map--pc:not(.r4-map--town) .r4-r { stroke-width: calc(9.5px * var(--mu)); }
+    .r4-map--pc:not(.r4-map--town) .r4-seg--main .r4-u, .r4-map--pc:not(.r4-map--town) .r4-seg.is-on .r4-u { stroke-width: calc(15px * var(--mu)); }
+  }
   /* 選んだとき鎌倉から伸びる赤い線（ふだんは見えない）。遅れ --rd と時間 --rt はスクリプトが道ごとに入れる */
   .r4-map .r4-r { fill: none; stroke: var(--map-red); stroke-width: calc(7.5px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
   .r4-map .r4-seg.is-on .r4-r { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset var(--rt, 0s) linear var(--rd, 0s), opacity 0s linear var(--rd, 0s); }
@@ -276,6 +284,10 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
     .r4-map .r4-u { stroke-width: calc(5.6px * var(--mu)); }
     .r4-map .r4-seg--main .r4-u, .r4-map .r4-seg.is-on .r4-u { stroke-width: calc(7.6px * var(--mu)); }
     .r4-map .r4-seg--main .r4-o, .r4-map .r4-r { stroke-width: calc(4.6px * var(--mu)); }
+    .r4-map--m:not(.r4-map--town) .r4-o { stroke-width: calc(3.6px * var(--mu)); }
+    .r4-map--m:not(.r4-map--town) .r4-u { stroke-width: calc(7px * var(--mu)); }
+    .r4-map--m:not(.r4-map--town) .r4-seg--main .r4-o, .r4-map--m:not(.r4-map--town) .r4-r { stroke-width: calc(5.4px * var(--mu)); }
+    .r4-map--m:not(.r4-map--town) .r4-seg--main .r4-u, .r4-map--m:not(.r4-map--town) .r4-seg.is-on .r4-u { stroke-width: calc(9px * var(--mu)); }
     .r4-map .r4-mk, .r4-map .r4-mk-f { stroke-width: calc(1.3px * var(--mu)); }
     .r4-map .r4-mk--thin { stroke-width: calc(1px * var(--mu)); }
     .r4-map .r4-sea .r4-mk, .r4-map .r4-wave { stroke-width: calc(1.1px * var(--mu)); }
