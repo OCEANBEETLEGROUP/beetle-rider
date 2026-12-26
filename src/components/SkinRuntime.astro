@@ -373,6 +373,8 @@
         dur: parseFloat(el.dataset.countDur || '') || 1200, anim: null, done: false, disp: '',
       };
       items.set(el, c);
+      // W313: 開いたあとに予約システムの新しい数が届いたら、数え終わりの数を差し替える（数え終わっていればその場で替える）
+      el.addEventListener('br:count', (e) => { const n = String((e as CustomEvent).detail); c.final = c.pre + n + c.post; c.to = parseFloat(n); if (c.done) el.textContent = c.final; });
     });
     const fmt = (c: C, v: number) => {
       let s = v.toFixed(c.dec);

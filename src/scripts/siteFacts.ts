@@ -21,7 +21,9 @@ async function run() {
   for (const e of cn) {
     const list = d.countries?.[e.dataset.cn!] ?? [];
     if (list.length <= Number(e.dataset.n)) continue;
-    swap(e.querySelector('.cb-label') ?? e, e.dataset.n!, String(list.length));
+    const num = e.querySelector<HTMLElement>('[data-count]');
+    if (num) { if (num.textContent === e.dataset.n) num.textContent = String(list.length); num.dispatchEvent(new CustomEvent('br:count', { detail: list.length })); }   // 数が増える動き（SkinRuntime の 3）の終わりの数も替える
+    else swap(e, e.dataset.n!, String(list.length));
     e.dataset.n = String(list.length);
     for (const set of e.querySelectorAll<HTMLElement>('.cb-set')) {
       const last = set.querySelector<HTMLElement>('[data-cc="jp"]');
