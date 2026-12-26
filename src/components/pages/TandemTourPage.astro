@@ -7,11 +7,12 @@
  *     ・「運ぶ」「乗車料金」「送迎」「タクシー」と読める言い方をしない。見出しと meta は案内と撮影を主役にする（後ろの席は本文で言う）。
  *     ・ガイドの資格の名前は、決まるまで画面に書かない（下の「公開の前に」の注）。
  *   決まっている値は src/data/guidedTour.ts（3時間・13:00・1人の料金・二人乗りできる車両）。予約の行き先は tourTarget（?class=chopper&plan=miura-guided-tour&hours=3）。
+ *   🔴 W287（12/26 昼 TAKE）: 行き先は三浦海岸・城ヶ島。ガイドが普段走っている道・ガイドブックに載っていない場所を訴える。途中のカフェや海鮮などの希望は当日、その日の時間に合わせて応える（飲食の代金は実費）。
+ *     ・3時間のまま（TAKE「一旦3時間でいいです」）。全部回って食事もできる、と読める書き方をしない。店の名前や具体の場所は、店が決めるまで書かない。
  *   形は今ある部品だけ: トップ・THE RIDE の2列・道のりの線・写真の枠・3つのマス（src/styles/dest10.css＝行き先のページと同じ）／値段のカード（cpp10）／車両の棚（FleetTile）／
- *     開く行（d8/D8Details）／地図（chopper/DestMap）／DM（d9/Ask）／下のバー（app/AppBar）。このファイルの CSS は地図の枠の大きさと値段の並びだけ（.rw-*）。
+ *     開く行（d8/D8Details）／地図（chopper/TourMap＝三浦半島の細かい地図）／DM（d9/Ask）／下のバー（app/AppBar）。このファイルの CSS は写真の切り取りと値段の並びだけ（.rw-*）。
  *   写真: トップは会社の撮影（2025-10-29 走行シーン02 の 1029_chopper0010）、/assets/tour/ に置いた（W284）。THE TOUR は R0006463（W285）。ガイドとお客さんの写真が撮れたら差し替える。
  */
-import { rs } from '../../lib/rs';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppIbtn from '../app/AppIbtn.astro';
 import AppBar from '../app/AppBar.astro';
@@ -20,7 +21,7 @@ import AppTabs from '../app/AppTabs.astro';
 import AppBook from '../app/AppBook.astro';
 import BookButton from '../BookButton.astro';
 import FleetTile from '../chopper/FleetTile.astro';
-import DestMap from '../chopper/DestMap.astro';
+import TourMap from '../chopper/TourMap.astro';
 import D8Details from '../d8/D8Details.astro';
 import Picto from '../d9/Picto.astro';
 import Ask from '../d9/Ask.astro';
@@ -54,8 +55,8 @@ const hero = {
   alt: L('海沿いの道を走るチョッパー。運転する人と、後ろの席に乗る人', 'A chopper on the coast road, one person riding and one on the seat behind'),
 };
 // W285（12/26 昼 TAKE「元々トップで使っていた2ケツの画像を」）: 前のトップの写真
-const RIDE = '/assets/chopper/promo/R0006463.webp';
-const ride = { src: RIDE, srcset: rs(RIDE), alt: L('チョッパーの後ろの席でふり返って笑う人', 'A passenger smiling back from the rear seat of a chopper') };
+const RIDE = '/assets/tour/two-up.webp';   // R0006463 のナンバーだけぼかした写し（12/26）
+const ride = { src: RIDE, srcset: '/assets/tour/two-up-480.webp 480w, /assets/tour/two-up-800.webp 800w, /assets/tour/two-up-1200.webp 1200w, /assets/tour/two-up.webp 1920w', alt: L('チョッパーの後ろの席でふり返って笑う人', 'A passenger smiling back from the rear seat of a chopper') };
 const cliff = { src: '/assets/dest/miura.webp', srcset: '/assets/dest/miura.webp 900w, /assets/dest/miura@1800.webp 1800w', alt: L('三浦の崖と海', 'Cliffs and the sea in Miura') };
 
 const tabs = [
@@ -73,12 +74,12 @@ const facts = [
   { i: 'person', t: L('ガイドは TSUGUMI か JOSE', 'Your guide: TSUGUMI or JOSE') },
 ];
 
-/* 公開の前に: 立ち寄る場所が決まったら、3つ目に場所の名前を入れる（今は「三浦」だけ。中身は仮＝台帳 P27） */
+/* 公開の前に: 立ち寄る場所が決まったら、城ヶ島と三浦海岸の行に場所の名前を入れる（台帳 P27） */
 const way = [
   { t: L(`${TOUR_START} 鎌倉の店`, `${TOUR_START} The shop`), s: L('ヘルメットを選び、乗り方を教わります', 'Pick a helmet and learn how to sit') },
   { t: L('逗子・葉山', 'Zushi & Hayama'), s: L('海沿いの134号線を南へ', 'South on coastal Route 134') },
-  { t: L('三浦', 'Miura'), s: L('バイクを降りて、海を見ながら写真を', 'Off the bike for the sea and photos') },
-  { t: L('帰り道', 'The way back'), s: L('同じ海を、今度は左手に', 'The same sea, now on your left') },
+  { t: L('城ヶ島', 'Jogashima'), s: L('橋を渡って島へ。バイクを降りて、海と写真を', 'Over the bridge to the island. Off the bike for the sea and photos') },
+  { t: L('三浦海岸', 'Miura Kaigan'), s: L('半島の反対側の海。行きとは違う道で帰ります', 'The sea on the other side, then home by a different road') },
   { t: L(`${TOUR_END} 鎌倉の店`, `${TOUR_END} The shop`), s: L('店に戻ります', 'Back where you started') },
 ];
 
@@ -86,6 +87,9 @@ const included = [
   { i: 'person', t: L('ガイドの案内。出発から帰りまで一緒です', 'Your guide, with you from start to finish') },
   { i: 'camera', t: L('撮影。走っているところも、止まった場所でも', 'Photos, on the move and at every stop') },
   { i: 'helmet', t: L('ヘルメットとグローブの貸し出し', 'Helmet and gloves to borrow') },
+];
+const notIncluded = [
+  { i: 'card', t: L('途中の飲食の代金。実費で、その場でお支払いください', 'Food and drinks along the way. You pay for your own on the spot') },
 ];
 
 /* 公開の前に: 参加の条件（年齢・身長・体重・お酒）は決まっていない＝決まったら4つ目として足す。今は規約と FAQ にある事だけ */
@@ -105,6 +109,8 @@ const chopperUrl = localePath('/chopper', lang) + '/';
 const faq = [
   { id: 'license', q: L('免許は要りますか？', 'Do I need a license?'), a: [L('要りません。運転はガイドがします。予約のときに名前を入れて、規約に同意するだけです。', 'No. Your guide does the riding. When you book, you enter your name and agree to the terms. That is all.')] },
   { id: 'first', q: L('バイクに乗ったことがなくても大丈夫ですか？', 'I have never been on a motorcycle. Is that OK?'), a: [L('大丈夫です。出発の前に、乗り方とつかまる所をガイドが教えます。途中で休みたくなったら、ガイドに伝えてください。', 'Yes. Before you leave, your guide shows you how to sit and where to hold on. If you want a break along the way, just tell your guide.')] },
+  { id: 'where', q: L('どこへ行きますか？', 'Where do we go?'), a: [L('城ヶ島と三浦海岸です。海沿いの134号線を下って城ヶ島へ渡り、三浦海岸を通って別の道で戻ります。天気や道の混み具合で、道と立ち寄る場所が変わることがあります。', 'Jogashima and Miura Kaigan. You follow coastal Route 134 down to Jogashima island, then come back past Miura Kaigan on a different road. The road and the stops can change with the weather and traffic.')] },
+  { id: 'eat', q: L('途中でカフェや食事に寄れますか？', 'Can we stop for coffee or food?'), a: [L('当日、ガイドに伝えてください。その日の時間に合わせて、寄れる所に寄ります。飲食の代金は実費です。', 'Tell your guide on the day. If there is time, we stop. You pay for your own food and drinks.')] },
   { id: 'photos', q: L('写真はもらえますか？', 'Do I get the photos?'), a: [L('はい。撮影は料金に入っています。ガイドが撮った写真をお渡しします。', 'Yes. Photos are part of the price. Your guide takes them and we hand them over to you.')] },
   { id: 'group', q: L('2人で参加できますか？', 'Can two of us join?'), a: [L('1回の予約は1名です。お二人で来たいときは、Instagram の DM でご相談ください。', 'Each booking is for one person. If two of you want to come, message us on Instagram.')] },
   { id: 'self', q: L('自分で運転したいときは？', 'What if I want to ride myself?'), a: [L(`大型二輪の免許があれば、チョッパーを借りて自分で走れます。<a class="d9-link" href="${chopperUrl}">CHOPPER のページ</a>をご覧ください。`, `With a full motorcycle license you can rent a chopper and ride it yourself. See the <a class="d9-link" href="${chopperUrl}">CHOPPER page</a>.`)] },
@@ -113,8 +119,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title={L('三浦 ガイドツアー｜ガイドと走る3時間・撮影込み｜BEETLE RIDER 鎌倉', 'Miura Guided Tour: 3 Hours with a Guide, Photos Included｜BEETLE RIDER Kamakura')}
-  description={L(`鎌倉の店から三浦半島へ、ガイドの案内で走る3時間。免許がなくても参加できます。撮影込みで1人 ${price}。${TOUR_START} 出発。`, `Three hours from our Kamakura shop to the Miura Peninsula with a guide. No license needed. ${price} per person, photos included. Leaves at ${TOUR_START}.`)}
+  title={L('三浦海岸・城ヶ島 ガイドツアー｜ガイドと走る3時間・撮影込み｜BEETLE RIDER 鎌倉', 'Miura Kaigan & Jogashima Guided Tour: 3 Hours, Photos Included｜BEETLE RIDER Kamakura')}
+  description={L(`鎌倉の店から三浦海岸・城ヶ島へ、ガイドが普段走っている道を行く3時間。免許がなくても参加できます。撮影込みで1人 ${price}。${TOUR_START} 出発。`, `Three hours from our Kamakura shop to Miura Kaigan and Jogashima, on the roads your guide rides all the time. No license needed. ${price} per person, photos included. Leaves at ${TOUR_START}.`)}
   activePage="chopper" headerLogo="chopper" theme="paper" ogImage="/assets/dest/miura@1800.webp"
   noindex={!TANDEM_PUBLIC} hreflang={TANDEM_PUBLIC}>
 
@@ -127,7 +133,7 @@ const faq = [
       <img class="dp8-top__img" src={hero.src} srcset={hero.srcset} sizes="100vw" alt={hero.alt} loading="eager" fetchpriority="high" />
     </picture>
     <div class="d9-wrap dp8-top__in">
-      <p class="dp10-k">{L('三浦 ガイドツアー・3時間', 'MIURA GUIDED TOUR · 3 HOURS')}</p>
+      <p class="dp10-k">{L('三浦海岸・城ヶ島 ガイドツアー・3時間', 'MIURA KAIGAN & JOGASHIMA · 3 HOURS')}</p>
       <h1 class="d8-h1 dp8-top__t" id="rwTitle">RIDE WITH US.</h1>
       <p class="dp8-top__s">{L('免許がなくても、チョッパーで海へ。', 'No license? Come to the sea on a chopper anyway.')}</p>
       <div class="dp8-top__go">
@@ -149,14 +155,14 @@ const faq = [
         <div class="dp10-ride__b">
           <h2 class="d9-h2" id="tour-t">THE TOUR.</h2>
           <p class="dp10-ride__t">{L(
-            '鎌倉の店から三浦半島まで、ガイドと一緒に海沿いを走ります。運転はガイド。あなたは後ろの席で、チョッパーの音と風を楽しんでください。途中でバイクを降りて、ガイドがこの土地の話をし、写真を撮ります。',
-            'From our Kamakura shop to the Miura Peninsula, along the coast with your guide. The guide rides. You take the seat behind and enjoy the sound and the wind. Along the way you get off the bike, hear about the place from your guide, and have your photo taken.')}</p>
+            '鎌倉の店から三浦海岸・城ヶ島へ、ガイドと一緒に海沿いを走ります。運転はガイド。あなたは後ろの席で、チョッパーの音と風を楽しんでください。途中でバイクを降りて、ガイドがこの土地の話をし、写真を撮ります。',
+            'From our Kamakura shop to Jogashima and Miura Kaigan, along the coast with your guide. The guide rides. You take the seat behind and enjoy the sound and the wind. Along the way you get off the bike, hear about the place from your guide, and have your photo taken.')}</p>
           <ul class="dp10-facts">
             {facts.map((f) => (<li><Picto name={f.i} /><span>{f.t}</span></li>))}
           </ul>
         </div>
-        <figure class="dp10-ride__ph">
-          <img src={ride.src} srcset={ride.srcset} sizes="(min-width: 1024px) 540px, 100vw" alt={ride.alt} loading="lazy" decoding="async" style="object-position:50% 40%" width="800" height="533" />
+        <figure class="dp10-ride__ph rw-two">
+          <img src={ride.src} srcset={ride.srcset} sizes="(min-width: 1024px) 540px, 100vw" alt={ride.alt} loading="lazy" decoding="async" width="800" height="1000" />
         </figure>
       </div>
       <ol class="dp10-way" style={`--n:${way.length}`} aria-label={L('3時間の流れ', 'How the three hours go')}>
@@ -165,21 +171,38 @@ const faq = [
     </div>
   </section>
 
-  {/* 3. THE ROUTE: 地図（行き先の三浦のページと同じ部品）と、三浦の写真 */}
+  {/* 3. THE ROUTE: 三浦半島の細かい地図（W287・海岸線と道は本物の座標） */}
   <section class="d9-sec" id="route" aria-labelledby="route-t">
     <div class="d9-wrap">
       <div class="d9-head">
         <h2 class="d9-h2" id="route-t">THE ROUTE.</h2>
-        <p class="d9-lead">{L('海沿いの134号線を、半島の先へ。', 'Coastal Route 134, down the peninsula.')}</p>
+        <p class="d9-lead">{L('行きは西の海沿いを城ヶ島へ。帰りは三浦海岸を通る別の道。', 'Down the west coast to Jogashima. Back past Miura Kaigan on a different road.')}</p>
       </div>
+      <TourMap label={L('鎌倉から城ヶ島と三浦海岸を回って戻る道の地図', 'Map of the loop from Kamakura to Jogashima and Miura Kaigan and back')} />
+      <p class="d9-note dp10-note rw-note">{L('赤い線は道の一例です。道と立ち寄る場所は、その日の天気と道の様子を見て、ガイドが決めます。', 'The red line is one example. Your guide picks the road and the stops on the day, by the weather and the traffic.')}</p>
+    </div>
+  </section>
+
+  {/* 3b. ガイドの道と、当日の希望（W287）。🔴 店の名前・具体の場所は、店が決めるまで書かない */}
+  <section class="d9-sec" id="local" aria-labelledby="local-t">
+    <div class="d9-wrap">
       <div class="dp10-spots">
-        <div class="rw-map"><DestMap place="miura" label={L('鎌倉から三浦までの道の地図', 'Map of the road from Kamakura to Miura')} /></div>
+        <div class="rw-local">
+          <h2 class="d9-h2" id="local-t">NOT IN THE GUIDEBOOK.</h2>
+          <p class="d9-lead">{L('ガイドが普段走っている道へ。', 'The roads your guide rides all the time.')}</p>
+          <p class="dp10-ride__t">{L(
+            '海がいちばんよく見える道も、車の少ない道も、いつも走っているガイドが知っています。ガイドブックに載っていない場所で、バイクを降りてみてください。',
+            'Your guide knows which roads have the best sea views and which ones stay quiet. Get off the bike in places the guidebooks leave out.')}</p>
+          <h3 class="rw-inc rw-ask">{L('寄りたい所は、当日ガイドに', 'WANT TO STOP SOMEWHERE? ASK.')}</h3>
+          <p class="dp10-ride__t">{L(
+            'カフェでひと休みしたい、海鮮が食べたい。そんな希望があれば、当日ガイドに伝えてください。その日の時間に合わせて、寄れる所に寄ります。飲食の代金は実費です。',
+            'A coffee break, or some fresh seafood? Tell your guide on the day. If there is time, we stop. You pay for your own food and drinks.')}</p>
+        </div>
         <figure class="dp10-shot">
           <img src={cliff.src} srcset={cliff.srcset} sizes="(min-width: 1024px) 540px, 100vw" alt={cliff.alt} loading="lazy" decoding="async" style="object-position:50% 48%" width="800" height="1000" />
           <figcaption><b>{L('三浦', 'Miura')}</b><span>{L('家が減って、畑と海が増えていきます。東京から近いのに、遠くまで来た気分になれる場所です。', 'Fewer houses, more fields and more sea. Close to Tokyo, yet it feels far away.')}</span></figcaption>
         </figure>
       </div>
-      <p class="d9-note dp10-note rw-note">{L('立ち寄る場所は、その日の天気と道の様子を見て、ガイドが決めます。', 'Your guide picks the stops on the day, by the weather and the road.')}</p>
     </div>
   </section>
 
@@ -201,7 +224,7 @@ const faq = [
     </div>
   </section>
 
-  {/* 5. PRICE: 値段は1つ（案内と撮影の値段）。カードは /chopper/ と同じ形。下に含まれる物3つ */}
+  {/* 5. PRICE: 値段は1つ（案内と撮影の値段）。カードは /chopper/ と同じ形。横に含まれる物3つと、含まれない物（飲食） */}
   <section class="d9-sec" id="price" aria-labelledby="price-t">
     <div class="d9-wrap">
       <div class="d9-head">
@@ -213,7 +236,7 @@ const faq = [
           <li>
             <BookButton target={target} class="cpp10__c is-rec" data-book-at="tour-price">
               <span class="cpp10__k"><b>{TOUR_HOURS}</b> HOURS</span>
-              <span class="cpp10__n">{L(`三浦 ガイドツアー・${TOUR_START} 出発`, `Miura Guided Tour, leaves at ${TOUR_START}`)}</span>
+              <span class="cpp10__n">{L(`三浦海岸・城ヶ島 ガイドツアー・${TOUR_START} 出発`, `Miura Kaigan & Jogashima, leaves at ${TOUR_START}`)}</span>
               <span class="cpp10__p">{price}</span>
               <span class="cpp10__go"><span>{L('空いてる日を見る', 'Check open dates')}</span><i aria-hidden="true">→</i></span>
             </BookButton>
@@ -223,6 +246,10 @@ const faq = [
           <h3 class="rw-inc">{L('料金に入っているもの', 'INCLUDED')}</h3>
           <ul class="dp10-facts rw-facts">
             {included.map((f) => (<li><Picto name={f.i} /><span>{f.t}</span></li>))}
+          </ul>
+          <h3 class="rw-inc rw-inc--no">{L('料金に入っていないもの', 'NOT INCLUDED')}</h3>
+          <ul class="dp10-facts rw-facts">
+            {notIncluded.map((f) => (<li><Picto name={f.i} /><span>{f.t}</span></li>))}
           </ul>
         </div>
       </div>
@@ -283,7 +310,10 @@ const faq = [
     @import '../../styles/dest10.css';
     /* このページだけの並べ方（部品の形は dest10.css・d10a.css・d9.css のまま） */
     .rw-top .dp8-top__img { object-position: 50% 76%; }
-    .rw-map { aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--br-r-photo); box-shadow: inset 0 0 0 1px var(--br-line); }
+    .rw-two img { aspect-ratio: 4 / 5; object-position: 50% 74%; }   /* W288（12/26 昼 TAKE）: 後ろの背景も見せて、2人とバイクの全体を主役に。縦の写真を縦の枠で */
+    .rw-inc.rw-ask { margin: 32px 0 0; }
+    .rw-ask + p { margin-top: 8px; }
+    .rw-inc.rw-inc--no { margin-top: 30px; }
     .rw-note { margin-top: 18px; }
     .rw-price { display: grid; gap: 24px; }
     .rw-plan { margin: 0; }
@@ -297,7 +327,9 @@ const faq = [
     @media (max-width: 767px) { .rw-go { justify-items: stretch; } .rw-top .dp8-top__img { object-position: 50% 0; } }
     @media (min-width: 1700px) { .rw-top .dp8-top__img { object-position: 50% 56%; } }   /* 横に長い画面: 後ろの人のヘルメットが上で切れない */
     @media (min-width: 1024px) {
-      .rw-map { aspect-ratio: auto; min-height: 460px; }
+      #tour .dp10-ride { align-items: center; }
+      .rw-two img { flex: none; aspect-ratio: 8 / 9; object-position: 50% 80%; }
+      .rw-local { align-self: center; padding-block: 24px; }
       .rw-price { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start; }
       .rw-price .rw-plan { grid-template-columns: minmax(0, 1fr); margin: 0; }
     }
