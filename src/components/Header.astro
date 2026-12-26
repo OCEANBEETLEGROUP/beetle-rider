@@ -25,7 +25,7 @@ import AppIc from './app/AppIc.astro';
 import AppBook from './app/AppBook.astro';
 import LangButton from './LangButton.astro';
 import { fromYen, yen } from '../data/prices';
-import { TANDEM_PUBLIC, TANDEM_PATH } from '../data/guidedTour';
+import { TANDEM_PUBLIC, TANDEM_PATH, tourYen } from '../data/guidedTour';
 
 interface Props {
   /** 'legal'＝規約の3ページ（どれも赤くしない） */
@@ -203,11 +203,12 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
           <b>{item.label}</b><small class="d9-dr__lic">{item.sub}</small><span>{fromTxt(item.price)}</span>
         </a></li>
       ))}
+      {/* W308（12/26 夜 TAKE「ハンバーガーメニュー内のツアーも大きく書いておいて」）: 前は下の細い行の1つ。CHOPPER・E-BIKE と同じ大きさに */}
+      {tour && <li><a href={tour.href} class="d8-dr__ride d8-dr__ride--tour" aria-current={onTour ? 'page' : undefined}><b>{tour.label}</b><small class="d9-dr__lic">{en ? 'No license needed to join' : '免許がなくても参加できます'}</small><span>{yen(tourYen)}</span></a></li>}
     </ul>
 
     <ul class="d8-dr__rows">
       {/* W248（12/23 深夜・TAKE）: ONLINE STORE はいちばん下・DM は下の CTA へ・OCEANBEETLE GROUP はメニューから外した（PC のヘッダーとフッターには残る） */}
-      {tour && <li><a href={tour.href} class="d8-dr__row" aria-current={onTour ? 'page' : undefined}><span>{tour.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>}
       {guideMenu.map((g) => (
         <li><a href={g.href} class="d8-dr__row" aria-current={guideHere(g) ? 'page' : undefined}><span>{g.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
       ))}

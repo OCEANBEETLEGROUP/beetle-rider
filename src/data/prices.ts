@@ -76,6 +76,7 @@ export const mopedPlans = (['quick', 'cruise', 'allday'] as const).map((key, i) 
 
 /** オプションと延長（予約システムのオプション） */
 export const extras = {
+  metaGlasses: opt('opt-meta-glasses'),                 // メタグラス（P15・1個・1回の予約につき）
   chopperTandem: opt('opt-chopper-tandem'),             // タンデム（5台）
   chopperWaiverPerDay: opt('opt-chopper-waiver'),       // チョッパーの免責補償 1日あたり
   chopperWaiverMaxDays: (BP.options as Record<string, { max_days: number | null }>)['opt-chopper-waiver']?.max_days ?? 7, // 連泊は何日分まで

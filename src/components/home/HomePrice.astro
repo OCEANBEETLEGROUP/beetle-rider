@@ -26,19 +26,20 @@ const cNote: Record<number, string> = { 4: L('江ノ島・逗子・葉山へ', '
 const eNote: Record<number, string> = { 2: L('八幡宮と由比ヶ浜へ', 'Hachimangu, Yuigahama'), 4: L('大仏・長谷寺・江ノ島へ', 'Great Buddha, Enoshima'), 8: L('18:00 までに返せばOK', 'Back by 18:00') };
 type Cell = { h: number; all?: boolean; tag?: string; n: string; p: string; rec?: boolean };
 type Ride = { key: string; name: string; lic: string; cells: Cell[]; add: { t: string; p: string }[]; href: string; page: string };
+const GLASSES = { t: L('メタグラス（カメラ付きの眼鏡）', 'Camera glasses (Meta)'), p: `+${yen(extras.metaGlasses)}` };   // P15（12/26 夜 TAKE「メタグラスのオプションも公開しといて」）
 const chopper: Ride = {
   key: 'chopper', name: 'CHOPPER', lic: L('大型二輪免許で乗る', 'Motorcycle license'),
   cells: chopperDay.map((d) => ({ h: d.hours, n: cNote[d.hours], p: yen(d.yen), rec: d.hours === 8, tag: L('おすすめ', 'BEST VALUE') })),
-  add: [{ t: L('免責補償', 'Damage waiver'), p: L(`1日 +${yen(extras.chopperWaiverPerDay)}`, `+${yen(extras.chopperWaiverPerDay)} a day`) }, { t: L('タンデム（2人乗り）', 'Two-up (passenger)'), p: `+${yen(extras.chopperTandem)}` }],
+  add: [{ t: L('免責補償', 'Damage waiver'), p: L(`1日 +${yen(extras.chopperWaiverPerDay)}`, `+${yen(extras.chopperWaiverPerDay)} a day`) }, { t: L('タンデム（2人乗り）', 'Two-up (passenger)'), p: `+${yen(extras.chopperTandem)}` }, GLASSES],
   href: lp('/chopper') + '?pick=', page: lp('/chopper'),
 };
 const ev: Ride[] = [
   { key: 'ebike', name: 'E-BIKE', lic: L('免許なし・16歳から', 'No license. Ages 16+'),
     cells: ebikePlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), all: p.key === 'allday', rec: p.key === 'allday', tag: L('いちばんお得', 'BEST VALUE') })),
-    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }], href: lp('/ebike') + '?ride=ebike&pick=', page: lp('/ebike') },
+    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.ebikeWaiver)}` }, GLASSES], href: lp('/ebike') + '?ride=ebike&pick=', page: lp('/ebike') },
   { key: 'emoped', name: 'E-MOPED', lic: L('原付か普通免許で乗る', 'Moped or car license'),
     cells: mopedPlans.map((p) => ({ h: p.hours, n: eNote[p.hours], p: yen(p.yen), all: p.key === 'allday', rec: p.key === 'allday', tag: L('いちばんお得', 'BEST VALUE') })),
-    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }], href: lp('/ebike') + '?ride=moped&pick=', page: lp('/ebike') + '?ride=moped' },
+    add: [{ t: L('免責補償', 'Damage waiver'), p: `+${yen(extras.mopedWaiver)}` }, GLASSES], href: lp('/ebike') + '?ride=moped&pick=', page: lp('/ebike') + '?ride=moped' },
 ];
 // 12/23 夜 TAKE「もうちょっとなにか書き方を変えてほしい」: 「ページを見る」→ 中に何があるかを書く。カードの下のページへのボタンは外した（「いらない」）
 const seeT = L('車両とコース', 'BIKES & ROUTES');
