@@ -6,12 +6,13 @@
  */
 import AppTag from './AppTag.astro';
 import AppMore from './AppMore.astro';
+import { localePath } from '../../i18n/config';
 interface Props { lang?: string; class?: string; }
 const { lang = 'ja', class: klass } = Astro.props;
 const en = lang === 'en';
 const events = [
   {
-    date: '2026.12.08', name: 'BEETLE RUN', href: '/en/beetle-run/',
+    date: '2026.12.08', name: 'BEETLE RUN', href: localePath('/beetle-run/', en ? 'en' : 'ja'),
     text: en ? 'Two days after the Hot Rod show in Yokohama, a one-day chopper run from Kamakura to Hakone, led by JOSE and TSUGUMI.' : '横浜のホットロッドショーの2日後、チョッパーで鎌倉から箱根へ走った1日のランです。JOSE と TSUGUMI が先導しました。',
     img: '/assets/dest/beetle_run_fog@1600.webp', alt: en ? 'Everyone who rode the BEETLE RUN, lined up with their choppers' : 'BEETLE RUN で走ったみんなとチョッパーの集合写真',
   },
@@ -27,7 +28,6 @@ const events = [
         <p class="d5-event__t">{e.text}</p>
         <p class="d5-event__tags"><AppTag tone="line" jp={!en}>{en ? 'FINISHED' : '終了'}</AppTag></p>
         <AppMore href={e.href}>{en ? 'See this page' : 'このページを見る'}</AppMore>
-        {!en && <p class="d5-event__note">英語のページです</p>}
         <p class="d5-event__next"><a href="https://instagram.com/beetlerider_japan" target="_blank" rel="noopener">{en ? 'Get the next ride on Instagram: @beetlerider_japan' : '次の会は Instagram でお知らせします（@beetlerider_japan）'}<span aria-hidden="true"> ↗</span></a></p>
       </div>
     </article>
@@ -44,7 +44,6 @@ const events = [
   .d5-event__t { margin: 0; max-width: 36em; font-size: var(--app-fs-14); line-height: 1.7; }
   .d5-event__tags { margin: 0; }
   .d5-event__tags .app-tag { color: #FAF8F5; }
-  .d5-event__note { margin: -4px 0 0; font-size: var(--app-fs-13); color: var(--app-mute); }
   .d5-event__next { margin: 4px 0 0; font-size: var(--app-fs-14); }
   .d5-event__next a { color: #FAF8F5; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   @media (min-width: 1024px) {

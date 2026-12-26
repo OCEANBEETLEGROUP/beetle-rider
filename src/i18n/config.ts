@@ -31,11 +31,11 @@ export function alternateUrl(url: URL): string {
   return `/en${url.pathname}`;
 }
 
-/** そのページの、指した言語の URL（?lang= で middleware がクッキーを書く）。日本語と英語だけのページ（契約・法律・BEETLE RUN）から、ほかの言語はその言語のホームへ */
+/** そのページの、指した言語の URL（?lang= で middleware がクッキーを書く）。日本語と英語だけのページ（EN_ONLY）から、ほかの言語はその言語のホームへ */
 export function langUrl(url: URL, to: string): string {
   const bare = (url.pathname.replace(/^\/en(?=\/|$)/, '') || '/').replace(/\/?$/, '/');
   if (bare === '/404/') return to === 'ja' ? '/?lang=ja' : `/${to}/?lang=${to}`;   // 無いページで言語を替えたら、その言語のホームへ（/ko/404/ は無い）
   const only = EN_ONLY.includes(bare.split('/')[1]);
-  if (to === 'ja') return `${/^\/beetle-run\//.test(bare) ? '/' : bare}?lang=ja`;
+  if (to === 'ja') return `${bare}?lang=ja`;
   return `/${to}${only && to !== 'en' ? '/' : bare}?lang=${to}`;
 }
