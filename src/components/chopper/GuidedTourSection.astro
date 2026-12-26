@@ -1,0 +1,50 @@
+---
+/**
+ * /chopper/ のツアーの章（W307・12/26 夜 TAKE「チョッパーページからもツアーに飛ぶためのセクションが欲しいです」）。前は車両の一覧の下の細い帯（GuidedTourBand）だけだった。
+ *   題・文・要点・写真は /ride-with-us/ と同じ物（言い方を2つに増やさない・訳もそのまま使える）。TANDEM_PUBLIC が false の間は何も出さない。
+ */
+import Picto from '../d9/Picto.astro';
+import { TANDEM_PUBLIC, TANDEM_PATH, TOUR_HOURS, TOUR_START, TOUR_END, tourYen } from '../../data/guidedTour';
+import { yen } from '../../data/prices';
+import { localePath } from '../../i18n/config';
+interface Props { lang: 'ja' | 'en' }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const L = (ja: string, e: string) => (en ? e : ja);
+const href = localePath(TANDEM_PATH, lang) + '/';
+const facts = [
+  { i: 'nolicense', t: L('免許がなくても参加できます', 'No license needed to join') },
+  { i: 'clock', t: L(`${TOUR_START} に店を出て、${TOUR_END} に戻る3時間`, `Three hours: out at ${TOUR_START}, back at ${TOUR_END}`) },
+  { i: 'camera', t: L('撮影込み。ガイドが撮った写真をお渡しします', 'Photos included, taken by your guide') },
+];
+---
+{TANDEM_PUBLIC && (
+  <section class="d9-sec" id="tour" aria-labelledby="gts-t">
+    <div class="d9-wrap gts">
+      <a class="gts__ph" href={href} tabindex="-1" aria-hidden="true"><img src="/assets/tour/ride-1200.webp" srcset="/assets/tour/ride-1200.webp 1200w, /assets/tour/ride-1800.webp 1800w" sizes="(min-width: 1024px) 640px, 100vw" alt="" loading="lazy" decoding="async" width="1200" height="800" /></a>
+      <div class="gts__b">
+        <h2 class="d9-h2" id="gts-t">RIDE WITH US.</h2>
+        <p class="d9-lead">{L('免許がなくても、チョッパーで海へ。', 'No license? Come to the sea on a chopper anyway.')}</p>
+        <p class="gts__d">{L(`ガイドと三浦海岸・城ヶ島へ走る${TOUR_HOURS}時間のツアー。撮影込みで1人 ${yen(tourYen)} です。`, `Join our guide for ${TOUR_HOURS} hours to Miura Kaigan and Jogashima, photos included. ${yen(tourYen)} per person.`)}</p>
+        <ul class="gts__f">{facts.map((f) => (<li><Picto name={f.i} /><span>{f.t}</span></li>))}</ul>
+        <a class="app-btn app-btn--ink app-btn--lg gts__go" href={href}>{L('ツアーを見る', 'See the tour')}<span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .gts { display: grid; gap: 24px; }
+  .gts__ph { display: block; border-radius: var(--br-r-photo); overflow: hidden; background: var(--br-ph); }
+  .gts__ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 52% 60%; }
+  .gts__d { margin: 16px 0 0; font-family: var(--br-font-b); font-size: 16px; line-height: 1.75; color: var(--br-ink); text-wrap: pretty; }
+  .gts__f { margin: 20px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--br-line); }
+  .gts__f li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--br-line); font-family: var(--br-font-b); font-weight: 600; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+  .gts__go { margin-top: 24px; }
+  @media (max-width: 767px) { .gts__go { display: flex; width: 100%; } }
+  @media (min-width: 1024px) {
+    .gts { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: stretch; }
+    .gts__ph { position: relative; min-height: 420px; }
+    .gts__ph img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+    .gts__f li { font-size: 16px; }
+  }
+</style>
