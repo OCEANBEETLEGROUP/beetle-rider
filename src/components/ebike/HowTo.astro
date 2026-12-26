@@ -1,0 +1,115 @@
+---
+/**
+ * E-BIKE・E-MOPED の乗り方（/ebike-rules/#howto・12/26・W292・W293）。交通ルールの上に置く。
+ *   事実は TAKE の 12/26 の言葉だけ（要件定義書の追加120・121）: 電源＝バッテリーのスイッチ → 鍵 → M を長押し／左＝後ろブレーキ・右＝前ブレーキ／
+ *   E-BIKE は ＋ でアシスト2（20km/h）・アシスト1 は「6km/h モード」とだけ書く（歩道の話は書かない）／E-MOPED はアシスト1だけ・40km/h 出るが 30km/h まで／
+ *   ライトは昼も ON／停めたら鍵を抜いてロック／リモコンの3つ目は迷惑になるのでなるべく押さない。🔴 リモコンの4つ目（稲妻）は説明を聞いていないので書かない
+ *   乗り物の出し分けは交通ルールと同じ切り替え（data-seg-group="ebride"）
+ */
+import HowFig from './HowFig.astro';
+import { SIGN30, bikeSide, type HowName } from './howFigs';
+import { nw } from './nw';
+interface Props { lang: 'ja' | 'en' }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const T = (ja: string, e: string) => (en ? e : ja);
+type Fig = { n: HowName | 'sign30'; k?: string; t: string; d?: string; l?: string[] };
+const pane = (w?: string) => (w ? { 'data-seg-group': 'ebride', 'data-seg-panel': w } : {});
+const read: Fig = { n: 'read', k: 'i', t: T('画面の見かた', 'Reading the screen'), l: [T('POWER は、充電の残り', 'POWER: battery left'), T('右上の数字は、今の速度', 'Top right: your speed')] };
+const power: Fig[] = [
+  { n: 'battery', k: '1', t: T('バッテリーのスイッチを ON', 'Battery switch ON'), d: T('フレームの下の黒いバッテリーに付いた、丸いスイッチです。「｜」の側が ON です。', 'It is the round switch on the black battery under the frame. The “I” side is ON.') },
+  { n: 'key', k: '2', t: T('鍵を ON に回す', 'Turn the key to ON'), d: T('鍵穴は、右のグリップの下です。写真の左が OFF、右が ON の向きです。', 'The key goes in under the right grip. The photo shows OFF, then ON.') },
+  { n: 'power', k: '3', t: T('M を長押しする', 'Press and hold M'), d: T('画面がつけば、電源が入っています。', 'When the screen lights up, the power is on.') },
+];
+const eb: Fig[] = [
+  { n: 'as1', k: '1', t: T('アシスト1は、6km/h モード', 'ASSIST 1: 6 km/h mode'), d: T('ASSIST の目盛りは1つです。', 'ASSIST shows one bar.') },
+  { n: 'as2', k: '2', t: T('＋ でアシスト2、20km/h モード', 'Press + for ASSIST 2: 20 km/h mode'), d: T('目盛りが2つになります。このモードで走ります。', 'Now it shows two bars. This is the mode to ride in.') },
+  read,
+];
+const mo: Fig[] = [
+  { n: 'as1', k: 'ok', t: T('使うのは、アシスト1だけ', 'Use ASSIST 1 only'), d: T('ASSIST の目盛りは1つのまま走ります。', 'Ride with one ASSIST bar on the screen.') },
+  { n: 'sign30', k: 'ok', t: T('30km/h までで走る', 'Stay at 30 km/h or below'), d: T('40km/h まで出ますが、法律で出してよいのは [[30km/h まで]]です。速度は画面で確かめてください。', 'It can reach 40 km/h, but the legal limit is [[30\u00a0km/h]]. Keep an eye on the screen.') },
+  read,
+];
+const park: Fig[] = [
+  { n: 'key_off', k: '1', t: T('鍵を OFF にして、抜く', 'Turn the key OFF and take it out'), d: T('抜いた鍵は、持って行ってください。', 'Take the key with you.') },
+  { n: 'lock', k: '2', t: T('リモコンでロックする', 'Press lock on the remote'), d: T('ロック中に誰かが動かそうとすると、警報が鳴ります。', 'If anyone tries to move the bike while it is locked, an alarm goes off.') },
+  { n: 'remote', k: 'i', t: T('リモコンのボタン', 'Buttons on the remote'), l: [T('ロックを外す', 'Unlock'), T('ロックする', 'Lock'), T('音を鳴らして、停めた場所を探す。[[とても大きな音で周りの迷惑になる]]ので、なるべく押さないでください。', 'Sounds a horn to help you find your bike. [[It is very loud and disturbs people nearby]], so avoid using it if you can.')] },
+];
+const sw: [string, string][] = [
+  [T('ライト', 'Lights'), T('昼間も、いつも ON にしてください。OFF だと、後ろのランプもつきません。', 'Keep them ON, even in the daytime. With the lights off, your tail light is off too.')],
+  [T('ウインカー', 'Turn signals'), T('曲がり終わったら、必ず消してください。消し忘れに注意。', 'Switch them off after every turn. They are easy to forget.')],
+  [T('ホーン', 'Horn'), T('いちばん下のボタンです。', 'The button at the bottom.')],
+];
+const rows: { h: string; hd?: string; figs: Fig[]; who?: string }[] = [
+  { h: T('＋ を押して、アシスト2で走る', 'Press + and ride in ASSIST 2'), figs: eb, who: 'ebike' },
+  { h: T('アシスト1のまま、30km/h まで', 'Stay in ASSIST 1, at 30 km/h or below'), figs: mo, who: 'moped' },
+];
+const mark = (k = 'i') => k === 'ok' ? '<circle cx="16" cy="16" r="16" fill="#0B9A4A"/><path d="M8 16.500L14 22L24 10.500" fill="none" stroke="#fff" stroke-width="4"/>' : `<circle cx="16" cy="16" r="16" fill="${k === 'i' ? '#0A0A0A' : '#0B9A4A'}"/><text x="16" y="23" text-anchor="middle" fill="#fff" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="21">${k}</text>`;
+const red = (n: number) => `<circle cx="16" cy="16" r="16" fill="#C30E23"/><text x="16" y="23" text-anchor="middle" fill="#fff" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="21">${n}</text>`;
+---
+<section class="d9-sec rb-sec" id="howto" aria-labelledby="howto-t">
+  {/* 🔴 #e-bike・#e-moped は店の QR と予約のメールの行き先（12/26 TAKE）。id を変えない・消さない。その乗り物を選んだ状態で、この題に着く（JS なしは d10b.css の :target） */}
+  <span class="rb-at" id="e-bike"></span><span class="rb-at" id="e-moped"></span>
+  <div class="d9-wrap">
+    <div class="d9-head rb-head">
+      <p class="rb-no"><span class:list={['rb-tag', !en && 'd8-jp']}>{T('乗る前に', 'BEFORE YOU RIDE')}</span></p>
+      <h2 class:list={['d9-h2', !en && 'rb-h2--jp']} id="howto-t"><span class="rb-v" {...pane('ebike')}>{T('E-BIKE の乗り方', 'How to ride the E-BIKE')}</span><span class="rb-v" {...pane('moped')}>{T('E-MOPED の乗り方', 'How to ride the E-MOPED')}</span></h2>
+      <p class="d9-lead">{T('電源、ブレーキ、アシスト、左手のスイッチ、停め方の順です。', 'Power, brakes, assist, left-hand switches, then parking.')}</p>
+    </div>
+
+    <div class="rb-row">
+      <div class="rb-rh"><h3>{T('電源を入れる', 'Switch it on')}</h3></div>
+      <ul class="rb-figs">{power.map((f) => (
+        <li class="rb-fig"><HowFig name={f.n as HowName} alt={f.t} />
+          <div class="rb-cap"><h4 class="rb-cap__t"><svg data-sign-colors class="rb-mark" viewBox="0 0 32 32" aria-hidden="true" set:html={mark(f.k)} /><span>{f.t}</span></h4><p class="rb-cap__d" set:html={nw(f.d!)} /></div>
+        </li>))}</ul>
+    </div>
+
+    <div class="rb-row" id="brakes">
+      <div class="rb-rh"><h3>{T('ブレーキは、左が後ろ・右が前', 'Brakes: LEFT is rear, RIGHT is front')}</h3><p>{T('国によっては、左右が逆です。走り出す前に、必ず確かめてください。', 'In some countries it is the other way round. Check both levers before you set off.')}</p></div>
+      <ul class="hw-brk">
+        {([['brake_l', false, T('左レバー', 'LEFT LEVER'), T('後ろブレーキ', 'REAR BRAKE')], ['brake_r', true, T('右レバー', 'RIGHT LEVER'), T('前ブレーキ', 'FRONT BRAKE')]] as const).map(([n, front, s, t]) => (
+          <li>
+            <div class="hw-brk__h"><p><span>{s}</span><b>{t}</b></p><svg data-sign-colors viewBox="0 0 100 64" aria-hidden="true" set:html={bikeSide(front)} /></div>
+            <HowFig name={n} alt={s} sizes="(min-width: 768px) 48vw, 46vw" />
+          </li>
+        ))}
+      </ul>
+      <p class="hw-thr">{T('アクセルは、右のグリップです。ひねると進みます。', 'The throttle is the right grip. Twist it to go.')}</p>
+    </div>
+
+    {rows.map((r) => (
+      <div class="rb-row" {...pane(r.who)}>
+        <div class="rb-rh"><h3>{r.h}</h3></div>
+        <ul class="rb-figs">{r.figs.map((f) => (
+          <li class="rb-fig">
+            {f.n === 'sign30' ? <span class="hw-ph" style="aspect-ratio:400/360"><svg data-sign-colors viewBox="0 0 400 360" role="img" aria-label={f.t} set:html={SIGN30} /></span> : <HowFig name={f.n} alt={f.t} />}
+            <div class="rb-cap"><h4 class="rb-cap__t"><svg data-sign-colors class="rb-mark" viewBox="0 0 32 32" aria-hidden="true" set:html={mark(f.k)} /><span>{f.t}</span></h4>
+              {f.d && <p class="rb-cap__d" set:html={nw(f.d)} />}
+              {f.l && <ol class="hw-keys">{f.l.map((x, i) => <li><svg data-sign-colors viewBox="0 0 32 32" aria-hidden="true" set:html={red(i + 1)} /><span set:html={nw(x)} /></li>)}</ol>}
+            </div>
+          </li>))}</ul>
+      </div>
+    ))}
+
+    <div class="rb-row">
+      <div class="rb-rh"><h3>{T('左手のスイッチ', 'Left-hand switches')}</h3></div>
+      <div class="hw-sw">
+        <HowFig name="switch" alt={T('左手のスイッチ', 'Left-hand switches')} />
+        <ol class="hw-sw__l">{sw.map(([t, d], i) => <li><svg data-sign-colors viewBox="0 0 32 32" aria-hidden="true" set:html={red(i + 1)} /><div><h4>{t}</h4><p>{d}</p></div></li>)}</ol>
+      </div>
+    </div>
+
+    <div class="rb-row" id="parking">
+      <div class="rb-rh"><h3>{T('停めたら、鍵を抜いてロック', 'Parking: take the key, then lock')}</h3></div>
+      <ul class="rb-figs">{park.map((f) => (
+        <li class="rb-fig"><HowFig name={f.n as HowName} alt={f.t} />
+          <div class="rb-cap"><h4 class="rb-cap__t"><svg data-sign-colors class="rb-mark" viewBox="0 0 32 32" aria-hidden="true" set:html={mark(f.k)} /><span>{f.t}</span></h4>
+            {f.d && <p class="rb-cap__d" set:html={nw(f.d)} />}
+            {f.l && <ol class="hw-keys">{f.l.map((x, i) => <li><svg data-sign-colors viewBox="0 0 32 32" aria-hidden="true" set:html={red(i + 1)} /><span set:html={nw(x)} /></li>)}</ol>}
+          </div>
+        </li>))}</ul>
+    </div>
+  </div>
+</section>

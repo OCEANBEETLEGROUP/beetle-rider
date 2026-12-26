@@ -163,7 +163,7 @@ export default {
   'chopper.faq.checkin.title': '集合・返却について',
   'chopper.faq.checkin.content': 'ご予約時間の15分前にお越しください。返却は予約時間までにお願いします。遅刻の場合、ご利用時間が短くなる場合があります。',
   'chopper.faq.fuel.title': 'ガソリンについて',
-  'chopper.faq.fuel.content': `満タンで返してください。満タンは、タンクの9割まで入れることです（口いっぱいまで入れるとあふれます）。9割に届いていないときは一律 ${yen(extras.chopperFuelFlat)} をいただきます。ガソリンは<strong class="text-white/80">ハイオク（スタンドでは黄色のノズル）</strong>です。ガソリン代はご利用料金に含まれておりません。`,
+  'chopper.faq.fuel.content': `満タンで返してください。満タンは、タンクの9割まで入れることです（口いっぱいまで入れるとあふれます）。9割に届いていないときは一律 ${yen(extras.chopperFuelFlat)} をいただきます。ガソリンは<strong class="text-white/80">ハイオク</strong>です。黄色のノズルが多いですが、ほかの色のスタンドもあるので、「ハイオク」の文字を見て入れてください。ガソリン代はご利用料金に含まれておりません。`,
   'chopper.faq.toll.title': '高速道路の料金・ETCについて',
   'chopper.faq.toll.content': '江ノ島・逗子・葉山は、海沿いの一般道（134号線）だけで行けます。料金所は通りません。箱根（ターンパイクなど）や東京（首都高）へ行くときに通ります。<br><br>車両に<strong class="text-white/80">ETC は付いていません</strong>。<strong class="text-white/80">緑の「一般」のレーン</strong>に入り、現金かカードで払ってください。箱根方面はカードが使えない料金所もあるので、現金も持っていってください。',
   'chopper.faq.insurance.title': '保険と免責補償',

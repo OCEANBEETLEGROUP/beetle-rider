@@ -353,6 +353,8 @@
     const freeze = () => { hold = performance.now() + 1100; };
     d.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('a[href*="#"], [data-jump]')) freeze(); }, true);
     window.addEventListener('hashchange', freeze);
+    // #… で開いたとき（店の QR・メールのリンク・12/26）も同じ。ヘッダー（言葉のボタン）を出したまま、題がその下に着く
+    if (location.hash.length > 1) { freeze(); window.addEventListener('load', freeze, { once: true }); }
     const onScroll = () => {
       const y = window.scrollY, dy = y - lastY;
       if (performance.now() < hold) { lastY = y; return; }
