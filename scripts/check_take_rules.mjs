@@ -54,6 +54,9 @@ for (const l of ['', 'en/']) {
   for (const r of m) if (text(r).length > (l ? 70 : 45) || /乗り換え|switch to another/.test(text(r))) bad.push(`${l}index.html: 値段の行が長い「${text(r).slice(0, 60)}…」`);
   if (!/埋まっている日だけ|booked on some of your days/.test(text(readFileSync(join(root, l + 'chopper/index.html'), 'utf8')))) bad.push(`${l}chopper: 乗り換えの一文が無い`);
 }
+// 11) 12/26 TAKE: 「CHOPPER ORGASM」は使わない・E-MOPED は「法定速度 30km」・ボタンの角は全部同じ（W314〜W316）
+for (const p of files(root)) { const t = text(readFileSync(p, 'utf8')); if (/orgasm/i.test(t)) bad.push(`${p}: ORGASM の字がある`); if (/法律で出(せるの|してよいの|していいの)は/.test(t)) bad.push(`${p}: 「法律で出せるのは」→「法定速度 30km」`); }
+{ const c = ['d8', 'd9', 'd10a', 'd10b'].map((f) => readFileSync(`src/styles/${f}.css`, 'utf8')).join('\n'), b = c.match(/\.d9-loc__b \{[^}]*\}/)?.[0] ?? ''; if (!/border-radius: var\(--br-r-btn\)/.test(b)) bad.push('言語と通貨のボタンの角が、ほかのボタンと違う'); }
 if (!n) bad.push('ヘッダーを1つも見つけられなかった（点検が空回り）');
 if (bad.length) { console.error(`TAKE の決まり: NG ${bad.length}\n` + bad.slice(0, 20).join('\n')); process.exit(1); }
 console.log(`TAKE の決まり: OK ${n} ページ`);
