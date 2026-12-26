@@ -51,7 +51,7 @@ const run = (n: string) => ({ src: `/assets/after-run/d8/${n}.webp`, srcset: `/a
 const promo = (n: string) => ({ src: `/assets/chopper/promo/${n}.webp` });
 
 const start: { t: T; s: T } = { t: { ja: '鎌倉', en: 'Kamakura' }, s: { ja: '店を出発', en: 'Leave the shop' } };
-const FUEL = { i: 'fuel', t: { ja: 'ガソリン', en: 'Fuel' }, d: { ja: 'タンクは小さい（6〜8.5L）。こまめに入れます。', en: 'Small tank (6 to 8.5 L). Fill up often.' }, w: { ja: 'ハイオクだけ（黄色のノズル）。', en: 'High-octane only: the YELLOW nozzle.' }, to: 'fuel' as const };
+const FUEL = { i: 'fuel', t: { ja: 'ガソリン', en: 'Fuel' }, d: { ja: 'タンクは小さい（6〜8.5L）。こまめに入れます。', en: 'Small tank (6 to 8.5 L). Fill up often.' }, w: { ja: 'ハイオクだけ（ノズルの文字を見る）。', en: 'High-octane only: look for the word ハイオク.' }, to: 'fuel' as const };
 const TOLL = { i: 'toll', t: { ja: '料金所', en: 'Toll gates' }, d: { ja: 'ETC はありません。緑の「一般」で、現金かカード。', en: 'No ETC on the bike. GREEN 一般 lane, cash or card.' }, w: { ja: '紫の ETC には入らない。', en: 'Never the PURPLE ETC lane.' }, to: 'toll' as const };
 const NOTOLL = { i: 'toll', t: { ja: '料金所は無い', en: 'No toll gates' }, d: { ja: '一般道だけで着きます。高速の料金はかかりません。', en: 'Ordinary roads all the way. No tolls to pay.' }, to: 'toll' as const };
 const CASH = (ja: string, en: string) => ({ i: 'tag', t: { ja: '現金を持つ', en: 'Carry cash' }, d: { ja, en }, to: 'toll' as const });

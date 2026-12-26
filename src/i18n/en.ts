@@ -163,7 +163,7 @@ export default {
   'chopper.faq.checkin.title': 'Check-in & Return',
   'chopper.faq.checkin.content': 'Please arrive 15 minutes before your booking time. Return the vehicle by the end of your booked time. If you arrive late, your ride time may be shorter.',
   'chopper.faq.fuel.title': 'Fuel',
-  'chopper.faq.fuel.content': `Return it full (about 90% of the tank; don\'t fill to the brim). Otherwise a flat ${yen(extras.chopperFuelFlat)}. Use <strong class="text-white/80">high-octane (premium) fuel, the YELLOW nozzle,</strong> at Japanese gas stations. Fuel costs are not included in the rental price.`,
+  'chopper.faq.fuel.content': `Return it full (about 90% of the tank; don\'t fill to the brim). Otherwise a flat ${yen(extras.chopperFuelFlat)}. Use <strong class="text-white/80">high-octane (premium) fuel</strong>: look for the word ハイオク at the pump. The nozzle is usually yellow, but not always. Fuel costs are not included in the rental price.`,
   'chopper.faq.toll.title': 'Highway Tolls & ETC',
   'chopper.faq.toll.content': 'Enoshima, Zushi and Hayama are all on ordinary roads along Route 134. No tolls. You meet toll gates on the way to Hakone (the Turnpike and others) or Tokyo (the Shuto Expressway).<br><br>The bikes have <strong class="text-white/80">no ETC</strong>. Take the <strong class="text-white/80">GREEN 一般 (General) lane</strong> and pay by cash or card. Carry cash: around Hakone some gates do not take cards.',
   'chopper.faq.insurance.title': 'Insurance & Damage Waiver',

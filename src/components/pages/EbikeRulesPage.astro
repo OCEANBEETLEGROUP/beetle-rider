@@ -9,6 +9,7 @@
  *   法令の出どころ（条文と警察庁のページで確かめた・12/23）:
  *     信号＝道路交通法施行令 2条1項・4項（「歩行者・自転車専用」の表示は 特定小型と自転車にだけ効く）／走る位置＝道路交通法 18条1項・20条、標識令 327の4の2（普通自転車専用通行帯は特定小型と軽車両のほかは入れない）
  *     右折＝34条2項・3項・5項、35条1項／ヘルメット＝71条の4 2項（一般原付は義務）・3項（特定小型は努力義務）／速さ＝施行令11条（原付は30km/h）／1人乗り＝施行令23条1号
+ *   12/26: 交通ルールの上に「乗り方」（#howto・HowTo.astro・W292・W293）。法令は 警察庁「交通の方法に関する教則」2026-11-06 版でも確かめた
  *   前の版（1列・黒と白の絵）は git の履歴（1463ccb）
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -20,6 +21,7 @@ import D8Btn from '../d8/D8Btn.astro';
 import Ask from '../d9/Ask.astro';
 import { nw } from '../ebike/nw';
 import RuleFig from '../ebike/RuleFig.astro';
+import HowTo from '../ebike/HowTo.astro';
 import Seg from '../d9/Seg.astro';
 import DuoTable, { type Row } from '../ebike/DuoTable.astro';
 import type { FigName } from '../ebike/ruleFigs';
@@ -43,6 +45,7 @@ const pane = (w?: Who) => (w ? { 'data-seg-group': 'ebride', 'data-seg-panel': w
 const say = (v: V) => (typeof v === 'string' ? nw(v) : WHO.map((w) => `<span class="rb-v" data-seg-group="ebride" data-seg-panel="${w}"><span class="rb-who">${whoName[w]}</span>${nw(v[w])}</span>`).join(''));
 
 const toc = [
+  { href: '#howto', label: T('乗り方', 'HOW TO RIDE') },
   { href: '#rule-1', label: T('ルール1', 'RULE 1') },
   { href: '#rule-2', label: T('ルール2・3', 'RULES 2+3') },
   { href: '#rule-4', label: T('ルール4', 'RULE 4') },
@@ -88,13 +91,13 @@ const small: Row[] = [
   [T('ヘルメット', 'HELMET'), { v: T('任意', 'Optional'), s: T('無料で貸します。', 'Free to borrow.') }, { v: T('必ず', 'Required'), s: T('法律の義務です。無料で貸します。', 'It is the law. Free to borrow.') }],
   [T('人数', 'RIDERS'), { v: T('1台に1人', 'One per bike'), s: T('二人乗りも、子どもを乗せるのもできません。', 'No passengers, no children on board.') }],
   [T('お酒・スマホ', 'ALCOHOL, PHONE'), { v: T('法律違反', 'Against the law'), s: T('飲んだら乗れません。スマホは止まってから。イヤホンも外してください。', 'Never ride after drinking. Stop before you use your phone. Take your earphones out too.') }],
-  [T('合図とライト', 'SIGNAL, LIGHTS'), { v: T('曲がる30m手前', '30 m before a turn'), s: T('ウインカーを出します。夜はライトをつけます。', 'Use your turn signal. Lights on at night.') }],
+  [T('合図とライト', 'SIGNAL, LIGHTS'), { v: T('曲がる30m手前', '30 m before a turn'), s: T('ウインカーを出します。ライトは昼もつけます。', 'Use your turn signal. Lights on, day and night.') }],
   [T('停める所', 'PARKING'), { v: T('駐輪場かバイク用', 'Bicycle or motorcycle lot'), s: T('タイヤが太くてラックに入らないときは、バイク用へ。', 'If the fat tires do not fit the rack, use a motorcycle bay.') }, { v: T('原付・バイク用', 'Moped or motorcycle lot'), s: T('歩道には停めません。', 'Never on the sidewalk.') }],
 ];
 
 const from = (n: number) => (en ? `FROM ${yen(n)}` : `${yen(n)}〜`);
 const priceHref = localePath('/ebike', lang) + '/#price';
-const lead = T('乗るほうを選んでください。その乗り物のルールだけが出ます。', 'Pick your ride. You will see only the rules for that one.');
+const lead = T('乗るほうを選んでください。その乗り物の乗り方とルールだけが出ます。', 'Pick your ride. You will see only the controls and rules for that one.');
 const rideItems = [{ v: 'ebike', t: 'E-BIKE', s: T('免許なし・16歳から', 'No license · 16+') }, { v: 'moped', t: 'E-MOPED', s: T('原付か普通免許', 'Moped or car license') }];
 const bookLabel = en ? 'CHECK OPEN DATES' : '空いてる日を見る';
 const ebT = { cls: 'ebike_tokutei', plan: 'ebike-hourly', lang } as const;
@@ -115,13 +118,18 @@ const groups: { id: string; no: string; t: V; d: V; rows: { figs: Fig[]; who?: W
     <AppCrumb items={[{ label: 'E-BIKE', href: localePath('/ebike', lang) + '/' }, { label: 'RIDE RULES' }]} class="rb-crumb" />
     <h1 class="d9-h1" set:html={L.heading} />
     <p class="d9-lead" set:html={nw(lead)} />
-    <div class="eb10-sw rb-sw"><Seg group="ebride" label={T('乗り物', 'Ride')} items={rideItems} /></div>
+    <div class="eb10-sw rb-sw"><Seg group="ebride" label={T('乗り物', 'Ride')} items={rideItems} data-seg-query="ride" /></div>
+    {/* JS が無いときの切り替え（#e-bike・#e-moped の :target で出し分ける） */}
+    <p class="rb-nojs"><a href="#e-bike">E-BIKE</a><a href="#e-moped">E-MOPED</a></p>
   </header>
 
   {/* タブの行の右の小さい切り替えは、上の大きい切り替えが見えなくなってから出る（読んでいる途中でも替えられる・JS のときだけ） */}
   <AppTabs label={en ? 'On this page' : 'このページの中'} items={toc} book class="rb-tabs">
-    <Seg group="ebride" label={T('乗り物', 'Ride')} items={rideItems.map(({ v, t }) => ({ v, t }))} />
+    <Seg group="ebride" label={T('乗り物', 'Ride')} items={rideItems.map(({ v, t }) => ({ v, t }))} data-seg-query="ride" />
   </AppTabs>
+
+  {/* 乗り方（12/26・W292・W293）: 交通ルールの前 */}
+  <HowTo lang={lang} />
 
   {groups.map((g) => (
     <section class="d9-sec rb-sec" id={g.id} aria-labelledby={`${g.id}-t`}>
@@ -212,12 +220,14 @@ const groups: { id: string; no: string; t: V; d: V; rows: { figs: Fig[]; who?: W
       const past = el.getBoundingClientRect().bottom - d < 160;
       if (past) el.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }); else if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' as ScrollBehavior });
     });
-    // #emoped・#rule-4m で開く・飛んで来る
-    if (pickRideByHash({ emoped: 'moped', 'rule-4m': 'moped', ebike: 'ebike' }) && location.hash === '#rule-4m') {
+    // #e-bike・#e-moped（店の QR・予約のメールの行き先）・#emoped・#rule-4m で開く・飛んで来る
+    if (pickRideByHash({ 'e-bike': 'ebike', 'e-moped': 'moped', emoped: 'moped', 'rule-4m': 'moped', ebike: 'ebike' }) && location.hash === '#rule-4m') {
       // ブラウザが図の列（#rule-4m）へ送り終えてから、題（#rule-4）へ
       const go = () => setTimeout(() => document.getElementById('rule-4')?.scrollIntoView({ behavior: 'instant' as ScrollBehavior }), 60);
       if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
     }
+    // 店の QR から来た人が言葉を替えても、同じ乗り物・同じ場所に着く
+    onRide((r) => { const h = r === 'moped' ? '#e-moped' : /^#e-(bike|moped)$/.test(location.hash) ? '#e-bike' : ''; document.querySelectorAll<HTMLAnchorElement>('[data-loc] a[data-c]').forEach((x) => { x.hash = h; }); });
     // 大きい切り替えが上へ消えたら、タブの行に小さい切り替えを出す
     const big = document.querySelector('.rb-sw'), tabs = document.querySelector('.rb-tabs');
     if (big && tabs) new IntersectionObserver(([x]) => {
