@@ -66,7 +66,12 @@ const guides = [
   { href: localePath('/chopper/ride-guide', lang) + '/', label: 'Chopper Ride Guide', sub: en ? 'Engine, toll gates and fuel' : 'エンジン・料金所・ガソリン' },
   { href: localePath('/ebike-rules', lang) + '/', label: 'E-Bike Rules', sub: en ? 'Road rules in pictures' : '交通ルールを図で' },
 ];
-// W283: 三浦 ガイドツアー（公開の印 scripts/tandem_public.mjs が立つまで出ない）。スマホのメニューの行のいちばん上だけ。PC の上のメニューには入れない（入れると 1440 で「予約を見る」が絵だけになる＝12/26 まとめ役）
+// W286（12/26 TAKE「案Aでオンラインストアも入れてください。スポット、ジャーナル、ライドガイド、E-Bike rules、FAQの順番に」）: 読み物は PC では「GUIDE」の中。外に残すのは売る物・ACCESS・ONLINE STORE。スマホのメニューも同じ順
+const infoOf = (k: string) => infos.find((i) => i.key === k)!;
+const guideMenu = [infoOf('spots'), infoOf('journal'), ...guides.map((g) => ({ ...g, key: '' })), infoOf('faq')];
+const access = infoOf('access');
+const guideHere = (g: { href: string; key: string }) => (g.key ? navActive(g.key) : onGuide(g.href));
+// W283: 三浦 ガイドツアー（公開の印 scripts/tandem_public.mjs が立つまで出ない）。スマホのメニューの行のいちばん上と、PC の E-BIKE の右（W286 で項目を5つにまとめたので入る）
 const tour = TANDEM_PUBLIC ? { href: localePath(TANDEM_PATH, lang) + '/', label: 'Guided Tour' } : null;
 const onTour = !!tour && Astro.url.pathname.replace(/\/?$/, '/') === tour.href;
 const onGuide = (h: string) => Astro.url.pathname.replace(/\/?$/, '/') === h;
@@ -114,21 +119,20 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
   </a>
 
   <nav class="br-nav" aria-label={en ? 'Main' : '主なページ'}>
-    {/* PC の並びは CHOPPER・E-BIKE・SPOTS・ACCESS・FAQ・JOURNAL・ONLINE STORE↗（JOURNAL は W90 で AI が外していた。12/23 夜 TAKE「ジャーナルのページがなくない？」で戻した・W215） */}
+    {/* PC の並び（W286）: CHOPPER・E-BIKE・（公開したら GUIDED TOUR）・GUIDE（SPOTS・JOURNAL・乗り方2つ・FAQ）・ACCESS・ONLINE STORE↗ */}
     {rides.map((item) => (
-      <a href={item.href} aria-current={navActive(item.key) && !guides.some((g) => onGuide(g.href)) ? 'page' : undefined}>{item.label}</a>
+      <a href={item.href} aria-current={navActive(item.key) && !onTour && !guides.some((g) => onGuide(g.href)) ? 'page' : undefined}>{item.label}</a>
     ))}
+    {tour && <a href={tour.href} aria-current={onTour ? 'page' : undefined}>{tour.label}</a>}
     <div class="br-gm br-gd" data-gm>
-      <button type="button" class:list={['br-gm__btn', guides.some((g) => onGuide(g.href)) && 'is-here']} aria-expanded="false" aria-controls="br-gd-list">Ride Guide<AppIc name="down" size="s" class="br-gm__chev" /></button>
+      <button type="button" class:list={['br-gm__btn', guideMenu.some(guideHere) && 'is-here']} aria-expanded="false" aria-controls="br-gd-list">Guide<AppIc name="down" size="s" class="br-gm__chev" /></button>
       <div class="br-gm__panel" id="br-gd-list">
         <ul class="br-gd__l">
-          {guides.map((g) => <li><a href={g.href} aria-current={onGuide(g.href) ? 'page' : undefined}><b>{g.label}</b><small>{g.sub}</small></a></li>)}
+          {guideMenu.map((g) => <li><a href={g.href} aria-current={guideHere(g) ? 'page' : undefined}><b>{g.label}</b><small>{g.sub}</small></a></li>)}
         </ul>
       </div>
     </div>
-    {infos.map((item) => (
-      <a href={item.href} aria-current={navActive(item.key) ? 'page' : undefined}>{item.label}</a>
-    ))}
+    <a href={access.href} aria-current={navActive('access') ? 'page' : undefined}>{access.label}</a>
     <a class="br-nav__out" href={storeLink.href} target="_blank" rel="noopener">{storeLink.label}<span aria-hidden="true">↗</span></a>
     {/* グループのほかのサイト。乗せる（マウス）・Tab で入る（キーボード）・押す（タブレット）と下に3つが出る。開け閉めは下のスクリプト */}
     <div class="br-gm" data-gm>
@@ -204,12 +208,10 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     <ul class="d8-dr__rows">
       {/* W248（12/23 深夜・TAKE）: ONLINE STORE はいちばん下・DM は下の CTA へ・OCEANBEETLE GROUP はメニューから外した（PC のヘッダーとフッターには残る） */}
       {tour && <li><a href={tour.href} class="d8-dr__row" aria-current={onTour ? 'page' : undefined}><span>{tour.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>}
-      {guides.map((g) => (
-        <li><a href={g.href} class="d8-dr__row" aria-current={onGuide(g.href) ? 'page' : undefined}><span>{g.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
+      {guideMenu.map((g) => (
+        <li><a href={g.href} class="d8-dr__row" aria-current={guideHere(g) ? 'page' : undefined}><span>{g.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
       ))}
-      {infos.map((item) => (
-        <li><a href={item.href} class="d8-dr__row" aria-current={navActive(item.key) ? 'page' : undefined}><span>{item.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
-      ))}
+      <li><a href={access.href} class="d8-dr__row" aria-current={navActive('access') ? 'page' : undefined}><span>{access.label}</span><span class="d8-dr__go" aria-hidden="true">›</span></a></li>
       <li><a href={storeLink.href} target="_blank" rel="noopener" class="d8-dr__row"><span>{storeLink.label}</span><span class="d8-dr__go" aria-hidden="true">↗</span></a></li>
     </ul>
 
