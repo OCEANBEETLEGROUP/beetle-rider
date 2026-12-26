@@ -14,13 +14,15 @@
  *   🔴 12/26 夜（W310・追加141）: 陸の形を本物の海岸線（OpenStreetMap）をならした形に替えた。TAKE「大陸の形は一番最後の案でいいです。ただ、ピクトグラムとかは元々のほうに合わせてほしい」「大黒のところの橋も元のやつみたいに」「C1は確かにこれくらい大きく」「ターンパイクのくねくねも」。
  *     絵は road-pc.svg・road-m.svg（手で直さない）。書き出し: ~/brdesign_work/1226maps/tools_w309/gen_road.py（置き場所は conf.py）。出典は、町の地図（W205）と同じで「重要事項」のページにもうある1行（地図の上には出さない）。DestMap は前の RoadBase のまま。
  *   🔴 12/26 深夜（追加142）: 海岸線を細かいまま（港のけばだけ取る）・道は本物の道のりをなめらかに。TAKE「細かい地図にする」「道がガタガタしすぎている」。PC 1200×830・スマホ 390×545。書き出し: ~/brdesign_work/1226maps/tools_142/gen_road2.py（置き場所は conf.py）。標高の色は無し。
+ *   🔴 12/27（W320・追加153 TAKE「E-Bike ページは正確な地図にして」）: 町の地図は本物の海岸線・道・標高の版（town-geo-pc.svg・town-geo-m.svg。手で直さない。書き出し: ~/brdesign_work/1226maps/tools/gen_town3.py）。スマホは鎌倉の町を拡大した枠つき＝印が指で押せる間をあけるため。
+ *     出典は「重要事項」のページの1行（地図の上には出さない）。前の略図 town-pc.svg は行き先のページの小さい地図（TownMap）がまだ使う。
  *   色は global.css の --map-* だけ。題と文は ChopperPage の <section id="routeMap"> の中・1024px からは地図の左上の陸に重ねる。
  *   動き（段 2 以上）: 画面に入ったとき1回だけ道が伸びる（2.6 秒）→ 印の輪が3回広がる。撮るとき（br:finish）と JS なしは描き終えた形。
  */
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { allPlaces, ebikeMap } from '../../data/places10';
-import townPc from './town-pc.svg?raw';
-import townM from './town-m.svg?raw';
+import townPc from './town-geo-pc.svg?raw';
+import townM from './town-geo-m.svg?raw';
 import roadPc from './road-pc.svg?raw';
 import roadM from './road-m.svg?raw';
 
@@ -167,7 +169,7 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
 
 <script>
   import { mapHalo } from '../../lib/mapHalo';
-  mapHalo('.r4-map--town .r4-dest text, .r4-map--town .t1-shopn');
+  mapHalo('.r4-map--town .r4-dest text, .r4-map--town .t1-shopn, .r4-map--geo > .r4-road');
 </script>
 
 <style is:global>
@@ -404,4 +406,35 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
   @keyframes r4hint { 0% { scale: 1; opacity: 1; } 60% { scale: 2.1; opacity: 0; } 61% { scale: 1; opacity: 0; } 100% { scale: 1; opacity: 1; } }
   /* 鳥居: 少し大きく出て → 元の大きさ・ほんの少し揺れて止まる */
   @keyframes r4stamp { 0% { opacity: 0; scale: 1.6; rotate: -10deg; } 55% { opacity: 1; scale: 0.94; rotate: 2deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+</style>
+
+<style is:global>
+  /* ---- 町の地図の正確な版（W320）: PC の絵は横 2000・真ん中 1440 を画面の幅に合わせ、広い画面は両わきの続きが見える ---- */
+  .r4-map .g5-land { fill: var(--map-land); stroke: var(--map-ink); stroke-width: calc(1px * var(--mu)); stroke-linejoin: round; }
+  .r4-map .g5-hill { fill: var(--map-ink); fill-opacity: .055; }
+  .r4-map .g5-rd { fill: none; stroke: var(--map-ink); stroke-width: 1.2px; stroke-linecap: round; stroke-linejoin: round; opacity: .3; }
+  .r4-map .g5-rd.is-2 { stroke-width: .9px; opacity: .24; } .r4-map .g5-rd.is-3 { stroke-width: .9px; opacity: .17; }
+  .r4-map .g5-mk { vector-effect: non-scaling-stroke; }
+  .r4-map .g5-ld, .r4-map .g5-box, .r4-map .g5-fr { fill: none; stroke: var(--map-ink); stroke-width: 1px; } .r4-map .g5-ld { opacity: .5; }
+  .r4-map .g5-sea { fill: var(--br-paper, #fff); }
+  .r4-map--geo .t1-rd { stroke-width: calc(2.8px * var(--mu)); opacity: .5; }
+  .r4-map--geo .r4-road.map-halo { fill: none; stroke: var(--br-paper); stroke-width: calc(5px * var(--mu)); stroke-linejoin: round; }
+  #routeMap.is-town { padding-block: 0 24px; }
+  #routeMap.is-town > .br-wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  #routeMap.is-town .br-sec-head { grid-area: 1 / 1 / 2 / 2; align-self: start; max-width: 60%; margin-top: var(--app-sec-y); margin-bottom: 20px; }
+  #routeMap.is-town .cp-route__lead { grid-area: 2 / 1 / 3 / 2; align-self: start; max-width: min(420px, 39%); }
+  #routeMap.is-town div.r4-road { display: contents; }
+  #routeMap.is-town .r4-fig { --gs: max(calc(100vw / 1440), .66px); grid-area: 1 / 1 / 3 / 2; margin: 0 calc(50% - 50vw); overflow: hidden; }
+  #routeMap.is-town .eb10-more { grid-area: 3 / 1 / 4 / 2; }
+  @media (min-width: 768px) {
+    #routeMap.is-town .r4-map.r4-map--pc { --mu-max: 1.28; width: calc(var(--gs) * 2000); max-width: none; margin: 0 0 0 calc(50vw - var(--gs) * 1000); }
+    #routeMap.is-town .eb10-more { margin-top: -52px; margin-bottom: 0; }
+  }
+  @media (min-width: 1441px) { #routeMap.is-town .r4-fig { --gs: 1px; } }
+  @media (min-width: 768px) and (max-width: 1023px) { #routeMap.is-town .r4-map.r4-map--pc { margin-left: calc(50vw - var(--gs) * 1010); } }
+  @media (max-width: 767px) {
+    #routeMap.is-town .br-sec-head, #routeMap.is-town .cp-route__lead { max-width: none; }
+    #routeMap.is-town .r4-fig { margin-inline: calc(var(--br-pad-x, 0px) * -1); }
+    .r4-map--geo .t1-rd { stroke-width: calc(2px * var(--mu)); }
+  }
 </style>
