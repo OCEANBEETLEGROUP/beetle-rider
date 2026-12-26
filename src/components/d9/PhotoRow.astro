@@ -1,0 +1,24 @@
+---
+/**
+ * 走っている写真の3枚の並び（12/27・追加154 TAKE「ドライブとかに入っている写真をすべて吟味して、いい写真を使ってください」）
+ * 地図のすぐ下に置く。字は載せない。PC は3枚を同じ大きさで横に、スマホは1枚目を大きく・下に2枚。
+ * 写真は会社の撮影だけ（お客さんのスナップは使わない）。ナンバーはぼかしてある。角は写真の決まりの 4px。
+ */
+interface Props { items: { n: string; alt: string }[]; class?: string }
+const { items, class: cls } = Astro.props;
+const W = [480, 800, 1200, 1600];
+---
+<ul class:list={['phrow', cls]}>
+  {items.map((p, i) => (
+    <li><img src={`/assets/ride/${p.n}-800.webp`} srcset={W.map((w) => `/assets/ride/${p.n}-${w}.webp ${w}w`).join(', ')}
+      sizes={i === 0 ? '(min-width: 768px) 32vw, 92vw' : '(min-width: 768px) 32vw, 46vw'} width="1600" height="1066" alt={p.alt} loading="lazy" decoding="async" /></li>
+  ))}
+</ul>
+<style>
+  .phrow { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .phrow img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; }
+  @media (max-width: 767px) {
+    .phrow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+    .phrow li:first-child { grid-column: 1 / -1; }
+  }
+</style>
