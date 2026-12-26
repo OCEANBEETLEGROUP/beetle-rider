@@ -1,5 +1,5 @@
 /**
- * 乗り方の写真の上に重ねる印（12/26・W292・W293）。写真は TAKE の 12/26 の8枚（public/assets/howto/・切り出しは ~/brdesign_work/1226guide/tools/prep.py）。
+ * 乗り方の写真の上に重ねる印（12/26・W292・W293）。写真は TAKE の 12/26 の8枚（public/assets/howto/・切り出しは ~/brdesign_work/1226guide/tools/prep_ai.py・AI できれいにした後の写真＝W294）。
  *   viewBox は写真と同じ形（400×360・ブレーキは 400×250）。印は数字と輪と矢印だけ＝言葉は入れない（29言語でそのまま使える）。言葉は下の HTML
  *   同じ印を A4 の紙でも使う（04_ASSETS/Assets/ebike_ride_guide/figs.json）。位置を直したら紙も作り直す
  */
