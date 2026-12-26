@@ -59,8 +59,8 @@ export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokus
  *  2026-12-21（台帳 W27「規約は任せるよ」）: 特商法と重要事項を版1（d6 の書き直しの案＋I9・M50 の2行）の日に。プライバシーは変えていないので 12-18 のまま */
 export const LEGAL_UPDATED: Record<LegalKey, string> = {
   privacy: '2026-12-21', // 12/21: 免許証・旅券の写しの収集・目的・保存を足した（TAKE「パスポートとか免許証をコピーできない…ってことはないよね？」）
-  tokushoho: '2026-12-25',
-  important: '2026-12-25',
+  tokushoho: '2026-12-27',
+  important: '2026-12-27', // 12/26 夜 TAKE「雨の規約も全部ポリシーに入れといて」
 };
 
 // ---- どのページにも出る事実（元の3ページで同じ値） -------------------------------------------
@@ -131,6 +131,8 @@ const WEATHER_JA: Block[] = [
     '<strong>雨の予報：</strong>前日17時以降の気象庁の発表で、ご利用時間（連泊は1日目の開始から18時まで）の半分以上が雨の予報で、降水確率が60%以上のときは、受け取りの時刻まで<span class="nw">無料で日にちを変更</span>できます。対象のご予約には前日にメールでお知らせします。小雨や短い時間だけの雨の予報は対象になりません。この変更をしたあとは、お客様のご都合でキャンセルしても返金はありません。新しい日も前日に雨の予報になったときは、もう一度無料で変更できます。',
     '<strong>警報：</strong>鎌倉市に大雨・暴風などの警報が出た日のご予約は、当日でも無料で日にちを変更するか、<span class="nw">全額返金</span>でキャンセルできます。',
     '<strong>荒天で店を閉める日：</strong>日帰りは<span class="nw">全額返金</span>します。連泊は、1日目にあたるときは次の営業日からの開始に変更し（その次の営業日からも選べます）、短くなった分を返金します。返却日にあたるときはその日の分を返金し、返却日を次の営業日まで延ばします（追加の料金はかかりません）。途中の日にあたるときは、そのままご利用いただけます。ご利用いただける日が残らないときは、全額返金します。',
+    '<strong>雨の予報の案内について：</strong>前日の発表で1回だけ決めます。案内のあとで予報が変わっても、無料の変更はそのまま使えます。発表のあとに入ったご予約と、日にちが決まっているツアーやイベントは対象になりません。',
+    '<strong>ほかの予約サイトからのご予約：</strong>GetYourGuide や Klook などからのご予約は、変更と返金がそのサイトの決まりと手続きになります。荒天で店を閉めるときは、当店からご連絡します。',
     '上のほか、当店の判断で催行を中止した場合も<span class="nw">全額返金</span>いたします。',
   ] },
 ];
@@ -151,6 +153,8 @@ const WEATHER_EN: Block[] = [
     '<strong>Rain forecast:</strong> If the Japan Meteorological Agency forecast issued at or after 5 pm on the day before shows rain, with a 60% or higher chance of precipitation, for at least half of your rental time (for multi-day rentals, from the start until 6 pm on the first day), you may <span class="nw">change the date free</span> of charge until your pick-up time. We will email you the day before if your booking qualifies. Light rain and short showers do not qualify. After this change, there is no refund if you cancel for your own reasons. If rain is forecast again the day before your new date, you may change it free of charge once more.',
     '<strong>Weather warnings:</strong> For a booking on a day when a warning (heavy rain, storm or similar) has been issued for Kamakura City, you may change the date free of charge or cancel for a <span class="nw">full refund</span>, even on the day itself.',
     '<strong>Days we close for severe weather:</strong> Day rentals are refunded in full. For multi-day rentals: if it is your first day, your booking starts on our next open day instead (you may also choose the open day after that) and we refund the difference for the shorter rental; if it is your return day, we refund that day and extend your return to our next open day at no extra charge; if it is a day in between, your rental continues as planned. If no rental days remain, we refund you in full.',
+    '<strong>How the rain offer works:</strong> We decide once, from the forecast issued the day before. If the forecast changes after we email you, you can still change the date free of charge. Bookings made after that forecast, and tours or events with a fixed date, do not qualify.',
+    '<strong>Bookings made through other booking sites:</strong> For bookings made through sites such as GetYourGuide or Klook, changes and refunds follow the rules and procedures of that site. If we close for severe weather, we will contact you.',
     'If we cancel the rental at our own discretion for any other reason, we will also <span class="nw">refund you in full</span>.',
   ] },
 ];

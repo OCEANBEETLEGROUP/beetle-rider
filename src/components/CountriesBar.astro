@@ -54,7 +54,7 @@ const pink = theme === 'ebike';
      数・字・旗・読み上げ（alt）・流れる動き（50 秒で一回り・乗せると止まる・段 0 と「視差効果を減らす」では流さない）は今のまま。
      字の行は句の塊（「…の国と地域から」「ライダーが来ています」）で折る＝スマホで「来ています」だけが次の行に落ちない（言葉は同じ） */}
 {variant === 'line' ? (
-  <p class="d8-cline">
+  <p class="d8-cline" data-cn={ride ?? 'all'} data-n={count}>
     <span>{en
       ? `${ride === 'chopper' ? 'Chopper riders' : ride === 'ebike' ? 'E-bike riders' : 'Riders'} from ${count} ${regions ? 'countries and regions' : 'countries'} so far`
       : `これまで${ride === 'chopper' ? 'チョッパーには' : ride === 'ebike' ? 'E-BIKE には' : ''}${count}${regions ? 'の国と地域' : 'カ国'}から乗りに来ています`}</span>
@@ -63,7 +63,7 @@ const pink = theme === 'ebike';
     </span>
   </p>
 ) : (
-<div class="cb cb--d9">
+<div class="cb cb--d9" data-cn={ride ?? 'all'} data-n={count}>
   <p class:list={['cb-label', en && 'cb-label--en']}>
     <span class:list={['cb-dot', pink && 'cb-dot--pink']} aria-hidden="true"></span>
     {en ? (
@@ -78,7 +78,7 @@ const pink = theme === 'ebike';
       {[0, 1].map((dup) => (
         <div class="cb-set" aria-hidden={dup === 1 ? 'true' : undefined}>
           {codes.map((code) => (
-            <span class="cb-chip">
+            <span class="cb-chip" data-cc={code}>
               <img src={`/assets/flags/${code}.svg`} width="24" height="16" alt={dup === 0 ? (en ? `${NAMES[code] ?? code} flag` : `${NAMES_JA[code] ?? NAMES[code] ?? code}の国旗`) : ''} loading="lazy" />
               <span>{NAMES[code] ?? code.toUpperCase()}</span>
             </span>
@@ -120,4 +120,5 @@ const pink = theme === 'ebike';
   :global(html[data-motion="0"]) .cb-track { animation: none; }
   :global(html[data-motion="0"]) .cb-marquee { overflow-x: auto; }
 </style>
+<script>import '../scripts/siteFacts';</script>
 {/* 数が増える動きは共通の部品（data-count・SkinRuntime の 3）。2026-12-02 にこの部品の中のスクリプトを外した */}

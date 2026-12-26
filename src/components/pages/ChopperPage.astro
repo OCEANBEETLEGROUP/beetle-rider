@@ -6,7 +6,7 @@
  *   C8 当日の5つの場面（chopper/OnTheDay）→ C9 レビュー → C10 FAQ → C11 ASK（d9/Ask）→ 下のバー。予約の流れ（D8BookFlow）と締めの帯（D8Cta）は設計書に無いので外した
  *   以下は d8 までの経緯。
  * 2026-12-21 夜（d8・DESIGN_BRIEF 5-2・W45〜W54・紙の地）: 区画の順と中身を組み直した。前の歴史（7回目・段 4・d5）は git の履歴に。
- *   上から: 1 トップ（CHOPPER ORGASM → h1 → 1行 → 予約 → 字のリンク。札は外した）→ 2 タブ（6つ・右に FROM の値段と小さい予約）→
+ *   上から: 1 トップ（h1 → 1行 → 予約 → 字のリンク。札は外した）→ 2 タブ（6つ・右に FROM の値段と小さい予約）→
  *   3 料金 #price（帯の色の上に白い面2枚 DAY RIDE／MULTI-DAY・INCLUDED／EXTRAS・Details＝chopper/ChopperPrice）→
  *   4 車両 #gallery（棚は今の FleetTile・番号の札と赤い矢印は外した・進みの線は墨）→ 5 タンデムの帯 #tandem（条件は FAQ へ）→
  *   6 地図 #routeMap（深い赤茶の地＝海。絵と動きは触らない・送りの帯は面の下の縁の内側）→ 行き先のカード5枚（紙の地）→
@@ -140,8 +140,8 @@ const chopperSchema = [
       <source data-src={hero.video} type="video/mp4">
     </video>
     <div class="cp8-top__in d8-wrap">
-      <p class="d8-kicker cp8-top__k">CHOPPER ORGASM</p>
-      <h1 class="d8-h1 cp8-top__t"><span>RIDE A CHOPPER</span> <span>IN JAPAN.</span></h1>
+      {/* 追加148（12/26 深夜 TAKE「RIDE IN JAPAN みたいな感じでちょっとシンプルにしていいよ。あと CHOPPER ORGASM いらないわ」）: 題は1行・上の小さい字は外した */}
+      <h1 class="d8-h1 cp8-top__t"><span>RIDE IN JAPAN.</span></h1>
       {/* 直す回12（W45 トップは書きすぎ）: 1行から値段を外した（同じ値段はすぐ下のタブの右・料金の区画・下のバーにある） */}
       <p class="cp8-top__s">{en ? 'Coast roads. 60 min from Tokyo.' : '海沿いを走る。東京から60分。'}</p>
       <div class="cp8-top__go">
@@ -217,6 +217,9 @@ const chopperSchema = [
     <div class="d9-wrap"><OnTheDay lang={lang} /></div>
   </section>
 
+  {/* ツアーの章（W307・W312・公開の印が立つまで何も出ない）。追加145（12/26 深夜 TAKE「ライドウィズアスのセクションだけど、チョッパールールズの下にしよう」）: ページのいちばん下から、CHOPPER RULES の帯のすぐ下へ */}
+  <GuidedTourSection lang={lang} />
+
   {/* 9. レビュー（C9・W62） */}
   <Reviews lang={lang} product="chopper" fold />
 
@@ -227,9 +230,6 @@ const chopperSchema = [
 
   {/* 11. ASK（C11・G5・W65） */}
   <Ask lang={lang} links={{ price: '#price', license: '#licenseCheck', avail: bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} joined />
-
-  {/* 12. ツアーの章（W307・公開の印が立つまで何も出ない）。追加142（12/26 深夜 TAKE「ツアーを一番下に持ってきて」）: 車両の一覧の下から、ページのいちばん下へ */}
-  <GuidedTourSection lang={lang} />
 
   {/* 下のバー（G2）: 左に CHOPPER と値段・右に予約 */}
   <AppBar label={en ? 'Booking' : '予約'} name="CHOPPER" price={fromPrice}>
@@ -254,7 +254,6 @@ const chopperSchema = [
     /* 直す回1: 止め絵と動画が明るくなった（空が白い）ので、幕を下から 70% まで伸ばして字を読めるように（上の 3 割は幕なし） */
     .cp8-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 10, 10, .74), rgba(10, 10, 10, .42) 42%, rgba(10, 10, 10, 0) 70%); pointer-events: none; }
     .cp8-top__in { position: relative; z-index: 1; padding-bottom: 24px; }
-    .cp8-top__k { color: #FAF8F5; text-shadow: 0 1px 6px rgba(10, 10, 10, .45); }
     .cp8-top__t { color: #FAF8F5; }
     .cp8-top__t span { display: block; }
     /* CLS（12/22）: 字（Barlow Condensed）が届く前のかわりの字は幅が広く「RIDE A CHOPPER」が2行に折れ、届くと1行に戻って字の面ごと下へずれていた（Lighthouse スマホ 0.10）。本物の字で1行に入る幅（352px 以上）は折らない。320px 台は今までどおり折れる */
