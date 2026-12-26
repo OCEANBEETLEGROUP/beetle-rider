@@ -9,10 +9,11 @@
  *   12/23 夕（W148）: 小田原・熱海・三浦・鎌倉（鳥居）も押せる印にした（全部で13）。スマホの三浦と逗子は近いので、押せる丸だけ中心をずらして重ならないようにした。陸と道の線は RoadBase.astro。
  *   行き先のリンクと名前は src/data/places10.ts（g＝地図の印の id）。時間は「鎌倉から」。下田の 3 HRS は Google マップの車の経路（鎌倉駅から 3時間4分・2026-12-23）。
  *   絵（svg 2枚）: ~/brdesign_tools/maps/road5・road7 の gen_road*.py から作った物に、12/23 に手で a.r4-a と横浜・大黒の赤い印・下田と大黒の時間を足した（書き出し直したらこれも直す）。
- *     PC 1200×770（768px から）・スマホ 390×430。陸は枠の外まで描いてあり、svg の overflow: visible で区切り（#routeMap）の端まで続く。
+ *     PC は 768px から・767px まではスマホの絵。陸は枠の外まで描いてあり、svg の overflow: visible で区切り（#routeMap）の端まで続く。
  *     江ノ島の印は灯台に重ならない所へずらしてある（TAKE 12/10）。西の端の海岸（駿河湾）は手で足したおおよその線。
  *   🔴 12/26 夜（W310・追加141）: 陸の形を本物の海岸線（OpenStreetMap）をならした形に替えた。TAKE「大陸の形は一番最後の案でいいです。ただ、ピクトグラムとかは元々のほうに合わせてほしい」「大黒のところの橋も元のやつみたいに」「C1は確かにこれくらい大きく」「ターンパイクのくねくねも」。
  *     絵は road-pc.svg・road-m.svg（手で直さない）。書き出し: ~/brdesign_work/1226maps/tools_w309/gen_road.py（置き場所は conf.py）。出典は、町の地図（W205）と同じで「重要事項」のページにもうある1行（地図の上には出さない）。DestMap は前の RoadBase のまま。
+ *   🔴 12/26 深夜（追加142）: 海岸線を細かいまま（港のけばだけ取る）・道は本物の道のりをなめらかに。TAKE「細かい地図にする」「道がガタガタしすぎている」。PC 1200×830・スマホ 390×545。書き出し: ~/brdesign_work/1226maps/tools_142/gen_road2.py（置き場所は conf.py）。標高の色は無し。
  *   色は global.css の --map-* だけ。題と文は ChopperPage の <section id="routeMap"> の中・1024px からは地図の左上の陸に重ねる。
  *   動き（段 2 以上）: 画面に入ったとき1回だけ道が伸びる（2.6 秒）→ 印の輪が3回広がる。撮るとき（br:finish）と JS なしは描き終えた形。
  */
@@ -186,7 +187,7 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
   .r4-map { --mu: 1; --mu-max: 1.5; display: block; width: 100%; height: auto; overflow: visible; }
   .r4-map--m { display: none; --mu-max: 1.1; }
   @media (min-width: 768px) {
-    /* 768px から PC の絵（1200×770）。題と文は絵の上に積む */
+    /* 768px から PC の絵（1200×830）。題と文は絵の上に積む */
     .r4-map--m { display: none; }
     .r4-map.r4-map--pc { display: block; }
   }
@@ -206,7 +207,7 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
     .r4-map.r4-map--pc .r4-hit { r: calc(26px * var(--mu)); }   /* 768px で押せる広さが 43px だった＝46px 以上に */
   }
   @media (max-width: 767px) {
-    /* スマホの絵（390×430）: 画面の端から端まで。絵の上の端の空いた陸のぶんだけ、文の下へ寄せる */
+    /* スマホの絵（390×545）: 画面の端から端まで。絵の上の端の空いた陸のぶんだけ、文の下へ寄せる */
     .r4-map.r4-map--pc { display: none; }
     .r4-map--m { display: block; }
     .r4-fig { margin-inline: calc(var(--br-pad-x, 0px) * -1); }
@@ -308,8 +309,8 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
   /* 768〜1279px（字が 1.27〜1.3 倍の幅）: 東京湾の海の幅に「BAY BRIDGE」と「DAIKOKU PA」が 1 行で入らない → BAY BRIDGE を右へ、DAIKOKU PA を 1 段下（大黒の丸の下）へ。字・大きさ・色は変えない */
   @media (min-width: 768px) and (max-width: 1279px) {
     .r4-map--pc text.r4-lb-bay { --dx: -36 !important; --dy: 36 !important; }
-    .r4-map--pc text.r4-lb-dkk { --dx: -31 !important; --dy: 65 !important; }
-    .r4-map--pc text.r4-lb-dkt { --dx: -31 !important; --dy: 82 !important; }
+    .r4-map--pc text.r4-lb-dkk { --dx: -47 !important; --dy: 65 !important; }
+    .r4-map--pc text.r4-lb-dkt { --dx: -47 !important; --dy: 82 !important; }
     /* 「ROUTE 134」（白）の上の辺が 1024px で海岸に触れた（mixcheck.js で陸 1/75 点）→ 4 下げる */
     .r4-map--pc text.r4-lb-r134 { --dy: 30 !important; }
   }
