@@ -1,15 +1,14 @@
 ---
 /**
- * TourMap: 三浦 ガイドツアー（/ride-with-us/）の細かい地図（W287・12/26 昼 TAKE「城ヶ島がちゃんと分かるような、大雑把なマップじゃなく細かいマップ」）。
- *   海岸線・道・走る道は OpenStreetMap、山の濃淡は国土地理院の標高タイル。どちらも本物の座標から起こした（手で描いた線は無い）。
- *   作り直す道具: ~/brdesign_work/1226tour/tools/（route.py＝走る道・gen_map.py＝tour-pc.svg と tour-m.svg を書き出す）。SVG は手で直さない。
- *   左下（スマホは下）の窓は、地図の中の四角と同じ場所を大きくした物（三崎と城ヶ島）。
- *   🔴 出典の行（© OpenStreetMap contributors）は消さない（ODbL の決まり）。
+ * TourMap: 三浦 ガイドツアー（/ride-with-us/）の地図。
+ *   W290（12/26 午後 TAKE「さすがに地図が細かすぎるし、他の道路とかはいらないです。もうちょっとデフォルメしていい」）: 陸の形・走る道・地名5つだけの、大づかみの絵にした。
+ *     ほかの道・山・小さい島・港・拡大の窓は無い。城ヶ島は読めるように PC 2.5倍・スマホ 3倍、江の島は 1.5〜1.8倍の大きさで置いてある（縮尺どおりではない）。
+ *   海岸線と走る道の元は OpenStreetMap。港や入り江を埋めて、なめらかにした。
+ *   作り直す道具: ~/brdesign_work/1226guide/tools_tour/gen_map2.py（tour-pc.svg と tour-m.svg を書き出す）。SVG は手で直さない。
+ *   🔴 出典の行（© OpenStreetMap contributors）は消さない（ODbL の決まり）。標高のデータはもう使っていない。
  */
 import pc from './tour-pc.svg?raw';
 import m from './tour-m.svg?raw';
-import { getLangFromUrl } from '../../i18n/config';
-const en = getLangFromUrl(Astro.url) !== 'ja';
 interface Props { label: string }
 const { label } = Astro.props;
 ---
@@ -18,40 +17,25 @@ const { label } = Astro.props;
     <Fragment set:html={pc} />
     <Fragment set:html={m} />
   </div>
-  <figcaption>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>{en ? '. Hills made from elevation tiles by the Geospatial Information Authority of Japan.' : '・山の濃淡は国土地理院の標高タイルを加工して作成'}</figcaption>
+  <figcaption>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></figcaption>
 </figure>
-<script>
-  import { mapHalo } from '../../lib/mapHalo';
-  mapHalo('.tr10 text');
-</script>
-
 <style is:global>
   .tr10-f { margin: 0; }
   .tr10-w { overflow: hidden; border-radius: var(--br-r-photo); box-shadow: inset 0 0 0 1px var(--br-line); background: var(--br-paper, #fff); }
   .tr10-f figcaption { margin-top: 8px; font-family: var(--br-font-b); font-size: 12px; line-height: 1.5; color: var(--br-ink-3); }
   .tr10-f figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-  .tr10 { display: block; width: 100%; height: auto; --n: 23px; --s: 17px; }
-  .tr10--m { --n: 15.5px; --s: 12.5px; }
+  .tr10 { display: block; width: 100%; height: auto; --n: 30px; --s: 20px; }
+  .tr10--m { --n: 17px; --s: 12.5px; }
   .tr10-w .tr10--pc { display: none; }
   @media (min-width: 768px) { .tr10-w .tr10--pc { display: block; } .tr10-w .tr10--m { display: none; } }
-  @media (min-width: 768px) and (max-width: 1023px) { .tr10--pc { --n: 30px; --s: 23px; } }
-  .tr-land { fill: var(--map-land); stroke: var(--map-ink); stroke-width: 1px; stroke-linejoin: round; }
-  .tr-hill { fill: var(--map-ink); fill-opacity: .055; }
-  .tr-rd { fill: none; stroke: var(--map-ink); stroke-width: 1.3px; stroke-linecap: round; stroke-linejoin: round; opacity: .34; }
-  .tr-rd.is-2 { stroke-width: .9px; opacity: .26; } .tr-rd.is-3 { stroke-width: 1px; opacity: .2; }
-  .tr-way { fill: none; stroke: var(--map-red); stroke-width: 4.5px; stroke-linecap: round; stroke-linejoin: round; }
-  .tr-arr { fill: var(--map-red); stroke: var(--map-land); stroke-width: 2px; stroke-linejoin: round; }
-  .tr10--m .tr-land { stroke-width: .7px; } .tr10--m .tr-rd { stroke-width: .8px; } .tr10--m .tr-rd.is-2 { stroke-width: .6px; } .tr10--m .tr-way { stroke-width: 3px; }
-  .tr-ring { fill: var(--map-red-ring); } .tr-pin { fill: var(--map-red); stroke: var(--map-land); stroke-width: 1.5px; }
-  .tr-su { fill: none; stroke: var(--map-land); stroke-width: 8; stroke-linejoin: round; } .tr-su + .tr-pin { stroke: none; }
-  .tr-sea { fill: var(--br-paper, #fff); }
-  .tr-box, .tr-win { fill: none; stroke: var(--map-ink); stroke-width: 1.5px; }
-  .tr10--m :is(.tr-box, .tr-win) { stroke-width: 1px; }
-  .tr-lead { fill: none; stroke: var(--map-ink); stroke-width: 1px; opacity: .45; }
+  @media (min-width: 768px) and (max-width: 1023px) { .tr10--pc { --n: 33px; --s: 24px; } }
+  .tr-land { fill: var(--map-land); stroke: var(--map-ink); stroke-width: 1.8px; stroke-linejoin: round; }
+  .tr-way { fill: none; stroke: var(--map-red); stroke-width: 11px; stroke-linecap: round; stroke-linejoin: round; }
+  .tr10--m .tr-land { stroke-width: 1.2px; } .tr10--m .tr-way { stroke-width: 6px; }
+  .tr-arr { fill: var(--map-red); stroke: var(--map-land); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
+  .tr-ring { fill: var(--map-red-ring); } .tr-pin { fill: var(--map-red); }
+  .tr-su { fill: none; stroke: var(--map-land); stroke-width: 8; stroke-linejoin: round; }
   .tr10 text { font-family: var(--br-font-d); font-weight: 700; letter-spacing: var(--map-ls); fill: var(--map-ink); }
-  .tr10 text.map-halo { fill: none; stroke: var(--map-land); stroke-width: 5px; stroke-linejoin: round; }
-  .tr10 > text.map-halo, .tr10 g > text.map-halo { stroke: var(--br-paper, #fff); }
-  .tr10--m text.map-halo { stroke-width: 3.5px; }
-  .tr10 .tr-n { font-size: var(--n); } .tr10 .tr-s { font-size: var(--s); fill: var(--map-sub); }
-  .tr10 .tr-n.is-l { font-size: calc(var(--n) * 1.35); }
+  .tr10 .tr-n { font-size: var(--n); } .tr10 .tr-s { font-size: var(--s); }
+  .tr10 .tr-n.is-l { font-size: calc(var(--n) * 1.4); }
 </style>
