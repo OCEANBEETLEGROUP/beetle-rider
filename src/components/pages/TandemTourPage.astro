@@ -10,7 +10,7 @@
  *   🔴 W287（12/26 昼 TAKE）: 行き先は三浦海岸・城ヶ島。ガイドが普段走っている道・ガイドブックに載っていない場所を訴える。途中のカフェや海鮮などの希望は当日、その日の時間に合わせて応える（飲食の代金は実費）。
  *     ・3時間のまま（TAKE「一旦3時間でいいです」）。全部回って食事もできる、と読める書き方をしない。店の名前や具体の場所は、店が決めるまで書かない。
  *   形は今ある部品だけ: トップ・THE RIDE の2列・道のりの線・写真の枠・3つのマス（src/styles/dest10.css＝行き先のページと同じ）／値段のカード（cpp10）／車両の棚（FleetTile）／
- *     開く行（d8/D8Details）／地図（chopper/TourMap＝三浦半島の大づかみの地図）／DM（d9/Ask）／下のバー（app/AppBar）。このファイルの CSS は写真の切り取りと値段の並びだけ（.rw-*）。
+ *     開く行（d8/D8Details）／地図（chopper/TourMap＝三浦半島の細かい地図）／DM（d9/Ask）／下のバー（app/AppBar）。このファイルの CSS は写真の切り取りと値段の並びだけ（.rw-*）。
  *   写真: トップは会社の撮影（2025-10-29 走行シーン02 の 1029_chopper0010）、/assets/tour/ に置いた（W284）。THE TOUR は R0006463（W285）。ガイドとお客さんの写真が撮れたら差し替える。
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -58,6 +58,8 @@ const hero = {
 const RIDE = '/assets/tour/two-up.webp';   // R0006463 のナンバーだけぼかした写し（12/26）
 const ride = { src: RIDE, srcset: '/assets/tour/two-up-480.webp 480w, /assets/tour/two-up-800.webp 800w, /assets/tour/two-up-1200.webp 1200w, /assets/tour/two-up.webp 1920w', alt: L('チョッパーの後ろの席でふり返って笑う人', 'A passenger smiling back from the rear seat of a chopper') };
 const cliff = { src: '/assets/dest/miura.webp', srcset: '/assets/dest/miura.webp 900w, /assets/dest/miura@1800.webp 1800w', alt: L('三浦の崖と海', 'Cliffs and the sea in Miura') };
+// 12/26 夕 TAKE「城ヶ島のフリー画像もいれて」: 城ヶ島の岩場と安房埼灯台（Wikimedia Commons・Aspere・CC0＝表記は要らない）。元のページ https://commons.wikimedia.org/wiki/File:250429_Jogashima_Island_81.jpg
+const joga = { src: '/assets/tour/jogashima.webp', srcset: '/assets/tour/jogashima-800.webp 800w, /assets/tour/jogashima-1200.webp 1200w, /assets/tour/jogashima-1800.webp 1800w, /assets/tour/jogashima.webp 2600w', alt: L('城ヶ島の岩場と波。奥の丘の上に灯台', 'Rocks and waves on Jogashima, with a lighthouse on the hill behind') };
 
 const tabs = [
   { label: 'THE TOUR', href: '#tour' },
@@ -92,9 +94,10 @@ const notIncluded = [
   { i: 'card', t: L('途中の飲食の代金。実費で、その場でお支払いください', 'Food and drinks along the way. You pay for your own on the spot') },
 ];
 
+/* 服装の「1枚多く」は 12/26 夕 TAKE「ガイドはバイク乗れない人もいると思うので思ったより着込んできてと書いておいて」（後ろに乗る人は、風で寒くなることを知らない） */
 /* 公開の前に: 参加の条件（年齢・身長・体重・お酒）は決まっていない＝決まったら4つ目として足す。今は規約と FAQ にある事だけ */
 const before = [
-  { i: 'person', t: L('服装', 'What to wear'), d: L('長袖・長ズボンに、スニーカーかブーツで。寒い日は上着も。', 'Long sleeves, long pants, and sneakers or boots. Bring a jacket on cold days.'), w: L('サンダルやハーフパンツでは参加できないことがあります。', 'We may turn you away in sandals or shorts.') },
+  { i: 'person', t: L('服装', 'What to wear'), d: L('長袖・長ズボンに、スニーカーかブーツで。バイクの上は、風で思ったより寒いです。いつもより1枚多く着込んできてください。', 'Long sleeves, long pants, and sneakers or boots. It gets colder on the bike than you think, so wear one more layer than usual.'), w: L('サンダルやハーフパンツでは参加できないことがあります。', 'We may turn you away in sandals or shorts.') },
   { i: 'one', t: L('乗り方', 'How to sit'), d: L('足はステップに。グリップかガイドの腰につかまります。出発の前に店で練習します。', 'Feet on the pegs, hands on the grab strap or your guide\'s waist. We practice at the shop before leaving.') },
   { i: 'bag', t: L('荷物', 'Your bags'), d: L('手荷物は店で預かります。貴重品はご自身でお持ちください。', 'Leave your bags at the shop. Keep your valuables with you.') },
 ];
@@ -171,7 +174,7 @@ const faq = [
     </div>
   </section>
 
-  {/* 3. THE ROUTE: 三浦半島の大づかみの地図（W290・陸の形と走る道だけ） */}
+  {/* 3. THE ROUTE: 三浦半島の細かい地図（W287・海岸線と道は本物の座標。12/26 夕 TAKE「やっぱ細かい方」で大づかみの絵から戻した） */}
   <section class="d9-sec" id="route" aria-labelledby="route-t">
     <div class="d9-wrap">
       <div class="d9-head">
@@ -180,6 +183,10 @@ const faq = [
       </div>
       <TourMap label={L('鎌倉から城ヶ島と三浦海岸を回って戻る道の地図', 'Map of the loop from Kamakura to Jogashima and Miura Kaigan and back')} />
       <p class="d9-note dp10-note rw-note">{L('赤い線は道の一例です。道と立ち寄る場所は、その日の天気と道の様子を見て、ガイドが決めます。', 'The red line is one example. Your guide picks the road and the stops on the day, by the weather and the traffic.')}</p>
+      <figure class="dp10-shot rw-joga">
+        <img src={joga.src} srcset={joga.srcset} sizes="(min-width: 1024px) 1120px, 100vw" alt={joga.alt} loading="lazy" decoding="async" width="2600" height="1464" />
+        <figcaption><b>{L('城ヶ島', 'Jogashima')}</b><span>{L('橋を渡った先は、岩と波の島です。バイクを降りて、海のそばへ。', 'Across the bridge, an island of rock and waves. Get off the bike and take in the sea.')}</span></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -302,6 +309,9 @@ const faq = [
   {/* 9. DM */}
   <Ask lang={lang} links={{ price: '#price', avail: bookingUrl(target), access: localePath('/access', lang) + '/' }} dms={['chopper']} joined />
 
+  {/* 地図の出典（12/26 夕 TAKE「地図のコピーライトいれないで」＝地図のそばには出さない）。🔴 利用の条件で、この1行は消さない: 道と海岸線＝OpenStreetMap（ODbL）・山の濃淡＝国土地理院 */}
+  <div class="d9-wrap"><p class="d9-note rw-credit">{L('地図データ', 'Map data')} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>{L('・山の濃淡は国土地理院の標高タイルを加工して作成', '. Hill shading made from elevation tiles by the Geospatial Information Authority of Japan.')}</p></div>
+
   <AppBar label={L('予約', 'Booking')} name="GUIDED TOUR" price={short}>
     <AppBook target={target} lang={lang} data-book-at="tour-bar">{book}</AppBook>
   </AppBar>
@@ -315,6 +325,10 @@ const faq = [
     .rw-ask + p { margin-top: 8px; }
     .rw-inc.rw-inc--no { margin-top: 30px; }
     .rw-note { margin-top: 18px; }
+    .rw-joga { margin-top: 28px; }
+    .rw-credit { margin: 24px 0; font-size: 12px; }
+    .rw-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .rw-joga img { object-position: 50% 70%; }
     .rw-price { display: grid; gap: 24px; }
     .rw-plan { margin: 0; }
     .rw-inc { margin: 0 0 12px; font-family: var(--br-font-jp); font-weight: 700; font-size: 17px; line-height: 1.45; color: var(--br-ink); }
