@@ -20,6 +20,8 @@ export interface Place10 {
   big?: true; tall?: true;
   /** 写真がまだ無い（src は地図の絵）。地図のポップアップは絵を出さない。写真が来たら消す */
   noPhoto?: true;
+  /** 系列の店（W18・12/27）: 時間の下に出すインスタの ID。href は店のインスタ（新しいタブで開く） */
+  ig?: string;
 }
 const dest = (n: string) => ({ src: `/assets/dest/${n}.webp`, srcset: `/assets/dest/${n}.webp 900w, /assets/dest/${n}@1800.webp 1800w` });
 const route = (n: string) => ({ src: `/assets/route/${n}.webp`, srcset: rs(`/assets/route/${n}.webp`) });
@@ -81,13 +83,23 @@ const big = (p: Place10): Place10 => ({ ...p, big: true });
 /** 縦に2マス（W170・12/23 夜 TAKE「箱根と鎌倉大仏は縦に2マス使うのどう？」） */
 const tall = (p: Place10): Place10 => ({ ...p, tall: true });
 
-/** SPOTS の CHOPPER の13枚（W154）。箱根と大黒が2マス＝15マス＝PC 3列×5段・768px から2列（最後の1枚が2マス）で欠けなし。この順を変えるときは段の合計を数え直す */
+/** 系列の店（W18・12/27。TAKE 12/17「茅ヶ崎店や江ノ島のカフェも入れてほしい」）。地図には印を足さない。
+ *   時間は Google マップの車の経路（鎌倉駅から カフェ 23〜25分・茅ヶ崎 36〜38分）。店の名前が出たらインスタの ID も必ず書く */
+export const shopCafe: Place10 = { id: 'obbc', href: 'https://www.instagram.com/oceanbeetle_breakfastclub/', ig: '@oceanbeetle_breakfastclub', ...dest('obbc_enoshima'), pos: '50% 6%', name: { ja: 'OCEANBEETLE BREAKFAST CLUB', en: 'OCEANBEETLE BREAKFAST CLUB' },
+  desc: { ja: '134号線沿いの系列のカフェ。シナモンロールとコーヒーがあります。', en: 'Our sister cafe on Route 134, just past Enoshima. Cinnamon rolls and coffee.' },
+  time: from('25分', '25 min'), plan: day(0), alt: { ja: 'OCEANBEETLE BREAKFAST CLUB のシナモンロール', en: 'Cinnamon rolls at OCEANBEETLE BREAKFAST CLUB' } };
+export const shopChigasaki: Place10 = { id: 'chigasaki', g: 'chigasaki', href: 'https://www.instagram.com/oceanbeetle.chigasaki/', ig: '@oceanbeetle.chigasaki', src: '/assets/dest/ob_chigasaki.webp', pos: '50% 38%', name: { ja: 'OCEANBEETLE 茅ヶ崎店', en: 'OCEANBEETLE Chigasaki' },
+  desc: { ja: '134号線を西へ走った先にある系列の店。ヘルメットと服、バイクが並んでいます。', en: 'Our sister shop, west along Route 134. Helmets, apparel and bikes.' },
+  time: from('40分', '40 min'), plan: day(0), alt: { ja: 'OCEANBEETLE 茅ヶ崎店の棚に並ぶヘルメット', en: 'Helmets on the shelves at OCEANBEETLE Chigasaki' } };
+
+/** SPOTS の CHOPPER の14枚（W154・W18）。箱根・大黒・茅ヶ崎店・下田が2マス＝18マス＝PC 3列×6段・768px から2列で欠けなし。この順を変えるときは段の合計を数え直す */
 export const spotsChopper: Place10[] = [
   tall(place10('hakone')), place10('fuji'),
   place10('shuto'), big(place10('daikoku')),
   place10('yokohama'), place10('kamakura'), place10('enoshima'),
   place10('hayama'), place10('yokosuka'), place10('miura'),
-  place10('odawara'), place10('atami'), place10('shimoda'),
+  big(shopChigasaki), place10('odawara'),
+  place10('atami'), big(place10('shimoda')),   // 茅ヶ崎店を足した分、欠けたマスを作らないように下田も2マス＝18マス＝3列×6段（W18）
 ];
 
 /** CHOPPER のページの10枚（W154）。箱根と大黒が2マス＝12マス＝3列×4段。鎌倉はチョッパーの値段で出す。小さい札が8枚＝偶数なので <ul> に is-even を付ける */
@@ -175,10 +187,12 @@ export const ebikeSpots: Place10[] = [
 /** PlaceCard に渡す形にする */
 export const card10 = (p: Place10, lang: 'ja' | 'en', lp: (path: string, l: 'ja' | 'en') => string) => {
   const [path, hash] = p.href.split('#');
+  const out = p.href.startsWith('https:');
   return {
-    href: lp(path, lang).replace(/\/$/, '') + '/' + (hash ? '#' + hash : ''),
+    ...(out && { target: '_blank', rel: 'noopener' }),
+    href: out ? p.href : lp(path, lang).replace(/\/$/, '') + '/' + (hash ? '#' + hash : ''),
     src: p.src, srcset: p.srcset, pos: p.pos, alt: p.alt[lang], name: p.name[lang], jp: lang === 'ja',
-    desc: p.desc[lang], time: p.time[lang], /* W177（TAKE「おすすめのプラン書かなくていいや。所要時間だけで」）: 値段とプランは写真の上に出さない */ big: p.big, tall: p.tall,
+    desc: p.desc[lang], time: p.time[lang], ig: p.ig, /* W177（TAKE「おすすめのプラン書かなくていいや。所要時間だけで」）: 値段とプランは写真の上に出さない */ big: p.big, tall: p.tall,
     sizes: p.tall ? '(min-width: 1024px) 860px, (min-width: 768px) 110vw, 190vw' : p.big ? '(min-width: 1248px) 776px, (min-width: 1024px) 66vw, 100vw' : '(min-width: 1248px) 368px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw',
   };
 };

@@ -6,13 +6,14 @@
  *   <PlaceCard href="/hakone/" src="/assets/d9/dest/hak_lake.webp" srcset={…} name="HAKONE" desc="Lake Ashi and mountain passes" time="90 min from Kamakura" plan="8H ¥34,000" alt="…" />
  * time＝鎌倉からの時間（「鎌倉から90分」「90 min from Kamakura」と、どこからかを書く）・plan＝プランの時間（と値段）。前の meta（[{t}]）・below も同じ1行に出る
  * size（pl・pm・pw）は前の呼び方のために受け取るだけ（形は変わらない）
+ * ig＝系列の店のインスタの ID（W18・12/27）。時間の下に1行。アラビア語・ヘブライ語でも @ が前に来るように dir="ltr"
  * big＝写真2枚分の大きいカード（W154・12/23）。<ul class="d9-places is-3 has-big"> の中で使う: PC は横2マス（高さは隣の1枚と同じ）・768〜1023px は横いっぱい・スマホは正方形で背が高い。
  *   has-big の並びは、枚数＋big の数が3の倍数になるように入れる（欠けたマスを作らない）。768〜1023px は最後の1枚も横いっぱい（小さいカードが奇数のとき）
  * 🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）は値段・車両の名前・予約のボタンと同じカードに置かない
  */
 interface Meta { i?: string; t: string; }
-interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; desc?: string; time?: string; plan?: string; meta?: Meta[]; below?: string; eager?: boolean; big?: boolean; tall?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
-const { size: _size, href, src, srcset, pos, sizes, alt = '', name, jp = false, desc, time, plan, meta = [], below, eager = false, big = false, tall = false, tag = 'li', class: klass, ...rest } = Astro.props;
+interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; desc?: string; time?: string; ig?: string; plan?: string; meta?: Meta[]; below?: string; eager?: boolean; big?: boolean; tall?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
+const { size: _size, href, src, srcset, pos, sizes, alt = '', name, jp = false, desc, time, ig, plan, meta = [], below, eager = false, big = false, tall = false, tag = 'li', class: klass, ...rest } = Astro.props;
 const Wrap = tag;
 const Inner = href ? 'a' : 'div';
 const sz = sizes ?? '(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw';
@@ -28,12 +29,14 @@ const line = parts.length ? parts.join(' · ') : meta.length ? meta.map((m) => m
       <b class:list={['d9-place__t', jp && 'd9-jp']}>{name}</b>
       {desc && <span class="d9-place__d">{desc}</span>}
       {line && <span class="d9-place__meta">{line}</span>}
+      {ig && <span class="d9-place__meta d9-place__ig" dir="ltr">{ig}</span>}
     </span>
     {href && <span class="d9-place__go" aria-hidden="true">→</span>}
   </Inner>
 </Wrap>
 
 <style is:global>
+  .d9-place__ig { justify-self: start; }
   /* 大きいカード（W154）。普通のカードの形は d9.css の C3 のまま */
   @media (max-width: 767px) {
     .d9-places > .is-big .d9-place__ph { aspect-ratio: 1; }
