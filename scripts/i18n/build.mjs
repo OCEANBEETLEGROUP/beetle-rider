@@ -51,7 +51,8 @@ for (const L of LANGS) {
       .replace(/(<meta property="og:url" content="https:\/\/beetlerider\.com)\/en\//, `$1/${L.code}/`)
       .replace(/(<meta property="og:locale" content=")en_US/, `$1${L.og}`)
       .replace(/<details[^>]*data-loc[\s\S]*?<\/details>/g, (d) => d.replace(/aria-label="Language: [^"]*"/, `aria-label="Language: ${L.name}"`).replace(/(<span class="d9-loc__s"[^>]*>)EN(<)/, `$1${L.s}$2`).replace(/ aria-current="true"/, '').replace(`data-c="${L.code}"`, `data-c="${L.code}" aria-current="true"`));
-    const o = `dist/${L.code}/${pg.f}`; mkdirSync(dirname(o), { recursive: true }); writeFileSync(o, out);
+    const o = `dist/${L.code}/${pg.f}`; mkdirSync(dirname(o), { recursive: true }); out = out.replace(/(<(script|style)\b[\s\S]*?<\/\2>)|>([^<]*\+¥[^<]*)(?=<)/g, (m, sc, t, x) => (sc ? m : '>' + x.replace(/\+¥/g, '+\u2060¥')));   // 「+」と「¥10,000」が2行に割れない印（12/27）
+    writeFileSync(o, out);
     if (!/name="robots" content="noindex/.test(out)) smap.push(`https://beetlerider.com/${L.code}/${pg.f.replace(/index\.html$/, '')}`);
   }
   if (miss) console.log(`  ${L.code}: 印が合わない訳 ${miss}（英語のまま出した）`);
