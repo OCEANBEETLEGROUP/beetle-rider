@@ -65,6 +65,8 @@ for (const p of files(root)) { const t = text(readFileSync(p, 'utf8')); if (/org
   const sq = ['.d9-loc__b', '.d9-loc__l', '.d9-loc__cur select', '.d8-dr__dm', '.d8-dr__mng', '.d8-btn', '.d9-ask__b', '.d9-bar__pick', '.otd10__gb', '.eb10-rules__go'];
   const cta = ['.d5-book.app-btn', '.app-btn--red', '.d8-fm-ok', '.cpp10__b', '.cpp10__c.is-on .cpp10__go'], card = ['.d9-lcf', '.d9-lcm__b', '.d9-lco select', '.cpp10__c', '.cpp10__m', '.cpp10__step', '.d9-pick', '.d9-card'];
   for (const [l, w] of [[sq, '--br-r-btn'], [cta, '--br-r-cta'], [card, '--br-r-card']]) for (const x of l) if (rad(x) !== `var(${w})`) bad.push(`${x} の角が ${rad(x) ?? '（指定なし）'}（決まりは ${w}）`); }
+// 追加156（12/27 TAKE「鎌倉のスクリーンをドアップにするみたいな表記の仕方にしなくていい」）: E-BIKE の町の地図に拡大の囲みを付けない
+for (const f of ['pc', 'm']) if ((readFileSync(`src/components/chopper/town-geo-${f}.svg`, 'utf8').match(/<svg/g) || []).length > 1) bad.push(`town-geo-${f}: 拡大の囲みが入っている`);
 // 12) 細かい地図は E-BIKE（とガイドツアー）のページだけ（W319・W320。12/27 TAKE「E-Bike ページは正確な地図にしてっていったよね」＝決めたのに入れ忘れた）
 for (const l of ['', 'en/']) {
   if (!/r4-map--geo/.test(readFileSync(join(root, l + 'ebike/index.html'), 'utf8'))) bad.push(`${l}ebike: 正確な地図になっていない`);
