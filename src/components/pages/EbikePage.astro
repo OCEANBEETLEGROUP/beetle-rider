@@ -246,8 +246,16 @@ import { heroLqip } from '../../data/heroLqip';
           <p class="d9-lead">{en ? 'One body, two versions. Compare and pick.' : '車体は同じ。中身が違う2つを、比べて選べます。'}</p>
         </div>
         <div class="eb10-bike">
-          {/* W183: 比べる写真をやめて、E-MOPED の切り抜き1枚（地は透過＝サイトの白のまま） */}
-          <figure class="eb10-bike__l"><img src="/assets/ebike/d10/emoped_white.webp" srcset="/assets/ebike/d10/emoped_white@800.webp 700w, /assets/ebike/d10/emoped_white.webp 1460w" sizes="(min-width: 1024px) 520px, 340px" alt={en ? 'E-MOPED, front three-quarter view' : 'E-MOPED を斜め前から'} width="1460" height="1590" loading="lazy" decoding="async" /></figure>
+          {/* W295（12/26・TAKE「EBIKEとEMOPED切り替えたときの表示をスムーズにして」）: 寸法と角度をそろえた2台の切り抜きを同じ場所に重ね、切り替えで溶けるように替える。
+              小さい切り替えは値段の所の切り替えといつも同じ値（下の script）。JS が無いときは2台が横に並ぶ（d10b.css） */}
+          <div class="eb10-bike__l">
+            <Seg group="ebride" label={en ? 'Ride' : '乗り物'} items={[{ v: 'ebike', t: 'E-BIKE' }, { v: 'moped', t: 'E-MOPED' }]} />
+            <figure class="eb10-bike__p" data-ride-pic="ebike">
+              {[{ f: 'ebike', alt: en ? 'E-BIKE, front three-quarter view' : 'E-BIKE を斜め前から' }, { f: 'emoped', alt: en ? 'E-MOPED, front three-quarter view' : 'E-MOPED を斜め前から' }].map(({ f, alt }) => (
+                <img src={`/assets/ebike/d10/bike_${f}.webp`} srcset={[480, 640, 900].map((w) => `/assets/ebike/d10/bike_${f}@${w}.webp ${w}w`).concat(`/assets/ebike/d10/bike_${f}.webp 1200w`).join(', ')} sizes="(min-width: 1024px) 430px, 300px" alt={alt} width="1200" height="1740" loading="lazy" decoding="async" />
+              ))}
+            </figure>
+          </div>
           <DuoTable rows={bikeRows} lang={lang} label={en ? 'E-BIKE and E-MOPED compared' : 'E-BIKE と E-MOPED の比較'} />
         </div>
       </div>
@@ -314,7 +322,7 @@ import { heroLqip } from '../../data/heroLqip';
 
   <script>
     // 切り替えで下のバー（名前・いちばん安い値段・行き先）と、交通ルールへのリンク（E-MOPED なら #emoped）も替える。#emoped で開いたら E-MOPED を選ぶ
-    import { onRide, pickRideByHash, setBookRide, swapBar } from '../ebike/rideSwitch';
+    import { RIDE_GROUP, onRide, pickRideByHash, setBookRide, swapBar } from '../ebike/rideSwitch';
     swapBar();
     {
       // W166: 最初の画面の題・文・ボタンも、選んだ乗り物の物に
@@ -325,6 +333,49 @@ import { heroLqip } from '../../data/heroLqip';
       onRide((r) => rules?.setAttribute('href', href + (r === 'moped' ? '#emoped' : '')));
       const how = document.querySelector<HTMLAnchorElement>('[data-eb-howto]');
       onRide((r) => how?.setAttribute('href', href + (r === 'moped' ? '?ride=moped' : '') + '#howto'));
+      // W295: 切り替えは2か所（値段の所・THE BIKE の写真の上）。どちらを押しても同じ値にそろえる
+      const segs = Array.from(document.querySelectorAll<HTMLElement>(`[data-seg="${RIDE_GROUP}"]`));
+      onRide((r) => segs.forEach((s) => s.querySelectorAll<HTMLButtonElement>('.d9-seg__b').forEach((b, i) => {
+        b.setAttribute('aria-pressed', String(b.value === r));
+        if (b.value === r) s.style.setProperty('--i', String(i));
+      })));
+      // 2台の写真: 近づいたら両方を読み込んで開いておき（decode）、替えるときは絵の用意ができてから重ねて溶かす＝白い間が出ない
+      const pic = document.querySelector<HTMLElement>('[data-ride-pic]');
+      const imgs = Array.from(pic?.querySelectorAll('img') ?? []);
+      const ready = () => Promise.race([
+        Promise.all(imgs.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })),
+        new Promise((ok) => setTimeout(ok, 600)),
+      ]);
+      if (pic && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); ready(); } }, { rootMargin: '900px 0px' });
+        io.observe(pic);
+      }
+      let want = 'ebike';
+      onRide((r) => { want = r; if (pic && pic.dataset.ridePic !== r) ready().then(() => { pic.dataset.ridePic = want; }); });
+      // 押した切り替えの位置を覚える。写真の上の切り替えのときは、上の区画（免許の判定）の開け閉めで画面が動かないように戻す。値段の切り替えのときは、判定の開け閉めをなめらかに
+      const lic = document.querySelector<HTMLElement>('.eb10-lic');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      let hit: { el: HTMLElement; top: number } | null = null, anim: Animation | null = null;
+      document.addEventListener('click', (e) => {
+        const el = (e.target as Element).closest?.<HTMLElement>(`[data-seg="${RIDE_GROUP}"]`);
+        hit = el ? { el, top: el.getBoundingClientRect().top } : null;
+        if (el && anim) { anim.onfinish = null; anim.cancel(); anim = null; if (lic) lic.hidden = want !== 'moped'; hit!.top = el.getBoundingClientRect().top; }
+      }, true);
+      let open = lic ? !lic.hidden : false;
+      onRide((r) => {
+        const show = r === 'moped', h = hit, was = open; hit = null; open = show;
+        if (!h || !lic || was === show) return;
+        if (h.el !== segs[0]) {
+          const d = h.el.getBoundingClientRect().top - h.top;
+          if (Math.abs(d) > .5) scrollBy({ top: d, behavior: 'instant' as ScrollBehavior });
+          return;
+        }
+        if (calm.matches || !lic.animate) return;
+        lic.hidden = false;
+        const shut = { height: '0px', marginTop: '0px', opacity: 0, overflow: 'clip' }, full = { height: lic.offsetHeight + 'px', marginTop: getComputedStyle(lic).marginTop, opacity: 1, overflow: 'clip' };
+        anim = lic.animate(show ? [shut, full] : [full, shut], { duration: 260, easing: 'ease' });
+        anim.onfinish = () => { anim = null; if (!show) lic.hidden = true; };
+      });
       pickRideByHash({ emoped: 'moped' });
     }
     // FAQ の種類の字のタブ: 押した種類だけ残す（ALL で全部）
