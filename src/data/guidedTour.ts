@@ -17,7 +17,7 @@ export const TOUR_END = '16:00';
 const KEPT_AMOUNT = 34000;   // M68（12/26 昼 TAKE）: ¥32,000 → ¥34,000
 const live = (BP.plans as Record<string, { rows: { qty: number; amount: number }[] } | undefined>)[TOUR_PLAN]?.rows.find((r) => r.qty === TOUR_HOURS)?.amount;
 export const tourYen: number = live ?? KEPT_AMOUNT;
-/** 後ろの席がある車両＝予約システムの tandem_ok と同じ元（控え fleet.json・node scripts/sync_fleet.mjs で写す。12/26 朝 TAKE: SHOGUN・RILEY・COKE・HELL FIRE の4台だけ＝I38）。その日の車両は店が決める（pick_mode auto） */
-export const TOUR_BIKES: string[] = fleet.filter((v) => v.tandem_ok).map((v) => v.slug);
+/** ツアーで後ろに乗る車両。12/26 夜 TAKE「タンデム車両は以前に戻して。でもガイドプランはそのままで」＝レンタルの二人乗りは6台（fleet.json）でも、ツアーは4台のまま（予約システムの移行 0195 と同じ） */
+export const TOUR_BIKES: string[] = ['shogun', 'riley', 'coke', 'hell-fire'].filter((x) => fleet.some((v) => v.slug === x));
 /** 予約の行き先: {予約システム}/book?class=chopper&plan=miura-guided-tour&hours=3&lang=… */
 export const tourTarget = (lang: string): BookingTarget => ({ cls: 'chopper', plan: TOUR_PLAN, hours: TOUR_HOURS, lang });

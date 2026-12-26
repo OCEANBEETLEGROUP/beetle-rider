@@ -76,7 +76,7 @@ export const mopedPlans = (['quick', 'cruise', 'allday'] as const).map((key, i) 
 
 /** オプションと延長（予約システムのオプション） */
 export const extras = {
-  chopperTandem: opt('opt-chopper-tandem'),             // タンデム（4台・src/data/tandem.ts）
+  chopperTandem: opt('opt-chopper-tandem'),             // タンデム（5台）
   chopperWaiverPerDay: opt('opt-chopper-waiver'),       // チョッパーの免責補償 1日あたり
   chopperWaiverMaxDays: (BP.options as Record<string, { max_days: number | null }>)['opt-chopper-waiver']?.max_days ?? 7, // 連泊は何日分まで
   chopperFuelFlat: opt('opt-chopper-fuel'),             // ガソリンが 9 割に届いていないとき（一律）
