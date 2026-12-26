@@ -1,5 +1,5 @@
 /**
- * 乗り方の写真の上に重ねる印（12/26・W292・W293）。写真は TAKE の 12/26 の8枚（public/assets/howto/・切り出しは ~/brdesign_work/1226guide/tools/prep_ai.py・AI できれいにした後の写真＝W294）。
+ * 乗り方の写真の上に重ねる印（12/26・W292・W293）。写真は TAKE の 12/26 の8枚（public/assets/howto-2/・切り出しは ~/brdesign_work/1226guide/tools/prep_ai.py・AI できれいにした後の写真＝W294）。
  *   viewBox は写真と同じ形（400×360・ブレーキは 400×250）。印は数字と輪と矢印だけ＝言葉は入れない（29言語でそのまま使える）。言葉は下の HTML
  *   同じ印を A4 の紙でも使う（04_ASSETS/Assets/ebike_ride_guide/figs.json）。位置を直したら紙も作り直す
  */
@@ -26,7 +26,7 @@ export const HOW: Record<HowName, { img: string; h: number; art: string }> = {
   brake_l: { img: 'brake_l', h: 250, art: ring(90, 34, 80, 26, 5) },
   brake_r: { img: 'brake_r', h: 250, art: ring(224, 70, 92, 26, -4) + two('M158 128C186 142 190 178 166 204M166 204L190 196M166 204L166 180') },
 };
-export const howSrc = (img: string, w: 480 | 960) => `/assets/howto/${img}-${w}.webp`;
+export const howSrc = (img: string, w: 480 | 960) => `/assets/howto-2/${img}-${w}.webp`;
 
 /** 制限速度の標識（30）。色は標識の色 */
 export const SIGN30 = `<rect width="400" height="360" fill="#EFEBE3"/><circle cx="200" cy="180" r="132" fill="#fff"/><circle cx="200" cy="180" r="113" fill="none" stroke="#D5152A" stroke-width="34"/><text x="200" y="224" text-anchor="middle" fill="#12429B" font-family="'Barlow Condensed','Arial Narrow',Arial,sans-serif" font-weight="800" font-size="128">30</text>`;
