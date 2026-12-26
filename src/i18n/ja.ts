@@ -3,7 +3,7 @@ import { chopperLongStay, chopperDay, chopperMulti, ebikePlans, extras, yen } fr
 export default {
   // === Meta ===
   'meta.home.title': 'BEETLE RIDER｜鎌倉 チョッパー・E-BIKE レンタル',
-  'meta.home.desc': '鎌倉でヴィンテージ・チョッパー（ハーレー）とeバイク（電動自転車）をレンタル。免許不要のeバイクは当日予約OK。鎌倉駅徒歩圏から湘南の海へ。BEETLE RIDER by OCEANBEETLE。',
+  'meta.home.desc': '鎌倉でヴィンテージ・チョッパー（ハーレー）とeバイク（電動自転車）をレンタル。eバイクは免許不要。どちらも当日予約OK。鎌倉駅徒歩圏から湘南の海へ。BEETLE RIDER by OCEANBEETLE。',
   'meta.chopper.title': '鎌倉 チョッパー・ハーレーレンタル｜BEETLE RIDER',
   'meta.chopper.desc': `鎌倉でハーレーのチョッパーをレンタル。海沿いの134号線を走ります。4時間 ${yen(chopperDay[0].yen)}。大型二輪免許が必要です。鎌倉駅から歩いて5分。`,
   'meta.ebike.title': '鎌倉 レンタサイクル・eバイク（電動自転車）レンタル｜BEETLE RIDER',
@@ -137,7 +137,7 @@ export default {
   'chopper.byr.c1.t': 'リジッドフレーム。',
   'chopper.byr.c1.d': 'リアサスは無い。路面の振動がそのまま体に来る。',
   'chopper.byr.c2.t': '90年代のスポーツスター。',
-  'chopper.byr.c2.d': 'チョーク。燃料コック。セルは1秒まで。エンジンは自分でかける。出発前のレクチャーで教える。その前に、ライドガイドを読んでおけ。',
+  'chopper.byr.c2.d': 'チョーク。燃料コック。セルは1秒まで。エンジンは自分でかける。出発前のレクチャーで教える。その前に、チョッパールールズを読んでおけ。',
   'chopper.byr.c3.t': '止まることがある。',
   'chopper.byr.c3.d': 'いつトラブルが起きて止まっても、それ自体が体験。工具は車両に付いてる。まず自分で見ろ。直らなければ店に連絡しろ。',
   'chopper.byr.c4.t': '予定どおりに行かない日もある。',

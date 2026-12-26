@@ -137,7 +137,7 @@ export default {
   'chopper.byr.c1.t': 'RIGID FRAME.',
   'chopper.byr.c1.d': 'No rear suspension. Every bump goes straight into you.',
   'chopper.byr.c2.t': 'A 1990s SPORTSTER.',
-  'chopper.byr.c2.d': 'Choke. Fuel tap. One second on the starter. You start it yourself. We teach you at the pre-ride briefing. Read the Ride Guide before that.',
+  'chopper.byr.c2.d': 'Choke. Fuel tap. One second on the starter. You start it yourself. We teach you at the pre-ride briefing. Read the Chopper Rules before that.',
   'chopper.byr.c3.t': 'IT MAY STOP.',
   'chopper.byr.c3.d': 'When, not if, something unexpected happens and you pull over, that\'s part of the experience. The tools are on the bike. Take a look yourself first. If you can\'t fix it, call the shop.',
   'chopper.byr.c4.t': 'SOME DAYS DON\'T GO TO PLAN.',

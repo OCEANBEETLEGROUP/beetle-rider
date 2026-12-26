@@ -1,0 +1,61 @@
+---
+/**
+ * ツアーの要望の欄（P41・12/26 夜 TAKE「今後やってほしいツアーの要望を書き入れる欄もほしいかも」）。ツアーのページの下（FAQ の次）。
+ *   送り先は予約システムの POST /api/v2/tour-wishes → 管理画面の「問い合わせ」に入る。名前と連絡先は書かなくても送れる。
+ *   しない: 返事や開催の約束を書く（「必ず返事します」など）。
+ */
+import { BOOKING_BASE_URL } from '../../lib/booking';
+interface Props { lang: 'ja' | 'en' }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const L = (j: string, e: string) => (en ? e : j);
+---
+<section class="d9-sec" id="wish" aria-labelledby="wish-t">
+  <div class="d9-wrap wf">
+    <div class="d9-head">
+      <h2 class="d9-h2" id="wish-t">WHERE NEXT?</h2>
+      <p class="d9-lead">{L('行ってみたい場所や、やってみたいツアーを教えてください。次のツアーを決めるときに読みます。', 'Where should we take you? Tell us the place or the kind of ride. We read these when we plan the next tour.')}</p>
+    </div>
+    <form class="wf__f" id="wishForm" data-api={`${BOOKING_BASE_URL}/api/v2/tour-wishes`} data-lang={lang}
+      data-ok={L('ありがとうございます。届きました。', 'Thank you. We got it.')} data-ng={L('送れませんでした。少し待って、もう一度押してください。', 'It did not go through. Please wait a moment and try again.')} data-empty={L('行きたい場所か、やってみたいことを書いてください。', 'Please write a place or an idea first.')}>
+      <label class="wf__l wf__l--w"><span>{L('行きたい場所・やってみたいこと', 'A place or an idea')}</span>
+        <textarea name="wish" rows="4" maxlength="1000" required placeholder={L('例: 箱根の山道を走って温泉に入りたい', 'e.g. Ride the Hakone hills, then an onsen')}></textarea></label>
+      <label class="wf__l"><span>{L('いつごろ（なくても送れます）', 'When (optional)')}</span><input name="when" maxlength="100" placeholder={L('例: 来年の4月', 'e.g. next April')} autocomplete="off" /></label>
+      <label class="wf__l"><span>{L('メールか Instagram（なくても送れます）', 'Email or Instagram (optional)')}</span><input name="contact" maxlength="120" autocomplete="email" /></label>
+      <input class="wf__hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="wf__go"><button type="submit" class="wf__b">{L('送る', 'SEND')}</button><p class="wf__m" role="status" aria-live="polite"></p></div>
+    </form>
+  </div>
+</section>
+<style>
+  .wf__f { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  .wf__l { display: grid; gap: 6px; font-family: var(--d8-font-b); font-size: 14px; font-weight: 600; color: var(--d8-ink); }
+  .wf__l :is(input, textarea) { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #8a8480; border-radius: 0; background: #fff; font: 400 16px/1.5 var(--d8-font-b); color: var(--d8-ink); }
+  .wf__l textarea { resize: vertical; min-height: 112px; }
+  .wf__l :is(input, textarea):focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 1px; }
+  .wf__hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+  .wf__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .wf__b { min-height: 48px; min-width: 160px; padding: 0 28px; border: 0; background: #C30E23; color: #fff; font: 700 16px/1 var(--d8-font-b); cursor: pointer; }
+  .wf__b[disabled] { opacity: .5; cursor: default; }
+  .wf__m { margin: 0; font: 600 15px/1.5 var(--d8-font-b); color: var(--d8-ink); }
+  @media (min-width: 768px) { .wf__f { grid-template-columns: 1fr 1fr; } .wf__l--w, .wf__go { grid-column: 1 / -1; } }
+</style>
+<script>
+  const f = document.getElementById('wishForm') as HTMLFormElement | null;
+  if (f) {
+    const m = f.querySelector<HTMLElement>('.wf__m')!, b = f.querySelector<HTMLButtonElement>('button')!;
+    f.noValidate = true;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+      if (!d.wish.trim()) { m.textContent = f.dataset.empty!; f.querySelector('textarea')!.focus(); return; }
+      b.disabled = true; m.textContent = '';
+      try {
+        const r = await fetch(f.dataset.api!, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, lang: f.dataset.lang }) });
+        if (!r.ok) throw new Error(String(r.status));
+        f.reset(); m.textContent = f.dataset.ok!;
+      } catch { m.textContent = f.dataset.ng!; }
+      b.disabled = false;
+    });
+  }
+</script>
