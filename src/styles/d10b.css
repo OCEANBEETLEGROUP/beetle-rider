@@ -201,8 +201,17 @@ html:is([lang="ja"], [data-jl]) .duo__s { word-break: auto-phrase; }
   .eb10-lic .d9-lcm__b img { width: 32px; height: 24px; }
 }
 .eb10-bike { display: grid; gap: 28px; }
-.eb10-bike__l { display: grid; place-items: center; margin: 0; }
-.eb10-bike__l img { display: block; width: min(100%, 340px); height: auto; }
+/* W295: 写真の上に小さい切り替え。2台の写真は同じ大きさ・同じ場所に重ねる（下＝E-BIKE、上＝E-MOPED の濃さだけを変える＝途中で薄くならない） */
+.eb10-bike__l { display: grid; grid-template-rows: auto 1fr; gap: 16px; min-width: 0; }
+.eb10-bike__p { display: grid; place-self: center; width: min(100%, 300px); margin: 0; }
+.eb10-bike__p img { grid-area: 1 / 1; display: block; width: 100%; height: auto; transition: opacity .26s ease, visibility 0s; }
+.eb10-bike__p[data-ride-pic="ebike"] img:last-child { opacity: 0; visibility: hidden; transition-delay: 0s, .26s; }
+.eb10-bike__p[data-ride-pic="moped"] img:first-child { visibility: hidden; transition-delay: 0s, .26s; }
+@media (prefers-reduced-motion: reduce) { .eb10-bike__p[data-ride-pic] img { transition: none; } }
+@media (scripting: none) {
+  .eb10-bike__p { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+  .eb10-bike__p[data-ride-pic] img:nth-child(n) { grid-area: auto; opacity: 1; visibility: visible; }
+}
 .eb10-more { margin-top: 24px; }
 .eb10-more.is-map { position: relative; z-index: 2; margin-top: 16px; }   /* 地図のすぐ下（W264） */
 .duo__l { display: block; width: fit-content; margin: -4px 0 -8px; padding: 12px 0; color: var(--br-ink); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
@@ -232,7 +241,7 @@ html:is([lang="ja"], [data-jl]) .eb10-rules__go { font-family: var(--br-font-jp)
   .eb10-pick .d9-pick__d { font-size: 15px; }
   .eb10-pick .d9-pick__go { max-width: 560px; margin-inline: auto; }
   .eb10-bike { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
-  .eb10-bike__l img { width: min(100%, 520px); }
+  .eb10-bike__p { width: min(100%, 430px); }
   .eb10-rules { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; padding: 40px; align-items: center; }
   .eb10-rules__t { font-size: 52px; }
   .eb10-rules__go { grid-column: 1; min-height: 64px; }
