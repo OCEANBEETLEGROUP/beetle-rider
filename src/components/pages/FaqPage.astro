@@ -27,6 +27,7 @@ import { getVehicles } from '../../lib/microcms';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 import { noDash as noDashFor } from '../text/noDash';
+import ShopClosed from '../ShopClosed.astro';
 import { TANDEM_PUBLIC, TANDEM_PATH, TOUR_HOURS } from '../../data/guidedTour';
 
 const lang = getLangFromUrl(Astro.url);
@@ -54,6 +55,18 @@ const ebikeFaq = ebikeKeys.map(k => ({
   title: t(lang, `ebike.faq.${k}.title` as any) as string,
   content: t(lang, `ebike.faq.${k}.content` as any) as string,
 }));
+// E48・E1（12/28）: 探しても0件だった質問。答えは ACCESS・重要事項・FAQ にもう書いてある事だけ。いちばん後ろに足す＝今ある質問の id は変わらない
+const extra = {
+  closed: { key: 'closed', title: en ? 'Which days are you closed?' : '店が休みの日はいつですか？', content: en ? 'We are open from 10:00 to 18:00. Days we are closed are listed here and at the bottom of every page.' : '営業時間は 10:00〜18:00 です。店が休みの日は、ここと、全部のページのいちばん下に出しています。' },
+  parking: { key: 'parking', title: en ? 'Can I park my car or motorcycle at the shop?' : '店に車やバイクを停められますか？', content: en ? 'We have no parking of our own. There are paid parking lots within a 2-minute walk.' : '専用の駐車場はありません。歩いて2分以内にコインパーキングがあります。' },
+  charge: { key: 'charge', title: en ? 'Do I need to charge the battery?' : '充電は要りますか？', content: en ? 'No. You can return the e-bike or e-moped without charging it.' : '要りません。E-BIKE も E-MOPED も、充電しないで返せます。' },
+};
+chopperFaq.push(extra.closed, extra.parking);
+ebikeFaq.push(extra.charge, extra.closed, extra.parking);
+// 探すときの言いかえ（画面には出ない）。答えの字に無い言葉でも、その質問が出るように
+const WORDS: Record<string, string> = en
+  ? { license: 'permit idp age', alcohol: 'drink drunk beer', weather: 'rain storm wind typhoon snow refund', checkin: 'late arrive time meeting', equipment: 'helmet gloves gear rental', clothing: 'clothes wear shoes jacket cold', fuel: 'gas gasoline petrol premium', toll: 'highway expressway etc', insurance: 'insurance accident crash damage theft waiver deposit', tandem: 'kids child children passenger two people', luggage: 'bag bags suitcase storage locker', extension: 'late overtime extend', cancel: 'refund change date', helmet: 'gear gloves', closed: 'holiday holidays new year open hours', parking: 'park car', charge: 'battery charging power' }
+  : { license: '国際免許 IDP 年齢 何歳', alcohol: 'お酒 飲み', weather: '雨 台風 雪 天気 返金', checkin: '遅刻 待ち合わせ 何時', equipment: 'グローブ 手袋 装備', clothing: '服 靴 寒い', fuel: 'ガソリン 給油 ガソリンスタンド', toll: '高速 首都高 ETC 料金所', insurance: '保険 事故 けが 傷 盗難 保証 補償 転倒', tandem: '子ども 子供 こども 2人乗り 二人乗り 後ろ', luggage: '荷物 スーツケース ロッカー', extension: '延長 遅れ', cancel: 'キャンセル 取り消し 返金 日付 変更', helmet: '手袋 グローブ 装備', closed: '年末 年始 年末年始 正月 定休日 休業 休み 営業日', parking: '駐車 駐車場 停める 駐輪', charge: '充電 バッテリー 電池' };
 // 出すときだけダッシュを外す（共通の部品 ../text/noDash）
 const noDash = (s: string) => noDashFor(s, lang);
 // 答えの段落（<br><br> で区切る）
@@ -63,8 +76,8 @@ const paras = (html: string) => noDash(html).split(BR2).map(trimBr).filter(Boole
 
 // 質問の種類（前のまま）
 const CAT: Record<'chopper' | 'ebike', Record<string, string>> = {
-  chopper: { license: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money', guided: 'rule' },
-  ebike: { license: 'rule', tandem: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', helmet: 'gear', insurance: 'money', extension: 'money', cancel: 'money' },
+  chopper: { license: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money', guided: 'rule', closed: 'day', parking: 'day' },
+  ebike: { license: 'rule', tandem: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', helmet: 'gear', insurance: 'money', extension: 'money', cancel: 'money', charge: 'day', closed: 'day', parking: 'day' },
 };
 const CATS: [string, string][] = en
   ? [['all', 'ALL'], ['rule', 'LICENSE & RULES'], ['day', 'ON THE DAY'], ['gear', 'GEAR'], ['road', 'ON THE ROAD'], ['money', 'MONEY']]
@@ -76,8 +89,8 @@ const ph = (parts: string[]) => parts.map((p) => `<span class="hm-nw">${esc(p)}<
 
 // 要点の行（字は前のまま）。jump＝押すと開く質問
 const chopperFacts = en
-  ? [['LICENSE', ph(['Motorcycle license', ' (IDP: Cat. A)']), 'license'], ['CANCEL', 'Free 5 or more days before', 'cancel'], ['WAIVER', 'Damage waiver can be added', 'insurance'], ['FUEL', ph(['Premium, full (90%),', ' look for ハイオク']), 'fuel']]
-  : [['免許', ph(['大型二輪免許', '（海外は IDP の A）']), 'license'], ['キャンセル', ph(['5日以上前は', '無料']), 'cancel'], ['補償', ph(['免責補償は', '追加できます']), 'insurance'], ['ガソリン', ph(['ハイオク満タン', '（9割・文字を確認）']), 'fuel']];
+  ? [['LICENSE', ph(['Motorcycle license', ' (IDP: Cat. A)']), 'license'], ['CANCEL', 'Free 5 or more days before', 'cancel'], ['WAIVER', 'Damage waiver can be added', 'insurance'], ['FUEL', ph(['ハイオク (premium),', ' up to 90% of the tank']), 'fuel']]
+  : [['免許', ph(['大型二輪免許', '（海外は IDP の A）']), 'license'], ['キャンセル', ph(['5日以上前は', '無料']), 'cancel'], ['補償', ph(['免責補償は', '追加できます']), 'insurance'], ['ガソリン', ph(['「ハイオク」を', 'タンクの9割まで']), 'fuel']];
 const ebikeFacts = en
   ? [['LICENSE', 'No license required', 'license'], ['HELMET', 'Optional. Free to borrow', 'helmet'], ['AGE', '16 or older only', 'license'], ['TWO-UP', 'One rider per bike. No passengers.', 'tandem']]
   : [['免許', '不要', 'license'], ['ヘルメット', ph(['任意', '（無料貸出）']), 'helmet'], ['年齢', '16歳以上', 'license'], ['二人乗り', ph(['不可', '（1台1名）']), 'tandem']];
@@ -175,16 +188,18 @@ const faqSchema = {
             <p class="fq8-vh" aria-live="polite" data-hits>{en ? `${p.faq.length} questions` : `${p.faq.length}件の質問`}</p>
             <div class="d8-dets">
               {p.faq.map((item, i) => (
-                <details class="d8-det fq8-q" id={qId(p.name, item.key, i)} data-c={CAT[p.name][item.key]} data-d8det>
+                <details class="d8-det fq8-q" id={qId(p.name, item.key, i)} data-c={CAT[p.name][item.key]} data-w={WORDS[item.key]} data-d8det>
                   <summary><span>{item.title}</span><span class="d8-plus" aria-hidden="true"></span></summary>
                   <div class="d8-det__a">
                     {paras(item.content).map((x) => <p set:html={x} />)}
+                    {item.key === 'closed' && <ShopClosed lang={lang} />}
                     {p.name === 'chopper' && item.key === 'tandem' && <TandemRules lang={lang} />}
                   </div>
                 </details>
               ))}
             </div>
             <p class="d8-body fq8-none" data-none hidden>{UI.none}</p>
+            <button type="button" class="fq8-other" data-other hidden>{p.name === 'chopper' ? (en ? 'See the answers on the E-BIKE side' : 'E-BIKE の側にある答えを見る') : (en ? 'See the answers on the CHOPPER side' : 'CHOPPER の側にある答えを見る')} <span data-other-n></span></button>
           </div>
         </div>
 
@@ -197,7 +212,7 @@ const faqSchema = {
                 <button type="button" class="fq8-fact" data-jump={jump === 'tandem' && p.name === 'chopper' ? 'faq-tandem' : rowId(p.name, jump)}>
                   <b class:list={['fq8-fact__k', ja && 'd8-jp']}>{k}</b>
                   <span class="fq8-fact__v" set:html={v} />
-                  <span class="fq8-fact__go" aria-hidden="true">→</span>
+                  <span class="fq8-fact__go" aria-hidden="true">↓</span>
                 </button>
               ))}
             </div>
@@ -211,7 +226,7 @@ const faqSchema = {
                   <span class="fq8-gr__n">{i + 1}</span>
                   <Picto name={r.pic} size={24} />
                   <span class:list={['fq8-gr__t', ja && 'd8-jp']}>{r.t}</span>
-                  <span class="fq8-gr__go" aria-hidden="true">↓</span>
+                  <span class="fq8-gr__go" aria-hidden="true">→</span>
                 </a></li>
               ))}
             </ol>
@@ -255,6 +270,7 @@ const faqSchema = {
     // 質問の一覧: 種類の字のタブと探す欄で絞る
     const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-fq8]'));
     const resets: Array<() => void> = [];
+    const hit = (r: HTMLElement, q: string) => `${r.textContent || ''} ${r.dataset.w || ''}`.toLowerCase().includes(q);
     boxes.forEach((box) => {
       const pane = box.closest<HTMLElement>('.fq8-pane');
       const cats = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-cat]'));
@@ -262,16 +278,26 @@ const faqSchema = {
       const input = box.querySelector<HTMLInputElement>('input[type="search"]');
       const none = box.querySelector<HTMLElement>('[data-none]');
       const hits = box.querySelector<HTMLElement>('[data-hits]');
+      const other = box.querySelector<HTMLButtonElement>('[data-other]');
+      other?.addEventListener('click', () => {
+        const v = pane?.dataset.pane === 'chopper' ? 'ebike' : 'chopper', to = document.querySelector<HTMLInputElement>(`.fq8-pane[data-pane="${v}"] input[type="search"]`);
+        show(v);
+        if (to && input) { to.value = input.value; to.dispatchEvent(new Event('input')); }
+      });
       const t = document.getElementById('brT')!.dataset;
       let cat = 'all';
       const apply = () => {
         const q = (input?.value || '').trim().toLowerCase();
         let n = 0;
         rows.forEach((r) => {
-          const ok = (cat === 'all' || r.dataset.c === cat) && (!q || (r.textContent || '').toLowerCase().includes(q));
+          const ok = (cat === 'all' || r.dataset.c === cat) && (!q || hit(r, q));
           r.hidden = !ok; if (ok) n++;
         });
         if (none) none.hidden = n > 0;
+        // 0件のとき: もう片方の乗り物の側にあれば、件数と一緒に知らせる（E48）
+        const o = n || !q ? 0 : Array.from(document.querySelectorAll<HTMLElement>('details[data-c]')).filter((r) => !box.contains(r) && hit(r, q)).length;
+        if (other) { other.hidden = !o; other.querySelector('[data-other-n]')!.textContent = `(${o})`; }
+        if (none && o) none.hidden = true;
         if (hits) hits.textContent = ((n === 1 ? t.tOne : t.tMany) || '').replace('{n}', String(n));
       };
       cats.forEach((b) => b.addEventListener('click', () => {
@@ -346,6 +372,8 @@ const faqSchema = {
   .fq8-q :global(.d8-det__a p:last-child) { margin-bottom: 0; }
   .fq8-q :global(.d8-det__a strong) { color: var(--d8-ink); }
   .fq8-none { padding: 20px 0; }
+  .fq8-other { display: block; min-height: 48px; margin: 12px 0; padding: 0; border: 0; background: none; color: var(--br-red); font-family: var(--d8-font-b); font-weight: 700; font-size: 16px; text-align: start; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .fq8-other[hidden] { display: none; }
 
 
   /* 要点の行（押すとその質問が開く） */
@@ -374,11 +402,11 @@ const faqSchema = {
   .fq8-gr__t { font-family: var(--d8-font-b); font-weight: 600; font-size: 16px; line-height: 1.4; }
   .fq8-gr__go { font-family: var(--d8-font-b); font-weight: 600; transition: transform .2s ease; }
   .fq8-gr:focus-visible { outline: 2px solid var(--d8-ink); outline-offset: 2px; }
-  @media (hover: hover) { .fq8-gr:hover .fq8-gr__t { color: var(--d8-red); } .fq8-gr:hover .fq8-gr__go { transform: translateY(3px); } }
+  @media (hover: hover) { .fq8-gr:hover .fq8-gr__t { color: var(--d8-red); } .fq8-gr:hover .fq8-gr__go { transform: translateX(4px); } }
 
   @media (hover: hover) and (pointer: fine) {
     .fq8-seg__b:not([aria-pressed="true"]):hover, .fq8-cat:not([aria-pressed="true"]):hover { color: var(--d8-red); }
-    .fq8-fact:hover .fq8-fact__go { transform: translateX(4px); }
+    .fq8-fact:hover .fq8-fact__go { transform: translateY(3px); }
     .fq8-fact:hover .fq8-fact__v { color: var(--d8-red); }
   }
 
