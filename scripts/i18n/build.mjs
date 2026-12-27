@@ -1,13 +1,14 @@
 // 29言語のページを作る（U9）: dist/en/** を読み、i18n/tm/<言語>.json の訳を入れて dist/<言語>/** に書く。訳が無い所は英語のまま（ページは欠けない）
 //   npm run build の最後に動く。訳の一覧は scripts/i18n/extract.mjs、訳の点検は scripts/i18n/check.mjs
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { units, idOf, render, jsonStrings, cut, fill } from './core.mjs';
 import { LANGS, EN_ONLY } from './langs.mjs';
 const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : f === 'index.html' ? [p] : []; });
 const pages = files('dist/en').map((f) => f.slice(8)).filter((f) => !EN_ONLY.includes(f.split('/')[0]));
 // W332（12/27 TAKE「日本語ページでも英語の部分はどの言語でも英語にして。これが新ルール」）: 日本語のページの同じ場所が英語と同じ字なら、訳があっても英語のまま出す（メニューの大きい字・タイトル・飛び先・仕様の表など）
-const jaAt = (f) => new Map(existsSync('dist/' + f) ? units(readFileSync('dist/' + f, 'utf8')).filter((u) => u.k === 'html').map((u) => [u.path, u.key]) : []);
+const jaFile = (f) => (f === '404/index.html' ? 'dist/404.html' : 'dist/' + f);   // 無いページの画面（W341）: 日本語は dist/404.html
+const jaAt = (f) => new Map(existsSync(jaFile(f)) ? units(readFileSync(jaFile(f), 'utf8')).filter((u) => u.k === 'html').map((u) => [u.path, u.key]) : []);
 const src = pages.map((f) => { const html = readFileSync('dist/en/' + f, 'utf8'), ja = jaAt(f); return { f, html, us: units(html).sort((a, b) => a.start - b.start).map((u) => Object.assign(u, { asis: u.k === 'html' && (u.key === 'Israel' || ja.get(u.path) === u.key) })) }; });   // Israel＝国の名前の流れる帯は、どの言語も英語でそろえる
 // 構造化データ（FAQ の答えなど）は印の無い字だけなので、太字や改行のある文は字だけで引けるようにする（引けないと英語のまま残っていた・12/25 夜）
 const bald = (t) => t.replace(/<\/?\d+\/?>/g, '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, '');
@@ -59,6 +60,8 @@ for (const L of LANGS) {
   }
   if (miss) console.log(`  ${L.code}: 印が合わない訳 ${miss}（英語のまま出した）`);
 }
+// W341: 無いページの画面を言語ごとに（Cloudflare Pages は、いちばん近い上の 404.html を返す）
+for (const c of ['en', ...LANGS.map((l) => l.code)]) { const f = `dist/${c}/404/index.html`; if (existsSync(f)) copyFileSync(f, `dist/${c}/404.html`); else throw new Error(`${f} が無い`); }
 if (!only) {
   const d = new Date().toISOString();
   writeFileSync('dist/sitemap-langs.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${smap.map((u) => `<url><loc>${u}</loc><lastmod>${d}</lastmod></url>`).join('')}</urlset>`);

@@ -17,7 +17,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // 期間限定の特設ページ（noindex）と、部品の見本（/d4-kit/・/d8-kit/・noindex・本番に出す前に消すかはまとめ役）はサイトマップに載せない
-      filter: (page) => !page.includes('/beetle-run') && !page.includes('/d4-kit') && !page.includes('/d8-kit/') && !page.includes('/d9-kit/') && !page.includes('/map-test/') && (TANDEM_PUBLIC || !page.includes(TANDEM_PATH + '/')),   // 三浦 ガイドツアーは公開の印が立つまで載せない（W283）
+      filter: (page) => !page.includes('/beetle-run') && !/\/404\/?$/.test(page) && !page.includes('/d4-kit') && !page.includes('/d8-kit/') && !page.includes('/d9-kit/') && !page.includes('/map-test/') && (TANDEM_PUBLIC || !page.includes(TANDEM_PATH + '/')),   // 三浦 ガイドツアーは公開の印が立つまで載せない（W283）
       i18n: {
         defaultLocale: 'ja',
         locales: {
