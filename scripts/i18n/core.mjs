@@ -54,6 +54,7 @@ export function units(html) {
       attrs(c, p);
       if (c.nodeName === 'script' && attr(c, 'type') === 'application/json') { const r = inner(c); if (r) out.push({ k: 'json', key: null, start: r[0], end: r[1], path: p, raw: html.slice(...r) }); continue; }
       if (c.nodeName === 'script' && attr(c, 'type') === 'application/ld+json') { const r = inner(c); if (r) out.push({ k: 'ld', key: null, start: r[0], end: r[1], path: p, raw: html.slice(...r) }); continue; }
+      if (c.nodeName === 'svg' && attr(c, 'translate') !== 'no') { svgText(c, p); continue; }
       if (SKIP.has(c.nodeName) || attr(c, 'translate') === 'no') continue;
       const text = (c.childNodes || []).some((x) => x.nodeName === '#text' && x.value.trim());
       if (text && onlyInline(c)) {
@@ -67,6 +68,8 @@ export function units(html) {
       }
     }
   };
+  /** 図の中の字（<svg><text>）。日本語のページで英字の地名などは、いつもの決まりで英語のまま出る（W341: Beetle Run の道の図の「昼!」が29言語で英語だった） */
+  const svgText = (n, path) => { const cnt = {}; for (const c of n.childNodes || []) { if (!c.sourceCodeLocation?.startTag) continue; const p = `${path}/${c.nodeName}${cnt[c.nodeName] = (cnt[c.nodeName] || 0) + 1}`; if (c.nodeName === 'text') { if ((c.childNodes || []).every((x) => x.nodeName === '#text') && inner(c)) { const [key, y] = cut(sq(c.childNodes.map((x) => x.value).join('')).trim()); if (key) { const r = inner(c); out.push({ k: 'html', key, y, start: r[0], end: r[1], path: p, tags: [], lead: '', tail: '' }); } } } else svgText(c, p); } };
   const kids2 = (c, p) => { let i = 0; for (const x of c.childNodes) if (x.nodeName === '#text' && x.value.trim()) { const l = x.sourceCodeLocation; const raw = html.slice(l.startOffset, l.endOffset); const [key, y] = cut(sq(x.value).trim().replace(/</g, '‹').replace(/>/g, '›')); out.push({ k: 'html', key, y, start: l.startOffset, end: l.endOffset, path: `${p}#${i++}`, tags: [], lead: /^\s/.test(raw) ? ' ' : '', tail: /\s$/.test(raw) ? ' ' : '' }); } };
   walk(doc, '');
   return out;
