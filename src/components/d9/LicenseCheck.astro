@@ -59,6 +59,15 @@ const A: Record<string, { v: string; no?: boolean; bring: [string, string, strin
   usfj: { v: '乗れます。', bring: [['usfj', '米軍の運転許可証', 'USFJ Form 4EJ'], ['passport', '身分証']], chopper: { ok: true, t: 'USFJ Form 4EJ の二輪（大型）の区分があるもの。' }, emoped: { ok: true, t: 'USFJ Form 4EJ の原付を運転できる区分。' } },
   ng: { v: 'この免許では、チョッパーと E-MOPED に乗れません。', no: true, bring: [], chopper: { ok: false, t: 'この国の免許・国際免許は日本で認められていません。乗れるのは、日本の大型二輪免許か、ほかの国で取った1949年の国際免許（A）を持つ方です。' }, emoped: { ok: false, t: '乗れるのは、日本の原付か普通免許、またはほかの国で取った1949年の国際免許（A か B）を持つ方です。' } },
 };
+// 答えの下の1行（12/28・人の目の点検 A1・A2: 国際免許が使えないドイツ・台湾、乗れない国、米軍の人にも「国際免許を取ってきて」と出ていた）。乗れない国には出さない
+const JAF_URL = 'https://english.jaf.or.jp/driving-in-japan/drive-in-japan/about-dltas';   // JAF の申し込みの説明（2026-12-28 に中を確かめた: この6つの国・地域は平均2〜3営業日・日本の中から申し込む・コンビニで印刷）
+const NOTE: Record<string, string> = en ? {
+  ok: 'Originals checked on the day. Get your IDP before you fly.', form: 'Originals checked on the day. Get your IDP before you fly.',
+  tr: 'Originals checked on the day. Your IDP is not valid in Japan. JAF takes about 2 to 3 business days, so order early.', jp: 'Originals checked on the day.', usfj: 'Originals checked on the day.',
+} : {
+  ok: '当日に原本で確認。国際免許は渡航前に自国で取る。', form: '当日に原本で確認。国際免許は渡航前に自国で取る。',
+  tr: '当日に原本で確認。この国の国際免許は日本では使えません。JAF の翻訳文は届くまで平均2〜3営業日かかります。', jp: '当日に原本で確認。', usfj: '当日に原本で確認。',
+};
 const ebikeRow: Row = { ok: true, t: en ? 'No license. Ages 16 and up.' : '免許なし・16歳から。' };
 const rideTarget = ride === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : ride === 'emoped' ? { cls: 'moped1' as const, plan: 'moped1-hourly', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
 const subLine = sub ?? (en ? 'Tap the country that issued your license.' : '免許を取った国を押してください。');
@@ -113,9 +122,9 @@ const rowsOf = (k: string) => [
             ) : (
               <div class="d9-ans__go"><AppBook target={rideTarget} lang={lang} block data-book-at="license">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook></div>
             )}
+            {NOTE[k] && <p class="d9-note d9-ans__last">{NOTE[k]}{k === 'tr' && <> <a href={JAF_URL} style="text-decoration:underline;text-underline-offset:3px" target="_blank" rel="noopener">{en ? 'How to order from JAF' : 'JAF の申し込み方'}</a></>}</p>}
           </div>
         ))}
-        <p class="d9-note d9-ans__last">{en ? 'Originals checked on the day. Get your IDP before you fly.' : '当日に原本で確認。国際免許は渡航前に自国で取る。'}</p>
       </div>
     </div>
   </div>
