@@ -45,10 +45,19 @@ export const swapBar = () => {
   const go = bar?.querySelector<HTMLAnchorElement>('a[href]') ?? null;
   if (!bar || !go) return;
   const base = { name: nm?.textContent || '', price: pr?.textContent || '' };
-  onRide((r) => {
-    const m = r === 'moped';
+  let ride: Ride = 'ebike';
+  const paint = () => {
+    const m = ride === 'moped';
     if (nm) nm.textContent = m ? 'E-MOPED' : base.name;
     if (pr) pr.textContent = m ? bar.dataset.mopedPrice || base.price : base.price;
-    setBookRide(go, r);
-  });
+    setBookRide(go, ride);
+    // B18（12/28）: 値段の札で時間を選んだら、バーの値段と行き先もその時間に（前はいつも 2 HOURS で予約の画面が開いた）
+    const w = document.querySelector<HTMLElement>('[data-pick="ebplan"][data-picked]');
+    const c = w && Array.from(w.querySelectorAll<HTMLButtonElement>('.d9-pick')).find((x) => x.value === w.dataset.picked);
+    if (!c) return;
+    if (pr) pr.textContent = `${c.querySelector('.d9-pick__k')?.textContent || ''} ${c.getAttribute(`data-price-${ride}`) || ''}`.trim();
+    try { const u = new URL(go.href); u.searchParams.set('hours', c.value); go.href = u.toString(); } catch {}
+  };
+  onRide((r) => { ride = r; paint(); });
+  document.addEventListener('d9:plan', paint);
 };
