@@ -2,11 +2,13 @@
 //  1) 訳の中: 日本語の文で英字の乗り物の名前・札（E-BIKE・E-MOPED・CHOPPER・8 HOURS・Online Store など）が、訳でも同じ英字か
 //  2) 出来上がったページ: 日本語と英語のページで同じ字の所（メニュー・タイトル・飛び先・仕様の表）が、どの言語でもその英語のままか
 //  3) 並ぶ仲間の混ざり: 日本語のページでは日本語なのに、訳が無くて英語が残っている所が無いか
+//  4) 話しかけ方: 言語ごとに1つ（ドイツ語 du・フランス語 vous など。規約のページだけは別・W341）
 //  決まりの表: OCEANBEETLE_OS の 01_PROJECTS/Websites/BEETLE_RIDER_Site/資料/BEETLE_RIDER_言葉の使い分け.md
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { units, hasWords, idOf } from './core.mjs';
 import { LANGS, EN_ONLY } from './langs.mjs';
+import { toneBad } from './tone.mjs';
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : f === 'index.html' ? [p] : []; });
 const TM = Object.fromEntries(LANGS.map((l) => [l.code, read(`i18n/tm/${l.code}.json`)])), live = read('i18n/live.json'), U = read('i18n/units.json');
@@ -27,6 +29,9 @@ for (const k of live) {
     if (!native && /(?<![\w@./-])[eE]-(?:[bB]ike|[mM]oped)s?(?![\w./])/.test(s) && !/E-bike/.test(u.ja ?? '')) add(`${L.code} ${k}: 乗り物の名前が大文字でない「${s.slice(0, 70)}」`);
   }
 }
+// ── 4) 話しかけ方
+const LEGAL = ['important', 'privacy', 'tokushoho'];
+for (const k of live) { if (!U[k] || U[k].p.every((p) => LEGAL.includes(p))) continue; for (const L of LANGS) { const w = toneBad(L.code, TM[L.code][k] ?? ''); if (w) add(`${L.code} ${k}: 話しかけ方がほかの文と違う「${w}」: ${bare(TM[L.code][k]).slice(0, 70)}`); } }
 // ── 2)・3) 出来上がったページを、日本語・英語のページと同じ場所で比べる
 const SKIP = new RegExp(`^(${EN_ONLY.join('|')})/`);
 let n = 0, same = 0;
