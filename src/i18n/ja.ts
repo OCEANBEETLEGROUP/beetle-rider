@@ -2,7 +2,7 @@ import { chopperLongStay, chopperDay, chopperMulti, ebikePlans, extras, yen } fr
 
 export default {
   // === Meta ===
-  'meta.home.title': 'BEETLE RIDER｜鎌倉 チョッパー・E-BIKE レンタル',
+  'meta.home.title': 'BEETLE RIDER｜鎌倉 CHOPPER・E-BIKE レンタル',
   'meta.home.desc': '鎌倉でヴィンテージ・チョッパー（ハーレー）とeバイク（電動自転車）をレンタル。eバイクは免許不要。どちらも当日予約OK。鎌倉駅徒歩圏から湘南の海へ。BEETLE RIDER by OCEANBEETLE。',
   'meta.chopper.title': '鎌倉 チョッパー・ハーレーレンタル｜BEETLE RIDER',
   'meta.chopper.desc': `鎌倉でハーレーのチョッパーをレンタル。海沿いの134号線を走ります。4時間 ${yen(chopperDay[0].yen)}。大型二輪免許が必要です。鎌倉駅から歩いて5分。`,
