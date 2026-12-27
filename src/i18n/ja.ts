@@ -1,3 +1,4 @@
+import { LIGHT_LIABILITY } from '../data/insurance';
 import { chopperLongStay, chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
 
 export default {
@@ -7,7 +8,7 @@ export default {
   'meta.chopper.title': '鎌倉 チョッパー・ハーレーレンタル｜BEETLE RIDER',
   'meta.chopper.desc': `鎌倉でハーレーのチョッパーをレンタル。海沿いの134号線を走ります。4時間 ${yen(chopperDay[0].yen)}。大型二輪免許が必要です。鎌倉駅から歩いて5分。`,
   'meta.ebike.title': '鎌倉 レンタサイクル・eバイク（電動自転車）レンタル｜BEETLE RIDER',
-  'meta.ebike.desc': '鎌倉のレンタサイクルならE-BIKE（免許不要の電動バイク）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出・対人対物の保険込み。坂道もラクラク、鎌倉駅徒歩5分から江ノ島・大仏へ。',
+  'meta.ebike.desc': `鎌倉のレンタサイクルならE-BIKE（免許不要の電動バイク）のBEETLE RIDER。免許不要・当日予約OK、ヘルメット無料貸出${LIGHT_LIABILITY ? '・対人対物の保険込み' : ''}。坂道もラクラク、鎌倉駅徒歩5分から江ノ島・大仏へ。`,
   'meta.about.title': 'BEETLE RIDERについて｜鎌倉のバイク・eバイクレンタル',
   'meta.about.desc': 'BEETLE RIDERは鎌倉のチョッパー・eバイクレンタル。OCEANBEETLEが手がける「ただのレンタルではない」ライド体験。',
 
@@ -102,8 +103,8 @@ export default {
   'ebike.faq.alcohol.content': '飲酒後の乗車は法律で禁止されています。飲酒が確認された場合、理由を問わず乗車をお断りします（返金不可）。',
   'ebike.faq.weather.title': '雨天時の対応について',
   'ebike.faq.weather.content': '鎌倉市に大雨・暴風などの警報が出た日と、店が荒天と判断した日は、当日でも無料で日を変えるか、全額返金で取り消せます。店が中止にした場合も全額返金します。<br><br>前の日に雨の予報が出たときも、受け取りの時刻まで無料で日を変えられます（ご利用時間の半分以上が雨で、降水確率が60%以上のとき）。対象の方には、前の日にメールでお知らせします。この変更のあとにお客様の都合で取り消すと、返金はありません。',
-  'ebike.faq.insurance.title': '保険と免責補償',
-  'ebike.faq.insurance.content': `対人・対物の賠償保険は料金に含まれています。免責補償（1台 +${yen(extras.ebikeWaiver)}）は予約のときに付けられます。付けると、修理代とパンクの負担は ¥0、盗難のときの負担は ${yen(extras.ebikeTheftMax)} までです（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。付けない場合、修理代も盗難も実費でご負担いただきます。`,
+  'ebike.faq.insurance.title': LIGHT_LIABILITY ? '保険と免責補償' : '免責補償',
+  'ebike.faq.insurance.content': `${LIGHT_LIABILITY ? '対人・対物の賠償保険は料金に含まれています。' : ''}免責補償（1台 +${yen(extras.ebikeWaiver)}）は予約のときに付けられます。付けると、修理代とパンクの負担は ¥0、盗難のときの負担は ${yen(extras.ebikeTheftMax)} までです（鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうとき）。付けない場合、修理代も盗難も実費でご負担いただきます。`,
   'ebike.faq.checkin.title': '集合について',
   'ebike.faq.checkin.content': '開始10分前にチェックインしてください。遅刻の場合、ご利用時間が短くなる場合があります。',
   'ebike.faq.luggage.title': '手荷物の預かりについて',

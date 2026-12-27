@@ -18,6 +18,7 @@
  *
  *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
  */
+import { LIGHT_LIABILITY } from '../../data/insurance';
 import { chopperDay, ebikePlans, mopedPlans, extras, chopperLongStay, yen } from '../../data/prices'; // sys-prices
 import { STORE } from '../../data/store'; // d9（12/22 夜・W87）: 店の住所と電話は store.ts の1か所から
 import { tandemNames, tandemNamesEn } from '../../data/tandem';
@@ -349,7 +350,7 @@ const tokushohoJa: LegalDoc = {
         'レッカー・ロードサービス費用は別途ご負担いただく場合があります。',
       ] }] },
       { id: 'insurance', k: '保険', blocks: [{ t: 'list', items: [
-        '全車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
+        `${LIGHT_LIABILITY ? '全車両に' : 'チョッパーには'}<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。`,
         ...WAIVER_JA,
         'お客様ご自身のケガ・治療費は保険対象外です。',
       ] }] },
@@ -412,7 +413,7 @@ const tokushohoEn: LegalDoc = {
         'Towing and roadside assistance costs may be charged to you separately.',
       ] }] },
       { id: 'insurance', k: 'Insurance', blocks: [{ t: 'list', items: [
-        'All vehicles are covered by <strong>third-party liability insurance (bodily injury and property damage, unlimited)</strong>.',
+        `${LIGHT_LIABILITY ? 'All vehicles' : 'Our choppers'} are covered by <strong>third-party liability insurance (bodily injury and property damage, unlimited)</strong>.`,
         ...WAIVER_EN,
         'Injury to yourself and your own medical expenses are not covered by the insurance.',
       ] }] },
@@ -452,7 +453,7 @@ const importantJa: LegalDoc = {
       ] }] },
     ] }] },
     { id: 'insurance', title: '2. 保険について', blocks: [{ t: 'list', items: [
-      'すべての車両に<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。',
+      `${LIGHT_LIABILITY ? 'すべての車両に' : 'チョッパーには'}<strong>対人・対物賠償保険（無制限）</strong>が付帯しています。`,
       ...WAIVER_JA,
       'お客様ご自身のケガ・治療費は保険対象外です。自己責任となります。',
       '飲酒運転・無免許運転・規約違反・契約者以外の運転のときは、保険と免責補償が適用されません。',
@@ -513,7 +514,7 @@ const importantEn: LegalDoc = {
       ] }] },
     ] }] },
     { id: 'insurance', title: '2. Insurance', blocks: [{ t: 'list', items: [
-      'All vehicles are covered by <strong>third-party liability insurance (bodily injury and property damage, unlimited)</strong>.',
+      `${LIGHT_LIABILITY ? 'All vehicles' : 'Our choppers'} are covered by <strong>third-party liability insurance (bodily injury and property damage, unlimited)</strong>.`,
       ...WAIVER_EN,
       'Injury to yourself and your own medical expenses are <strong>not covered</strong> by the insurance. You ride at your own risk.',
       'Neither the insurance nor the damage waiver applies in the case of riding under the influence of alcohol, riding without a valid license, a breach of these terms, or riding by anyone other than the renter.',

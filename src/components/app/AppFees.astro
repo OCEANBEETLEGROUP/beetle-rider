@@ -7,6 +7,7 @@
  * 2026-12-21 台帳 M50: 免責補償は当日に店頭でも付けられる（QR コードで支払い）を waiver の行に足した
  * props: kind／lang／only（出す行の id: inc・not・gas・tandem・waiver・cancel）／ink（白い面の上＝墨の線）／tandem（タンデムの行を出す。既定 true。東京の夜は C1 で二人乗りができないので注を足す）／extra（最後に足す行 [見出し, 文]）／class
  */
+import { LIGHT_LIABILITY } from '../../data/insurance';
 import { extras, yen } from '../../data/prices';
 interface Props { kind: 'chopper' | 'ebike'; lang?: string; tandem?: boolean; extra?: [string, string][]; only?: string[]; ink?: boolean; class?: string; }
 const { kind, lang = 'ja', tandem = true, extra = [], only, ink, class: klass } = Astro.props;
@@ -23,7 +24,7 @@ const rows: R[] = kind === 'chopper'
       ['cancel', en ? 'CANCELLATION' : 'キャンセル', en ? 'Free 5 or more days before. Your booking is confirmed as soon as you pay.' : '5日以上前は無料。支払いが済むと、その場で確定します。'],
     ]
   : [
-      ['inc', en ? 'INCLUDED' : '込み', en ? 'Helmet and liability insurance.' : 'ヘルメット・対人対物の保険。'],
+      ['inc', en ? 'INCLUDED' : '込み', LIGHT_LIABILITY ? (en ? 'Helmet and liability insurance.' : 'ヘルメット・対人対物の保険。') : (en ? 'Helmet.' : 'ヘルメット。')],
       ['waiver', en ? 'DAMAGE WAIVER' : '免責補償', en ? `${nw('+' + yen(extras.ebikeWaiver))} per bike, added when you book. ¥0 for repairs and punctures, theft capped at ${nw(yen(extras.ebikeTheftMax))}.` : `1台 ${nw('+' + yen(extras.ebikeWaiver))}。予約のときに付けると、修理代とパンクの負担は ¥0・盗難の負担は ${nw(yen(extras.ebikeTheftMax))} まで。`],
       ['cancel', en ? 'CANCELLATION' : 'キャンセル', en ? 'Free up to 24 hours before. Less than 24 hours, 100% of the rental fee.' : '24時間前まで無料。24時間を切ってからは料金の100%。'],
     ];
