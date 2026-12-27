@@ -11,6 +11,7 @@
  * 直す回2（12/21 夜・REVIEW1_book 15・26）: パンくずの下 32px（scoped が子の部品に効いていなかった）。題・札・日付・本文を写真の左の線にそろえ、
  *   目次は右の列（7:5）へ。本文は PC 17px・行間 1.9・日本語 34 字。記事の終わりの黒い札をやめ、ボタンの上は事実の1行（免許）だけ
  */
+import { LIGHT_LIABILITY } from '../../data/insurance';
 import { chopperDay } from '../../data/prices';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppBook from '../app/AppBook.astro';
@@ -57,7 +58,11 @@ const articleLd = {
 // 1. 本文の小見出しの「10:00 — 題」（1日の行程の記事）は、時間と題に分けて出す（時間は英字の題の字体・ダッシュは出さない＝手引きの「入れないもの」）。
 //    記事の文（Markdown）は変えない。出すときに、小見出しの頭の「時間 —」だけを組み替える
 const TIME_H = /^(\d{1,2}:\d{2})\s*[—–-]\s*/;
-const rawHtml = (entry as any).rendered?.html as string | undefined;
+const rawHtml0 = (entry as any).rendered?.html as string | undefined;
+// I62: E-BIKE の記事の「対人対物の保険込み」は src/data/insurance.ts のスイッチで出す・消す（記事の元の文は残す）
+const rawHtml = LIGHT_LIABILITY || !/ebike/.test(entry.id) ? rawHtml0 : rawHtml0
+  ?.replace('・対人対物の保険込み（免責補償は +¥1,000）', '、免責補償は +¥1,000')
+  .replace('liability insurance included (damage waiver +¥1,000)', 'optional damage waiver (+¥1,000)');
 const bodyHtml = rawHtml?.replace(/<h2([^>]*)>(\d{1,2}:\d{2})\s*[—–-]\s*/g, '<h2$1><span class="jp-time">$2</span> ');
 // 2. 目次（PC の幅の広い画面だけ・本文の左に留まる）。小見出し（h2）が3つ以上の記事だけ
 const toc = headings.filter((h) => h.depth === 2).map((h) => {

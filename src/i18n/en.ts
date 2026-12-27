@@ -1,3 +1,4 @@
+import { LIGHT_LIABILITY } from '../data/insurance';
 import { chopperLongStay, chopperDay, chopperMulti, ebikePlans, extras, yen } from '../data/prices'; // sys-prices: 値段は予約システムの値。数字をここに書かない
 
 export default {
@@ -7,7 +8,7 @@ export default {
   'meta.chopper.title': 'Chopper Rental in Kamakura, Japan｜BEETLE RIDER',
   'meta.chopper.desc': `Rent a Harley-based chopper in Kamakura, Japan. Ride coastal Route 134. ${yen(chopperDay[0].yen)} for 4 hours. Full motorcycle license required (visitors need an IDP or, for some countries, a JAF translation). 5 min on foot from Kamakura Station.`,
   'meta.ebike.title': 'Kamakura E-Bike Rental: No License Needed｜BEETLE RIDER',
-  'meta.ebike.desc': 'Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, liability insurance included, same-day booking. 5 min from Kamakura Station.',
+  'meta.ebike.desc': `Bike rental in Kamakura, Japan: explore Kamakura & Enoshima by e-bike. No license, free helmets, ${LIGHT_LIABILITY ? 'liability insurance included, ' : ''}same-day booking. 5 min from Kamakura Station.`,
   'meta.about.title': 'About｜BEETLE RIDER: Kamakura Bike Rental',
   'meta.about.desc': 'BEETLE RIDER: chopper & e-bike rental in Kamakura, Japan. A rental experience by OCEANBEETLE. Not just a rental.',
 
@@ -102,8 +103,8 @@ export default {
   'ebike.faq.alcohol.content': 'Riding under the influence is illegal in Japan. If alcohol is detected, your ride will be cancelled immediately with no refund.',
   'ebike.faq.weather.title': 'Weather Cancellations',
   'ebike.faq.weather.content': 'On days with a weather warning for Kamakura (heavy rain, storm and so on), or days we judge the weather unsafe to ride, you can move your date for free or cancel for a full refund, even on the day. If we cancel the ride, you get a full refund too.<br><br>Rain in the forecast? If the forecast the day before shows rain for at least half of your rental time, with a 60% or higher chance of rain, you can move your date for free until your pick-up time. We email you the day before if your booking qualifies. After that change, there is no refund if you cancel for your own reasons.',
-  'ebike.faq.insurance.title': 'Insurance & Damage Waiver',
-  'ebike.faq.insurance.content': `Liability insurance (injury to others and property damage) is included in the price. You can add a damage waiver (+${yen(extras.ebikeWaiver)} per bike) when you book. With it, you pay ¥0 for repairs and punctures, and no more than ${yen(extras.ebikeTheftMax)} if the bike is stolen (only if all three apply: the bike was locked, you can return the key and you reported the theft to the police). Without it, you pay the full cost of any repairs or theft.`,
+  'ebike.faq.insurance.title': LIGHT_LIABILITY ? 'Insurance & Damage Waiver' : 'Damage waiver',
+  'ebike.faq.insurance.content': `${LIGHT_LIABILITY ? 'Liability insurance (injury to others and property damage) is included in the price. ' : ''}You can add a damage waiver (+${yen(extras.ebikeWaiver)} per bike) when you book. With it, you pay ¥0 for repairs and punctures, and no more than ${yen(extras.ebikeTheftMax)} if the bike is stolen (only if all three apply: the bike was locked, you can return the key and you reported the theft to the police). Without it, you pay the full cost of any repairs or theft.`,
   'ebike.faq.checkin.title': 'Check-in',
   'ebike.faq.checkin.content': 'Please check in 10 minutes before your start time. If you arrive late, your ride time may be shorter.',
   'ebike.faq.luggage.title': 'Luggage Storage',
