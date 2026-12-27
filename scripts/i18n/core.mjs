@@ -13,6 +13,8 @@ const sq = (t) => t.replace(/[ \t\r\n\f]+/g, ' ');
 export const cut = (t) => { const v = []; return [t.replace(/¥(\d[\d,]*)/g, (_, n) => `¥{${v.push(n)}}`), v]; };
 export const fill = (t, v) => t.replace(/\{(\d+)\}/g, (m, i) => v[i - 1] ?? m);
 const attr = (n, k) => n.attrs?.find((a) => a.name === k)?.value;
+/** 休みの日付（ShopClosed の data-closed-d）は、開いたときに Header のスクリプトがそのページの言葉で書く。日がすぎると組み立ての字も変わるので、訳す単位に入れない（入れると、休みが終わった日から組み立てが止まる） */
+const live = (n) => attr(n, 'data-closed-d') !== undefined;
 export const hasWords = (t) => /[A-Za-z]{2}/.test(t.replace(/<\/?\d+\/?>/g, ''));
 export const idOf = (en) => createHash('sha1').update(en).digest('base64url').replace(/[-_]/g, '').slice(0, 7);
 
@@ -39,7 +41,7 @@ export function units(html) {
       if (c.nodeName === '#text') { s += c.value.replace(/</g, '‹').replace(/>/g, '›'); continue; }
       if (c.nodeName === '#comment') continue;
       const l = c.sourceCodeLocation; const i = tags.length + 1;
-      if (ATOM.has(c.nodeName) || !l?.startTag) { tags.push({ a: html.slice(l.startOffset, l.endOffset), at: nested(c, l.startOffset, true) }); s += `<${i}/>`; }
+      if (ATOM.has(c.nodeName) || live(c) || !l?.startTag) { tags.push({ a: html.slice(l.startOffset, l.endOffset), at: nested(c, l.startOffset, true) }); s += `<${i}/>`; }
       else { tags.push(null); const t = { o: html.slice(l.startTag.startOffset, l.startTag.endOffset), c: l.endTag ? html.slice(l.endTag.startOffset, l.endTag.endOffset) : '', at: nested(c, l.startTag.startOffset, false) }; tags[i - 1] = t; s += `<${i}>${mark(c, tags)}</${i}>`; }
     }
     return s;
@@ -55,7 +57,7 @@ export function units(html) {
       if (c.nodeName === 'script' && attr(c, 'type') === 'application/json') { const r = inner(c); if (r) out.push({ k: 'json', key: null, start: r[0], end: r[1], path: p, raw: html.slice(...r) }); continue; }
       if (c.nodeName === 'script' && attr(c, 'type') === 'application/ld+json') { const r = inner(c); if (r) out.push({ k: 'ld', key: null, start: r[0], end: r[1], path: p, raw: html.slice(...r) }); continue; }
       if (c.nodeName === 'svg' && attr(c, 'translate') !== 'no') { svgText(c, p); continue; }
-      if (SKIP.has(c.nodeName) || attr(c, 'translate') === 'no') continue;
+      if (SKIP.has(c.nodeName) || attr(c, 'translate') === 'no' || live(c)) continue;
       const text = (c.childNodes || []).some((x) => x.nodeName === '#text' && x.value.trim());
       if (text && onlyInline(c)) {
         const r = inner(c); if (!r) continue;

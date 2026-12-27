@@ -55,6 +55,8 @@ for (const L of LANGS) {
       .replace(/(<meta property="og:locale" content=")en_US/, `$1${L.og}`)
       .replace(/<details[^>]*data-loc[\s\S]*?<\/details>/g, (d) => d.replace(/aria-label="Language: [^"]*"/, `aria-label="Language: ${L.name}"`).replace(/(<span class="d9-loc__s"[^>]*>)EN(<)/, `$1${L.s}$2`).replace(/ aria-current="true"/, '').replace(`data-c="${L.code}"`, `data-c="${L.code}" aria-current="true"`));
     const o = `dist/${L.code}/${pg.f}`; mkdirSync(dirname(o), { recursive: true }); out = out.replace(/(<(script|style)\b[\s\S]*?<\/\2>)|>([^<]*\+¥[^<]*)(?=<)/g, (m, sc, t, x) => (sc ? m : '>' + x.replace(/\+¥/g, '+\u2060¥')));   // 「+」と「¥10,000」が2行に割れない印（12/27）
+    // 中国語は字の間ならどこでも折れるので、「60 分｜鐘」「但需｜要」と言葉の途中で折れる。よく出る単位と言葉の中だけ、折れない印（U+2060）を入れる（本文だけ・題や説明の属性には入れない）
+    if (L.code.startsWith('zh')) { const b = out.indexOf('<body'); out = out.slice(0, b) + out.slice(b).replace(/(<(script|style|textarea|option)\b[\s\S]*?<\/\2>)|>([^<]+)(?=<)/g, (m, sc, t, x) => (sc ? m : '>' + x.replace(/(?<=\d ?)(分鐘|分钟|小時|小时)|但需要|不需要|鐮倉站|镰仓站/g, (w) => [...w].join('\u2060')))); }
     writeFileSync(o, out);
     if (!/name="robots" content="noindex/.test(out)) smap.push(`https://beetlerider.com/${L.code}/${pg.f.replace(/index\.html$/, '')}`);
   }
