@@ -16,6 +16,7 @@ import { OK, TR, FORM, NG, TERR } from '../../data/licenseRules';
 import { COUNTRY_NAMES } from '../../data/countries';
 import NATIVE from '../../data/countryNative.json';
 import { localePath } from '../../i18n/config';
+import { TANDEM_PUBLIC, TANDEM_PATH } from '../../../scripts/tandem_public.mjs';
 type Ride = 'chopper' | 'ebike' | 'emoped';
 interface Props { lang: 'ja' | 'en'; vehicle?: 'chopper' | 'emoped'; ride?: Ride; short?: boolean; heading?: string; sub?: string; id?: string; headingAs?: 'h2' | 'h3'; class?: string; sheet?: boolean; }
 const { lang, vehicle, short = false, heading = 'CAN YOU RIDE?', sub, id = 'licenseCheck', headingAs = 'h2', class: klass } = Astro.props;
@@ -52,9 +53,9 @@ const A: Record<string, { v: string; no?: boolean; bring: [string, string, strin
   usfj: { v: 'YOU CAN RIDE.', bring: [['usfj', 'USFJ Form 4EJ'], ['passport', 'ID']], chopper: { ok: true, t: 'USFJ Form 4EJ with a class for large motorcycles.' }, emoped: { ok: true, t: 'USFJ Form 4EJ with a class that covers mopeds.' } },
   ng: { v: 'NOT ON A CHOPPER OR E-MOPED.', no: true, bring: [], chopper: { ok: false, t: 'Licenses and IDPs from this country are not valid in Japan. You need a Japanese 大⁠型⁠二⁠輪 license, or a 1949 IDP (Category A) from another country.' }, emoped: { ok: false, t: 'You need a Japanese moped or car license, or a 1949 IDP (Category A or B) from another country.' } },
 } : {
-  ok: { v: '乗れます。', bring: [['idp', '国際免許', '1949年ジュネーブ'], ['license', '自国の免許', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: '国際免許の A（二輪）が要ります。' }, emoped: { ok: true, t: '国際免許の A（二輪）か B（車）で乗れます。' } },
-  form: { v: '国際免許の表紙に「1949」とあれば乗れます。', bring: [['idp', '国際免許', '1949年ジュネーブ'], ['license', '自国の免許', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: 'A（二輪）の印があり、表紙に「1949」とある国際免許。「1926」「1968」の国際免許では乗れません。' }, emoped: { ok: true, t: 'A（二輪）か B（車）の印。表紙は同じ「1949」。' } },
-  tr: { v: '乗れます。翻訳文が要ります。', bring: [['license', '自国の免許', '原本'], ['jaf', 'JAF の翻訳文', '公式の日本語'], ['passport', 'パスポート']], chopper: { ok: true, t: 'JAF 翻訳文で、大型二輪にあたる区分。' }, emoped: { ok: true, t: 'JAF 翻訳文で、二輪か車の区分。' } },
+  ok: { v: '乗れます。', bring: [['idp', '国際免許（IDP）', '1949年ジュネーブ'], ['license', '免許を取った国の免許証', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: '国際免許の A（二輪）が要ります。' }, emoped: { ok: true, t: '国際免許の A（二輪）か B（車）で乗れます。' } },
+  form: { v: '国際免許の表紙に「1949」とあれば乗れます。', bring: [['idp', '国際免許（IDP）', '1949年ジュネーブ'], ['license', '免許を取った国の免許証', '原本'], ['passport', 'パスポート']], chopper: { ok: true, t: 'A（二輪）の印があり、表紙に「1949」とある国際免許。「1926」「1968」の国際免許では乗れません。' }, emoped: { ok: true, t: 'A（二輪）か B（車）の印。表紙は同じ「1949」。' } },
+  tr: { v: '乗れます。翻訳文が要ります。', bring: [['license', '免許を取った国の免許証', '原本'], ['jaf', 'JAF の翻訳文', '公式の日本語'], ['passport', 'パスポート']], chopper: { ok: true, t: 'JAF 翻訳文で、大型二輪にあたる区分。' }, emoped: { ok: true, t: 'JAF 翻訳文で、二輪か車の区分。' } },
   jp: { v: '乗れます。', bring: [['license', '運転免許証', '原本']], chopper: { ok: true, t: '大型二輪免許。普通二輪では乗れません。' }, emoped: { ok: true, t: '原付か普通免許で乗れます（二輪の免許でも）。' } },
   usfj: { v: '乗れます。', bring: [['usfj', '米軍の運転許可証', 'USFJ Form 4EJ'], ['passport', '身分証']], chopper: { ok: true, t: 'USFJ Form 4EJ の二輪（大型）の区分があるもの。' }, emoped: { ok: true, t: 'USFJ Form 4EJ の原付を運転できる区分。' } },
   ng: { v: 'この免許では、チョッパーと E-MOPED に乗れません。', no: true, bring: [], chopper: { ok: false, t: 'この国の免許・国際免許は日本で認められていません。乗れるのは、日本の大型二輪免許か、ほかの国で取った1949年の国際免許（A）を持つ方です。' }, emoped: { ok: false, t: '乗れるのは、日本の原付か普通免許、またはほかの国で取った1949年の国際免許（A か B）を持つ方です。' } },
@@ -65,11 +66,13 @@ const NOTE: Record<string, string> = en ? {
   ok: 'Originals checked on the day. Get your IDP before you fly.', form: 'Originals checked on the day. Get your IDP before you fly.',
   tr: 'Originals checked on the day. Your IDP is not valid in Japan. JAF takes about 2 to 3 business days, so order early.', jp: 'Originals checked on the day.', usfj: 'Originals checked on the day.',
 } : {
-  ok: '当日に原本で確認。国際免許は渡航前に自国で取る。', form: '当日に原本で確認。国際免許は渡航前に自国で取る。',
+  ok: '当日に原本で確認。国際免許は、日本に来る前に、免許を取った国で取ります。', form: '当日に原本で確認。国際免許は、日本に来る前に、免許を取った国で取ります。',
   tr: '当日に原本で確認。この国の国際免許は日本では使えません。JAF の翻訳文は届くまで平均2〜3営業日かかります。', jp: '当日に原本で確認。', usfj: '当日に原本で確認。',
 };
 const ebikeRow: Row = { ok: true, t: en ? 'No license. Ages 16 and up.' : '免許なし・16歳から。' };
 const rideTarget = ride === 'chopper' ? { cls: 'chopper' as const, plan: 'chopper-day', lang } : ride === 'emoped' ? { cls: 'moped1' as const, plan: 'moped1-hourly', lang } : { cls: 'ebike_tokutei' as const, plan: 'ebike-hourly', lang };
+const RN = { chopper: 'CHOPPER', emoped: 'E-MOPED', ebike: 'E-BIKE' }[ride];
+const goLabel = en ? `${RN}: CHECK OPEN DATES` : `${RN} の空いてる日を見る`;   // E8（12/28）: どの乗り物の空きかを字で言う
 const subLine = sub ?? (en ? 'Tap the country that issued your license.' : '免許を取った国を押してください。');
 // short（行き先・車両のページ）は、そのページの乗り物の1行だけ
 const rowsOf = (k: string) => [
@@ -118,9 +121,12 @@ const rowsOf = (k: string) => [
               </table>
             </div>
             {k === 'ng' ? (
-              <a class="d9-link" href={localePath('/ebike', lang) + '/'}>{en ? 'The e-bike needs no license →' : 'E-BIKE なら免許なしで乗れます →'}</a>
+              <div class="d9-ans__ng">
+                <a class="d9-link" href={localePath('/ebike', lang) + '/'}>{en ? 'The e-bike needs no license →' : 'E-BIKE なら免許なしで乗れます →'}</a>
+                {TANDEM_PUBLIC && <a class="d9-link" href={localePath(TANDEM_PATH, lang) + '/'}>{en ? 'Ride a chopper with our guide, no license needed →' : 'ガイドが運転するツアーなら、チョッパーに乗れます →'}</a>}
+              </div>
             ) : (
-              <div class="d9-ans__go"><AppBook target={rideTarget} lang={lang} block data-book-at="license">{en ? 'CHECK OPEN DATES' : '空いてる日を見る'}</AppBook></div>
+              <div class="d9-ans__go"><AppBook target={rideTarget} lang={lang} block data-book-at="license">{goLabel}</AppBook></div>
             )}
             {NOTE[k] && <p class="d9-note d9-ans__last">{NOTE[k]}{k === 'tr' && <> <a href={JAF_URL} style="text-decoration:underline;text-underline-offset:3px" target="_blank" rel="noopener">{en ? 'How to order from JAF' : 'JAF の申し込み方'}</a></>}</p>}
           </div>

@@ -10,9 +10,9 @@ category: ROUTE GUIDE
 
 Want to know when Kamakura's coastline is at its most beautiful? The hour before sunset. The bay turns orange, Enoshima becomes a silhouette, and on clear days Mt. Fuji appears behind it, right after most tourists have boarded their trains home.
 
-## Why 3 PM Is the Right Start
+## Leave at 3 PM in Winter, 4 PM in Fall and Early Spring
 
-You don't need a full day. Our favorite version of this is the **2-hour plan leaving the garage at 3 PM** ([QUICK RIDE, ¥3,500](/en/ebike/)). It works as a "one more ride" after the Buddha and the shrines, or as the whole plan on a day you arrive in Kamakura after lunch.
+You don't need a full day. Our favorite version of this is the 2-hour plan ([QUICK RIDE, ¥3,500](/en/ebike/)). **From December to early January, leave the shop at 3 PM. From mid-October through November, and from mid-January through February, leave at 4 PM.** The shop closes at 18:00. It works as a "one more ride" after the Buddha and the shrines, or as the whole plan on a day you arrive in Kamakura after lunch.
 
 ## The Route
 

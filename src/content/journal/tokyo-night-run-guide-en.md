@@ -22,6 +22,7 @@ Leave Kamakura at dusk and head north to Yokohama. Pass the Minato Mirai ferris 
 ## What You Need to Know
 
 - **Toll gates: take the GREEN 一般 (General) lane.** Our bikes carry no ETC device: pay cash or card ([details in the FAQ](/en/faq/))
+- **More and more entrances are ETC-only.** You can only use an entrance with a GREEN 一般 lane. Ask us at the shop which entrances you can use before you ride
 - **The C1 moves fast.** Don't chase the pace. Hold the left lane and your own rhythm. The view comes to you
 - **You'll be back after midnight.** This route crosses into the next day, so we recommend a [multi-day rental](/en/night-run/): return the bike at your leisure tomorrow
 

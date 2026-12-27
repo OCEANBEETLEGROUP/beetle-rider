@@ -28,6 +28,8 @@ import { chopperDay, chopperMulti, ebikePlans, fromYen, yen, perDay } from '../.
 import { getVehicles } from '../../lib/microcms';
 import { frameLabel } from '../../data/frame';
 import { dest10, type DestId } from '../../data/destinations10';
+import FxPick from '../d9/FxPick.astro';
+import GuidedTourBand from '../chopper/GuidedTourBand.astro';
 import { place10, card10, homeEbike, shopCafe } from '../../data/places10';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 
@@ -104,7 +106,10 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
       <h1 class="d8-h1 dp8-top__t" id="dpTitle">{D.title}</h1>
       <p class="dp8-top__s">{D.tag[lang]}</p>
       <div class="dp8-top__go">
-        <AppBook {...top} lang={lang} data-book-at="dest-hero">{book}</AppBook>
+        {D.keep && town ? (<Fragment>
+          <AppBook target={townBike} lang={lang} data-book-at="dest-hero">{L('E-BIKE の空きを見る', 'E-BIKE: OPEN DATES')}</AppBook>
+          <AppBook target={first.target} lang={lang} data-book-at="dest-hero-chopper">{L('CHOPPER の空きを見る', 'CHOPPER: OPEN DATES')}</AppBook>
+        </Fragment>) : <AppBook {...top} lang={lang} data-book-at="dest-hero">{book}</AppBook>}
         <a class="d8-link dp8-top__l" href="#price">{L('この行き先の料金', 'Prices for this trip')}</a>
       </div>
     </div>
@@ -174,6 +179,7 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
         <div><h2 class="d9-h2" id="price-t">PRICE.</h2><p class="d9-lead">{town ? L('鎌倉をまわるのに合う長さ。税込みです。', 'Lengths that fit a day in Kamakura. Tax included.') : L('この行き先に合う長さ。どの車両も同じ料金で、税込みです。', 'Lengths that fit this trip. Same price for every bike, tax included.')}</p></div>
         <a class="d9-link" href={town ? localePath('/ebike', lang) + '/#price' : localePath('/chopper', lang) + '/#price'}>{town ? L('E-BIKE のすべての料金', 'All e-bike prices') : L('すべての料金', 'All prices')}</a>
       </div>
+      <FxPick lang={lang} />
       {groups.map((g) => (<Fragment>
         {g.t && <div class="cpp10__h" id={g.id}><h3>{g.t}</h3><p>{g.d}</p></div>}
         <ul class="cpp10__days dp10-plans">
@@ -189,7 +195,8 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
           ))}
         </ul>
       </Fragment>))}
-      <p class="d9-note dp10-note">{D.town ? L('ヘルメットの貸し出しが入っています。', 'A helmet is included.') : town ? L('どちらもヘルメットが入っています。CHOPPER はガソリンと高速の料金が別です。', 'A helmet is included with both. For the chopper, fuel and tolls are extra.') : L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride briefing are included. Fuel and tolls are extra.')}</p>
+      <p class="d9-note dp10-note">{D.town ? L('ヘルメットとグローブの貸し出しが入っています。', 'Helmet and gloves are included.') : town ? L('どちらもヘルメットが入っています。CHOPPER はガソリンと高速の料金が別です。', 'A helmet is included with both. For the chopper, fuel and tolls are extra.') : L('ヘルメット・グローブ・対人対物の保険・出発前のレクチャーが入っています。ガソリンと高速の料金は別です。', 'Helmet, gloves, liability insurance and a pre-ride briefing are included. Fuel and tolls are extra.')}</p>
+      {dest === 'miura' && <GuidedTourBand lang={lang} />}
     </div>
   </section>
 
@@ -202,14 +209,14 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
       </div>
       <ul class="dp10-road">
         {D.road.map((r) => (
-          <li><Picto name={r.i} size={48} /><div><h3>{r.t[lang]}</h3><p>{r.d[lang]}</p>{r.w && <p class="dp10-road__w">{r.w[lang]}</p>}</div></li>
+          <li><Picto name={r.i} size={48} /><div><h3>{r.t[lang]}</h3><p>{r.d[lang]}</p>{r.w && <p class="dp10-road__w">{r.w[lang]}</p>}{r.more && <p>{r.more[lang]}</p>}</div></li>
         ))}
       </ul>
     </div>
   </section>
 
   {/* 6. 車両の棚（/chopper/ と同じ部品）。鎌倉は乗り物の2枚のカード */}
-  {town && !D.keep ? <RideCta lang={lang} at="dest" title="PICK YOUR RIDE." sub={L('乗り物を選んで、空いてる日を見る。', 'Pick a ride and check open dates.')} /> : (<Fragment>
+  {town && !D.keep ? <RideCta lang={lang} at="dest" ebikeFirst title="PICK YOUR RIDE." sub={L('乗り物を選んで、空いてる日を見る。', 'Pick a ride and check open dates.')} /> : (<Fragment>
   <section class="d9-sec dp8-pick" id="pick" aria-labelledby="pick-t" data-bar-away>
     <div class="d9-wrap">
       <div class="d9-head dp10-h">
@@ -232,7 +239,7 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
 
   {/* 8. 予約の流れ */}
   <section class="d9-sec" id="how" aria-labelledby="how-t">
-    <div class="d9-wrap"><HowToBook10 lang={lang} target={first.target} at="dest-how" /></div>
+    <div class="d9-wrap"><HowToBook10 lang={lang} target={first.target} at="dest-how" ebike={D.keep && town ? townBike : undefined} /></div>
   </section>
   </Fragment>)}
 
@@ -251,8 +258,8 @@ const near = D.near.map((id) => card10(D.town && id === 'enoshima' ? homeEbike.f
   <Ask lang={lang} links={{ price: '#price', license: town && !D.keep ? localePath('/chopper', lang) + '/#licenseCheck' : '#licenseCheck', avail: town ? bookingUrl(townBike) : bookingHomeUrl(lang), access: localePath('/access', lang) + '/' }} dms={town ? ['chopper', 'ebike'] : ['chopper']} />
 
   {town ? (
-    <AppBar label={L('予約', 'Booking')} name="E-BIKE" price={barPrice}>
-      <AppBook target={townBike} lang={lang} data-book-at="dest-bar">{book}</AppBook>
+    <AppBar label={L('予約', 'Booking')} name={D.keep ? 'E-BIKE · CHOPPER' : 'E-BIKE'} price={barPrice}>
+      <AppBook home={D.keep} target={townBike} lang={lang} data-book-at="dest-bar">{book}</AppBook>
     </AppBar>
   ) : (
     <AppBar label={L('予約', 'Booking')} name="CHOPPER" price={first.short}>

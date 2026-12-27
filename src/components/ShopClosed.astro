@@ -1,0 +1,21 @@
+---
+/** 店の休みの1行（全ページの下・ACCESS の「営業時間」）。日付は src/data/closures.ts。すぎた休みは、下の帯のスクリプト（Header.astro の brClosed）が見る人の日付で消す */
+import { closuresFrom, closedDays } from '../data/closures';
+interface Props { lang: 'ja' | 'en'; class?: string }
+const { lang, class: klass } = Astro.props;
+const en = lang === 'en';
+const list = closuresFrom(Date.now());
+---
+{list.length > 0 && (
+  <span class:list={['shop-closed', klass]} data-closed>
+    <b data-closed-d>{en ? `Closed ${closedDays(list, lang)}` : `${closedDays(list, lang)} は休み`}</b>
+    <span>{en ? 'You can still book online on those days.' : '休みの日も、予約はネットで受け付けています。'}</span>
+  </span>
+)}
+<style is:global>
+  .shop-closed { display: block; margin-top: 4px; }
+  .shop-closed[hidden] { display: none; }
+  .shop-closed > * { display: block; }
+  .shop-closed b { font-weight: 700; }
+  .shop-closed span { font-size: 14px; line-height: 1.5; }
+</style>

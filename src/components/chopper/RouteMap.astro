@@ -39,7 +39,7 @@ const pins = (town ? ebikeMap : allPlaces).filter((p) => p.g);
 const to = Object.fromEntries(pins.map((p) => [p.g, { href: localePath(p.href, lang) + '/', label: [p.name[lang], p.time[lang], p.plan[lang]].join(en ? ', ' : '・') }])) as Record<string, { href: string; label: string }>;
 // ポップアップの中身（印の id → 写真・名前・1行・時間・合うプランと値段）。写真は小さい写しから
 const small = (p: (typeof pins)[number]) => p.srcset?.split(/,\s+/).map((x) => x.split(' ')).find(([, w]) => parseInt(w) >= 600)?.[0] ?? p.src;
-const pop = Object.fromEntries(pins.map((p) => [p.g, { n: p.name[lang], d: p.desc[lang], t: p.time[lang], p: p.plan[lang], i: p.noPhoto ? '' : small(p), o: p.pos ?? '50% 50%' }]));
+const pop = Object.fromEntries(pins.map((p) => [p.g, { n: p.name[lang], d: p.desc[lang], t: p.time[lang], p: (town ? 'E-BIKE ' : '') + p.plan[lang], i: p.noPhoto ? '' : small(p), o: p.pos ?? '50% 50%' }]));
 const num = (t: string) => t.replace(/^.*?(\d+)(?:\D+(\d+))?.*$/, (_, a, b) => (b ? `${a}–${b} MIN` : `${a} MIN`)).replace('–', '-');
 const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`, to[p.g!].href).replace(`__LABEL_${p.g}__`, to[p.g!].label).replace(`__TIME_${p.g}__`, num(p.time.en)), svg).replace('__ARIA__', ariaLabel));
 ---
@@ -98,7 +98,8 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
       const s = area.getBoundingClientRect(), vw = document.documentElement.clientWidth;
       const x = pin.left + pin.width / 2, y = pin.top + pin.height / 2, w = pop.offsetWidth, h = pop.offsetHeight, m = 12;
       const wide = vw >= 768, gap = wide ? 30 : 20;
-      const head = document.querySelector('header')?.getBoundingClientRect().bottom || 0;
+      // E49（12/28）: ヘッダーの下に張り付くタブの帯の分も下げる（前は札の上の半分と名前が帯に隠れた）
+      const head = Math.max(0, ...[...document.querySelectorAll('header, .app-tabs')].map((e) => e.getBoundingClientRect()).filter((r) => r.top < 140).map((r) => r.bottom));
       // 見えている所と区切りの中（どちらも端から 12px）
       const top = Math.max(s.top, Math.max(0, head)) + m, bottom = Math.min(s.bottom, innerHeight) - m;
       // 右・左・下・上（スマホは 地図のすぐ上＝印を1つも隠さない・印の上・印の下）の置き場所のうち、ほかの印を隠す数がいちばん少ない所。同じなら前の方

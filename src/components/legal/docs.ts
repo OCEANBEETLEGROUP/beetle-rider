@@ -18,6 +18,7 @@
  *
  *   文の中の html は、ここで書いた物だけ（<strong>・<a>・<br>・<wbr>・&nbsp;・1つの語を折らない <span class="nw">）。外から来た文は入れない
  */
+import { TANDEM_PUBLIC, TOUR_HOURS, tourYen } from '../../data/guidedTour';
 import { LIGHT_LIABILITY } from '../../data/insurance';
 import { chopperDay, ebikePlans, mopedPlans, extras, chopperLongStay, yen } from '../../data/prices'; // sys-prices
 import { STORE } from '../../data/store'; // d9（12/22 夜・W87）: 店の住所と電話は store.ts の1か所から
@@ -60,7 +61,7 @@ export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokus
  *  2026-12-21（台帳 W27「規約は任せるよ」）: 特商法と重要事項を版1（d6 の書き直しの案＋I9・M50 の2行）の日に。プライバシーは変えていないので 12-18 のまま */
 export const LEGAL_UPDATED: Record<LegalKey, string> = {
   privacy: '2026-12-21', // 12/21: 免許証・旅券の写しの収集・目的・保存を足した（TAKE「パスポートとか免許証をコピーできない…ってことはないよね？」）
-  tokushoho: '2026-12-27',
+  tokushoho: '2026-12-28', // E2・E5・E6: ツアーと Meta Glasses の値段・店払い・ツアーの成立の時期（TAKE の OK 待ち）
   important: '2026-12-27', // 12/26 夜 TAKE「雨の規約も全部ポリシーに入れといて」
 };
 
@@ -320,16 +321,22 @@ const tokushohoJa: LegalDoc = {
           { cap: 'E-BIKE', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? '18:00 まで（受け取りは 13:30 まで）' : `${p.hours}時間`]) }, // sys-prices: 値段は予約システムの値
           { cap: 'E-MOPED', kind: 'ebike', head: ['プラン', '料金（税込）', '時間'], rows: mopedPlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? '18:00 まで（受け取りは 13:30 まで）' : `${p.hours}時間`]) },
           { cap: 'CHOPPER（DAY RIDE）', kind: 'chopper', head: ['時間', '料金（税込）'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_JA[i], yen(d.yen)]) },
+          ...(TANDEM_PUBLIC ? [{ cap: '三浦 ガイドツアー', kind: 'chopper' as const, head: ['時間', '料金（税込）'], rows: [[`${TOUR_HOURS}時間・1人`, yen(tourYen)]] }] : []),   // E5（12/28）
         ] },
         { t: 'note', html: `※ MULTI-DAY（連泊）プランあり。${chopperLongStay.fromDay}日目からは1日 +\u2060${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。詳細は各車両ページをご確認ください。` },   // M52（12/22）
-        { t: 'list', items: [TANDEM_JA] },
+        { t: 'list', items: [TANDEM_JA, `Meta Glasses の貸し出し（チョッパー）：<strong>+${yen(extras.metaGlasses)}</strong>（1個・1回の予約につき）`] },
       ] },
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE・E-MOPED：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
       { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
         '<strong>事前オンライン決済</strong>（本サイトの予約画面で予約し、クレジットカードで決済）',   // 2026-12-17 site-copy: 新しい予約システムへの切り替え（予約の決済は台帳 3 章の 4・M15）
+        '<strong>店舗でのお支払い</strong>（ご利用当日のご予約のみ。ガイドツアーを除きます）',
         '店舗でのオプション追加分は現地決済が可能です。',
       ] }] },
-      { id: 'booking', k: '予約成立時期', v: '事前決済が完了した時点で予約が確定します。' },
+      { id: 'booking', k: '予約成立時期', blocks: [{ t: 'list', items: [
+        '事前決済が完了した時点で予約が確定します。',
+        '店舗でのお支払いを選んだときは、予約の手続きが終わった時点で確定します。',
+        ...(TANDEM_PUBLIC ? ['ガイドツアーは、当店が承認した時点で確定します。お申し込みのときはカードの利用枠を押さえるだけで、承認したときに代金をいただきます。24時間以内に承認しないとき、またはお断りするときは、押さえた枠を外し、代金はいただきません。'] : []),
+      ] }] },
     ] }] },
     { id: 'rental-cancel', title: '貸し出しとキャンセル', blocks: [{ t: 'rows', rows: [
       { id: 'place', k: '貸渡・返却場所', blocks: [
@@ -337,7 +344,7 @@ const tokushohoJa: LegalDoc = {
         { t: 'note', html: '※ 配送貸出は行っておりません。' },
       ] },
       { id: 'cancel', k: 'キャンセルポリシー', blocks: [
-        { t: 'tables', tables: [CANCEL_EBIKE_JA, cancelChopperJa('CHOPPER')] },
+        { t: 'tables', tables: [CANCEL_EBIKE_JA, cancelChopperJa(TANDEM_PUBLIC ? 'CHOPPER・ガイドツアー' : 'CHOPPER')] },
         ...CHANGE_JA, ...WEATHER_JA,
       ] },
       { id: 'refund', k: '返品・返金について', blocks: [
@@ -383,16 +390,22 @@ const tokushohoEn: LegalDoc = {
           { cap: 'E-BIKE', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: ebikePlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? 'Until 18:00 (pick-up by 13:30)' : `${p.hours} hours`]) },
           { cap: 'E-MOPED', kind: 'ebike', head: ['Plan', 'Price (tax incl.)', 'Time'], rows: mopedPlans.map((p) => [EB_NAME[p.key], yen(p.yen), p.key === 'allday' ? 'Until 18:00 (pick-up by 13:30)' : `${p.hours} hours`]) },
           { cap: 'CHOPPER (DAY RIDE)', kind: 'chopper', head: ['Time', 'Price (tax incl.)'], rows: chopperDay.map((d, i) => [CHOPPER_HOURS_EN[i], yen(d.yen)]) },
+          ...(TANDEM_PUBLIC ? [{ cap: 'Miura Guided Tour', kind: 'chopper' as const, head: ['Time', 'Price (tax incl.)'], rows: [[`${TOUR_HOURS} hours, one person`, yen(tourYen)]] }] : []),
         ] },
         { t: 'note', html: `MULTI-DAY plans are also available. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days). See each vehicle page for details.` },   // M52（12/22）
-        { t: 'list', items: [TANDEM_EN] },
+        { t: 'list', items: [TANDEM_EN, `Meta Glasses rental (chopper): <strong>+${yen(extras.metaGlasses)}</strong> (one pair, per booking)`] },
       ] },
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE and E-MOPED: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the vehicle with the tank filled to 90% (filling it to the brim makes it overflow). If it is below that level, a flat charge of ${yen(extras.chopperFuelFlat)} applies`] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
         '<strong>Advance online payment</strong> (book on the booking page of this site and pay by credit card)',
+        '<strong>Payment at the shop</strong> (same-day bookings only, guided tours excluded)',
         'Extras added at the shop can be paid for at the shop.',
       ] }] },
-      { id: 'booking', k: 'Booking confirmation', v: 'Your booking is confirmed once the advance payment has been completed.' },
+      { id: 'booking', k: 'Booking confirmation', blocks: [{ t: 'list', items: [
+        'Your booking is confirmed once the advance payment has been completed.',
+        'If you choose to pay at the shop, your booking is confirmed when you finish booking.',
+        ...(TANDEM_PUBLIC ? ['Guided tours are confirmed when we approve them. When you apply, we only place a hold on your card, and we charge it when we approve. If we decline, or do not approve within 24 hours, we release the hold and you are not charged.'] : []),
+      ] }] },
     ] }] },
     { id: 'rental-cancel', title: 'Rental & Cancellation', blocks: [{ t: 'rows', rows: [
       { id: 'place', k: 'Pick-up & return location', blocks: [
@@ -400,7 +413,7 @@ const tokushohoEn: LegalDoc = {
         { t: 'note', html: 'We do not deliver vehicles.' },
       ] },
       { id: 'cancel', k: 'Cancellation policy', blocks: [
-        { t: 'tables', tables: [CANCEL_EBIKE_EN, { ...CANCEL_CHOPPER_EN, cap: 'CHOPPER' }] },
+        { t: 'tables', tables: [CANCEL_EBIKE_EN, { ...CANCEL_CHOPPER_EN, cap: TANDEM_PUBLIC ? 'CHOPPER and guided tours' : 'CHOPPER' }] },
         ...CHANGE_EN, ...WEATHER_EN,
       ] },
       { id: 'refund', k: 'Returns & refunds', blocks: [

@@ -26,6 +26,7 @@ import AppBook from './app/AppBook.astro';
 import LangButton from './LangButton.astro';
 import { fromYen, yen } from '../data/prices';
 import { TANDEM_PUBLIC, TANDEM_PATH, tourYen } from '../data/guidedTour';
+import { CLOSURES, LEAD_DAYS } from '../data/closures';
 
 interface Props {
   /** 'legal'＝規約の3ページ（どれも赤くしない） */
@@ -111,8 +112,32 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
 {/* W171（12/23 夜・TAKE「ヘッダー上に EC サイト同様、何かバナーを入れたい」）: EC と同じ黒い帯・1行・大事な所だけ色つきの太字。スマホは真ん中を出さない（1行に収める） */}
 <div class="br-topbar-tint" aria-hidden="true"></div>
 <div class="br-topbar">
-  <span>{en ? '5 min from Kamakura Station' : '鎌倉駅から歩いて5分'}<i class="br-topbar__sep" aria-hidden="true">／</i><span class="br-topbar__opt">{en ? 'Free helmets' : 'ヘルメット無料'}<i class="br-topbar__sep" aria-hidden="true">／</i></span><b>{en ? 'Same-day booking OK' : '当日の予約OK'}</b></span>
+  <span data-tb>{en ? '5 min from Kamakura Station' : '鎌倉駅から歩いて5分'}<i class="br-topbar__sep" aria-hidden="true">／</i><span class="br-topbar__opt">{en ? 'Free helmets' : 'ヘルメット無料'}<i class="br-topbar__sep" aria-hidden="true">／</i></span><b>{en ? 'Same-day booking OK' : '当日の予約OK'}</b></span>
+  {/* E1（12/28）: 店の休みの間と、その少し前だけ、上の1行をこれに替える（日付は data/closures.ts・下のスクリプトが見る人の日付で決める） */}
+  <span data-tb-closed hidden><b data-closed-tb></b><i class="br-topbar__sep" aria-hidden="true">／</i>{en ? 'Online booking is open' : '予約は受け付けています'}</span>
 </div>
+<i id="brClosed" hidden data-c={JSON.stringify(CLOSURES)} data-lead={LEAD_DAYS} data-t-closed={en ? 'Closed {d}' : '{d} は休み'} data-t-range={en ? '{a} to {b}' : '{a}〜{b}'}></i>
+<script is:inline>
+  /* E1: 休みの字を、開いた日とページの言葉で書く。すぎた休みは消える。window.brClosed は FAQ と整備の札（fleetLive）も使う */
+  (function () {
+    var e = document.getElementById('brClosed'), D = 86400000, l = document.documentElement.lang, ja = l === 'ja', now = Date.now();
+    var at = function (d) { return Date.parse(d + 'T00:00:00+09:00'); };
+    var all = JSON.parse(e.dataset.c), list = all.filter(function (c) { return at(c.to) + D > now; });
+    var f = new Intl.DateTimeFormat(ja ? 'ja-JP' : l === 'en' ? 'en-US' : l + '-u-nu-latn-ca-gregory', { timeZone: 'Asia/Tokyo', month: ja ? 'numeric' : 'short', day: 'numeric' });
+    var one = function (c) { return c.from === c.to ? f.format(at(c.from)) : e.dataset.tRange.replace('{a}', f.format(at(c.from))).replace('{b}', f.format(at(c.to))); };
+    var say = function (a) { return e.dataset.tClosed.replace('{d}', a.map(one).join(ja ? '・' : ', ')); };
+    window.brClosed = {
+      paint: function (root) { root.querySelectorAll('[data-closed]').forEach(function (x) { x.hidden = !list.length; if (list.length) x.querySelector('[data-closed-d]').textContent = say(list); }); },
+      /* t（ミリ秒）が休みの日なら、休みのあとの日の 0:00 を返す */
+      open: function (t) { for (var i = 0; i < all.length; i++) if (t >= at(all[i].from) && t < at(all[i].to) + D) t = at(all[i].to) + D; return t; }
+    };
+    var c = list[0];
+    if (c && at(c.from) - now < e.dataset.lead * D) {
+      document.querySelector('[data-closed-tb]').textContent = say([c]);
+      document.querySelector('[data-tb]').hidden = true; document.querySelector('[data-tb-closed]').hidden = false;
+    }
+  })();
+</script>
 <header id="site-header" class="br-header">
   <a href={localePath('/', lang)} class="br-header__logo" aria-label="BEETLE RIDER">
     <img src={logoSrc} alt="BEETLE RIDER" />

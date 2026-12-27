@@ -27,6 +27,7 @@ import ContactFloat from '../components/ContactFloat.astro';
 import { GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS_ARE_REAL } from '../data/reviews';
 import { getLangFromUrl } from '../i18n/config';
 import { alternateUrl } from '../i18n/config';
+import { closuresFrom } from '../data/closures';
 
 const lang = getLangFromUrl(Astro.url);
 const siteConfig = await getSiteConfig();
@@ -96,7 +97,7 @@ const jsText = {
   'data-t-btn': T('{d}日で空きを見る', 'Check dates for {d} days'), 'data-t-btnx': T('{d}日以上で空きを見る', 'Check dates for {d}+ days'),
   'data-t-one': T('{n}件の質問', '{n} question'), 'data-t-many': T('{n}件の質問', '{n} questions'),
   'data-t-susp': T('サスペンション', 'Suspension'), 'data-t-rigid': T('リジッド（ハードテール）', 'Rigid (hardtail)'), 'data-t-pass': T('タンデム OK', 'PASSENGER OK'), 'data-t-solo': T('1人乗り', 'solo only'),
-  'data-t-fix': T('{d} まで整備中', 'In the shop until {d}'), 'data-t-fixafter': T('{f} からの空いている日は予約できます', 'You can book any open date after {d}'),
+  'data-t-fix': T('{d} まで整備中', 'Being serviced until {d}'), 'data-t-fixafter': T('{f} からの空いている日は予約できます', 'You can book any open date after {d}'),
 };
 
 // Canonical URL — always use apex domain (prevents www.* and pages.dev duplicate indexing)
@@ -175,6 +176,8 @@ const localBusinessLd = {
     opens: '10:00',
     closes: '18:00',
   }],
+  // E1: 店の休み（opens と closes が同じ 00:00＝その日は休み）
+  specialOpeningHoursSpecification: closuresFrom(Date.now()).map((c) => ({ '@type': 'OpeningHoursSpecification', validFrom: c.from, validThrough: c.to, opens: '00:00', closes: '00:00' })),
   sameAs: [
     'https://instagram.com/beetlerider_japan',
     'https://instagram.com/beetlerider_ebike',
@@ -375,6 +378,7 @@ const websiteLd = {
   </main>
 
   <Footer activePage={activePage} siteConfig={siteConfig} igPhotos={igPhotos} lang={lang} theme={theme} />
+  <script is:inline>window.brClosed && window.brClosed.paint(document);</script>
 
   <ContactFloat lang={lang} phone={siteConfig?.phone} igUrl={activePage === 'ebike' ? 'https://ig.me/m/beetlerider_ebike' : 'https://ig.me/m/beetlerider_japan'} />
 

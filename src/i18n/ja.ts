@@ -166,7 +166,7 @@ export default {
   'chopper.faq.fuel.title': 'ガソリンについて',
   'chopper.faq.fuel.content': `満タンで返してください。満タンは、タンクの9割まで入れることです（口いっぱいまで入れるとあふれます）。9割に届いていないときは一律 ${yen(extras.chopperFuelFlat)} をいただきます。ガソリンは<strong class="text-white/80">ハイオク</strong>です。黄色のノズルが多いですが、ほかの色のスタンドもあるので、「ハイオク」の文字を見て入れてください。ガソリン代はご利用料金に含まれておりません。`,
   'chopper.faq.toll.title': '高速道路の料金・ETCについて',
-  'chopper.faq.toll.content': '江ノ島・逗子・葉山は、海沿いの一般道（134号線）だけで行けます。料金所は通りません。箱根（ターンパイクなど）や東京（首都高）へ行くときに通ります。<br><br>車両に<strong class="text-white/80">ETC は付いていません</strong>。<strong class="text-white/80">緑の「一般」のレーン</strong>に入り、現金かカードで払ってください。箱根方面はカードが使えない料金所もあるので、現金も持っていってください。',
+  'chopper.faq.toll.content': '江ノ島・逗子・葉山は、海沿いの一般道（134号線）だけで行けます。料金所は通りません。箱根（ターンパイクなど）や東京（首都高）へ行くときに通ります。<br><br>車両に<strong class="text-white/80">ETC は付いていません</strong>。<strong class="text-white/80">緑の「一般」のレーン</strong>に入り、現金かカードで払ってください。箱根方面はカードが使えない料金所もあるので、現金も持っていってください。<br><br>首都高の入口は、ETC 専用が増えています。使えるのは、緑の「一般」がある入口だけです。乗る前に、通れる入口を店で聞いてください。',
   'chopper.faq.insurance.title': '保険と免責補償',
   'chopper.faq.insurance.content': `対人・対物賠償保険に加入しています（料金に含まれます）。<br>免責補償（1日 ${yen(extras.chopperWaiverPerDay)}・連泊は日数分）を予約のときに付けられます。付けると、車両の修理代の負担は ¥0 です（1回 ${yen(extras.chopperWaiverCap)} まで。超えた分はお客様のご負担）。盗難は補償の外です。付けない場合、車両の破損・修理代も盗難も実費でお客様のご負担となります。飲酒・違反・借りた方以外の運転のときは補償しません。`,
   'chopper.faq.luggage.title': '手荷物の預かりについて',

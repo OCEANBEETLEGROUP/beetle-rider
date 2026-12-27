@@ -12,12 +12,16 @@ const day = (s: number) => {
   const l = document.documentElement.lang, d = new Date(s * 1000), o = { timeZone: 'Asia/Tokyo', day: 'numeric' } as const;
   return l === 'ja' ? new Intl.DateTimeFormat('ja-JP', { ...o, month: 'numeric' }).format(d) : new Intl.DateTimeFormat(l === 'en' ? 'en-US' : `${l}-u-nu-latn-ca-gregory`, { ...o, month: 'short' }).format(d);
 };
+/** 店の休みの日（data/closures.ts → Header の brClosed）なら、休みのあとの日にする（unix 秒） */
+const openFrom = (s: number) => Math.floor(((window as unknown as { brClosed?: { open(t: number): number } }).brClosed?.open(s * 1000) ?? s * 1000) / 1000);
 export function paintFix(root: ParentNode = document) {
   for (const e of root.querySelectorAll<HTMLElement>('[data-fix]')) {
     const u = Number(e.dataset.fix), on = u > Date.now() / 1000;
     e.hidden = !on;
-    // 終わりが 0:00 なら最後の日は前の日。{f} は次の日
-    if (on) e.textContent = ((e.hasAttribute('data-fix-after') ? T.tFixafter : T.tFix) || '').replace('{d}', day(u - 1)).replace('{f}', day(u - 1 + 86400));
+    // 終わりが 0:00 なら最後の日は前の日。{f} は次の日。E18（12/28）: 予約の1行（after）は、次の日が店の休みなら休みのあとの日から（{d} はその前の日）
+    if (!on) continue;
+    const after = e.hasAttribute('data-fix-after'), next = u - 1 + 86400, first = after ? openFrom(next) : next;
+    e.textContent = ((after ? T.tFixafter : T.tFix) || '').replace('{d}', day(first === next ? u - 1 : first - 86400)).replace('{f}', day(first));
   }
 }
 const setFix = (root: HTMLElement, v: FleetVehicle) => {

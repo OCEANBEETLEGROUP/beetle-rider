@@ -7,21 +7,21 @@
 import AppBook from '../app/AppBook.astro';
 import Picto from '../d9/Picto.astro';
 import type { BookingTarget } from '../../lib/booking';
-interface Props { lang: 'ja' | 'en'; target: BookingTarget; at: string; lead?: string; fixed?: boolean; id?: string }
-const { lang, target, at, lead, fixed = false, id = 'how-t' } = Astro.props;
+interface Props { lang: 'ja' | 'en'; target: BookingTarget; at: string; lead?: string; fixed?: boolean; id?: string; ebike?: BookingTarget }
+const { lang, target, at, lead, fixed = false, id = 'how-t', ebike } = Astro.props;   // ebike（E7・12/28）: 2つの乗り物で行ける江ノ島のページ。予約のボタンと、取り消し・集合の時間を乗り物ごとに
 const en = lang === 'en';
 const L = (ja: string, e: string) => (en ? e : ja);
 const items = [
-  fixed ? { i: 'clock', t: L('長さを選ぶ', 'Pick a length'), d: L('4時間から90日まで', 'From 4 hours to 90 days') } : { i: 'ride', t: L('車両を選ぶ', 'Pick a bike'), d: L('どれも同じ料金', 'Same price for every bike') },
+  fixed ? { i: 'clock', t: L('長さを選ぶ', 'Pick a length'), d: L('4時間から90日まで', 'From 4 hours to 90 days') } : ebike ? { i: 'ride', t: L('車両を選ぶ', 'Pick a ride'), d: L('チョッパーか E-BIKE', 'Chopper or e-bike') } : { i: 'ride', t: L('車両を選ぶ', 'Pick a bike'), d: L('どれも同じ料金', 'Same price for every bike') },
   { i: 'calendar', t: L('日を選ぶ', 'Pick a date'), d: L('空いている日だけ出ます', 'Only open dates show') },
-  { i: 'license', t: L('名前と免許', 'Name and license'), d: L('乗る人の分だけ', 'For each rider') },
+  { i: 'license', t: L('名前と免許', 'Name and license'), d: ebike ? L('E-BIKE は免許なし', 'E-BIKE needs no license') : L('乗る人の分だけ', 'For each rider') },
   { i: 'card', t: L('カードで払う', 'Pay by card'), d: L('その場で予約が確定', 'Instant confirmation') },
 ];
 ---
 <div class="h2b10">
-  <div class="d9-head"><h2 class="d9-h2" id={id}>HOW TO BOOK.</h2><p class="d9-lead">{lead ?? L('5日以上前は無料でキャンセルできます。', 'Free cancellation 5 or more days before.')}</p></div>
+  <div class="d9-head"><h2 class="d9-h2" id={id}>HOW TO BOOK.</h2><p class="d9-lead">{lead ?? (ebike ? L('無料でキャンセルできるのは、CHOPPER は5日以上前、E-BIKE は24時間前までです。', 'Free cancellation: 5 or more days before for a chopper, up to 24 hours before for an e-bike.') : L('5日以上前は無料でキャンセルできます。', 'Free cancellation 5 or more days before.'))}</p></div>
   <ol class="h2b10__l">
     {items.map((s, n) => (<li><span class="h2b10__n">{n + 1}</span><Picto name={s.i} size={40} /><span class="h2b10__b"><b>{s.t}</b><small>{s.d}</small></span></li>))}
   </ol>
-  <div class="h2b10__go"><AppBook target={target} lang={lang} block data-book-at={at}>{L('空いてる日を見る', 'CHECK OPEN DATES')}</AppBook><p>{L('当日は15分前に店へ。鎌倉駅から歩いて5分です。', 'On the day, come 15 minutes early. 5 minutes on foot from Kamakura Station.')}</p></div>
+  <div class="h2b10__go">{ebike ? (<Fragment><AppBook target={ebike} lang={lang} block data-book-at={`${at}-ebike`}>{L('E-BIKE の空きを見る', 'E-BIKE: OPEN DATES')}</AppBook><AppBook target={target} lang={lang} block data-book-at={at}>{L('CHOPPER の空きを見る', 'CHOPPER: OPEN DATES')}</AppBook></Fragment>) : <AppBook target={target} lang={lang} block data-book-at={at}>{L('空いてる日を見る', 'CHECK OPEN DATES')}</AppBook>}<p>{ebike ? L('当日は、CHOPPER は15分前、E-BIKE は10分前に店へ。鎌倉駅から歩いて5分です。', 'On the day, come 15 minutes early for a chopper, 10 for an e-bike. 5 minutes on foot from Kamakura Station.') : L('当日は15分前に店へ。鎌倉駅から歩いて5分です。', 'On the day, come 15 minutes early. 5 minutes on foot from Kamakura Station.')}</p></div>
 </div>
