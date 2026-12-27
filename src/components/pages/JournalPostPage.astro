@@ -12,7 +12,7 @@
  *   目次は右の列（7:5）へ。本文は PC 17px・行間 1.9・日本語 34 字。記事の終わりの黒い札をやめ、ボタンの上は事実の1行（免許）だけ
  */
 import { LIGHT_LIABILITY } from '../../data/insurance';
-import { chopperDay } from '../../data/prices';
+import { chopperDay, chopperMulti, yen } from '../../data/prices';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppBook from '../app/AppBook.astro';
 import AppCrumb from '../app/AppCrumb.astro';
@@ -87,6 +87,9 @@ const { contents: vehiclesRaw } = await getVehicles();
 const minDayPrice = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'active') !== 'hidden') ? chopperDay[0].yen : 0;
 const prod = entry.data.product;
 const barEbike = prod !== 'chopper';
+// E20（12/28）: 夜の首都高の記事は、店が18時に閉まるので2日のプラン
+const overnight = slugOf(entry.id) === 'tokyo-night-run-guide';
+const chPlan = overnight ? 'chopper-multiday' : 'chopper-day';
 const barChopper = prod !== 'ebike' && minDayPrice > 0;
 // 記事の終わりに予約のボタンが2つ並ぶ（ALL RIDERS の記事）ときだけ、ボタンの上の1行に乗り物の名前を付ける
 const both = prod !== 'ebike' && prod !== 'chopper';
@@ -141,7 +144,7 @@ const both = prod !== 'ebike' && prod !== 'chopper';
             <div class="jp-cta__item">
               <p class="jp-cta__k">{both && <b>CHOPPER</b>}{en ? 'A full motorcycle license is required.' : '大型二輪免許が必要です。'}</p>
               <div class="jp-cta__btns">
-                <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} block data-book-at="journal-end-chopper">{bookLabel}</AppBook>
+                <AppBook target={{ cls: 'chopper', plan: chPlan, lang }} block data-book-at="journal-end-chopper">{bookLabel}</AppBook>
                 <D8Btn href={localePath('/chopper', lang) + '/'} block jp={!en}>{en ? 'See the chopper page' : 'CHOPPER のページを見る'}</D8Btn>
               </div>
             </div>
@@ -191,8 +194,8 @@ const both = prod !== 'ebike' && prod !== 'chopper';
 
   {/* スマホの下のバー（1024px から出ない）: ホームと同じ形＝その記事の乗り物の名前と値段＋予約のボタン（ALL RIDERS の記事は E-BIKE の値段から） */}
   {barChopper && !barEbike ? (
-    <AppBar label={en ? 'Booking' : '予約'} name="CHOPPER" price={en ? `FROM ¥${minDayPrice.toLocaleString()}` : `¥${minDayPrice.toLocaleString()}〜`}>
-      <AppBook target={{ cls: 'chopper', plan: 'chopper-day', lang }} data-book-at="journal-bar">{bookLabel}</AppBook>
+    <AppBar label={en ? 'Booking' : '予約'} name="CHOPPER" price={overnight ? (en ? `2 DAYS ${yen(chopperMulti[0].yen)}` : `2日 ${yen(chopperMulti[0].yen)}`) : en ? `FROM ¥${minDayPrice.toLocaleString()}` : `¥${minDayPrice.toLocaleString()}〜`}>
+      <AppBook target={{ cls: 'chopper', plan: chPlan, lang }} data-book-at="journal-bar">{bookLabel}</AppBook>
     </AppBar>
   ) : (
     <AppBar pink label={en ? 'Booking' : '予約'} name={barChopper ? 'E-BIKE · CHOPPER' : 'E-BIKE'} price={en ? `FROM ${ebikePrice}` : `${ebikePrice}〜`}>
