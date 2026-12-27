@@ -6,7 +6,9 @@ import { units, idOf, render, jsonStrings, cut, fill } from './core.mjs';
 import { LANGS, EN_ONLY } from './langs.mjs';
 const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : f === 'index.html' ? [p] : []; });
 const pages = files('dist/en').map((f) => f.slice(8)).filter((f) => !EN_ONLY.includes(f.split('/')[0]));
-const src = pages.map((f) => { const html = readFileSync('dist/en/' + f, 'utf8'); return { f, html, us: units(html).sort((a, b) => a.start - b.start) }; });
+// W332（12/27 TAKE「日本語ページでも英語の部分はどの言語でも英語にして。これが新ルール」）: 日本語のページの同じ場所が英語と同じ字なら、訳があっても英語のまま出す（メニューの大きい字・タイトル・飛び先・仕様の表など）
+const jaAt = (f) => new Map(existsSync('dist/' + f) ? units(readFileSync('dist/' + f, 'utf8')).filter((u) => u.k === 'html').map((u) => [u.path, u.key]) : []);
+const src = pages.map((f) => { const html = readFileSync('dist/en/' + f, 'utf8'), ja = jaAt(f); return { f, html, us: units(html).sort((a, b) => a.start - b.start).map((u) => Object.assign(u, { asis: u.k === 'html' && (u.key === 'Israel' || ja.get(u.path) === u.key) })) }; });   // Israel＝国の名前の流れる帯は、どの言語も英語でそろえる
 // 構造化データ（FAQ の答えなど）は印の無い字だけなので、太字や改行のある文は字だけで引けるようにする（引けないと英語のまま残っていた・12/25 夜）
 const bald = (t) => t.replace(/<\/?\d+\/?>/g, '').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, '');
 const byText = new Map(); for (const pg of src) for (const u of pg.us) if (u.k === 'html' && u.tags?.length) byText.set(bald(u.key), u.key);
@@ -16,7 +18,7 @@ const smap = [];
 for (const L of LANGS) {
   if (only && !only.includes(L.code)) continue;
   const f = `i18n/tm/${L.code}.json`; const tm = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
-  const look = (key) => { let t = tm[idOf(key)]; const h = /^(<1>\d+<\/1> HOURS)<2>/.exec(key), tag = h && t && /<2>.*<\/2>/.exec(t); if (tag) t = h[1] + tag[0];   // 時間のカードの「8 HOURS」は、どの言語でも同じ形（札だけ訳す）
+  const look = (key, u) => { let t = u?.asis && u.key === key ? undefined : tm[idOf(key)]; const h = /^(<1>\d+<\/1> HOURS)<2>/.exec(key), tag = h && t && /<2>.*<\/2>/.exec(t); if (tag) t = h[1] + tag[0];   // 時間のカードの「8 HOURS」は、どの言語でも同じ形（札だけ訳す）
     return t && L.rtl ? t.replace(/→/g, '←').replace(/↗/g, '↖').replace(/[+＋]?\s?¥\s?[\d,]+(?:\+)?/g, '\u2066$&\u2069') : t; };   // 「¥3,500」が「3,500¥」に並び替わらないように囲む
   // 右から左の言語の中の英語（PRICE. など訳さない言葉）: 終わりの「.」が頭に飛ばないように、左から右のひとまとまりにする
   const ltr = (u) => (u.k === 'html' && /[A-Za-z]/.test(u.key) ? (u.tags.length ? (u.tags.some((t) => t.a) ? null : `<bdi dir="ltr">${render(u, u.key, look)}</bdi>`) : `\u200e${render(u, u.key).trim()}\u200e`) : null);
@@ -35,7 +37,7 @@ for (const L of LANGS) {
       let r = null;
       if (u.k === 'json') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => str(v))).replace(/</g, '\\u003c');
       else if (u.k === 'ld') r = JSON.stringify(jsonStrings(JSON.parse(u.raw), (v) => { if (v.startsWith('https://beetlerider.com/en/')) return 'https://beetlerider.com' + (path(v.slice(27)) ?? v.slice(23)); return seg(v) ?? v; })).replace(/</g, '\\u003c');
-      else { const t = look(u.key); r = t ? render(u, t, look) : u.tags?.some((x) => x.at?.length) ? render(u, u.key, look) : null; if (t && r === null) miss++; if (L.rtl && !t) r = ltr(u) ?? r; }
+      else { const t = look(u.key, u); r = t ? render(u, t, look) : u.tags?.some((x) => x.at?.length) ? render(u, u.key, look) : null; if (t && r === null) miss++; if (L.rtl && !t) r = ltr(u) ?? r; }
       if (r === null) continue;
       out += pg.html.slice(at, u.start) + r; at = u.end;
     }

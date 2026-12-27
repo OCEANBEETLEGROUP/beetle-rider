@@ -9,6 +9,8 @@ import { BOOKING_BASE_URL } from './booking';
 export type FleetPhoto = { id: string; width: number; height: number; src: { w: number; url: string }[] };
 export type FleetVehicle = {
   slug: string; name: string; tandem_ok: boolean; status: 'active' | 'maintenance'; rev: string;
+  /** W330: いまの整備の終わり（unix 秒）。止まるのはここまでで、先の日は予約できる */
+  broken_until?: number | null;
   base: string | null; engine: string | null; transmission: string | null; fuel_tank: string | null; tires: string | null;
   frame: 'rigid' | 'suspension'; builder: string | null; painter: string | null;
   tall: FleetPhoto | null; photos: FleetPhoto[];

@@ -72,6 +72,31 @@ for (const l of ['', 'en/']) {
   if (!/r4-map--geo/.test(readFileSync(join(root, l + 'ebike/index.html'), 'utf8'))) bad.push(`${l}ebike: 正確な地図になっていない`);
   for (const p of ['index.html', 'chopper/index.html', 'access/index.html']) if (/r4-map--geo/.test(readFileSync(join(root, l + p), 'utf8'))) bad.push(`${l}${p}: 細かい地図が出ている（ここは絵の地図）`);
 }
+// 13) 面の色にベージュを使わない（W329・12/27 TAKE「もともとベージュ使ってたっけ？元に戻して」）。#F3F0EA のような近い色も止める。
+//     使ってよいのは、地図の陸・BEETLE RUN のページ・オフホワイト #FAF8F5 だけ
+{ const src = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? src(p) : /\.(css|astro)$/.test(p) ? [p] : []; });
+  let seen = 0;
+  for (const p of src('src')) {
+    if (/AfterRun|\/d\d+-kit\.astro$|map-test|AccessMap|RouteMap/.test(p)) continue;
+    const css = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+    // .d8-prices__r--go:hover の #F6F3EF は前からある（いまはどのページにも出ていない・親の会話へ知らせた）
+    for (const m of css.replace('.d8-prices__r--go:hover { background: #F6F3EF; }', '').matchAll(/background(?:-color)?:([^;}"]*)/g)) {
+      seen++;
+      const at = `${p}:${css.slice(0, m.index).split('\n').length}`;
+      if (/--br-beige|--map-land/.test(m[1])) bad.push(`${at}: 地図の陸の色を面に使っている`);
+      for (const [h] of m[1].matchAll(/#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi)) {
+        const x = h.length === 4 ? [...h.slice(1)].map((c) => c + c).join('') : h.slice(1), [r, g, b] = [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
+        if (x.toUpperCase() !== 'FAF8F5' && r >= 205 && b >= 165 && r >= g && g > b && r - b >= 5) bad.push(`${at}: 面の色がベージュ（${h}）`);
+      }
+    }
+  }
+  if (seen < 200) bad.push('ベージュの点検が空回り'); }
+// 14) 整備中の車両も、先の日は予約できる（W330・12/27 TAKE「期限決まってるのになんで？将来の予約はさせていいよね」）。どの車両のページにも予約のボタンがあり、組み立てたときの「整備中」が焼き付いていない
+for (const l of ['', 'en/']) { let k = 0;
+  for (const p of files(join(root, l + 'chopper'))) { const h = readFileSync(p, 'utf8'); if (!h.includes('data-fleet-page=')) continue; k++;
+    for (const at of ['detail-hero', 'detail-bar']) if (!new RegExp(`<a [^>]*data-book-at="${at}"`).test(h)) bad.push(`${p}: 予約のボタン（${at}）が無い`);
+    if (/MAINTENANCE|メンテナンス中/.test(text(h))) bad.push(`${p}: 期限の無い「整備中」が焼き付いている`); }
+  if (k < 5) bad.push(`${l}chopper: 車両のページが見つからない（点検が空回り）`); }
 if (!n) bad.push('ヘッダーを1つも見つけられなかった（点検が空回り）');
 if (bad.length) { console.error(`TAKE の決まり: NG ${bad.length}\n` + bad.slice(0, 20).join('\n')); process.exit(1); }
 console.log(`TAKE の決まり: OK ${n} ページ`);

@@ -28,7 +28,7 @@ const cur = list.find((l) => l.code === lang)!;
   </div>
 </details>
 <script>
-  import { currency, loadFx, rates, setCurrency } from '../lib/fxClient';
+  import { currency, licPicked, loadFx, rates, setCurrency } from '../lib/fxClient';
   import curLabel from '../data/curLabel.json'; // 見出し「通貨（目安）」の29言語（予約の画面の訳と同じ）
   // 通貨: 相場が読めたら選ぶ欄を出す。どのボタンで替えても全部のボタンと値段の目安が替わる
   const curs = Array.from(document.querySelectorAll<HTMLElement>('[data-cur]'));
@@ -49,10 +49,10 @@ const cur = list.find((l) => l.code === lang)!;
     });
     show(); document.addEventListener('br:cur', show);
   });
-  // 予約の画面へ行くとき、選んだ通貨も渡す（別の住所なので覚えた物は届かない）
+  // 予約の画面へ行くとき、選んだ通貨と、免許チェックで押した国も渡す（別の住所なので覚えた物は届かない）
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]'); const base = curs[0]?.dataset.cur;
-    if (a instanceof HTMLAnchorElement && base && a.href.startsWith(base) && Object.keys(rates).length) { const u = new URL(a.href); u.searchParams.set('cur', currency()); a.href = u.href; }
+    if (a instanceof HTMLAnchorElement && base && a.href.startsWith(base)) { const u = new URL(a.href), lic = licPicked(); if (Object.keys(rates).length) u.searchParams.set('cur', currency()); if (lic) u.searchParams.set('lic', lic); a.href = u.href; }
   }, true);
   // 外を押す・Esc で閉じる
   const all = () => Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-loc][open]'));

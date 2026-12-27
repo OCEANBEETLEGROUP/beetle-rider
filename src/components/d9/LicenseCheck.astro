@@ -34,7 +34,7 @@ const EN: Record<string, string> = Object.fromEntries([...Object.entries(COUNTRY
 const none = Object.keys(EN).filter((c) => !basisOf[c]);
 if (none.length) throw new Error('免許の答えが無い国: ' + none.join(' '));
 // W252（12/24 TAKE「英語と現地語の両方で書くスタイルが一番親切」）: どの言葉のページでも同じ。マスは 現地の言葉＋英語（言葉の一覧と同じ）、選ぶ欄は「Germany · Deutschland」を英語の順に
-const nat = (c: string): string[] => (c === 'USFJ' ? ['US Forces Japan', '在日米軍'] : (NATIVE as Record<string, string[]>)[c] ?? [EN[c]]);
+const nat = (c: string): string[] => (c === 'USFJ' ? (en ? ['US Forces Japan'] : ['US Forces Japan', '在日米軍']) : (NATIVE as Record<string, string[]>)[c] ?? [EN[c]]);
 const hasFlag = (c: string) => existsSync(`public${flagOf(c)}`);   // 国旗の絵が無い国は、答えの頭に名前だけ
 const optOf = (c: string) => nat(c).join(' · ');
 const flagOf = (c: string) => `/assets/flags/${c === 'USFJ' ? 'us' : c.toLowerCase()}.svg`;
@@ -121,7 +121,7 @@ const rowsOf = (k: string) => [
   </div>
 </section>
 <script>
-  import { guessCountry } from '../../lib/fxClient';
+  import { guessCountry, licPick } from '../../lib/fxClient';
   document.querySelectorAll<HTMLElement>('[data-lc]').forEach((box) => {
     if (box.dataset.lcJs) return;
     box.dataset.lcJs = '1';
@@ -147,7 +147,7 @@ const rowsOf = (k: string) => [
     };
     let touched = false;
     btns.forEach((b) => b.addEventListener('click', () => {
-      touched = true;
+      touched = true; licPick(b.dataset.cc);
       btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       if (sel) { sel.selectedIndex = 0; sel.parentElement?.classList.remove('is-on'); }
       show(b.dataset.lcB || '', b.dataset.n || '', b.querySelector('img')?.getAttribute('src') || undefined);
@@ -156,6 +156,7 @@ const rowsOf = (k: string) => [
       touched = true;
       btns.forEach((x) => x.setAttribute('aria-pressed', 'false'));
       const o = sel.selectedOptions[0];
+      licPick(o?.dataset.cc);
       sel.parentElement?.classList.toggle('is-on', !!sel.value);
       show(sel.value, (o?.textContent || '').trim(), o?.dataset.flag);
     });

@@ -27,6 +27,9 @@ export function guessCountry(): string {
   if (c && c !== 'JPY') { const by = Object.keys(BY).filter((k) => BY[k] === c); return near.find((x) => by.includes(x)) ?? (by.length === 1 ? by[0] : c === 'USD' ? 'US' : ''); }
   return HOME[page] ?? near[0] ?? '';
 }
+/** お客さんが自分で押した免許の国（当てた国は入れない）。予約の画面へ行くときに渡す（見2）。タブを閉じたら忘れる */
+export const licPick = (c?: string) => { try { c ? sessionStorage.setItem('br-lic', c) : sessionStorage.removeItem('br-lic'); } catch {} };
+export const licPicked = () => { try { return sessionStorage.getItem('br-lic') || ''; } catch { return ''; } };
 let once: Promise<boolean> | null = null;
 export function loadFx(base: string): Promise<boolean> {
   once ??= (async () => {

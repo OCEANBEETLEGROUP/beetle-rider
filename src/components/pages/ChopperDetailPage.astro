@@ -52,7 +52,6 @@ const t = useTranslations(lang);
 
 const vehicleStatus = vehicle.status?.[0] || 'active';
 const isHidden = vehicleStatus === 'hidden';
-const isMaintenance = vehicleStatus === 'maintenance';
 // 予約の行き先（2026-12-17）: この車両を選んだ状態で予約の画面を開く。行き先の切り替えは src/lib/booking.ts の BOOKING_BASE_URL だけ
 const bookDay = { cls: 'chopper' as const, plan: 'chopper-day', bike: vehicle.slug, lang, bokunId: vehicle.bokunDayRideId };
 
@@ -211,22 +210,20 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
 
         <div class="cd8-top__buy">
           <p class="cd8-one">{oneLine}</p>
-          {(isMaintenance || tandem) && (
-            <p class="cd8-tags">
-              {isMaintenance && <span class="d8-tag d8-tag--ink">MAINTENANCE</span>}
-              {tandem && <span class:list={['d8-tag', !en && 'd8-jp']}>{en ? 'PASSENGER OK' : 'タンデム OK'}</span>}
-            </p>
-          )}
+          {/* W330: 整備中でも先の日は予約できる＝ボタンはいつも出し、「12/29 まで整備中」と次に乗れる日を書く（字は fleetLive.ts が開いたときに入れる） */}
+          <p class="cd8-tags">
+            <span class:list={['d8-tag d8-tag--ink', !en && 'd8-jp']} data-fix={vehicle.fleet?.broken_until ?? ''} hidden></span>
+            {tandem && <span class:list={['d8-tag', !en && 'd8-jp']}>{en ? 'PASSENGER OK' : 'タンデム OK'}</span>}
+          </p>
           <p class="cd8-price"><span class="cd8-price__n">¥{dayPriceFormatted}</span><span class="cd8-price__per">/ 4 HOURS</span></p>
           <p class="cd8-price__more">{en ? <>6 and 8 hours, or 2 days and up. <a class="d8-link" href="#plans">All prices</a></> : <>6時間・8時間、2日からの泊まりもあります。<a class="d8-link" href="#plans">料金を見る</a></>}</p>
           <div class="cd8-top__btn">
-            {isMaintenance ? (
-              <button class="app-btn app-btn--block cd8-off" disabled><span>MAINTENANCE</span></button>
-            ) : bookingAvailable(bookDay) ? (
+            {bookingAvailable(bookDay) ? (
               <AppBook target={bookDay} lang={lang} block data-book-at="detail-hero">{book}</AppBook>
             ) : (
               <button class="app-btn app-btn--block cd8-off" disabled><span>{t('common.comingSoon')}</span></button>
             )}
+            <p class="d8-book-note cd8-fix" data-fix={vehicle.fleet?.broken_until ?? ''} data-fix-after hidden></p>
             <p class="d8-book-note">{t('common.freeCancelChopper')}</p>
           </div>
           <a class="d8-link cd8-lic" href="#licenseCheck">{en ? 'Can I ride with my license?' : '自分の免許で乗れる？'}</a>
@@ -242,13 +239,13 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
     { label: 'LICENSE', href: '#licenseCheck' },
     { label: 'BEFORE YOU RIDE', href: '#beforeYouRide' },
   ]} price={per4}>
-    {!isMaintenance && <AppBook target={bookDay} lang={lang} small data-book-at="detail-tabs">{book}</AppBook>}
+    <AppBook target={bookDay} lang={lang} small data-book-at="detail-tabs">{book}</AppBook>
   </AppTabs>
 
   {/* 3. PRICE（12/23・W107）: /chopper/ と同じ部品。この車両を選んだ状態で予約へ */}
   <section class="d9-sec" id="plans" aria-labelledby="price-t" data-bar-away>
     <div class="d9-wrap" id="planCards">
-      <CpPrice9 lang={lang} bikes={nBikes} bike={vehicle.slug} tandem={tandem} off={isMaintenance || !bookingAvailable(bookDay)} at="detail" />
+      <CpPrice9 lang={lang} bikes={nBikes} bike={vehicle.slug} tandem={tandem} off={!bookingAvailable(bookDay)} at="detail" />
       <span id="tandem"></span>
     </div>
   </section>
@@ -270,11 +267,11 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
 
   {/* 6. 注意（W111・/chopper/ と同じ比べの表・白い地。RILEY は1つ目の事実がサスペンションになる） */}
   <section class="d9-sec cp9-handle" id="beforeYouRide" aria-labelledby="byr-t">
-    <div class="d9-wrap"><HandleBand lang={lang} target={bookDay} stock={stockFrame} off={isMaintenance || !bookingAvailable(bookDay)} /></div>
+    <div class="d9-wrap"><HandleBand lang={lang} target={bookDay} stock={stockFrame} off={!bookingAvailable(bookDay)} /></div>
   </section>
 
   {/* 7. 予約の流れ（この車両を選んだ状態で予約へ） */}
-  {!isMaintenance && bookingAvailable(bookDay) && (
+  {bookingAvailable(bookDay) && (
     <section class="d9-sec is-noline" id="how" aria-labelledby="how-t">
       <div class="d9-wrap"><HowToBook10 lang={lang} target={bookDay} at="detail-how" fixed /></div>
     </section>
@@ -298,23 +295,13 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
 
   {/* スマホの下のバー（1023px まで）: 左に車両の名前と値段・右に予約（#floatingCta は前のまま） */}
   <AppBar label={en ? 'Booking' : '予約'} name={vehicle.name} price={per4}>
-    {isMaintenance
-      ? <button type="button" class="app-btn app-btn--red" id="floatingCta"><span>{en ? 'SEE PRICES' : '料金を見る'}</span></button>
-      : <AppBook target={bookDay} lang={lang} id="floatingCta" data-book-at="detail-bar">{book}</AppBook>}
+    <AppBook target={bookDay} lang={lang} id="floatingCta" data-book-at="detail-bar">{book}</AppBook>
   </AppBar>
 
 {/* Slider Scripts */}
   <script>
     import { frameText } from '../../scripts/fleetLive';
     import type { FleetVehicle } from '../../lib/fleet';
-    // 下のバーの予約のボタン（id は今のまま）: 押すと料金のカードへ。
-    // 2026-12-09: 止まる位置はページの中のタブと同じ（土台の scroll-padding-top＝ヘッダー＋タブの下）。前は「上の端の 100px 上」で、タブに題が隠れた
-    // d5: 予約へ行くリンク（a）のときは何もしない（メンテナンス中のボタンだけ料金のカードへ）
-    document.querySelector('button#floatingCta')?.addEventListener('click', () => {
-      const el = document.getElementById('planCards');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
     // Photo Slider（W221: 管理画面で写真が変わっていたら、組み直してもう1回つなぐ）
     function initSlider() {
       const track = document.getElementById('sliderTrack');
@@ -523,6 +510,10 @@ const nBikes = (vehiclesAll as Vehicle[]).filter((v) => !v.closedAt).length;
   /* 右の列: 1行 → 札 → 値段 → 予約 → 免許 */
   .cd8-one { margin: 0; max-width: 34em; font-family: var(--d8-font-b); font-size: 16px; line-height: 1.6; color: var(--d8-ink2); }
   .cd8-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .cd8-tags [hidden], .cd8-tags:not(:has(> :not([hidden]))) { display: none; }
+  .cd8-top__btn .cd8-fix { font-size: 15px; font-weight: 700; color: var(--d8-ink); }
+  .cd8-top__btn .cd8-fix[hidden] { display: none; }
+  .cd8-fix + .d8-book-note { margin-top: 4px !important; }
   .cd8-price { display: flex; align-items: baseline; gap: 10px; margin: 28px 0 0; padding-top: 20px; border-top: 2px solid var(--d8-rule); }
   .cd8-price__n { font-family: var(--d8-font-d); font-weight: 800; font-style: italic; font-size: 48px; line-height: 1; padding-right: .06em; }
   .cd8-price__per { font-family: var(--d8-font-d); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--d8-ink2); }
