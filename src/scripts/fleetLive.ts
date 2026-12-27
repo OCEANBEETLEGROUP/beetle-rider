@@ -7,6 +7,25 @@ import { BOOKING_BASE_URL } from '../lib/booking';
 const T = document.getElementById('brT')!.dataset;   // 言葉は BaseLayout の #brT（ほかの言語のページでは訳した言葉）
 export const frameText = (f: string) => (f === 'suspension' ? T.tSusp : T.tRigid) || '';
 
+// W330（12/27 TAKE「期限決まってるのになんで？将来の予約はさせていいよね」）: 整備は「いつまで」を書くだけ。予約のボタンはいつも出す。終わった整備は札も1行も出さない
+const day = (s: number) => {
+  const l = document.documentElement.lang, d = new Date(s * 1000), o = { timeZone: 'Asia/Tokyo', day: 'numeric' } as const;
+  return l === 'ja' ? new Intl.DateTimeFormat('ja-JP', { ...o, month: 'numeric' }).format(d) : new Intl.DateTimeFormat(l === 'en' ? 'en-US' : `${l}-u-nu-latn-ca-gregory`, { ...o, month: 'short' }).format(d);
+};
+export function paintFix(root: ParentNode = document) {
+  for (const e of root.querySelectorAll<HTMLElement>('[data-fix]')) {
+    const u = Number(e.dataset.fix), on = u > Date.now() / 1000;
+    e.hidden = !on;
+    // 終わりが 0:00 なら最後の日は前の日。{f} は次の日
+    if (on) e.textContent = ((e.hasAttribute('data-fix-after') ? T.tFixafter : T.tFix) || '').replace('{d}', day(u - 1)).replace('{f}', day(u - 1 + 86400));
+  }
+}
+const setFix = (root: HTMLElement, v: FleetVehicle) => {
+  for (const e of root.querySelectorAll<HTMLElement>('[data-fix]')) e.dataset.fix = String((v.status === 'maintenance' && v.broken_until) || '');
+  paintFix(root);
+};
+paintFix();
+
 async function run() {
   const cards = [...document.querySelectorAll<HTMLElement>('[data-fleet]')];
   const page = document.querySelector<HTMLElement>('[data-fleet-page]');
@@ -17,6 +36,7 @@ async function run() {
   for (const c of cards) {
     const v = list.find((x) => x.slug === c.dataset.fleet);
     if (!v) { c.hidden = true; continue; }        // 管理画面で「非公開」にした車両
+    setFix(c, v);
     if (v.rev === c.dataset.rev) continue;
     const text = (sel: string, s: string) => { const e = c.querySelector(sel); if (e) e.textContent = s; };
     text('.fl-n', v.name); text('.fl-base', v.base ?? ''); text('.fl-k', frameText(v.frame));
@@ -26,17 +46,11 @@ async function run() {
       t.onload = () => { img.srcset = set; img.src = src; img.alt = v.name; };
       t.src = src;
     }
-    const tags = c.querySelector('.fl-tags');
-    if (tags) {
-      const s = document.createElement('span');
-      if (v.status === 'maintenance') { s.className = 'app-tag app-tag--ink'; s.textContent = 'MAINTENANCE'; }
-      else if (v.tandem_ok) { s.className = `app-tag app-tag--white${document.documentElement.matches('[lang="ja"],[data-jl]') ? ' app-tag--jp' : ''}`; s.textContent = T.tPass || ''; }
-      for (const a of tags.getAttributeNames()) if (a.startsWith('data-astro-cid')) s.setAttribute(a, '');   // scoped の印を親から写す
-      tags.replaceChildren(...(s.textContent ? [s] : []));
-    }
+    const pass = c.querySelector<HTMLElement>('[data-pass]'); if (pass) pass.hidden = !v.tandem_ok;
     c.dataset.rev = v.rev;
   }
   const mine = page && list.find((x) => x.slug === page.dataset.fleetPage);
+  if (page && mine) setFix(page, mine);
   if (page && mine && mine.rev !== page.dataset.rev) document.dispatchEvent(new CustomEvent('fleet:vehicle', { detail: mine }));
 }
 if (document.readyState === 'complete') run(); else window.addEventListener('load', () => run(), { once: true });
