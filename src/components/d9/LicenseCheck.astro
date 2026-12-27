@@ -121,7 +121,7 @@ const rowsOf = (k: string) => [
   </div>
 </section>
 <script>
-  import { guessCountry } from '../../lib/fxClient';
+  import { guessCountry, licPick } from '../../lib/fxClient';
   document.querySelectorAll<HTMLElement>('[data-lc]').forEach((box) => {
     if (box.dataset.lcJs) return;
     box.dataset.lcJs = '1';
@@ -147,7 +147,7 @@ const rowsOf = (k: string) => [
     };
     let touched = false;
     btns.forEach((b) => b.addEventListener('click', () => {
-      touched = true;
+      touched = true; licPick(b.dataset.cc);
       btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       if (sel) { sel.selectedIndex = 0; sel.parentElement?.classList.remove('is-on'); }
       show(b.dataset.lcB || '', b.dataset.n || '', b.querySelector('img')?.getAttribute('src') || undefined);
@@ -156,6 +156,7 @@ const rowsOf = (k: string) => [
       touched = true;
       btns.forEach((x) => x.setAttribute('aria-pressed', 'false'));
       const o = sel.selectedOptions[0];
+      licPick(o?.dataset.cc);
       sel.parentElement?.classList.toggle('is-on', !!sel.value);
       show(sel.value, (o?.textContent || '').trim(), o?.dataset.flag);
     });
