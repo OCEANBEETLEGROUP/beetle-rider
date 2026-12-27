@@ -243,7 +243,6 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
   #routeMap.is-town > .br-wrap { max-width: calc(var(--d8-maxw) + var(--d8-pad-x) * 2); padding-inline: var(--d8-pad-x); }
   #routeMap.is-town .cp-route__lead { font-family: var(--br-font-b); font-weight: 400; line-height: 1.7; }
   #routeMap.is-town .r4-fig { transform: none; }
-  @media (min-width: 768px) and (max-width: 1023px) { #routeMap.is-town .r4-map.r4-map--pc { --mu: 1.2 !important; width: calc((100vw - 16px) * 1.03); margin-left: 0; } }
   @media (max-width: 767px) { #routeMap.is-town div.r4-road { margin-top: 0; } .r4-map .t1-rd { stroke-width: 1.6px; } .r4-map .t1-134 { stroke-width: 1.6px; } }
   /* 目印の絵（富士山・江ノ島の灯台・東京タワー・箱根の湯けむり）: 墨の線。富士の雪は海の色（明るい地では白く見える） */
   .r4-map .r4-mk { fill: none; stroke: var(--map-ink); stroke-width: calc(1.8px * var(--mu)); stroke-linecap: round; stroke-linejoin: round; }
@@ -433,10 +432,31 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
     #routeMap.is-town .eb10-more { margin-top: -52px; margin-bottom: 0; }
   }
   @media (min-width: 1441px) { #routeMap.is-town .r4-fig { --gs: 1px; } }
-  @media (min-width: 768px) and (max-width: 1023px) { #routeMap.is-town .r4-map.r4-map--pc { margin-left: calc(50vw - var(--gs) * 1010); } }
-  @media (max-width: 767px) {
+  /* W331（12/27 TAKE「IPADだとthe townの地図の上部の余白大きすぎません？…江ノ島見切れないようにして」）:
+     700〜1023px（iPad の縦・iPad mini は 744px）は PC の絵。前は 767px までスマホの絵を引き伸ばしていて、iPad mini で高さ 1198px・いちばん上の印まで 400px 空いていた。
+     江ノ島の西の端（絵の 403）から ZUSHI の字の右の端（1574）までが、いつも画面の中に入る大きさ（両わき 15px）。0.72px で止めて真ん中に置く＝1024px からの大きさとつながる */
+  @media (min-width: 700px) and (max-width: 1023px) {
+    #routeMap.is-town .r4-fig { --gs: min(calc((100vw - 30px) / 1171), .72px); }
+    #routeMap.is-town .r4-map.r4-map--pc { display: block; --mu-max: 1.3; width: calc(var(--gs) * 2000); max-width: none; margin: 0 0 0 calc(50vw - var(--gs) * 988.5); }
+    #routeMap.is-town .r4-map--m { display: none; }
+    #routeMap.is-town .eb10-more { margin-top: -52px; margin-bottom: 0; }
+    /* 767px までの「スマホの絵の太さと字」を、PC の絵の値に戻す */
+    #routeMap.is-town .r4-map--pc .t1-rd { stroke-width: calc(2.8px * var(--mu)); }
+    #routeMap.is-town .r4-map--pc .r4-r { stroke-width: calc(7.5px * var(--mu)); }
+    #routeMap.is-town .r4-map--pc .r4-mk { stroke-width: calc(1.8px * var(--mu)); }
+    #routeMap.is-town .r4-map--pc .r4-dest:not(.is-on) .r4-ring { r: calc(16px * var(--mu)); }
+    #routeMap.is-town .r4-map--pc .r4-pin--tap { r: calc(8px * var(--mu)); }
+    #routeMap.is-town .r4-map--pc .r4-dest text:not(.r4-time) { font-size: calc(17px * var(--mu) * var(--map-fz)); }
+    #routeMap.is-town .r4-map--pc text.r4-road { font-size: calc(15px * var(--mu) * var(--map-fsm)); }
+    #routeMap.is-town .r4-map--pc text.r4-time { font-size: calc(13.5px * var(--mu) * var(--map-ft)); }
+    #routeMap.is-town .r4-map--pc text.t1-shopn { font-size: calc(26px * var(--mu) * var(--map-fz)); }
+  }
+  @media (max-width: 699px) {
     #routeMap.is-town .br-sec-head, #routeMap.is-town .cp-route__lead { max-width: none; }
     #routeMap.is-town .r4-fig { margin-inline: calc(var(--br-pad-x, 0px) * -1); }
+    /* 画面が広いほど空く、いちばん上の印より上の陸を切る（390px のときと同じ間隔） */
+    #routeMap.is-town .r4-map--m { margin-top: min(0px, calc(284px - 72.8vw)); }
     .r4-map--geo .t1-rd { stroke-width: calc(2px * var(--mu)); }
   }
+  @media (min-width: 431px) and (max-width: 699px) { #routeMap.is-town .r4-map--m { margin-top: calc(245px - 72.8vw); } }   /* 説明の文が1行になるぶん */
 </style>
