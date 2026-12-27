@@ -25,12 +25,13 @@ import TourMap from '../chopper/TourMap.astro';
 import D8Details from '../d8/D8Details.astro';
 import Picto from '../d9/Picto.astro';
 import Ask from '../d9/Ask.astro';
+import FxPick from '../d9/FxPick.astro';
 import WishForm from '../tour/WishForm.astro';
 import { bookingUrl } from '../../lib/booking';
 import { yen } from '../../data/prices';
 import { getVehicles } from '../../lib/microcms';
 import { frameLabel } from '../../data/frame';
-import { TANDEM_PUBLIC, TOUR_BIKES, TOUR_START, TOUR_END, TOUR_HOURS, tourTarget, tourYen } from '../../data/guidedTour';
+import { TANDEM_PUBLIC, TOUR_BIKES, TOUR_MEET, TOUR_START, TOUR_END, TOUR_HOURS, tourTarget, tourYen } from '../../data/guidedTour';
 import { isTandem } from '../../data/tandem';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
@@ -67,20 +68,27 @@ const tabs = [
   { label: 'THE ROUTE', href: '#route' },
   { label: 'MACHINES', href: '#pick' },
   { label: 'PRICE', href: '#price' },
+  { label: 'RAIN', href: '#rain' },
   { label: 'FAQ', href: '#faq' },
 ];
+
+/* E2（12/28）: 予約システムの動きと同じ（申し込み＝カードの仮押さえ → 店が承認で受け取って確定・返事は24時間以内＝approval_ttl_min 1440・断る／期限切れは仮押さえを外す）。変えるときは予約の側も */
+const ONE = L('1回の予約は1名です。お二人で来たいときは、Instagram の DM でご相談ください。', 'Each booking is for one person. If two of you want to come, message us on Instagram.');
+const APPROVE = L('ガイドツアーは、店が確かめてから予約が決まります。申し込みのときはカードの枠を押さえるだけで、まだ引き落としません。24時間以内にメールでお返事します。', 'We confirm each guided tour ourselves. When you apply, we only place a hold on your card. You are not charged yet. We email you our answer within 24 hours.');
+const APPROVE2 = L('お受けするときに、代金をいただいて予約が決まります。お受けできないときは、押さえた枠を外します。お金はかかりません。', 'If we say yes, your card is charged and your booking is confirmed. If we cannot take you, we release the hold and you pay nothing.');
 
 const facts = [
   { i: 'clock', t: L(`${TOUR_START} に店を出て、${TOUR_END} に戻る3時間`, `Three hours: out at ${TOUR_START}, back at ${TOUR_END}`) },
   { i: 'nolicense', t: L('免許がなくても参加できます', 'No license needed to join') },
   { i: 'camera', t: L('撮影込み。ガイドが撮った写真をお渡しします', 'Photos included, taken by your guide') },
   { i: 'person', t: L('ガイドは TSUGUMI か JOSE', 'Your guide: TSUGUMI or JOSE') },
+  { i: 'one', t: ONE },
 ];
 
 /* 公開の前に: 立ち寄る場所が決まったら、城ヶ島と三浦海岸の行に場所の名前を入れる（台帳 P27） */
 const way = [
-  { t: L(`${TOUR_START} 鎌倉の店`, `${TOUR_START} The shop`), s: L('ヘルメットを選び、乗り方を教わります', 'Pick a helmet and learn how to sit') },
-  { t: L('逗子・葉山', 'Zushi & Hayama'), s: L('海沿いの134号線を南へ', 'South on coastal Route 134') },
+  { t: L(`${TOUR_MEET} 鎌倉の店`, `${TOUR_MEET} The shop`), s: L('ヘルメットを選び、乗り方を教わります', 'Pick a helmet and learn how to sit') },
+  { t: L(`${TOUR_START} 出発`, `${TOUR_START} Ride out`), s: L('海沿いの134号線を南へ。逗子・葉山を通ります', 'South on coastal Route 134, through Zushi and Hayama') },
   { t: L('城ヶ島', 'Jogashima'), s: L('橋を渡って島へ。バイクを降りて、海と写真を', 'Over the bridge to the island. Off the bike for the sea and photos') },
   { t: L('三浦海岸', 'Miura Kaigan'), s: L('半島の反対側の海。行きとは違う道で帰ります', 'The sea on the other side, then home by a different road') },
   { t: L(`${TOUR_END} 鎌倉の店`, `${TOUR_END} The shop`), s: L('店に戻ります', 'Back where you started') },
@@ -105,7 +113,8 @@ const before = [
 
 const rain = [
   { i: 'calendar', t: L('キャンセル', 'Cancellation'), d: L('5日以上前は無料です。5〜4日前は料金の50%、3〜2日前は70%、24時間を切ると100%です。', 'Free 5 or more days before. 5 to 4 days before: 50% of the price. 3 to 2 days before: 70%. Less than 24 hours before: 100%.') },
-  { i: 'alert', t: L('雨と荒天', 'Rain and storms'), d: L('鎌倉市に大雨・暴風などの警報が出た日と、店が荒天と判断した日は、当日でも無料で日を変えるか、全額返金で取り消せます。', 'On days with a weather warning for Kamakura, or days we judge unsafe, you can move your date for free or cancel for a full refund, even on the day.') },
+  { i: 'alert', t: L('雨と荒天', 'Rain and storms'), d: L('鎌倉市に大雨・暴風などの警報が出た日と、店が荒天と判断した日は、当日でも無料で日を変えるか、全額返金で取り消せます。', 'On days with a weather warning for Kamakura, or days we judge unsafe, you can move your date for free or cancel for a full refund, even on the day.'),
+    more: L('前の日に雨の予報が出たときも、受け取りの時刻まで無料で日を変えられます（ご利用時間の半分以上が雨で、降水確率が60%以上のとき）。対象の方には、前の日にメールでお知らせします。この変更のあとにお客様の都合で取り消すと、返金はありません。', 'Rain in the forecast? If the forecast the day before shows rain for at least half of your rental time, with a 60% or higher chance of rain, you can move your date for free until your pick-up time. We email you the day before if your booking qualifies. After that change, there is no refund if you cancel for your own reasons.') },   // E4（12/28）: FAQ の雨の答えと同じ文。予約システムの雨の案内（rain.ts）はツアーも対象
   { i: 'check', t: L('店が中止にしたとき', 'If we cancel'), d: L('全額を返金します。', 'You get a full refund.') },
 ];
 
@@ -116,7 +125,8 @@ const faq = [
   { id: 'where', q: L('どこへ行きますか？', 'Where do we go?'), a: [L('城ヶ島と三浦海岸です。海沿いの134号線を下って城ヶ島へ渡り、三浦海岸を通って別の道で戻ります。天気や道の混み具合で、道と立ち寄る場所が変わることがあります。', 'Jogashima and Miura Kaigan. You follow coastal Route 134 down to Jogashima island, then come back past Miura Kaigan on a different road. The road and the stops can change with the weather and traffic.')] },
   { id: 'eat', q: L('途中でカフェや食事に寄れますか？', 'Can we stop for coffee or food?'), a: [L('当日、ガイドに伝えてください。その日の時間に合わせて、寄れる所に寄ります。飲食の代金は実費です。', 'Tell your guide on the day. If there is time, we stop. You pay for your own food and drinks.')] },
   { id: 'photos', q: L('写真はもらえますか？', 'Do I get the photos?'), a: [L('はい。撮影は料金に入っています。ガイドが撮った写真をお渡しします。', 'Yes. Photos are part of the price. Your guide takes them and we hand them over to you.')] },
-  { id: 'group', q: L('2人で参加できますか？', 'Can two of us join?'), a: [L('1回の予約は1名です。お二人で来たいときは、Instagram の DM でご相談ください。', 'Each booking is for one person. If two of you want to come, message us on Instagram.')] },
+  { id: 'confirm', q: L('予約はいつ決まりますか？', 'When is my booking confirmed?'), a: [APPROVE, APPROVE2] },
+  { id: 'group', q: L('2人で参加できますか？', 'Can two of us join?'), a: [ONE] },
   { id: 'self', q: L('自分で運転したいときは？', 'What if I want to ride myself?'), a: [L(`大型二輪の免許があれば、チョッパーを借りて自分で走れます。<a class="d9-link" href="${chopperUrl}">CHOPPER のページ</a>をご覧ください。`, `With a full motorcycle license you can rent a chopper and ride it yourself. See the <a class="d9-link" href="${chopperUrl}">CHOPPER page</a>.`)] },
   { id: 'meet', q: L('どこに、何時に行けばいいですか？', 'Where and when do we meet?'), a: [L(`鎌倉の店に、${TOUR_START} の15分前にお越しください。鎌倉駅から歩いて5分です。`, `At our Kamakura shop, 15 minutes before ${TOUR_START}. It is a 5-minute walk from Kamakura Station.`)] },
 ];
@@ -239,7 +249,9 @@ const faq = [
         <h2 class="d9-h2" id="price-t">PRICE.</h2>
         <p class="d9-lead">{L('ガイドの案内と撮影の料金です。1人の料金で、税込みです。', 'The price is for your guide and the photos. Per person, tax included.')}</p>
       </div>
+      <FxPick lang={lang} />
       <div class="rw-price">
+        <div>
         <ul class="cpp10__days rw-plan">
           <li>
             <BookButton target={target} class="cpp10__c is-rec" data-book-at="tour-price">
@@ -250,6 +262,8 @@ const faq = [
             </BookButton>
           </li>
         </ul>
+        <div class="rw-ok"><p>{APPROVE}</p><p>{APPROVE2}</p></div>
+        </div>
         <div>
           <h3 class="rw-inc">{L('料金に入っているもの', 'INCLUDED')}</h3>
           <ul class="dp10-facts rw-facts">
@@ -285,7 +299,7 @@ const faq = [
         <p class="d9-lead">{t(lang, 'common.freeCancelChopper')}{L('。', '.')}</p>
       </div>
       <ul class="dp10-road">
-        {rain.map((r) => (<li><Picto name={r.i} size={48} /><div><h3>{r.t}</h3><p>{r.d}</p></div></li>))}
+        {rain.map((r) => (<li><Picto name={r.i} size={48} /><div><h3>{r.t}</h3><p>{r.d}</p>{'more' in r && <p>{r.more}</p>}</div></li>))}
       </ul>
     </div>
   </section>
@@ -313,9 +327,6 @@ const faq = [
   {/* 9. DM */}
   <Ask lang={lang} links={{ price: '#price', avail: bookingUrl(target), access: localePath('/access', lang) + '/' }} dms={['chopper']} joined />
 
-  {/* 地図の出典（12/26 夕 TAKE「地図のコピーライトいれないで」＝地図のそばには出さない）。🔴 利用の条件で、この1行は消さない: 道と海岸線＝OpenStreetMap（ODbL）・山の濃淡＝国土地理院 */}
-  <div class="d9-wrap"><p class="d9-note rw-credit">{L('地図データ', 'Map data')} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>{L('・山の濃淡は国土地理院の標高タイルを加工して作成', '. Hill shading made from elevation tiles by the Geospatial Information Authority of Japan.')}</p></div>
-
   <AppBar label={L('予約', 'Booking')} name="GUIDED TOUR" price={short}>
     <AppBook target={target} lang={lang} data-book-at="tour-bar">{book}</AppBook>
   </AppBar>
@@ -330,11 +341,11 @@ const faq = [
     .rw-inc.rw-inc--no { margin-top: 30px; }
     .rw-note { margin-top: 18px; }
     .rw-joga { margin-top: 28px; }
-    .rw-credit { margin: 24px 0; font-size: 12px; }
-    .rw-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
     .rw-joga img { object-position: 50% 70%; }
     .rw-price { display: grid; gap: 24px; }
     .rw-plan { margin: 0; }
+    .rw-ok { display: grid; gap: 8px; margin-top: 16px; }
+    .rw-ok p { margin: 0; font-family: var(--br-font-b); font-size: 15px; line-height: 1.65; color: var(--br-ink-2); text-wrap: pretty; }
     .rw-inc { margin: 0 0 12px; font-family: var(--br-font-jp); font-weight: 700; font-size: 17px; line-height: 1.45; color: var(--br-ink); }
     html:not([lang="ja"], [data-jl]) .rw-inc { font-family: var(--br-font-d); font-weight: 800; font-style: italic; font-size: 23px; line-height: 1.1; }
     .rw-facts { margin-top: 0; }

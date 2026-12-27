@@ -12,6 +12,7 @@ import type { BookingTarget } from '../lib/booking';
 export { TANDEM_PUBLIC, TANDEM_PATH };
 export const TOUR_PLAN = 'miura-guided-tour';
 export const TOUR_HOURS = 3;
+export const TOUR_MEET = '12:45';   // 店に集まる時刻（15分前・乗り方の練習はこの間に。E3・12/28）
 export const TOUR_START = '13:00';
 export const TOUR_END = '16:00';
 const KEPT_AMOUNT = 34000;   // M68（12/26 昼 TAKE）: ¥32,000 → ¥34,000
