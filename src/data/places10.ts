@@ -27,6 +27,8 @@ const dest = (n: string) => ({ src: `/assets/dest/${n}.webp`, srcset: `/assets/d
 const route = (n: string) => ({ src: `/assets/route/${n}.webp`, srcset: rs(`/assets/route/${n}.webp`) });
 const d9 = (n: string) => ({ src: `/assets/d9/dest/${n}.webp`, srcset: `/assets/d9/dest/${n}.webp 800w, /assets/d9/dest/${n}@1600.webp 1600w` });
 const from = (ja: string, en: string): T => ({ ja: `鎌倉から${ja}`, en: `${en} from Kamakura` });
+/** 鎌倉の中の場所は「店から」（E38・12/28。前は鎌倉の町の中なのに「鎌倉から5分」と出ていた） */
+const shop = (ja: string, en: string): T => ({ ja: `店から${ja}`, en: `${en} from the shop` });
 const day = (i: number): T => ({ ja: `${chopperDay[i].hours}時間 ${yen(chopperDay[i].yen)}`, en: `${chopperDay[i].hours}H ${yen(chopperDay[i].yen)}` });
 const two: T = { ja: `2日 ${yen(chopperMulti[0].yen)}`, en: `2 days ${yen(chopperMulti[0].yen)}` };
 const eb = (i: number): T => ({ ja: `${ebikePlans[i].hours}時間 ${yen(ebikePlans[i].yen)}`, en: `${ebikePlans[i].hours}H ${yen(ebikePlans[i].yen)}` });
@@ -39,7 +41,7 @@ export const chopperPlaces: Place10[] = [
     desc: { ja: '日本一の山を、湖のほとりから。箱根を越えて泊まりで。', en: "Japan's highest peak, seen from the lakes. Stay the night." },
     time: from('2時間', '2 hours'), plan: two, alt: { ja: '富士山', en: 'Mt. Fuji' } },
   { id: 'shuto', g: 'c1', href: '/night-run', src: '/assets/chopper/promo/SHUTOKO_NIGHT.webp', pos: '50% 38%', name: { ja: '首都高', en: 'Shuto Expressway' },
-    desc: { ja: 'ビルの間を抜ける東京の高速道路。夜景の中を走ります。', en: 'Elevated roads between the towers of Tokyo. Best at night.' },
+    desc: { ja: '夜の東京の高速道路。泊まりで、2日のプランで行きます。', en: 'Tokyo at night on elevated roads. An overnight trip, on the 2-day plan.' },
     time: from('70分', '70 min'), plan: two, alt: { ja: '夜の首都高と東京のビル', en: 'The Shuto Expressway at night' } },
   { id: 'yokohama', g: 'yoko', href: '/yokohama', ...dest('yokohama'), pos: '50% 50%', name: { ja: '横浜', en: 'Yokohama' },
     desc: { ja: '赤レンガ倉庫とベイブリッジ。海沿いの大きな港町です。', en: 'Red brick warehouses, the harbor and the Bay Bridge.' },
@@ -121,19 +123,19 @@ export const homeChopper: Place10[] = [
 export const homeEbike: Place10[] = [
   { id: 'daibutsu', href: '/great-buddha', ...dest('daibutsu'), pos: '26% 10%', name: { ja: '鎌倉大仏', en: 'Great Buddha' },
     desc: { ja: '空の下に座る国宝の大仏。中にも入れます。', en: 'A bronze national treasure. You can step inside.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '鎌倉大仏', en: 'The Great Buddha of Kamakura' } },
+    time: shop('15分', '15 min'), plan: eb(1), alt: { ja: '鎌倉大仏', en: 'The Great Buddha of Kamakura' } },
   { id: 'hachimangu', href: '/hachimangu', ...dest('hachimangu'), pos: '50% 50%', name: { ja: '鶴岡八幡宮', en: 'Hachimangu' },
     desc: { ja: '鎌倉を代表する神社。若宮大路をまっすぐ北へ。', en: "Kamakura's main shrine, straight up Wakamiya-oji." },
-    time: from('5分', '5 min'), plan: eb(0), alt: { ja: '鶴岡八幡宮', en: 'Tsurugaoka Hachimangu shrine' } },
+    time: shop('5分', '5 min'), plan: eb(0), alt: { ja: '鶴岡八幡宮', en: 'Tsurugaoka Hachimangu shrine' } },
   { id: 'hasedera', href: '/hasedera', ...dest('hasedera'), pos: '50% 60%', name: { ja: '長谷寺', en: 'Hasedera' },
     desc: { ja: '大仏のすぐ近くの寺。紫陽花で知られています。', en: 'A temple near the Great Buddha, known for hydrangeas.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '長谷寺', en: 'Hasedera temple' } },
+    time: shop('15分', '15 min'), plan: eb(1), alt: { ja: '長谷寺', en: 'Hasedera temple' } },
   { id: 'crossing', href: '/kamakura-kokomae', src: '/assets/dest/kamakurakoko.webp', srcset: '/assets/dest/kamakurakoko.webp 600w, /assets/dest/kamakurakoko@1800.webp 1200w', pos: '50% 30%', name: { ja: '鎌倉高校前', en: 'Kamakura-Kokomae' },
     desc: { ja: 'スラムダンクのオープニングで知られる、海の前の踏切。', en: 'The crossing from the opening of Slam Dunk.' },
-    time: from('20分', '20 min'), plan: eb(1), alt: { ja: '鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea' } },
+    time: shop('20分', '20 min'), plan: eb(1), alt: { ja: '鎌倉高校前の踏切と海', en: 'The Kamakura-Kokomae crossing and the sea' } },
   { id: 'yuigahama', href: '/yuigahama', ...dest('yuigahama'), pos: '50% 50%', name: { ja: '由比ヶ浜', en: 'Yuigahama Beach' },
     desc: { ja: '若宮大路の先に広がる砂浜。夕方は富士山の影も。', en: 'The beach at the end of town. Mt. Fuji at sunset.' },
-    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '由比ヶ浜', en: 'Yuigahama Beach' } },
+    time: shop('10分', '10 min'), plan: eb(0), alt: { ja: '由比ヶ浜', en: 'Yuigahama Beach' } },
   { id: 'enoshima', href: '/enoshima', ...dest('enoshima_day'), pos: '50% 40%', name: { ja: '江ノ島', en: 'Enoshima' },
     desc: { ja: '海沿いを走って渡る島。展望灯台と岩屋、しらす。', en: 'Ride the coast to the island. Lighthouse and sea caves.' },
     time: from('25〜30分', '25 to 30 min'), plan: eb(1), alt: { ja: '昼の江ノ島', en: 'Enoshima by day' } },
@@ -145,31 +147,31 @@ export const homeEbike: Place10[] = [
 export const townSpots: Place10[] = [
   { id: 'hokokuji', href: '/hokokuji', ...dest('hokokuji'), pos: '50% 45%', name: { ja: '報国寺', en: 'Hokokuji' },
     desc: { ja: '約2千本の竹の庭で知られる寺。', en: 'A temple known for its garden of 2,000 bamboo.' },
-    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '日の光が差す報国寺の竹', en: 'Sun through the bamboo at Hokokuji' } },
+    time: shop('10分', '10 min'), plan: eb(0), alt: { ja: '日の光が差す報国寺の竹', en: 'Sun through the bamboo at Hokokuji' } },
   { id: 'komachi', href: '/komachi-street', ...dest('komachi'), pos: '50% 72%', name: { ja: '小町通り', en: 'Komachi Street' },
     desc: { ja: '鎌倉駅から八幡宮へ続く、食べ歩きと土産の通り。', en: 'Food and souvenirs, from the station to the shrine.' },
-    time: from('5分', '5 min'), plan: eb(0), alt: { ja: '人でにぎわう小町通りと赤い看板', en: 'Crowds under the red sign on Komachi Street' } },
+    time: shop('5分', '5 min'), plan: eb(0), alt: { ja: '人でにぎわう小町通りと赤い看板', en: 'Crowds under the red sign on Komachi Street' } },
   { id: 'eishoji', href: '/eishoji', ...dest('eishoji-hall'), pos: '50% 60%', name: { ja: '英勝寺', en: 'Eishoji' },
     desc: { ja: '江戸時代の仏殿が残る、静かな尼寺。', en: 'A quiet convent temple with a hall from the 1600s.' },
-    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '英勝寺の仏殿', en: 'The main hall at Eishoji' } },
+    time: shop('10分', '10 min'), plan: eb(0), alt: { ja: '英勝寺の仏殿', en: 'The main hall at Eishoji' } },
   { id: 'zeniarai', href: '/zeniarai-benten', ...dest('zeniarai'), pos: '55% 50%', name: { ja: '銭洗弁財天', en: 'Zeniarai Benten' },
     desc: { ja: '岩のトンネルの先の神社。洞窟の水でお金を洗います。', en: 'Through a rock tunnel, a shrine where you wash your money.' },
-    time: from('15分', '15 min'), plan: eb(0), alt: { ja: '銭洗弁財天の池と赤い橋の社', en: 'A small shrine across a red bridge at Zeniarai Benten' } },
+    time: shop('15分', '15 min'), plan: eb(0), alt: { ja: '銭洗弁財天の池と赤い橋の社', en: 'A small shrine across a red bridge at Zeniarai Benten' } },
   { id: 'engakuji', href: '/engakuji', ...dest('engakuji'), pos: '50% 62%', name: { ja: '円覚寺', en: 'Engakuji' },
     desc: { ja: '北鎌倉駅のすぐ前にある、大きな禅の寺。', en: 'A great Zen temple by Kita-Kamakura Station.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '円覚寺の山門', en: 'The Sanmon gate of Engakuji' } },
+    time: shop('15分', '15 min'), plan: eb(1), alt: { ja: '円覚寺の山門', en: 'The Sanmon gate of Engakuji' } },
   { id: 'inamura', href: '/inamuragasaki', ...dest('inamura'), pos: '30% 45%', name: { ja: '稲村ヶ崎', en: 'Inamuragasaki' },
     desc: { ja: '江ノ島と富士山が並んで見える岬。夕日の名所です。', en: 'A cape facing Enoshima and Mt. Fuji. Come at sunset.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '稲村ヶ崎から見る夕日と江ノ島', en: 'Sunset and Enoshima seen from Inamuragasaki' } },
+    time: shop('15分', '15 min'), plan: eb(1), alt: { ja: '稲村ヶ崎から見る夕日と江ノ島', en: 'Sunset and Enoshima seen from Inamuragasaki' } },
   { id: 'kenchoji', href: '/kenchoji', ...dest('kenchoji'), pos: '60% 50%', name: { ja: '建長寺', en: 'Kenchoji' },
     desc: { ja: '鎌倉五山の第一位。1253年に開かれた禅の寺です。', en: 'First of the five great Zen temples, founded in 1253.' },
-    time: from('10分', '10 min'), plan: eb(0), alt: { ja: '建長寺の境内に並ぶお堂', en: 'The great wooden halls of Kenchoji' } },
+    time: shop('10分', '10 min'), plan: eb(0), alt: { ja: '建長寺の境内に並ぶお堂', en: 'The great wooden halls of Kenchoji' } },
   { id: 'meigetsuin', href: '/meigetsuin', ...dest('meigetsuin'), pos: '50% 50%', name: { ja: '明月院', en: 'Meigetsuin' },
     desc: { ja: '6月の青い紫陽花と、丸い窓の寺。', en: 'Blue hydrangeas in June, and a round window.' },
-    time: from('15分', '15 min'), plan: eb(1), alt: { ja: '明月院の丸い窓と奥の庭', en: 'The round window at Meigetsuin' } },
+    time: shop('15分', '15 min'), plan: eb(1), alt: { ja: '明月院の丸い窓と奥の庭', en: 'The round window at Meigetsuin' } },
   { id: 'shichiri', href: '/shichirigahama', ...dest('shichiri'), pos: '50% 50%', name: { ja: '七里ヶ浜', en: 'Shichirigahama' },
     desc: { ja: '江ノ島に向かって走る、海沿いの道と長い砂浜。', en: 'A long beach and the coast road toward Enoshima.' },
-    time: from('15〜20分', '15 to 20 min'), plan: eb(1), alt: { ja: '七里ヶ浜の砂浜と江ノ島', en: 'The beach at Shichirigahama with Enoshima ahead' } },
+    time: shop('15〜20分', '15 to 20 min'), plan: eb(1), alt: { ja: '七里ヶ浜の砂浜と江ノ島', en: 'The beach at Shichirigahama with Enoshima ahead' } },
 ];
 /** E-BIKE の地図の16（W187・W231）。印の id は地図の絵（town-pc.svg・town-m.svg）と同じ */
 const zushiE: Place10 = { ...chopperPlaces.find((p) => p.id === 'hayama')!, id: 'zushi', time: from('20分', '20 min'), plan: eb(1) };

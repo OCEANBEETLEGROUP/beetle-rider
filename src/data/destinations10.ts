@@ -39,7 +39,7 @@ export interface Dest10 {
   spots: { name: T; desc: T; href?: string }[];
   /** 長さ3つ（短い順）。おすすめは rec（無ければ1つ目）。h＝時間・d＝日数 */
   plans: { h?: 4 | 6 | 8; d?: number; rec?: true; t: T }[];
-  road: { i: string; t: T; d: T; w?: T; to: 'toll' | 'fuel' | 'top' | 'start' }[];
+  road: { i: string; t: T; d: T; w?: T; more?: T; to: 'toll' | 'fuel' | 'top' | 'start' }[];
   pick: T;
   near: string[];
 }
@@ -53,6 +53,8 @@ const promo = (n: string) => ({ src: `/assets/chopper/promo/${n}.webp` });
 const start: { t: T; s: T } = { t: { ja: '鎌倉', en: 'Kamakura' }, s: { ja: '店を出発', en: 'Leave the shop' } };
 const FUEL = { i: 'fuel', t: { ja: 'ガソリン', en: 'Fuel' }, d: { ja: 'タンクは小さい（6〜8.5L）。こまめに入れます。', en: 'Small tank (6 to 8.5 L). Fill up often.' }, w: { ja: 'ハイオクだけ（ノズルの文字を見る）。', en: 'High-octane only: look for the word ハイオク.' }, to: 'fuel' as const };
 const TOLL = { i: 'toll', t: { ja: '料金所', en: 'Toll gates' }, d: { ja: 'ETC はありません。緑の「一般」で、現金かカード。', en: 'No ETC on the bike. GREEN 一般 lane, cash or card.' }, w: { ja: '紫の ETC には入らない。', en: 'Never the PURPLE ETC lane.' }, to: 'toll' as const };
+/** E11（12/28）: 首都高の入口は ETC 専用が増えている。首都高を通る3つのページ（首都高・大黒・横浜）はこちら。🔴 具体の入口の名前は書かない（変わるので、店で聞いてもらう） */
+const TOLL_SHUTO = { ...TOLL, more: { ja: '首都高の入口は、ETC 専用が増えています。使えるのは、緑の「一般」がある入口だけです。乗る前に、通れる入口を店で聞いてください。', en: 'More and more Shuto Expressway entrances are ETC-only. You can only use an entrance with a GREEN 一般 lane. Ask us at the shop which entrances you can use before you ride.' } };
 const NOTOLL = { i: 'toll', t: { ja: '料金所は無い', en: 'No toll gates' }, d: { ja: '一般道だけで着きます。高速の料金はかかりません。', en: 'Ordinary roads all the way. No tolls to pay.' }, to: 'toll' as const };
 const CASH = (ja: string, en: string) => ({ i: 'tag', t: { ja: '現金を持つ', en: 'Carry cash' }, d: { ja, en }, to: 'toll' as const });
 
@@ -67,12 +69,12 @@ export const dest10: Record<DestId, Dest10> = {
     },
     tag: { ja: '温泉・日帰りできます', en: 'Onsen. Works as a day trip.' },
     intro: {
-      ja: '134号線を西へ約45km。海を離れて峠に入り、ターンパイクを上ると、芦ノ湖と相模湾が見えます。日帰りで温泉に入って帰ることも、湖のそばに1泊することもできます。',
-      en: 'Forty-five kilometers west on Route 134, then the road leaves the sea and climbs. Up the Turnpike, Lake Ashi and Sagami Bay spread out below. Soak in an onsen and ride home, or stay the night by the lake.',
+      ja: '134号線を西へ約40km。海を離れて峠に入り、ターンパイクを上ると、芦ノ湖と相模湾が見えます。日帰りで温泉に入って帰ることも、湖のそばに1泊することもできます。',
+      en: 'Forty kilometers west on Route 134, then the road leaves the sea and climbs. Up the Turnpike, Lake Ashi and Sagami Bay spread out below. Soak in an onsen and ride home, or stay the night by the lake.',
     },
     hero: { ...route('HAKONE'), pos: '50% 38%', alt: { ja: '芦ノ湖に立つ箱根神社の鳥居', en: 'The torii gate of Hakone Shrine on Lake Ashi' } },
     facts: [
-      { i: 'road', t: { ja: '鎌倉から片道 約45km・90分', en: 'About 45km, 90 min one way from Kamakura' } },
+      { i: 'road', t: { ja: '鎌倉から芦ノ湖まで片道 約60km・90分', en: 'About 60km, 90 min one way from Kamakura to Lake Ashi' } },
       { i: 'tag', t: { ja: 'ターンパイクなどの料金所は、現金も持っていってください', en: 'Carry cash: some toll gates are cash-only' } },
       { i: 'clock', t: { ja: '日帰りは8時間。泊まるなら2日のプランです', en: 'Day trip: 8 hours. Stay the night: 2-day plan.' } },
     ],
@@ -86,7 +88,7 @@ export const dest10: Record<DestId, Dest10> = {
     ride: { ...run('run-05'), pos: '50% 50%', alt: { ja: '箱根の山の道を列になって走るチョッパー', en: 'A line of choppers on a mountain road in Hakone' }, cap: { ja: '箱根の山の道。BEETLE RUN（2026年12月8日）', en: 'A mountain road in Hakone. BEETLE RUN, Dec 8, 2026.' } },
     shot: { ...d9('hak_mtn'), pos: '50% 50%', alt: { ja: '湯気の上がる大涌谷', en: 'Steam rising over Owakudani' }, name: { ja: '大涌谷', en: 'Owakudani' }, desc: { ja: '山の斜面から白い湯気が上がる火山の谷です。', en: 'A volcanic valley with white steam rising from the slopes.' } },
     spots: [
-      { name: { ja: '箱根ターンパイク', en: 'Hakone Turnpike' }, desc: { ja: '全長約14km、標高1,000mまで上る有料の道です。朝がおすすめです。', en: 'A 14km toll road that climbs to 1,000m. Best in the morning.' } },
+      { name: { ja: '箱根ターンパイク', en: 'Hakone Turnpike' }, desc: { ja: '全長約14km、標高1,000mまで上る有料の道です。向こうからも車が来ます。左の車線を守ってください。', en: 'A 14km toll road that climbs to 1,000m. Traffic comes the other way too, so keep to the left lane.' } },
       { name: { ja: '大観山展望台', en: 'Taikanzan Lookout' }, desc: { ja: 'ターンパイクの頂上で、富士山と芦ノ湖が見えます。週末の朝はバイクが並びます。', en: 'The top of the Turnpike, with Mt. Fuji over Lake Ashi. Riders gather here on weekend mornings.' } },
       { name: { ja: '天山湯治郷', en: 'Tenzan Tojikyo' }, desc: { ja: '山あいの日帰り温泉。タトゥーがあっても入れます。', en: 'A day-use hot spring in the hills. Guests with tattoos are welcome.' } },
       { name: { ja: '芦ノ湖', en: 'Lake Ashi' }, desc: { ja: '泊まるなら湖のそばへ。朝は静かな湖と富士が見えます。', en: 'Staying overnight? Sleep by the lake. Calm water and Mt. Fuji at dawn.' } },
@@ -179,7 +181,7 @@ export const dest10: Record<DestId, Dest10> = {
       { d: 3, t: { ja: '東京に2泊', en: 'Two nights in Tokyo' } },
       { d: 4, t: { ja: '東京の夜と箱根を両方', en: 'Tokyo at night, then Hakone' } },
     ],
-    road: [TOLL, FUEL, { i: 'ng', t: { ja: 'タンデム', en: 'Two-up' }, d: { ja: '二人乗りは C1（都心環状線）を走れません。', en: 'No passengers on the C1 loop.' }, to: 'top' }],
+    road: [TOLL_SHUTO, FUEL, { i: 'ng', t: { ja: 'タンデム', en: 'Two-up' }, d: { ja: '二人乗りは C1（都心環状線）を走れません。', en: 'No passengers on the C1 loop.' }, to: 'top' }],
     pick: { ja: '夜に出て深夜に戻るので、2日のプランで予約します。', en: 'You go out at dusk and return after midnight, so book the 2-day plan.' },
     near: ['daikoku', 'yokohama', 'fuji'],
   },
@@ -220,7 +222,7 @@ export const dest10: Record<DestId, Dest10> = {
       { h: 8, t: { ja: '横浜と大黒PA', en: 'Yokohama and Daikoku PA' } },
       { d: 2, t: { ja: '港の夜景まで', en: 'Stay for the night view' } },
     ],
-    road: [TOLL, FUEL, { i: 'clock', t: { ja: '帰りの時間', en: 'Getting back' }, d: { ja: '町の中は信号と車が多い道です。帰りは1時間みておきます。', en: 'City streets have many lights and cars. Allow an hour to get back.' }, to: 'top' }],
+    road: [TOLL_SHUTO, FUEL, { i: 'clock', t: { ja: '帰りの時間', en: 'Getting back' }, d: { ja: '町の中は信号と車が多い道です。帰りは1時間みておきます。', en: 'City streets have many lights and cars. Allow an hour to get back.' }, to: 'top' }],
     pick: { ja: '日帰りは6時間から。夜景を見るなら2日のプランで予約します。', en: 'By day: 6 hours or more. For the night view: the 2-day plan.' },
     near: ['daikoku', 'shuto', 'yokosuka'],
   },
@@ -261,7 +263,7 @@ export const dest10: Record<DestId, Dest10> = {
       { h: 8, t: { ja: '横浜にも寄る', en: 'With a stop in Yokohama' } },
       { d: 2, t: { ja: '車が集まる夜に行く', en: 'Go at night for the meet' } },
     ],
-    road: [TOLL, FUEL, { i: 'ng', t: { ja: 'マナー', en: 'Manners' }, d: { ja: '空ぶかしと大きな音はしません。人の車にさわりません。', en: 'No revving, no loud music. Do not touch other cars.' }, to: 'top' }],
+    road: [TOLL_SHUTO, FUEL, { i: 'ng', t: { ja: 'マナー', en: 'Manners' }, d: { ja: '空ぶかしと大きな音はしません。人の車にさわりません。', en: 'No revving, no loud music. Do not touch other cars.' }, to: 'top' }],
     pick: { ja: '昼は6時間、夜に行くなら2日のプランで予約します。', en: 'By day: 6 hours. At night: the 2-day plan.' },
     near: ['yokohama', 'shuto', 'enoshima'],
   },
@@ -626,7 +628,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '竹の庭', en: 'The bamboo garden' }, desc: { ja: '石の道が竹の中を通ります。三脚と一脚は使えません。', en: 'Stone paths run through the bamboo. No tripods or monopods.' } }, { name: { ja: '抹茶の席', en: 'The matcha seats' }, desc: { ja: '竹に向かって座ります。受付は15時30分まで。工事で休むことがあるので、行く前に確かめてください。', en: 'Sit facing the bamboo. Last order 15:30. It may close for works, so check before you go.' } }, { name: { ja: '枯山水の庭', en: 'The raked garden' }, desc: { ja: '本堂の裏にある、石と砂の小さな庭です。', en: 'A small garden of stone and sand behind the main hall.' } }, { name: { ja: '帰りに鶴岡八幡宮', en: 'Hachimangu on the way back' }, desc: { ja: '同じ道を戻る途中にあります。', en: 'It is on the same road back.' } }],
     ebike: [{ h: 2, rec: true, t: { ja: '報国寺と八幡宮', en: 'Hokokuji and Hachimangu' } }, { h: 4, t: { ja: '大仏と海もまわる', en: 'Add the Great Buddha and the sea' } }, { h: 8, t: { ja: '円覚寺や江ノ島まで1日', en: 'A full day, to Engakuji or Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '金沢街道', en: 'Kanazawa Kaido' }, d: { ja: '道が細く、車とバスが多い所です。左の端を1列で走ります。', en: 'A narrow road with cars and buses. Keep left, in single file.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '金沢街道', en: 'Kanazawa Kaido' }, d: { ja: '道が細く、車とバスが多い所です。左の端を1列で走ります。', en: 'A narrow road with cars and buses. Keep left, in single file.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['engakuji', 'eishoji', 'kamakura'],
   },
@@ -642,7 +644,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '食べ歩き', en: 'Street food' }, desc: { ja: '買った店の前か、決められた場所で食べます。歩きながら食べるのは、鎌倉市が控えるように呼びかけています。', en: 'Eat in front of the shop or in the marked spots. The city asks visitors not to eat while walking.' } }, { name: { ja: '赤い鳥居', en: 'The red torii' }, desc: { ja: '駅の側の入口に立っています。待ち合わせの目印になります。', en: 'It stands at the station end. A good place to meet.' } }, { name: { ja: '朝の通り', en: 'Early in the day' }, desc: { ja: '10時を過ぎると店が開き始め、昼に混みます。写真は朝が撮りやすいです。', en: 'Shops open from around 10:00 and it fills up by noon. Mornings are better for photos.' } }, { name: { ja: '鶴岡八幡宮', en: 'Hachimangu' }, desc: { ja: '通りを北へ抜けると、神社の入口です。', en: 'Keep north and you reach the shrine gate.' } }],
     ebike: [{ h: 2, rec: true, t: { ja: '小町通りのあとに由比ヶ浜', en: 'Komachi, then Yuigahama Beach' } }, { h: 4, t: { ja: '大仏と長谷寺もまわる', en: 'Add the Great Buddha and Hasedera' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'walk', t: { ja: '人の多い所', en: 'Crowds' }, d: { ja: '歩く人が優先です。降りて押すか、若宮大路を走ります。', en: 'People on foot come first. Get off and push, or ride on Wakamiya-oji instead.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'walk', t: { ja: '人の多い所', en: 'Crowds' }, d: { ja: '歩く人が優先です。降りて押すか、若宮大路を走ります。', en: 'People on foot come first. Get off and push, or ride on Wakamiya-oji instead.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['eishoji', 'zeniarai', 'kamakura'],
   },
@@ -658,7 +660,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '竹林', en: 'The bamboo grove' }, desc: { ja: '境内の奥にあります。三脚は使えません。', en: 'At the back of the grounds. No tripods.' } }, { name: { ja: '江戸時代の建物', en: 'Buildings from the 1600s' }, desc: { ja: '仏殿や山門など、開いたころの建物が残っています。', en: 'The main hall and gate date from the early days of the temple.' } }, { name: { ja: '四季の花', en: 'Flowers all year' }, desc: { ja: '境内の花が、季節ごとに替わります。', en: 'Something different is in bloom each season.' } }, { name: { ja: '銭洗弁財天へ', en: 'On to Zeniarai Benten' }, desc: { ja: 'そのまま西へ。最後は急な坂です。', en: 'Keep going west. The last part is a steep hill.' }, href: '/zeniarai-benten' }],
     ebike: [{ h: 2, rec: true, t: { ja: '英勝寺と銭洗弁財天', en: 'Eishoji and Zeniarai Benten' } }, { h: 4, t: { ja: '大仏と長谷寺もまわる', en: 'Add the Great Buddha and Hasedera' } }, { h: 8, t: { ja: '円覚寺や江ノ島まで1日', en: 'A full day, to Engakuji or Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '線路の近くの道', en: 'Lanes by the tracks' }, d: { ja: '家の前の細い道です。ゆっくり、静かに走ります。', en: 'Narrow lanes past people’s homes. Ride slowly and quietly.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '線路の近くの道', en: 'Lanes by the tracks' }, d: { ja: '家の前の細い道です。ゆっくり、静かに走ります。', en: 'Narrow lanes past people’s homes. Ride slowly and quietly.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['zeniarai', 'hokokuji', 'engakuji'],
   },
@@ -674,7 +676,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '岩のトンネル', en: 'The rock tunnel' }, desc: { ja: '入口です。抜けると、崖に囲まれた境内に出ます。', en: 'The way in. It opens into a yard walled by cliffs.' } }, { name: { ja: 'お金を洗う', en: 'Washing money' }, desc: { ja: '社務所でろうそくと線香を買い、ざるを借りて、洞窟の水で洗います。お札は端を少しだけ。', en: 'Buy a candle and incense at the office, take a basket and wash your money in the cave. For notes, just wet a corner.' } }, { name: { ja: '洗ったお金の使い道', en: 'What to do with it' }, desc: { ja: 'しまっておかずに、使うのがよいと言われています。', en: 'Do not save it. They say you should spend it.' } }, { name: { ja: '英勝寺の竹林', en: 'The bamboo at Eishoji' }, desc: { ja: '坂を下りた先にあります。', en: 'At the bottom of the hill.' }, href: '/eishoji' }],
     ebike: [{ h: 2, rec: true, t: { ja: '銭洗弁財天と英勝寺', en: 'Zeniarai Benten and Eishoji' } }, { h: 4, t: { ja: '大仏と海もまわる', en: 'Add the Great Buddha and the sea' } }, { h: 8, t: { ja: '円覚寺や江ノ島まで1日', en: 'A full day, to Engakuji or Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '急な坂', en: 'The steep hill' }, d: { ja: '上りはモーターが助けます。下りは早めに、前と後ろのブレーキを両方かけます。', en: 'The motor helps on the way up. Coming down, brake early with both brakes.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '急な坂', en: 'The steep hill' }, d: { ja: '上りはモーターが助けます。下りは早めに、前と後ろのブレーキを両方かけます。', en: 'The motor helps on the way up. Coming down, brake early with both brakes.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['eishoji', 'komachi', 'engakuji'],
   },
@@ -690,7 +692,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '山門', en: 'The main gate' }, desc: { ja: '1780年代に建て直された、2階建ての大きな門です。', en: 'A huge two-story gate, rebuilt in the 1780s.' } }, { name: { ja: '国宝の鐘', en: 'The great bell' }, desc: { ja: '洪鐘（おおがね）は、石段を上った高い所にあります。', en: 'A National Treasure, up a flight of stone steps.' } }, { name: { ja: '舎利殿', en: 'The Shariden' }, desc: { ja: '国宝の建物です。ふだんは中に入れず、外の門の前から見ます。', en: 'A National Treasure hall. Normally closed, so you look from outside its gate.' } }, { name: { ja: '帰りに鶴岡八幡宮', en: 'Hachimangu on the way back' }, desc: { ja: '坂を下りると、八幡宮の横に出ます。', en: 'Roll down the hill and you come out beside the shrine.' } }],
     ebike: [{ h: 2, t: { ja: '円覚寺まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '円覚寺と竹の寺', en: 'Engakuji and a bamboo temple' } }, { h: 8, t: { ja: '大仏と海も1日で', en: 'A full day with the Buddha and the sea' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '巨福呂坂', en: 'Kobukurozaka' }, d: { ja: '鎌倉街道は車とバスが多い坂道です。左の端を1列で走ります。', en: 'A busy hill with cars and buses. Keep left, in single file.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '巨福呂坂', en: 'Kobukurozaka' }, d: { ja: '鎌倉街道は車とバスが多い坂道です。左の端を1列で走ります。', en: 'A busy hill with cars and buses. Keep left, in single file.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['hokokuji', 'eishoji', 'kamakura'],
   },
@@ -706,7 +708,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '岬の公園', en: 'The park on the cape' }, desc: { ja: '階段を上ると、海が広く見えます。', en: 'Climb the steps for the wide view of the sea.' } }, { name: { ja: '夕日', en: 'Sunset' }, desc: { ja: '晴れた冬の夕方は、富士山の形がはっきり見えます。', en: 'On clear winter evenings the shape of Mt. Fuji is sharp.' } }, { name: { ja: '海の見える温泉', en: 'A hot spring with a view' }, desc: { ja: '公園の向かいに稲村ヶ崎温泉があります。9:00〜21:00、13歳未満は入れません。', en: 'Inamuragasaki Onsen is across the road. 9:00 to 21:00, ages 13 and up.' } }, { name: { ja: '鎌倉高校前の踏切', en: 'The Kokomae crossing' }, desc: { ja: 'さらに西へ5分。スラムダンクで知られる踏切です。', en: '5 minutes further west. The one from Slam Dunk.' }, href: '/kamakura-kokomae' }],
     ebike: [{ h: 2, t: { ja: '稲村ヶ崎まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '大仏と長谷寺、稲村ヶ崎', en: 'Great Buddha, Hasedera, the cape' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '134号線', en: 'Route 134' }, d: { ja: '車の多い道です。左の端を1列で走り、砂の浮いた所では急に曲がりません。', en: 'A busy road. Keep left in single file, and do not turn sharply on sand.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '134号線', en: 'Route 134' }, d: { ja: '車の多い道です。左の端を1列で走り、砂の浮いた所では急に曲がりません。', en: 'A busy road. Keep left in single file, and do not turn sharply on sand.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['enoshima', 'kamakura', 'zeniarai'],
   },
@@ -723,7 +725,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '本宮と石段', en: 'The main hall and steps' }, desc: { ja: '今の本宮は1828年に建てられました。国の重要文化財です。', en: 'The present hall dates from 1828 and is an Important Cultural Property.' } }, { name: { ja: '源平池', en: 'The Genpei ponds' }, desc: { ja: '入ってすぐの左右の池です。夏は蓮が咲きます。', en: 'Two ponds just inside the entrance. Lotus blooms in summer.' } }, { name: { ja: '段葛', en: 'Dankazura' }, desc: { ja: '若宮大路の真ん中の、一段高い歩く人の道です。春は桜が咲きます。', en: 'The raised path in the middle of the avenue. Cherry trees line it in spring.' } }, { name: { ja: '小町通り', en: 'Komachi Street' }, desc: { ja: '帰りは歩いて、食べ歩きの通りへ。', en: 'Walk back along the street food lane.' }, href: '/komachi-street' }],
     ebike: [{ h: 2, rec: true, t: { ja: '八幡宮と由比ヶ浜', en: 'Hachimangu and Yuigahama' } }, { h: 4, t: { ja: '大仏と長谷寺もまわる', en: 'Add the Great Buddha and Hasedera' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '若宮大路', en: 'Wakamiya-oji' }, d: { ja: 'バスとタクシーの多い大きな道です。左の端を1列で走ります。真ん中の段葛は歩く人だけの道です。', en: 'A wide avenue with buses and taxis. Keep left in single file. The raised path in the middle is for walkers only.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '若宮大路', en: 'Wakamiya-oji' }, d: { ja: 'バスとタクシーの多い大きな道です。左の端を1列で走ります。真ん中の段葛は歩く人だけの道です。', en: 'A wide avenue with buses and taxis. Keep left in single file. The raised path in the middle is for walkers only.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['komachi', 'kenchoji', 'hokokuji'],
   },
@@ -739,7 +741,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '大仏の中', en: 'Inside the Buddha' }, desc: { ja: '横の入口から中に入れます。16時30分まで。', en: 'You can step inside the statue until 16:30.' } }, { name: { ja: '礎石', en: 'The old foundation stones' }, desc: { ja: 'まわりに残る大きな石は、昔のお堂の柱の土台です。', en: 'The big stones around it once held up the pillars of the hall.' } }, { name: { ja: '写真', en: 'Photos' }, desc: { ja: '正面は広く、全体が入ります。大仏の中では自撮り棒は使えません。', en: 'There is room in front to fit it all in. No selfie sticks inside the statue.' } }, { name: { ja: '長谷寺', en: 'Hasedera' }, desc: { ja: '坂を下ってすぐの、海の見える寺です。', en: 'A temple with a sea view, just down the hill.' }, href: '/hasedera' }],
     ebike: [{ h: 2, t: { ja: '大仏まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '大仏と長谷寺、鎌倉高校前', en: 'Great Buddha, Hasedera, the crossing' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '長谷の通り', en: 'The Hase road' }, d: { ja: '道が細く、車と歩く人が多い所です。混んでいたら降りて押します。', en: 'A narrow road full of cars and walkers. When it is busy, get off and push.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '長谷の通り', en: 'The Hase road' }, d: { ja: '道が細く、車と歩く人が多い所です。混んでいたら降りて押します。', en: 'A narrow road full of cars and walkers. When it is busy, get off and push.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['hasedera', 'yuigahama', 'crossing'],
   },
@@ -755,7 +757,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '十一面観音', en: 'The eleven-headed Kannon' }, desc: { ja: '本堂の中にあります。高さ9.18mの木の仏像です。', en: 'In the main hall. A wooden figure 9.18 meters tall.' } }, { name: { ja: '見晴台', en: 'The lookout' }, desc: { ja: '由比ヶ浜と三浦の方まで見えます。', en: 'See Yuigahama and across toward Miura.' } }, { name: { ja: '紫陽花の道', en: 'The hydrangea path' }, desc: { ja: '見ごろは6月です。土日は混むので、朝いちばんに。', en: 'At its best in June. Weekends are packed, so come first thing.' } }, { name: { ja: '鎌倉大仏', en: 'The Great Buddha' }, desc: { ja: '坂を上ってすぐです。', en: 'Just up the road.' }, href: '/great-buddha' }],
     ebike: [{ h: 2, t: { ja: '長谷寺まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '大仏と長谷寺、鎌倉高校前', en: 'Great Buddha, Hasedera, the crossing' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '長谷の通り', en: 'The Hase road' }, d: { ja: '道が細く、車と歩く人が多い所です。混んでいたら降りて押します。', en: 'A narrow road full of cars and walkers. When it is busy, get off and push.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '長谷の通り', en: 'The Hase road' }, d: { ja: '道が細く、車と歩く人が多い所です。混んでいたら降りて押します。', en: 'A narrow road full of cars and walkers. When it is busy, get off and push.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['daibutsu', 'yuigahama', 'inamura'],
   },
@@ -771,7 +773,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '夕日', en: 'Sunset' }, desc: { ja: '冬は店を閉める前に日が沈みます。砂に残った水に空の色が映ります。', en: 'In winter the sun sets before we close. The wet sand mirrors the sky.' } }, { name: { ja: '夏の海の家', en: 'Beach houses' }, desc: { ja: '7月と8月だけ並びます。無料のシャワーもあります。', en: 'Open in July and August only. There are free public showers.' } }, { name: { ja: '浜の決まり', en: 'Beach rules' }, desc: { ja: '夏の砂浜では、お酒・大きな音・火は使えません。E-BIKE で砂の上は走りません。', en: 'In summer: no alcohol, loud music or fires on the sand. Do not ride on the sand.' } }, { name: { ja: '稲村ヶ崎', en: 'Inamuragasaki' }, desc: { ja: '海沿いを西へ5分の岬です。', en: 'A cape 5 minutes west along the coast.' }, href: '/inamuragasaki' }],
     ebike: [{ h: 2, rec: true, t: { ja: '八幡宮と由比ヶ浜', en: 'Hachimangu and Yuigahama' } }, { h: 4, t: { ja: '大仏と長谷寺もまわる', en: 'Add the Great Buddha and Hasedera' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '134号線', en: 'Route 134' }, d: { ja: '車の多い道です。左の端を1列で走り、砂の浮いた所では急に曲がりません。', en: 'A busy road. Keep left in single file, and do not turn sharply on sand.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '134号線', en: 'Route 134' }, d: { ja: '車の多い道です。左の端を1列で走り、砂の浮いた所では急に曲がりません。', en: 'A busy road. Keep left in single file, and do not turn sharply on sand.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['inamura', 'hasedera', 'crossing'],
   },
@@ -803,7 +805,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '三門', en: 'The Sanmon gate' }, desc: { ja: '寺の真ん中に立つ大きな門です。下をくぐって入ります。', en: 'The great gate in the middle of the grounds. You walk in right under it.' } }, { name: { ja: '梵鐘', en: 'The bell' }, desc: { ja: '1255年に造られた鐘で、国宝です。', en: 'Cast in 1255, and a national treasure.' } }, { name: { ja: '半僧坊', en: 'Hansobo' }, desc: { ja: 'いちばん奥の山の上の社です。石段を上ると、寺と海の方が見えます。', en: 'A shrine up in the hills at the very back. Climb the steps for the view.' } }, { name: { ja: '明月院', en: 'Meigetsuin' }, desc: { ja: '北へ5分の、紫陽花の寺です。', en: 'The hydrangea temple, 5 minutes north.' }, href: '/meigetsuin' }],
     ebike: [{ h: 2, rec: true, t: { ja: '建長寺と八幡宮', en: 'Kenchoji and Hachimangu' } }, { h: 4, t: { ja: '円覚寺と明月院もまわる', en: 'Add Engakuji and Meigetsuin' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '坂のある道', en: 'The hill road' }, d: { ja: '八幡宮から北は、坂とカーブのある細い道です。下りはゆっくり走ります。', en: 'North of Hachimangu the road is narrow, with a hill and bends. Take it slowly on the way down.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '坂のある道', en: 'The hill road' }, d: { ja: '八幡宮から北は、坂とカーブのある細い道です。下りはゆっくり走ります。', en: 'North of Hachimangu the road is narrow, with a hill and bends. Take it slowly on the way down.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['meigetsuin', 'engakuji', 'hachimangu'],
   },
@@ -819,7 +821,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '石段の紫陽花', en: 'Hydrangeas on the steps' }, desc: { ja: '見ごろは6月です。朝の開門のころがいちばん静かです。', en: 'At their best in June. It is quietest at opening time.' } }, { name: { ja: '丸い窓', en: 'The round window' }, desc: { ja: '本堂の部屋の窓です。並んで順番に写真を撮ります。', en: 'In the main hall. People line up for a photo, so wait your turn.' } }, { name: { ja: '明月院やぐら', en: 'The yagura cave' }, desc: { ja: '岩をほって造ったお墓です。鎌倉で最も大きいと言われます。', en: 'A tomb cut into the rock, said to be the largest of its kind in Kamakura.' } }, { name: { ja: '円覚寺', en: 'Engakuji' }, desc: { ja: '線路の向こうの、大きな禅の寺です。', en: 'The great Zen temple across the tracks.' }, href: '/engakuji' }],
     ebike: [{ h: 2, t: { ja: '明月院まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '建長寺・明月院・円覚寺', en: 'Kenchoji, Meigetsuin and Engakuji' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '坂のある道', en: 'The hill road' }, d: { ja: '八幡宮から北は、坂とカーブのある細い道です。下りはゆっくり走ります。', en: 'North of Hachimangu the road is narrow, with a hill and bends. Take it slowly on the way down.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '坂のある道', en: 'The hill road' }, d: { ja: '八幡宮から北は、坂とカーブのある細い道です。下りはゆっくり走ります。', en: 'North of Hachimangu the road is narrow, with a hill and bends. Take it slowly on the way down.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['engakuji', 'kenchoji', 'hachimangu'],
   },
@@ -835,7 +837,7 @@ export const dest10: Record<DestId, Dest10> = {
     spots: [{ name: { ja: '富士山と江ノ島', en: 'Mt. Fuji and Enoshima' }, desc: { ja: '空気の澄んだ冬の朝がいちばんよく見えます。', en: 'Clear winter mornings give the best view.' } }, { name: { ja: 'サーファーの海', en: 'Surfers' }, desc: { ja: '一年中、波に乗る人がいます。浜から見ているだけでも楽しい所です。', en: 'They are out all year. It is fun just to watch from the sand.' } }, { name: { ja: '海の見える店', en: 'Places to eat' }, desc: { ja: '134号線沿いに、海の見えるカフェとレストランがあります。', en: 'Cafes and restaurants along Route 134 look out over the water.' } }, { name: { ja: '鎌倉高校前の踏切', en: 'The Slam Dunk crossing' }, desc: { ja: 'そのまま西へ5分。スラムダンクで知られる踏切です。', en: '5 minutes further west. The one from Slam Dunk.' }, href: '/kamakura-kokomae' }],
     ebike: [{ h: 2, t: { ja: '七里ヶ浜まで行って戻る', en: 'There and back' } }, { h: 4, rec: true, t: { ja: '大仏と長谷寺、七里ヶ浜', en: 'Great Buddha, Hasedera, the coast' } }, { h: 8, t: { ja: '江ノ島まで行って1日', en: 'A full day, out to Enoshima' } }],
     plans: [],
-    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '134号線', en: 'Route 134' }, d: { ja: '車の多い道です。左の端を1列で走り、砂の浮いた所では急に曲がりません。', en: 'A busy road. Keep left in single file, and do not turn sharply on sand.' }, to: 'top' }, { i: 'walk', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
+    road: [{ i: 'rules', t: { ja: '交通ルール', en: 'Road rules' }, d: { ja: '日本は左側通行です。E-BIKE のルールは、乗る前に図で見られます。', en: 'Ride on the left in Japan. See the e-bike rules in pictures before you ride.' }, to: 'top' }, { i: 'road', t: { ja: '134号線', en: 'Route 134' }, d: { ja: '車の多い道です。左の端を1列で走り、砂の浮いた所では急に曲がりません。', en: 'A busy road. Keep left in single file, and do not turn sharply on sand.' }, to: 'top' }, { i: 'park', t: { ja: '停める所', en: 'Parking' }, d: { ja: '門の前や歩道に停めず、自転車を停められる所を使います。場所は店で出発の前に聞いてください。', en: 'Do not leave the bike at the gate or on the sidewalk. Ask us where to park before you leave.' }, to: 'top' }],
     pick: { ja: '', en: '' },
     near: ['crossing', 'inamura', 'enoshima'],
   },
