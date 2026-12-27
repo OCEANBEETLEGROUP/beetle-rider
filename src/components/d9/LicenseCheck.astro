@@ -34,7 +34,7 @@ const EN: Record<string, string> = Object.fromEntries([...Object.entries(COUNTRY
 const none = Object.keys(EN).filter((c) => !basisOf[c]);
 if (none.length) throw new Error('免許の答えが無い国: ' + none.join(' '));
 // W252（12/24 TAKE「英語と現地語の両方で書くスタイルが一番親切」）: どの言葉のページでも同じ。マスは 現地の言葉＋英語（言葉の一覧と同じ）、選ぶ欄は「Germany · Deutschland」を英語の順に
-const nat = (c: string): string[] => (c === 'USFJ' ? ['US Forces Japan', '在日米軍'] : (NATIVE as Record<string, string[]>)[c] ?? [EN[c]]);
+const nat = (c: string): string[] => (c === 'USFJ' ? (en ? ['US Forces Japan'] : ['US Forces Japan', '在日米軍']) : (NATIVE as Record<string, string[]>)[c] ?? [EN[c]]);
 const hasFlag = (c: string) => existsSync(`public${flagOf(c)}`);   // 国旗の絵が無い国は、答えの頭に名前だけ
 const optOf = (c: string) => nat(c).join(' · ');
 const flagOf = (c: string) => `/assets/flags/${c === 'USFJ' ? 'us' : c.toLowerCase()}.svg`;
