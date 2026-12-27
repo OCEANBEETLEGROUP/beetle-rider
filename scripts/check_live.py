@@ -38,6 +38,12 @@ def part(ps):
 
 n = 6
 with cf.ThreadPoolExecutor(n) as ex: res = [x for r in ex.map(part, [paths[i::n] for i in range(n)]) for x in r]
+# 出してから行き渡るまで何十秒か 404 が混じる（12/27 に 336件 → 1分後 0件）。開かない物だけ、2分まで見直す
+end = time.time() + 120
+while any(s != 200 for _, s in res) and time.time() < end:
+    left = [p for p, s in res if s != 200]
+    print(f'  行き渡り待ち: あと {len(left)} 件', flush=True); time.sleep(10)
+    res = [x for x in res if x[1] == 200] + part(left)
 bad = sorted((p, s) for p, s in res if s != 200)
 print(f'{host}: {len(res)} 件のうち 開いた {len(res)-len(bad)}・開かない {len(bad)}', dict(collections.Counter(str(s) for _, s in bad)))
 for p, s in bad[:30]: print(' ', s, p)

@@ -5,7 +5,7 @@
 set -e
 cd "${0:A:h}/.."
 B=${1:-design-dir10}
-if pgrep -f "$PWD/node_modules/.*astro.* build" >/dev/null || [ -n "$(find dist -type f -mmin -0.2 | head -1)" ]; then
+if pgrep -f "$PWD/node_modules/.*astro.* build" >/dev/null || [ -n "$(find dist -type f -mtime -12s | head -1)" ]; then
   echo "止めた: dist をまだ組んでいる（または組み終わって12秒たっていない）"; exit 1; fi
 N=$(find dist -name index.html | wc -l | tr -d ' ')
 [ "$N" -ge 1700 ] || { echo "止めた: dist のページが $N しか無い（いつもは 1,738 以上）"; exit 1; }
