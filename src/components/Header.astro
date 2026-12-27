@@ -176,6 +176,14 @@ const dmLabel = en ? 'Message us on Instagram' : 'InstagramでDMする';
     function fit() {
       h.removeAttribute('data-fit');
       if (!q.matches) return;
+      // 日本語・英語のほか（W327）: 字が長いと予約のボタンがページの右端の線より外へ出ていた。画面からはみ出す前に、t 項目の間を詰める → 2 予約を見るを印だけに、の順で線の中に収める
+      if (document.documentElement.hasAttribute('data-tr')) {
+        var out = function () { var c = getComputedStyle(h), r = h.getBoundingClientRect(), t = h.querySelector('.br-header__tools').getBoundingClientRect(); return c.direction === 'rtl' ? t.left < r.left + parseFloat(c.paddingLeft) - 1 : t.right > r.right - parseFloat(c.paddingRight) + 1; };
+        if (out()) h.setAttribute('data-fit', 't');
+        if (out()) h.setAttribute('data-fit', '2');
+        if (h.scrollWidth > h.clientWidth) h.setAttribute('data-fit', '3');
+        return;
+      }
       for (var i = 1; i < 4 && h.scrollWidth > h.clientWidth; i++) h.setAttribute('data-fit', i);
     }
     fit();

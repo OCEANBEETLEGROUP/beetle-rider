@@ -34,6 +34,11 @@ for (const L of LANGS) {
     if (ng) add(`${L.code} ${k}: 乗り物の名前が決まりと違う「${t.slice(0, 80)}」`);
   }
 }
+// 会社のメニューの3つと車両の札は、その言語の言葉（英語のままの訳が入っていたら止める）
+for (const L of LANGS) for (const [k, u] of Object.entries(U)) {
+  const m = /^(Online Store|Motorcycle Sales|Custom Parts)<1>|PASSENGER OK/.exec(u.en), t = TM[L.code][k]; if (!m || !t) continue;
+  if ((t === u.en && !(L.code === 'fil' && m[1])) || /PASSENGER OK|WORLDWIDE SHIPPING|^Motorcycle Sales/.test(t) || (t.startsWith('Custom Parts<') && L.code !== 'fil') || (m[1] === 'Online Store' && t.split('<')[0] !== TERMS[L.code].store)) add(`${L.code} ${k}: 英語のままの札「${t.slice(0, 60)}」`);
+}
 // ── 2) 並ぶ仲間の中の混ざり。英語のままでよいのは、飾りの大きい英語・商品名・型番・時間・国の名前だけ
 const OK = /^(CHOPPER|E-BIKE|E-MOPED|DAY RIDE|QUICK RIDE|CRUISE RIDE|MULTI-DAY|ALL DAY|Meta Glasses|ETC|USA|UK|UAE|THINK YOU CAN|NO LICENSE\. JUST RIDE\.|1 OF 1\. YOUR MACHINE AWAITS\.|CHOPPER RULES\.|Evolution Sportster|BEETLE RIDER.*|OCEANBEETLE.*|@.*|'\d\d XLH?\d.*|F\d\din\/R\d\din|(<1>)?\d+(<\/1>)? (HOURS|DAYS)|¥\{1\} \/ \d DAYS|\d+<1>KM(\/H)?<\/1>)$/;
 const isCountry = (u) => /^(\p{Lu}[\p{L}]+)( \p{Lu}\p{L}+)?$/u.test(u.key) && /\/(li|span)\d+$/.test(u.path);
