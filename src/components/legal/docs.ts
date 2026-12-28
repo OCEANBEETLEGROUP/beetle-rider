@@ -61,7 +61,7 @@ export const LEGAL_PATH: Record<LegalKey, string> = { privacy: '/privacy', tokus
  *  2026-12-21（台帳 W27「規約は任せるよ」）: 特商法と重要事項を版1（d6 の書き直しの案＋I9・M50 の2行）の日に。プライバシーは変えていないので 12-18 のまま */
 export const LEGAL_UPDATED: Record<LegalKey, string> = {
   privacy: '2026-12-21', // 12/21: 免許証・旅券の写しの収集・目的・保存を足した（TAKE「パスポートとか免許証をコピーできない…ってことはないよね？」）
-  tokushoho: '2026-12-28', // E2・E5・E6: ツアーと Meta Glasses の値段・店払い・ツアーの成立の時期（TAKE の OK 待ち）
+  tokushoho: '2026-12-28', // E2・E5・E6: ツアーと Meta Glasses の値段・ツアーの成立の時期・予約はカードだけ（12/28 TAKE OK）
   important: '2026-12-27', // 12/26 夜 TAKE「雨の規約も全部ポリシーに入れといて」
 };
 
@@ -329,12 +329,10 @@ const tokushohoJa: LegalDoc = {
       { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE・E-MOPED：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
       { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
         '<strong>事前オンライン決済</strong>（本サイトの予約画面で予約し、クレジットカードで決済）',   // 2026-12-17 site-copy: 新しい予約システムへの切り替え（予約の決済は台帳 3 章の 4・M15）
-        '<strong>店舗でのお支払い</strong>（ご利用当日のご予約のみ。ガイドツアーを除きます）',
-        '店舗でのオプション追加分は現地決済が可能です。',
+        '店舗でのオプションの追加、延長料金、弁償などは、店舗でお支払いいただけます。',
       ] }] },
       { id: 'booking', k: '予約成立時期', blocks: [{ t: 'list', items: [
         '事前決済が完了した時点で予約が確定します。',
-        '店舗でのお支払いを選んだときは、予約の手続きが終わった時点で確定します。',
         ...(TANDEM_PUBLIC ? ['ガイドツアーは、当店が承認した時点で確定します。お申し込みのときはカードの利用枠を押さえるだけで、承認したときに代金をいただきます。24時間以内に承認しないとき、またはお断りするときは、押さえた枠を外し、代金はいただきません。'] : []),
       ] }] },
     ] }] },
@@ -398,12 +396,10 @@ const tokushohoEn: LegalDoc = {
       { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE and E-MOPED: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the vehicle with the tank filled to 90% (filling it to the brim makes it overflow). If it is below that level, a flat charge of ${yen(extras.chopperFuelFlat)} applies`] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
         '<strong>Advance online payment</strong> (book on the booking page of this site and pay by credit card)',
-        '<strong>Payment at the shop</strong> (same-day bookings only, guided tours excluded)',
-        'Extras added at the shop can be paid for at the shop.',
+        'Extras added at the shop, extension fees and compensation can be paid at the shop.',
       ] }] },
       { id: 'booking', k: 'Booking confirmation', blocks: [{ t: 'list', items: [
         'Your booking is confirmed once the advance payment has been completed.',
-        'If you choose to pay at the shop, your booking is confirmed when you finish booking.',
         ...(TANDEM_PUBLIC ? ['Guided tours are confirmed when we approve them. When you apply, we only place a hold on your card, and we charge it when we approve. If we decline, or do not approve within 24 hours, we release the hold and you are not charged.'] : []),
       ] }] },
     ] }] },
@@ -476,7 +472,7 @@ const importantJa: LegalDoc = {
       { k: '連泊', blocks: [{ t: 'list', items: [`チョッパーの MULTI-DAY は2日から${chopperLongStay.fromDay - 1}日まで予約できます。${chopperLongStay.fromDay}日目からは1日 +\u2060${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。`] }] },   // M52（12/22 夜）
       { k: 'タンデム', blocks: [{ t: 'list', items: [TANDEM_JA] }] },
       { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKE・E-MOPEDは充電不要で返却可能です。'] }] },
-      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品が戻らない・壊れて使えなくなったときは、1つあたり ヘルメット ¥25,000・グローブ ¥10,000・スマホホルダー ¥10,000・シーシーバーバンド ¥3,000（税込）をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
+      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品が戻らない・壊れて使えなくなったときは、1つあたり ヘルメット ¥25,000・グローブ ¥10,000・スマホホルダー ¥10,000・シーシーバーバンド ¥3,000・Meta Glasses ¥100,000（税込）をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
       { k: '手荷物', v: 'ライド中の手荷物は店舗でお預かりします。貴重品の管理はご自身でお願いします。' },
     ] }] },
     { id: 'cancel', title: '4. キャンセルポリシー', blocks: [
@@ -537,7 +533,7 @@ const importantEn: LegalDoc = {
       { k: 'Multi-day rentals', blocks: [{ t: 'list', items: [`Chopper MULTI-DAY can be booked from 2 to ${chopperLongStay.fromDay - 1} days. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days).`] }] },   // M52（12/22 夜）
       { k: 'Two-up riding', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
       { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'The E-BIKE and E-MOPED may be returned without being recharged.'] }] },
-      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves and phone holders are lent free of charge.', 'If any equipment we lend you is not returned, or is damaged so that it can no longer be used, you will be charged the following per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
+      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves and phone holders are lent free of charge.', 'If any equipment we lend you is not returned, or is damaged so that it can no longer be used, you will be charged the following per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000, Meta Glasses ¥100,000.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
       { k: 'Luggage', v: 'We will keep your luggage at the shop during your ride. You are responsible for looking after your own valuables.' },
     ] }] },
     { id: 'cancel', title: '4. Cancellation Policy', blocks: [

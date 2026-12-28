@@ -12,7 +12,7 @@ You have one day in Kamakura and a motorcycle license in your pocket. Here's exa
 
 ## 10:00 — Pickup at the Garage
 
-Come to the shop 15 minutes before your booking time. We check your license (visitors need an IDP with Category A: [check yours here](/en/faq/)) and give you a short pre-ride briefing. These are one-of-one custom choppers on 1990s Sportster bones, so we make sure you and the bike understand each other before you roll out.
+Come to the shop at your booked time. We check your license (visitors need an IDP with Category A: [check yours here](/en/faq/)) and give you a short pre-ride briefing. These are one-of-one custom choppers on 1990s Sportster bones, so we make sure you and the bike understand each other before you roll out.
 
 This plan is the 8-hour ride (¥34,000). With 4 hours (¥28,000), turn back at Enoshima. The shop is open 10:00 to 18:00. [Pick your machine here](/en/chopper/).
 
