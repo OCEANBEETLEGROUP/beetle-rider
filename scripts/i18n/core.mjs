@@ -11,7 +11,8 @@ export const escAttr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').r
 const sq = (t) => t.replace(/[ \t\r\n\f]+/g, ' ');
 /** 値段の数字は訳の中に入れない（値段が変わっても訳がそのまま使える）。¥28,000 → ¥{1} */
 export const cut = (t) => { const v = []; return [t.replace(/¥(\d[\d,]*)/g, (_, n) => `¥{${v.push(n)}}`), v]; };
-export const fill = (t, v) => t.replace(/\{(\d+)\}/g, (m, i) => v[i - 1] ?? m);
+/** 英語の「¥25,000, gloves」は後ろのコンマも数字に入る。訳の側に読点・コンマがあるときは、数字の後ろのコンマを外す（「¥25,000,,」にしない・12/28） */
+export const fill = (t, v) => t.replace(/\{(\d+)\}(\s?[,،、，;；.。・:：)）])?/g, (m, i, x = '') => (v[i - 1] == null ? m : (x ? v[i - 1].replace(/,$/, '') : v[i - 1]) + x));
 const attr = (n, k) => n.attrs?.find((a) => a.name === k)?.value;
 /** 休みの日付（ShopClosed の data-closed-d）は、開いたときに Header のスクリプトがそのページの言葉で書く。日がすぎると組み立ての字も変わるので、訳す単位に入れない（入れると、休みが終わった日から組み立てが止まる） */
 const live = (n) => attr(n, 'data-closed-d') !== undefined;

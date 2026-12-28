@@ -37,12 +37,12 @@ export const howSteps = (lang: D4Lang) => {
     ? [
         { t: 'Pick', d: 'Choose your ride and how long you want it.' },
         { t: 'Book', d: 'Pick an open date in the calendar and book online.' },
-        { t: 'Show up', d: `${walk} minutes on foot from Kamakura Station. Chopper: 15 minutes early. E-Bike: 10.` },
+        { t: 'Show up', d: `${walk} minutes on foot from Kamakura Station. Come at your booked time.` },
       ]
     : [
         { t: '選ぶ', d: '乗り物と、借りる長さを選ぶ。' },
         { t: '予約する', d: 'カレンダーで空いている日を選んで、そのまま予約する。' },
-        { t: '店に来る', d: `鎌倉駅から徒歩${walk}分。CHOPPER は15分前、E-BIKE は10分前に。` },
+        { t: '店に来る', d: `鎌倉駅から徒歩${walk}分。予約の時刻に。` },
       ];
 };
 

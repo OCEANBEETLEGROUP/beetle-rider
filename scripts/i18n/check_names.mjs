@@ -42,6 +42,7 @@ for (const f of files('dist/en')) {
   const keep = en.filter((u) => ja.get(u.path) === bare(u.key)).map((u) => bare(u.key)), only = en.filter((u) => ja.has(u.path) && JA.test(ja.get(u.path)) && !jaAll.has(bare(u.key)));
   for (const L of LANGS) {
     const lf = `dist/${L.code}/${pg}`; if (!existsSync(lf)) continue; n++;
+    const w2 = readFileSync(lf, 'utf8').match(/.{0,20}¥\d[\d,]*,[\u2066\u2069]?\s?[,،、，;；.。・）)].{0,10}/)?.[0]; if (w2) add(`${L.code} ${pg}: 値段のコンマが重なっている「${w2}」`); // 「¥25,000,,」（12/28）
     const have = new Map(); for (const u of get(lf)) { const b = bare(u.key).replace(/←/g, '→'); have.set(b, (have.get(b) ?? 0) + 1); }
     const need = new Map(); for (const k of keep) need.set(k, (need.get(k) ?? 0) + 1);
     for (const [k, c] of need) { same += c; if ((have.get(k) ?? 0) < c) add(`${L.code} ${pg}: 日本語のページでは英語の「${k.slice(0, 50)}」が、英語のまま出ていない`); }

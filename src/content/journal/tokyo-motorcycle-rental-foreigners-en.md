@@ -58,7 +58,7 @@ The site, the booking, the paperwork, the briefing: all of it in English. No Jap
 
 1. Book online from home, IDP in hand.
 2. Train from Tokyo or Shinjuku. About an hour, one seat.
-3. Five-minute walk. Be at the shop 15 minutes before your booking.
+3. Five-minute walk. Be at the shop at your booked time.
 4. Coast road, as far as you feel like going. Back whenever the day's done.
 
 - [See the fleet](/en/chopper/): every machine, every spec, every builder credited

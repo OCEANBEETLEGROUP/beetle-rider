@@ -10,7 +10,7 @@ export const bookingSteps = {
 /**
  * d8（12/21 夜・DESIGN_BRIEF 5-0「D8BookFlow」・W41・W43）: 予約の流れは3つの段＋「その場で確定」。部品は src/components/d8/D8BookFlow.astro。
  * 直す回7（REVIEW3 1・2・3・18）: 段の題は動詞の1語句（題と同じ話の説明の行はやめた＝d は空）。題の下は予約の事実だけ（無料キャンセル）。
- *   当日の集合（15分前・10分前）は FIRST RIDE・FIRST TIME にあるので既定では出さない。無いページは <D8BookFlow arrive /> で前の1行（arrive＋walk）を出せる。
+ *   当日の集合（予約の時刻）は FIRST RIDE・FIRST TIME にあるので既定では出さない。無いページは <D8BookFlow arrive /> で前の1行（arrive＋walk）を出せる。
  *   mock は段の下の小さい実物（予約の画面と同じ言葉）。day.walk は EbikePage が使っている（消さない）
  */
 export const d8BookFlow = {
@@ -25,7 +25,7 @@ export const d8BookFlow = {
     doneLine: 'その場で確定。',
     homeGo: '空いてる日を見る',   // 直す回14（REVIEW7 A3）で「予約へ進む」にしたが、直す回18（入口の言葉）で予約の入口の字をサイトで1つにそろえた
     day: { chopper: '5日以上前は無料キャンセル。', both: '', ebike: '24時間前まで無料キャンセル。', walk: (m: number) => `鎌倉駅から徒歩${m}分。` },
-    arrive: { chopper: '当日は15分前に来てください。', both: '当日は CHOPPER は15分前、E-BIKE は10分前に。', ebike: '当日は10分前に来てください。' },
+    arrive: { chopper: '当日は予約の時刻に来てください。', both: '当日は予約の時刻に来てください。', ebike: '当日は予約の時刻に来てください。' },
     // 直す回11（REVIEW5 N5）: 01 の題は選ぶ物に合わせる。「|」はスマホの左の列で折る所（字は出ない）
     // 直す回15（REVIEW8 4）: CHOPPER は予約で8台から車両を選ぶ＝予約の段「日にちと車両」と同じ「日にちと車両を選ぶ」。E-BIKE は車両を選ばないので時間のまま
     t0: { both: '日にちと|車両を選ぶ', chopper: '日にちと|車両を選ぶ', ebike: '日にちと|時間を選ぶ' },
@@ -48,7 +48,7 @@ export const d8BookFlow = {
     doneLine: 'Instant confirmation.',
     homeGo: 'CHECK OPEN DATES',   // 直す回18（入口の言葉）: 前は START BOOKING
     day: { chopper: 'Free cancellation 5 or more days before.', both: '', ebike: 'Free cancellation up to 24 hours before.', walk: (m: number) => `${m} minutes on foot from Kamakura Station.` },
-    arrive: { chopper: 'On the day: come 15 minutes early.', both: 'On the day: come 15 minutes early for a chopper, 10 for an e-bike.', ebike: 'On the day: come 10 minutes early.' },
+    arrive: { chopper: 'On the day: come at your booked time.', both: 'On the day: come at your booked time.', ebike: 'On the day: come at your booked time.' },
     t0: { both: 'PICK A DATE|& BIKE', chopper: 'PICK A DATE|& BIKE', ebike: 'PICK A DATE|& TIME' },   // 英語のそろえ（12/22）: E-BIKE は予約の段 Dates & time・日本語「日にちと時間を選ぶ」と同じ
     mock: { name: 'Full name (as on passport)', card: 'Card number', exp: 'MM / YY', wd: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], lic: 'You pick your license country first.', from: (y: string) => `FROM ${y}`,
       country: 'Country that issued your license', birth: 'Date of birth', ymd: 'YYYY / MM / DD' },
