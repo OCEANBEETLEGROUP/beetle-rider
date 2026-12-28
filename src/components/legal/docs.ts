@@ -326,7 +326,7 @@ const tokushohoJa: LegalDoc = {
         { t: 'note', html: `※ MULTI-DAY（連泊）プランあり。${chopperLongStay.fromDay}日目からは1日 +\u2060${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。詳細は各車両ページをご確認ください。` },   // M52（12/22）
         { t: 'list', items: [TANDEM_JA, `Meta Glasses の貸し出し（チョッパー）：<strong>+${yen(extras.metaGlasses)}</strong>（1個・1回の予約につき）`] },
       ] },
-      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE・E-MOPED：15分あたり ${yen(extras.ebikeLatePer15min)}`, `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：15分あたり ${yen(extras.chopperLatePer15min)}`, `E-BIKE・E-MOPED：15分あたり ${yen(extras.ebikeLatePer15min)}`, '延長料金は、24時間ごとに1日のレンタル料金（日帰りでいちばん長いプランの料金）までです。', `チョッパーのガソリン：タンクの9割まで入れて返却（満タンまで入れるとあふれるため）。届いていなければ一律 ${yen(extras.chopperFuelFlat)}`] }] },
       { id: 'payment', k: '支払い方法', blocks: [{ t: 'list', items: [
         '<strong>事前オンライン決済</strong>（本サイトの予約画面で予約し、クレジットカードで決済）',   // 2026-12-17 site-copy: 新しい予約システムへの切り替え（予約の決済は台帳 3 章の 4・M15）
         '店舗でのオプションの追加、延長料金、弁償などは、店舗でお支払いいただけます。',
@@ -393,7 +393,7 @@ const tokushohoEn: LegalDoc = {
         { t: 'note', html: `MULTI-DAY plans are also available. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days). See each vehicle page for details.` },   // M52（12/22）
         { t: 'list', items: [TANDEM_EN, `Meta Glasses rental (chopper): <strong>+${yen(extras.metaGlasses)}</strong> (one pair, per booking)`] },
       ] },
-      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE and E-MOPED: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, `Chopper fuel: return the vehicle with the tank filled to 90% (filling it to the brim makes it overflow). If it is below that level, a flat charge of ${yen(extras.chopperFuelFlat)} applies`] }] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: ${yen(extras.chopperLatePer15min)} per 15 minutes`, `E-BIKE and E-MOPED: ${yen(extras.ebikeLatePer15min)} per 15 minutes`, 'For each 24 hours, extension fees are never more than a one-day rental (the price of our longest day plan).', `Chopper fuel: return the vehicle with the tank filled to 90% (filling it to the brim makes it overflow). If it is below that level, a flat charge of ${yen(extras.chopperFuelFlat)} applies`] }] },
       { id: 'payment', k: 'Payment', blocks: [{ t: 'list', items: [
         '<strong>Advance online payment</strong> (book on the booking page of this site and pay by credit card)',
         'Extras added at the shop, extension fees and compensation can be paid at the shop.',
@@ -468,7 +468,7 @@ const importantJa: LegalDoc = {
       '飲酒運転・無免許運転・規約違反・契約者以外の運転のときは、保険と免責補償が適用されません。',
     ] }] },
     { id: 'fees', title: '3. 料金・延長・返却', blocks: [{ t: 'rows', rows: [
-      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：<strong>15分あたり ${yen(W.chopperLatePer15min)}</strong>`, `E-BIKE・E-MOPED：<strong>15分あたり ${yen(W.ebikeLatePer15min)}</strong>`] }] },
+      { id: 'extension', k: '延長料金', blocks: [{ t: 'list', items: [`チョッパー：<strong>15分あたり ${yen(W.chopperLatePer15min)}</strong>`, `E-BIKE・E-MOPED：<strong>15分あたり ${yen(W.ebikeLatePer15min)}</strong>`, '延長料金は、24時間ごとに1日のレンタル料金（日帰りでいちばん長いプランの料金）までです。'] }] },
       { k: '連泊', blocks: [{ t: 'list', items: [`チョッパーの MULTI-DAY は2日から${chopperLongStay.fromDay - 1}日まで予約できます。${chopperLongStay.fromDay}日目からは1日 +\u2060${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。`] }] },   // M52（12/22 夜）
       { k: 'タンデム', blocks: [{ t: 'list', items: [TANDEM_JA] }] },
       { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKE・E-MOPEDは充電不要で返却可能です。'] }] },
@@ -529,7 +529,7 @@ const importantEn: LegalDoc = {
       'Neither the insurance nor the damage waiver applies in the case of riding under the influence of alcohol, riding without a valid license, a breach of these terms, or riding by anyone other than the renter.',
     ] }] },
     { id: 'fees', title: '3. Charges, Extensions &amp; Return', blocks: [{ t: 'rows', rows: [
-      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: <strong>${yen(W.chopperLatePer15min)} per 15 minutes</strong>`, `E-BIKE and E-MOPED: <strong>${yen(W.ebikeLatePer15min)} per 15 minutes</strong>`] }] },
+      { id: 'extension', k: 'Extension fees', blocks: [{ t: 'list', items: [`Chopper: <strong>${yen(W.chopperLatePer15min)} per 15 minutes</strong>`, `E-BIKE and E-MOPED: <strong>${yen(W.ebikeLatePer15min)} per 15 minutes</strong>`, 'For each 24 hours, extension fees are never more than a one-day rental (the price of our longest day plan).'] }] },
       { k: 'Multi-day rentals', blocks: [{ t: 'list', items: [`Chopper MULTI-DAY can be booked from 2 to ${chopperLongStay.fromDay - 1} days. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days).`] }] },   // M52（12/22 夜）
       { k: 'Two-up riding', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
       { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'The E-BIKE and E-MOPED may be returned without being recharged.'] }] },
