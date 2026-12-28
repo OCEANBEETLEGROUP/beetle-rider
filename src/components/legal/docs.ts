@@ -472,7 +472,7 @@ const importantJa: LegalDoc = {
       { k: '連泊', blocks: [{ t: 'list', items: [`チョッパーの MULTI-DAY は2日から${chopperLongStay.fromDay - 1}日まで予約できます。${chopperLongStay.fromDay}日目からは1日 +\u2060${yen(chopperLongStay.perDay)}（${chopperLongStay.maxDays}日まで）。`] }] },   // M52（12/22 夜）
       { k: 'タンデム', blocks: [{ t: 'list', items: [TANDEM_JA] }] },
       { k: '返却条件', blocks: [{ t: 'list', items: [FUEL_JA, 'E-BIKE・E-MOPEDは充電不要で返却可能です。'] }] },
-      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品が戻らない・壊れて使えなくなったときは、1つあたり ヘルメット ¥25,000・グローブ ¥10,000・スマホホルダー ¥10,000・シーシーバーバンド ¥3,000・Meta Glasses ¥100,000（税込）をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
+      { k: '装備品', blocks: [{ t: 'list', items: ['ヘルメット・グローブ・スマホホルダーは無料貸し出しです。', '貸出装備品が戻らない・壊れて使えなくなったときは、1つあたり ヘルメット ¥25,000・グローブ ¥10,000・スマホホルダー ¥10,000・シーシーバーバンド ¥3,000・Meta Glasses ¥80,000（税込）をご負担いただきます。', 'スマホホルダーなどの備品は、お客様の判断でお使いください。備品の破損・外れ・不具合でスマートフォンや荷物が落ちたり壊れたりしても、<strong>修理代・買い替え代とお客様のおけがは補償しません</strong>（当店の故意または重大な過失による場合を除きます）。'] }] },
       { k: '手荷物', v: 'ライド中の手荷物は店舗でお預かりします。貴重品の管理はご自身でお願いします。' },
     ] }] },
     { id: 'cancel', title: '4. キャンセルポリシー', blocks: [
@@ -533,7 +533,7 @@ const importantEn: LegalDoc = {
       { k: 'Multi-day rentals', blocks: [{ t: 'list', items: [`Chopper MULTI-DAY can be booked from 2 to ${chopperLongStay.fromDay - 1} days. From day ${chopperLongStay.fromDay}: +${yen(chopperLongStay.perDay)} per day (up to ${chopperLongStay.maxDays} days).`] }] },   // M52（12/22 夜）
       { k: 'Two-up riding', blocks: [{ t: 'list', items: [TANDEM_EN] }] },
       { k: 'Return conditions', blocks: [{ t: 'list', items: [FUEL_EN, 'The E-BIKE and E-MOPED may be returned without being recharged.'] }] },
-      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves and phone holders are lent free of charge.', 'If any equipment we lend you is not returned, or is damaged so that it can no longer be used, you will be charged the following per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000, Meta Glasses ¥100,000.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
+      { k: 'Equipment', blocks: [{ t: 'list', items: ['Helmets, gloves and phone holders are lent free of charge.', 'If any equipment we lend you is not returned, or is damaged so that it can no longer be used, you will be charged the following per item (tax included): helmet ¥25,000, gloves ¥10,000, phone holder ¥10,000, sissy bar strap ¥3,000, Meta Glasses ¥80,000.', 'Phone holders and other accessories are used at your own risk. If your phone or belongings fall or are damaged because an accessory breaks, comes loose or malfunctions, <strong>we do not cover repair or replacement costs, or any injury</strong> (except where caused by our willful misconduct or gross negligence).'] }] },
       { k: 'Luggage', v: 'We will keep your luggage at the shop during your ride. You are responsible for looking after your own valuables.' },
     ] }] },
     { id: 'cancel', title: '4. Cancellation Policy', blocks: [
