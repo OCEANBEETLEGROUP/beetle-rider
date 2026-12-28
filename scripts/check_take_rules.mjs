@@ -97,6 +97,11 @@ for (const l of ['', 'en/']) { let k = 0;
     for (const at of ['detail-hero', 'detail-bar']) if (!new RegExp(`<a [^>]*data-book-at="${at}"`).test(h)) bad.push(`${p}: 予約のボタン（${at}）が無い`);
     if (/MAINTENANCE|メンテナンス中/.test(text(h))) bad.push(`${p}: 期限の無い「整備中」が焼き付いている`); }
   if (k < 5) bad.push(`${l}chopper: 車両のページが見つからない（点検が空回り）`); }
+// 15) 値段の区画に長い説明を置かない（追加219・12/28 TAKE「文章が長すぎてちょっとデザインを崩しちゃいますね」）。1つの文のかたまりは60字まで。長い決まりはよくある質問か規約へ（E-BIKE の免許の札は別の部品なので数えない）
+{ let k = 0;
+  for (const p of ['ride-with-us', 'chopper', 'ebike']) { const h = readFileSync(join(root, p, 'index.html'), 'utf8'), a = h.search(/<section[^>]*id="price"/); if (a < 0) continue; k++;
+    for (const [, x] of h.slice(a, h.indexOf('</section>', a)).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) { const t = x.replace(/<[^>]+>|\s+/g, ''); if (t.length > 60 && !/E-MOPED/.test(t)) bad.push(`${p}: 値段の区画に長い文（${t.length}字）「${t.slice(0, 40)}」`); } }
+  if (!k) bad.push('値段の区画が見つからない（点検が空回り）'); }
 if (!n) bad.push('ヘッダーを1つも見つけられなかった（点検が空回り）');
 if (bad.length) { console.error(`TAKE の決まり: NG ${bad.length}\n` + bad.slice(0, 20).join('\n')); process.exit(1); }
 console.log(`TAKE の決まり: OK ${n} ページ`);
