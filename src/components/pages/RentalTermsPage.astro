@@ -1,0 +1,252 @@
+---
+/**
+ * 保険・免責補償・キャンセルのかんたん版（/rental-terms/・全言語）。2026-12-28 TAKE
+ *   「客に見せるQR欄に、保険や免責補償、規約、キャンセルポリシーなどをわかりやすく記入したページのQRほしい。予約決済前にすでに同意してることも書いて。」
+ *   店の QR（貸し出しのとき）から、お客さんが自分の言葉で開いて 30 秒で読むページ。#chopper・#e-bike・#e-moped でその乗り物が開く（はじめは CHOPPER）。
+ *   🔴 中身の正は重要事項説明（legal/docs.ts）。ここに新しい決まりや額を書かない。額は data/prices.ts、キャンセル料は docs.ts の cancelRows から読む。
+ *      重要事項の決まりを変えたら、このページの文も同じ日に直す。
+ *   E-BIKE・E-MOPED の対人・対物の保険の行は、data/insurance.ts の LIGHT_LIABILITY が true のときだけ出る（I62）。
+ *   JS が無いときは3つとも続けて出る（.rtm-nm の名前で見分ける）
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import D8Btn from '../d8/D8Btn.astro';
+import Seg from '../d9/Seg.astro';
+import { cancelRows } from '../legal/docs';
+import { LIGHT_LIABILITY } from '../../data/insurance';
+import { extras as X, gearLoss as G, yen } from '../../data/prices';
+import { STORE } from '../../data/store';
+import { getLangFromUrl, localePath } from '../../i18n/config';
+
+const lang = getLangFromUrl(Astro.url);
+const en = lang === 'en';
+const T = (ja: string, e: string) => (en ? e : ja);
+const jp = !en && 'd9-jp';
+
+type Ride = 'chopper' | 'ebike' | 'moped';
+const RIDES: { v: Ride; t: string }[] = [{ v: 'chopper', t: 'CHOPPER' }, { v: 'ebike', t: 'E-BIKE' }, { v: 'moped', t: 'E-MOPED' }];
+const free = T('無料', 'Free');
+const full = T('実費の全額', 'Full cost');
+const cancel = cancelRows(lang);
+/** 「料金の50%」→「50%」（表の中は数字だけ大きく出す） */
+const pct = (s: string) => s.match(/\d+%/)?.[0] ?? s;
+
+const rides = RIDES.map((r) => {
+  const ch = r.v === 'chopper';
+  const rows = ch ? cancel.chopper : cancel.ebike;
+  return {
+    ...r, ch,
+    liability: ch || LIGHT_LIABILITY,
+    price: ch ? T(`1日 +${yen(X.chopperWaiverPerDay)}`, `+${yen(X.chopperWaiverPerDay)} a day`) : T(`1台 +${yen(r.v === 'moped' ? X.mopedWaiver : X.ebikeWaiver)}`, `+${yen(r.v === 'moped' ? X.mopedWaiver : X.ebikeWaiver)} per vehicle`),
+    repairNote: ch ? T(`1回 ${yen(X.chopperWaiverCap)} まで当店が負担します。超えた分はお客様のご負担です。`, `We cover up to ${yen(X.chopperWaiverCap)} per incident. You pay anything above that.`) : T('パンクも含みます。', 'Punctures included.'),
+    theft: ch ? full : T(`${yen(X.ebikeTheftMax)} まで`, `Up to ${yen(X.ebikeTheftMax)}`),
+    theftNote: ch ? '' : T('鍵をかけていた・鍵を返せる・警察に届けた、の3つがそろうときだけ。', 'Only if it was locked, you can return the key and you reported the theft to the police.'),
+    late: yen(ch ? X.chopperLatePer15min : X.ebikeLatePer15min),
+    gear: [
+      [T('ヘルメット', 'Helmet'), G.helmet], [T('グローブ', 'Gloves'), G.gloves], [T('スマホホルダー', 'Phone holder'), G.phoneHolder],
+      ...(ch ? [[T('シーシーバーバンド', 'Sissy bar strap'), G.sissyStrap], ['Meta Glasses', G.metaGlasses]] : []),
+    ] as [string, number][],
+    // [いつ, キャンセル料, 日付の変更, 日付の変更のマスを何行分にするか（0＝上の行に続く）]
+    table: rows.map((x, i) => ({
+      when: x[0], fee: pct(x[1]),
+      move: i === 0 ? free : ch ? (i === 1 ? T('1回だけ無料', 'Free once') : pct(x[1])) : T('2時間前まで 1回だけ無料', 'Free once, up to 2 hours before'),
+      span: ch ? [1, 2, 0, 1][i] : 1,
+    })),
+  };
+});
+const metaTitle = T('保険・免責補償・キャンセルのかんたん版｜BEETLE RIDER 鎌倉', 'Insurance, Damage Waiver & Cancellation in Short｜BEETLE RIDER Kamakura');
+const metaDesc = T('BEETLE RIDER の保険と免責補償、破損・盗難・返却の遅れのご負担、キャンセルと日付の変更を、乗り物ごとに短くまとめました。', 'What is insured, what you pay for damage, theft or a late return, and how to cancel or change your date at BEETLE RIDER.');
+---
+
+<BaseLayout title={metaTitle} description={metaDesc} activePage="legal" headerLogo="chopper" theme="paper">
+  <div class="d9-wrap rtm">
+    <h1 class:list={['d9-h1 rtm-h1', jp]}>{T('保険・免責補償・キャンセル', 'Insurance, damage and cancellation')}</h1>
+    <p class="rtm-ok">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12.500L10 18.500L20.500 6.500" fill="none" stroke="currentColor" stroke-width="3" /></svg>
+      <span>{T('この内容には、ご予約のお支払いの前に同意いただいています。', 'You already agreed to these terms before you paid for your booking.')}</span>
+    </p>
+    <Seg group="terms" label={T('乗り物', 'Ride')} items={RIDES} class="rtm-seg" data-seg-hash="chopper:chopper,e-bike:ebike,e-moped:moped" />
+
+    {rides.map((r) => (
+      <div class="rtm-pane" data-seg-group="terms" data-seg-panel={r.v}>
+        <p class="rtm-nm">{r.t}</p>
+
+        <section class="rtm-sec">
+          <h2 class:list={['d9-h2', jp]}>{T('保険', 'Insurance')}</h2>
+          <dl class="rtm-rows">
+            {r.liability && (
+              <div class="rtm-row"><dt>{T('相手のケガ・物損', 'Other people and their property')}</dt><dd class="rtm-v">{T('保険あり・無制限', 'Covered, no limit')}</dd></div>
+            )}
+            <div class="rtm-row"><dt>{T('ご自身のケガ・治療費', 'Your own injuries and medical costs')}</dt><dd class="rtm-v rtm-v--no">{T('保険の対象外', 'Not covered')}</dd></div>
+          </dl>
+        </section>
+
+        <section class="rtm-sec">
+          <h2 class:list={['d9-h2', jp]}>{T('免責補償', 'Damage waiver')}</h2>
+          <p class="d9-lead">{T('車両が壊れたとき・盗まれたときの、お客様のご負担です。', 'What you pay if the vehicle is damaged or stolen.')}</p>
+          <table class="rtm-w">
+            <thead><tr>
+              <th scope="col" class="rtm-w__on"><span class="rtm-w__h">{T('免責補償あり', 'With the waiver')}</span><span class="rtm-w__p">{r.price}</span></th>
+              <th scope="col"><span class="rtm-w__h">{T('免責補償なし', 'Without the waiver')}</span></th>
+            </tr></thead>
+            <tbody>
+              <tr class="rtm-w__k"><th scope="rowgroup" colspan="2">{T('修理代', 'Repairs')}</th></tr>
+              <tr>
+                <td><span class="rtm-big">{yen(0)}</span><small>{r.repairNote}</small></td>
+                <td><span class="rtm-v rtm-v--no">{full}</span></td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr class="rtm-w__k"><th scope="rowgroup" colspan="2">{T('盗難', 'Theft')}</th></tr>
+              <tr>
+                <td><span class:list={['rtm-v', r.ch && 'rtm-v--no']}>{r.theft}</span>{r.theftNote && <small>{r.theftNote}</small>}</td>
+                <td><span class="rtm-v rtm-v--no">{full}</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="rtm-warn">{T('飲酒運転・無免許運転・規約違反・契約者以外の運転のときは、保険も免責補償も使えません。', 'No insurance and no waiver if you ride after drinking, ride without a valid license, break these terms or let someone else ride.')}</p>
+        </section>
+
+        <section class="rtm-sec">
+          <h2 class:list={['d9-h2', jp]}>{T('追加でかかるお金', 'Extra costs')}</h2>
+          <dl class="rtm-rows">
+            <div class="rtm-row"><dt>{T('返却が遅れたとき', 'Late return')}</dt><dd class="rtm-v">{T(`15分ごと ${r.late}`, `${r.late} per 15 min`)}</dd>
+              <dd class="rtm-n">{T('延長料金は、24時間ごとに1日のレンタル料金（日帰りでいちばん長いプランの料金）までです。', 'For each 24 hours, extension fees are never more than a one-day rental (the price of our longest day plan).')}</dd></div>
+            {r.ch && <div class="rtm-row"><dt>{T('ガソリンが9割より少ないとき（一律）', 'Tank below 90% full (flat fee)')}</dt><dd class="rtm-v">{yen(X.chopperFuelFlat)}</dd></div>}
+          </dl>
+          {!r.ch && <p class="rtm-p">{T('E-BIKE・E-MOPEDは充電不要で返却可能です。', 'The E-BIKE and E-MOPED may be returned without being recharged.')}</p>}
+          <h3 class="rtm-h3">{T('貸出品が戻らない・壊れて使えないとき（1つ）', 'Gear lost or broken beyond use (each)')}</h3>
+          <dl class="rtm-rows rtm-rows--s">
+            {r.gear.map(([k, v]) => <div class="rtm-row"><dt>{k}</dt><dd class="rtm-v">{yen(v)}</dd></div>)}
+          </dl>
+        </section>
+
+        <section class="rtm-sec">
+          <h2 class:list={['d9-h2', jp]}>{T('キャンセルポリシー', 'Cancellation Policy')}</h2>
+          <table class="rtm-c">
+            <thead><tr><th scope="col">{T('いつ', 'When')}</th><th scope="col">{T('キャンセル料', 'Cancellation fee')}</th><th scope="col">{T('日付の変更', 'Date change')}</th></tr></thead>
+            <tbody>
+              {r.table.map((x) => (
+                <tr>
+                  <th scope="row" set:html={x.when} />
+                  <td><span class:list={['rtm-v', /%/.test(x.fee) && 'rtm-v--no']}>{x.fee}</span></td>
+                  {x.span > 0 && <td rowspan={x.span > 1 ? x.span : undefined}><span class:list={['rtm-v', /%/.test(x.move) && 'rtm-v--no', x.move.length > (en ? 14 : 7) && 'rtm-v--s']}>{x.move}</span></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="rtm-n">{T('%はレンタル料金に対する割合です。無料の回数や時間を過ぎた日付の変更には、キャンセル料と同じ率がかかります。', 'Percentages are of the rental fee. Beyond the free change, changing your date costs the same as cancelling.')}</p>
+        </section>
+
+        <section class="rtm-sec">
+          <h2 class:list={['d9-h2', jp]}>{T('雨・荒天のとき', 'Rain and severe weather')}</h2>
+          <ul class="rtm-list">
+            <li>{T('前日に、ご利用時間の半分以上が雨（降水確率60%以上）の予報が出たときは、受け取りの時刻まで無料で日付を変えられます。', 'Rain forecast the day before (60% or higher, for at least half of your rental time): change your date for free until pick-up.')}</li>
+            <li>{T('鎌倉市に警報が出た日は、当日でも無料で日付を変えるか、全額返金でキャンセルできます。', 'Weather warning for Kamakura: change your date for free or cancel for a full refund, even on the day.')}</li>
+            <li>{T('台風などの荒天で店を閉める日は、全額返金します。', 'If we close for a typhoon or other severe weather: full refund.')}</li>
+            {r.ch && <li>{T('荒天で店を閉める日が連泊の1日目か返却日にあたるときは、短くなった日の分を返金します。', 'Multi-day rentals: if we close on your first or last day, we refund the days you lose.')}</li>}
+          </ul>
+        </section>
+      </div>
+    ))}
+
+    <section class="rtm-sec">
+      <h2 class:list={['d9-h2', jp]}>{T('事故', 'Accident')}</h2>
+      <p class="rtm-p rtm-p--b">{T('事故が起きたら、必ず警察（110）と当店に連絡してください。', 'If you have an accident, call both the police (110) and our shop.')}</p>
+      <p class="rtm-tel"><a href="tel:110">110</a><a href={`tel:${STORE.telIntl}`}><small>BEETLE RIDER</small>{STORE.telShown}</a></p>
+    </section>
+
+    <p class="rtm-end"><D8Btn href={localePath('/important', lang) + '/'} block jp={!en}>{T('規約の全文を読む', 'Read the full terms')}</D8Btn></p>
+  </div>
+
+  <script>
+    // #chopper・#e-bike・#e-moped: 開いたときは Seg の data-seg-hash が選ぶ。ここは、開いたまま # が変わったときと、選び直したときに # をそろえる係（言葉を替えても同じ乗り物で開く）
+    const HASH: Record<string, string> = { chopper: '#chopper', ebike: '#e-bike', moped: '#e-moped' };
+    const btns = () => Array.from(document.querySelectorAll<HTMLButtonElement>('[data-seg="terms"] .d9-seg__b'));
+    const links = (h: string) => document.querySelectorAll<HTMLAnchorElement>('[data-loc] a[data-c]').forEach((a) => { a.hash = h; });
+    addEventListener('hashchange', () => btns().find((b) => HASH[b.value] === location.hash && b.getAttribute('aria-pressed') !== 'true')?.click());
+    document.addEventListener('d9:seg', (e) => {
+      const d = (e as CustomEvent).detail;
+      if (d.group !== 'terms') return;
+      if (location.hash !== HASH[d.value]) history.replaceState(history.state, '', HASH[d.value]);
+      links(HASH[d.value]);
+    });
+    if (Object.values(HASH).includes(location.hash)) links(location.hash);
+  </script>
+</BaseLayout>
+
+<style>
+  .rtm { max-width: calc(640px + var(--br-x) * 2); padding-top: 24px; padding-bottom: 56px; font-family: var(--br-font-b); color: var(--br-ink); }
+  :global(html[lang="ja"]) .rtm { font-family: var(--br-font-jp); word-break: auto-phrase; }
+  .rtm-h1 { font-size: 34px; overflow-wrap: break-word; }
+  .rtm-ok { display: flex; gap: 12px; align-items: center; margin: 18px 0 0; padding: 14px 16px; background: var(--br-navy); color: #fff; font-weight: 700; font-size: 16px; line-height: 1.5; text-wrap: balance; }
+  .rtm-ok svg { flex: none; }
+  .rtm-seg { margin-top: 20px; }
+  .rtm-seg :global(.d9-seg__b) { min-height: 56px; padding: 4px; font-weight: 800; font-size: 20px; }
+  .rtm-nm { display: none; }
+  :global(body:not(:has(.d9-seg.is-js))) .rtm-nm { display: block; margin: 40px 0 0; font: italic 800 34px/1 var(--br-font-d); color: var(--br-red); }
+
+  .rtm-sec { padding-top: 40px; }
+  .rtm-sec .d9-h2 { font-size: 28px; overflow-wrap: break-word; }
+  .rtm-sec .d9-h2.d9-jp { font-size: 23px; }
+  .rtm-h3 { margin: 24px 0 8px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+  .rtm-p { margin: 12px 0 0; font-size: 15px; line-height: 1.65; }
+  .rtm-p--b { font-weight: 700; text-wrap: balance; }
+  .rtm-n { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: var(--br-ink-2); }
+  small { display: block; font-size: 13px; font-weight: 400; line-height: 1.5; }
+
+  /* 答えの字: 数字と短い言葉を大きく。お客さんが払う・対象外は赤 */
+  .rtm-v { font-family: var(--br-font-d); font-weight: 800; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .rtm-v--no { color: var(--br-red); }
+  .rtm-v--s { font-size: 18px; }
+  .rtm-big { display: block; font-family: var(--br-font-d); font-weight: 800; font-size: 48px; line-height: 1; }
+
+  .rtm-rows { margin: 14px 0 0; border-top: 2px solid var(--br-ink); }
+  .rtm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--br-line); }
+  .rtm-row dt { font-size: 15px; font-weight: 600; line-height: 1.45; }
+  .rtm-row dd { margin: 0; }
+  .rtm-row > .rtm-v { max-width: 46vw; text-align: end; }
+  :global(html[lang="ja"]) .rtm-row > .rtm-v { max-width: none; font-size: 22px; white-space: nowrap; }
+  .rtm-row > .rtm-n { grid-column: 1 / -1; }
+  .rtm-rows--s { margin-top: 0; border-top-width: 1px; }
+  .rtm-rows--s .rtm-row { padding: 9px 0; }
+  .rtm-rows--s dt { font-weight: 400; }
+  .rtm-rows--s .rtm-v { font-size: 21px; }
+
+  /* 補償あり｜なし */
+  .rtm-w { width: 100%; margin: 16px 0 0; table-layout: fixed; border-collapse: collapse; box-shadow: inset 0 0 0 1px var(--br-line-2); }
+  .rtm-w th, .rtm-w td { padding: 0 12px; text-align: start; vertical-align: top; }
+  .rtm-w thead th { padding-block: 12px; border-bottom: 1px solid var(--br-line-2); }
+  .rtm-w thead .rtm-w__on { background: var(--br-ink); color: #fff; }
+  .rtm-w__h { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
+  .rtm-w__p { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; line-height: 1.3; }
+  .rtm-w__k th { padding-block: 14px 6px; font-size: 13px; font-weight: 700; color: var(--br-ink-2); }
+  .rtm-w tbody + tbody { border-top: 1px solid var(--br-line-2); }
+  .rtm-w td { padding-bottom: 16px; }
+  .rtm-w td + td { border-inline-start: 1px solid var(--br-line); }
+  .rtm-w td .rtm-v { display: block; padding-top: 4px; overflow-wrap: break-word; }
+  .rtm-w small { margin-top: 8px; }
+  .rtm-warn { margin: 16px 0 0; padding: 12px 14px; border: 2px solid var(--br-red); font-size: 15px; font-weight: 600; line-height: 1.55; }
+
+  /* キャンセルと日付の変更 */
+  .rtm-c { width: 100%; margin: 16px 0 0; table-layout: fixed; border-collapse: collapse; }
+  .rtm-c th, .rtm-c td { padding: 12px 10px 12px 0; padding-inline: 0 10px; text-align: start; vertical-align: middle; border-bottom: 1px solid var(--br-line); }
+  .rtm-c thead th { vertical-align: bottom; padding-top: 0; padding-bottom: 8px; border-bottom: 2px solid var(--br-ink); font-size: 13px; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
+  .rtm-c th:first-child { width: 40%; }
+  .rtm-c tbody th { font-size: 14px; font-weight: 600; line-height: 1.45; }
+  .rtm-c :is(th, td):nth-child(3) { padding-inline: 8px 0; }
+  :global(html[lang="ja"]) .rtm-c .rtm-v--s { font-size: 16px; line-height: 1.3; }
+  /* キリル文字とギリシャ文字は幅の広い字になる＝1語が列に収まる大きさに */
+  :global(html:is([lang="ru"], [lang="uk"], [lang="el"])) .rtm-c th:first-child { width: 34%; }
+  :global(html:is([lang="ru"], [lang="el"])) .rtm-c .rtm-v:not(.rtm-v--no) { font-size: min(17px, 4.5vw); line-height: 1.25; }
+  :global(html[lang="uk"]) .rtm-c .rtm-v:not(.rtm-v--no) { font-size: min(15px, 3.9vw); line-height: 1.3; }
+  .rtm-c tbody th :global(.nw) { display: block; font-weight: 400; color: var(--br-ink-2); }
+
+  .rtm-list { margin: 14px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--br-ink); }
+  .rtm-list li { padding: 12px 0; border-bottom: 1px solid var(--br-line); font-size: 15px; line-height: 1.6; }
+
+  .rtm-tel { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin: 16px 0 0; direction: ltr; }
+  .rtm-tel a { display: grid; place-content: center; justify-items: center; min-height: 64px; padding: 6px 8px; background: var(--br-ink); color: #fff; font: 800 26px/1.1 var(--br-font-d); text-decoration: none; }
+  .rtm-tel a:first-child { background: var(--br-red); font-size: 34px; }
+  .rtm-tel small { font: 700 13px/1.3 var(--br-font-d); letter-spacing: .04em; }
+  .rtm-end { margin: 32px 0 0; }
+</style>

@@ -92,6 +92,9 @@ export const extras = {
   ebikeTheftMax: 50000,         // E-BIKE・E-MOPED の免責補償を付けた人の盗難の負担の上限（鍵・鍵を返せる・警察）
 };
 
+/** 貸出品が戻らない・壊れて使えないときの弁償代（1つ・税込）。重要事項説明（legal/docs.ts）とかんたん版（RentalTermsPage）が読む */
+export const gearLoss = { helmet: 25000, gloves: 10000, phoneHolder: 10000, sissyStrap: 3000, metaGlasses: 80000 };
+
 /** d6 の部品が読む名前（E-MOPED）＝mopedPlans と同じ */
 export const emopedPlans = mopedPlans;
 
