@@ -84,3 +84,6 @@ export const walkText = (s: StoreInfo, lang: string): string =>
 /** 東京駅から電車で */
 export const trainText = (s: StoreInfo, lang: string): string =>
   lang === 'en' ? `${s.trainFromTokyoMin} min by train from Tokyo Station` : `東京駅から電車で${s.trainFromTokyoMin}分`;
+
+/** お客さん向けのメール（特商法・重要事項と同じ）。ASK の DM の下に出す（W349 の4） */
+export const STORE_MAIL = 'info@beetlerider.com';

@@ -6,7 +6,7 @@
  *   <LicenseCheck lang={lang} vehicle="chopper" />            vehicle＝そのページの乗り物（chopper・emoped。前の ride と同じ物）＝表の行が太くなり、ボタンの行き先もその乗り物
  *   <LicenseCheck lang={lang} vehicle="emoped" id="mopedLicense" headingAs="h3" />   同じページに2つ置くときは id を替える
  *   <LicenseCheck lang={lang} vehicle="chopper" short />     行き先・車両のページ: 表はその乗り物の1行だけ
- * 国の一覧＝licenseRules.ts と countries.ts の全部。名前は countryNative.json（英語・現地の言葉）。はじめは、選んだ通貨・言葉から当てた国を選んでおく（W252・lib/fxClient.ts の guessCountry）。国旗は public/assets/flags/
+ * 国の一覧＝licenseRules.ts と countries.ts の全部。名前は countryNative.json（英語・現地の言葉）。はじめは、選んだ通貨・言葉から当てた国を選んでおく（W252・lib/fxClient.ts の guessCountry）。英語のページだけは、国を押すまで答えを出さない（W349 の1: 英語はどの国の人も読む。国によって持ってくる書類が逆になる）。国旗は public/assets/flags/
  * 🔴 どの国・どの区分で乗れるかは src/data/licenseRules.ts のまま。ここで決まりを書き換えない。全部の国と地域が表にある（B71・12/24 TAKE「ちゃんと乗れる免許をどのくにでも説明して」）。「確かめます・DM で送って」の答えは作らない
  */
 import Picto from './Picto.astro';
@@ -136,7 +136,7 @@ const rowsOf = (k: string) => [
   </div>
 </section>
 <script>
-  import { guessCountry, licPick } from '../../lib/fxClient';
+  import { guessCountry, licPick, licPicked } from '../../lib/fxClient';
   document.querySelectorAll<HTMLElement>('[data-lc]').forEach((box) => {
     if (box.dataset.lcJs) return;
     box.dataset.lcJs = '1';
@@ -178,7 +178,8 @@ const rowsOf = (k: string) => [
     // W252: まだ押していない人には、言葉と通貨から当てた国の答えを出しておく（画面は動かさない）
     const auto = () => {
       if (touched) return;
-      const c = guessCountry(), b = btns.find((x) => x.dataset.cc === c), o = sel && [...sel.options].find((x) => x.dataset.cc === c);
+      // W349 の1: 英語のページは当てない。この訪問で前に押した国があるときだけ、その国の答えを出す
+      const c = document.documentElement.lang === 'en' ? licPicked() : guessCountry(), b = btns.find((x) => x.dataset.cc === c), o = sel && [...sel.options].find((x) => x.dataset.cc === c);
       btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       if (sel) { if (!b && o) o.selected = true; else sel.selectedIndex = 0; sel.parentElement?.classList.toggle('is-on', !b && !!o); }
       if (b) show(b.dataset.lcB || '', b.dataset.n || '', b.querySelector('img')?.getAttribute('src') || undefined, true);

@@ -6,6 +6,7 @@
  *   その下＝料金に含まれるもの6つ（W108）と、追加・別にかかるもの3つ（左右とも3段）。
  *   値段は prices.ts から（ここに数字を書かない）。JS が無いときは2日の値段と15日目からの式が見える。
  *   タンデムは「一部の車両」とだけ書く（W109）。免責補償は予約のときに付けてもらう（W110・当日の案内は書かない）。
+ *   下のバー（app/AppBar）: 選んだ時間・日数の名前と値段に替わり、行き先にも入る（W349 の2・E-BIKE の rideSwitch.ts の swapBar と同じ）
  * props: lang／bikes（車両の数）／bike（車両のページ＝その車両を選んだ状態で予約へ）／tandem（車両のページ: その車両が2人乗りできるか）／off（メンテナンス中＝押せない札にする）／at（data-book-at の頭）
  */
 import FxPick from '../d9/FxPick.astro';
@@ -53,7 +54,7 @@ const add = [
   <div class="cpp10__h"><h3>DAY RIDE</h3><p>{L('その日に返す', 'Back the same day')}</p></div>
   <ul class="cpp10__days">
     {chopperDay.map((p) => (
-      <li data-pick-h={p.hours}>
+      <li data-pick-h={p.hours} data-yen={yen(p.yen)}>
         <Btn {...tgt({ plan: 'chopper-day', hours: p.hours })} class={p.hours === 8 ? 'cpp10__c is-rec' : 'cpp10__c'} data-book-at={`${at}-day`} data-testid={bike && !off ? 'widget-book-button' : undefined}>
           <span class="cpp10__k"><b>{p.hours}</b> HOURS{p.hours === 8 && <em class="cpp10__tag">{L('おすすめ', 'BEST VALUE')}</em>}</span>
           <span class="cpp10__n">{notes[p.hours]}</span>
@@ -133,14 +134,36 @@ const add = [
       prev.disabled = sel.selectedIndex <= 0;
       next.disabled = sel.selectedIndex >= sel.options.length - 1;
     };
-    const go = (n: number) => { sel.selectedIndex = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + n)); paint(); };
+    // W349 の2: 選んだ時間・日数を、カードの赤い線と下のバー（値段の字・行き先）に出す。前はバーがいつも「FROM ¥28,000」で、6時間を選んでも8時間で予約の画面が開いた
+    const bar = document.querySelector<HTMLElement>('.app-bar');
+    const barP = bar?.querySelector<HTMLElement>('.d8-bar__t b'), barA = bar?.querySelector<HTMLAnchorElement>('a[href*="/book?"]');
+    const choose = (v: string) => {
+      const card = v === 'multi' ? null : box.querySelector<HTMLElement>(`[data-pick-h="${v}"]`);
+      const on = v === 'multi' ? box.querySelector('.cpp10__m') : card?.querySelector('.cpp10__c');
+      if (!on) return;
+      box.querySelectorAll('.cpp10__c, .cpp10__m').forEach((c) => c.classList.remove('is-rec', 'is-on'));
+      on.classList.add('is-rec', 'is-on');
+      if (!barP || !barA) return;
+      const t = document.getElementById('brT')!.dataset, long = Number(sel.value) >= cfg.from;
+      barP.textContent = card ? `${v} HOURS ${card.dataset.yen}` : ((long ? t.tBarx : t.tBar) || '').replace('{d}', sel.value).replace('{y}', q('[data-m-total]').textContent || '');
+      const u = new URL(barA.href), plan = card ? 'chopper-day' : 'chopper-multiday';
+      u.searchParams.delete(card ? 'days' : 'hours');
+      u.searchParams.set('plan', plan); u.searchParams.set(card ? 'hours' : 'days', card ? v : sel.value);
+      barA.href = u.toString(); barA.dataset.bookPlan = plan;
+      bar!.dataset.picked = '';   // せまい画面は、値段の字が長い分だけボタンの矢印を引っこめる（d9.css）
+    };
+    const go = (n: number) => { sel.selectedIndex = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + n)); paint(); choose('multi'); };
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
-    sel.addEventListener('change', paint);
+    sel.addEventListener('change', () => { paint(); choose('multi'); });
     paint();
     // W244（12/23 深夜）: ホームの値段から ?pick=<時間>（連泊は multi）で来たら、その値段を選んだ形（赤い線・赤いボタン）で見せる
     const want = new URLSearchParams(location.search).get('pick');
-    const on = want === 'multi' ? box.querySelector('.cpp10__m') : box.querySelector(`[data-pick-h="${want}"] .cpp10__c`);
-    if (want && on) { box.querySelectorAll('.cpp10__c').forEach((c) => c.classList.remove('is-rec')); on.classList.add('is-rec', 'is-on'); }
+    if (want) choose(want);
+    // 時間のカードは押すとすぐ予約の画面へ行く。「戻る」で帰ってきたら、押した時間を選んだ形にしておく
+    let tapped = '';
+    box.querySelectorAll<HTMLElement>('[data-pick-h]').forEach((li) => li.addEventListener('click', () => { tapped = li.dataset.pickH || ''; }));
+    box.querySelector('a.cpp10__b')?.addEventListener('click', () => { tapped = 'multi'; });
+    window.addEventListener('pageshow', (e) => { if (e.persisted && tapped) choose(tapped); });
   });
 </script>

@@ -16,6 +16,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TandemRules from '../../components/chopper/TandemRules.astro';
 import AppBar from '../app/AppBar.astro';
 import Ask from '../d9/Ask.astro';
+import { askRows, dm, tx } from '../../data/d4copy';
 import LicenseCheck from '../d9/LicenseCheck.astro';
 import Picto from '../d9/Picto.astro';
 import AppBook from '../app/AppBook.astro';
@@ -60,13 +61,16 @@ const extra = {
   closed: { key: 'closed', title: en ? 'Which days are you closed?' : '店が休みの日はいつですか？', content: en ? 'We are open from 10:00 to 18:00. Days we are closed are listed here and at the bottom of every page.' : '営業時間は 10:00〜18:00 です。店が休みの日は、ここと、全部のページのいちばん下に出しています。' },
   parking: { key: 'parking', title: en ? 'Can I park my car or motorcycle at the shop?' : '店に車やバイクを停められますか？', content: en ? 'We have no parking of our own. There are paid parking lots within a 2-minute walk.' : '専用の駐車場はありません。歩いて2分以内にコインパーキングがあります。' },
   charge: { key: 'charge', title: en ? 'Do I need to charge the battery?' : '充電は要りますか？', content: en ? 'No. You can return the e-bike or e-moped without charging it.' : '要りません。E-BIKE も E-MOPED も、充電しないで返せます。' },
+  // W349 の7（12/29）: 答えは特商法のページの「支払い方法」「予約成立時期」と ACCESS の「話せる言葉」にもう書いてある事だけ
+  pay: { key: 'pay', title: en ? 'How do I pay?' : '支払い方法は？', content: en ? 'By credit card, when you book on this website. Your booking is confirmed once you have paid. Extras you add at the shop and extension fees can be paid at the shop.' : '予約のときに、このサイトの予約画面でクレジットカードで払います。支払いが済むと、予約が確定します。店で足したオプションと延長料金は、店で払えます。' },
+  lang: { key: 'lang', title: en ? 'Do you speak English?' : '英語は通じますか？', content: en ? 'Yes. We speak English and Japanese at the shop.' : 'はい。店では日本語と英語で話せます。' },
 };
-chopperFaq.push(extra.closed, extra.parking);
-ebikeFaq.push(extra.charge, extra.closed, extra.parking);
+chopperFaq.push(extra.closed, extra.parking, extra.pay, extra.lang);
+ebikeFaq.push(extra.charge, extra.closed, extra.parking, extra.pay, extra.lang);
 // 探すときの言いかえ（画面には出ない）。答えの字に無い言葉でも、その質問が出るように
 const WORDS: Record<string, string> = en
-  ? { license: 'permit idp age', alcohol: 'drink drunk beer', weather: 'rain storm wind typhoon snow refund', checkin: 'late arrive time meeting', equipment: 'helmet gloves gear rental', clothing: 'clothes wear shoes jacket cold', fuel: 'gas gasoline petrol premium', toll: 'highway expressway etc', insurance: 'insurance accident crash damage theft waiver deposit', tandem: 'kids child children passenger two people', luggage: 'bag bags suitcase storage locker', extension: 'late overtime extend', cancel: 'refund change date', helmet: 'gear gloves', closed: 'holiday holidays new year open hours', parking: 'park car', charge: 'battery charging power' }
-  : { license: '国際免許 IDP 年齢 何歳', alcohol: 'お酒 飲み', weather: '雨 台風 雪 天気 返金', checkin: '遅刻 待ち合わせ 何時', equipment: 'グローブ 手袋 装備', clothing: '服 靴 寒い', fuel: 'ガソリン 給油 ガソリンスタンド', toll: '高速 首都高 ETC 料金所', insurance: '保険 事故 けが 傷 盗難 保証 補償 転倒', tandem: '子ども 子供 こども 2人乗り 二人乗り 後ろ', luggage: '荷物 スーツケース ロッカー', extension: '延長 遅れ', cancel: 'キャンセル 取り消し 返金 日付 変更', helmet: '手袋 グローブ 装備', closed: '年末 年始 年末年始 正月 定休日 休業 休み 営業日', parking: '駐車 駐車場 停める 駐輪', charge: '充電 バッテリー 電池' };
+  ? { license: 'permit idp age', alcohol: 'drink drunk beer', weather: 'rain storm wind typhoon snow refund', checkin: 'late arrive time meeting', equipment: 'helmet gloves gear rental', clothing: 'clothes wear shoes jacket cold', fuel: 'gas gasoline petrol premium', toll: 'highway expressway etc', insurance: 'insurance accident crash damage theft waiver deposit', tandem: 'kids child children passenger two people', luggage: 'bag bags suitcase storage locker', extension: 'late overtime extend', cancel: 'refund change date', helmet: 'gear gloves', closed: 'holiday holidays new year open hours', parking: 'park car', charge: 'battery charging power', pay: 'payment credit card cash', lang: 'language japanese staff' }
+  : { license: '国際免許 IDP 年齢 何歳', alcohol: 'お酒 飲み', weather: '雨 台風 雪 天気 返金', checkin: '遅刻 待ち合わせ 何時', equipment: 'グローブ 手袋 装備', clothing: '服 靴 寒い', fuel: 'ガソリン 給油 ガソリンスタンド', toll: '高速 首都高 ETC 料金所', insurance: '保険 事故 けが 傷 盗難 保証 補償 転倒', tandem: '子ども 子供 こども 2人乗り 二人乗り 後ろ', luggage: '荷物 スーツケース ロッカー', extension: '延長 遅れ', cancel: 'キャンセル 取り消し 返金 日付 変更', helmet: '手袋 グローブ 装備', closed: '年末 年始 年末年始 正月 定休日 休業 休み 営業日', parking: '駐車 駐車場 停める 駐輪', charge: '充電 バッテリー 電池', pay: 'お支払い 支払う 決済 クレカ カード 現金', lang: '英語 言葉 言語 外国語 english' };
 // 出すときだけダッシュを外す（共通の部品 ../text/noDash）
 const noDash = (s: string) => noDashFor(s, lang);
 // 答えの段落（<br><br> で区切る）
@@ -76,8 +80,8 @@ const paras = (html: string) => noDash(html).split(BR2).map(trimBr).filter(Boole
 
 // 質問の種類（前のまま）
 const CAT: Record<'chopper' | 'ebike', Record<string, string>> = {
-  chopper: { license: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money', guided: 'rule', closed: 'day', parking: 'day' },
-  ebike: { license: 'rule', tandem: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', helmet: 'gear', insurance: 'money', extension: 'money', cancel: 'money', charge: 'day', closed: 'day', parking: 'day' },
+  chopper: { license: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', equipment: 'gear', clothing: 'gear', tandem: 'gear', fuel: 'road', toll: 'road', insurance: 'money', extension: 'money', cancel: 'money', guided: 'rule', closed: 'day', parking: 'day', pay: 'money', lang: 'day' },
+  ebike: { license: 'rule', tandem: 'rule', alcohol: 'rule', weather: 'day', checkin: 'day', luggage: 'day', helmet: 'gear', insurance: 'money', extension: 'money', cancel: 'money', charge: 'day', closed: 'day', parking: 'day', pay: 'money', lang: 'day' },
 };
 const CATS: [string, string][] = en
   ? [['all', 'ALL'], ['rule', 'LICENSE & RULES'], ['day', 'ON THE DAY'], ['gear', 'GEAR'], ['road', 'ON THE ROAD'], ['money', 'MONEY']]
@@ -132,8 +136,8 @@ const chopperOpen = vehiclesRaw.some((v) => !v.closedAt && (v.status?.[0] || 'ac
 const pE = yen(fromYen.ebike);
 
 const UI = en
-  ? { seg: 'Ride', search: 'Search questions', cats: 'Question type', none: 'No questions match that word. Message us on Instagram below.', facts: 'KEY FACTS' }
-  : { seg: '乗り物', search: '質問を探す', cats: '質問の種類', none: 'その言葉に合う質問は見つかりませんでした。下の Instagram の DM から聞いてください。', facts: '要点' };
+  ? { seg: 'Ride', search: 'Search questions', cats: 'Question type', none: 'No questions match that word. Message us on Instagram.', facts: 'KEY FACTS' }
+  : { seg: '乗り物', search: '質問を探す', cats: '質問の種類', none: 'その言葉に合う質問は見つかりませんでした。Instagram の DM で聞いてください。', facts: '要点' };
 
 const metaTitle = en ? 'FAQ: Chopper & E-Bike Rental｜BEETLE RIDER Kamakura' : 'よくある質問（FAQ）｜BEETLE RIDER 鎌倉';
 const metaDesc = en
@@ -198,7 +202,10 @@ const faqSchema = {
                 </details>
               ))}
             </div>
-            <p class="d8-body fq8-none" data-none hidden>{UI.none}</p>
+            <div class="fq8-none" data-none hidden>
+              <p class="d8-body">{UI.none}</p>
+              <a class="d9-ask__b" href={dm[p.name].url} target="_blank" rel="noopener" aria-label={`${p.name === 'chopper' ? 'CHOPPER' : 'E-BIKE'} ${dm[p.name].handle} (Instagram DM)`}>{tx(p.name === 'chopper' ? askRows.dmChopper : askRows.dmEbike, lang)}<span aria-hidden="true">↗</span></a>
+            </div>
             <button type="button" class="fq8-other" data-other hidden>{p.name === 'chopper' ? (en ? 'See the answers on the E-BIKE side' : 'E-BIKE の側にある答えを見る') : (en ? 'See the answers on the CHOPPER side' : 'CHOPPER の側にある答えを見る')} <span data-other-n></span></button>
           </div>
         </div>
@@ -372,6 +379,7 @@ const faqSchema = {
   .fq8-q :global(.d8-det__a p:last-child) { margin-bottom: 0; }
   .fq8-q :global(.d8-det__a strong) { color: var(--d8-ink); }
   .fq8-none { padding: 20px 0; }
+  .fq8-none .d9-ask__b { margin-top: 12px; }
   .fq8-other { display: block; min-height: 48px; margin: 12px 0; padding: 0; border: 0; background: none; color: var(--br-red); font-family: var(--d8-font-b); font-weight: 700; font-size: 16px; text-align: start; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .fq8-other[hidden] { display: none; }
 
