@@ -54,6 +54,13 @@ const cur = list.find((l) => l.code === lang)!;
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]'); const base = curs[0]?.dataset.cur;
     if (a instanceof HTMLAnchorElement && base && a.href.startsWith(base)) { const u = new URL(a.href), lic = licPicked(); if (Object.keys(rates).length) u.searchParams.set('cur', currency()); if (lic) u.searchParams.set('lic', lic); a.href = u.href; }
   }, true);
+  // 速さ（12/29）: 言語の名前の字体（キリル・ベトナム・中欧）は、ボタンに指やマウスが触れた時に読み始める（前は全部のページが最初に読んでいた）
+  const warm = (e: Event) => {
+    if (!(e.target as Element).closest?.('.d9-loc__b')) return;
+    ['pointerover', 'pointerdown', 'focusin'].forEach((n) => document.removeEventListener(n, warm));
+    document.fonts?.load('600 14px "Libre Franklin"', 'РệČ').catch(() => {});
+  };
+  ['pointerover', 'pointerdown', 'focusin'].forEach((n) => document.addEventListener(n, warm, { passive: true }));
   // 外を押す・Esc で閉じる
   const all = () => Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-loc][open]'));
   document.addEventListener('click', (e) => all().forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));

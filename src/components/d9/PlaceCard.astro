@@ -11,9 +11,12 @@
  *   has-big の並びは、枚数＋big の数が3の倍数になるように入れる（欠けたマスを作らない）。768〜1023px は最後の1枚も横いっぱい（小さいカードが奇数のとき）
  * 🔴 他社のバイクが写る写真（fuji_bike・moto_mtn・moto_road）は値段・車両の名前・予約のボタンと同じカードに置かない
  */
+import { rs } from '../../lib/rs';
 interface Meta { i?: string; t: string; }
 interface Props { size?: 'pl' | 'pm' | 'pw'; href?: string; src: string; srcset?: string; pos?: string; sizes?: string; alt?: string; name: string; jp?: boolean; desc?: string; time?: string; ig?: string; plan?: string; meta?: Meta[]; below?: string; eager?: boolean; big?: boolean; tall?: boolean; tag?: 'li' | 'div'; class?: string; [key: string]: any; }
-const { size: _size, href, src, srcset, pos, sizes, alt = '', name, jp = false, desc, time, ig, plan, meta = [], below, eager = false, big = false, tall = false, tag = 'li', class: klass, ...rest } = Astro.props;
+const { size: _size, href, src, srcset: set0, pos, sizes, alt = '', name, jp = false, desc, time, ig, plan, meta = [], below, eager = false, big = false, tall = false, tag = 'li', class: klass, ...rest } = Astro.props;
+// 速さ（12/29）: srcset を渡していない写真も、小さい写し（_r）があれば画面に合う物を読む（首都高 356KB・店 233KB をスマホにも送っていた）
+const srcset = set0 ?? rs(src, undefined, tall ? 0.8 : big ? 1 : 1.33);
 const Wrap = tag;
 const Inner = href ? 'a' : 'div';
 const sz = sizes ?? '(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw';

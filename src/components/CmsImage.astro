@@ -20,6 +20,7 @@
  * 注意(deploy当日): astro:assets のremote画像はビルド時に各URLをfetchする。
  *  microCMS APIが生きている状態で `npm run build` が通ることを必ず確認すること。
  */
+import { existsSync } from 'node:fs';
 import { Image } from 'astro:assets';
 
 interface Props {
@@ -56,14 +57,17 @@ const height =
 const bike = cleanSrc.startsWith('/assets/bikes/') ? cleanSrc.replace(/@\d+\.webp$/, '') : '';
 /** W221: 管理画面から上げた車両の写真（{予約システム}/fleet-photo/<id>/1920）。同じ3サイズがある */
 const up = /\/fleet-photo\/[^/]+\/1920$/.test(cleanSrc) ? cleanSrc.replace(/1920$/, '') : '';
-const bikeSizes = width <= 200 ? '110px' : width >= 1600 ? '(min-width: 1024px) 900px, 135vw' : '(min-width: 1024px) 720px, 130vw';
+// 速さ（12/29）: スマホ（3倍の画面）には 1280 の写しを選ばせる。前はどのスマホも 1920（1枚 270〜530KB）を読んでいた。
+//   枠は横いっぱい・4:3 で、3:2 の写真を切って見せる＝要る幅は画面の幅の 1.12 倍。3倍の画面は 0.96 倍と書いて 1280 で止める（390px で要る画素 1317 に 1280）
+const mid = bike && existsSync(`public${bike}@1280.webp`) ? `, ${bike}@1280.webp 1280w` : '';
+const bikeSizes = width <= 200 ? '110px' : width >= 1600 ? '(min-width: 1024px) 900px, (min-width: 481px) 135vw, (min-resolution: 2.5dppx) 96vw, 112vw' : '(min-width: 1024px) 720px, 130vw';
 ---
 
 {
   up ? (
     <img src={`${up}960`} srcset={`${up}480 480w, ${up}960 960w, ${up}1920 1920w`} sizes={bikeSizes} width={width} height={height ?? Math.round(width / 1.5)} alt={alt} class={className} loading={loading} decoding="async" />
   ) : bike ? (
-    <img src={`${bike}@960.webp`} srcset={`${bike}@480.webp 480w, ${bike}@960.webp 960w, ${bike}@1920.webp 1920w`} sizes={bikeSizes} width={width} height={height ?? Math.round(width / 1.5)} alt={alt} class={className} loading={loading} decoding="async" />
+    <img src={`${bike}@960.webp`} srcset={`${bike}@480.webp 480w, ${bike}@960.webp 960w${mid}, ${bike}@1920.webp 1920w`} sizes={bikeSizes} width={width} height={height ?? Math.round(width / 1.5)} alt={alt} class={className} loading={loading} fetchpriority={loading === 'eager' ? 'high' : undefined} decoding="async" />
   ) : height !== undefined ? (
     <Image
       src={cleanSrc}

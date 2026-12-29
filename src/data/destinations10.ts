@@ -11,7 +11,7 @@
 import { rs } from '../lib/rs';
 type T = { ja: string; en: string };
 export type DestId = 'hakone' | 'fuji' | 'nightrun' | 'yokohama' | 'daikoku' | 'enoshima' | 'zushihayama' | 'yokosuka' | 'shimoda' | 'odawara' | 'atami' | 'miura' | 'kamakura' | 'hokokuji' | 'komachi' | 'eishoji' | 'zeniarai' | 'engakuji' | 'inamura' | 'hachimangu' | 'daibutsu' | 'hasedera' | 'yuigahama' | 'crossing' | 'kenchoji' | 'meigetsuin' | 'shichiri';
-interface Photo { src: string; srcset?: string; pos: string; alt: T; cap?: T }
+interface Photo { src: string; srcset?: string; sizes?: string; pos: string; alt: T; cap?: T }
 export interface Dest10 {
   /** places10.ts の id（名前・時間・値段のカード） */
   place: string;
@@ -48,7 +48,7 @@ const destp = (n: string) => ({ src: `/assets/dest/${n}.webp`, srcset: `/assets/
 const route = (n: string) => ({ src: `/assets/route/${n}.webp`, srcset: rs(`/assets/route/${n}.webp`) });
 const d9 = (n: string) => ({ src: `/assets/d9/dest/${n}.webp`, srcset: `/assets/d9/dest/${n}.webp 800w, /assets/d9/dest/${n}@1600.webp 1600w` });
 const run = (n: string) => ({ src: `/assets/after-run/d8/${n}.webp`, srcset: `/assets/after-run/d8/${n}-800.webp 800w, /assets/after-run/d8/${n}.webp 1600w` });
-const promo = (n: string) => ({ src: `/assets/chopper/promo/${n}.webp` });
+const promo = (n: string) => ({ src: `/assets/chopper/promo/${n}.webp`, srcset: rs(`/assets/chopper/promo/${n}.webp`, undefined, 1.5) });
 
 const start: { t: T; s: T } = { t: { ja: '鎌倉', en: 'Kamakura' }, s: { ja: '店を出発', en: 'Leave the shop' } };
 const FUEL = { i: 'fuel', t: { ja: 'ガソリン', en: 'Fuel' }, d: { ja: 'タンクは小さい（6〜8.5L）。こまめに入れます。', en: 'Small tank (6 to 8.5 L). Fill up often.' }, w: { ja: 'ハイオクだけ（ノズルの文字を見る）。', en: 'High-octane only: look for the word ハイオク.' }, to: 'fuel' as const };
@@ -155,7 +155,7 @@ export const dest10: Record<DestId, Dest10> = {
       ja: '日が落ちてからが本番です。みなとみらいの光を背にベイブリッジを渡り、ビルの谷間を縫う C1、汐留の高架へ。夜の東京を、自分のペースで走ります。',
       en: 'It starts when the sun goes down. Cross the Bay Bridge with the lights of Minato Mirai behind you, then follow the C1 loop between the towers and the elevated curves of Shiodome. Tokyo at night, at your own pace.',
     },
-    hero: { ...promo('SHUTOKO_NIGHT'), pos: '50% 38%', alt: { ja: '夜の首都高と東京のビル', en: 'The Shuto Expressway at night' } },
+    hero: { ...promo('SHUTOKO_NIGHT'), sizes: '(max-width: 767px) and (min-resolution: 2.5dppx) 68vw, 100vw', pos: '50% 38%', alt: { ja: '夜の首都高と東京のビル', en: 'The Shuto Expressway at night' } },
     facts: [
       { i: 'road', t: { ja: '鎌倉から横浜を通って C1 まで約60km', en: 'Kamakura to Yokohama to the C1: about 60km' } },
       { i: 'toll', t: { ja: '車両に ETC はありません。料金所は緑の「一般」のレーンで、現金かカードで払います。', en: 'The bikes have no ETC. Use the GREEN 一般 (General) lane and pay by cash or card.' } },

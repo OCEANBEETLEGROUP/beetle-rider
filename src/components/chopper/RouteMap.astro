@@ -23,6 +23,7 @@ import { getLangFromUrl, localePath } from '../../i18n/config';
 import { allPlaces, ebikeMap } from '../../data/places10';
 import townPc from './town-geo-pc.svg?raw';
 import townM from './town-geo-m.svg?raw';
+import { splitGeo } from './townGeo';
 import roadPc from './road-pc.svg?raw';
 import roadM from './road-m.svg?raw';
 
@@ -47,7 +48,7 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
 <div class="r4-road" data-r4-road>
   <figure class="r4-fig app-map" id="destMap">
     {/* MAP:START */}
-    {town ? <Fragment><Fragment set:html={fill(townPc)} /><Fragment set:html={fill(townM)} /></Fragment> : <Fragment><Fragment set:html={fill(roadPc)} /><Fragment set:html={fill(roadM)} /></Fragment>}
+    {town ? <Fragment><Fragment set:html={fill(splitGeo(townPc, 'town-pc').html)} /><Fragment set:html={fill(splitGeo(townM, 'town-m').html)} /></Fragment> : <Fragment><Fragment set:html={fill(roadPc)} /><Fragment set:html={fill(roadM)} /></Fragment>}
     {/* MAP:END */}
     <a class="r4-pop" id="r4Pop" href={to[pins[0].g!].href} hidden tabindex="-1" aria-hidden="true">
       <span class="r4-pop__ph"><img alt="" width="600" height="400" decoding="async" /></span>
@@ -67,6 +68,16 @@ const fill = (svg: string) => (pins.reduce((t, p) => t.replace(`__HREF_${p.g}__`
   (() => {
     const fig = document.getElementById('destMap');
     if (!fig) return;
+    // 速さ（12/29・townGeo.ts）: 町の地図の細かい道と丘の線は別のファイル。見えている方（PC かスマホ）だけ、ページを読み終えて手が空いたとき／地図が近づいたとき（早い方）につなぐ
+    const geo = () => fig.querySelectorAll<SVGUseElement>('use[data-geo]').forEach((u) => { if (getComputedStyle(u.ownerSVGElement!).display === 'none') return; u.setAttribute('href', u.dataset.geo!); u.removeAttribute('data-geo'); });
+    if (fig.querySelector('use[data-geo]')) {
+      const near = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near!.disconnect(); geo(); } }, { rootMargin: '1200px 0px' }) : null;
+      if (near) near.observe(fig); else geo();
+      const idle = () => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200)))(geo, { timeout: 2000 });
+      if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+      document.addEventListener('br:finish', geo); addEventListener('beforeprint', geo);
+      addEventListener('resize', geo);   // 画面を回す・窓の幅を替えて、もう片方の地図になったとき（切り替わる幅はページで違う: E-BIKE は 700px）
+    }
     const html = document.documentElement;
     const level = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : parseInt(html.getAttribute('data-motion') || '2', 10) || 0;
     let timer = 0;

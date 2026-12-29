@@ -18,6 +18,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { getLangFromUrl, localePath } from '../../i18n/config';
 import { noDash, splitDash } from '../text/noDash';
+import { rs } from '../../lib/rs';
 import { coverStyle } from '../info/journalCover';   // 縦長の表紙の見せる位置（2026-12-02 点検の直し。顔が切れる写真だけ）
 
 const lang = getLangFromUrl(Astro.url);
@@ -74,7 +75,7 @@ import AppEvent from '../app/AppEvent.astro';
         {posts.map((p, i) => { const T = splitT(p.data.title); const C = chunks(T.main); return (
           <a href={localePath('/journal/' + slugOf(p.id), lang)} data-product={p.data.product} class="ji-card app-in" style={`--app-i:${i % 3}`}>
             <span class="ji-card__photo">
-              <img src={p.data.cover} alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading={i < 3 ? 'eager' : 'lazy'} style={coverStyle(p.data.cover)} />
+              <img src={p.data.cover} srcset={rs(p.data.cover, undefined, 0.8)} sizes="(min-width: 1280px) 264px, (min-width: 1024px) 32vw, (min-width: 768px) 50vw, 112px" alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading={i < 3 ? 'eager' : 'lazy'} style={coverStyle(p.data.cover)} />
             </span>
             <span class="ji-card__in">
               <span class="ji-card__meta">

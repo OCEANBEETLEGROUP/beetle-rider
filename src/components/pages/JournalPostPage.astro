@@ -24,6 +24,7 @@ import { localePath } from '../../i18n/config';
 import { t } from '../../i18n/index';
 import { getVehicles } from '../../lib/microcms';
 import { splitDash } from '../text/noDash';
+import { rs } from '../../lib/rs';
 import { coverStyle } from '../info/journalCover';   // 縦長の表紙の見せる位置（2026-12-02 点検の直し。顔が切れる写真だけ）
 
 interface Props {
@@ -116,7 +117,7 @@ const both = prod !== 'ebike' && prod !== 'chopper';
     {/* 表紙の写真 */}
     <div class="d8-wrap jp-cover">
       <div class="jp-cover__photo">
-        <img src={entry.data.cover} alt={TT.sub ? `${TT.main} ${TT.sub}` : TT.main} loading="eager" style={coverStyle(entry.data.cover)} />
+        <img src={entry.data.cover} srcset={rs(entry.data.cover, undefined, 1.5)} sizes="(min-width: 1200px) 1120px, 100vw" fetchpriority="high" alt={TT.sub ? `${TT.main} ${TT.sub}` : TT.main} loading="eager" style={coverStyle(entry.data.cover)} />
       </div>
     </div>
 
@@ -175,7 +176,7 @@ const both = prod !== 'ebike' && prod !== 'chopper';
           {more.map((p) => { const T = splitT(p.data.title); return (
             <a href={localePath('/journal/' + slugOf(p.id), lang)} class="jp-card">
               <span class="jp-card__photo">
-                <img src={p.data.cover} alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading="lazy" style={coverStyle(p.data.cover)} />
+                <img src={p.data.cover} srcset={rs(p.data.cover, undefined, 0.8)} sizes="(min-width: 1200px) 360px, (min-width: 768px) 33vw, 112px" alt={T.sub ? `${T.main} ${T.sub}` : T.main} loading="lazy" style={coverStyle(p.data.cover)} />
               </span>
               <span class="jp-card__in">
                 <span class="jp-card__meta">

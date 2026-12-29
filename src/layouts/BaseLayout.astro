@@ -60,6 +60,8 @@ interface Props {
    * 第2波の係がページを紙の地に組み直したら、そのページで theme="paper" を渡す（ここの表に足してもよい）。BEETLE RUN は 'deep' のまま
    */
   theme?: 'paper' | 'deep';
+  /** Google の明朝を読むページだけ渡す: 'thin'＝細い明朝（Noto Serif JP 300）だけ／'all'＝Zen Old Mincho も */
+  serif?: 'thin' | 'all';
   /** false = hreflang を出さない（まだ表に出していないページ・W283） */
   hreflang?: boolean;
 }
@@ -75,6 +77,7 @@ const {
   noindex = false,
   theme: themeProp,
   hreflang = true,
+  serif,
 } = Astro.props;
 
 // d8: 紙の地のページ（言語の /en を外した道）。ここに無いページは前の深い赤茶の地（t-deep）
@@ -82,6 +85,21 @@ const PAPER_PATHS = ['/', '/chopper/', '/ebike/', '/d8-kit/', '/d9-kit/'];
 const pathNoLang = (Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/').replace(/\/?$/, '/');
 const theme: 'paper' | 'deep' = themeProp ?? (PAPER_PATHS.includes(pathNoLang) ? 'paper' : 'deep');
 const themeClass = theme === 'paper' ? 't-paper' : 't-deep';
+
+// 速さ（12/29）: 明朝の CSS（2つの家族で 115KB）は全ページが読んでいたが、使っているのは E-BIKE の「鎌倉散策」と BEETLE RUN だけ（125ページを数えた）。ほかのページでは読まない。
+//   🔴 --font-serif-jp・--font-serif-thin の字を新しいページに出すときは、そのページで serif を渡す（渡さないと iPhone・Mac は端末の明朝、Windows・Android は別の明朝になる）
+const serifHref = !serif ? '' : serif === 'all'
+  ? 'https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap'
+  : 'https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300&display=swap';   // &text= で字を絞ると、縦書きの字が横に 2px ずれる（12/29）＝絞らない
+// 速さ（12/29）: 次に開きそうなページの HTML を先に取っておく（Chrome・Edge と新しい Safari。知らないブラウザは読み飛ばす）。
+//   prefetch だけ＝HTML を取るだけで、中の script は動かない＝gtag の表示の数・Cookie の決まりは変わらない（prerender は使わない）。
+//   外す物: 外のサイト（予約の画面も）・? の付いたリンク（言語の切り替え ?lang= はクッキーを書いて飛ばす）・ファイル・別のタブで開く物
+//   🔴 ? は href_matches で外さない（'/*\\?*' は ? の無いリンクにも当たり、1つも先読みしなくなる・12/29 に実機で確かめた）
+const speculation = JSON.stringify({ prefetch: [{ source: 'document', eagerness: 'moderate', where: { and: [
+  { href_matches: '/*' },
+  { not: { href_matches: '/assets/*' } },
+  { not: { selector_matches: '[href*="?"], [hreflang], [download], [target="_blank"], [rel~="nofollow"]' } },
+] } }] });
 
 const altUrl = alternateUrl(Astro.url);
 const altLang = lang === 'ja' ? 'en' : 'ja';
@@ -350,8 +368,8 @@ const websiteLd = {
   {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
   {/* Fonts (non-blocking) */}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {serifHref && <link rel="preconnect" href="https://fonts.googleapis.com">}
+  {serifHref && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>}
   {/* 字体は EC（oceanbeetle.com）と同じ組み（2026-11-29）。題＝Barlow Condensed（別の字に化けてから変わるのを防ぐため display=block）／
        本文＝Libre Franklin／明朝の漢字＝Zen Old Mincho／細い明朝＝端末の Hiragino Mincho、無ければ Noto Serif JP 300（本番の語りの文の字・11/30 TAKE）／
        手書きの字体とかすれた英字の字体は 4回目（2026-12-04）に読み込みを外した（BEETLE RUN の特設ページとその帯は、自分の中で字体を読む）。
@@ -359,12 +377,13 @@ const websiteLd = {
   {/* 5回目（2026-12-08）: 地図の地名の字体 League Gothic を足した（EC の地図と同じ字。TAKE「フォントも合わせて」。変数は global.css の --font-map） */}
   {/* 遅さ2（2026-12-22）: Barlow Condensed・League Gothic・Libre Franklin は自分で配る（src/styles/fonts-gf.css・同じ字体・同じ font-display）。
        前の <link rel="stylesheet" href="…Barlow+Condensed…&display=block"> は描くのを止める別のドメインの CSS だった＝外した。
-       最初の画面で使う3つのファイル（Barlow 700・800 斜体・Libre Franklin。どれも latin）を先に読む。日本語の字体は今までどおり Google から（描くのを止めない読み方） */}
+       最初の画面で使う3つのファイル（Barlow 700・800 斜体・Libre Franklin。どれも latin）を先に読む。日本語の明朝は、使うページだけ Google から（serif・描くのを止めない読み方・12/29） */}
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gf/barlowcondensed_v13_HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrf3fmu4kGQLhExw.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gf/barlowcondensed_v13_HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3bWuYMBYro.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gf/librefranklin_v20_jizDREVItHgc8qDIbSTKq4XkRiUf2zcZiVbJ.woff2">
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700;900&family=Noto+Serif+JP:wght@300&display=swap" rel="stylesheet"></noscript>
+  {serifHref && <link href={serifHref} rel="stylesheet" media="print" onload="this.media='all'">}
+  {serifHref && <noscript><link href={serifHref} rel="stylesheet"></noscript>}
+  <script is:inline type="speculationrules" set:html={speculation} />
   {/* ページだけで使う head 要素（特設ページの字体など） */}
   <slot name="head" />
 </head>

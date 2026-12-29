@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """車両の写真を元の写真（Drive）から作る（12/23 夜・TAKE「他の車両画像も画質荒いから、使うならドライブのしゃしんから」）。
 使い方: python3 -I scripts/build_bike_photos.py <元の写真のフォルダ（中に one/ indigo/ …）>
-出力: public/assets/bikes/<slug>-<n>@480|960|1920.webp（n=1 が表紙）と <slug>-og.jpg、src/data/bikePhotos.json（枚数と比）
+出力: public/assets/bikes/<slug>-<n>@480|960|1280|1920.webp（n=1 が表紙）と <slug>-og.jpg、src/data/bikePhotos.json（枚数と比）
 元の置き場所: 会社の Drive OB_BEETLERIDER/CHOPPER/レンタル車両写真（one_update・indigo_update・hellfire・Newseat_Coke・新車両ハープん＝VISION・Shogun_newseat・Miles）。RILEY は microCMS の 3500px"""
 import json, os, sys
 from PIL import Image, ImageOps
@@ -23,7 +23,7 @@ for slug, names in PICK.items():
     for k, nm in enumerate(names, 1):
         im = ImageOps.exif_transpose(Image.open(f'{SRC}/{slug}/{nm}.jpg')).convert('RGB')
         assert im.width > im.height, (slug, nm, '縦の写真は使わない')
-        for w, q in ((480, 82), (960, 84), (1920, 82)):
+        for w, q in ((480, 82), (960, 84), (1280, 82), (1920, 82)):
             im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{OUT}/{slug}-{k}@{w}.webp', quality=q, method=6)
         if k == 1:
             ImageOps.fit(im, (1200, 630), Image.LANCZOS, centering=(.5, .62)).save(f'{OUT}/{slug}-og.jpg', quality=86)
