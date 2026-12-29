@@ -1,12 +1,72 @@
-{/* 読み込みの幕（OCEANBEETLE のロゴを深い赤の上に出す幕）は 遅さ2（2026-12-22）で外した。
-    なぜ: 幕が DOMContentLoaded＋0.35 秒＋0.5 秒のフェードのあいだ最初の絵を隠し、Lighthouse（スマホ）の LCP の 3〜4 秒が描くまでの待ちだった
-    （~/brdesign_work/1221night/NOTES.md の「### 速さ」「### 遅さ2」）。
-    幕が上がる合図（<html> の .br-ready）は BaseLayout の head が最初から付ける。ここは 'br:ready' を待つ部品のために、合図を1回だけ送る
-    （サイトの中から来たとき＝ページの移り変わりのときは、head がもう送っている）。 */}
-<script>
-  const root = document.documentElement;
-  if (!root.hasAttribute('data-insite')) {
-    root.classList.add('br-ready');
-    document.dispatchEvent(new CustomEvent('br:ready'));
-  }
+---
+/* 読み込みのロゴ（W354・TAKE 2026-12-30「ロード中の画面はグルグルとかオシャレなやつで表現して。サイトはロゴとかでいいかも」）
+   薄いロゴの中を、赤が左から右へ流れる。🔴 待つ時間は足さない。出るのは、本当に待っている2つのときだけ:
+   1. はじめて来たとき（1回の訪問で1回）: いちばん上の写真が届くまで。届いたらすぐ上がる。もう届いていれば出さない。長くても 1.2 秒で上がる
+   2. ページや予約の画面へ進むとき: 押してから 0.28 秒たっても次が出ないときだけ。予約の画面（book.beetlerider.com）も同じロゴ・同じ場所・同じ大きさで始まる＝続いて見える
+   前の幕（12/22 の「遅さ2」で外した）は、写真が届いていても DOMContentLoaded＋0.85 秒 隠していた。これは届いた時点で上げる。
+   JS が無いとき・サイトの中から来たとき・戻るで帰ったときは出ない。題が上がる動きは、幕が上がる合図（.br-ready と 'br:ready'）で始まる */
+import chopper from '../../public/assets/logo/BR_CHOPPER_LOGO.svg?raw';
+import ebike from '../../public/assets/logo/BR_EBIKE_LOGO.svg?raw';
+interface Props { logo?: 'chopper' | 'ebike' | 'corporate'; }
+const raw = Astro.props.logo === 'ebike' ? ebike : chopper;
+const box = raw.match(/viewBox="([^"]+)"/)![1];
+const paths = raw.slice(raw.indexOf('</defs>') + 7, raw.lastIndexOf('</svg>')).replace(/ class="[^"]*"/g, '').replace(/>\s+</g, '><').trim();
+---
+<div id="brLd" class="br-ld" aria-hidden="true"><svg viewBox={box}><g id="brLdG" set:html={paths} /></svg><svg viewBox={box}><use href="#brLdG" /></svg></div>
+<script is:inline>
+  (function () {
+    var root = document.documentElement, el = document.getElementById('brLd'), t = 0;
+    var ready = function () { if (root.classList.contains('br-ready') && root.__brSent) return; root.__brSent = 1; root.classList.add('br-ready'); document.dispatchEvent(new CustomEvent('br:ready')); };
+    var hide = function () { clearTimeout(t); el.classList.remove('is-on', 'is-go', 'is-soon', 'is-nav'); root.classList.remove('br-ld-nav'); };
+
+    // 1. はじめて来たとき
+    var first = false;
+    try { first = !sessionStorage.getItem('br-ld'); sessionStorage.setItem('br-ld', '1'); } catch (e) {}
+    if (first && !root.hasAttribute('data-insite') && !location.hash && document.visibilityState === 'visible') {
+      var t0 = performance.now(), dom = document.readyState !== 'loading';
+      root.classList.remove('br-ready'); el.classList.add('is-on');
+      document.addEventListener('DOMContentLoaded', function () { dom = true; });
+      var look = function () {
+        if (root.hasAttribute('data-insite')) { hide(); ready(); return; }
+        var n = 0, left = 0;   // 画面の中にある、すぐ読む写真（トップは2枚）
+        document.querySelectorAll('main img:not([loading="lazy"])').forEach(function (im) { var r = im.getBoundingClientRect(); if (r.width > 40 && r.top < innerHeight && r.bottom > 0) { n++; if (!im.complete || !im.naturalWidth) left++; } });
+        if ((dom || document.querySelector('main > * + *')) && !left) return up();   // 大きい写真の無いページは、最初のまとまりが読めたら上げる
+        if (performance.now() - t0 > 1200) return up();
+        setTimeout(look, 30);
+      };
+      var up = function () { if (performance.now() - t0 < 220) el.classList.add('is-soon'); el.classList.add('is-go'); ready(); setTimeout(hide, 400); };   // 出てすぐ届いたら、さっと消す（ちらつかせない）
+      look();
+    } else if (!root.hasAttribute('data-insite')) document.addEventListener('DOMContentLoaded', ready);
+
+    // 2. 次のページを待つとき
+    var wait = function (ms) { clearTimeout(t); t = setTimeout(function () { el.classList.remove('is-go'); el.classList.add('is-on', 'is-nav'); root.classList.add('br-ld-nav'); t = setTimeout(hide, 8000); }, ms); };
+    window.__brWait = wait;
+    window.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      var book = /(^|\.)beetlerider\.com$/.test(u.hostname) && /^\/(book|manage)/.test(u.pathname);
+      if (u.origin !== location.origin && !book) return;
+      if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search) return;   // 同じページの中の移動
+      if (e.defaultPrevented && !a.classList.contains('bokunButton')) return;   // ほかの部品が止めた押し（棚をずらした など）。予約のボタンは計測が止めてから自分で進める
+      wait(280);
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) hide(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && el.classList.contains('is-nav')) setTimeout(hide, 1500); });
+  })();
 </script>
+<style is:global>
+  .br-ld { position: fixed; inset: 0; z-index: 2000; display: none; place-content: center; background: #fff; }
+  .br-ld.is-on { display: grid; }
+  .br-ld svg { grid-area: 1 / 1; display: block; width: min(232px, 58vw); height: auto; fill: rgba(10, 10, 10, .13); transition: fill .14s; }
+  .br-ld svg + svg { fill: #C30E23; animation: br-ld-run 1.7s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .br-ld.is-nav { animation: br-ld-in .18s; }
+  .br-ld.is-go { opacity: 0; pointer-events: none; transition: opacity .26s .1s; }
+  .br-ld.is-soon { transition: opacity .12s; }
+  .br-ld.is-go svg { fill: #C30E23; }
+  @keyframes br-ld-run { 0% { clip-path: inset(0 100% 0 0); } 48%, 56% { clip-path: inset(0); } 100% { clip-path: inset(0 0 0 100%); } }
+  @keyframes br-ld-in { from { opacity: 0; } }
+  html.br-ld-nav [data-vt] { view-transition-name: none !important; }
+  @media (prefers-reduced-motion: reduce) { .br-ld svg + svg { animation: none; } }
+  @media print { .br-ld { display: none !important; } }
+</style>
