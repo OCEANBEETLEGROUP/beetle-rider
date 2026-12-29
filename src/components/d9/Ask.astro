@@ -5,11 +5,9 @@
  *   <Ask lang={lang} ride="all" links={{ …, ebike: '/ebike/' }} />                       ホーム: 免許の行が「チョッパーに自分の免許で乗れるか」「E-BIKE は免許がいるか」の2行になる
  *   <Ask lang={lang} joined … />                                                        FAQ の区画のすぐ後ろ（線と上の余白を取り、題を小さく＝FAQ の続き）
  *   <Ask lang={lang} dms={['ebike']} … />                                               E-BIKE のページ: license を渡しても免許の行は出ない（免許がいらないのが売り）
- * DM の下にメールの1行（W349 の4・12/29）: Instagram を使わない人の入口。書き方は特商法のページと同じ
  * links に無い行は出ない。文は src/data/copyHome.ts の askRows。id は既定 anchors.ask（ページに1つ）
  */
 import { heads, askRows, dm, tx, anchors } from '../../data/d4copy';
-import { STORE_MAIL } from '../../data/store';
 type Key = 'price' | 'license' | 'ebike' | 'avail' | 'access';
 interface Props { lang: 'ja' | 'en'; links: Partial<Record<Key, string>>; ride?: 'all' | 'chopper' | 'ebike'; dms?: ('chopper' | 'ebike')[]; joined?: boolean; id?: string; class?: string; title?: string; sub?: string; headingAs?: 'h2' | 'h3'; }
 const { lang, links, dms = ['chopper', 'ebike'], ride = dms.length === 1 && dms[0] === 'ebike' ? 'ebike' : 'chopper', joined = false, id = anchors.ask, class: klass, title, sub, headingAs = 'h2' } = Astro.props;
@@ -29,7 +27,6 @@ const rowT = (k: Key) => tx(askRows[ride === 'all' && k === 'license' ? 'license
         {dms.map((d) => (
           <a class="d9-ask__b" href={dm[d].url} target="_blank" rel="noopener" aria-label={`${d === 'chopper' ? 'CHOPPER' : 'E-BIKE'} ${dm[d].handle} (Instagram DM)`}>{tx(d === 'chopper' ? askRows.dmChopper : askRows.dmEbike, lang)}<span aria-hidden="true">↗</span></a>
         ))}
-        <p class="d9-ask__mail">{lang === 'en' ? 'Email: ' : 'メール: '}<a class="d9-link" href={`mailto:${STORE_MAIL}`} translate="no">{STORE_MAIL}</a></p>
       </div>
     </div>
     <ul class="d9-ask__rows">
